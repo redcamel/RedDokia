@@ -1,0 +1,148 @@
+/* ============================================================================
+ * RedDokia CSS-First Theme Architecture (SPEC 18)
+ * - 모든 시각 디자인 토큰(--rd-*)은 순수 CSS Custom Properties로 정의됩니다.
+ * - 외부 애플리케이션은 [data-reddokia-theme="..."] 선택자 또는 :root 변수를 통해
+ *   JS 재빌드 없이 자유롭게 테마를 정의하거나 오버라이드할 수 있습니다.
+ * ============================================================================ */
+
+.reddokia-root,
+[data-reddokia-theme="ws-islands"] {
+  --rd-shell-bg: #121316;
+  --rd-toolbar-bg: #1e1f22;
+  --rd-stripe-bg: #1e1f22;
+  --rd-group-header-bg: #2b2d30;
+  --rd-editor-bg: #1e1f22;
+  --rd-panel-bg: #25262a;
+  --rd-border: #393b40;
+  --rd-accent: #3574f0;
+  --rd-accent-teal: #00cdd7;
+  --rd-text-main: #dfe1e5;
+  --rd-text-muted: #868a91;
+  --rd-tab-active-bg: #1e1f22;
+  --rd-tab-inactive-bg: #2b2d30;
+  --rd-island-radius: 10px;
+}
+
+[data-reddokia-theme="ws-darcula"] {
+  --rd-shell-bg: #3c3f41;
+  --rd-toolbar-bg: #3c3f41;
+  --rd-stripe-bg: #3c3f41;
+  --rd-group-header-bg: #3c3f41;
+  --rd-editor-bg: #2b2b2b;
+  --rd-panel-bg: #313335;
+  --rd-border: #515151;
+  --rd-accent: #4a88c7;
+  --rd-accent-teal: #00cdd7;
+  --rd-text-main: #a9b7c6;
+  --rd-text-muted: #787878;
+  --rd-tab-active-bg: #2b2b2b;
+  --rd-tab-inactive-bg: #3c3f41;
+  --rd-island-radius: 0px;
+}
+
+[data-reddokia-theme="ws-light"] {
+  --rd-shell-bg: #ebecf0;
+  --rd-toolbar-bg: #f7f8fa;
+  --rd-stripe-bg: #f7f8fa;
+  --rd-group-header-bg: #ebecf0;
+  --rd-editor-bg: #ffffff;
+  --rd-panel-bg: #ffffff;
+  --rd-border: #d3d5db;
+  --rd-accent: #3574f0;
+  --rd-accent-teal: #00959e;
+  --rd-text-main: #1e1f22;
+  --rd-text-muted: #6c707e;
+  --rd-tab-active-bg: #ffffff;
+  --rd-tab-inactive-bg: #ebecf0;
+  --rd-island-radius: 10px;
+}
+
+[data-reddokia-theme="ws-classic-light"] {
+  --rd-shell-bg: #f2f2f2;
+  --rd-toolbar-bg: #f2f2f2;
+  --rd-stripe-bg: #f2f2f2;
+  --rd-group-header-bg: #e6e6e6;
+  --rd-editor-bg: #ffffff;
+  --rd-panel-bg: #f7f8fa;
+  --rd-border: #d1d1d1;
+  --rd-accent: #2675bf;
+  --rd-accent-teal: #008b94;
+  --rd-text-main: #1e1f22;
+  --rd-text-muted: #6e6e6e;
+  --rd-tab-active-bg: #ffffff;
+  --rd-tab-inactive-bg: #e6e6e6;
+  --rd-island-radius: 0px;
+}
+
+/* ============================================================================
+ * Semantic Surface & Component Classes
+ * ============================================================================ */
+
+.reddokia-root {
+  background-color: var(--rd-shell-bg);
+  color: var(--rd-text-main);
+}
+
+.reddokia-stage {
+  background-color: var(--rd-shell-bg);
+}
+
+.ws-themed-header {
+  background-color: var(--rd-toolbar-bg);
+  border-color: var(--rd-border);
+  color: var(--rd-text-main);
+}
+
+.ws-themed-stripe {
+  background-color: var(--rd-stripe-bg);
+  border-color: var(--rd-border);
+}
+
+.ws-themed-group {
+  background-color: var(--rd-panel-bg);
+  border-color: var(--rd-border);
+  border-radius: var(--rd-island-radius);
+}
+
+.ws-themed-tabbar {
+  background-color: var(--rd-group-header-bg);
+  border-color: var(--rd-border);
+}
+
+.ws-themed-editor {
+  background-color: var(--rd-editor-bg);
+  color: var(--rd-text-main);
+}
+
+.ws-themed-popover {
+  background-color: var(--rd-panel-bg);
+  border-color: var(--rd-border);
+  color: var(--rd-text-main);
+}
+
+.ws-themed-muted {
+  color: var(--rd-text-muted);
+}
+
+.reddokia-view-frame {
+  border-bottom-left-radius: var(--rd-island-radius);
+  border-bottom-right-radius: var(--rd-island-radius);
+}
+
+/* 탭(Tab) 활성/비활성 상태 순수 CSS 선택자 규칙 */
+[data-reddokia-tab="true"] {
+  background-color: var(--rd-tab-inactive-bg);
+  color: var(--rd-text-muted);
+  border-top-color: transparent;
+}
+
+[data-reddokia-tab="true"][aria-selected="true"] {
+  background-color: var(--rd-tab-active-bg);
+  color: var(--rd-text-main);
+  border-top-color: var(--rd-accent);
+}
+
+.rd-tab-badge {
+  background-color: color-mix(in srgb, var(--rd-accent) 16%, transparent);
+  color: var(--rd-accent-teal);
+}

@@ -60,10 +60,7 @@ export function WorkbenchStatusBar({
         <div className="hidden md:flex items-center gap-1 ws-themed-muted font-mono truncate">
           <span>{activeGroupId}</span>
           <ChevronRight className="w-3 h-3 opacity-60" />
-          <span
-            style={{ color: activeTheme.textMain }}
-            className="font-medium"
-          >
+          <span className="text-[var(--rd-text-main)] font-medium">
             {activeViewTitle}
           </span>
         </div>

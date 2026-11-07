@@ -2,81 +2,30 @@ import type { RedDokiaTheme } from '../types';
 
 export const DEFAULT_THEME_ID = 'ws-islands';
 
+/**
+ * SPEC 18: CSS-First 테마 레지스트리
+ * - 모든 시각 색상 및 곡률(`--rd-*`)은 `src/themes/themes.css`의 `[data-reddokia-theme="..."]` 선택자에서 순수 CSS로 정의됩니다.
+ * - TS 레지스트리는 120fps 지오메트리 연산에 필요한 숫자 픽셀 간격(`islandGap`)과 UI 라벨 메타데이터만 보유합니다.
+ */
 export const REDDOKIA_THEMES: Record<string, RedDokiaTheme> = {
   'ws-darcula': {
     id: 'ws-darcula',
     label: 'WS Darcula',
-    shellBg: '#3C3F41',
-    toolbarBg: '#3C3F41',
-    stripeBg: '#3C3F41',
-    groupHeaderBg: '#3C3F41',
-    editorBg: '#2B2B2B',
-    panelBg: '#313335',
-    border: '#515151',
-    accent: '#4A88C7',
-    accentTeal: '#00CDD7',
-    textMain: '#A9B7C6',
-    textMuted: '#787878',
-    tabActiveBg: '#2B2B2B',
-    tabInactiveBg: '#3C3F41',
-    islandGap: 0,
-    islandRadius: '0px'
+    islandGap: 0
   },
   'ws-islands': {
     id: 'ws-islands',
     label: 'WS Islands (New UI)',
-    shellBg: '#121316',
-    toolbarBg: '#1E1F22',
-    stripeBg: '#1E1F22',
-    groupHeaderBg: '#2B2D30',
-    editorBg: '#1E1F22',
-    panelBg: '#25262A',
-    border: '#393B40',
-    accent: '#3574F0',
-    accentTeal: '#00CDD7',
-    textMain: '#DFE1E5',
-    textMuted: '#868A91',
-    tabActiveBg: '#1E1F22',
-    tabInactiveBg: '#2B2D30',
-    islandGap: 5,
-    islandRadius: '10px'
+    islandGap: 5
   },
   'ws-light': {
     id: 'ws-light',
     label: 'WS Light (Islands)',
-    shellBg: '#EBECF0',
-    toolbarBg: '#F7F8FA',
-    stripeBg: '#F7F8FA',
-    groupHeaderBg: '#EBECF0',
-    editorBg: '#FFFFFF',
-    panelBg: '#FFFFFF',
-    border: '#D3D5DB',
-    accent: '#3574F0',
-    accentTeal: '#00959E',
-    textMain: '#1E1F22',
-    textMuted: '#6C707E',
-    tabActiveBg: '#FFFFFF',
-    tabInactiveBg: '#EBECF0',
-    islandGap: 5,
-    islandRadius: '10px'
+    islandGap: 5
   },
   'ws-classic-light': {
     id: 'ws-classic-light',
     label: 'WS Classic Light',
-    shellBg: '#F2F2F2',
-    toolbarBg: '#F2F2F2',
-    stripeBg: '#F2F2F2',
-    groupHeaderBg: '#E6E6E6',
-    editorBg: '#FFFFFF',
-    panelBg: '#F7F8FA',
-    border: '#D1D1D1',
-    accent: '#2675BF',
-    accentTeal: '#008B94',
-    textMain: '#1E1F22',
-    textMuted: '#6E6E6E',
-    tabActiveBg: '#FFFFFF',
-    tabInactiveBg: '#E6E6E6',
-    islandGap: 0,
-    islandRadius: '0px'
+    islandGap: 0
   }
 };

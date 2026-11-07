@@ -378,43 +378,46 @@ export interface RedDokiaResizeEvent {
 }
 
 /**
- * RedDokia 워크벤치 테마 색상 및 아일랜드(Islands) 스타일 정의 인터페이스
+ * RedDokia 워크벤치 테마 메타데이터 및 선택적 CSS 변수 오버라이드 인터페이스 (SPEC 18: CSS-First Theme Architecture)
+ * - 기본 시각 디자인 토큰(`--rd-*`)은 `src/themes/themes.css`의 `[data-reddokia-theme="..."]` 규칙에서 순수 CSS로 정의됩니다.
+ * - 지오메트리 연산에 필요한 `islandGap`(숫자 픽셀 간격)과 식별자(`id`, `label`)만 필수이며,
+ *   나머지 색상/곡률 프로퍼티는 JS에서 런타임 인라인 CSS 변수 오버라이드가 필요할 때만 선택적으로 지정합니다.
  */
 export interface RedDokiaTheme {
-  /** 테마 고유 ID */
+  /** 테마 고유 ID (`data-reddokia-theme` 속성값과 매칭) */
   id: string;
   /** 테마 표시 이름 */
   label: string;
-  /** 최외곽 쉘 배경색 */
-  shellBg: string;
-  /** 상단 헤더 및 하단 상태바 배경색 */
-  toolbarBg: string;
-  /** 좌/우 EdgeBar 스트라이프 배경색 */
-  stripeBg: string;
-  /** 그룹 탭 헤더 배경색 */
-  groupHeaderBg: string;
-  /** 중앙 에디터/컨텐츠 기본 배경색 */
-  editorBg: string;
-  /** 도구 패널 그룹 배경색 */
-  panelBg: string;
-  /** 경계선 색상 */
-  border: string;
-  /** 주요 강조 색상 */
-  accent: string;
-  /** 보조 강조 색상 (청록/시안 계열) */
-  accentTeal: string;
-  /** 기본 텍스트 색상 */
-  textMain: string;
-  /** 비활성/보조 텍스트 색상 */
-  textMuted: string;
-  /** 활성 탭 배경색 */
-  tabActiveBg: string;
-  /** 비활성 탭 배경색 */
-  tabInactiveBg: string;
-  /** 아일랜드 패널 간격 (px) */
+  /** 120fps 지오메트리 솔버가 사용하는 아일랜드 패널 간격 (px) */
   islandGap: number;
-  /** 아일랜드 패널 모서리 곡률 (예: `'10px'`) */
-  islandRadius: string;
+  /** (선택) 최외곽 쉘 배경색 (`--rd-shell-bg` 오버라이드) */
+  shellBg?: string;
+  /** (선택) 상단 헤더 및 하단 상태바 배경색 (`--rd-toolbar-bg` 오버라이드) */
+  toolbarBg?: string;
+  /** (선택) 좌/우 EdgeBar 스트라이프 배경색 (`--rd-stripe-bg` 오버라이드) */
+  stripeBg?: string;
+  /** (선택) 그룹 탭 헤더 배경색 (`--rd-group-header-bg` 오버라이드) */
+  groupHeaderBg?: string;
+  /** (선택) 중앙 에디터/컨텐츠 기본 배경색 (`--rd-editor-bg` 오버라이드) */
+  editorBg?: string;
+  /** (선택) 도구 패널 그룹 배경색 (`--rd-panel-bg` 오버라이드) */
+  panelBg?: string;
+  /** (선택) 경계선 색상 (`--rd-border` 오버라이드) */
+  border?: string;
+  /** (선택) 주요 강조 색상 (`--rd-accent` 오버라이드) */
+  accent?: string;
+  /** (선택) 보조 강조 색상 (`--rd-accent-teal` 오버라이드) */
+  accentTeal?: string;
+  /** (선택) 기본 텍스트 색상 (`--rd-text-main` 오버라이드) */
+  textMain?: string;
+  /** (선택) 비활성/보조 텍스트 색상 (`--rd-text-muted` 오버라이드) */
+  textMuted?: string;
+  /** (선택) 활성 탭 배경색 (`--rd-tab-active-bg` 오버라이드) */
+  tabActiveBg?: string;
+  /** (선택) 비활성 탭 배경색 (`--rd-tab-inactive-bg` 오버라이드) */
+  tabInactiveBg?: string;
+  /** (선택) 아일랜드 패널 모서리 곡률 (`--rd-island-radius` 오버라이드, 예: `'10px'`) */
+  islandRadius?: string;
 }
 
 /**

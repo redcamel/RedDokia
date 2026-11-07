@@ -100,13 +100,7 @@ export function WorkbenchTopBar({
                             <span className="truncate">{v?.title || vId}</span>
                           </span>
                           {v?.badge && (
-                            <span
-                              style={{
-                                backgroundColor: activeTheme.groupHeaderBg,
-                                color: activeTheme.textMuted
-                              }}
-                              className="text-[10px] font-mono px-1 rounded"
-                            >
+                            <span className="bg-[var(--rd-group-header-bg)] ws-themed-muted text-[10px] font-mono px-1 rounded">
                               {v.badge}
                             </span>
                           )}
@@ -121,7 +115,7 @@ export function WorkbenchTopBar({
                           quickSplitGroup(activeGroupId, 'horizontal');
                           setOpenMenu(null);
                         }}
-                        className="w-full px-3 py-1.5 text-left hover:bg-[#3574F0]/20"
+                        className="w-full px-3 py-1.5 text-left hover:bg-[var(--rd-accent)]/20"
                       >
                         우측 분할 (Split Right)
                       </button>
@@ -131,7 +125,7 @@ export function WorkbenchTopBar({
                           quickSplitGroup(activeGroupId, 'vertical');
                           setOpenMenu(null);
                         }}
-                        className="w-full px-3 py-1.5 text-left hover:bg-[#3574F0]/20"
+                        className="w-full px-3 py-1.5 text-left hover:bg-[var(--rd-accent)]/20"
                       >
                         하단 분할 (Split Down)
                       </button>
@@ -141,17 +135,14 @@ export function WorkbenchTopBar({
                           toggleMaximizeGroup();
                           setOpenMenu(null);
                         }}
-                        className="w-full px-3 py-1.5 text-left flex items-center justify-between hover:bg-[#3574F0]/20"
+                        className="w-full px-3 py-1.5 text-left flex items-center justify-between hover:bg-[var(--rd-accent)]/20"
                       >
                         <span>그룹 최대화 토글 (Zen Mode)</span>
                         <span className="text-[10px] font-mono ws-themed-muted">
                           Shift+Esc
                         </span>
                       </button>
-                      <div
-                        style={{ borderColor: activeTheme.border }}
-                        className="my-1 border-t"
-                      />
+                      <div className="my-1 border-t border-[var(--rd-border)]" />
                       <button
                         type="button"
                         onClick={() => {
@@ -178,34 +169,17 @@ export function WorkbenchTopBar({
         <button
           type="button"
           onClick={onOpenCommandPalette}
-          style={{
-            backgroundColor: activeTheme.editorBg,
-            borderColor: activeTheme.border,
-            color: activeTheme.textMuted
-          }}
-          className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-md border text-xs hover:border-[#3574F0]/60 transition-colors"
+          className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-md border border-[var(--rd-border)] bg-[var(--rd-editor-bg)] ws-themed-muted text-xs hover:border-[var(--rd-accent)]/60 transition-colors"
           title="Command Palette (Ctrl+K)"
         >
-          <Search className="w-3.5 h-3.5 text-[#3574F0]" />
+          <Search className="w-3.5 h-3.5 text-[var(--rd-accent)]" />
           <span>명령어 검색...</span>
-          <kbd
-            style={{
-              backgroundColor: activeTheme.groupHeaderBg,
-              color: activeTheme.textMuted
-            }}
-            className="px-1 py-0.2 rounded text-[10px] font-mono"
-          >
+          <kbd className="px-1 py-0.2 rounded bg-[var(--rd-group-header-bg)] ws-themed-muted text-[10px] font-mono">
             Ctrl+K
           </kbd>
         </button>
 
-        <div
-          style={{
-            backgroundColor: activeTheme.editorBg,
-            borderColor: activeTheme.border
-          }}
-          className="hidden md:flex items-center p-0.5 rounded-md border text-xs"
-        >
+        <div className="hidden md:flex items-center p-0.5 rounded-md border border-[var(--rd-border)] bg-[var(--rd-editor-bg)] text-xs">
           {themeList.map(t => (
             <button
               key={t.id}
@@ -214,12 +188,15 @@ export function WorkbenchTopBar({
               style={
                 wsTheme === t.id
                   ? {
-                      background: 'linear-gradient(135deg, #00CDD7 0%, #3574F0 100%)',
+                      background:
+                        'linear-gradient(135deg, var(--rd-accent-teal) 0%, var(--rd-accent) 100%)',
                       color: '#FFFFFF'
                     }
-                  : { color: activeTheme.textMuted }
+                  : undefined
               }
-              className="px-2 py-0.5 rounded font-medium"
+              className={`px-2 py-0.5 rounded font-medium ${
+                wsTheme === t.id ? '' : 'ws-themed-muted'
+              }`}
             >
               {t.label}
             </button>
@@ -229,11 +206,7 @@ export function WorkbenchTopBar({
         <button
           type="button"
           onClick={resetLayout}
-          style={{
-            backgroundColor: activeTheme.editorBg,
-            borderColor: activeTheme.border
-          }}
-          className="p-1.5 rounded-md border text-[#868A91] hover:text-[#DFE1E5] hover:bg-[#393B40]/60"
+          className="p-1.5 rounded-md border border-[var(--rd-border)] bg-[var(--rd-editor-bg)] ws-themed-muted hover:text-[var(--rd-text-main)] hover:bg-[var(--rd-border)]"
           title="기본 레이아웃으로 초기화"
         >
           <RotateCcw className="w-3.5 h-3.5" />

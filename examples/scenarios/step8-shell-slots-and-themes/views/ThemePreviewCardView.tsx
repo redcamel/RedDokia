@@ -24,19 +24,19 @@ export function ThemePreviewCardView({ controller }: RedDokiaViewRenderProps) {
           <div className="text-lg font-bold text-white mt-0.5">{theme.islandGap}px</div>
         </div>
         <div className="p-3 rounded-xl bg-black/30 border border-white/10">
-          <div className="opacity-60">islandRadius (곡률)</div>
-          <div className="text-lg font-bold text-white mt-0.5">{theme.islandRadius}</div>
+          <div className="opacity-60">--rd-island-radius (곡률)</div>
+          <div className="text-lg font-bold text-white mt-0.5">{theme.islandRadius || 'var(--rd-island-radius)'}</div>
         </div>
         <div className="p-3 rounded-xl bg-black/30 border border-white/10 flex items-center justify-between">
-          <span>accent</span>
-          <span className="px-2 py-0.5 rounded text-white" style={{ backgroundColor: theme.accent }}>
-            {theme.accent}
+          <span>--rd-accent</span>
+          <span className="px-2 py-0.5 rounded text-white" style={{ backgroundColor: 'var(--rd-accent)' }}>
+            {theme.accent || 'CSS Token'}
           </span>
         </div>
         <div className="p-3 rounded-xl bg-black/30 border border-white/10 flex items-center justify-between">
-          <span>accentTeal</span>
-          <span className="px-2 py-0.5 rounded text-black font-bold" style={{ backgroundColor: theme.accentTeal }}>
-            {theme.accentTeal}
+          <span>--rd-accent-teal</span>
+          <span className="px-2 py-0.5 rounded text-black font-bold" style={{ backgroundColor: 'var(--rd-accent-teal)' }}>
+            {theme.accentTeal || 'CSS Token'}
           </span>
         </div>
       </div>

@@ -2269,49 +2269,43 @@ export const RedDokiaWorkbench = forwardRef<RedDokiaController, RedDokiaWorkbenc
       []
     );
 
-    const rootCssVars = useMemo(
-      () =>
-        ({
-          backgroundColor: activeTheme.shellBg,
-          color: activeTheme.textMain,
-          '--rd-shell-bg': activeTheme.shellBg,
-          '--rd-toolbar-bg': activeTheme.toolbarBg,
-          '--rd-stripe-bg': activeTheme.stripeBg,
-          '--rd-group-header-bg': activeTheme.groupHeaderBg,
-          '--rd-editor-bg': activeTheme.editorBg,
-          '--rd-panel-bg': activeTheme.panelBg,
-          '--rd-border': activeTheme.border,
-          '--rd-accent': activeTheme.accent,
-          '--rd-accent-teal': activeTheme.accentTeal || activeTheme.accent,
-          '--rd-text-main': activeTheme.textMain,
-          '--rd-text-muted': activeTheme.textMuted,
-          '--rd-tab-active-bg': activeTheme.tabActiveBg,
-          '--rd-tab-inactive-bg': activeTheme.tabInactiveBg,
-          '--rd-island-radius': activeTheme.islandRadius
-        }) as React.CSSProperties,
-      [activeTheme]
-    );
+    // SPEC 18: 기본 테마 토큰은 themes.css의 [data-reddokia-theme]에서 순수 CSS로 적용되며,
+    // 사용자가 JS 객체로 커스텀 색상 오버라이드를 전달한 경우에만 CSS 변수로 매핑합니다.
+    const rootCssVars = useMemo(() => {
+      const vars: Record<string, string> = {};
+      if (activeTheme.shellBg) vars['--rd-shell-bg'] = activeTheme.shellBg;
+      if (activeTheme.toolbarBg) vars['--rd-toolbar-bg'] = activeTheme.toolbarBg;
+      if (activeTheme.stripeBg) vars['--rd-stripe-bg'] = activeTheme.stripeBg;
+      if (activeTheme.groupHeaderBg)
+        vars['--rd-group-header-bg'] = activeTheme.groupHeaderBg;
+      if (activeTheme.editorBg) vars['--rd-editor-bg'] = activeTheme.editorBg;
+      if (activeTheme.panelBg) vars['--rd-panel-bg'] = activeTheme.panelBg;
+      if (activeTheme.border) vars['--rd-border'] = activeTheme.border;
+      if (activeTheme.accent) vars['--rd-accent'] = activeTheme.accent;
+      if (activeTheme.accentTeal)
+        vars['--rd-accent-teal'] = activeTheme.accentTeal;
+      if (activeTheme.textMain) vars['--rd-text-main'] = activeTheme.textMain;
+      if (activeTheme.textMuted) vars['--rd-text-muted'] = activeTheme.textMuted;
+      if (activeTheme.tabActiveBg)
+        vars['--rd-tab-active-bg'] = activeTheme.tabActiveBg;
+      if (activeTheme.tabInactiveBg)
+        vars['--rd-tab-inactive-bg'] = activeTheme.tabInactiveBg;
+      if (activeTheme.islandRadius)
+        vars['--rd-island-radius'] = activeTheme.islandRadius;
+      return vars as React.CSSProperties;
+    }, [activeTheme]);
 
     return (
       <div
+        data-reddokia-theme={activeTheme.id}
         onClick={() => {
           if (openMenu) setOpenMenu(null);
           if (openOverflowGroupId) setOpenOverflowGroupId(null);
           if (tabContextMenu) setTabContextMenu(null);
         }}
         style={rootCssVars}
-        className="w-full h-full flex-1 min-h-0 flex flex-col overflow-hidden select-none font-sans"
+        className="reddokia-root w-full h-full flex-1 min-h-0 flex flex-col overflow-hidden select-none font-sans"
       >
-        <style>{`
-          .ws-themed-header { background-color: ${activeTheme.toolbarBg} !important; border-color: ${activeTheme.border} !important; color: ${activeTheme.textMain} !important; }
-          .ws-themed-stripe { background-color: ${activeTheme.stripeBg} !important; border-color: ${activeTheme.border} !important; }
-          .ws-themed-group { background-color: ${activeTheme.panelBg} !important; border-color: ${activeTheme.border} !important; border-radius: ${activeTheme.islandRadius} !important; }
-          .ws-themed-tabbar { background-color: ${activeTheme.groupHeaderBg} !important; border-color: ${activeTheme.border} !important; }
-          .ws-themed-editor { background-color: ${activeTheme.editorBg} !important; color: ${activeTheme.textMain} !important; }
-          .ws-themed-popover { background-color: ${activeTheme.panelBg} !important; border-color: ${activeTheme.border} !important; color: ${activeTheme.textMain} !important; }
-          .ws-themed-muted { color: ${activeTheme.textMuted} !important; }
-        `}</style>
-
         {showTopBar && (
           <WorkbenchTopBar
             title={title}
@@ -2355,8 +2349,7 @@ export const RedDokiaWorkbench = forwardRef<RedDokiaController, RedDokiaWorkbenc
 
           <main
             ref={workbenchContainerRef}
-            style={{ backgroundColor: activeTheme.shellBg }}
-            className="flex-1 relative overflow-hidden"
+            className="reddokia-stage flex-1 relative overflow-hidden"
           >
             {groupRectList.map(gRect => (
               <GridGroupView
@@ -2443,12 +2436,10 @@ export const RedDokiaWorkbench = forwardRef<RedDokiaController, RedDokiaWorkbenc
                       width: vWidth,
                       height: vHeight,
                       zIndex: vZIndex,
-                      borderBottomLeftRadius: activeTheme.islandRadius,
-                      borderBottomRightRadius: activeTheme.islandRadius,
                       visibility: isVisible ? 'visible' : 'hidden',
                       pointerEvents: isVisible ? 'auto' : 'none'
                     }}
-                    className="overflow-hidden"
+                    className="reddokia-view-frame overflow-hidden"
                   >
                     {ViewComponent ? (
                       <ViewComponent {...viewRenderProps} />

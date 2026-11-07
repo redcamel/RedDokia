@@ -121,17 +121,6 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                         onActivateFloatingTab(fg.id, vId);
                       }}
                       title="드래그하여 그리드/플로팅 이동 · 휠클릭 닫기 · 우클릭 메뉴"
-                      style={{
-                        backgroundColor: active
-                          ? activeTheme.tabActiveBg
-                          : activeTheme.tabInactiveBg,
-                        color: active
-                          ? activeTheme.textMain
-                          : activeTheme.textMuted,
-                        borderTopColor: active
-                          ? activeTheme.accent
-                          : 'transparent'
-                      }}
                       className={`group/tab h-8 px-2.5 rounded-t-md flex items-center gap-1.5 text-xs border-t-2 cursor-grab active:cursor-grabbing shrink-0 transition-colors ${
                         active ? 'font-medium' : 'hover:opacity-95'
                       }`}
@@ -144,14 +133,7 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                         {v?.title || vId}
                       </span>
                       {v?.badge && (
-                        <span
-                          style={{
-                            backgroundColor: `${activeTheme.accent}26`,
-                            color:
-                              activeTheme.accentTeal || activeTheme.accent
-                          }}
-                          className="px-1 py-0.2 rounded text-[9px] font-mono font-semibold leading-tight shrink-0"
-                        >
+                        <span className="rd-tab-badge px-1 py-0.2 rounded text-[9px] font-mono font-semibold leading-tight shrink-0">
                           {v.badge}
                         </span>
                       )}
