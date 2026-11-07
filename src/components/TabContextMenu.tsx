@@ -164,6 +164,17 @@ export function TabContextMenu({
           <span>플로팅 창으로 분리 (Float)</span>
         </button>
       )}
+      <button
+        type="button"
+        onClick={() => {
+          controller.popoutView(menu.viewId);
+          onCloseMenu();
+        }}
+        className="w-full px-3 py-1.5 text-left flex items-center gap-2 hover:bg-[#3574F0]/20"
+      >
+        <ExternalLink className="w-3.5 h-3.5 text-emerald-400" />
+        <span>새 브라우저 창으로 팝아웃 (Pop-out)</span>
+      </button>
       {!menu.groupId.startsWith('float-') && (
         <button
           type="button"

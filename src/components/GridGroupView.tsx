@@ -143,7 +143,7 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
             aria-label={group.id}
             className="flex items-center gap-1 min-w-0 overflow-x-auto no-scrollbar"
           >
-            {group.views.map(vId => {
+            {group.views.map((vId, idx) => {
               const v = views[vId];
               const active = group.activeViewId === vId;
               return (
@@ -157,6 +157,42 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                   data-reddokia-tab="true"
                   data-reddokia-tab-id={vId}
                   onPointerDown={e => handleTabPointerDown(e, vId, group.id)}
+                  onKeyDown={e => {
+                    const count = group.views.length;
+                    if (count === 0) return;
+                    let nextIdx = -1;
+                    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                      nextIdx = (idx + 1) % count;
+                    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                      nextIdx = (idx - 1 + count) % count;
+                    } else if (e.key === 'Home') {
+                      nextIdx = 0;
+                    } else if (e.key === 'End') {
+                      nextIdx = count - 1;
+                    } else if (
+                      e.key === 'Delete' &&
+                      v?.closable !== false &&
+                      !v?.pinned
+                    ) {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      closeViewById(vId);
+                      return;
+                    }
+                    if (nextIdx !== -1) {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      const nextViewId = group.views[nextIdx];
+                      if (nextViewId) {
+                        onActivateTab(group.id, nextViewId);
+                        const listEl = tabListDomRefs.current[group.id];
+                        const nextEl = listEl?.querySelector(
+                          `[data-reddokia-tab-id="${nextViewId}"]`
+                        ) as HTMLElement | null;
+                        nextEl?.focus();
+                      }
+                    }
+                  }}
                   onContextMenu={e => {
                     e.preventDefault();
                     e.stopPropagation();

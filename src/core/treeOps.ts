@@ -15,6 +15,13 @@ import type {
   SplitNode
 } from '../types';
 
+let _treeNodeUidCounter = 0;
+
+function createUniqueTreeId(prefix: string): string {
+  _treeNodeUidCounter = (_treeNodeUidCounter + 1) & 0x7fffffff;
+  return `${prefix}-${Date.now().toString(36).slice(-4)}-${_treeNodeUidCounter.toString(36)}`;
+}
+
 /**
  * 선언적이고 타입 안전하게 `GroupNode`를 생성하는 경량 빌더 헬퍼
  */
@@ -625,15 +632,19 @@ export function dockViewToTargetInTree(
   removeView(clone);
 
   if (zone === 'center') {
+    let matched = false;
     function addCenter(node: LayoutNode, parent: SplitNode | null = null) {
+      if (matched) return;
       if (node.type === 'group' && node.id === targetGroupId) {
         if (!node.views.includes(viewId)) node.views.push(viewId);
         node.activeViewId = viewId;
         node.collapsed = false;
         if (parent) parent.collapsed = false;
+        matched = true;
       } else if (node.type === 'split') {
         for (let i = 0; i < node.children.length; i++) {
           addCenter(node.children[i], node);
+          if (matched) return;
         }
       }
     }
@@ -646,14 +657,16 @@ export function dockViewToTargetInTree(
 
   const splitOrientation = zone === 'left' || zone === 'right' ? 'horizontal' : 'vertical';
   const insertBefore = zone === 'left' || zone === 'top';
-  const newGroupId = `group-${Date.now().toString(36).slice(-4)}`;
+  const newGroupId = createUniqueTreeId('group');
+  let splitMatched = false;
 
   function splitTarget(node: LayoutNode): LayoutNode {
-    if (node.type === 'split') {
+    if (node.type === 'split' && !splitMatched) {
       const nextChildren: LayoutNode[] = new Array(node.children.length);
       for (let i = 0; i < node.children.length; i++) {
         const child = node.children[i];
-        if (child.type === 'group' && child.id === targetGroupId) {
+        if (!splitMatched && child.type === 'group' && child.id === targetGroupId) {
+          splitMatched = true;
           const halfSize = Math.max(130, Math.round((child.size || 280) / 2));
           const newGroup: GroupNode = {
             id: newGroupId,
@@ -669,7 +682,7 @@ export function dockViewToTargetInTree(
           };
           const updatedTargetGroup: GroupNode = { ...child, size: halfSize };
           nextChildren[i] = {
-            id: `split-${Date.now().toString(36).slice(-4)}`,
+            id: createUniqueTreeId('split'),
             type: 'split',
             orientation: splitOrientation,
             size: child.size || 280,
@@ -925,7 +938,7 @@ export function dockViewToRootEdgeInTree(
 
   removeView(clone);
 
-  const newGroupId = `group-root-${zone}-${Date.now().toString(36).slice(-4)}`;
+  const newGroupId = createUniqueTreeId(`group-root-${zone}`);
   const newGroup: GroupNode = {
     id: newGroupId,
     type: 'group',
@@ -1277,14 +1290,16 @@ export function dockGroupToTargetInTree(
 
   const splitOrientation = zone === 'left' || zone === 'right' ? 'horizontal' : 'vertical';
   const insertBefore = zone === 'left' || zone === 'top';
-  const newGroupId = `group-${Date.now().toString(36).slice(-4)}`;
+  const newGroupId = createUniqueTreeId('group');
+  let splitMatched = false;
 
   function splitTarget(node: LayoutNode): LayoutNode {
-    if (node.type === 'split') {
+    if (node.type === 'split' && !splitMatched) {
       const nextChildren: LayoutNode[] = new Array(node.children.length);
       for (let i = 0; i < node.children.length; i++) {
         const child = node.children[i];
-        if (child.type === 'group' && child.id === targetGroupId) {
+        if (!splitMatched && child.type === 'group' && child.id === targetGroupId) {
+          splitMatched = true;
           const halfSize = Math.max(130, Math.round((child.size || 280) / 2));
           const newGroup: GroupNode = {
             id: newGroupId,
@@ -1300,7 +1315,7 @@ export function dockGroupToTargetInTree(
           };
           const updatedTargetGroup: GroupNode = { ...child, size: halfSize };
           nextChildren[i] = {
-            id: `split-${Date.now().toString(36).slice(-4)}`,
+            id: createUniqueTreeId('split'),
             type: 'split',
             orientation: splitOrientation,
             size: child.size || 280,
@@ -1363,7 +1378,7 @@ export function dockGroupToRootEdgeInTree(
     return { rootGrid: root, activeGroupId: sourceGroupId };
   }
 
-  const newGroupId = `group-root-${zone}-${Date.now().toString(36).slice(-4)}`;
+  const newGroupId = createUniqueTreeId(`group-root-${zone}`);
   const newGroup: GroupNode = {
     id: newGroupId,
     type: 'group',

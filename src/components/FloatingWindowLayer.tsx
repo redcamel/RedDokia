@@ -37,15 +37,15 @@ export interface FloatingWindowLayerProps {
   togglePinView: (viewId: string) => void;
   closeViewById: (viewId: string) => void;
   openViewInDocumentGroup: (viewId: string, preferredGroupId?: string) => void;
+  popoutView?: (viewId: string) => void;
 }
 
 /**
- * SPEC 10, SPEC 14, SPEC 16, SPEC 17: Zero-Unmount 플로팅 패널 크롬 및 8방향 리사이즈 레이어
+ * SPEC 10, SPEC 14, SPEC 16, SPEC 17, SPEC 20, SPEC 21: Zero-Unmount 플로팅 패널 크롬 및 8방향 리사이즈 레이어
  */
 export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
   floatingGroups,
   views,
-  activeTheme,
   floatingGroupDomRefs,
   promoteFloatingWindowFocus,
   handleFloatingWindowMoveDown,
@@ -55,7 +55,8 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
   setTabContextMenu,
   togglePinView,
   closeViewById,
-  openViewInDocumentGroup
+  openViewInDocumentGroup,
+  popoutView
 }) => {
   if (!floatingGroups || floatingGroups.length === 0) return null;
 
@@ -90,11 +91,15 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
               }}
               className="ws-themed-tabbar border-b flex items-center justify-between px-2 cursor-move shrink-0"
             >
-              <div className="flex items-center gap-1 min-w-0 overflow-x-auto no-scrollbar">
+              <div
+                role="tablist"
+                aria-label={fg.id}
+                className="flex items-center gap-1 min-w-0 overflow-x-auto no-scrollbar"
+              >
                 <span className="px-1.5 py-0.5 rounded bg-[var(--rd-accent-teal)]/20 text-[var(--rd-accent-teal)] font-mono text-[9px] font-bold shrink-0">
                   FLOAT
                 </span>
-                {fg.views.map(vId => {
+                {fg.views.map((vId, idx) => {
                   const v = views[vId];
                   const active = fg.activeViewId === vId;
                   return (
@@ -106,6 +111,42 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                       data-reddokia-tab="true"
                       data-reddokia-tab-id={vId}
                       onPointerDown={e => handleTabPointerDown(e, vId, fg.id)}
+                      onKeyDown={e => {
+                        const count = fg.views.length;
+                        if (count === 0) return;
+                        let nextIdx = -1;
+                        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                          nextIdx = (idx + 1) % count;
+                        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                          nextIdx = (idx - 1 + count) % count;
+                        } else if (e.key === 'Home') {
+                          nextIdx = 0;
+                        } else if (e.key === 'End') {
+                          nextIdx = count - 1;
+                        } else if (
+                          e.key === 'Delete' &&
+                          v?.closable !== false &&
+                          !v?.pinned
+                        ) {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          closeViewById(vId);
+                          return;
+                        }
+                        if (nextIdx !== -1) {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          const nextViewId = fg.views[nextIdx];
+                          if (nextViewId) {
+                            onActivateFloatingTab(fg.id, nextViewId);
+                            const frameEl = floatingGroupDomRefs.current[fg.id];
+                            const nextEl = frameEl?.querySelector(
+                              `[data-reddokia-tab-id="${nextViewId}"]`
+                            ) as HTMLElement | null;
+                            nextEl?.focus();
+                          }
+                        }
+                      }}
                       onContextMenu={e => {
                         e.preventDefault();
                         e.stopPropagation();
@@ -189,6 +230,18 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
               </div>
 
               <div className="flex items-center gap-1 shrink-0 pl-1">
+                {popoutView && fg.activeViewId && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (fg.activeViewId) popoutView(fg.activeViewId);
+                    }}
+                    title="별도 OS 브라우저 창으로 분리 (Multi-Monitor Pop-out)"
+                    className="px-2 py-0.5 rounded bg-[var(--rd-accent-teal)]/20 hover:bg-[var(--rd-accent-teal)] text-[var(--rd-accent-teal)] hover:text-black font-mono text-[10px]"
+                  >
+                    Pop-out
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => {

@@ -302,8 +302,16 @@ export interface RedDokiaFloatingGroup {
 }
 
 /**
- * `solveLayoutGeometry`가 반환하는 전체 워크벤치 가상 픽셀 기하학 계산 결과
+ * 멀티 모니터 분리용 네이티브 브라우저 팝아웃 윈도우(`window.open` Portal) 상태 (SPEC 20)
  */
+export interface RedDokiaPopoutWindow {
+  /** 팝아웃된 뷰 ID */
+  viewId: string;
+  /** 초기 창 너비 (px) */
+  width: number;
+  /** 초기 창 높이 (px) */
+  height: number;
+}
 export interface SolvedGeometry {
   /** 모든 트리 노드(`SplitNode` + `GroupNode`)의 ID별 사각형 좌표 맵 */
   nodeRects: Record<string, Rect>;
@@ -644,6 +652,8 @@ export interface RedDokiaController {
   dockViewToEdge: (viewId: string, slot: EdgeSlot) => void;
   /** 특정 뷰를 그리드에서 분리하여 Zero-Unmount 플로팅 창으로 띄웁니다. */
   floatView: (viewId: string, rect?: Partial<Rect>) => void;
+  /** 특정 뷰를 멀티 모니터용 별도 OS 브라우저 창(`window.open` Portal)으로 분리하여 띄웁니다 (SPEC 20). */
+  popoutView: (viewId: string, rect?: Partial<Rect>) => void;
   /** 두 그룹의 탭 목록(`views`, `activeViewId`)을 1:1로 맞바꿉니다 (슬롯 정체성 보존). */
   swapGroups: (sourceGroupId: string, targetGroupId: string) => void;
   /** 특정 그룹의 접힘(Collapse) 상태를 토글합니다. */
