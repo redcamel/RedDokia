@@ -1,0 +1,495 @@
+import type {
+  GroupGeometry,
+  LayoutNode,
+  Rect,
+  RedDokiaFloatingGroup,
+  SashGeometry,
+  SashIntersectionGeometry,
+  SolvedGeometry,
+  ViewGeometry
+} from '../types';
+import { getEffectiveMinSize, isSubtreeCollapsed } from './treeOps';
+
+export const SASH_THICKNESS = 4;
+export const CORNER_SASH_SIZE = 14;
+export const TAB_HEADER_HEIGHT = 40;
+
+const MAX_TREE_DEPTH = 32;
+const MAX_SPLIT_CHILDREN = 32;
+const SCRATCH_STRIDE = MAX_SPLIT_CHILDREN;
+
+/**
+ * 고빈도(120fps Sash 리사이즈 등) 실행 구간에서 힙 할당 및 GC 부하를 방지하기 위한
+ * 정적 TypedArray 스크래치 버퍼 (트리 깊이별 슬롯 분리)
+ */
+const _scratchCollapsedFlags = new Uint8Array(MAX_TREE_DEPTH * SCRATCH_STRIDE);
+const _scratchAllocatedSizes = new Float64Array(MAX_TREE_DEPTH * SCRATCH_STRIDE);
+
+export function createSolvedGeometryBuffer(): SolvedGeometry {
+  return {
+    nodeRects: Object.create(null),
+    groupRects: Object.create(null),
+    viewRects: Object.create(null),
+    sashes: [],
+    intersections: []
+  };
+}
+
+function setOrMutateRect(
+  map: Record<string, Rect>,
+  id: string,
+  top: number,
+  left: number,
+  width: number,
+  height: number,
+  reuseInPlace: boolean
+): void {
+  const existing = reuseInPlace ? map[id] : undefined;
+  if (existing) {
+    existing.top = top;
+    existing.left = left;
+    existing.width = width;
+    existing.height = height;
+  } else {
+    map[id] = { top, left, width, height };
+  }
+}
+
+export function solveLayoutGeometry(
+  rootNode: LayoutNode | null | undefined,
+  containerRect: Rect,
+  targetBuffer?: SolvedGeometry,
+  maximizedGroupId?: string | null,
+  islandGap = 0,
+  floatingGroups?: RedDokiaFloatingGroup[]
+): SolvedGeometry {
+  const reuseInPlace = Boolean(targetBuffer);
+  const out: SolvedGeometry = targetBuffer || {
+    nodeRects: {},
+    groupRects: {},
+    viewRects: {},
+    sashes: [],
+    intersections: []
+  };
+
+  const nodeRects = out.nodeRects;
+  const groupRects = out.groupRects;
+  const viewRects = out.viewRects;
+  const sashes = out.sashes;
+  const intersections = out.intersections;
+
+  if (reuseInPlace) {
+    for (const viewId in viewRects) {
+      viewRects[viewId].visible = false;
+      viewRects[viewId].floating = false;
+      viewRects[viewId].zOrder = 0;
+    }
+  }
+
+  let sashCount = 0;
+  const gapInset = islandGap > 0 ? Math.max(1, Math.round(islandGap * 0.5)) : 0;
+
+  if (maximizedGroupId && rootNode) {
+    function traverseMaximized(node: LayoutNode): void {
+      if (node.type === 'group') {
+        const isMaxTarget = node.id === maximizedGroupId;
+        const gTop = isMaxTarget ? containerRect.top : 0;
+        const gLeft = isMaxTarget ? containerRect.left : 0;
+        const gWidth = isMaxTarget ? containerRect.width : 0;
+        const gHeight = isMaxTarget ? containerRect.height : 0;
+        const isCollapsed = !isMaxTarget;
+
+        setOrMutateRect(nodeRects, node.id, gTop, gLeft, gWidth, gHeight, reuseInPlace);
+
+        const existingGroup = reuseInPlace ? groupRects[node.id] : undefined;
+        if (existingGroup) {
+          existingGroup.top = gTop;
+          existingGroup.left = gLeft;
+          existingGroup.width = gWidth;
+          existingGroup.height = gHeight;
+          existingGroup.collapsed = isCollapsed;
+          existingGroup.node = node;
+        } else {
+          groupRects[node.id] = {
+            top: gTop,
+            left: gLeft,
+            width: gWidth,
+            height: gHeight,
+            collapsed: isCollapsed,
+            node
+          };
+        }
+
+        if (isMaxTarget && node.activeViewId) {
+          const vTop = gTop + TAB_HEADER_HEIGHT;
+          const vLeft = gLeft;
+          const vWidth = gWidth > 0 ? gWidth : 0;
+          const vHeight = gHeight > TAB_HEADER_HEIGHT ? gHeight - TAB_HEADER_HEIGHT : 0;
+          const existingView = reuseInPlace ? viewRects[node.activeViewId] : undefined;
+          if (existingView) {
+            existingView.top = vTop;
+            existingView.left = vLeft;
+            existingView.width = vWidth;
+            existingView.height = vHeight;
+            existingView.groupId = node.id;
+            existingView.visible = true;
+            existingView.floating = false;
+            existingView.zOrder = 0;
+          } else {
+            viewRects[node.activeViewId] = {
+              top: vTop,
+              left: vLeft,
+              width: vWidth,
+              height: vHeight,
+              groupId: node.id,
+              visible: true,
+              floating: false,
+              zOrder: 0
+            };
+          }
+        }
+        return;
+      }
+
+      setOrMutateRect(
+        nodeRects,
+        node.id,
+        containerRect.top,
+        containerRect.left,
+        containerRect.width,
+        containerRect.height,
+        reuseInPlace
+      );
+      for (let i = 0; i < node.children.length; i++) {
+        traverseMaximized(node.children[i]);
+      }
+    }
+
+    traverseMaximized(rootNode);
+    if (sashes.length > 0) sashes.length = 0;
+    if (intersections.length > 0) intersections.length = 0;
+    return out;
+  }
+
+  function traverse(
+    node: LayoutNode | null | undefined,
+    top: number,
+    left: number,
+    width: number,
+    height: number,
+    depth: number
+  ): void {
+    if (!node) return;
+
+    setOrMutateRect(nodeRects, node.id, top, left, width, height, reuseInPlace);
+
+    if (node.type === 'group') {
+      const isProtectedCenter = Boolean(node.isCenterRootGroup);
+      const isCollapsed =
+        !isProtectedCenter &&
+        (Boolean(node.collapsed) ||
+          Boolean(node.edgeSlot && node.views.length === 0) ||
+          width <= 1 ||
+          height <= 1);
+
+      // 아일랜드 간격(islandGap) 적용: 그룹 외곽을 gapInset만큼 안쪽으로 수축하여 떠 있는 Island 시각 효과 부여
+      const gTop = !isCollapsed && gapInset > 0 ? top + gapInset : top;
+      const gLeft = !isCollapsed && gapInset > 0 ? left + gapInset : left;
+      const gWidth =
+        !isCollapsed && gapInset > 0 ? Math.max(0, width - gapInset * 2) : width;
+      const gHeight =
+        !isCollapsed && gapInset > 0 ? Math.max(0, height - gapInset * 2) : height;
+
+      const existingGroup = reuseInPlace ? groupRects[node.id] : undefined;
+      if (existingGroup) {
+        existingGroup.top = gTop;
+        existingGroup.left = gLeft;
+        existingGroup.width = gWidth;
+        existingGroup.height = gHeight;
+        existingGroup.collapsed = isCollapsed;
+        existingGroup.node = node;
+      } else {
+        const gGeom: GroupGeometry = {
+          top: gTop,
+          left: gLeft,
+          width: gWidth,
+          height: gHeight,
+          collapsed: isCollapsed,
+          node
+        };
+        groupRects[node.id] = gGeom;
+      }
+
+      if (!isCollapsed && node.activeViewId) {
+        const borderOffset = gapInset > 0 ? 1 : 0;
+        const vTop = gTop + TAB_HEADER_HEIGHT;
+        const vLeft = gLeft + borderOffset;
+        const vWidth = gWidth > borderOffset * 2 ? gWidth - borderOffset * 2 : 0;
+        const vHeight =
+          gHeight > TAB_HEADER_HEIGHT + borderOffset
+            ? gHeight - TAB_HEADER_HEIGHT - borderOffset
+            : 0;
+        const existingView = reuseInPlace ? viewRects[node.activeViewId] : undefined;
+        if (existingView) {
+          existingView.top = vTop;
+          existingView.left = vLeft;
+          existingView.width = vWidth;
+          existingView.height = vHeight;
+          existingView.groupId = node.id;
+          existingView.visible = true;
+          existingView.floating = false;
+          existingView.zOrder = 0;
+        } else {
+          const vGeom: ViewGeometry = {
+            top: vTop,
+            left: vLeft,
+            width: vWidth,
+            height: vHeight,
+            groupId: node.id,
+            visible: true,
+            floating: false,
+            zOrder: 0
+          };
+          viewRects[node.activeViewId] = vGeom;
+        }
+      }
+      return;
+    }
+
+    const children = node.children;
+    const childCount = children.length;
+    if (childCount === 0) return;
+
+    const isHoriz = node.orientation === 'horizontal';
+    const totalSpace = isHoriz ? width : height;
+    const baseOffset = depth < MAX_TREE_DEPTH ? depth * SCRATCH_STRIDE : 0;
+
+    let activeCount = 0;
+    let rawSum = 0;
+    let lastActiveIdx = -1;
+
+    for (let i = 0; i < childCount; i++) {
+      const c = children[i];
+      const collapsed = isSubtreeCollapsed(c);
+      _scratchCollapsedFlags[baseOffset + i] = collapsed ? 1 : 0;
+      if (!collapsed) {
+        activeCount++;
+        const sz = c.size || 200;
+        rawSum += sz > 40 ? sz : 40;
+        lastActiveIdx = i;
+      }
+    }
+
+    if (activeCount === 0 || (node.collapsed && !node.isCenterStage)) {
+      for (let i = 0; i < childCount; i++) {
+        traverse(children[i], top, left, 0, 0, depth + 1);
+      }
+      return;
+    }
+
+    let offset = 0;
+    const safeRawSum = rawSum || 1;
+    const equalShare = totalSpace / activeCount;
+
+    for (let i = 0; i < childCount; i++) {
+      if (_scratchCollapsedFlags[baseOffset + i] === 1) {
+        _scratchAllocatedSizes[baseOffset + i] = 0;
+        continue;
+      }
+      const child = children[i];
+      if (i === lastActiveIdx) {
+        const rem = totalSpace - offset;
+        _scratchAllocatedSizes[baseOffset + i] = rem > 0 ? rem : 0;
+      } else {
+        const childBaseSize = child.size || 200;
+        const clampedSize = childBaseSize > 40 ? childBaseSize : 40;
+        const ratio = clampedSize / safeRawSum;
+        const rawMin = getEffectiveMinSize(child, node.orientation);
+        const minPx = rawMin < equalShare ? rawMin : equalShare;
+        const rawMax = child.constraints?.maxSize || totalSpace;
+        const rounded = Math.round(totalSpace * ratio);
+        let computed = rounded > minPx ? rounded : minPx;
+        if (computed > rawMax) computed = rawMax;
+        _scratchAllocatedSizes[baseOffset + i] = computed;
+        offset += computed;
+      }
+    }
+
+    let cursor = isHoriz ? left : top;
+    const effectiveSashSize = Math.max(SASH_THICKNESS, islandGap);
+    const halfSash = effectiveSashSize / 2;
+
+    for (let i = 0; i < childCount; i++) {
+      const child = children[i];
+      const collapsed = _scratchCollapsedFlags[baseOffset + i] === 1;
+      const span = collapsed ? 0 : _scratchAllocatedSizes[baseOffset + i];
+
+      if (isHoriz) {
+        traverse(child, top, cursor, span, height, depth + 1);
+      } else {
+        traverse(child, cursor, left, width, span, depth + 1);
+      }
+
+      if (!collapsed) {
+        let nextVisibleIdx = -1;
+        for (let j = i + 1; j < childCount; j++) {
+          if (_scratchCollapsedFlags[baseOffset + j] === 0) {
+            nextVisibleIdx = j;
+            break;
+          }
+        }
+
+        if (nextVisibleIdx !== -1) {
+          const sTop = isHoriz ? top : cursor + span - halfSash;
+          const sLeft = isHoriz ? cursor + span - halfSash : left;
+          const sWidth = isHoriz ? effectiveSashSize : width;
+          const sHeight = isHoriz ? height : effectiveSashSize;
+          const sashId = `sash-${node.id}-${i}-${nextVisibleIdx}`;
+          const afterId = children[nextVisibleIdx].id;
+
+          if (reuseInPlace && sashCount < sashes.length) {
+            const existingSash = sashes[sashCount];
+            existingSash.id = sashId;
+            existingSash.splitId = node.id;
+            existingSash.orientation = node.orientation;
+            existingSash.beforeId = child.id;
+            existingSash.afterId = afterId;
+            existingSash.rect.top = sTop;
+            existingSash.rect.left = sLeft;
+            existingSash.rect.width = sWidth;
+            existingSash.rect.height = sHeight;
+          } else {
+            const newSash: SashGeometry = {
+              id: sashId,
+              splitId: node.id,
+              orientation: node.orientation,
+              beforeId: child.id,
+              afterId,
+              rect: { top: sTop, left: sLeft, width: sWidth, height: sHeight }
+            };
+            if (sashCount < sashes.length) {
+              sashes[sashCount] = newSash;
+            } else {
+              sashes.push(newSash);
+            }
+          }
+          sashCount++;
+        }
+      }
+
+      cursor += span;
+    }
+  }
+
+  traverse(
+    rootNode,
+    containerRect.top,
+    containerRect.left,
+    containerRect.width,
+    containerRect.height,
+    0
+  );
+
+  if (sashes.length > sashCount) {
+    sashes.length = sashCount;
+  }
+
+  // SPEC 09: 수평/수직 Sash 직교 교차점(2D Corner Intersection) Zero-Allocation 자동 감지
+  let intersectionCount = 0;
+  const halfCorner = CORNER_SASH_SIZE * 0.5;
+  const tolerance = 6;
+
+  for (let i = 0; i < sashCount; i++) {
+    const hSash = sashes[i];
+    if (hSash.orientation !== 'horizontal') continue;
+    const cx = hSash.rect.left + hSash.rect.width * 0.5;
+
+    for (let j = 0; j < sashCount; j++) {
+      const vSash = sashes[j];
+      if (vSash.orientation !== 'vertical') continue;
+      const cy = vSash.rect.top + vSash.rect.height * 0.5;
+
+      if (
+        cx >= vSash.rect.left - tolerance &&
+        cx <= vSash.rect.left + vSash.rect.width + tolerance &&
+        cy >= hSash.rect.top - tolerance &&
+        cy <= hSash.rect.top + hSash.rect.height + tolerance
+      ) {
+        const cornerId = `corner-${hSash.id}-${vSash.id}`;
+        const cTop = Math.round(cy - halfCorner);
+        const cLeft = Math.round(cx - halfCorner);
+
+        if (reuseInPlace && intersectionCount < intersections.length) {
+          const existingCorner = intersections[intersectionCount];
+          existingCorner.id = cornerId;
+          existingCorner.horizSash = hSash;
+          existingCorner.vertSash = vSash;
+          existingCorner.rect.top = cTop;
+          existingCorner.rect.left = cLeft;
+          existingCorner.rect.width = CORNER_SASH_SIZE;
+          existingCorner.rect.height = CORNER_SASH_SIZE;
+        } else {
+          const newCorner: SashIntersectionGeometry = {
+            id: cornerId,
+            horizSash: hSash,
+            vertSash: vSash,
+            rect: {
+              top: cTop,
+              left: cLeft,
+              width: CORNER_SASH_SIZE,
+              height: CORNER_SASH_SIZE
+            }
+          };
+          if (intersectionCount < intersections.length) {
+            intersections[intersectionCount] = newCorner;
+          } else {
+            intersections.push(newCorner);
+          }
+        }
+        intersectionCount++;
+      }
+    }
+  }
+
+  if (intersections.length > intersectionCount) {
+    intersections.length = intersectionCount;
+  }
+
+  // SPEC 10: Zero-Unmount 플로팅 그룹의 활성 뷰 좌표를 단일 뷰 포털로 투영
+  if (floatingGroups && floatingGroups.length > 0) {
+    for (let i = 0; i < floatingGroups.length; i++) {
+      const fg = floatingGroups[i];
+      if (!fg.activeViewId) continue;
+      const vTop = fg.top + TAB_HEADER_HEIGHT;
+      const vLeft = fg.left + 1;
+      const vWidth = fg.width > 2 ? fg.width - 2 : 0;
+      const vHeight =
+        fg.height > TAB_HEADER_HEIGHT + 1 ? fg.height - TAB_HEADER_HEIGHT - 1 : 0;
+
+      const existingView = reuseInPlace ? viewRects[fg.activeViewId] : undefined;
+      if (existingView) {
+        existingView.top = vTop;
+        existingView.left = vLeft;
+        existingView.width = vWidth;
+        existingView.height = vHeight;
+        existingView.groupId = fg.id;
+        existingView.visible = true;
+        existingView.floating = true;
+        existingView.zOrder = fg.zOrder || i + 1;
+      } else {
+        viewRects[fg.activeViewId] = {
+          top: vTop,
+          left: vLeft,
+          width: vWidth,
+          height: vHeight,
+          groupId: fg.id,
+          visible: true,
+          floating: true,
+          zOrder: fg.zOrder || i + 1
+        };
+      }
+    }
+  }
+
+  return out;
+}

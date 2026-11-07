@@ -1,0 +1,235 @@
+import type {
+  DockHitTarget,
+  DockZone,
+  EdgeSlot,
+  GroupGeometry,
+  Rect
+} from '../types';
+import { TAB_HEADER_HEIGHT } from './geometrySolver';
+
+/**
+ * 탭 드래그 중 pointermove 고빈도 실행 구간에서 힙 할당을 방지하기 위한 재사용 히트 타겟 생성기
+ */
+export function createDockHitTargetBuffer(): DockHitTarget {
+  return {
+    kind: 'none',
+    groupId: null,
+    zone: null,
+    edgeSlot: null,
+    tabInsertIndex: null,
+    previewRect: { top: 0, left: 0, width: 0, height: 0 }
+  };
+}
+
+const _defaultHitBuffer: DockHitTarget = createDockHitTargetBuffer();
+
+function resetHitBuffer(out: DockHitTarget): DockHitTarget {
+  out.kind = 'none';
+  out.groupId = null;
+  out.zone = null;
+  out.edgeSlot = null;
+  out.tabInsertIndex = null;
+  out.previewRect.top = 0;
+  out.previewRect.left = 0;
+  out.previewRect.width = 0;
+  out.previewRect.height = 0;
+  return out;
+}
+
+const ROOT_EDGE_MARGIN = 8;
+const ROOT_TOP_EDGE_MARGIN = 5;
+
+/**
+ * 포인터 좌표(컨테이너 상대 좌표)를 기반으로
+ * 1) 5-Corner Edge 슬롯 (`edge-slot`)
+ * 2) 워크벤치 최외곽 전체 분할 영역 (`root-zone`)
+ * 3) 그룹 상단 탭 헤더 순서 삽입 (`tab-bar`)
+ * 4) 그룹 내부 5-Zone 도킹 영역 (`group-zone`)
+ * 을 Zero-Allocation으로 계산합니다.
+ */
+export function hitTestDockTarget(
+  localX: number,
+  localY: number,
+  containerWidth: number,
+  containerHeight: number,
+  groupRects: Record<string, GroupGeometry>,
+  edgeHoverSlot: EdgeSlot | null = null,
+  targetBuffer: DockHitTarget = _defaultHitBuffer
+): DockHitTarget {
+  const out = resetHitBuffer(targetBuffer);
+
+  if (edgeHoverSlot) {
+    out.kind = 'edge-slot';
+    out.edgeSlot = edgeHoverSlot;
+    if (edgeHoverSlot === 'left-top') {
+      out.previewRect.top = 0;
+      out.previewRect.left = 0;
+      out.previewRect.width = Math.min(260, Math.round(containerWidth * 0.25));
+      out.previewRect.height = Math.round(containerHeight * 0.5);
+    } else if (edgeHoverSlot === 'left-bottom') {
+      out.previewRect.top = Math.round(containerHeight * 0.5);
+      out.previewRect.left = 0;
+      out.previewRect.width = Math.min(260, Math.round(containerWidth * 0.25));
+      out.previewRect.height = Math.round(containerHeight * 0.5);
+    } else if (edgeHoverSlot === 'right-top') {
+      const w = Math.min(260, Math.round(containerWidth * 0.25));
+      out.previewRect.top = 0;
+      out.previewRect.left = containerWidth - w;
+      out.previewRect.width = w;
+      out.previewRect.height = Math.round(containerHeight * 0.5);
+    } else if (edgeHoverSlot === 'right-bottom') {
+      const w = Math.min(260, Math.round(containerWidth * 0.25));
+      out.previewRect.top = Math.round(containerHeight * 0.5);
+      out.previewRect.left = containerWidth - w;
+      out.previewRect.width = w;
+      out.previewRect.height = Math.round(containerHeight * 0.5);
+    } else if (edgeHoverSlot === 'bottom') {
+      const h = Math.min(220, Math.round(containerHeight * 0.32));
+      out.previewRect.top = containerHeight - h;
+      out.previewRect.left = 0;
+      out.previewRect.width = containerWidth;
+      out.previewRect.height = h;
+    }
+    return out;
+  }
+
+  if (
+    localX < 0 ||
+    localY < 0 ||
+    localX > containerWidth ||
+    localY > containerHeight
+  ) {
+    return out;
+  }
+
+  // 2순위: 컨테이너 최외곽 경계 진입 시 워크벤치 전체 폭/높이 분할(root-zone) 판별
+  if (localY <= ROOT_TOP_EDGE_MARGIN) {
+    out.kind = 'root-zone';
+    out.zone = 'top';
+    out.previewRect.top = 0;
+    out.previewRect.left = 0;
+    out.previewRect.width = containerWidth;
+    out.previewRect.height = Math.round(containerHeight * 0.22);
+    return out;
+  }
+  if (localY >= containerHeight - ROOT_EDGE_MARGIN) {
+    const h = Math.round(containerHeight * 0.22);
+    out.kind = 'root-zone';
+    out.zone = 'bottom';
+    out.previewRect.top = containerHeight - h;
+    out.previewRect.left = 0;
+    out.previewRect.width = containerWidth;
+    out.previewRect.height = h;
+    return out;
+  }
+  if (localX <= ROOT_EDGE_MARGIN) {
+    out.kind = 'root-zone';
+    out.zone = 'left';
+    out.previewRect.top = 0;
+    out.previewRect.left = 0;
+    out.previewRect.width = Math.round(containerWidth * 0.22);
+    out.previewRect.height = containerHeight;
+    return out;
+  }
+  if (localX >= containerWidth - ROOT_EDGE_MARGIN) {
+    const w = Math.round(containerWidth * 0.22);
+    out.kind = 'root-zone';
+    out.zone = 'right';
+    out.previewRect.top = 0;
+    out.previewRect.left = containerWidth - w;
+    out.previewRect.width = w;
+    out.previewRect.height = containerHeight;
+    return out;
+  }
+
+  for (const gId in groupRects) {
+    const g = groupRects[gId];
+    if (g.collapsed || g.width <= 1 || g.height <= 1) continue;
+
+    if (
+      localX >= g.left &&
+      localX <= g.left + g.width &&
+      localY >= g.top &&
+      localY <= g.top + g.height
+    ) {
+      // 그룹 상단 탭 헤더 영역 진입 시 탭 순서 삽입(tab-bar) 판별
+      if (localY <= g.top + TAB_HEADER_HEIGHT) {
+        const viewCount = g.node.views.length;
+        const approxTabWidth = 128;
+        const offsetX = Math.max(0, localX - g.left - 6);
+        const insertIdx = Math.min(
+          viewCount,
+          Math.max(0, Math.floor((offsetX + approxTabWidth * 0.5) / approxTabWidth))
+        );
+
+        out.kind = 'tab-bar';
+        out.groupId = gId;
+        out.tabInsertIndex = insertIdx;
+
+        const indicatorLeft = Math.min(
+          g.left + g.width - 8,
+          g.left + 6 + insertIdx * approxTabWidth
+        );
+        out.previewRect.top = g.top + 4;
+        out.previewRect.left = indicatorLeft;
+        out.previewRect.width = 4;
+        out.previewRect.height = TAB_HEADER_HEIGHT - 8;
+        return out;
+      }
+
+      const bodyTop = g.top + TAB_HEADER_HEIGHT;
+      const bodyHeight = Math.max(1, g.height - TAB_HEADER_HEIGHT);
+      const relX = (localX - g.left) / g.width;
+      const relY = (localY - bodyTop) / bodyHeight;
+      const edgeThreshold = 0.25;
+
+      let zone: DockZone = 'center';
+      if (relX < edgeThreshold) {
+        zone = 'left';
+      } else if (relX > 1 - edgeThreshold) {
+        zone = 'right';
+      } else if (relY < edgeThreshold) {
+        zone = 'top';
+      } else if (relY > 1 - edgeThreshold) {
+        zone = 'bottom';
+      }
+
+      out.kind = 'group-zone';
+      out.groupId = gId;
+      out.zone = zone;
+
+      const p: Rect = out.previewRect;
+      if (zone === 'center') {
+        p.top = g.top;
+        p.left = g.left;
+        p.width = g.width;
+        p.height = g.height;
+      } else if (zone === 'left') {
+        p.top = g.top;
+        p.left = g.left;
+        p.width = Math.round(g.width * 0.5);
+        p.height = g.height;
+      } else if (zone === 'right') {
+        const halfW = Math.round(g.width * 0.5);
+        p.top = g.top;
+        p.left = g.left + g.width - halfW;
+        p.width = halfW;
+        p.height = g.height;
+      } else if (zone === 'top') {
+        p.top = g.top;
+        p.left = g.left;
+        p.width = g.width;
+        p.height = Math.round(g.height * 0.5);
+      } else {
+        const halfH = Math.round(g.height * 0.5);
+        p.top = g.top + g.height - halfH;
+        p.left = g.left;
+        p.width = g.width;
+        p.height = halfH;
+      }
+      return out;
+    }
+  }
+
+  return out;
+}
