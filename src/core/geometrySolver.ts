@@ -24,6 +24,8 @@ const SCRATCH_STRIDE = MAX_SPLIT_CHILDREN;
  */
 const _scratchCollapsedFlags = new Uint8Array(MAX_TREE_DEPTH * SCRATCH_STRIDE);
 const _scratchAllocatedSizes = new Float64Array(MAX_TREE_DEPTH * SCRATCH_STRIDE);
+const _scratchMinSizes = new Float64Array(MAX_TREE_DEPTH * SCRATCH_STRIDE);
+const _scratchMaxSizes = new Float64Array(MAX_TREE_DEPTH * SCRATCH_STRIDE);
 
 export function createSolvedGeometryBuffer(): SolvedGeometry {
   return {
@@ -287,32 +289,116 @@ export function solveLayoutGeometry(
       return;
     }
 
-    let offset = 0;
     const safeRawSum = rawSum || 1;
     const equalShare = totalSpace / activeCount;
+    let allocatedSum = 0;
 
+    // SPEC 13 Pass 1: 마지막 자식을 포함한 모든 활성 자식에 동일한 비례 크기 및 [minPx, maxPx] 클램핑 적용
     for (let i = 0; i < childCount; i++) {
-      if (_scratchCollapsedFlags[baseOffset + i] === 1) {
-        _scratchAllocatedSizes[baseOffset + i] = 0;
+      const slot = baseOffset + i;
+      if (_scratchCollapsedFlags[slot] === 1) {
+        _scratchAllocatedSizes[slot] = 0;
+        _scratchMinSizes[slot] = 0;
+        _scratchMaxSizes[slot] = 0;
         continue;
       }
       const child = children[i];
-      if (i === lastActiveIdx) {
-        const rem = totalSpace - offset;
-        _scratchAllocatedSizes[baseOffset + i] = rem > 0 ? rem : 0;
+      const childBaseSize = child.size || 200;
+      const clampedSize = childBaseSize > 40 ? childBaseSize : 40;
+      const ratio = clampedSize / safeRawSum;
+      const rawMin = getEffectiveMinSize(child, node.orientation);
+      const minPx = rawMin < equalShare ? rawMin : equalShare;
+      const rawMax = child.constraints?.maxSize || totalSpace;
+      const maxPx = rawMax > minPx ? rawMax : minPx;
+
+      _scratchMinSizes[slot] = minPx;
+      _scratchMaxSizes[slot] = maxPx;
+
+      let computed = totalSpace * ratio;
+      if (computed < minPx) computed = minPx;
+      if (computed > maxPx) computed = maxPx;
+
+      _scratchAllocatedSizes[slot] = computed;
+      allocatedSum += computed;
+    }
+
+    // SPEC 13 Pass 2: minSize/maxSize 클램핑으로 발생한 과부족(Deficit / Surplus)을 여유(Slack)가 있는 자식들에게 공평하게 재분배
+    for (let pass = 0; pass < 2; pass++) {
+      const diff = totalSpace - allocatedSum;
+      if (diff > 0.5) {
+        let growableSlack = 0;
+        for (let i = 0; i < childCount; i++) {
+          const slot = baseOffset + i;
+          if (_scratchCollapsedFlags[slot] === 1) continue;
+          const room = _scratchMaxSizes[slot] - _scratchAllocatedSizes[slot];
+          if (room > 0) growableSlack += room;
+        }
+        if (growableSlack <= 0) break;
+        const distribute = diff < growableSlack ? diff : growableSlack;
+        allocatedSum = 0;
+        for (let i = 0; i < childCount; i++) {
+          const slot = baseOffset + i;
+          if (_scratchCollapsedFlags[slot] === 1) continue;
+          const room = _scratchMaxSizes[slot] - _scratchAllocatedSizes[slot];
+          if (room > 0) {
+            _scratchAllocatedSizes[slot] += distribute * (room / growableSlack);
+          }
+          allocatedSum += _scratchAllocatedSizes[slot];
+        }
+      } else if (diff < -0.5) {
+        const deficit = -diff;
+        let shrinkableSlack = 0;
+        for (let i = 0; i < childCount; i++) {
+          const slot = baseOffset + i;
+          if (_scratchCollapsedFlags[slot] === 1) continue;
+          const room = _scratchAllocatedSizes[slot] - _scratchMinSizes[slot];
+          if (room > 0) shrinkableSlack += room;
+        }
+        if (shrinkableSlack <= 0) break;
+        const reclaim = deficit < shrinkableSlack ? deficit : shrinkableSlack;
+        allocatedSum = 0;
+        for (let i = 0; i < childCount; i++) {
+          const slot = baseOffset + i;
+          if (_scratchCollapsedFlags[slot] === 1) continue;
+          const room = _scratchAllocatedSizes[slot] - _scratchMinSizes[slot];
+          if (room > 0) {
+            _scratchAllocatedSizes[slot] -= reclaim * (room / shrinkableSlack);
+          }
+          allocatedSum += _scratchAllocatedSizes[slot];
+        }
       } else {
-        const childBaseSize = child.size || 200;
-        const clampedSize = childBaseSize > 40 ? childBaseSize : 40;
-        const ratio = clampedSize / safeRawSum;
-        const rawMin = getEffectiveMinSize(child, node.orientation);
-        const minPx = rawMin < equalShare ? rawMin : equalShare;
-        const rawMax = child.constraints?.maxSize || totalSpace;
-        const rounded = Math.round(totalSpace * ratio);
-        let computed = rounded > minPx ? rounded : minPx;
-        if (computed > rawMax) computed = rawMax;
-        _scratchAllocatedSizes[baseOffset + i] = computed;
-        offset += computed;
+        break;
       }
+    }
+
+    // SPEC 13 Pass 3: 정수 픽셀 반올림 및 서브픽셀 잔여 오차(±1~2px) 정렬
+    let roundedSum = 0;
+    for (let i = 0; i < childCount; i++) {
+      const slot = baseOffset + i;
+      if (_scratchCollapsedFlags[slot] === 1) continue;
+      const r = Math.max(0, Math.round(_scratchAllocatedSizes[slot]));
+      _scratchAllocatedSizes[slot] = r;
+      roundedSum += r;
+    }
+
+    const remainder = totalSpace - roundedSum;
+    if (remainder !== 0 && lastActiveIdx !== -1) {
+      let targetIdx = lastActiveIdx;
+      for (let i = childCount - 1; i >= 0; i--) {
+        const slot = baseOffset + i;
+        if (_scratchCollapsedFlags[slot] === 1) continue;
+        const cur = _scratchAllocatedSizes[slot];
+        if (
+          (remainder > 0 && cur + remainder <= _scratchMaxSizes[slot]) ||
+          (remainder < 0 && cur + remainder >= _scratchMinSizes[slot])
+        ) {
+          targetIdx = i;
+          break;
+        }
+      }
+      const targetSlot = baseOffset + targetIdx;
+      const adjusted = _scratchAllocatedSizes[targetSlot] + remainder;
+      _scratchAllocatedSizes[targetSlot] = adjusted > 0 ? adjusted : 0;
     }
 
     let cursor = isHoriz ? left : top;

@@ -51,7 +51,7 @@ export function WorkbenchEdgeBar({
         isDraggingTab ? 'hover:bg-[#3574F0]/20' : ''
       }`}
     >
-      <div className="text-[10px] font-mono text-[#6F737A]">{label}</div>
+      <div className="text-[10px] font-mono ws-themed-muted">{label}</div>
       {edgeGroup &&
         edgeGroup.views.map(vId => {
           const v = views[vId];
@@ -63,8 +63,8 @@ export function WorkbenchEdgeBar({
               onClick={() => toggleGroupCollapse(edgeGroup.id)}
               className={`p-2 rounded-lg transition-all ${
                 isActive
-                  ? 'bg-[#3574F0]/25 text-[#56A8F5] border border-[#3574F0]/40'
-                  : 'text-[#868A91] hover:text-[#DFE1E5] hover:bg-[#393B40]'
+                  ? 'bg-[#3574F0]/25 text-[#3574F0] border border-[#3574F0]/40'
+                  : 'ws-themed-muted hover:bg-[#3574F0]/15'
               }`}
               title={v?.title || vId}
             >
@@ -79,10 +79,13 @@ export function WorkbenchEdgeBar({
     <aside
       className={`ws-themed-stripe w-12 ${
         isLeft ? 'border-r' : 'border-l'
-      } border-[#393B40] flex flex-col justify-between items-center py-1 px-0.5 shrink-0 z-20`}
+      } flex flex-col justify-between items-center py-1 px-0.5 shrink-0 z-20`}
     >
       {renderBucket(topGroup, topSlot, isLeft ? 'L-TOP' : 'R-TOP')}
-      <div className="w-8 h-px bg-slate-700/80 my-1" />
+      <div
+        style={{ backgroundColor: 'var(--rd-border, #393B40)' }}
+        className="w-8 h-px my-1"
+      />
       {renderBucket(bottomGroup, bottomSlot, isLeft ? 'L-BTM' : 'R-BTM')}
     </aside>
   );

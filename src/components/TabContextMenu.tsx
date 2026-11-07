@@ -9,13 +9,15 @@ import type {
 } from '../types';
 import { ViewIcon } from './ViewIcon';
 
+export interface TabContextMenuState {
+  x: number;
+  y: number;
+  viewId: string;
+  groupId: string;
+}
+
 export interface TabContextMenuProps {
-  menu: {
-    x: number;
-    y: number;
-    viewId: string;
-    groupId: string;
-  };
+  menu: TabContextMenuState;
   views: Record<string, RedDokiaViewSpec>;
   controller: RedDokiaController;
   onCloseMenu: () => void;
@@ -61,9 +63,12 @@ export function TabContextMenu({
       style={{
         position: 'fixed',
         top: menu.y,
-        left: menu.x
+        left: menu.x,
+        backgroundColor: 'var(--rd-panel-bg, #25262A)',
+        borderColor: 'var(--rd-border, #393B40)',
+        color: 'var(--rd-text-main, #DFE1E5)'
       }}
-      className="z-50 w-52 rounded-lg bg-[#25262A] border border-[#393B40] shadow-2xl py-1 text-xs text-[#DFE1E5]"
+      className="ws-themed-popover z-50 w-52 rounded-lg border shadow-2xl py-1 text-xs"
     >
       <button
         type="button"
@@ -101,10 +106,13 @@ export function TabContextMenu({
         }}
         className="w-full px-3 py-1.5 text-left flex items-center gap-2 hover:bg-[#3574F0]/20"
       >
-        <X className="w-3.5 h-3.5 text-[#868A91]" />
+        <X className="w-3.5 h-3.5 ws-themed-muted" />
         <span>다른 탭 모두 닫기</span>
       </button>
-      <div className="my-1 border-t border-[#393B40]" />
+      <div
+        style={{ borderColor: 'var(--rd-border, #393B40)' }}
+        className="my-1 border-t"
+      />
       <button
         type="button"
         onClick={() => {
@@ -127,7 +135,10 @@ export function TabContextMenu({
         <Rows className="w-3.5 h-3.5 text-[#00CDD7]" />
         <span>하단으로 분할 이동</span>
       </button>
-      <div className="my-1 border-t border-[#393B40]" />
+      <div
+        style={{ borderColor: 'var(--rd-border, #393B40)' }}
+        className="my-1 border-t"
+      />
       {menu.groupId.startsWith('float-') ? (
         <button
           type="button"
@@ -149,7 +160,7 @@ export function TabContextMenu({
           }}
           className="w-full px-3 py-1.5 text-left flex items-center gap-2 hover:bg-[#3574F0]/20"
         >
-          <ExternalLink className="w-3.5 h-3.5 text-amber-300" />
+          <ExternalLink className="w-3.5 h-3.5 text-amber-400" />
           <span>플로팅 창으로 분리 (Float)</span>
         </button>
       )}
@@ -169,11 +180,17 @@ export function TabContextMenu({
 
       {customItems && customItems.length > 0 && (
         <>
-          <div className="my-1 border-t border-[#393B40]" />
+          <div
+            style={{ borderColor: 'var(--rd-border, #393B40)' }}
+            className="my-1 border-t"
+          />
           {customItems.map(item => (
             <React.Fragment key={item.id}>
               {item.dividerBefore && (
-                <div className="my-1 border-t border-[#393B40]" />
+                <div
+                  style={{ borderColor: 'var(--rd-border, #393B40)' }}
+                  className="my-1 border-t"
+                />
               )}
               <button
                 type="button"
@@ -182,7 +199,7 @@ export function TabContextMenu({
                   onCloseMenu();
                 }}
                 className={`w-full px-3 py-1.5 text-left flex items-center gap-2 hover:bg-[#3574F0]/20 ${
-                  item.danger ? 'text-rose-300' : 'text-[#DFE1E5]'
+                  item.danger ? 'text-rose-400' : ''
                 }`}
               >
                 {item.icon ? (

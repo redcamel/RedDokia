@@ -145,12 +145,31 @@ export function applySashAxisDelta(
   const afterNode = children[afterIdx];
   const totalPairPx = initialBeforePx + initialAfterPx;
 
-  if (initialBeforePx + delta < minBefore * 0.45 && canSnapBefore) {
+  let totalShrinkRoomBefore = 0;
+  for (let i = beforeIdx; i >= 0; i--) {
+    const idx = slotOffset + i;
+    if (_sashActiveMask[idx] === 0) continue;
+    const room = _sashInitialPx[idx] - _sashMinPx[idx];
+    if (room > 0) totalShrinkRoomBefore += room;
+  }
+
+  let totalShrinkRoomAfter = 0;
+  for (let i = afterIdx; i < childCount; i++) {
+    const idx = slotOffset + i;
+    if (_sashActiveMask[idx] === 0) continue;
+    const room = _sashInitialPx[idx] - _sashMinPx[idx];
+    if (room > 0) totalShrinkRoomAfter += room;
+  }
+
+  const overPushLeft = -delta - totalShrinkRoomBefore;
+  const overPushRight = delta - totalShrinkRoomAfter;
+
+  if (delta < 0 && overPushLeft > minBefore * 0.55 && canSnapBefore) {
     beforeNode.collapsed = true;
     beforeNode.cachedSize = initialBeforePx;
     afterNode.collapsed = false;
     afterNode.size = totalPairPx;
-  } else if (initialAfterPx - delta < minAfter * 0.45 && canSnapAfter) {
+  } else if (delta > 0 && overPushRight > minAfter * 0.55 && canSnapAfter) {
     afterNode.collapsed = true;
     afterNode.cachedSize = initialAfterPx;
     beforeNode.collapsed = false;

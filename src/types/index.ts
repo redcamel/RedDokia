@@ -442,6 +442,12 @@ export interface RedDokiaViewSpec<TParams = Record<string, any>> {
   dirty?: boolean;
   /** 탭 고정 여부 (`true`일 경우 닫기 버튼이 숨겨지고 일괄 닫기에서 보호됨) */
   pinned?: boolean;
+  /**
+   * 비활성 백그라운드 탭 상태에서도 초기 부팅 즉시 마운트할지 여부.
+   * - `false` (기본값): 탭이 그룹 또는 플로팅 창에서 최초 1회 활성(`activeViewId`)될 때 Lazy Mount한 뒤 언마운트 없이 Keep-Alive 유지
+   * - `true`: 그룹에 소속되어 있다면 비활성 탭이더라도 즉시 마운트
+   */
+  eagerMount?: boolean;
   /** 뷰 컴포넌트에 전달할 커스텀 파라미터 객체 (파일 경로, 엔티티 ID, 카메라 모드 등) */
   params?: TParams;
   /** 이 뷰를 렌더링할 React 컴포넌트 (지정 시 별도 `renderView` 없이 데이터 주입만으로 자동 렌더링) */
@@ -522,6 +528,34 @@ export interface RedDokiaLayoutState {
   runtimeViews?: Record<string, RedDokiaViewMetadataPatch>;
   /** 스토리지 직렬화 포맷 및 사용자 정의 스키마 버전 */
   version?: string;
+}
+
+/**
+ * `controller.exportLayoutJson()` 및 `importLayoutJson()`이 사용하는 전체 상태 무손실 직렬화 스냅샷 포맷 (`SPEC 15`)
+ */
+export interface RedDokiaSerializedSnapshot {
+  /** RedDokia 전체 스냅샷 포맷 식별자 */
+  __reddokiaSnapshot: true;
+  /** 스토리지/스키마 버전 */
+  version: string;
+  /** 활성 테마 ID */
+  wsTheme: string;
+  /** 좌/우/하단 EdgeBar 표시 여부 */
+  edgeBars: {
+    left: boolean;
+    right: boolean;
+    bottom: boolean;
+  };
+  /** 하단 상태바 표시 여부 */
+  statusBarVisible: boolean;
+  /** 마지막 포커스된 그룹 ID */
+  activeGroupId: string;
+  /** 루트 레이아웃 분할 트리 */
+  rootGrid: SplitNode;
+  /** 플로팅 윈도우 그룹 목록 */
+  floatingGroups?: RedDokiaFloatingGroup[];
+  /** 동적 뷰 및 런타임 탭 상태 패치 맵 */
+  runtimeViews?: Record<string, RedDokiaViewMetadataPatch>;
 }
 
 /**

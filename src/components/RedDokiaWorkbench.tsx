@@ -7,14 +7,7 @@ import React, {
   useRef,
   useState
 } from 'react';
-import {
-  Check,
-  ChevronDown,
-  GripVertical,
-  Minimize2,
-  Pin,
-  X
-} from 'lucide-react';
+import { Check } from 'lucide-react';
 import type {
   DockZone,
   EdgeSlot,
@@ -28,6 +21,7 @@ import type {
   RedDokiaLayoutState,
   RedDokiaOpenViewOptions,
   RedDokiaResizeEvent,
+  RedDokiaSerializedSnapshot,
   RedDokiaViewMetadataPatch,
   RedDokiaViewSpec,
   RedDokiaWorkbenchProps,
@@ -54,7 +48,6 @@ import {
   reconcileRestoredTree,
   reorderGroupViewInTree,
   scanEdgeGroups,
-  serializeLayoutTree,
   swapGroupsInTree,
   toggleEdgeSlotInTree,
   toggleNodeCollapseInTree
@@ -69,12 +62,15 @@ import {
   applySashAxisDelta,
   prepareSashAxisSession
 } from '../core/sashResizeController';
+import { useWorkbenchShortcuts } from '../hooks/useWorkbenchShortcuts';
 import { ViewIcon } from './ViewIcon';
 import { WorkbenchTopBar } from './WorkbenchTopBar';
 import { WorkbenchEdgeBar } from './WorkbenchEdgeBar';
 import { WorkbenchStatusBar } from './WorkbenchStatusBar';
 import { TabContextMenu } from './TabContextMenu';
 import { CommandPaletteModal } from './CommandPaletteModal';
+import { GridGroupView } from './GridGroupView';
+import { FloatingWindowLayer } from './FloatingWindowLayer';
 
 export const RedDokiaWorkbench = forwardRef<RedDokiaController, RedDokiaWorkbenchProps>(
   function RedDokiaWorkbench(
@@ -176,98 +172,178 @@ export const RedDokiaWorkbench = forwardRef<RedDokiaController, RedDokiaWorkbenc
       [baseViews]
     );
 
+    const parseAndReconcileSnapshot = useCallback(
+      (
+        rawInput: string | Record<string, any>,
+        requireVersionMatch: boolean,
+        existingState?: RedDokiaLayoutState
+      ): RedDokiaLayoutState | null => {
+        try {
+          const parsed =
+            typeof rawInput === 'string' ? JSON.parse(rawInput) : rawInput;
+          if (!parsed || typeof parsed !== 'object') return null;
+
+          const targetVersion = String(storageVersion);
+
+          // Case 1: 전체 스냅샷 포맷 (RedDokiaSerializedSnapshot 또는 localStorage 포맷)
+          if (parsed.rootGrid && typeof parsed.rootGrid === 'object') {
+            const savedVersion = String(parsed.version ?? '1');
+            if (requireVersionMatch && savedVersion !== targetVersion) {
+              return null;
+            }
+
+            const restoredTree = deserializeLayoutTree(
+              JSON.stringify(parsed.rootGrid),
+              fallbackTreeFactory
+            );
+            if (!restoredTree) return null;
+
+            const validViewIds = new Set<string>(Object.keys(baseViews));
+            let sanitizedRuntimeViews:
+              | Record<string, RedDokiaViewMetadataPatch>
+              | undefined;
+
+            if (parsed.runtimeViews && typeof parsed.runtimeViews === 'object') {
+              for (const vId in parsed.runtimeViews) {
+                const patch = parsed.runtimeViews[vId] as
+                  | RedDokiaViewMetadataPatch
+                  | undefined;
+                if (!patch) continue;
+                const isBaseView = Boolean(baseViews[vId]);
+                const hasValidTemplate = Boolean(
+                  patch.templateId && baseViews[patch.templateId]
+                );
+                const hasDirectComp = Boolean(dynamicComponentMapRef.current[vId]);
+                if (isBaseView || hasValidTemplate || hasDirectComp) {
+                  if (!sanitizedRuntimeViews) sanitizedRuntimeViews = {};
+                  sanitizedRuntimeViews[vId] = patch;
+                  validViewIds.add(vId);
+                }
+              }
+            }
+
+            const reconciledTree = reconcileRestoredTree(
+              restoredTree,
+              validViewIds,
+              fallbackTreeFactory
+            );
+
+            let restoredFloating: RedDokiaFloatingGroup[] | undefined;
+            if (Array.isArray(parsed.floatingGroups)) {
+              const cleanFloating: RedDokiaFloatingGroup[] = [];
+              for (let i = 0; i < parsed.floatingGroups.length; i++) {
+                const fg = parsed.floatingGroups[i] as RedDokiaFloatingGroup;
+                if (!fg || !Array.isArray(fg.views)) continue;
+                const validFgViews = fg.views.filter(v => validViewIds.has(v));
+                if (validFgViews.length > 0) {
+                  cleanFloating.push({
+                    ...fg,
+                    views: validFgViews,
+                    activeViewId:
+                      fg.activeViewId && validFgViews.includes(fg.activeViewId)
+                        ? fg.activeViewId
+                        : validFgViews[0]
+                  });
+                }
+              }
+              if (cleanFloating.length > 0) {
+                restoredFloating = cleanFloating;
+              }
+            }
+
+            return {
+              version: targetVersion,
+              wsTheme: parsed.wsTheme || existingState?.wsTheme || defaultThemeId,
+              edgeBars: parsed.edgeBars ||
+                existingState?.edgeBars || {
+                  left: true,
+                  right: true,
+                  bottom: true
+                },
+              statusBarVisible:
+                typeof parsed.statusBarVisible === 'boolean'
+                  ? parsed.statusBarVisible
+                  : existingState?.statusBarVisible ?? showStatusBar,
+              activeGroupId:
+                parsed.activeGroupId ||
+                existingState?.activeGroupId ||
+                defaultActiveGroupId,
+              maximizedGroupId: null,
+              rootGrid: reconciledTree,
+              floatingGroups: restoredFloating,
+              runtimeViews: sanitizedRuntimeViews
+                ? pruneClosedDynamicViews(
+                    reconciledTree,
+                    sanitizedRuntimeViews,
+                    restoredFloating
+                  )
+                : undefined
+            };
+          }
+
+          // Case 2: 레거시 단일 SplitNode 트리 포맷 하위 호환 지원
+          if (parsed.type === 'split' && !requireVersionMatch) {
+            const restoredTree = deserializeLayoutTree(
+              typeof rawInput === 'string' ? rawInput : JSON.stringify(parsed),
+              fallbackTreeFactory
+            );
+            if (!restoredTree) return null;
+            const validViewIds = new Set<string>(Object.keys(baseViews));
+            const currentRuntime = existingState?.runtimeViews;
+            if (currentRuntime) {
+              for (const vId in currentRuntime) {
+                validViewIds.add(vId);
+              }
+            }
+            const reconciledTree = reconcileRestoredTree(
+              restoredTree,
+              validViewIds,
+              fallbackTreeFactory
+            );
+            return {
+              version: targetVersion,
+              wsTheme: existingState?.wsTheme || defaultThemeId,
+              edgeBars: existingState?.edgeBars || {
+                left: true,
+                right: true,
+                bottom: true
+              },
+              statusBarVisible: existingState?.statusBarVisible ?? showStatusBar,
+              activeGroupId: existingState?.activeGroupId || defaultActiveGroupId,
+              maximizedGroupId: null,
+              rootGrid: reconciledTree,
+              floatingGroups: existingState?.floatingGroups,
+              runtimeViews: pruneClosedDynamicViews(
+                reconciledTree,
+                currentRuntime,
+                existingState?.floatingGroups
+              )
+            };
+          }
+        } catch {
+          // Ignore invalid JSON
+        }
+        return null;
+      },
+      [
+        storageVersion,
+        fallbackTreeFactory,
+        baseViews,
+        defaultThemeId,
+        showStatusBar,
+        defaultActiveGroupId,
+        pruneClosedDynamicViews
+      ]
+    );
+
     const [layoutState, setLayoutState] = useState<RedDokiaLayoutState>(() => {
       const targetVersion = String(storageVersion);
       if (storageKey && typeof window !== 'undefined') {
         try {
           const raw = window.localStorage.getItem(storageKey);
           if (raw) {
-            const parsed = JSON.parse(raw);
-            const savedVersion = String(parsed?.version ?? '1');
-            if (savedVersion === targetVersion && parsed?.rootGrid) {
-              const restoredTree = deserializeLayoutTree(
-                JSON.stringify(parsed.rootGrid),
-                fallbackTreeFactory
-              );
-              if (restoredTree) {
-                const validViewIds = new Set<string>(Object.keys(baseViews));
-                let sanitizedRuntimeViews:
-                  | Record<string, RedDokiaViewMetadataPatch>
-                  | undefined;
-
-                if (parsed.runtimeViews && typeof parsed.runtimeViews === 'object') {
-                  for (const vId in parsed.runtimeViews) {
-                    const patch = parsed.runtimeViews[vId] as
-                      | RedDokiaViewMetadataPatch
-                      | undefined;
-                    if (!patch) continue;
-                    const isBaseView = Boolean(baseViews[vId]);
-                    const hasValidTemplate = Boolean(
-                      patch.templateId && baseViews[patch.templateId]
-                    );
-                    if (isBaseView || hasValidTemplate) {
-                      if (!sanitizedRuntimeViews) sanitizedRuntimeViews = {};
-                      sanitizedRuntimeViews[vId] = patch;
-                      validViewIds.add(vId);
-                    }
-                  }
-                }
-
-                const reconciledTree = reconcileRestoredTree(
-                  restoredTree,
-                  validViewIds,
-                  fallbackTreeFactory
-                );
-
-                let restoredFloating: RedDokiaFloatingGroup[] | undefined;
-                if (Array.isArray(parsed.floatingGroups)) {
-                  const cleanFloating: RedDokiaFloatingGroup[] = [];
-                  for (let i = 0; i < parsed.floatingGroups.length; i++) {
-                    const fg = parsed.floatingGroups[i] as RedDokiaFloatingGroup;
-                    if (!fg || !Array.isArray(fg.views)) continue;
-                    const validFgViews = fg.views.filter(v => validViewIds.has(v));
-                    if (validFgViews.length > 0) {
-                      cleanFloating.push({
-                        ...fg,
-                        views: validFgViews,
-                        activeViewId:
-                          fg.activeViewId && validFgViews.includes(fg.activeViewId)
-                            ? fg.activeViewId
-                            : validFgViews[0]
-                      });
-                    }
-                  }
-                  if (cleanFloating.length > 0) {
-                    restoredFloating = cleanFloating;
-                  }
-                }
-
-                return {
-                  version: targetVersion,
-                  wsTheme: parsed.wsTheme || defaultThemeId,
-                  edgeBars: parsed.edgeBars || {
-                    left: true,
-                    right: true,
-                    bottom: true
-                  },
-                  statusBarVisible:
-                    typeof parsed.statusBarVisible === 'boolean'
-                      ? parsed.statusBarVisible
-                      : showStatusBar,
-                  activeGroupId: parsed.activeGroupId || defaultActiveGroupId,
-                  maximizedGroupId: null,
-                  rootGrid: reconciledTree,
-                  floatingGroups: restoredFloating,
-                  runtimeViews: sanitizedRuntimeViews
-                    ? pruneClosedDynamicViews(
-                        reconciledTree,
-                        sanitizedRuntimeViews,
-                        restoredFloating
-                      )
-                    : undefined
-                };
-              }
-            }
+            const restored = parseAndReconcileSnapshot(raw, true);
+            if (restored) return restored;
           }
         } catch {
           // Ignore invalid stored state
@@ -1115,26 +1191,29 @@ export const RedDokiaWorkbench = forwardRef<RedDokiaController, RedDokiaWorkbenc
           setSelectedCommandIdx(0);
           setCommandPaletteOpen(true);
         },
-        exportLayoutJson: () => serializeLayoutTree(liveTreeRef.current),
+        exportLayoutJson: () => {
+          const cur = liveStateRef.current;
+          const snapshot: RedDokiaSerializedSnapshot = {
+            __reddokiaSnapshot: true,
+            version: String(cur.version ?? storageVersion),
+            wsTheme: cur.wsTheme,
+            edgeBars: cur.edgeBars,
+            statusBarVisible: cur.statusBarVisible,
+            activeGroupId: cur.activeGroupId,
+            rootGrid: cur.rootGrid,
+            floatingGroups: cur.floatingGroups,
+            runtimeViews: cur.runtimeViews
+          };
+          return JSON.stringify(snapshot, null, 2);
+        },
         importLayoutJson: (json: string) => {
-          const tree = deserializeLayoutTree(json, fallbackTreeFactory);
-          if (!tree) return false;
-          const validIds = new Set<string>(Object.keys(views));
-          const reconciled = reconcileRestoredTree(
-            tree,
-            validIds,
-            fallbackTreeFactory
+          const restored = parseAndReconcileSnapshot(
+            json,
+            false,
+            liveStateRef.current
           );
-          setLayoutState(p => ({
-            ...p,
-            maximizedGroupId: null,
-            rootGrid: reconciled,
-            runtimeViews: pruneClosedDynamicViews(
-              reconciled,
-              p.runtimeViews,
-              p.floatingGroups
-            )
-          }));
+          if (!restored) return false;
+          setLayoutState(restored);
           return true;
         },
         getLayoutState: () => liveStateRef.current
@@ -1155,93 +1234,39 @@ export const RedDokiaWorkbench = forwardRef<RedDokiaController, RedDokiaWorkbenc
         toggleMaximizeGroup,
         equalizeSplit,
         resetLayout,
-        fallbackTreeFactory,
-        views,
-        pruneClosedDynamicViews
+        storageVersion,
+        parseAndReconcileSnapshot
       ]
     );
 
     useImperativeHandle(ref, () => controller, [controller]);
 
-    // SPEC 11: IDE 표준 키보드 네비게이션 (입력창 포커스 가드 포함)
-    useEffect(() => {
-      if (!enableShortcuts) return;
-      const onKeyDown = (e: KeyboardEvent) => {
-        const target = e.target as HTMLElement | null;
-        const isTyping =
-          target &&
-          (target.tagName === 'INPUT' ||
-            target.tagName === 'TEXTAREA' ||
-            target.isContentEditable);
+    // SPEC 11 & SPEC 17: IDE 표준 키보드 네비게이션 (입력창 포커스 가드 포함)
+    const handleToggleCommandPalette = useCallback(() => {
+      setCommandQuery('');
+      setSelectedCommandIdx(0);
+      setCommandPaletteOpen(prev => !prev);
+    }, []);
 
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-          e.preventDefault();
-          setCommandQuery('');
-          setSelectedCommandIdx(0);
-          setCommandPaletteOpen(prev => !prev);
-          return;
-        }
-        if (e.shiftKey && e.key === 'Escape') {
-          e.preventDefault();
-          toggleMaximizeGroup();
-          return;
-        }
-        if (e.key === 'Escape') {
-          setOpenMenu(null);
-          setOpenOverflowGroupId(null);
-          setTabContextMenu(null);
-          setCommandPaletteOpen(false);
-          return;
-        }
+    const handleEscapeAllOverlays = useCallback(() => {
+      setOpenMenu(null);
+      setOpenOverflowGroupId(null);
+      setTabContextMenu(null);
+      setCommandPaletteOpen(false);
+    }, []);
 
-        if (isTyping) return;
-
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
-          e.preventDefault();
-          toggleEdgeSlot('left-top');
-        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'j') {
-          e.preventDefault();
-          toggleEdgeSlot('bottom');
-        } else if (e.altKey && (e.key === ']' || e.key === '[' || e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
-          e.preventDefault();
-          const activeG = geometry.groupRects[layoutState.activeGroupId]?.node;
-          if (!activeG || activeG.views.length < 2) return;
-          const curIdx = activeG.activeViewId
-            ? activeG.views.indexOf(activeG.activeViewId)
-            : 0;
-          const step = e.key === ']' || e.key === 'ArrowRight' ? 1 : -1;
-          const nextIdx =
-            (curIdx + step + activeG.views.length) % activeG.views.length;
-          const nextViewId = activeG.views[nextIdx];
-          if (nextViewId) {
-            openViewInDocumentGroup(nextViewId, activeG.id);
-          }
-        } else if (e.altKey && e.key.toLowerCase() === 'w') {
-          e.preventDefault();
-          const activeG = geometry.groupRects[layoutState.activeGroupId]?.node;
-          if (activeG?.activeViewId) {
-            closeViewById(activeG.activeViewId);
-          }
-        } else if (e.altKey && e.key.toLowerCase() === 'f') {
-          e.preventDefault();
-          const activeG = geometry.groupRects[layoutState.activeGroupId]?.node;
-          if (activeG?.activeViewId) {
-            floatView(activeG.activeViewId);
-          }
-        }
-      };
-      window.addEventListener('keydown', onKeyDown);
-      return () => window.removeEventListener('keydown', onKeyDown);
-    }, [
+    useWorkbenchShortcuts({
       enableShortcuts,
-      geometry.groupRects,
-      layoutState.activeGroupId,
+      groupRects: geometry.groupRects,
+      activeGroupId: layoutState.activeGroupId,
       toggleEdgeSlot,
       toggleMaximizeGroup,
       openViewInDocumentGroup,
       closeViewById,
-      floatView
-    ]);
+      floatView,
+      onToggleCommandPalette: handleToggleCommandPalette,
+      onEscapeAllOverlays: handleEscapeAllOverlays
+    });
 
     const applyFastDomGeometry = useCallback(
       (workingTree: SplitNode, workingFloating?: RedDokiaFloatingGroup[]) => {
@@ -2009,6 +2034,60 @@ export const RedDokiaWorkbench = forwardRef<RedDokiaController, RedDokiaWorkbenc
     );
 
     const viewIds = useMemo(() => Object.keys(views), [views]);
+
+    // SPEC 12: Lazy Mount + 100% Keep-Alive & 닫힌 뷰 메모리 회수 (openSet ∩ activatedViewsRef)
+    const activatedViewsRef = useRef<Set<string>>(new Set());
+    const mountedViewIds = useMemo<string[]>(() => {
+      const openSet = new Set<string>();
+      const activeSet = activatedViewsRef.current;
+
+      function scanTree(node: LayoutNode) {
+        if (node.type === 'group') {
+          for (let i = 0; i < node.views.length; i++) {
+            const vId = node.views[i];
+            openSet.add(vId);
+            if (node.activeViewId === vId || views[vId]?.eagerMount) {
+              activeSet.add(vId);
+            }
+          }
+        } else {
+          for (let i = 0; i < node.children.length; i++) {
+            scanTree(node.children[i]);
+          }
+        }
+      }
+      scanTree(layoutState.rootGrid);
+
+      if (layoutState.floatingGroups) {
+        for (let i = 0; i < layoutState.floatingGroups.length; i++) {
+          const fg = layoutState.floatingGroups[i];
+          for (let j = 0; j < fg.views.length; j++) {
+            const vId = fg.views[j];
+            openSet.add(vId);
+            if (fg.activeViewId === vId || views[vId]?.eagerMount) {
+              activeSet.add(vId);
+            }
+          }
+        }
+      }
+
+      for (const trackedId of activeSet) {
+        if (!openSet.has(trackedId)) {
+          activeSet.delete(trackedId);
+          delete viewDomRefs.current[trackedId];
+          delete prevViewDimsRef.current[trackedId];
+        }
+      }
+
+      const result: string[] = [];
+      for (let i = 0; i < viewIds.length; i++) {
+        const vId = viewIds[i];
+        if (openSet.has(vId) && activeSet.has(vId)) {
+          result.push(vId);
+        }
+      }
+      return result;
+    }, [layoutState.rootGrid, layoutState.floatingGroups, views, viewIds]);
     const groupRectList = useMemo(
       () => Object.values(geometry.groupRects),
       [geometry.groupRects]
@@ -2149,6 +2228,70 @@ export const RedDokiaWorkbench = forwardRef<RedDokiaController, RedDokiaWorkbenc
 
     const visibleGroupCount = groupRectList.filter(g => !g.collapsed).length;
 
+    const handleActivateGroup = useCallback((groupId: string) => {
+      setLayoutState(p => ({ ...p, activeGroupId: groupId }));
+    }, []);
+
+    const handleActivateGridTab = useCallback(
+      (groupId: string, viewId: string) => {
+        setLayoutState(prev => {
+          const clone = cloneLayoutTree(prev.rootGrid);
+          function activate(n: LayoutNode) {
+            if (n.type === 'group' && n.id === groupId) {
+              n.activeViewId = viewId;
+            } else if (n.type === 'split') {
+              for (let i = 0; i < n.children.length; i++) {
+                activate(n.children[i]);
+              }
+            }
+          }
+          activate(clone);
+          return {
+            ...prev,
+            activeGroupId: groupId,
+            rootGrid: clone
+          };
+        });
+      },
+      []
+    );
+
+    const handleActivateFloatingTab = useCallback(
+      (floatingId: string, viewId: string) => {
+        setLayoutState(prev => ({
+          ...prev,
+          activeGroupId: floatingId,
+          floatingGroups: prev.floatingGroups?.map(item =>
+            item.id === floatingId ? { ...item, activeViewId: viewId } : item
+          )
+        }));
+      },
+      []
+    );
+
+    const rootCssVars = useMemo(
+      () =>
+        ({
+          backgroundColor: activeTheme.shellBg,
+          color: activeTheme.textMain,
+          '--rd-shell-bg': activeTheme.shellBg,
+          '--rd-toolbar-bg': activeTheme.toolbarBg,
+          '--rd-stripe-bg': activeTheme.stripeBg,
+          '--rd-group-header-bg': activeTheme.groupHeaderBg,
+          '--rd-editor-bg': activeTheme.editorBg,
+          '--rd-panel-bg': activeTheme.panelBg,
+          '--rd-border': activeTheme.border,
+          '--rd-accent': activeTheme.accent,
+          '--rd-accent-teal': activeTheme.accentTeal || activeTheme.accent,
+          '--rd-text-main': activeTheme.textMain,
+          '--rd-text-muted': activeTheme.textMuted,
+          '--rd-tab-active-bg': activeTheme.tabActiveBg,
+          '--rd-tab-inactive-bg': activeTheme.tabInactiveBg,
+          '--rd-island-radius': activeTheme.islandRadius
+        }) as React.CSSProperties,
+      [activeTheme]
+    );
+
     return (
       <div
         onClick={() => {
@@ -2156,7 +2299,7 @@ export const RedDokiaWorkbench = forwardRef<RedDokiaController, RedDokiaWorkbenc
           if (openOverflowGroupId) setOpenOverflowGroupId(null);
           if (tabContextMenu) setTabContextMenu(null);
         }}
-        style={{ backgroundColor: activeTheme.shellBg, color: activeTheme.textMain }}
+        style={rootCssVars}
         className="w-full h-full flex-1 min-h-0 flex flex-col overflow-hidden select-none font-sans"
       >
         <style>{`
@@ -2165,6 +2308,8 @@ export const RedDokiaWorkbench = forwardRef<RedDokiaController, RedDokiaWorkbenc
           .ws-themed-group { background-color: ${activeTheme.panelBg} !important; border-color: ${activeTheme.border} !important; border-radius: ${activeTheme.islandRadius} !important; }
           .ws-themed-tabbar { background-color: ${activeTheme.groupHeaderBg} !important; border-color: ${activeTheme.border} !important; }
           .ws-themed-editor { background-color: ${activeTheme.editorBg} !important; color: ${activeTheme.textMain} !important; }
+          .ws-themed-popover { background-color: ${activeTheme.panelBg} !important; border-color: ${activeTheme.border} !important; color: ${activeTheme.textMain} !important; }
+          .ws-themed-muted { color: ${activeTheme.textMuted} !important; }
         `}</style>
 
         {showTopBar && (
@@ -2213,549 +2358,53 @@ export const RedDokiaWorkbench = forwardRef<RedDokiaController, RedDokiaWorkbenc
             style={{ backgroundColor: activeTheme.shellBg }}
             className="flex-1 relative overflow-hidden"
           >
-            {groupRectList.map(gRect => {
-              const group = gRect.node;
-              const isMaximized = layoutState.maximizedGroupId === group.id;
-              return (
-                <section
-                  key={group.id}
-                  ref={el => {
-                    groupDomRefs.current[group.id] = el;
-                  }}
-                  onClick={() => setLayoutState(p => ({ ...p, activeGroupId: group.id }))}
-                  style={{
-                    position: 'absolute',
-                    top: gRect.top,
-                    left: gRect.left,
-                    width: gRect.width,
-                    height: gRect.height,
-                    display: gRect.collapsed ? 'none' : 'flex'
-                  }}
-                  className="ws-themed-group flex-col border overflow-hidden shadow-md"
-                >
-                  <div
-                    style={{ height: TAB_HEADER_HEIGHT }}
-                    onDoubleClick={() => toggleMaximizeGroup(group.id)}
-                    onWheel={e => {
-                      if (e.deltaY !== 0) {
-                        e.currentTarget.scrollLeft += e.deltaY;
-                      }
-                    }}
-                    className="ws-themed-tabbar border-b flex items-center justify-between px-1.5 gap-1 shrink-0 relative"
-                  >
-                    <div className="flex items-center gap-1 min-w-0 flex-1 overflow-hidden">
-                      {/* SPEC 08: 그룹 통째 드래그 & 맞바꾸기(Swap) 핸들 */}
-                      {group.views.length > 0 && (
-                        <div
-                          onPointerDown={e => {
-                            if (e.button !== 0) return;
-                            e.stopPropagation();
-                            startDockDragSession(
-                              e,
-                              group.activeViewId || group.views[0],
-                              group.id,
-                              true
-                            );
-                          }}
-                          title="드래그하여 이 그룹 전체 이동 또는 다른 그룹과 위치 맞바꾸기 (Group Drag & Swap)"
-                          className="p-1 rounded hover:bg-white/10 text-[#868A91] hover:text-white cursor-grab active:cursor-grabbing shrink-0"
-                        >
-                          <GripVertical className="w-3.5 h-3.5" />
-                        </div>
-                      )}
-
-                      <div
-                        ref={el => {
-                          tabListDomRefs.current[group.id] = el;
-                        }}
-                        role="tablist"
-                        aria-label={group.id}
-                        className="flex items-center gap-1 min-w-0 overflow-x-auto no-scrollbar"
-                      >
-                        {group.views.map(vId => {
-                          const v = views[vId];
-                          const active = group.activeViewId === vId;
-                          return (
-                            <div
-                              key={vId}
-                              id={`reddokia-tab-${vId}`}
-                              role="tab"
-                              tabIndex={active ? 0 : -1}
-                              aria-selected={active}
-                              aria-controls={`reddokia-panel-${vId}`}
-                              data-reddokia-tab="true"
-                              data-reddokia-tab-id={vId}
-                              onPointerDown={e => handleTabPointerDown(e, vId, group.id)}
-                              onContextMenu={e => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                setTabContextMenu({
-                                  x: e.clientX,
-                                  y: e.clientY,
-                                  viewId: vId,
-                                  groupId: group.id
-                                });
-                              }}
-                              onClick={e => {
-                                e.stopPropagation();
-                                setLayoutState(prev => {
-                                  const clone = cloneLayoutTree(prev.rootGrid);
-                                  function activate(n: LayoutNode) {
-                                    if (n.type === 'group' && n.id === group.id) {
-                                      n.activeViewId = vId;
-                                    } else if (n.type === 'split') {
-                                      for (let i = 0; i < n.children.length; i++) {
-                                        activate(n.children[i]);
-                                      }
-                                    }
-                                  }
-                                  activate(clone);
-                                  return {
-                                    ...prev,
-                                    activeGroupId: group.id,
-                                    rootGrid: clone
-                                  };
-                                });
-                              }}
-                              title="드래그하여 도킹/순서 변경 · 휠클릭 닫기 · 우클릭 메뉴"
-                              style={{
-                                backgroundColor: active
-                                  ? activeTheme.tabActiveBg
-                                  : activeTheme.tabInactiveBg,
-                                color: active
-                                  ? activeTheme.textMain
-                                  : activeTheme.textMuted,
-                                borderTopColor: active
-                                  ? activeTheme.accent
-                                  : 'transparent'
-                              }}
-                              className={`group/tab h-8 px-3 rounded-t-md flex items-center gap-1.5 text-xs cursor-grab active:cursor-grabbing border-t-2 shrink-0 transition-colors ${
-                                active ? 'font-medium' : 'hover:opacity-95'
-                              }`}
-                            >
-                              <ViewIcon
-                                name={v?.icon}
-                                className="w-3.5 h-3.5 shrink-0"
-                              />
-                              <span className="truncate max-w-[160px]">
-                                {v?.title || vId}
-                              </span>
-                              {/* SPEC 07: 메인 탭 배지(badge) 렌더링 */}
-                              {v?.badge && (
-                                <span
-                                  style={{
-                                    backgroundColor: `${activeTheme.accent}26`,
-                                    color:
-                                      activeTheme.accentTeal || activeTheme.accent
-                                  }}
-                                  className="px-1 py-0.2 rounded text-[9px] font-mono font-semibold leading-tight shrink-0"
-                                >
-                                  {v.badge}
-                                </span>
-                              )}
-                              {v?.pinned ? (
-                                <button
-                                  type="button"
-                                  onClick={e => {
-                                    e.stopPropagation();
-                                    togglePinView(vId);
-                                  }}
-                                  title="고정됨 (클릭하여 고정 해제)"
-                                  className="ml-1 text-[#00CDD7] hover:text-white flex items-center justify-center"
-                                >
-                                  <Pin className="w-3 h-3" />
-                                </button>
-                              ) : v?.dirty ? (
-                                v?.closable !== false ? (
-                                  <button
-                                    type="button"
-                                    onClick={e => {
-                                      e.stopPropagation();
-                                      closeViewById(vId);
-                                    }}
-                                    title="저장되지 않은 변경사항 (클릭하여 닫기)"
-                                    className="ml-1 w-3.5 h-3.5 flex items-center justify-center"
-                                  >
-                                    <span className="w-2 h-2 rounded-full bg-[#00CDD7] group-hover/tab:hidden" />
-                                    <X className="w-3 h-3 hidden group-hover/tab:block opacity-80 hover:opacity-100" />
-                                  </button>
-                                ) : (
-                                  <span
-                                    title="저장되지 않은 변경사항"
-                                    className="ml-1 w-2 h-2 rounded-full bg-[#00CDD7]"
-                                  />
-                                )
-                              ) : (
-                                v?.closable !== false && (
-                                  <button
-                                    type="button"
-                                    onClick={e => {
-                                      e.stopPropagation();
-                                      closeViewById(vId);
-                                    }}
-                                    className="opacity-60 hover:opacity-100 ml-1"
-                                  >
-                                    <X className="w-3 h-3" />
-                                  </button>
-                                )
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    <div
-                      onDoubleClick={e => e.stopPropagation()}
-                      className="flex items-center gap-1 shrink-0 pl-1"
-                    >
-                      {/* SPEC 07: 다중 탭 목록 오버플로우 드롭다운(▾) */}
-                      {group.views.length > 1 && (
-                        <div className="relative">
-                          <button
-                            type="button"
-                            onClick={e => {
-                              e.stopPropagation();
-                              setOpenOverflowGroupId(prev =>
-                                prev === group.id ? null : group.id
-                              );
-                            }}
-                            title="열려 있는 전체 탭 목록 보기"
-                            className="px-1.5 py-0.5 rounded hover:bg-white/10 text-[#868A91] hover:text-white flex items-center gap-0.5 font-mono text-[10px]"
-                          >
-                            <span>{group.views.length}</span>
-                            <ChevronDown className="w-3 h-3" />
-                          </button>
-
-                          {openOverflowGroupId === group.id && (
-                            <div
-                              onClick={e => e.stopPropagation()}
-                              className="absolute right-0 top-7 w-52 rounded-lg bg-[#25262A] border border-[#393B40] shadow-2xl py-1 z-50 text-xs"
-                            >
-                              {group.views.map(vId => {
-                                const spec = views[vId];
-                                const isAct = group.activeViewId === vId;
-                                return (
-                                  <div
-                                    key={vId}
-                                    onClick={() => {
-                                      openViewInDocumentGroup(vId, group.id);
-                                      setOpenOverflowGroupId(null);
-                                    }}
-                                    className="px-2.5 py-1.5 flex items-center justify-between gap-2 hover:bg-[#3574F0]/20 cursor-pointer"
-                                  >
-                                    <div className="flex items-center gap-1.5 min-w-0">
-                                      <ViewIcon
-                                        name={spec?.icon}
-                                        className="w-3.5 h-3.5 text-[#3574F0] shrink-0"
-                                      />
-                                      <span
-                                        className={`truncate ${
-                                          isAct ? 'text-white font-semibold' : 'text-[#DFE1E5]'
-                                        }`}
-                                      >
-                                        {spec?.title || vId}
-                                      </span>
-                                      {spec?.dirty && (
-                                        <span className="w-1.5 h-1.5 rounded-full bg-[#00CDD7] shrink-0" />
-                                      )}
-                                    </div>
-                                    <div className="flex items-center gap-1 shrink-0">
-                                      {isAct && <Check className="w-3 h-3 text-[#00CDD7]" />}
-                                      {spec?.closable !== false && !spec?.pinned && (
-                                        <button
-                                          type="button"
-                                          onClick={e => {
-                                            e.stopPropagation();
-                                            closeViewById(vId);
-                                          }}
-                                          className="p-0.5 rounded hover:bg-rose-500/20 text-[#868A91] hover:text-rose-300"
-                                        >
-                                          <X className="w-3 h-3" />
-                                        </button>
-                                      )}
-                                    </div>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          )}
-                        </div>
-                      )}
-
-                      {renderGroupHeaderActions &&
-                        renderGroupHeaderActions({
-                          group,
-                          activeViewId: group.activeViewId,
-                          activeViewSpec: group.activeViewId
-                            ? views[group.activeViewId]
-                            : undefined,
-                          controller
-                        })}
-                      {!group.isCenterRootGroup && !isMaximized && (
-                        <button
-                          type="button"
-                          onClick={e => {
-                            e.stopPropagation();
-                            toggleGroupCollapse(group.id);
-                          }}
-                          className="p-1 rounded hover:bg-[#393B40] text-[#868A91]"
-                          title="패널 접기"
-                        >
-                          <Minimize2 className="w-3.5 h-3.5" />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                  {group.views.length === 0 && (
-                    <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
-                      {renderEmptyCenter ? (
-                        renderEmptyCenter({
-                          controller
-                        })
-                      ) : (
-                        <div className="max-w-md w-full p-5 rounded-2xl bg-[#2B2D30]/90 border border-[#393B40] space-y-3">
-                          <div className="text-sm font-bold text-white">
-                            모든 문서를 닫아도 중앙 컨텐츠 공간은 항상 유지됩니다
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </section>
-              );
-            })}
+            {groupRectList.map(gRect => (
+              <GridGroupView
+                key={gRect.node.id}
+                groupRect={gRect}
+                isMaximized={layoutState.maximizedGroupId === gRect.node.id}
+                views={views}
+                activeTheme={activeTheme}
+                openOverflowGroupId={openOverflowGroupId}
+                setOpenOverflowGroupId={setOpenOverflowGroupId}
+                controller={controller}
+                groupDomRefs={groupDomRefs}
+                tabListDomRefs={tabListDomRefs}
+                onActivateGroup={handleActivateGroup}
+                onActivateTab={handleActivateGridTab}
+                toggleMaximizeGroup={toggleMaximizeGroup}
+                toggleGroupCollapse={toggleGroupCollapse}
+                togglePinView={togglePinView}
+                closeViewById={closeViewById}
+                openViewInDocumentGroup={openViewInDocumentGroup}
+                startDockDragSession={startDockDragSession}
+                handleTabPointerDown={handleTabPointerDown}
+                setTabContextMenu={setTabContextMenu}
+                renderGroupHeaderActions={renderGroupHeaderActions}
+                renderEmptyCenter={renderEmptyCenter}
+              />
+            ))}
 
             {/* SPEC 10 & SPEC 14: Zero-Unmount 플로팅 패널 크롬 레이어 (zIndex: 30 + zOrder*2) */}
-            {layoutState.floatingGroups &&
-              layoutState.floatingGroups.map(fg => {
-                const frameZ = 30 + (fg.zOrder || 1) * 2;
-                return (
-                  <section
-                    key={fg.id}
-                    ref={el => {
-                      floatingGroupDomRefs.current[fg.id] = el;
-                    }}
-                    onPointerDown={() => promoteFloatingWindowFocus(fg.id)}
-                    style={{
-                      position: 'absolute',
-                      top: fg.top,
-                      left: fg.left,
-                      width: fg.width,
-                      height: fg.height,
-                      zIndex: frameZ
-                    }}
-                    className="ws-themed-group flex flex-col border-2 border-[#00CDD7]/60 shadow-2xl overflow-hidden"
-                  >
-                    <div
-                      style={{ height: TAB_HEADER_HEIGHT }}
-                      onPointerDown={e => handleFloatingWindowMoveDown(e, fg)}
-                      onWheel={e => {
-                        if (e.deltaY !== 0) {
-                          e.currentTarget.scrollLeft += e.deltaY;
-                        }
-                      }}
-                      className="ws-themed-tabbar border-b flex items-center justify-between px-2 cursor-move shrink-0"
-                    >
-                      <div className="flex items-center gap-1 min-w-0 overflow-x-auto no-scrollbar">
-                        <span className="px-1.5 py-0.5 rounded bg-[#00CDD7]/20 text-[#00CDD7] font-mono text-[9px] font-bold shrink-0">
-                          FLOAT
-                        </span>
-                        {fg.views.map(vId => {
-                          const v = views[vId];
-                          const active = fg.activeViewId === vId;
-                          return (
-                            <div
-                              key={vId}
-                              role="tab"
-                              tabIndex={active ? 0 : -1}
-                              aria-selected={active}
-                              data-reddokia-tab="true"
-                              data-reddokia-tab-id={vId}
-                              onPointerDown={e => handleTabPointerDown(e, vId, fg.id)}
-                              onContextMenu={e => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                setTabContextMenu({
-                                  x: e.clientX,
-                                  y: e.clientY,
-                                  viewId: vId,
-                                  groupId: fg.id
-                                });
-                              }}
-                              onClick={e => {
-                                e.stopPropagation();
-                                setLayoutState(prev => ({
-                                  ...prev,
-                                  activeGroupId: fg.id,
-                                  floatingGroups: prev.floatingGroups?.map(item =>
-                                    item.id === fg.id
-                                      ? { ...item, activeViewId: vId }
-                                      : item
-                                  )
-                                }));
-                              }}
-                              title="드래그하여 그리드/플로팅 이동 · 휠클릭 닫기 · 우클릭 메뉴"
-                              style={{
-                                backgroundColor: active
-                                  ? activeTheme.tabActiveBg
-                                  : activeTheme.tabInactiveBg,
-                                color: active
-                                  ? activeTheme.textMain
-                                  : activeTheme.textMuted,
-                                borderTopColor: active
-                                  ? activeTheme.accent
-                                  : 'transparent'
-                              }}
-                              className={`group/tab h-8 px-2.5 rounded-t-md flex items-center gap-1.5 text-xs border-t-2 cursor-grab active:cursor-grabbing shrink-0 transition-colors ${
-                                active ? 'font-medium' : 'hover:opacity-95'
-                              }`}
-                            >
-                              <ViewIcon
-                                name={v?.icon}
-                                className="w-3.5 h-3.5 shrink-0"
-                              />
-                              <span className="truncate max-w-[150px]">
-                                {v?.title || vId}
-                              </span>
-                              {v?.badge && (
-                                <span
-                                  style={{
-                                    backgroundColor: `${activeTheme.accent}26`,
-                                    color:
-                                      activeTheme.accentTeal || activeTheme.accent
-                                  }}
-                                  className="px-1 py-0.2 rounded text-[9px] font-mono font-semibold leading-tight shrink-0"
-                                >
-                                  {v.badge}
-                                </span>
-                              )}
-                              {v?.pinned ? (
-                                <button
-                                  type="button"
-                                  onClick={e => {
-                                    e.stopPropagation();
-                                    togglePinView(vId);
-                                  }}
-                                  title="고정됨 (클릭하여 고정 해제)"
-                                  className="ml-1 text-[#00CDD7] hover:text-white flex items-center justify-center"
-                                >
-                                  <Pin className="w-3 h-3" />
-                                </button>
-                              ) : v?.dirty ? (
-                                v?.closable !== false ? (
-                                  <button
-                                    type="button"
-                                    onClick={e => {
-                                      e.stopPropagation();
-                                      closeViewById(vId);
-                                    }}
-                                    title="저장되지 않은 변경사항 (클릭하여 닫기)"
-                                    className="ml-1 w-3.5 h-3.5 flex items-center justify-center"
-                                  >
-                                    <span className="w-2 h-2 rounded-full bg-[#00CDD7] group-hover/tab:hidden" />
-                                    <X className="w-3 h-3 hidden group-hover/tab:block opacity-80 hover:opacity-100" />
-                                  </button>
-                                ) : (
-                                  <span
-                                    title="저장되지 않은 변경사항"
-                                    className="ml-1 w-2 h-2 rounded-full bg-[#00CDD7]"
-                                  />
-                                )
-                              ) : (
-                                v?.closable !== false && (
-                                  <button
-                                    type="button"
-                                    onClick={e => {
-                                      e.stopPropagation();
-                                      closeViewById(vId);
-                                    }}
-                                    className="opacity-60 hover:opacity-100 ml-1"
-                                  >
-                                    <X className="w-3 h-3" />
-                                  </button>
-                                )
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-
-                      <div className="flex items-center gap-1 shrink-0 pl-1">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (fg.activeViewId) {
-                              openViewInDocumentGroup(fg.activeViewId);
-                            }
-                          }}
-                          title="활성 탭을 그리드로 다시 도킹 (Re-dock to Grid)"
-                          className="px-2 py-0.5 rounded bg-[#3574F0]/20 hover:bg-[#3574F0] text-[#56A8F5] hover:text-white font-mono text-[10px]"
-                        >
-                          Dock
-                        </button>
-                        {fg.activeViewId &&
-                          views[fg.activeViewId]?.closable !== false &&
-                          !views[fg.activeViewId]?.pinned && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                if (fg.activeViewId) closeViewById(fg.activeViewId);
-                              }}
-                              title="활성 플로팅 탭 닫기"
-                              className="p-1 rounded hover:bg-rose-500/20 text-[#868A91] hover:text-rose-300"
-                            >
-                              <X className="w-3.5 h-3.5" />
-                            </button>
-                          )}
-                      </div>
-                    </div>
-
-                    <div className="flex-1 pointer-events-none" />
-
-                    {/* SPEC 14: 플로팅 창 8방향(n, s, e, w, nw, ne, sw, se) Direct-DOM 리사이즈 핸들 */}
-                    <div
-                      onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 'n')}
-                      className="absolute top-0 left-3 right-3 h-1.5 cursor-ns-resize z-50"
-                    />
-                    <div
-                      onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 's')}
-                      className="absolute bottom-0 left-3 right-3 h-1.5 cursor-ns-resize z-50"
-                    />
-                    <div
-                      onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 'w')}
-                      className="absolute left-0 top-3 bottom-3 w-1.5 cursor-ew-resize z-50"
-                    />
-                    <div
-                      onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 'e')}
-                      className="absolute right-0 top-3 bottom-3 w-1.5 cursor-ew-resize z-50"
-                    />
-                    <div
-                      onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 'nw')}
-                      className="absolute top-0 left-0 w-3.5 h-3.5 cursor-nwse-resize z-50"
-                    />
-                    <div
-                      onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 'ne')}
-                      className="absolute top-0 right-0 w-3.5 h-3.5 cursor-nesw-resize z-50"
-                    />
-                    <div
-                      onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 'sw')}
-                      className="absolute bottom-0 left-0 w-3.5 h-3.5 cursor-nesw-resize z-50"
-                    />
-                    <div
-                      onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 'se')}
-                      title="드래그하여 플로팅 창 크기 조절 (8방향 지원)"
-                      className="absolute right-0 bottom-0 w-4 h-4 cursor-nwse-resize z-50 flex items-end justify-end p-0.5 text-[#00CDD7]"
-                    >
-                      <div className="w-2 h-2 border-r-2 border-b-2 border-[#00CDD7]" />
-                    </div>
-                  </section>
-                );
-              })}
+            <FloatingWindowLayer
+              floatingGroups={layoutState.floatingGroups}
+              views={views}
+              activeTheme={activeTheme}
+              floatingGroupDomRefs={floatingGroupDomRefs}
+              promoteFloatingWindowFocus={promoteFloatingWindowFocus}
+              handleFloatingWindowMoveDown={handleFloatingWindowMoveDown}
+              handleFloatingWindowResizeDown={handleFloatingWindowResizeDown}
+              handleTabPointerDown={handleTabPointerDown}
+              onActivateFloatingTab={handleActivateFloatingTab}
+              setTabContextMenu={setTabContextMenu}
+              togglePinView={togglePinView}
+              closeViewById={closeViewById}
+              openViewInDocumentGroup={openViewInDocumentGroup}
+            />
 
             {/* 단일 평면 Zero-Unmount 뷰 포털 (그리드 뷰: z-10, 플로팅 뷰: z-(31 + zOrder*2)) */}
             <div className="pointer-events-none absolute inset-0">
-              {viewIds.map(viewId => {
+              {mountedViewIds.map(viewId => {
                 const vRect = geometry.viewRects[viewId];
                 const isVisible = Boolean(vRect && vRect.visible);
                 const vWidth = vRect ? vRect.width : 0;
@@ -2879,7 +2528,7 @@ export const RedDokiaWorkbench = forwardRef<RedDokiaController, RedDokiaWorkbenc
                 }}
                 className="group/corner cursor-move flex items-center justify-center"
               >
-                <div className="w-2.5 h-2.5 rounded-full bg-transparent group-hover/corner:bg-[#00CDD7] group-hover/corner:shadow-[0_0_8px_#00CDD7] transition-all" />
+                <div className="w-2.5 h-2.5 rounded-full bg-transparent group-hover/corner:bg-[var(--rd-accent-teal)] group-hover/corner:shadow-[0_0_8px_var(--rd-accent-teal)] transition-all" />
               </div>
             ))}
 
@@ -2887,11 +2536,11 @@ export const RedDokiaWorkbench = forwardRef<RedDokiaController, RedDokiaWorkbenc
             <div
               ref={dropPreviewDomRef}
               style={{ display: 'none', position: 'absolute' }}
-              className="pointer-events-none z-40 rounded-lg border-2 border-[#00CDD7] bg-[#3574F0]/25 backdrop-blur-[1px] items-center justify-center"
+              className="pointer-events-none z-40 rounded-lg border-2 border-[var(--rd-accent-teal)] bg-[var(--rd-accent)]/25 backdrop-blur-[1px] items-center justify-center"
             >
               <span
                 ref={dropPreviewLabelDomRef}
-                className="px-2.5 py-1 rounded-md bg-[#0D0E11]/90 border border-[#00CDD7]/60 text-[#00CDD7] font-mono text-[11px] font-bold tracking-wider shadow-lg"
+                className="ws-themed-popover px-2.5 py-1 rounded-md border border-[var(--rd-accent-teal)]/60 text-[var(--rd-accent-teal)] font-mono text-[11px] font-bold tracking-wider shadow-lg"
               />
             </div>
           </main>
@@ -2945,11 +2594,11 @@ export const RedDokiaWorkbench = forwardRef<RedDokiaController, RedDokiaWorkbenc
         <div
           ref={dragGhostDomRef}
           style={{ display: 'none', position: 'fixed', top: 0, left: 0 }}
-          className="pointer-events-none z-50 px-3 py-1.5 rounded-md bg-[#1E1F22]/95 border border-[#00CDD7] text-white text-xs font-medium shadow-2xl items-center gap-1.5"
+          className="ws-themed-popover pointer-events-none z-50 px-3 py-1.5 rounded-md border border-[var(--rd-accent-teal)] text-xs font-medium shadow-2xl items-center gap-1.5"
         >
           <ViewIcon
             name={draggingTabInfo ? views[draggingTabInfo.viewId]?.icon : undefined}
-            className="w-3.5 h-3.5 text-[#00CDD7]"
+            className="w-3.5 h-3.5 text-[var(--rd-accent-teal)]"
           />
           <span>
             {draggingTabInfo
@@ -2973,7 +2622,7 @@ export const RedDokiaWorkbench = forwardRef<RedDokiaController, RedDokiaWorkbenc
         )}
 
         {toastMsg && (
-          <div className="fixed bottom-9 right-4 z-50 px-3.5 py-2 rounded-lg bg-[#3574F0] text-white text-xs font-medium shadow-xl flex items-center gap-2">
+          <div className="fixed bottom-9 right-4 z-50 px-3.5 py-2 rounded-lg bg-[var(--rd-accent)] text-white text-xs font-medium shadow-xl flex items-center gap-2">
             <Check className="w-3.5 h-3.5" />
             <span>{toastMsg}</span>
           </div>

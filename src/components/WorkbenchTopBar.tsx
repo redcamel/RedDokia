@@ -55,7 +55,7 @@ export function WorkbenchTopBar({
         <div className="w-6 h-6 rounded-md bg-gradient-to-br from-rose-500 to-[#3574F0] flex items-center justify-center text-xs font-black text-white">
           {logoText}
         </div>
-        <span className="font-semibold text-sm text-[#DFE1E5]">{title}</span>
+        <span className="font-semibold text-sm">{title}</span>
 
         <nav className="hidden lg:flex items-center gap-0.5 ml-2 text-xs relative">
           {(['View', 'Layout'] as const).map(menuKey => (
@@ -68,8 +68,8 @@ export function WorkbenchTopBar({
                 }}
                 className={`px-2 py-1 rounded transition-colors ${
                   openMenu === menuKey
-                    ? 'bg-[#3574F0]/20 text-[#56A8F5]'
-                    : 'text-[#A8ADBD] hover:bg-[#393B40]/60 hover:text-white'
+                    ? 'bg-[#3574F0]/20 text-[#3574F0] font-medium'
+                    : 'ws-themed-muted hover:bg-[#3574F0]/15'
                 }`}
               >
                 {menuKey}
@@ -77,7 +77,7 @@ export function WorkbenchTopBar({
               {openMenu === menuKey && (
                 <div
                   onClick={e => e.stopPropagation()}
-                  className="absolute left-0 top-full mt-1 w-56 rounded-lg bg-[#25262A] border border-[#393B40] shadow-2xl py-1 z-50 text-xs"
+                  className="ws-themed-popover absolute left-0 top-full mt-1 w-56 rounded-lg border shadow-2xl py-1 z-50 text-xs"
                 >
                   {menuKey === 'View' &&
                     viewIds.map(vId => {
@@ -90,7 +90,7 @@ export function WorkbenchTopBar({
                             openViewInDocumentGroup(vId);
                             setOpenMenu(null);
                           }}
-                          className="w-full px-3 py-1.5 text-left flex items-center justify-between hover:bg-[#3574F0]/20 text-[#DFE1E5]"
+                          className="w-full px-3 py-1.5 text-left flex items-center justify-between hover:bg-[#3574F0]/20"
                         >
                           <span className="flex items-center gap-2 truncate">
                             <ViewIcon
@@ -100,7 +100,13 @@ export function WorkbenchTopBar({
                             <span className="truncate">{v?.title || vId}</span>
                           </span>
                           {v?.badge && (
-                            <span className="text-[10px] font-mono px-1 rounded bg-[#393B40] text-[#868A91]">
+                            <span
+                              style={{
+                                backgroundColor: activeTheme.groupHeaderBg,
+                                color: activeTheme.textMuted
+                              }}
+                              className="text-[10px] font-mono px-1 rounded"
+                            >
                               {v.badge}
                             </span>
                           )}
@@ -115,7 +121,7 @@ export function WorkbenchTopBar({
                           quickSplitGroup(activeGroupId, 'horizontal');
                           setOpenMenu(null);
                         }}
-                        className="w-full px-3 py-1.5 text-left hover:bg-[#3574F0]/20 text-[#DFE1E5]"
+                        className="w-full px-3 py-1.5 text-left hover:bg-[#3574F0]/20"
                       >
                         우측 분할 (Split Right)
                       </button>
@@ -125,7 +131,7 @@ export function WorkbenchTopBar({
                           quickSplitGroup(activeGroupId, 'vertical');
                           setOpenMenu(null);
                         }}
-                        className="w-full px-3 py-1.5 text-left hover:bg-[#3574F0]/20 text-[#DFE1E5]"
+                        className="w-full px-3 py-1.5 text-left hover:bg-[#3574F0]/20"
                       >
                         하단 분할 (Split Down)
                       </button>
@@ -135,21 +141,24 @@ export function WorkbenchTopBar({
                           toggleMaximizeGroup();
                           setOpenMenu(null);
                         }}
-                        className="w-full px-3 py-1.5 text-left flex items-center justify-between hover:bg-[#3574F0]/20 text-[#DFE1E5]"
+                        className="w-full px-3 py-1.5 text-left flex items-center justify-between hover:bg-[#3574F0]/20"
                       >
                         <span>그룹 최대화 토글 (Zen Mode)</span>
-                        <span className="text-[10px] font-mono text-[#868A91]">
+                        <span className="text-[10px] font-mono ws-themed-muted">
                           Shift+Esc
                         </span>
                       </button>
-                      <div className="my-1 border-t border-[#393B40]" />
+                      <div
+                        style={{ borderColor: activeTheme.border }}
+                        className="my-1 border-t"
+                      />
                       <button
                         type="button"
                         onClick={() => {
                           resetLayout();
                           setOpenMenu(null);
                         }}
-                        className="w-full px-3 py-1.5 text-left flex items-center gap-1.5 hover:bg-rose-500/20 text-rose-300"
+                        className="w-full px-3 py-1.5 text-left flex items-center gap-1.5 hover:bg-rose-500/20 text-rose-400"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
                         <span>기본 레이아웃 초기화</span>
@@ -171,14 +180,21 @@ export function WorkbenchTopBar({
           onClick={onOpenCommandPalette}
           style={{
             backgroundColor: activeTheme.editorBg,
-            borderColor: activeTheme.border
+            borderColor: activeTheme.border,
+            color: activeTheme.textMuted
           }}
-          className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-md border text-xs text-[#868A91] hover:text-[#DFE1E5] hover:border-[#3574F0]/60 transition-colors"
+          className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-md border text-xs hover:border-[#3574F0]/60 transition-colors"
           title="Command Palette (Ctrl+K)"
         >
           <Search className="w-3.5 h-3.5 text-[#3574F0]" />
           <span>명령어 검색...</span>
-          <kbd className="px-1 py-0.2 rounded bg-[#393B40]/80 text-[10px] font-mono text-[#A8ADBD]">
+          <kbd
+            style={{
+              backgroundColor: activeTheme.groupHeaderBg,
+              color: activeTheme.textMuted
+            }}
+            className="px-1 py-0.2 rounded text-[10px] font-mono"
+          >
             Ctrl+K
           </kbd>
         </button>

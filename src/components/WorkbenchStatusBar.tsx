@@ -48,33 +48,38 @@ export function WorkbenchStatusBar({
             onClick={() => toggleEdgeSlot('bottom')}
             className={`px-2 py-0.5 rounded flex items-center gap-1 font-mono transition-colors ${
               edgeGroups.bottom && !edgeGroups.bottom.collapsed
-                ? 'bg-[#3574F0]/25 text-[#56A8F5] border border-[#3574F0]/40'
-                : 'hover:bg-[#393B40] text-[#868A91] hover:text-[#DFE1E5]'
+                ? 'bg-[#3574F0]/25 text-[#3574F0] border border-[#3574F0]/40'
+                : 'ws-themed-muted hover:bg-[#3574F0]/15'
             }`}
           >
             <Terminal className="w-3 h-3 text-[#3574F0]" />
             <span>Bottom ({edgeGroups.bottom ? edgeGroups.bottom.views.length : 0})</span>
           </button>
         )}
-        <span className="text-[#4E5157]">|</span>
-        <div className="hidden md:flex items-center gap-1 text-[#868A91] font-mono truncate">
+        <span className="ws-themed-muted opacity-50">|</span>
+        <div className="hidden md:flex items-center gap-1 ws-themed-muted font-mono truncate">
           <span>{activeGroupId}</span>
-          <ChevronRight className="w-3 h-3 text-[#5A5D63]" />
-          <span className="text-[#DFE1E5] font-medium">{activeViewTitle}</span>
+          <ChevronRight className="w-3 h-3 opacity-60" />
+          <span
+            style={{ color: activeTheme.textMain }}
+            className="font-medium"
+          >
+            {activeViewTitle}
+          </span>
         </div>
-        <span className="hidden lg:inline text-[#4E5157]">|</span>
-        <span className="hidden lg:flex items-center gap-1 text-emerald-400 font-medium">
+        <span className="hidden lg:inline ws-themed-muted opacity-50">|</span>
+        <span className="hidden lg:flex items-center gap-1 text-emerald-500 font-medium">
           <Zap className="w-3 h-3" />
           <span>Groups: {visibleGroupCount}</span>
         </span>
       </div>
-      <div className="flex items-center gap-2.5 shrink-0 font-mono text-[11px] text-[#868A91]">
+      <div className="flex items-center gap-2.5 shrink-0 font-mono text-[11px] ws-themed-muted">
         {renderStatusBarRight && renderStatusBarRight({ controller })}
-        <span className="hidden sm:inline text-[#A8ADBD]">
+        <span className="hidden sm:inline">
           Theme: {activeTheme.label}
         </span>
-        <span className="hidden sm:inline text-[#4E5157]">|</span>
-        <span className="text-[#6F737A]">
+        <span className="hidden sm:inline opacity-50">|</span>
+        <span>
           {containerSize.width}×{containerSize.height}
         </span>
       </div>

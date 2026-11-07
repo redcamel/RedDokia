@@ -43,13 +43,13 @@ export const REDDOKIA_THEMES: Record<string, RedDokiaTheme> = {
   },
   'ws-light': {
     id: 'ws-light',
-    label: 'WS Light',
+    label: 'WS Light (Islands)',
     shellBg: '#EBECF0',
     toolbarBg: '#F7F8FA',
     stripeBg: '#F7F8FA',
     groupHeaderBg: '#EBECF0',
     editorBg: '#FFFFFF',
-    panelBg: '#F7F8FA',
+    panelBg: '#FFFFFF',
     border: '#D3D5DB',
     accent: '#3574F0',
     accentTeal: '#00959E',
@@ -57,7 +57,26 @@ export const REDDOKIA_THEMES: Record<string, RedDokiaTheme> = {
     textMuted: '#6C707E',
     tabActiveBg: '#FFFFFF',
     tabInactiveBg: '#EBECF0',
-    islandGap: 4,
-    islandRadius: '8px'
+    islandGap: 5,
+    islandRadius: '10px'
+  },
+  'ws-classic-light': {
+    id: 'ws-classic-light',
+    label: 'WS Classic Light',
+    shellBg: '#F2F2F2',
+    toolbarBg: '#F2F2F2',
+    stripeBg: '#F2F2F2',
+    groupHeaderBg: '#E6E6E6',
+    editorBg: '#FFFFFF',
+    panelBg: '#F7F8FA',
+    border: '#D1D1D1',
+    accent: '#2675BF',
+    accentTeal: '#008B94',
+    textMain: '#1E1F22',
+    textMuted: '#6E6E6E',
+    tabActiveBg: '#FFFFFF',
+    tabInactiveBg: '#E6E6E6',
+    islandGap: 0,
+    islandRadius: '0px'
   }
 };
