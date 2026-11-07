@@ -128,28 +128,44 @@ export function TabContextMenu({
         <span>하단으로 분할 이동</span>
       </button>
       <div className="my-1 border-t border-[#393B40]" />
-      <button
-        type="button"
-        onClick={() => {
-          controller.floatView(menu.viewId);
-          onCloseMenu();
-        }}
-        className="w-full px-3 py-1.5 text-left flex items-center gap-2 hover:bg-[#3574F0]/20"
-      >
-        <ExternalLink className="w-3.5 h-3.5 text-amber-300" />
-        <span>플로팅 창으로 분리 (Float)</span>
-      </button>
-      <button
-        type="button"
-        onClick={() => {
-          toggleMaximizeGroup(menu.groupId);
-          onCloseMenu();
-        }}
-        className="w-full px-3 py-1.5 text-left flex items-center gap-2 hover:bg-[#3574F0]/20"
-      >
-        <Maximize2 className="w-3.5 h-3.5 text-[#3574F0]" />
-        <span>그룹 최대화 / 복원</span>
-      </button>
+      {menu.groupId.startsWith('float-') ? (
+        <button
+          type="button"
+          onClick={() => {
+            controller.openView(menu.viewId);
+            onCloseMenu();
+          }}
+          className="w-full px-3 py-1.5 text-left flex items-center gap-2 hover:bg-[#3574F0]/20"
+        >
+          <ExternalLink className="w-3.5 h-3.5 text-[#00CDD7]" />
+          <span>그리드로 다시 도킹 (Re-dock to Grid)</span>
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={() => {
+            controller.floatView(menu.viewId);
+            onCloseMenu();
+          }}
+          className="w-full px-3 py-1.5 text-left flex items-center gap-2 hover:bg-[#3574F0]/20"
+        >
+          <ExternalLink className="w-3.5 h-3.5 text-amber-300" />
+          <span>플로팅 창으로 분리 (Float)</span>
+        </button>
+      )}
+      {!menu.groupId.startsWith('float-') && (
+        <button
+          type="button"
+          onClick={() => {
+            toggleMaximizeGroup(menu.groupId);
+            onCloseMenu();
+          }}
+          className="w-full px-3 py-1.5 text-left flex items-center gap-2 hover:bg-[#3574F0]/20"
+        >
+          <Maximize2 className="w-3.5 h-3.5 text-[#3574F0]" />
+          <span>그룹 최대화 / 복원</span>
+        </button>
+      )}
 
       {customItems && customItems.length > 0 && (
         <>

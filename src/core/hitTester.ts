@@ -3,7 +3,8 @@ import type {
   DockZone,
   EdgeSlot,
   GroupGeometry,
-  Rect
+  Rect,
+  RedDokiaFloatingGroup
 } from '../types';
 import { TAB_HEADER_HEIGHT } from './geometrySolver';
 
@@ -43,8 +44,9 @@ const ROOT_TOP_EDGE_MARGIN = 5;
  * 포인터 좌표(컨테이너 상대 좌표)를 기반으로
  * 1) 5-Corner Edge 슬롯 (`edge-slot`)
  * 2) 워크벤치 최외곽 전체 분할 영역 (`root-zone`)
- * 3) 그룹 상단 탭 헤더 순서 삽입 (`tab-bar`)
- * 4) 그룹 내부 5-Zone 도킹 영역 (`group-zone`)
+ * 3) 상단 플로팅 창 병합 영역 (`floating-group`, `zOrder` 최상단 우선)
+ * 4) 그룹 상단 탭 헤더 순서 삽입 (`tab-bar`)
+ * 5) 그룹 내부 5-Zone 도킹 영역 (`group-zone`)
  * 을 Zero-Allocation으로 계산합니다.
  */
 export function hitTestDockTarget(
@@ -54,7 +56,10 @@ export function hitTestDockTarget(
   containerHeight: number,
   groupRects: Record<string, GroupGeometry>,
   edgeHoverSlot: EdgeSlot | null = null,
-  targetBuffer: DockHitTarget = _defaultHitBuffer
+  targetBuffer: DockHitTarget = _defaultHitBuffer,
+  floatingGroups?: RedDokiaFloatingGroup[],
+  sourceGroupId?: string | null,
+  isGroupDrag = false
 ): DockHitTarget {
   const out = resetHitBuffer(targetBuffer);
 
@@ -140,6 +145,40 @@ export function hitTestDockTarget(
     out.previewRect.width = w;
     out.previewRect.height = containerHeight;
     return out;
+  }
+
+  // 3순위: 개별 탭 드래그 시 떠 있는 다른 플로팅 창(`floating-group`) 히트 판별 (최상위 zOrder 우선)
+  if (!isGroupDrag && floatingGroups && floatingGroups.length > 0) {
+    let bestFg: RedDokiaFloatingGroup | null = null;
+    let bestZ = -Infinity;
+
+    for (let i = 0; i < floatingGroups.length; i++) {
+      const fg = floatingGroups[i];
+      if (!fg || fg.id === sourceGroupId) continue;
+      if (
+        localX >= fg.left &&
+        localX <= fg.left + fg.width &&
+        localY >= fg.top &&
+        localY <= fg.top + fg.height
+      ) {
+        const z = fg.zOrder || 0;
+        if (z >= bestZ) {
+          bestZ = z;
+          bestFg = fg;
+        }
+      }
+    }
+
+    if (bestFg) {
+      out.kind = 'floating-group';
+      out.groupId = bestFg.id;
+      out.zone = 'center';
+      out.previewRect.top = bestFg.top;
+      out.previewRect.left = bestFg.left;
+      out.previewRect.width = bestFg.width;
+      out.previewRect.height = bestFg.height;
+      return out;
+    }
   }
 
   for (const gId in groupRects) {

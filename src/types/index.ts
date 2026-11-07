@@ -318,17 +318,36 @@ export interface SolvedGeometry {
 }
 
 /**
+ * 플로팅 윈도우 8방향 리사이즈 핸들 방향
+ */
+export type FloatingResizeDirection =
+  | 'n'
+  | 's'
+  | 'e'
+  | 'w'
+  | 'nw'
+  | 'ne'
+  | 'sw'
+  | 'se';
+
+/**
  * 탭 드래그 앤 드롭 히트 테스트 결과 유형
  */
-export type DockHitKind = 'none' | 'group-zone' | 'edge-slot' | 'tab-bar' | 'root-zone';
+export type DockHitKind =
+  | 'none'
+  | 'group-zone'
+  | 'edge-slot'
+  | 'tab-bar'
+  | 'root-zone'
+  | 'floating-group';
 
 /**
  * 탭 드래그 중 `hitTestDockTarget`이 계산하는 도킹 타겟 및 프리뷰 사각형 정보
  */
 export interface DockHitTarget {
-  /** 히트 타겟 종류 (`'none'` | `'group-zone'` | `'edge-slot'` | `'tab-bar'` | `'root-zone'`) */
+  /** 히트 타겟 종류 (`'none'` | `'group-zone'` | `'edge-slot'` | `'tab-bar'` | `'root-zone'` | `'floating-group'`) */
   kind: DockHitKind;
-  /** `'group-zone'` 또는 `'tab-bar'`일 때 대상 그룹 ID */
+  /** `'group-zone'`, `'tab-bar'`, 또는 `'floating-group'`일 때 대상 그룹 ID */
   groupId: string | null;
   /** `'group-zone'` 또는 `'root-zone'`일 때 도킹 위치 (`'center'` | `'left'` | `'right'` | `'top'` | `'bottom'`) */
   zone: DockZone | null;
