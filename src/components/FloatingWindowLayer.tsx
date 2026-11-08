@@ -89,14 +89,14 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                   e.currentTarget.scrollLeft += e.deltaY;
                 }
               }}
-              className="ws-themed-tabbar border-b flex items-center justify-between px-2 cursor-move shrink-0"
+              className="ws-themed-tabbar border-b flex items-center justify-between px-2 cursor-move shrink-0 select-none"
             >
               <div
                 role="tablist"
                 aria-label={fg.id}
-                className="flex items-center gap-1 min-w-0 overflow-x-auto no-scrollbar"
+                className="flex items-end h-full pt-1 gap-0.5 min-w-0 overflow-x-auto no-scrollbar"
               >
-                <span className="px-1.5 py-0.5 rounded bg-[var(--rd-accent-teal)]/20 text-[var(--rd-accent-teal)] font-mono text-[9px] font-bold shrink-0">
+                <span className="mb-1.5 mr-1 px-1.5 py-0.5 rounded-[4px] bg-[var(--rd-accent-teal)]/15 border border-[var(--rd-accent-teal)]/30 text-[var(--rd-accent-teal)] font-mono text-[9.5px] font-bold leading-none shrink-0">
                   FLOAT
                 </span>
                 {fg.views.map((vId, idx) => {
@@ -162,19 +162,21 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                         onActivateFloatingTab(fg.id, vId);
                       }}
                       title="드래그하여 그리드/플로팅 이동 · 휠클릭 닫기 · 우클릭 메뉴"
-                      className={`group/tab h-8 px-2.5 rounded-t-md flex items-center gap-1.5 text-xs border-t-2 cursor-grab active:cursor-grabbing shrink-0 transition-colors ${
-                        active ? 'font-medium' : 'hover:opacity-95'
+                      className={`group/tab h-8 pl-2.5 pr-1.5 rounded-t-[6px] flex items-center gap-1.5 text-[12.5px] border-t-2 cursor-grab active:cursor-grabbing shrink-0 transition-colors ${
+                        active ? 'font-semibold' : 'font-medium'
                       }`}
                     >
                       <ViewIcon
                         name={v?.icon}
-                        className="w-3.5 h-3.5 shrink-0"
+                        className={`w-3.5 h-3.5 shrink-0 transition-opacity ${
+                          active ? 'opacity-100' : 'opacity-75 group-hover/tab:opacity-100'
+                        }`}
                       />
                       <span className="truncate max-w-[150px]">
                         {v?.title || vId}
                       </span>
                       {v?.badge && (
-                        <span className="rd-tab-badge px-1 py-0.2 rounded text-[9px] font-mono font-semibold leading-tight shrink-0">
+                        <span className="rd-tab-badge px-1.5 py-0.5 rounded-[4px] text-[10px] font-mono font-semibold leading-none shrink-0">
                           {v.badge}
                         </span>
                       )}
@@ -186,7 +188,7 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                             togglePinView(vId);
                           }}
                           title="고정됨 (클릭하여 고정 해제)"
-                          className="ml-1 text-[var(--rd-accent-teal)] hover:opacity-80 flex items-center justify-center"
+                          className="w-5 h-5 -mr-0.5 rounded-[5px] text-[var(--rd-accent-teal)] hover:bg-[var(--rd-border)]/60 flex items-center justify-center transition-colors"
                         >
                           <Pin className="w-3 h-3" />
                         </button>
@@ -199,16 +201,18 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                               closeViewById(vId);
                             }}
                             title="저장되지 않은 변경사항 (클릭하여 닫기)"
-                            className="ml-1 w-3.5 h-3.5 flex items-center justify-center"
+                            className="w-5 h-5 -mr-0.5 rounded-[5px] hover:bg-[var(--rd-border)]/60 flex items-center justify-center transition-colors"
                           >
                             <span className="w-2 h-2 rounded-full bg-[var(--rd-accent-teal)] group-hover/tab:hidden" />
-                            <X className="w-3 h-3 hidden group-hover/tab:block opacity-80 hover:opacity-100" />
+                            <X className="w-3.5 h-3.5 hidden group-hover/tab:block opacity-80 hover:opacity-100" />
                           </button>
                         ) : (
                           <span
                             title="저장되지 않은 변경사항"
-                            className="ml-1 w-2 h-2 rounded-full bg-[var(--rd-accent-teal)]"
-                          />
+                            className="w-5 h-5 -mr-0.5 flex items-center justify-center"
+                          >
+                            <span className="w-2 h-2 rounded-full bg-[var(--rd-accent-teal)]" />
+                          </span>
                         )
                       ) : (
                         v?.closable !== false && (
@@ -218,9 +222,14 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                               e.stopPropagation();
                               closeViewById(vId);
                             }}
-                            className="opacity-60 hover:opacity-100 ml-1"
+                            title="탭 닫기"
+                            className={`w-5 h-5 -mr-0.5 rounded-[5px] flex items-center justify-center hover:bg-[var(--rd-border)]/70 transition-all ${
+                              active
+                                ? 'opacity-70 hover:opacity-100'
+                                : 'opacity-0 group-hover/tab:opacity-65 hover:!opacity-100'
+                            }`}
                           >
-                            <X className="w-3 h-3" />
+                            <X className="w-3.5 h-3.5" />
                           </button>
                         )
                       )}
@@ -229,7 +238,7 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                 })}
               </div>
 
-              <div className="flex items-center gap-1 shrink-0 pl-1">
+              <div className="flex items-center gap-1 shrink-0 pl-1.5">
                 {popoutView && fg.activeViewId && (
                   <button
                     type="button"
@@ -237,7 +246,7 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                       if (fg.activeViewId) popoutView(fg.activeViewId);
                     }}
                     title="별도 OS 브라우저 창으로 분리 (Multi-Monitor Pop-out)"
-                    className="px-2 py-0.5 rounded bg-[var(--rd-accent-teal)]/20 hover:bg-[var(--rd-accent-teal)] text-[var(--rd-accent-teal)] hover:text-black font-mono text-[10px]"
+                    className="h-6 px-2 rounded-[5px] bg-[var(--rd-accent-teal)]/15 hover:bg-[var(--rd-accent-teal)] text-[var(--rd-accent-teal)] hover:text-black font-mono text-[10.5px] font-medium transition-colors"
                   >
                     Pop-out
                   </button>
@@ -250,7 +259,7 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                     }
                   }}
                   title="활성 탭을 그리드로 다시 도킹 (Re-dock to Grid)"
-                  className="px-2 py-0.5 rounded bg-[var(--rd-accent)]/20 hover:bg-[var(--rd-accent)] text-[var(--rd-accent)] hover:text-white font-mono text-[10px]"
+                  className="h-6 px-2 rounded-[5px] bg-[var(--rd-accent)]/15 hover:bg-[var(--rd-accent)] text-[var(--rd-accent)] hover:text-white font-mono text-[10.5px] font-medium transition-colors"
                 >
                   Dock
                 </button>
@@ -263,7 +272,7 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                         if (fg.activeViewId) closeViewById(fg.activeViewId);
                       }}
                       title="활성 플로팅 탭 닫기"
-                      className="p-1 rounded hover:bg-rose-500/20 ws-themed-muted hover:text-rose-400"
+                      className="w-6 h-6 rounded-[5px] flex items-center justify-center hover:bg-rose-500/20 ws-themed-muted hover:text-rose-400 transition-colors"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>

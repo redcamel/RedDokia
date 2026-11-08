@@ -41,17 +41,18 @@ export function WorkbenchEdgeBar({
   const renderBucket = (
     edgeGroup: GroupNode | null,
     slot: EdgeSlot,
-    label: string
+    alignBottom = false
   ) => (
     <div
       ref={el => {
         edgeBucketDomRefs.current[slot] = el;
       }}
-      className={`flex-1 w-full flex flex-col items-center py-1.5 gap-1.5 rounded transition-colors ${
-        isDraggingTab ? 'hover:bg-[#3574F0]/20' : ''
+      className={`flex-1 w-full flex flex-col items-center ${
+        alignBottom ? 'justify-end' : 'justify-start'
+      } py-1 gap-1 rounded-[6px] transition-colors ${
+        isDraggingTab ? 'hover:bg-[var(--rd-accent)]/15' : ''
       }`}
     >
-      <div className="text-[10px] font-mono ws-themed-muted">{label}</div>
       {edgeGroup &&
         edgeGroup.views.map(vId => {
           const v = views[vId];
@@ -61,13 +62,20 @@ export function WorkbenchEdgeBar({
               key={vId}
               type="button"
               onClick={() => toggleGroupCollapse(edgeGroup.id)}
-              className={`p-2 rounded-lg transition-all ${
+              className={`relative w-8 h-8 rounded-[7px] flex items-center justify-center transition-all ${
                 isActive
-                  ? 'bg-[#3574F0]/25 text-[#3574F0] border border-[#3574F0]/40'
-                  : 'ws-themed-muted hover:bg-[#3574F0]/15'
+                  ? 'bg-[var(--rd-accent)]/15 text-[var(--rd-accent)]'
+                  : 'ws-themed-muted hover:text-[var(--rd-text-main)] hover:bg-[var(--rd-border)]/40'
               }`}
               title={v?.title || vId}
             >
+              {isActive && (
+                <span
+                  className={`absolute ${
+                    isLeft ? '-left-1' : '-right-1'
+                  } top-1/2 -translate-y-1/2 w-[2.5px] h-4 rounded-full bg-[var(--rd-accent)]`}
+                />
+              )}
               <ViewIcon name={v?.icon} className="w-4 h-4" />
             </button>
           );
@@ -77,16 +85,16 @@ export function WorkbenchEdgeBar({
 
   return (
     <aside
-      className={`ws-themed-stripe w-12 ${
+      className={`ws-themed-stripe w-10 ${
         isLeft ? 'border-r' : 'border-l'
-      } flex flex-col justify-between items-center py-1 px-0.5 shrink-0 z-20`}
+      } flex flex-col justify-between items-center py-1.5 px-1 shrink-0 z-20 select-none`}
     >
-      {renderBucket(topGroup, topSlot, isLeft ? 'L-TOP' : 'R-TOP')}
+      {renderBucket(topGroup, topSlot, false)}
       <div
         style={{ backgroundColor: 'var(--rd-border, #393B40)' }}
-        className="w-8 h-px my-1"
+        className="w-5 h-px my-1 opacity-60"
       />
-      {renderBucket(bottomGroup, bottomSlot, isLeft ? 'L-BTM' : 'R-BTM')}
+      {renderBucket(bottomGroup, bottomSlot, true)}
     </aside>
   );
 }

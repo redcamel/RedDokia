@@ -22,7 +22,7 @@ export function CommandPaletteModal({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-start justify-center pt-20 px-4"
+      className="fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px] flex items-start justify-center pt-20 px-4 select-none"
     >
       <div
         onClick={e => e.stopPropagation()}
@@ -31,16 +31,16 @@ export function CommandPaletteModal({
           borderColor: 'var(--rd-border, #393B40)',
           color: 'var(--rd-text-main, #DFE1E5)'
         }}
-        className="ws-themed-popover w-full max-w-lg rounded-xl border shadow-2xl overflow-hidden"
+        className="ws-themed-popover w-full max-w-[540px] rounded-xl border shadow-2xl overflow-hidden"
       >
         <div
           style={{
             backgroundColor: 'var(--rd-editor-bg, #1E1F22)',
             borderColor: 'var(--rd-border, #393B40)'
           }}
-          className="flex items-center gap-2 px-3.5 py-2.5 border-b"
+          className="h-12 flex items-center gap-3 px-4 border-b"
         >
-          <Command className="w-4 h-4 text-[#00CDD7] shrink-0" />
+          <Command className="w-4 h-4 text-[var(--rd-accent-teal)] shrink-0" />
           <input
             autoFocus
             value={query}
@@ -71,21 +71,21 @@ export function CommandPaletteModal({
             }}
             placeholder="명령어, 뷰 이름, 테마 검색... (Enter 실행, Esc 닫기)"
             style={{ color: 'var(--rd-text-main, #DFE1E5)' }}
-            className="flex-1 bg-transparent text-sm focus:outline-none"
+            className="flex-1 bg-transparent text-[13.5px] focus:outline-none"
           />
-          <span
+          <kbd
             style={{
               backgroundColor: 'var(--rd-group-header-bg, #2B2D30)',
               color: 'var(--rd-text-muted, #868A91)'
             }}
-            className="text-[10px] font-mono px-1.5 py-0.5 rounded"
+            className="text-[10px] font-mono px-1.5 py-0.5 rounded-[4px]"
           >
             ESC
-          </span>
+          </kbd>
         </div>
-        <div className="max-h-72 overflow-y-auto p-1.5 space-y-0.5">
+        <div className="max-h-80 overflow-y-auto p-1.5 space-y-0.5">
           {filteredCommands.length === 0 ? (
-            <div className="py-6 text-center text-xs ws-themed-muted">
+            <div className="py-8 text-center text-[12.5px] ws-themed-muted">
               일치하는 명령어가 없습니다.
             </div>
           ) : (
@@ -98,10 +98,10 @@ export function CommandPaletteModal({
                   cmd.action();
                   onClose();
                 }}
-                className={`w-full px-3 py-2 rounded-lg text-left text-xs flex items-center justify-between transition-colors ${
+                className={`w-full px-3 py-2 rounded-[8px] text-left text-[12.5px] flex items-center justify-between gap-3 transition-colors ${
                   idx === selectedIdx
-                    ? 'bg-[#3574F0]/25 border border-[#3574F0]/40'
-                    : 'hover:bg-[#3574F0]/10 border border-transparent'
+                    ? 'bg-[var(--rd-accent)]/20 text-[var(--rd-text-main)]'
+                    : 'hover:bg-[var(--rd-accent)]/10'
                 }`}
               >
                 <div className="flex items-center gap-2 min-w-0">
@@ -110,7 +110,7 @@ export function CommandPaletteModal({
                       style={{
                         backgroundColor: 'var(--rd-group-header-bg, #2B2D30)'
                       }}
-                      className="px-1.5 py-0.5 rounded text-[#00CDD7] font-mono text-[10px]"
+                      className="px-1.5 py-0.5 rounded-[4px] text-[var(--rd-accent-teal)] font-mono text-[10px] shrink-0"
                     >
                       {cmd.category}
                     </span>
@@ -124,7 +124,7 @@ export function CommandPaletteModal({
                       borderColor: 'var(--rd-border, #393B40)',
                       color: 'var(--rd-text-muted, #868A91)'
                     }}
-                    className="text-[10px] font-mono px-1.5 py-0.5 rounded border"
+                    className="text-[10px] font-mono px-1.5 py-0.5 rounded-[4px] border shrink-0"
                   >
                     {cmd.shortcut}
                   </kbd>

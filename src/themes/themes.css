@@ -9,9 +9,14 @@
 [data-reddokia-theme="ws-islands"] {
   --rd-font-sans: "Pretendard Variable", Pretendard, "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --rd-font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --rd-font-size-tab: 13px;
+  --rd-font-size-tab: 12.5px;
   --rd-font-size-ui: 13px;
-  --rd-font-size-badge: 11px;
+  --rd-font-size-badge: 10.5px;
+
+  --rd-topbar-height: 40px;
+  --rd-edgebar-width: 40px;
+  --rd-tabbar-height: 36px;
+  --rd-statusbar-height: 24px;
 
   --rd-shell-bg: #121316;
   --rd-toolbar-bg: #1e1f22;
@@ -140,11 +145,16 @@
 
 /* 탭(Tab) 활성/비활성 상태 순수 CSS 선택자 규칙 */
 [data-reddokia-tab="true"] {
-  background-color: var(--rd-tab-inactive-bg);
+  background-color: transparent;
   color: var(--rd-text-muted);
   border-top-color: transparent;
-  font-size: var(--rd-font-size-tab, 13px);
+  font-size: var(--rd-font-size-tab, 12.5px);
   letter-spacing: -0.01em;
+}
+
+[data-reddokia-tab="true"]:hover:not([aria-selected="true"]) {
+  background-color: color-mix(in srgb, var(--rd-tab-active-bg) 45%, transparent);
+  color: var(--rd-text-main);
 }
 
 [data-reddokia-tab="true"][aria-selected="true"] {
