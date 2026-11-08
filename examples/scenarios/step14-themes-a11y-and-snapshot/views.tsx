@@ -1,29 +1,27 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { Activity, Download, Palette, Upload } from 'lucide-react';
-import type { RedDokiaTheme, RedDokiaViewSchema } from 'reddokia';
+import type { RedDokiaThemeId, RedDokiaViewSchema } from 'reddokia';
 import { StepMissionCard } from '../../components/StepMissionCard';
 
 export interface ThemeStepBridge {
-  theme: RedDokiaTheme;
-  setTheme: (t: RedDokiaTheme) => void;
   lastResizeTextRef: React.RefObject<HTMLSpanElement | null>;
 }
 
-export function createStep14Views(bridge: ThemeStepBridge): RedDokiaViewSchema[] {
-  const THEMES: RedDokiaTheme[] = [
-    'islands-dark',
-    'islands-light',
-    'darcula',
-    'high-contrast'
-  ];
+const THEME_PRESETS: { id: RedDokiaThemeId; label: string }[] = [
+  { id: 'ws-islands', label: 'Islands Dark (ws-islands)' },
+  { id: 'ws-darcula', label: 'Darcula (ws-darcula)' },
+  { id: 'ws-light', label: 'Islands Light (ws-light)' },
+  { id: 'ws-classic-light', label: 'Classic Light (ws-classic-light)' }
+];
 
+export function createStep14Views(bridge: ThemeStepBridge): RedDokiaViewSchema[] {
   return [
     {
       id: 'theme-a11y-snapshot-guide',
       title: 'Themes · 120fps Resize · Snapshot JSON',
       icon: Palette,
       closable: false,
-      render: ({ controller }) => {
+      render: ({ controller, layoutState }) => {
         const [jsonBuffer, setJsonBuffer] = useState('');
         const [statusMsg, setStatusMsg] = useState('');
 
@@ -33,34 +31,34 @@ export function createStep14Views(bridge: ThemeStepBridge): RedDokiaViewSchema[]
               stepNumber="STEP 14"
               specBadge="SPEC 16 · 17 · 22 · 23 · 27"
               title="Zero-Bleed CSS 테마 · 120fps onViewResize · 키보드 A11y · JSON 스냅샷"
-              atomicFeature="[data-reddokia-theme] · onViewResize · exportSnapshotJson"
+              atomicFeature="setTheme · onViewResize · exportLayoutJson"
               description="reddokia/style.css는 호스트 앱의 전역 스타일을 오염시키지 않는 Zero-Bleed 아키텍처(SPEC 27)로 설계되었으며 4종의 기본 테마를 내장합니다. 또한 Sash 드래그 시 React 리렌더링 없이 120fps로 onViewResize 콜백을 브로드캐스트하고, 전체 레이아웃을 JSON으로 직렬화/역직렬화합니다."
               apiTags={[
-                'theme: RedDokiaTheme',
-                'onViewResize(rect)',
+                'controller.setTheme(id)',
+                'onViewResize(event)',
                 'WAI-ARIA Separator A11y',
-                'exportSnapshotJson()'
+                'exportLayoutJson()'
               ]}
               missions={[
-                '아래 테마 버튼 4종을 클릭하여 Islands Dark, Islands Light, Darcula, High Contrast 테마를 즉시 전환해 보세요.',
+                '아래 테마 버튼 4종을 클릭하여 Islands Dark, Darcula, Islands Light, Classic Light 테마를 즉시 전환해 보세요.',
                 '중앙 분할선(Sash)을 클릭해 포커스한 뒤 키보드 화살표 키(←/→) 또는 마우스 드래그로 우측 120fps onViewResize 텔레메트리를 확인해 보세요.',
                 '"Export JSON" 버튼으로 현재 레이아웃 스냅샷을 추출하고, 레이아웃을 바꾼 뒤 "Import JSON"으로 복원해 보세요.'
               ]}
             >
               <div className="space-y-3">
                 <div className="flex flex-wrap gap-1.5">
-                  {THEMES.map(t => (
+                  {THEME_PRESETS.map(t => (
                     <button
-                      key={t}
+                      key={t.id}
                       type="button"
-                      onClick={() => bridge.setTheme(t)}
+                      onClick={() => controller.setTheme(t.id)}
                       className={`h-7 px-3 rounded-[6px] text-[11.5px] font-mono border transition-colors ${
-                        bridge.theme === t
+                        layoutState.wsTheme === t.id
                           ? 'bg-[#3574F0] border-[#3574F0] text-white font-semibold'
                           : 'bg-[var(--rd-group-header-bg)] border-[var(--rd-border)] text-[var(--rd-text-main)]'
                       }`}
                     >
-                      {t}
+                      {t.label}
                     </button>
                   ))}
                 </div>
@@ -69,7 +67,7 @@ export function createStep14Views(bridge: ThemeStepBridge): RedDokiaViewSchema[]
                   <button
                     type="button"
                     onClick={() => {
-                      const json = controller.exportSnapshotJson();
+                      const json = controller.exportLayoutJson();
                       setJsonBuffer(json);
                       setStatusMsg('✓ 현재 레이아웃 JSON 직렬화 완료');
                     }}
@@ -85,7 +83,7 @@ export function createStep14Views(bridge: ThemeStepBridge): RedDokiaViewSchema[]
                         setStatusMsg('먼저 Export JSON을 눌러주세요.');
                         return;
                       }
-                      const ok = controller.importSnapshotJson(jsonBuffer);
+                      const ok = controller.importLayoutJson(jsonBuffer);
                       setStatusMsg(ok ? '✓ JSON 스냅샷 복원 성공' : '✗ 유효하지 않은 JSON');
                     }}
                     className="h-7 px-3 rounded-[6px] text-[12px] font-medium bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-500/40 text-emerald-300 flex items-center gap-1.5"

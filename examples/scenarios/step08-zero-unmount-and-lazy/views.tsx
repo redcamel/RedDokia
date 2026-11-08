@@ -64,8 +64,8 @@ const StatefulKeepAliveLab: React.FC<{ controller: RedDokiaController }> = ({
               type="button"
               onClick={() =>
                 controller.floatView('keepalive-stateful-canvas', {
-                  x: 180,
-                  y: 110,
+                  left: 180,
+                  top: 110,
                   width: 520,
                   height: 360
                 })

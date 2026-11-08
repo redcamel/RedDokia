@@ -120,7 +120,8 @@ export const aiIdeViews: RedDokiaViewSchema[] = [
     title: 'Code Editor',
     icon: FileCode2,
     renamable: true,
-    render: ({ viewId, title, controller, params }) => {
+    render: ({ viewId, viewSpec, controller, params }) => {
+      const title = viewSpec?.title || viewId;
       const snippet = (params?.snippet as string) || '// Select a file from Explorer';
       return (
         <div className="p-4 h-full overflow-auto bg-[#0D0F14] font-mono text-[12.5px] space-y-3">
@@ -149,7 +150,7 @@ export const aiIdeViews: RedDokiaViewSchema[] = [
               </button>
               <button
                 type="button"
-                disabled={!controller.canUndo}
+                disabled={!controller.canUndoLayout()}
                 onClick={() => controller.undoLayout()}
                 className="h-6 px-2 rounded bg-[#1B1F2A] disabled:opacity-40 border border-[#2E3442] text-[#C8CDD8] text-[11px] flex items-center gap-1"
                 title="Alt+Z 레이아웃 타임머신 Undo"
@@ -159,7 +160,7 @@ export const aiIdeViews: RedDokiaViewSchema[] = [
               </button>
               <button
                 type="button"
-                disabled={!controller.canRedo}
+                disabled={!controller.canRedoLayout()}
                 onClick={() => controller.redoLayout()}
                 className="h-6 px-2 rounded bg-[#1B1F2A] disabled:opacity-40 border border-[#2E3442] text-[#C8CDD8] text-[11px] flex items-center gap-1"
                 title="Alt+Shift+Z 레이아웃 타임머신 Redo"

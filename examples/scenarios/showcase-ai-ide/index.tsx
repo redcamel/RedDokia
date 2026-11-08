@@ -16,7 +16,7 @@ export function ShowcaseAiIdeExample() {
       renderTab={({ group, isActive, defaultTab }) => (
         <div className="relative flex items-center h-full">
           {defaultTab}
-          {isActive && group.role === 'document' && (
+          {isActive && group?.role === 'document' && (
             <span className="pointer-events-none absolute bottom-0 left-2 right-2 h-[2px] rounded-full bg-[#00CDD7]" />
           )}
         </div>

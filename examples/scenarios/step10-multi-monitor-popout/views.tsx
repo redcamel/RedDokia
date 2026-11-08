@@ -32,8 +32,6 @@ export const step10Views: RedDokiaViewSchema[] = [
               type="button"
               onClick={() =>
                 controller.popoutView('popout-second-monitor-view', {
-                  x: 140,
-                  y: 120,
                   width: 560,
                   height: 400
                 })
@@ -75,8 +73,6 @@ export const step10Views: RedDokiaViewSchema[] = [
               type="button"
               onClick={() =>
                 controller.popoutView(viewId, {
-                  x: 160,
-                  y: 120,
                   width: 540,
                   height: 380
                 })

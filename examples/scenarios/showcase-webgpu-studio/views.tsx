@@ -180,8 +180,8 @@ const WebGpuViewportPanel: React.FC<{ controller: RedDokiaController }> = ({
             type="button"
             onClick={() =>
               controller.floatView('viewport-webgpu', {
-                x: 160,
-                y: 96,
+                left: 160,
+                top: 96,
                 width: 520,
                 height: 360
               })

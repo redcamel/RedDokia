@@ -1,26 +1,23 @@
-import React, { useMemo, useRef, useState } from 'react';
-import { RedDokiaWorkbench, type RedDokiaTheme } from 'reddokia';
+import React, { useMemo, useRef } from 'react';
+import { RedDokiaWorkbench } from 'reddokia';
 import { step14Layout } from './layout';
 import { createStep14Views } from './views';
 
 export function Step14ThemesA11yAndSnapshotExample() {
-  const [theme, setTheme] = useState<RedDokiaTheme>('islands-dark');
   const lastResizeTextRef = useRef<HTMLSpanElement | null>(null);
   const resizeCallCountRef = useRef(0);
 
   const views = useMemo(
     () =>
       createStep14Views({
-        theme,
-        setTheme,
         lastResizeTextRef
       }),
-    [theme]
+    []
   );
 
   return (
     <RedDokiaWorkbench
-      theme={theme}
+      defaultThemeId="ws-islands"
       views={views}
       defaultLayout={step14Layout}
       showTopBar={false}

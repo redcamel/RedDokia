@@ -34,8 +34,8 @@ export const step09Views: RedDokiaViewSchema[] = [
               type="button"
               onClick={() =>
                 controller.floatView('tearoff-floating-candidate-a', {
-                  x: 120,
-                  y: 90,
+                  left: 120,
+                  top: 90,
                   width: 420,
                   height: 270
                 })
@@ -49,8 +49,8 @@ export const step09Views: RedDokiaViewSchema[] = [
               type="button"
               onClick={() =>
                 controller.floatView('tearoff-floating-candidate-b', {
-                  x: 340,
-                  y: 160,
+                  left: 340,
+                  top: 160,
                   width: 420,
                   height: 270
                 })

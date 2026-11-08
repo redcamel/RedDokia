@@ -19,7 +19,7 @@ export function Step06PinDirtyAndCloseGuardExample() {
         showStatusBar={false}
         showLeftEdgeBar={false}
         showRightEdgeBar={false}
-        onBeforeCloseView={({ viewId, viewSpec }) => {
+        onBeforeCloseView={(viewId, viewSpec) => {
           if (!viewSpec?.dirty) return true;
           return new Promise<boolean>(resolve => {
             setPendingClose({

@@ -110,34 +110,37 @@ export const step05Views: RedDokiaViewSchema[] = [
     icon: FileCode2,
     preview: true,
     renamable: true,
-    render: ({ viewId, title, controller }) => (
-      <div className="p-4 space-y-3 text-[13px]">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--rd-border)]">
-          <div className="font-mono font-semibold text-[#00CDD7]">
-            현재 파일: {title}
+    render: ({ viewId, viewSpec, controller }) => {
+      const title = viewSpec?.title || viewId;
+      return (
+        <div className="p-4 space-y-3 text-[13px]">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--rd-border)]">
+            <div className="font-mono font-semibold text-[#00CDD7]">
+              현재 파일: {title}
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => controller.promotePreviewView(viewId)}
+                className="h-7 px-2.5 rounded bg-[#3574F0]/20 border border-[#3574F0]/40 text-[#70A7FF] text-[11.5px] flex items-center gap-1"
+              >
+                <Pin className="w-3 h-3" />
+                <span>정식 탭으로 승격 (promotePreviewView)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => controller.setViewDirty(viewId, true)}
+                className="h-7 px-2.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[11.5px]"
+              >
+                내용 수정 (dirty: true → 자동 정식 탭 승격)
+              </button>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => controller.promotePreviewView(viewId)}
-              className="h-7 px-2.5 rounded bg-[#3574F0]/20 border border-[#3574F0]/40 text-[#70A7FF] text-[11.5px] flex items-center gap-1"
-            >
-              <Pin className="w-3 h-3" />
-              <span>정식 탭으로 승격 (promotePreviewView)</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => controller.setViewDirty(viewId, true)}
-              className="h-7 px-2.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[11.5px]"
-            >
-              내용 수정 (dirty: true → 자동 정식 탭 승격)
-            </button>
-          </div>
+          <p className="text-[var(--rd-text-muted)] leading-[1.65]">
+            이 탭이 이탤릭체(Preview) 상태일 때 좌측 파일 목록에서 다른 항목을 단일 클릭하면 이 탭 슬롯이 그대로 교체됩니다. 상단 탭을 더블클릭하거나 <code>F2</code>를 누르면 인라인 이름 변경 모드로 진입합니다.
+          </p>
         </div>
-        <p className="text-[var(--rd-text-muted)] leading-[1.65]">
-          이 탭이 이탤릭체(Preview) 상태일 때 좌측 파일 목록에서 다른 항목을 단일 클릭하면 이 탭 슬롯이 그대로 교체됩니다. 상단 탭을 더블클릭하거나 <code>F2</code>를 누르면 인라인 이름 변경 모드로 진입합니다.
-        </p>
-      </div>
-    )
+      );
+    }
   }
 ];

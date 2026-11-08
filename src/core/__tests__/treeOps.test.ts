@@ -78,6 +78,7 @@ describe('treeOps (Core Layout Tree Operations)', () => {
       'doc2',
       'group-editor-1',
       'right',
+      'document',
       createDefaultTree
     );
 

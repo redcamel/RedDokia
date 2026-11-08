@@ -132,6 +132,110 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                   const isPreview = Boolean(v?.preview);
                   const isRenaming = renamingViewId === vId;
 
+                  const defaultTabNode = (
+                    <>
+                      <ViewIcon
+                        name={v?.icon}
+                        className={`w-3.5 h-3.5 shrink-0 transition-opacity ${
+                          active
+                            ? 'opacity-100'
+                            : 'opacity-75 group-hover/tab:opacity-100'
+                        }`}
+                      />
+                      {isRenaming ? (
+                        <input
+                          type="text"
+                          value={renameDraft}
+                          autoFocus
+                          onFocus={e => e.currentTarget.select()}
+                          onClick={e => e.stopPropagation()}
+                          onDoubleClick={e => e.stopPropagation()}
+                          onChange={e => setRenameDraft(e.target.value)}
+                          onBlur={() => {
+                            onCommitRenameView(vId, renameDraft);
+                          }}
+                          onKeyDown={e => {
+                            e.stopPropagation();
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              onCommitRenameView(vId, renameDraft);
+                            } else if (e.key === 'Escape') {
+                              e.preventDefault();
+                              setRenamingViewId(null);
+                            }
+                          }}
+                          className="h-5 w-28 px-1.5 rounded bg-[var(--rd-shell-bg)] border border-[var(--rd-accent-teal)] text-[12px] text-[var(--rd-text-main)] focus:outline-none"
+                        />
+                      ) : (
+                        <span
+                          className={`truncate max-w-[150px] ${
+                            isPreview ? 'italic opacity-90' : ''
+                          }`}
+                        >
+                          {v?.title || vId}
+                        </span>
+                      )}
+                      {v?.badge && (
+                        <span className="rd-tab-badge px-1.5 py-0.5 rounded-[4px] text-[10px] font-mono font-semibold leading-none shrink-0">
+                          {v.badge}
+                        </span>
+                      )}
+                      {v?.pinned ? (
+                        <button
+                          type="button"
+                          onClick={e => {
+                            e.stopPropagation();
+                            togglePinView(vId);
+                          }}
+                          title="고정됨 (클릭하여 고정 해제)"
+                          className="w-5 h-5 -mr-0.5 rounded-[5px] text-[var(--rd-accent-teal)] hover:bg-[var(--rd-border)]/60 flex items-center justify-center transition-colors"
+                        >
+                          <Pin className="w-3 h-3" />
+                        </button>
+                      ) : v?.dirty ? (
+                        v?.closable !== false ? (
+                          <button
+                            type="button"
+                            onClick={e => {
+                              e.stopPropagation();
+                              closeViewById(vId);
+                            }}
+                            title="저장되지 않은 변경사항 (클릭하여 닫기)"
+                            className="w-5 h-5 -mr-0.5 rounded-[5px] hover:bg-[var(--rd-border)]/60 flex items-center justify-center transition-colors"
+                          >
+                            <span className="w-2 h-2 rounded-full bg-[var(--rd-accent-teal)] group-hover/tab:hidden" />
+                            <X className="w-3.5 h-3.5 hidden group-hover/tab:block opacity-80 hover:opacity-100" />
+                          </button>
+                        ) : (
+                          <span
+                            title="저장되지 않은 변경사항"
+                            className="w-5 h-5 -mr-0.5 flex items-center justify-center"
+                          >
+                            <span className="w-2 h-2 rounded-full bg-[var(--rd-accent-teal)]" />
+                          </span>
+                        )
+                      ) : (
+                        v?.closable !== false && (
+                          <button
+                            type="button"
+                            onClick={e => {
+                              e.stopPropagation();
+                              closeViewById(vId);
+                            }}
+                            title="탭 닫기"
+                            className={`w-5 h-5 -mr-0.5 rounded-[5px] flex items-center justify-center hover:bg-[var(--rd-border)]/70 transition-all ${
+                              active
+                                ? 'opacity-70 hover:opacity-100'
+                                : 'opacity-0 group-hover/tab:opacity-65 hover:!opacity-100'
+                            }`}
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        )
+                      )}
+                    </>
+                  );
+
                   const tabRenderProps: RedDokiaTabRenderProps = {
                     viewId: vId,
                     viewSpec: v,
@@ -139,6 +243,7 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                     isActive: active,
                     isPreview,
                     isRenaming,
+                    defaultTab: defaultTabNode,
                     startRename: () => setRenamingViewId(vId),
                     close: () => closeViewById(vId),
                     togglePin: () => togglePinView(vId),
@@ -225,111 +330,7 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                         active ? 'font-semibold' : 'font-medium'
                       }`}
                     >
-                      {renderTab ? (
-                        renderTab(tabRenderProps)
-                      ) : (
-                        <>
-                          <ViewIcon
-                            name={v?.icon}
-                            className={`w-3.5 h-3.5 shrink-0 transition-opacity ${
-                              active
-                                ? 'opacity-100'
-                                : 'opacity-75 group-hover/tab:opacity-100'
-                            }`}
-                          />
-                          {isRenaming ? (
-                            <input
-                              type="text"
-                              value={renameDraft}
-                              autoFocus
-                              onFocus={e => e.currentTarget.select()}
-                              onClick={e => e.stopPropagation()}
-                              onDoubleClick={e => e.stopPropagation()}
-                              onChange={e => setRenameDraft(e.target.value)}
-                              onBlur={() => {
-                                onCommitRenameView(vId, renameDraft);
-                              }}
-                              onKeyDown={e => {
-                                e.stopPropagation();
-                                if (e.key === 'Enter') {
-                                  e.preventDefault();
-                                  onCommitRenameView(vId, renameDraft);
-                                } else if (e.key === 'Escape') {
-                                  e.preventDefault();
-                                  setRenamingViewId(null);
-                                }
-                              }}
-                              className="h-5 w-28 px-1.5 rounded bg-[var(--rd-shell-bg)] border border-[var(--rd-accent-teal)] text-[12px] text-[var(--rd-text-main)] focus:outline-none"
-                            />
-                          ) : (
-                            <span
-                              className={`truncate max-w-[150px] ${
-                                isPreview ? 'italic opacity-90' : ''
-                              }`}
-                            >
-                              {v?.title || vId}
-                            </span>
-                          )}
-                          {v?.badge && (
-                            <span className="rd-tab-badge px-1.5 py-0.5 rounded-[4px] text-[10px] font-mono font-semibold leading-none shrink-0">
-                              {v.badge}
-                            </span>
-                          )}
-                          {v?.pinned ? (
-                            <button
-                              type="button"
-                              onClick={e => {
-                                e.stopPropagation();
-                                togglePinView(vId);
-                              }}
-                              title="고정됨 (클릭하여 고정 해제)"
-                              className="w-5 h-5 -mr-0.5 rounded-[5px] text-[var(--rd-accent-teal)] hover:bg-[var(--rd-border)]/60 flex items-center justify-center transition-colors"
-                            >
-                              <Pin className="w-3 h-3" />
-                            </button>
-                          ) : v?.dirty ? (
-                            v?.closable !== false ? (
-                              <button
-                                type="button"
-                                onClick={e => {
-                                  e.stopPropagation();
-                                  closeViewById(vId);
-                                }}
-                                title="저장되지 않은 변경사항 (클릭하여 닫기)"
-                                className="w-5 h-5 -mr-0.5 rounded-[5px] hover:bg-[var(--rd-border)]/60 flex items-center justify-center transition-colors"
-                              >
-                                <span className="w-2 h-2 rounded-full bg-[var(--rd-accent-teal)] group-hover/tab:hidden" />
-                                <X className="w-3.5 h-3.5 hidden group-hover/tab:block opacity-80 hover:opacity-100" />
-                              </button>
-                            ) : (
-                              <span
-                                title="저장되지 않은 변경사항"
-                                className="w-5 h-5 -mr-0.5 flex items-center justify-center"
-                              >
-                                <span className="w-2 h-2 rounded-full bg-[var(--rd-accent-teal)]" />
-                              </span>
-                            )
-                          ) : (
-                            v?.closable !== false && (
-                              <button
-                                type="button"
-                                onClick={e => {
-                                  e.stopPropagation();
-                                  closeViewById(vId);
-                                }}
-                                title="탭 닫기"
-                                className={`w-5 h-5 -mr-0.5 rounded-[5px] flex items-center justify-center hover:bg-[var(--rd-border)]/70 transition-all ${
-                                  active
-                                    ? 'opacity-70 hover:opacity-100'
-                                    : 'opacity-0 group-hover/tab:opacity-65 hover:!opacity-100'
-                                }`}
-                              >
-                                <X className="w-3.5 h-3.5" />
-                              </button>
-                            )
-                          )}
-                        </>
-                      )}
+                      {renderTab ? renderTab(tabRenderProps) : defaultTabNode}
                     </div>
                   );
                 })}

@@ -41,7 +41,7 @@ export const step06Views: RedDokiaViewSchema[] = [
             <button
               type="button"
               onClick={() =>
-                controller.updateViewMetadata('guard-unsaved-shader', {
+                controller.updateView('guard-unsaved-shader', {
                   dirty: true,
                   badge: 'MODIFIED'
                 })

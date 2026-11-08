@@ -70,15 +70,18 @@ export const step11Views: RedDokiaViewSchema[] = [
     title: 'Dynamic Template',
     icon: Code2,
     renamable: true,
-    render: ({ viewId, title, params }) => (
-      <div className="p-4 font-mono text-[12.5px] space-y-2.5">
-        <div className="text-[#00CDD7] font-semibold">
-          Dynamic Instance: {title} (id: {viewId})
+    render: ({ viewId, viewSpec, params }) => {
+      const title = viewSpec?.title || viewId;
+      return (
+        <div className="p-4 font-mono text-[12.5px] space-y-2.5">
+          <div className="text-[#00CDD7] font-semibold">
+            Dynamic Instance: {title} (id: {viewId})
+          </div>
+          <pre className="p-3 rounded-lg bg-[#0B0D13] border border-[var(--rd-border)] text-[#D5DBE6] leading-[1.65]">
+            {JSON.stringify(params ?? {}, null, 2)}
+          </pre>
         </div>
-        <pre className="p-3 rounded-lg bg-[#0B0D13] border border-[var(--rd-border)] text-[#D5DBE6] leading-[1.65]">
-          {JSON.stringify(params ?? {}, null, 2)}
-        </pre>
-      </div>
-    )
+      );
+    }
   }
 ];

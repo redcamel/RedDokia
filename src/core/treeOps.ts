@@ -50,7 +50,7 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
             : s.orientation || 'horizontal';
       const isCenter = Boolean(s.centerStage || runtimeSplit.isCenterStage);
       const nextInCenter = inCenterStage || isCenter;
-      const size = s.size ?? 1000;
+      const size = s.size ?? s.weight ?? 1000;
       const id =
         s.id ||
         (isRoot
@@ -93,7 +93,7 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
       assignedCenterRoot = true;
     }
 
-    const size = g.size ?? (isCenterRoot ? 700 : 240);
+    const size = g.size ?? g.weight ?? (isCenterRoot ? 700 : 240);
     const id =
       g.id ||
       (isCenterRoot

@@ -136,6 +136,8 @@ export interface RedDokiaGroupSchema {
   id?: string;
   /** 노드 구분 (생략 가능, `views` 배열이 있으면 그룹으로 자동 인식) */
   type?: 'group' | 'tabset';
+  /** 그룹의 기본 역할 (`'document'` | `'tool'` | `'any'`) */
+  role?: GroupRole;
   /** 그룹에 마운트할 뷰 ID 목록 (탭 순서) */
   views: string[];
   /** 초기 활성 탭 뷰 ID (`activeViewId`의 단축 별칭, 생략 시 `views[0]` 자동 선택) */
@@ -144,6 +146,8 @@ export interface RedDokiaGroupSchema {
   activeViewId?: string | null;
   /** 부모 분할 축 내 크기 비율/가중치 (기본값: `300`) */
   size?: number;
+  /** 부모 분할 축 내 크기 가중치 (`size`의 직관적 별칭) */
+  weight?: number;
   /** 최소 보장 크기 (px) */
   minSize?: number;
   /** 최대 제한 크기 (px) */
@@ -170,6 +174,8 @@ export interface RedDokiaSplitSchema {
   orientation?: LayoutOrientation;
   /** 부모 분할 축 내 크기 비율/가중치 (기본값: `1000`) */
   size?: number;
+  /** 부모 분할 축 내 크기 가중치 (`size`의 직관적 별칭) */
+  weight?: number;
   /** 최소 보장 크기 (px) */
   minSize?: number;
   /** 최대 제한 크기 (px) */
@@ -446,6 +452,10 @@ export interface RedDokiaViewSpec<TParams = Record<string, any>> {
   /** 이 뷰를 렌더링할 인라인 렌더 함수 (`component` 대안) */
   render?: (props: RedDokiaViewRenderProps<TParams>) => React.ReactNode;
 }
+
+/** `RedDokiaViewSpec`의 선언적 스키마 타입 별칭 */
+export type RedDokiaViewSchema<TParams = Record<string, any>> =
+  RedDokiaViewSpec<TParams>;
 
 export type RedDokiaThemeId =
   | 'ws-islands'
@@ -792,6 +802,8 @@ export interface RedDokiaTabRenderProps {
   viewId: string;
   /** 탭의 뷰 메타데이터 명세 */
   viewSpec?: RedDokiaViewSpec;
+  /** 소속된 그리드 그룹 노드 (플로팅 창 내부일 경우 `undefined`) */
+  group?: GroupNode;
   /** 소속된 그룹 ID (또는 플로팅 그룹 ID) */
   groupId: string;
   /** 현재 소속 그룹에서 활성화된 탭인지 여부 */
@@ -800,6 +812,8 @@ export interface RedDokiaTabRenderProps {
   isPreview: boolean;
   /** 현재 인라인 이름 변경 편집 중인지 여부 */
   isRenaming: boolean;
+  /** 기본 탭 내부 콘텐츠 노드 (래핑 확장에 활용 가능) */
+  defaultTab: React.ReactNode;
   /** 인라인 이름 변경 모드로 진입하는 트리거 함수 */
   startRename: () => void;
   /** 탭 닫기 실행 함수 */
@@ -903,4 +917,6 @@ export interface RedDokiaWorkbenchProps {
   onViewResize?: (event: RedDokiaResizeEvent) => void;
   /** 뷰포트 축소 시 우선순위에 따라 외곽 사이드바를 자동 접고 확장 시 복원하는 반응형 정책 (SPEC 28) */
   responsiveCollapse?: boolean | ResponsiveCollapsePolicy;
+  /** 초기에 Slide-Over 오버레이 드로어(Drawer) 모드로 동작할 EdgeSlot 목록 또는 맵 (SPEC 34) */
+  edgeDrawerSlots?: EdgeSlot[] | Partial<Record<EdgeSlot, boolean>>;
 }

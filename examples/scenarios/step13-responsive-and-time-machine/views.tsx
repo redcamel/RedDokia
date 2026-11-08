@@ -26,8 +26,8 @@ export const step13Views: RedDokiaViewSchema[] = [
           telemetry={
             <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] font-mono">
               <span className="text-[#00CDD7]">
-                ● Time-Machine 상태 — canUndo: {String(controller.canUndo)} · canRedo:{' '}
-                {String(controller.canRedo)}
+                ● Time-Machine 상태 — canUndo: {String(controller.canUndoLayout())} · canRedo:{' '}
+                {String(controller.canRedoLayout())}
               </span>
               <span className="text-emerald-400">
                 단축키: Alt+Z (Undo) / Alt+Shift+Z (Redo)
@@ -42,7 +42,7 @@ export const step13Views: RedDokiaViewSchema[] = [
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              disabled={!controller.canUndo}
+              disabled={!controller.canUndoLayout()}
               onClick={() => controller.undoLayout()}
               className="h-7 px-3 rounded-[6px] text-[12px] font-medium bg-[#3574F0]/20 hover:bg-[#3574F0] disabled:opacity-40 border border-[#3574F0]/40 text-[#70A7FF] hover:text-white flex items-center gap-1.5 transition-colors"
             >
@@ -51,7 +51,7 @@ export const step13Views: RedDokiaViewSchema[] = [
             </button>
             <button
               type="button"
-              disabled={!controller.canRedo}
+              disabled={!controller.canRedoLayout()}
               onClick={() => controller.redoLayout()}
               className="h-7 px-3 rounded-[6px] text-[12px] font-medium bg-[#00CDD7]/15 hover:bg-[#00CDD7]/30 disabled:opacity-40 border border-[#00CDD7]/35 text-[#00CDD7] flex items-center gap-1.5 transition-colors"
             >

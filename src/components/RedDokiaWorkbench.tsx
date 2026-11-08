@@ -110,10 +110,25 @@ export const RedDokiaWorkbench = forwardRef<
     presets,
     onLayoutChange,
     onViewResize,
-    responsiveCollapse
+    responsiveCollapse,
+    edgeDrawerSlots: edgeDrawerSlotsInput
   },
   ref
 ) {
+  const initialEdgeDrawerSlots = useMemo<
+    Partial<Record<EdgeSlot, boolean>> | undefined
+  >(() => {
+    if (!edgeDrawerSlotsInput) return undefined;
+    if (Array.isArray(edgeDrawerSlotsInput)) {
+      if (edgeDrawerSlotsInput.length === 0) return undefined;
+      const map: Partial<Record<EdgeSlot, boolean>> = {};
+      for (let i = 0; i < edgeDrawerSlotsInput.length; i++) {
+        map[edgeDrawerSlotsInput[i]] = true;
+      }
+      return map;
+    }
+    return { ...edgeDrawerSlotsInput };
+  }, [edgeDrawerSlotsInput]);
   const effectiveShowLeftEdgeBar =
     showLeftEdgeBar !== undefined ? showLeftEdgeBar : showEdgeBars;
   const effectiveShowRightEdgeBar =
@@ -223,7 +238,7 @@ export const RedDokiaWorkbench = forwardRef<
       version: targetVersion,
       wsTheme: defaultThemeId,
       edgeBars: { left: true, right: true, bottom: true },
-      edgeDrawerSlots: undefined,
+      edgeDrawerSlots: initialEdgeDrawerSlots,
       statusBarVisible: showStatusBar,
       activeGroupId: defaultActiveGroupId,
       maximizedGroupId: null,
@@ -1255,13 +1270,19 @@ export const RedDokiaWorkbench = forwardRef<
       ...prev,
       activeGroupId: defaultActiveGroupId,
       maximizedGroupId: null,
-      edgeDrawerSlots: undefined,
+      edgeDrawerSlots: initialEdgeDrawerSlots,
       rootGrid: fallbackTreeFactory(),
       floatingGroups: undefined,
       runtimeViews: undefined
     }));
     showToast('레이아웃이 기본 상태로 초기화되었습니다.');
-  }, [defaultActiveGroupId, fallbackTreeFactory, setLayoutState, showToast]);
+  }, [
+    defaultActiveGroupId,
+    fallbackTreeFactory,
+    initialEdgeDrawerSlots,
+    setLayoutState,
+    showToast
+  ]);
 
   const registerView = useCallback(
     <TParams = Record<string, any>>(
