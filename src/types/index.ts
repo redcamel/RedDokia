@@ -441,12 +441,12 @@ export interface RedDokiaViewSpec<TParams = Record<string, any>> {
   templateId?: string;
   /** 탭 및 메뉴에 표시될 제목 */
   title: string;
-  /** 내장 아이콘 이름 문자열 또는 커스텀 React 아이콘 노드 */
-  icon?: string | React.ReactNode;
+  /** 내장 아이콘 이름 문자열, Lucide 아이콘 컴포넌트, 또는 커스텀 React 아이콘 노드 */
+  icon?: string | React.ReactNode | React.ComponentType<{ className?: string }>;
   /** 뷰의 기본 역할 (`'document'` | `'tool'` | `'any'`) */
   defaultRole?: GroupRole;
-  /** 메뉴 및 탭 보조 배지 텍스트 */
-  badge?: string;
+  /** 메뉴 및 탭 보조 배지 텍스트 또는 숫자 */
+  badge?: string | number;
   /** 탭 닫기(`X`) 버튼 허용 여부 (기본값: `true`) */
   closable?: boolean;
   /** 미저장 변경사항(`●` 도트) 표시 여부 (기본값: `false`) */
@@ -467,6 +467,16 @@ export interface RedDokiaViewSpec<TParams = Record<string, any>> {
   render?: (props: RedDokiaViewRenderProps<TParams>) => React.ReactNode;
 }
 
+export type RedDokiaViewSchema<TParams = Record<string, any>> =
+  RedDokiaViewSpec<TParams>;
+
+export type RedDokiaThemeId =
+  | 'ws-islands'
+  | 'ws-darcula'
+  | 'ws-light'
+  | 'ws-classic-light'
+  | (string & {});
+
 /**
  * `controller.openView(viewId, options)` 호출 시 전달할 수 있는 동적 뷰 생성 및 배치 옵션.
  */
@@ -477,10 +487,10 @@ export interface RedDokiaOpenViewOptions<TParams = Record<string, any>> {
   templateId?: string;
   /** 동적 뷰의 탭 제목 (생략 시 기존 뷰 제목 또는 `viewId`) */
   title?: string;
-  /** 내장 아이콘 이름 문자열 또는 커스텀 React 아이콘 노드 */
-  icon?: string | React.ReactNode;
-  /** 보조 배지 텍스트 */
-  badge?: string;
+  /** 내장 아이콘 이름 문자열, 컴포넌트, 또는 커스텀 React 아이콘 노드 */
+  icon?: string | React.ReactNode | React.ComponentType<{ className?: string }>;
+  /** 보조 배지 텍스트 또는 숫자 */
+  badge?: string | number;
   /** 기본 역할 (`'document'` | `'tool'` | `'any'`) */
   defaultRole?: GroupRole;
   /** 탭 닫기 허용 여부 */
@@ -493,6 +503,8 @@ export interface RedDokiaOpenViewOptions<TParams = Record<string, any>> {
   params?: TParams;
   /** 동적 뷰 전용 컴포넌트 (`localStorage` 직렬화 복원을 위해서는 `templateId` 권장) */
   component?: React.ComponentType<RedDokiaViewRenderProps<TParams>>;
+  /** 동적 뷰 인라인 렌더러 */
+  render?: (props: RedDokiaViewRenderProps<TParams>) => React.ReactNode;
 }
 
 /**
@@ -596,8 +608,8 @@ export interface RedDokiaCommandItem {
   category?: string;
   /** 단축키 안내 문자열 (예: `'Ctrl+B'`) */
   shortcut?: string;
-  /** 아이콘 이름 또는 커스텀 노드 */
-  icon?: string | React.ReactNode;
+  /** 아이콘 이름, 컴포넌트, 또는 커스텀 노드 */
+  icon?: string | React.ReactNode | React.ComponentType<{ className?: string }>;
   /** 명령어 실행 콜백 */
   action: () => void;
 }
@@ -636,6 +648,13 @@ export interface RedDokiaController {
    * 특정 뷰의 메타데이터(`title`, `dirty`, `pinned`, `badge`, `params` 등)를 런타임에 즉시 갱신합니다.
    */
   updateView: (viewId: string, patch: RedDokiaViewMetadataPatch) => void;
+  /** `updateView`의 별칭 — 특정 뷰의 메타데이터를 런타임에 즉시 갱신합니다. */
+  updateViewMetadata: (viewId: string, patch: RedDokiaViewMetadataPatch) => void;
+  /** 런타임에 새로운 동적 뷰 스키마를 등록하고 선택적으로 즉시 오픈합니다. */
+  registerView: <TParams = Record<string, any>>(
+    spec: RedDokiaViewSpec<TParams>,
+    options?: { open?: boolean; targetGroupId?: string }
+  ) => void;
   /** 특정 뷰 탭의 고정(`pinned`) 상태를 토글하고 그룹 내 고정 영역(좌측)으로 정렬합니다. */
   togglePinView: (viewId: string) => void;
   /** 특정 뷰 탭의 미저장(`dirty` 도트 `●`) 표시 상태를 설정합니다. */
@@ -648,10 +667,14 @@ export interface RedDokiaController {
   splitGroup: (groupId: string, direction: LayoutOrientation) => void;
   /** 뷰를 대상 그룹의 5-Zone(`'center'`, `'left'`, `'right'`, `'top'`, `'bottom'`)으로 도킹합니다. */
   dockViewToGroup: (viewId: string, targetGroupId: string, zone: DockZone) => void;
+  /** `dockViewToGroup`의 별칭 — 뷰를 대상 그룹의 지정된 `zone`으로 도킹합니다. */
+  dockViewToTarget: (viewId: string, targetGroupId: string, zone: DockZone) => void;
+  /** 뷰를 워크벤치 최외곽 Root-Edge(`'left'`, `'right'`, `'top'`, `'bottom'`)로 분할 도킹합니다. */
+  dockViewToRootEdge: (viewId: string, zone: Exclude<DockZone, 'center'>) => void;
   /** 뷰를 지정한 EdgeBar 슬롯(`'left-top'` 등)으로 도킹합니다. */
   dockViewToEdge: (viewId: string, slot: EdgeSlot) => void;
   /** 특정 뷰를 그리드에서 분리하여 Zero-Unmount 플로팅 창으로 띄웁니다. */
-  floatView: (viewId: string, rect?: Partial<Rect>) => void;
+  floatView: (viewId: string, rect?: Partial<Rect> & { x?: number; y?: number }) => void;
   /** 특정 뷰를 멀티 모니터용 별도 OS 브라우저 창(`window.open` Portal)으로 분리하여 띄웁니다 (SPEC 20). */
   popoutView: (viewId: string, rect?: Partial<Rect>) => void;
   /** 두 그룹의 탭 목록(`views`, `activeViewId`)을 1:1로 맞바꿉니다 (슬롯 정체성 보존). */
@@ -660,6 +683,10 @@ export interface RedDokiaController {
   toggleGroupCollapse: (groupId: string) => void;
   /** 특정 EdgeBar 슬롯의 접힘 상태를 토글합니다. */
   toggleEdgeSlot: (slot: EdgeSlot) => void;
+  /** 좌측 사이드바 컬럼 전체를 일괄 접거나 펼칩니다. */
+  toggleLeftColumn: () => void;
+  /** 우측 사이드바 컬럼 전체를 일괄 접거나 펼칩니다. */
+  toggleRightColumn: () => void;
   /** 특정 그룹(생략 시 현재 활성 그룹)의 전체 화면 최대화(Zen Mode)를 토글합니다. */
   toggleMaximizeGroup: (groupId?: string) => void;
   /** 특정 분할 노드의 자식 크기를 균등하게 재분배합니다. */
@@ -720,14 +747,16 @@ export interface RedDokiaTabContextMenuItem {
   id: string;
   /** 메뉴에 표시할 텍스트 라벨 */
   label: string;
-  /** 내장 아이콘 이름 문자열 또는 커스텀 React 아이콘 노드 */
-  icon?: string | React.ReactNode;
+  /** 내장 아이콘 이름 문자열, 컴포넌트, 또는 커스텀 React 아이콘 노드 */
+  icon?: string | React.ReactNode | React.ComponentType<{ className?: string }>;
   /** 강조/경고(붉은색) 스타일 적용 여부 */
   danger?: boolean;
   /** 이 항목 위에 구분선(Divider)을 표시할지 여부 */
   dividerBefore?: boolean;
   /** 클릭 시 실행할 액션 콜백 */
-  action: () => void;
+  action?: () => void;
+  /** `action`의 별칭 */
+  onClick?: () => void;
 }
 
 /**
@@ -766,6 +795,8 @@ export interface RedDokiaWorkbenchProps {
   views: RedDokiaViewSpec[] | Record<string, RedDokiaViewSpec>;
   /** 초기 레이아웃 스키마 (`type: 'row' | 'col'` 및 `views`로 구성된 선언형 트리 데이터) */
   defaultLayout: RedDokiaLayoutSchema;
+  /** 컨트롤러 준비 완료 시 호출되는 콜백 */
+  onReady?: (controller: RedDokiaController) => void;
   /** 개별 뷰에 `component`가 지정되지 않았을 때 사용할 기본 뷰 렌더러 (선택 사항) */
   renderView?: (props: RedDokiaViewRenderProps) => React.ReactNode;
   /** 중앙 편집기 그룹의 모든 탭이 닫혔을 때 표시할 커스텀 빈 화면 렌더러 */
@@ -774,19 +805,32 @@ export interface RedDokiaWorkbenchProps {
   renderGroupHeaderActions?: (props: RedDokiaGroupHeaderRenderProps) => React.ReactNode;
   /** 상단 헤더 바 우측 영역(테마 스위처 좌측)에 추가로 렌더링할 커스텀 UI 슬롯 */
   renderTopBarRight?: (props: { controller: RedDokiaController }) => React.ReactNode;
+  /** 상단 헤더 중앙 영역에 렌더링할 커스텀 UI 슬롯 */
+  topBarCenterSlot?: React.ReactNode;
   /** 하단 상태바 우측 영역(해상도 표시 좌측)에 추가로 렌더링할 커스텀 UI 슬롯 */
   renderStatusBarRight?: (props: { controller: RedDokiaController }) => React.ReactNode;
+  /** 하단 상태바 우측 영역에 렌더링할 정적/동적 React 노드 슬롯 */
+  statusBarRightSlot?: React.ReactNode;
   /** 탭을 우클릭했을 때 기본 컨텍스트 메뉴 하단에 추가할 커스텀 메뉴 항목 생성 콜백 */
   getTabContextMenuItems?: (
     props: RedDokiaTabContextMenuProps
   ) => RedDokiaTabContextMenuItem[];
+  /** `getTabContextMenuItems`의 별칭 */
+  getExtraTabContextMenuItems?: (
+    props: RedDokiaTabContextMenuProps
+  ) => RedDokiaTabContextMenuItem[];
   /**
    * 사용자가 탭 닫기(X 버튼, 휠 클릭, 컨텍스트 메뉴, `controller.closeView`)를 시도할 때 호출되는 가드 콜백.
-   * `false`를 반환하면 탭 닫기가 취소됩니다.
+   * `false` 또는 `Promise<false>`를 반환하면 탭 닫기가 취소됩니다.
    */
-  onBeforeCloseView?: (viewId: string, viewSpec?: RedDokiaViewSpec) => boolean | void;
+  onBeforeCloseView?: (
+    viewId: string,
+    viewSpec?: RedDokiaViewSpec
+  ) => boolean | void | Promise<boolean>;
   /** 사용할 테마 맵 (기본값: `REDDOKIA_THEMES`) */
   themes?: Record<string, RedDokiaTheme>;
+  /** 런타임 커스텀 테마 토큰 오버라이드 */
+  customTheme?: Partial<RedDokiaTheme> & { accentColor?: string };
   /** 초기 테마 ID (기본값: `'ws-islands'`) */
   defaultThemeId?: string;
   /** 초기 활성 그룹 ID (기본값: `'group-editor-1'`) */
@@ -799,6 +843,10 @@ export interface RedDokiaWorkbenchProps {
   showTopBar?: boolean;
   /** 좌/우 외곽 EdgeBar 레일 표시 여부 (기본값: `true`) */
   showEdgeBars?: boolean;
+  /** 좌측 EdgeBar 레일 표시 여부 */
+  showLeftEdgeBar?: boolean;
+  /** 우측 EdgeBar 레일 표시 여부 */
+  showRightEdgeBar?: boolean;
   /** 하단 상태바 표시 여부 (기본값: `true`) */
   showStatusBar?: boolean;
   /** 전역 키보드 단축키(Ctrl+K, Ctrl+B, Ctrl+J, Shift+Esc) 활성화 여부 (기본값: `true`) */

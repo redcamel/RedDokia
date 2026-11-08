@@ -6,7 +6,7 @@ import { ViewIcon } from './ViewIcon';
 export interface PopoutWindowPortalProps {
   popout: RedDokiaPopoutWindow;
   title: string;
-  icon?: string | React.ReactNode;
+  icon?: string | React.ReactNode | React.ComponentType<{ className?: string }>;
   activeTheme: RedDokiaTheme;
   rootCssVars: React.CSSProperties;
   onDockBack: (viewId: string) => void;

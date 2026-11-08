@@ -1,173 +1,167 @@
-import React, { useState } from 'react';
-import { BookOpen, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
-import { GameStudioExample } from './scenarios/game-studio';
-import { Step1BasicSplitExample } from './scenarios/step1-basic-split';
-import { Step2NestedGridExample } from './scenarios/step2-nested-grid';
-import { Step3MultiTabsZeroUnmountExample } from './scenarios/step3-multi-tabs-zero-unmount';
-import { Step4EdgeSlotsExample } from './scenarios/step4-edge-slots';
-import { Step5TabStatesAndGuardsExample } from './scenarios/step5-tab-states-and-guards';
-import { Step6DynamicViewsAndParamsExample } from './scenarios/step6-dynamic-views-and-params';
-import { Step7HeaderAndContextMenuExample } from './scenarios/step7-header-and-context-menu';
-import { Step8ShellSlotsAndThemesExample } from './scenarios/step8-shell-slots-and-themes';
-import { Step9ResizeAndPersistenceExample } from './scenarios/step9-resize-and-persistence';
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  BookOpen,
+  ChevronLeft,
+  ChevronRight,
+  Code2,
+  PanelLeftClose,
+  PanelLeftOpen,
+  RotateCcw,
+  Search,
+  Sparkles
+} from 'lucide-react';
+import { CodeInspectorDrawer } from './components/CodeInspectorDrawer';
+import {
+  CURRICULUM_STEPS,
+  CURRICULUM_TRACKS,
+  type CurriculumStepItem
+} from './curriculumRegistry';
 
-type ScenarioId =
-  | 'game-studio'
-  | 'step1-basic-split'
-  | 'step2-nested-grid'
-  | 'step3-multi-tabs-zero-unmount'
-  | 'step4-edge-slots'
-  | 'step5-tab-states-and-guards'
-  | 'step6-dynamic-views-and-params'
-  | 'step7-header-and-context-menu'
-  | 'step8-shell-slots-and-themes'
-  | 'step9-resize-and-persistence';
-
-const SCENARIOS: {
-  id: ScenarioId;
-  shortLabel: string;
-  fullTitle: string;
-  badge: string;
-}[] = [
-  {
-    id: 'game-studio',
-    shortLabel: 'Showcase',
-    fullTitle: 'Showcase. 3D Game & Shader Studio',
-    badge: 'STUDIO'
-  },
-  {
-    id: 'step1-basic-split',
-    shortLabel: 'Step 1',
-    fullTitle: 'Step 1. 기초 2분할 & 미니멀 쉘 (row / col)',
-    badge: 'SPLIT'
-  },
-  {
-    id: 'step2-nested-grid',
-    shortLabel: 'Step 2',
-    fullTitle: 'Step 2. 중첩 그리드 & 최외곽 Root-Edge 분할',
-    badge: 'NESTED'
-  },
-  {
-    id: 'step3-multi-tabs-zero-unmount',
-    shortLabel: 'Step 3',
-    fullTitle: 'Step 3. 다중 탭 & Zero-Unmount 상태 보존',
-    badge: 'PORTAL'
-  },
-  {
-    id: 'step4-edge-slots',
-    shortLabel: 'Step 4',
-    fullTitle: 'Step 4. 5-Corner EdgeSlot 사이드 & 하단 독',
-    badge: 'EDGE'
-  },
-  {
-    id: 'step5-tab-states-and-guards',
-    shortLabel: 'Step 5',
-    fullTitle: 'Step 5. 탭 상태 제어 (dirty · pinned · 닫기 가드)',
-    badge: 'PIN/DIRTY'
-  },
-  {
-    id: 'step6-dynamic-views-and-params',
-    shortLabel: 'Step 6',
-    fullTitle: 'Step 6. 동적 탭 무제한 생성 & params 주입',
-    badge: 'DYNAMIC'
-  },
-  {
-    id: 'step7-header-and-context-menu',
-    shortLabel: 'Step 7',
-    fullTitle: 'Step 7. 그룹 헤더 액션 & 우클릭 메뉴 확장',
-    badge: 'MENU/SLOTS'
-  },
-  {
-    id: 'step8-shell-slots-and-themes',
-    shortLabel: 'Step 8',
-    fullTitle: 'Step 8. TopBar / StatusBar 슬롯 & 커스텀 테마',
-    badge: 'THEME'
-  },
-  {
-    id: 'step9-resize-and-persistence',
-    shortLabel: 'Step 9',
-    fullTitle: 'Step 9. 120fps 리사이즈 & 스토리지 버전/JSON',
-    badge: 'PERSIST'
-  }
-];
+function getStepIdFromHash(): string {
+  if (typeof window === 'undefined') return 'step01-basic-row-col';
+  const raw = window.location.hash.replace(/^#/, '').trim();
+  const found = CURRICULUM_STEPS.find(s => s.id === raw);
+  return found ? found.id : 'step01-basic-row-col';
+}
 
 export function App() {
-  const [activeScenario, setActiveScenario] = useState<ScenarioId>('game-studio');
+  const [activeStepId, setActiveStepId] = useState<string>(getStepIdFromHash);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [codeDrawerOpen, setCodeDrawerOpen] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [resetNonce, setResetNonce] = useState(0);
 
-  const currentIdx = SCENARIOS.findIndex(s => s.id === activeScenario);
-  const currentMeta = SCENARIOS[currentIdx] || SCENARIOS[0];
+  // URL #hash 양방향 동기화
+  useEffect(() => {
+    const onHashChange = () => {
+      setActiveStepId(getStepIdFromHash());
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const selectStep = (id: string) => {
+    setActiveStepId(id);
+    if (typeof window !== 'undefined') {
+      window.history.replaceState(null, '', `#${id}`);
+    }
+  };
+
+  const currentIdx = Math.max(
+    0,
+    CURRICULUM_STEPS.findIndex(s => s.id === activeStepId)
+  );
+  const currentStep: CurriculumStepItem =
+    CURRICULUM_STEPS[currentIdx] || CURRICULUM_STEPS[0];
+  const ActiveComponent = currentStep.Component;
 
   const goPrev = () => {
-    const prevIdx = (currentIdx - 1 + SCENARIOS.length) % SCENARIOS.length;
-    setActiveScenario(SCENARIOS[prevIdx].id);
+    const prevIdx =
+      (currentIdx - 1 + CURRICULUM_STEPS.length) % CURRICULUM_STEPS.length;
+    selectStep(CURRICULUM_STEPS[prevIdx].id);
   };
 
   const goNext = () => {
-    const nextIdx = (currentIdx + 1) % SCENARIOS.length;
-    setActiveScenario(SCENARIOS[nextIdx].id);
+    const nextIdx = (currentIdx + 1) % CURRICULUM_STEPS.length;
+    selectStep(CURRICULUM_STEPS[nextIdx].id);
   };
+
+  const filteredSteps = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return CURRICULUM_STEPS;
+    return CURRICULUM_STEPS.filter(
+      s =>
+        s.shortTitle.toLowerCase().includes(q) ||
+        s.fullTitle.toLowerCase().includes(q) ||
+        s.atomicFeature.toLowerCase().includes(q) ||
+        s.stepBadge.toLowerCase().includes(q) ||
+        s.keywords.some(k => k.toLowerCase().includes(q))
+    );
+  }, [searchQuery]);
 
   return (
     <div className="w-full h-screen flex flex-col overflow-hidden bg-[#0D0E11] text-[#DFE1E5] select-none">
-      {/* 상단 Step-by-Step 커리큘럼 네비게이션 바 */}
-      <div className="h-10 px-3 bg-[#14161A] border-b border-[#2B2D30] flex items-center justify-between gap-2 shrink-0 text-xs z-40">
-        <div className="flex items-center gap-1.5 min-w-0 overflow-x-auto no-scrollbar">
-          <span className="font-mono font-bold text-[#00CDD7] flex items-center gap-1 shrink-0 mr-1">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>REDDOKIA</span>
-          </span>
+      {/* Top Action Header */}
+      <header className="h-11 px-3 bg-[#14161B] border-b border-[#2B2D30] flex items-center justify-between gap-3 shrink-0 z-40">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(v => !v)}
+            title={sidebarOpen ? '커리큘럼 사이드바 접기' : '커리큘럼 사이드바 펼치기'}
+            className="p-1.5 rounded-md bg-[#1E1F22] hover:bg-[#2B2D30] text-[#DFE1E5] border border-[#2B2D30] transition-colors"
+          >
+            {sidebarOpen ? (
+              <PanelLeftClose className="w-4 h-4 text-[#00CDD7]" />
+            ) : (
+              <PanelLeftOpen className="w-4 h-4 text-[#00CDD7]" />
+            )}
+          </button>
 
-          {SCENARIOS.map(sc => {
-            const isActive = activeScenario === sc.id;
-            const isShowcase = sc.id === 'game-studio';
-            return (
-              <button
-                key={sc.id}
-                type="button"
-                title={sc.fullTitle}
-                onClick={() => setActiveScenario(sc.id)}
-                className={`px-2 py-1 rounded-md font-medium flex items-center gap-1 transition-all shrink-0 ${
-                  isActive
-                    ? isShowcase
-                      ? 'bg-gradient-to-r from-[#3574F0] to-[#00CDD7] text-white font-bold shadow-sm'
-                      : 'bg-[#3574F0] text-white font-bold shadow-sm'
-                    : 'bg-[#1E1F22] text-[#868A91] hover:text-[#DFE1E5] hover:bg-[#2B2D30]'
-                }`}
-              >
-                <span>{sc.shortLabel}</span>
-                <span
-                  className={`text-[9px] font-mono px-1 rounded ${
-                    isActive
-                      ? 'bg-black/30 text-white'
-                      : 'bg-[#2B2D30] text-[#6F737A]'
-                  }`}
-                >
-                  {sc.badge}
-                </span>
-              </button>
-            );
-          })}
+          <div className="flex items-center gap-1.5 font-mono font-bold text-xs text-[#00CDD7] shrink-0">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>REDDOKIA PLAYGROUND</span>
+          </div>
+
+          <span className="text-[#393B40]">|</span>
+
+          <div className="flex items-center gap-2 min-w-0 truncate">
+            <span className="px-2 py-0.5 rounded bg-[#3574F0] text-white font-mono font-bold text-[10px] shrink-0">
+              {currentStep.stepBadge}
+            </span>
+            <span className="text-xs font-bold text-white truncate">
+              {currentStep.fullTitle}
+            </span>
+            <span className="hidden lg:inline-block px-2 py-0.5 rounded bg-[#00CDD7]/15 border border-[#00CDD7]/30 text-[#00CDD7] font-mono text-[10px] shrink-0">
+              {currentStep.atomicFeature}
+            </span>
+          </div>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          <span className="hidden xl:inline-block text-[11px] text-[#A8ADBD] font-medium truncate max-w-[280px]">
-            {currentMeta.fullTitle}
-          </span>
+          {/* Reset Current Step */}
+          <button
+            type="button"
+            onClick={() => setResetNonce(n => n + 1)}
+            title="현재 스텝의 레이아웃과 상태를 초기 상태로 즉시 리셋"
+            className="px-2.5 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 bg-[#1E1F22] hover:bg-[#2B2D30] text-[#DFE1E5] border border-[#2B2D30] transition-colors"
+          >
+            <RotateCcw className="w-3.5 h-3.5 text-[#E5A00D]" />
+            <span className="hidden sm:inline">Reset Step</span>
+          </button>
 
+          {/* Toggle Source Code Inspector Drawer */}
+          <button
+            type="button"
+            onClick={() => setCodeDrawerOpen(v => !v)}
+            title="현재 스텝의 layout.ts / views.tsx / index.tsx 소스 코드 열기/닫기"
+            className={`px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 border transition-all ${
+              codeDrawerOpen
+                ? 'bg-[#3574F0] border-[#3574F0] text-white shadow-sm'
+                : 'bg-[#1E1F22] hover:bg-[#2B2D30] border-[#2B2D30] text-[#DFE1E5]'
+            }`}
+          >
+            <Code2 className="w-3.5 h-3.5" />
+            <span>Source Code</span>
+          </button>
+
+          {/* Prev / Next Step Navigation */}
           <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={goPrev}
               title="이전 스텝"
-              className="p-1 rounded bg-[#1E1F22] hover:bg-[#2B2D30] text-[#DFE1E5] border border-[#2B2D30]"
+              className="p-1.5 rounded-md bg-[#1E1F22] hover:bg-[#2B2D30] text-[#DFE1E5] border border-[#2B2D30]"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
             </button>
+            <span className="text-[11px] font-mono text-[#868A91] px-1">
+              {currentIdx + 1}/{CURRICULUM_STEPS.length}
+            </span>
             <button
               type="button"
               onClick={goNext}
               title="다음 스텝"
-              className="p-1 rounded bg-[#1E1F22] hover:bg-[#2B2D30] text-[#DFE1E5] border border-[#2B2D30]"
+              className="p-1.5 rounded-md bg-[#1E1F22] hover:bg-[#2B2D30] text-[#DFE1E5] border border-[#2B2D30]"
             >
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
@@ -177,38 +171,116 @@ export function App() {
             href="/docs/index.html"
             target="_blank"
             rel="noopener noreferrer"
-            className="px-2.5 py-1 rounded-md font-semibold flex items-center gap-1.5 bg-[#00CDD7]/15 hover:bg-[#00CDD7]/25 text-[#00CDD7] border border-[#00CDD7]/30 transition-colors shrink-0"
+            className="px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 bg-[#00CDD7]/15 hover:bg-[#00CDD7]/25 text-[#00CDD7] border border-[#00CDD7]/30 transition-colors"
           >
             <BookOpen className="w-3.5 h-3.5" />
-            <span>Docs</span>
+            <span className="hidden md:inline">Docs</span>
           </a>
         </div>
-      </div>
+      </header>
 
-      {/* 선택된 시나리오 워크벤치 영역 */}
-      <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
-        {activeScenario === 'game-studio' && <GameStudioExample />}
-        {activeScenario === 'step1-basic-split' && <Step1BasicSplitExample />}
-        {activeScenario === 'step2-nested-grid' && <Step2NestedGridExample />}
-        {activeScenario === 'step3-multi-tabs-zero-unmount' && (
-          <Step3MultiTabsZeroUnmountExample />
+      {/* Main Playground Body: Left Curriculum Sidebar + Center Workbench + Right Source Code Drawer */}
+      <div className="flex-1 min-h-0 flex overflow-hidden">
+        {/* Left Categorized Curriculum Sidebar */}
+        {sidebarOpen && (
+          <aside className="w-68 bg-[#121419] border-r border-[#2B2D30] flex flex-col shrink-0 z-30">
+            {/* Search Input */}
+            <div className="p-2.5 border-b border-[#2B2D30]">
+              <div className="relative flex items-center">
+                <Search className="w-3.5 h-3.5 text-[#6F737A] absolute left-2.5 pointer-events-none" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={e => setSearchQuery(e.target.value)}
+                  placeholder="단위 기능 검색 (예: snap, dirty, popout...)"
+                  className="w-full pl-8 pr-2.5 py-1.5 rounded-md bg-[#1B1D24] border border-[#2B2D30] text-xs text-[#DFE1E5] placeholder-[#6F737A] focus:outline-none focus:border-[#3574F0]"
+                />
+              </div>
+            </div>
+
+            {/* Track & Step List */}
+            <div className="flex-1 min-h-0 overflow-y-auto p-2 space-y-3.5">
+              {CURRICULUM_TRACKS.map(track => {
+                const trackSteps = filteredSteps.filter(
+                  s => s.trackId === track.id
+                );
+                if (trackSteps.length === 0) return null;
+
+                return (
+                  <div key={track.id} className="space-y-1">
+                    <div className="px-2 py-1">
+                      <div className="text-[11px] font-bold text-[#A8ADBD] uppercase tracking-wider">
+                        {track.title}
+                      </div>
+                      <div className="text-[10px] text-[#6F737A] truncate">
+                        {track.subtitle}
+                      </div>
+                    </div>
+
+                    <div className="space-y-0.5">
+                      {trackSteps.map(step => {
+                        const isSelected = step.id === activeStepId;
+                        const isStudio = step.id === 'game-studio';
+                        return (
+                          <button
+                            key={step.id}
+                            type="button"
+                            onClick={() => selectStep(step.id)}
+                            className={`w-full px-2.5 py-1.5 rounded-lg text-left transition-all flex items-center justify-between gap-2 ${
+                              isSelected
+                                ? isStudio
+                                  ? 'bg-gradient-to-r from-[#3574F0] to-[#00CDD7] text-white font-bold shadow-sm'
+                                  : 'bg-[#3574F0] text-white font-semibold shadow-sm'
+                                : 'text-[#A8ADBD] hover:text-white hover:bg-[#1E2128]'
+                            }`}
+                          >
+                            <div className="min-w-0 truncate">
+                              <div className="text-xs truncate">
+                                {step.shortTitle}
+                              </div>
+                              <div
+                                className={`text-[10px] font-mono truncate ${
+                                  isSelected
+                                    ? 'text-white/85'
+                                    : 'text-[#6F737A]'
+                                }`}
+                              >
+                                {step.atomicFeature}
+                              </div>
+                            </div>
+                            <span
+                              className={`px-1.5 py-0.5 rounded text-[9px] font-mono shrink-0 ${
+                                isSelected
+                                  ? 'bg-black/30 text-white font-bold'
+                                  : 'bg-[#1E2027] text-[#868A91]'
+                              }`}
+                            >
+                              {step.stepBadge.replace('STEP ', 'S')}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </aside>
         )}
-        {activeScenario === 'step4-edge-slots' && <Step4EdgeSlotsExample />}
-        {activeScenario === 'step5-tab-states-and-guards' && (
-          <Step5TabStatesAndGuardsExample />
-        )}
-        {activeScenario === 'step6-dynamic-views-and-params' && (
-          <Step6DynamicViewsAndParamsExample />
-        )}
-        {activeScenario === 'step7-header-and-context-menu' && (
-          <Step7HeaderAndContextMenuExample />
-        )}
-        {activeScenario === 'step8-shell-slots-and-themes' && (
-          <Step8ShellSlotsAndThemesExample />
-        )}
-        {activeScenario === 'step9-resize-and-persistence' && (
-          <Step9ResizeAndPersistenceExample />
-        )}
+
+        {/* Center Workbench Stage */}
+        <main className="flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden">
+          <ActiveComponent key={`${currentStep.id}-${resetNonce}`} />
+        </main>
+
+        {/* Right Live Source Code Inspector Drawer */}
+        <CodeInspectorDrawer
+          open={codeDrawerOpen}
+          onClose={() => setCodeDrawerOpen(false)}
+          stepTitle={currentStep.shortTitle}
+          atomicFeature={currentStep.atomicFeature}
+          files={currentStep.files}
+        />
       </div>
     </div>
   );

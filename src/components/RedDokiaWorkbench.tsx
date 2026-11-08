@@ -70,20 +70,27 @@ export const RedDokiaWorkbench = forwardRef<
   {
     views: viewsInput,
     defaultLayout,
+    onReady,
     renderView,
     renderEmptyCenter,
     renderGroupHeaderActions,
     renderTopBarRight,
+    topBarCenterSlot,
     renderStatusBarRight,
+    statusBarRightSlot,
     getTabContextMenuItems,
+    getExtraTabContextMenuItems,
     onBeforeCloseView,
     themes = REDDOKIA_THEMES,
+    customTheme,
     defaultThemeId = DEFAULT_THEME_ID,
     defaultActiveGroupId = 'group-editor-1',
     title = 'RedDokia Workbench',
     logoText = 'RD',
     showTopBar = true,
     showEdgeBars = true,
+    showLeftEdgeBar,
+    showRightEdgeBar,
     showStatusBar = true,
     enableShortcuts = true,
     storageKey,
@@ -95,6 +102,12 @@ export const RedDokiaWorkbench = forwardRef<
   },
   ref
 ) {
+  const effectiveGetTabContextMenuItems =
+    getTabContextMenuItems || getExtraTabContextMenuItems;
+  const effectiveShowLeftEdgeBar =
+    showLeftEdgeBar !== undefined ? showLeftEdgeBar : showEdgeBars;
+  const effectiveShowRightEdgeBar =
+    showRightEdgeBar !== undefined ? showRightEdgeBar : showEdgeBars;
   const fallbackTreeFactory = useCallback(
     () => compileLayoutSchema(defaultLayout),
     [defaultLayout]
@@ -117,6 +130,9 @@ export const RedDokiaWorkbench = forwardRef<
   const dynamicComponentMapRef = useRef<
     Record<string, React.ComponentType<any> | undefined>
   >({});
+  const dynamicRenderMapRef = useRef<
+    Record<string, ((props: any) => React.ReactNode) | undefined>
+  >({});
   const workbenchContainerRef = useRef<HTMLElement | null>(null);
   const groupDomRefs = useRef<Record<string, HTMLElement | null>>({});
   const floatingGroupDomRefs = useRef<Record<string, HTMLElement | null>>({});
@@ -138,12 +154,16 @@ export const RedDokiaWorkbench = forwardRef<
 
   const cleanupViewRefs = useCallback((vId: string) => {
     delete dynamicComponentMapRef.current[vId];
+    delete dynamicRenderMapRef.current[vId];
     delete viewDomRefs.current[vId];
     delete prevViewDimsRef.current[vId];
   }, []);
 
   const hasDirectDynamicComponent = useCallback(
-    (vId: string) => Boolean(dynamicComponentMapRef.current[vId]),
+    (vId: string) =>
+      Boolean(
+        dynamicComponentMapRef.current[vId] || dynamicRenderMapRef.current[vId]
+      ),
     []
   );
 
@@ -216,6 +236,7 @@ export const RedDokiaWorkbench = forwardRef<
           ? baseViews[patch.templateId]
           : undefined;
       const directComp = dynamicComponentMapRef.current[viewId];
+      const directRender = dynamicRenderMapRef.current[viewId];
 
       if (base) {
         merged[viewId] = {
@@ -226,7 +247,7 @@ export const RedDokiaWorkbench = forwardRef<
               ? { ...(base.params || {}), ...patch.params }
               : base.params,
           component: directComp || base.component || template?.component,
-          render: base.render || template?.render
+          render: directRender || base.render || template?.render
         };
       } else {
         merged[viewId] = {
@@ -244,17 +265,30 @@ export const RedDokiaWorkbench = forwardRef<
               ? { ...(template?.params || {}), ...patch.params }
               : template?.params,
           component: directComp || template?.component,
-          render: template?.render
+          render: directRender || template?.render
         };
       }
     }
     return merged;
   }, [baseViews, layoutState.runtimeViews]);
 
-  const activeTheme =
+  const baseActiveTheme =
     themes[layoutState.wsTheme] ||
     themes[defaultThemeId] ||
     REDDOKIA_THEMES[DEFAULT_THEME_ID];
+
+  const activeTheme = useMemo(() => {
+    if (!customTheme) return baseActiveTheme;
+    return {
+      ...baseActiveTheme,
+      ...customTheme,
+      accent: customTheme.accent || customTheme.accentColor || baseActiveTheme.accent,
+      islandGap:
+        customTheme.islandGap !== undefined
+          ? customTheme.islandGap
+          : baseActiveTheme.islandGap
+    };
+  }, [baseActiveTheme, customTheme]);
 
   const [containerSize, setContainerSize] = useState({
     width: 1080,
@@ -513,6 +547,9 @@ export const RedDokiaWorkbench = forwardRef<
       if (options?.component) {
         dynamicComponentMapRef.current[viewId] = options.component;
       }
+      if (options?.render) {
+        dynamicRenderMapRef.current[viewId] = options.render;
+      }
 
       setPopoutWindows(prev => prev.filter(p => p.viewId !== viewId));
 
@@ -711,13 +748,8 @@ export const RedDokiaWorkbench = forwardRef<
     [updateViewMetadata]
   );
 
-  const closeViewById = useCallback(
+  const performCloseViewById = useCallback(
     (viewId: string) => {
-      const spec = views[viewId];
-      if (spec?.closable === false || spec?.pinned) return;
-      if (onBeforeCloseView && onBeforeCloseView(viewId, spec) === false) {
-        return;
-      }
       setPopoutWindows(prev => prev.filter(p => p.viewId !== viewId));
       setLayoutState(prev => {
         const nextFloating = removeViewFromFloatingList(
@@ -741,13 +773,28 @@ export const RedDokiaWorkbench = forwardRef<
         };
       });
     },
-    [
-      views,
-      onBeforeCloseView,
-      fallbackTreeFactory,
-      pruneDynamic,
-      removeViewFromFloatingList
-    ]
+    [fallbackTreeFactory, pruneDynamic, removeViewFromFloatingList]
+  );
+
+  const closeViewById = useCallback(
+    (viewId: string) => {
+      const spec = views[viewId];
+      if (spec?.closable === false || spec?.pinned) return;
+      if (onBeforeCloseView) {
+        const res = onBeforeCloseView(viewId, spec);
+        if (res === false) return;
+        if (res && typeof (res as Promise<boolean>).then === 'function') {
+          void (res as Promise<boolean>).then(allow => {
+            if (allow !== false) {
+              performCloseViewById(viewId);
+            }
+          });
+          return;
+        }
+      }
+      performCloseViewById(viewId);
+    },
+    [views, onBeforeCloseView, performCloseViewById]
   );
 
   const closeOtherViewsInGroup = useCallback(
@@ -791,7 +838,7 @@ export const RedDokiaWorkbench = forwardRef<
   );
 
   const floatView = useCallback(
-    (viewId: string, rect?: Partial<Rect>) => {
+    (viewId: string, rect?: Partial<Rect> & { x?: number; y?: number }) => {
       setPopoutWindows(prev => prev.filter(p => p.viewId !== viewId));
       setLayoutState(prev => {
         const cleanedFloating =
@@ -818,9 +865,11 @@ export const RedDokiaWorkbench = forwardRef<
         const offsetStep = (cleanedFloating.length % 5) * 26;
         const top =
           rect?.top ??
+          rect?.y ??
           Math.max(24, Math.round((containerSize.height - h) * 0.25) + offsetStep);
         const left =
           rect?.left ??
+          rect?.x ??
           Math.max(24, Math.round((containerSize.width - w) * 0.5) + offsetStep);
 
         const newFg: RedDokiaFloatingGroup = {
@@ -991,6 +1040,7 @@ export const RedDokiaWorkbench = forwardRef<
 
   const resetLayout = useCallback(() => {
     dynamicComponentMapRef.current = {};
+    dynamicRenderMapRef.current = {};
     setPopoutWindows([]);
     setLayoutState(prev => ({
       ...prev,
@@ -1002,6 +1052,75 @@ export const RedDokiaWorkbench = forwardRef<
     }));
     showToast('레이아웃이 기본 상태로 초기화되었습니다.');
   }, [defaultActiveGroupId, fallbackTreeFactory, showToast]);
+
+  const registerView = useCallback(
+    <TParams = Record<string, any>>(
+      spec: RedDokiaViewSpec<TParams>,
+      options?: { open?: boolean; targetGroupId?: string }
+    ) => {
+      if (spec.component) {
+        dynamicComponentMapRef.current[spec.id] = spec.component;
+      }
+      if (spec.render) {
+        dynamicRenderMapRef.current[spec.id] = spec.render;
+      }
+      if (options?.open !== false) {
+        openViewInDocumentGroup(spec.id, {
+          targetGroupId: options?.targetGroupId,
+          templateId: spec.templateId,
+          title: spec.title,
+          icon: spec.icon,
+          badge: spec.badge,
+          defaultRole: spec.defaultRole,
+          closable: spec.closable,
+          dirty: spec.dirty,
+          pinned: spec.pinned,
+          params: spec.params,
+          component: spec.component,
+          render: spec.render
+        });
+      } else {
+        updateViewMetadata(spec.id, {
+          templateId: spec.templateId,
+          title: spec.title,
+          icon: spec.icon,
+          badge: spec.badge,
+          defaultRole: spec.defaultRole,
+          closable: spec.closable,
+          dirty: spec.dirty,
+          pinned: spec.pinned,
+          params: spec.params
+        });
+      }
+    },
+    [openViewInDocumentGroup, updateViewMetadata]
+  );
+
+  const toggleLeftColumn = useCallback(() => {
+    setLayoutState(prev => {
+      const scanned = scanEdgeGroups(prev.rootGrid);
+      const targetId = scanned.leftCol?.id || scanned.leftTop?.id || scanned.leftBottom?.id;
+      if (!targetId) return prev;
+      return {
+        ...prev,
+        maximizedGroupId: null,
+        rootGrid: toggleNodeCollapseInTree(prev.rootGrid, targetId)
+      };
+    });
+  }, []);
+
+  const toggleRightColumn = useCallback(() => {
+    setLayoutState(prev => {
+      const scanned = scanEdgeGroups(prev.rootGrid);
+      const targetId = scanned.rightCol?.id || scanned.rightTop?.id || scanned.rightBottom?.id;
+      if (!targetId) return prev;
+      return {
+        ...prev,
+        maximizedGroupId: null,
+        rootGrid: toggleNodeCollapseInTree(prev.rootGrid, targetId)
+      };
+    });
+  }, []);
 
   const quickSplitGroup = useCallback(
     (
@@ -1048,6 +1167,9 @@ export const RedDokiaWorkbench = forwardRef<
       ) => openViewInDocumentGroup(viewId, targetGroupOrOptions),
       updateView: (viewId: string, patch: RedDokiaViewMetadataPatch) =>
         updateViewMetadata(viewId, patch),
+      updateViewMetadata: (viewId: string, patch: RedDokiaViewMetadataPatch) =>
+        updateViewMetadata(viewId, patch),
+      registerView: (spec, options) => registerView(spec, options),
       togglePinView: (viewId: string) => togglePinView(viewId),
       setViewDirty: (viewId: string, dirty: boolean) =>
         setViewDirty(viewId, dirty),
@@ -1060,9 +1182,18 @@ export const RedDokiaWorkbench = forwardRef<
         targetGroupId: string,
         zone: DockZone
       ) => dockViewToTarget(viewId, targetGroupId, zone),
+      dockViewToTarget: (
+        viewId: string,
+        targetGroupId: string,
+        zone: DockZone
+      ) => dockViewToTarget(viewId, targetGroupId, zone),
+      dockViewToRootEdge: (
+        viewId: string,
+        zone: Exclude<DockZone, 'center'>
+      ) => dockViewToRootEdge(viewId, zone),
       dockViewToEdge: (viewId: string, slot: EdgeSlot) =>
         dockViewToEdge(viewId, slot),
-      floatView: (viewId: string, rect?: Partial<Rect>) =>
+      floatView: (viewId: string, rect?: Partial<Rect> & { x?: number; y?: number }) =>
         floatView(viewId, rect),
       popoutView: (viewId: string, rect?: Partial<Rect>) =>
         popoutView(viewId, rect),
@@ -1070,6 +1201,8 @@ export const RedDokiaWorkbench = forwardRef<
         swapGroups(sourceGroupId, targetGroupId),
       toggleGroupCollapse: (groupId: string) => toggleGroupCollapse(groupId),
       toggleEdgeSlot: (slot: EdgeSlot) => toggleEdgeSlot(slot),
+      toggleLeftColumn: () => toggleLeftColumn(),
+      toggleRightColumn: () => toggleRightColumn(),
       toggleMaximizeGroup: (groupId?: string) => toggleMaximizeGroup(groupId),
       equalizeSplit: (splitId: string) => equalizeSplit(splitId),
       resetLayout: () => resetLayout(),
@@ -1107,17 +1240,21 @@ export const RedDokiaWorkbench = forwardRef<
     [
       openViewInDocumentGroup,
       updateViewMetadata,
+      registerView,
       togglePinView,
       setViewDirty,
       closeViewById,
       quickSplitGroup,
       dockViewToTarget,
+      dockViewToRootEdge,
       dockViewToEdge,
       floatView,
       popoutView,
       swapGroups,
       toggleGroupCollapse,
       toggleEdgeSlot,
+      toggleLeftColumn,
+      toggleRightColumn,
       toggleMaximizeGroup,
       equalizeSplit,
       resetLayout,
@@ -1133,6 +1270,10 @@ export const RedDokiaWorkbench = forwardRef<
   );
 
   useImperativeHandle(ref, () => controller, [controller]);
+
+  useEffect(() => {
+    onReady?.(controller);
+  }, [onReady, controller]);
 
   const handleToggleCommandPalette = useCallback(() => {
     setCommandQuery('');
@@ -1529,14 +1670,17 @@ export const RedDokiaWorkbench = forwardRef<
             setSelectedCommandIdx(0);
             setCommandPaletteOpen(true);
           }}
-          renderTopBarRight={renderTopBarRight}
+          renderTopBarRight={
+            renderTopBarRight ||
+            (topBarCenterSlot ? () => topBarCenterSlot : undefined)
+          }
         />
       )}
 
       <div className="flex-1 flex min-h-0 relative overflow-hidden">
         <WorkbenchEdgeBar
           side="left"
-          showEdgeBars={showEdgeBars}
+          showEdgeBars={effectiveShowLeftEdgeBar}
           edgeBarsState={layoutState.edgeBars}
           edgeGroups={edgeGroups}
           views={views}
@@ -1740,7 +1884,7 @@ export const RedDokiaWorkbench = forwardRef<
 
         <WorkbenchEdgeBar
           side="right"
-          showEdgeBars={showEdgeBars}
+          showEdgeBars={effectiveShowRightEdgeBar}
           edgeBarsState={layoutState.edgeBars}
           edgeGroups={edgeGroups}
           views={views}
@@ -1763,7 +1907,10 @@ export const RedDokiaWorkbench = forwardRef<
           containerSize={containerSize}
           controller={controller}
           toggleEdgeSlot={toggleEdgeSlot}
-          renderStatusBarRight={renderStatusBarRight}
+          renderStatusBarRight={
+            renderStatusBarRight ||
+            (statusBarRightSlot ? () => statusBarRightSlot : undefined)
+          }
         />
       )}
 
@@ -1778,7 +1925,7 @@ export const RedDokiaWorkbench = forwardRef<
           closeOtherViewsInGroup={closeOtherViewsInGroup}
           quickSplitGroup={quickSplitGroup}
           toggleMaximizeGroup={toggleMaximizeGroup}
-          getTabContextMenuItems={getTabContextMenuItems}
+          getTabContextMenuItems={effectiveGetTabContextMenuItems}
         />
       )}
 
