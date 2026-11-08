@@ -56,28 +56,28 @@ export function WorkbenchTopBar({
   renderTopBarRight
 }: WorkbenchTopBarProps) {
   return (
-    <header className="ws-themed-header h-10 px-3 border-b flex items-center justify-between gap-2 shrink-0 z-30 select-none">
-      <div className="flex items-center gap-2 min-w-0">
-        <div className="w-6 h-6 rounded-[6px] bg-gradient-to-br from-rose-500 to-[var(--rd-accent)] flex items-center justify-center text-[11px] font-black text-white shadow-sm shrink-0">
+    <header className="ws-themed-header rd-topbar">
+      <div className="rd-topbar__left">
+        <div className="rd-topbar__logo">
           {logoText}
         </div>
-        <span className="font-semibold text-[13px] tracking-tight truncate">
+        <span className="rd-topbar__title">
           {title}
         </span>
 
-        <nav className="hidden lg:flex items-center gap-0.5 ml-1.5 text-[12.5px] relative">
+        <nav className="rd-topbar__nav">
           {(['View', 'Layout'] as const).map(menuKey => (
-            <div key={menuKey} className="relative">
+            <div key={menuKey} className="rd-topbar__menu-wrap">
               <button
                 type="button"
                 onClick={e => {
                   e.stopPropagation();
                   setOpenMenu(prev => (prev === menuKey ? null : menuKey));
                 }}
-                className={`h-7 px-2.5 rounded-[6px] flex items-center transition-colors ${
+                className={`rd-topbar__menu-btn ${
                   openMenu === menuKey
-                    ? 'bg-[var(--rd-accent)]/15 text-[var(--rd-accent)] font-medium'
-                    : 'ws-themed-muted hover:text-[var(--rd-text-main)] hover:bg-[var(--rd-border)]/40'
+                    ? 'rd-topbar__menu-btn--open'
+                    : 'ws-themed-muted'
                 }`}
               >
                 {menuKey}
@@ -85,7 +85,7 @@ export function WorkbenchTopBar({
               {openMenu === menuKey && (
                 <div
                   onClick={e => e.stopPropagation()}
-                  className="ws-themed-popover absolute left-0 top-full mt-1.5 min-w-[228px] rounded-xl border shadow-2xl p-1.5 z-50 text-[12.5px]"
+                  className="ws-themed-popover rd-topbar__dropdown"
                 >
                   {menuKey === 'View' &&
                     viewIds.map(vId => {
@@ -98,17 +98,17 @@ export function WorkbenchTopBar({
                             openViewInDocumentGroup(vId);
                             setOpenMenu(null);
                           }}
-                          className="w-full px-2.5 py-1.5 rounded-[6px] text-left flex items-center justify-between gap-2 hover:bg-[var(--rd-accent)]/15 transition-colors"
+                          className="rd-topbar__dropdown-item"
                         >
-                          <span className="flex items-center gap-2 truncate">
+                          <span className="rd-topbar__dropdown-label">
                             <ViewIcon
                               name={v?.icon}
-                              className="w-3.5 h-3.5 text-[var(--rd-accent)] shrink-0"
+                              className="rd-icon-sm rd-icon-accent"
                             />
-                            <span className="truncate">{v?.title || vId}</span>
+                            <span className="rd-truncate">{v?.title || vId}</span>
                           </span>
                           {v?.badge && (
-                            <span className="rd-tab-badge px-1.5 py-0.5 rounded-[4px] text-[10px] font-mono shrink-0">
+                            <span className="rd-tab-badge">
                               {v.badge}
                             </span>
                           )}
@@ -124,15 +124,13 @@ export function WorkbenchTopBar({
                           undoLayout();
                           setOpenMenu(null);
                         }}
-                        className="w-full px-2.5 py-1.5 rounded-[6px] text-left flex items-center justify-between gap-3 hover:bg-[var(--rd-accent)]/15 disabled:opacity-40 disabled:hover:bg-transparent transition-colors"
+                        className="rd-topbar__dropdown-item"
                       >
-                        <span className="flex items-center gap-2">
-                          <Undo2 className="w-3.5 h-3.5 text-[var(--rd-accent)]" />
+                        <span className="rd-topbar__dropdown-label">
+                          <Undo2 className="rd-icon-sm rd-icon-accent" />
                           <span>레이아웃 실행 취소 (Undo)</span>
                         </span>
-                        <kbd className="px-1.5 py-0.5 rounded-[4px] bg-[var(--rd-group-header-bg)] ws-themed-muted text-[10px] font-mono">
-                          Alt+Z
-                        </kbd>
+                        <kbd className="rd-kbd">Alt+Z</kbd>
                       </button>
                       <button
                         type="button"
@@ -141,24 +139,22 @@ export function WorkbenchTopBar({
                           redoLayout();
                           setOpenMenu(null);
                         }}
-                        className="w-full px-2.5 py-1.5 rounded-[6px] text-left flex items-center justify-between gap-3 hover:bg-[var(--rd-accent)]/15 disabled:opacity-40 disabled:hover:bg-transparent transition-colors"
+                        className="rd-topbar__dropdown-item"
                       >
-                        <span className="flex items-center gap-2">
-                          <Redo2 className="w-3.5 h-3.5 text-[var(--rd-accent)]" />
+                        <span className="rd-topbar__dropdown-label">
+                          <Redo2 className="rd-icon-sm rd-icon-accent" />
                           <span>레이아웃 다시 실행 (Redo)</span>
                         </span>
-                        <kbd className="px-1.5 py-0.5 rounded-[4px] bg-[var(--rd-group-header-bg)] ws-themed-muted text-[10px] font-mono">
-                          Alt+Shift+Z
-                        </kbd>
+                        <kbd className="rd-kbd">Alt+Shift+Z</kbd>
                       </button>
-                      <div className="my-1 mx-1 border-t border-[var(--rd-border)]" />
+                      <div className="rd-divider-h" />
                       <button
                         type="button"
                         onClick={() => {
                           quickSplitGroup(activeGroupId, 'horizontal');
                           setOpenMenu(null);
                         }}
-                        className="w-full px-2.5 py-1.5 rounded-[6px] text-left hover:bg-[var(--rd-accent)]/15 transition-colors"
+                        className="rd-topbar__dropdown-item"
                       >
                         우측 분할 (Split Right)
                       </button>
@@ -168,7 +164,7 @@ export function WorkbenchTopBar({
                           quickSplitGroup(activeGroupId, 'vertical');
                           setOpenMenu(null);
                         }}
-                        className="w-full px-2.5 py-1.5 rounded-[6px] text-left hover:bg-[var(--rd-accent)]/15 transition-colors"
+                        className="rd-topbar__dropdown-item"
                       >
                         하단 분할 (Split Down)
                       </button>
@@ -178,23 +174,21 @@ export function WorkbenchTopBar({
                           toggleMaximizeGroup();
                           setOpenMenu(null);
                         }}
-                        className="w-full px-2.5 py-1.5 rounded-[6px] text-left flex items-center justify-between gap-3 hover:bg-[var(--rd-accent)]/15 transition-colors"
+                        className="rd-topbar__dropdown-item"
                       >
                         <span>그룹 최대화 토글 (Zen Mode)</span>
-                        <kbd className="px-1.5 py-0.5 rounded-[4px] bg-[var(--rd-group-header-bg)] ws-themed-muted text-[10px] font-mono">
-                          Shift+Esc
-                        </kbd>
+                        <kbd className="rd-kbd">Shift+Esc</kbd>
                       </button>
-                      <div className="my-1 mx-1 border-t border-[var(--rd-border)]" />
+                      <div className="rd-divider-h" />
                       <button
                         type="button"
                         onClick={() => {
                           resetLayout();
                           setOpenMenu(null);
                         }}
-                        className="w-full px-2.5 py-1.5 rounded-[6px] text-left flex items-center gap-2 hover:bg-rose-500/15 text-rose-400 transition-colors"
+                        className="rd-topbar__dropdown-item rd-topbar__dropdown-item--danger"
                       >
-                        <RotateCcw className="w-3.5 h-3.5" />
+                        <RotateCcw className="rd-icon-sm" />
                         <span>기본 레이아웃 초기화</span>
                       </button>
                     </>
@@ -206,25 +200,23 @@ export function WorkbenchTopBar({
         </nav>
       </div>
 
-      <div className="flex items-center gap-1.5 shrink-0">
+      <div className="rd-topbar__right">
         {renderTopBarRight && renderTopBarRight({ controller })}
 
         <button
           type="button"
           onClick={onOpenCommandPalette}
-          className="hidden sm:flex items-center justify-between gap-3 h-7 w-48 lg:w-60 px-2.5 rounded-[6px] border border-[var(--rd-border)] bg-[var(--rd-editor-bg)] ws-themed-muted text-[12px] hover:border-[var(--rd-accent)]/60 hover:text-[var(--rd-text-main)] transition-colors"
+          className="rd-topbar__search-btn ws-themed-muted"
           title="Command Palette (Ctrl+K)"
         >
-          <span className="flex items-center gap-2 truncate">
-            <Search className="w-3.5 h-3.5 text-[var(--rd-accent)] shrink-0" />
-            <span className="truncate">명령어 검색...</span>
+          <span className="rd-topbar__dropdown-label">
+            <Search className="rd-icon-sm rd-icon-accent" />
+            <span className="rd-truncate">명령어 검색...</span>
           </span>
-          <kbd className="px-1.5 py-0.5 rounded-[4px] bg-[var(--rd-group-header-bg)] ws-themed-muted text-[10px] font-mono leading-none shrink-0">
-            Ctrl+K
-          </kbd>
+          <kbd className="rd-kbd">Ctrl+K</kbd>
         </button>
 
-        <div className="hidden md:flex items-center h-7 p-0.5 rounded-[7px] border border-[var(--rd-border)] bg-[var(--rd-editor-bg)] text-[11.5px]">
+        <div className="rd-topbar__theme-switcher">
           {themeList.map(t => {
             const isSelected = wsTheme === t.id;
             return (
@@ -232,10 +224,8 @@ export function WorkbenchTopBar({
                 key={t.id}
                 type="button"
                 onClick={() => onSelectTheme(t.id)}
-                className={`h-full px-2.5 rounded-[5px] font-medium transition-all ${
-                  isSelected
-                    ? 'bg-[var(--rd-accent)] text-white shadow-sm'
-                    : 'ws-themed-muted hover:text-[var(--rd-text-main)]'
+                className={`rd-topbar__theme-btn ${
+                  isSelected ? 'rd-topbar__theme-btn--active' : 'ws-themed-muted'
                 }`}
               >
                 {t.label}
@@ -244,34 +234,34 @@ export function WorkbenchTopBar({
           })}
         </div>
 
-        <div className="hidden sm:flex items-center gap-0.5">
+        <div className="rd-topbar__history-group">
           <button
             type="button"
             disabled={!canUndoLayout}
             onClick={undoLayout}
-            className="w-7 h-7 rounded-[6px] border border-[var(--rd-border)] bg-[var(--rd-editor-bg)] flex items-center justify-center ws-themed-muted hover:text-[var(--rd-text-main)] hover:bg-[var(--rd-border)]/50 disabled:opacity-35 disabled:hover:bg-[var(--rd-editor-bg)] transition-colors"
+            className="rd-topbar__icon-btn ws-themed-muted"
             title="레이아웃 실행 취소 (Alt+Z)"
           >
-            <Undo2 className="w-3.5 h-3.5" />
+            <Undo2 className="rd-icon-sm" />
           </button>
           <button
             type="button"
             disabled={!canRedoLayout}
             onClick={redoLayout}
-            className="w-7 h-7 rounded-[6px] border border-[var(--rd-border)] bg-[var(--rd-editor-bg)] flex items-center justify-center ws-themed-muted hover:text-[var(--rd-text-main)] hover:bg-[var(--rd-border)]/50 disabled:opacity-35 disabled:hover:bg-[var(--rd-editor-bg)] transition-colors"
+            className="rd-topbar__icon-btn ws-themed-muted"
             title="레이아웃 다시 실행 (Alt+Shift+Z)"
           >
-            <Redo2 className="w-3.5 h-3.5" />
+            <Redo2 className="rd-icon-sm" />
           </button>
         </div>
 
         <button
           type="button"
           onClick={resetLayout}
-          className="w-7 h-7 rounded-[6px] border border-[var(--rd-border)] bg-[var(--rd-editor-bg)] flex items-center justify-center ws-themed-muted hover:text-[var(--rd-text-main)] hover:bg-[var(--rd-border)]/50 transition-colors"
+          className="rd-topbar__icon-btn ws-themed-muted"
           title="기본 레이아웃으로 초기화"
         >
-          <RotateCcw className="w-3.5 h-3.5" />
+          <RotateCcw className="rd-icon-sm" />
         </button>
       </div>
     </header>

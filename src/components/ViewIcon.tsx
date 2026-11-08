@@ -34,7 +34,7 @@ export interface ViewIconProps {
   className?: string;
 }
 
-export function ViewIcon({ name, className = 'w-4 h-4' }: ViewIconProps) {
+export function ViewIcon({ name, className = 'rd-icon-md' }: ViewIconProps) {
   if (!name) {
     return <Layout className={className} />;
   }
@@ -44,7 +44,7 @@ export function ViewIcon({ name, className = 'w-4 h-4' }: ViewIconProps) {
   }
   if (React.isValidElement(name)) {
     return (
-      <span className={`inline-flex items-center justify-center ${className}`}>
+      <span className={`rd-icon-wrap ${className}`}>
         {name}
       </span>
     );
@@ -57,7 +57,7 @@ export function ViewIcon({ name, className = 'w-4 h-4' }: ViewIconProps) {
     return <CustomIcon className={className} />;
   }
   return (
-    <span className={`inline-flex items-center justify-center ${className}`}>
+    <span className={`rd-icon-wrap ${className}`}>
       {name as React.ReactNode}
     </span>
   );

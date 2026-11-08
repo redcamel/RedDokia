@@ -1,55 +1,8 @@
-@import "tailwindcss";
+/* ============================================================================
+ * RedDokia Core Stylesheet Entry (SPEC 39: 100% Zero-Tailwind Pure CSS)
+ * ============================================================================ */
+
 @import "./themes/themes.css";
-
-@source "./components";
-@source "./hooks";
-@source "../examples";
-
-
-
-@theme {
-  --font-sans: "Pretendard Variable", Pretendard, "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-}
-
-html, body, #root {
-  height: 100%;
-  margin: 0;
-  font-family: var(--font-sans);
-  font-size: 14px;
-  line-height: 1.5;
-  letter-spacing: -0.011em;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-code, pre, kbd, samp {
-  font-family: var(--font-mono);
-  letter-spacing: -0.01em;
-}
-
-@layer base {
-  button:not(:disabled),
-  [role="button"]:not(:disabled),
-  select:not(:disabled),
-  summary,
-  a[href],
-  input[type="range"]:not(:disabled),
-  input[type="color"]:not(:disabled),
-  input[type="checkbox"]:not(:disabled),
-  input[type="radio"]:not(:disabled) {
-    cursor: pointer;
-  }
-
-  button:disabled,
-  [role="button"]:disabled,
-  select:disabled,
-  input:disabled {
-    cursor: not-allowed;
-  }
-}
-
-@layer utilities {
-  .no-scrollbar::-webkit-scrollbar { display: none; }
-  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-}
+@import "./styles/rd-shell.css";
+@import "./styles/rd-grid.css";
+@import "./styles/rd-overlays.css";

@@ -100,7 +100,7 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
               height: fg.height,
               zIndex: frameZ
             }}
-            className="ws-themed-group flex flex-col border-2 border-[var(--rd-accent-teal)]/60 shadow-2xl overflow-hidden"
+            className="ws-themed-group rd-group rd-group--floating"
           >
             <div
               style={{ height: TAB_HEADER_HEIGHT }}
@@ -114,18 +114,16 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                   syncTabListScrollIndicators(listEl);
                 }
               }}
-              className="ws-themed-tabbar border-b flex items-center justify-between px-2 cursor-move shrink-0 select-none"
+              className="ws-themed-tabbar rd-tabbar rd-tabbar--draggable"
             >
               <div
                 ref={el => syncTabListScrollIndicators(el)}
                 onScroll={e => syncTabListScrollIndicators(e.currentTarget)}
                 role="tablist"
                 aria-label={fg.id}
-                className="rd-tablist-scroll flex items-end h-full pt-1 gap-0.5 min-w-0 overflow-x-auto no-scrollbar"
+                className="rd-tablist-scroll rd-tablist-scroll--padded"
               >
-                <span className="mb-1.5 mr-1 px-1.5 py-0.5 rounded-[4px] bg-[var(--rd-accent-teal)]/15 border border-[var(--rd-accent-teal)]/30 text-[var(--rd-accent-teal)] font-mono text-[9.5px] font-bold leading-none shrink-0">
-                  FLOAT
-                </span>
+                <span className="rd-mode-pill">FLOAT</span>
                 {fg.views.map((vId, idx) => {
                   const v = views[vId];
                   const active = fg.activeViewId === vId;
@@ -136,11 +134,7 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                     <>
                       <ViewIcon
                         name={v?.icon}
-                        className={`w-3.5 h-3.5 shrink-0 transition-opacity ${
-                          active
-                            ? 'opacity-100'
-                            : 'opacity-75 group-hover/tab:opacity-100'
-                        }`}
+                        className="rd-tab__icon"
                       />
                       {isRenaming ? (
                         <input
@@ -164,19 +158,19 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                               setRenamingViewId(null);
                             }
                           }}
-                          className="h-5 w-28 px-1.5 rounded bg-[var(--rd-shell-bg)] border border-[var(--rd-accent-teal)] text-[12px] text-[var(--rd-text-main)] focus:outline-none"
+                          className="rd-tab__rename-input"
                         />
                       ) : (
                         <span
-                          className={`truncate max-w-[150px] ${
-                            isPreview ? 'italic opacity-90' : ''
+                          className={`rd-tab__title rd-tab__title--float ${
+                            isPreview ? 'rd-tab__title--preview' : ''
                           }`}
                         >
                           {v?.title || vId}
                         </span>
                       )}
                       {v?.badge && (
-                        <span className="rd-tab-badge px-1.5 py-0.5 rounded-[4px] text-[10px] font-mono font-semibold leading-none shrink-0">
+                        <span className="rd-tab-badge">
                           {v.badge}
                         </span>
                       )}
@@ -188,9 +182,9 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                             togglePinView(vId);
                           }}
                           title="고정됨 (클릭하여 고정 해제)"
-                          className="w-5 h-5 -mr-0.5 rounded-[5px] text-[var(--rd-accent-teal)] hover:bg-[var(--rd-border)]/60 flex items-center justify-center transition-colors"
+                          className="rd-tab__btn rd-tab__btn--pin"
                         >
-                          <Pin className="w-3 h-3" />
+                          <Pin className="rd-icon-xs" />
                         </button>
                       ) : v?.dirty ? (
                         v?.closable !== false ? (
@@ -201,17 +195,17 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                               closeViewById(vId);
                             }}
                             title="저장되지 않은 변경사항 (클릭하여 닫기)"
-                            className="w-5 h-5 -mr-0.5 rounded-[5px] hover:bg-[var(--rd-border)]/60 flex items-center justify-center transition-colors"
+                            className="rd-tab__btn rd-tab__btn--dirty"
                           >
-                            <span className="w-2 h-2 rounded-full bg-[var(--rd-accent-teal)] group-hover/tab:hidden" />
-                            <X className="w-3.5 h-3.5 hidden group-hover/tab:block opacity-80 hover:opacity-100" />
+                            <span className="rd-tab__dirty-dot" />
+                            <X className="rd-tab__dirty-close-icon" />
                           </button>
                         ) : (
                           <span
                             title="저장되지 않은 변경사항"
-                            className="w-5 h-5 -mr-0.5 flex items-center justify-center"
+                            className="rd-tab__btn"
                           >
-                            <span className="w-2 h-2 rounded-full bg-[var(--rd-accent-teal)]" />
+                            <span className="rd-tab__dirty-dot" />
                           </span>
                         )
                       ) : (
@@ -223,13 +217,9 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                               closeViewById(vId);
                             }}
                             title="탭 닫기"
-                            className={`w-5 h-5 -mr-0.5 rounded-[5px] flex items-center justify-center hover:bg-[var(--rd-border)]/70 transition-all ${
-                              active
-                                ? 'opacity-70 hover:opacity-100'
-                                : 'opacity-0 group-hover/tab:opacity-65 hover:!opacity-100'
-                            }`}
+                            className="rd-tab__btn rd-tab__btn--close"
                           >
-                            <X className="w-3.5 h-3.5" />
+                            <X className="rd-icon-sm" />
                           </button>
                         )
                       )}
@@ -326,8 +316,8 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                         onActivateFloatingTab(fg.id, vId);
                       }}
                       title="드래그하여 그리드/플로팅 이동 · 휠클릭 닫기 · 우클릭 메뉴"
-                      className={`group/tab h-8 pl-2.5 pr-1.5 rounded-t-[6px] flex items-center gap-1.5 text-[12.5px] border-t-2 cursor-pointer active:cursor-grabbing shrink-0 transition-colors ${
-                        active ? 'font-semibold' : 'font-medium'
+                      className={`rd-tab rd-tab--compact ${
+                        active ? 'rd-tab--active' : ''
                       }`}
                     >
                       {renderTab ? renderTab(tabRenderProps) : defaultTabNode}
@@ -336,7 +326,7 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                 })}
               </div>
 
-              <div className="flex items-center gap-1 shrink-0 pl-1.5">
+              <div className="rd-tabbar__actions">
                 {popoutView && fg.activeViewId && (
                   <button
                     type="button"
@@ -344,7 +334,7 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                       if (fg.activeViewId) popoutView(fg.activeViewId);
                     }}
                     title="별도 OS 브라우저 창으로 분리 (Multi-Monitor Pop-out)"
-                    className="h-6 px-2 rounded-[5px] bg-[var(--rd-accent-teal)]/15 hover:bg-[var(--rd-accent-teal)] text-[var(--rd-accent-teal)] hover:text-black font-mono text-[10.5px] font-medium transition-colors"
+                    className="rd-tabbar__pill-btn rd-tabbar__pill-btn--teal"
                   >
                     Pop-out
                   </button>
@@ -357,7 +347,7 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                     }
                   }}
                   title="활성 탭을 그리드로 다시 도킹 (Re-dock to Grid)"
-                  className="h-6 px-2 rounded-[5px] bg-[var(--rd-accent)]/15 hover:bg-[var(--rd-accent)] text-[var(--rd-accent)] hover:text-white font-mono text-[10.5px] font-medium transition-colors"
+                  className="rd-tabbar__pill-btn rd-tabbar__pill-btn--accent"
                 >
                   Dock
                 </button>
@@ -370,51 +360,50 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                         if (fg.activeViewId) closeViewById(fg.activeViewId);
                       }}
                       title="활성 플로팅 탭 닫기"
-                      className="w-6 h-6 rounded-[5px] flex items-center justify-center hover:bg-rose-500/20 ws-themed-muted hover:text-rose-400 transition-colors"
+                      className="rd-tabbar__icon-btn rd-tabbar__icon-btn--danger ws-themed-muted"
                     >
-                      <X className="w-3.5 h-3.5" />
+                      <X className="rd-icon-sm" />
                     </button>
                   )}
               </div>
             </div>
 
-            <div className="flex-1 pointer-events-none" />
+            <div className="rd-floating__spacer" />
 
-            {/* SPEC 14: 플로팅 창 8방향(n, s, e, w, nw, ne, sw, se) Direct-DOM 리사이즈 핸들 */}
             <div
               onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 'n')}
-              className="absolute top-0 left-3 right-3 h-1.5 cursor-ns-resize z-50"
+              className="rd-floating__resizer rd-floating__resizer--n"
             />
             <div
               onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 's')}
-              className="absolute bottom-0 left-3 right-3 h-1.5 cursor-ns-resize z-50"
+              className="rd-floating__resizer rd-floating__resizer--s"
             />
             <div
               onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 'w')}
-              className="absolute left-0 top-3 bottom-3 w-1.5 cursor-ew-resize z-50"
+              className="rd-floating__resizer rd-floating__resizer--w"
             />
             <div
               onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 'e')}
-              className="absolute right-0 top-3 bottom-3 w-1.5 cursor-ew-resize z-50"
+              className="rd-floating__resizer rd-floating__resizer--e"
             />
             <div
               onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 'nw')}
-              className="absolute top-0 left-0 w-3.5 h-3.5 cursor-nwse-resize z-50"
+              className="rd-floating__resizer rd-floating__resizer--nw"
             />
             <div
               onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 'ne')}
-              className="absolute top-0 right-0 w-3.5 h-3.5 cursor-nesw-resize z-50"
+              className="rd-floating__resizer rd-floating__resizer--ne"
             />
             <div
               onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 'sw')}
-              className="absolute bottom-0 left-0 w-3.5 h-3.5 cursor-nesw-resize z-50"
+              className="rd-floating__resizer rd-floating__resizer--sw"
             />
             <div
               onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 'se')}
               title="드래그하여 플로팅 창 크기 조절 (8방향 지원)"
-              className="absolute right-0 bottom-0 w-4 h-4 cursor-nwse-resize z-50 flex items-end justify-end p-0.5 text-[var(--rd-accent-teal)]"
+              className="rd-floating__resizer rd-floating__resizer--se"
             >
-              <div className="w-2 h-2 border-r-2 border-b-2 border-[var(--rd-accent-teal)]" />
+              <div className="rd-floating__se-corner" />
             </div>
           </section>
         );

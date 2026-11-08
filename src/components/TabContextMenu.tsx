@@ -78,7 +78,7 @@ export function TabContextMenu({
         top: menu.y,
         left: menu.x
       }}
-      className="ws-themed-popover z-50 min-w-[236px] rounded-xl border shadow-2xl p-1.5 text-[12.5px] select-none"
+      className="ws-themed-popover rd-context-menu"
     >
       {viewSpec?.preview && onPromotePreviewView && (
         <button
@@ -87,9 +87,9 @@ export function TabContextMenu({
             onPromotePreviewView(menu.viewId);
             onCloseMenu();
           }}
-          className="w-full px-2.5 py-1.5 rounded-[6px] text-left flex items-center gap-2.5 hover:bg-[var(--rd-accent)]/15 transition-colors"
+          className="rd-context-menu__item"
         >
-          <Check className="w-3.5 h-3.5 text-[var(--rd-accent-teal)] shrink-0" />
+          <Check className="rd-icon-sm rd-icon-teal" />
           <span>정규 탭으로 유지 (Keep Open)</span>
         </button>
       )}
@@ -100,9 +100,9 @@ export function TabContextMenu({
             onStartRenameView(menu.viewId);
             onCloseMenu();
           }}
-          className="w-full px-2.5 py-1.5 rounded-[6px] text-left flex items-center gap-2.5 hover:bg-[var(--rd-accent)]/15 transition-colors"
+          className="rd-context-menu__item"
         >
-          <Pencil className="w-3.5 h-3.5 text-[var(--rd-accent-teal)] shrink-0" />
+          <Pencil className="rd-icon-sm rd-icon-teal" />
           <span>탭 이름 변경 (Rename Tab)</span>
         </button>
       )}
@@ -112,9 +112,9 @@ export function TabContextMenu({
           togglePinView(menu.viewId);
           onCloseMenu();
         }}
-        className="w-full px-2.5 py-1.5 rounded-[6px] text-left flex items-center gap-2.5 hover:bg-[var(--rd-accent)]/15 transition-colors"
+        className="rd-context-menu__item"
       >
-        <Pin className="w-3.5 h-3.5 text-[var(--rd-accent-teal)] shrink-0" />
+        <Pin className="rd-icon-sm rd-icon-teal" />
         <span>
           {viewSpec?.pinned
             ? '탭 고정 해제 (Unpin Tab)'
@@ -128,9 +128,9 @@ export function TabContextMenu({
             closeViewById(menu.viewId);
             onCloseMenu();
           }}
-          className="w-full px-2.5 py-1.5 rounded-[6px] text-left flex items-center gap-2.5 hover:bg-rose-500/15 text-rose-400 transition-colors"
+          className="rd-context-menu__item rd-context-menu__item--danger"
         >
-          <X className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+          <X className="rd-icon-sm rd-icon-danger" />
           <span>탭 닫기 (Close)</span>
         </button>
       )}
@@ -140,21 +140,21 @@ export function TabContextMenu({
           closeOtherViewsInGroup(menu.groupId, menu.viewId);
           onCloseMenu();
         }}
-        className="w-full px-2.5 py-1.5 rounded-[6px] text-left flex items-center gap-2.5 hover:bg-[var(--rd-accent)]/15 transition-colors"
+        className="rd-context-menu__item"
       >
-        <X className="w-3.5 h-3.5 ws-themed-muted shrink-0" />
+        <X className="rd-icon-sm ws-themed-muted" />
         <span>다른 탭 모두 닫기</span>
       </button>
-      <div className="my-1 mx-1.5 border-t border-[var(--rd-border)]" />
+      <div className="rd-divider-h" />
       <button
         type="button"
         onClick={() => {
           quickSplitGroup(menu.groupId, 'horizontal', menu.viewId);
           onCloseMenu();
         }}
-        className="w-full px-2.5 py-1.5 rounded-[6px] text-left flex items-center gap-2.5 hover:bg-[var(--rd-accent)]/15 transition-colors"
+        className="rd-context-menu__item"
       >
-        <Columns className="w-3.5 h-3.5 text-[var(--rd-accent-teal)] shrink-0" />
+        <Columns className="rd-icon-sm rd-icon-teal" />
         <span>우측으로 분할 이동</span>
       </button>
       <button
@@ -163,12 +163,12 @@ export function TabContextMenu({
           quickSplitGroup(menu.groupId, 'vertical', menu.viewId);
           onCloseMenu();
         }}
-        className="w-full px-2.5 py-1.5 rounded-[6px] text-left flex items-center gap-2.5 hover:bg-[var(--rd-accent)]/15 transition-colors"
+        className="rd-context-menu__item"
       >
-        <Rows className="w-3.5 h-3.5 text-[var(--rd-accent-teal)] shrink-0" />
+        <Rows className="rd-icon-sm rd-icon-teal" />
         <span>하단으로 분할 이동</span>
       </button>
-      <div className="my-1 mx-1.5 border-t border-[var(--rd-border)]" />
+      <div className="rd-divider-h" />
       {menu.groupId.startsWith('float-') ? (
         <button
           type="button"
@@ -176,9 +176,9 @@ export function TabContextMenu({
             controller.openView(menu.viewId);
             onCloseMenu();
           }}
-          className="w-full px-2.5 py-1.5 rounded-[6px] text-left flex items-center gap-2.5 hover:bg-[var(--rd-accent)]/15 transition-colors"
+          className="rd-context-menu__item"
         >
-          <ExternalLink className="w-3.5 h-3.5 text-[var(--rd-accent-teal)] shrink-0" />
+          <ExternalLink className="rd-icon-sm rd-icon-teal" />
           <span>그리드로 다시 도킹 (Re-dock)</span>
         </button>
       ) : (
@@ -188,9 +188,9 @@ export function TabContextMenu({
             controller.floatView(menu.viewId);
             onCloseMenu();
           }}
-          className="w-full px-2.5 py-1.5 rounded-[6px] text-left flex items-center gap-2.5 hover:bg-[var(--rd-accent)]/15 transition-colors"
+          className="rd-context-menu__item"
         >
-          <ExternalLink className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+          <ExternalLink className="rd-icon-sm rd-icon-amber" />
           <span>플로팅 창으로 분리 (Float)</span>
         </button>
       )}
@@ -200,9 +200,9 @@ export function TabContextMenu({
           controller.popoutView(menu.viewId);
           onCloseMenu();
         }}
-        className="w-full px-2.5 py-1.5 rounded-[6px] text-left flex items-center gap-2.5 hover:bg-[var(--rd-accent)]/15 transition-colors"
+        className="rd-context-menu__item"
       >
-        <ExternalLink className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+        <ExternalLink className="rd-icon-sm rd-icon-emerald" />
         <span>새 브라우저 창으로 팝아웃 (Pop-out)</span>
       </button>
       {!menu.groupId.startsWith('float-') && (
@@ -212,42 +212,40 @@ export function TabContextMenu({
             toggleMaximizeGroup(menu.groupId);
             onCloseMenu();
           }}
-          className="w-full px-2.5 py-1.5 rounded-[6px] text-left flex items-center gap-2.5 hover:bg-[var(--rd-accent)]/15 transition-colors"
+          className="rd-context-menu__item"
         >
-          <Maximize2 className="w-3.5 h-3.5 text-[var(--rd-accent)] shrink-0" />
+          <Maximize2 className="rd-icon-sm rd-icon-accent" />
           <span>그룹 최대화 / 복원</span>
         </button>
       )}
 
       {customItems && customItems.length > 0 && (
         <>
-          <div className="my-1 mx-1.5 border-t border-[var(--rd-border)]" />
+          <div className="rd-divider-h" />
           {customItems.map(item => (
             <React.Fragment key={item.id}>
-              {item.dividerBefore && (
-                <div className="my-1 mx-1.5 border-t border-[var(--rd-border)]" />
-              )}
+              {item.dividerBefore && <div className="rd-divider-h" />}
               <button
                 type="button"
                 onClick={() => {
                   item.action();
                   onCloseMenu();
                 }}
-                className={`w-full px-2.5 py-1.5 rounded-[6px] text-left flex items-center gap-2.5 hover:bg-[var(--rd-accent)]/15 transition-colors ${
-                  item.danger ? 'text-rose-400 hover:bg-rose-500/15' : ''
+                className={`rd-context-menu__item ${
+                  item.danger ? 'rd-context-menu__item--danger' : ''
                 }`}
               >
                 {item.icon ? (
                   <ViewIcon
                     name={item.icon}
-                    className={`w-3.5 h-3.5 shrink-0 ${
-                      item.danger ? 'text-rose-400' : 'text-[var(--rd-accent-teal)]'
+                    className={`rd-icon-sm ${
+                      item.danger ? 'rd-icon-danger' : 'rd-icon-teal'
                     }`}
                   />
                 ) : (
-                  <span className="w-3.5 h-3.5 shrink-0" />
+                  <span className="rd-icon-sm" />
                 )}
-                <span className="truncate">{item.label}</span>
+                <span className="rd-truncate">{item.label}</span>
               </button>
             </React.Fragment>
           ))}

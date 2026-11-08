@@ -47,11 +47,9 @@ export function WorkbenchEdgeBar({
       ref={el => {
         edgeBucketDomRefs.current[slot] = el;
       }}
-      className={`flex-1 w-full flex flex-col items-center ${
-        alignBottom ? 'justify-end' : 'justify-start'
-      } py-1 gap-1 rounded-[6px] transition-colors ${
-        isDraggingTab ? 'hover:bg-[var(--rd-accent)]/15' : ''
-      }`}
+      className={`rd-edgebar__bucket ${
+        alignBottom ? 'rd-edgebar__bucket--bottom' : ''
+      } ${isDraggingTab ? 'rd-edgebar__bucket--droppable' : ''}`}
     >
       {edgeGroup &&
         edgeGroup.views.map(vId => {
@@ -62,21 +60,21 @@ export function WorkbenchEdgeBar({
               key={vId}
               type="button"
               onClick={() => toggleGroupCollapse(edgeGroup.id)}
-              className={`relative w-8 h-8 rounded-[7px] flex items-center justify-center transition-all ${
-                isActive
-                  ? 'bg-[var(--rd-accent)]/15 text-[var(--rd-accent)]'
-                  : 'ws-themed-muted hover:text-[var(--rd-text-main)] hover:bg-[var(--rd-border)]/40'
+              className={`rd-edgebar__btn ${
+                isActive ? 'rd-edgebar__btn--active' : 'ws-themed-muted'
               }`}
               title={v?.title || vId}
             >
               {isActive && (
                 <span
-                  className={`absolute ${
-                    isLeft ? '-left-1' : '-right-1'
-                  } top-1/2 -translate-y-1/2 w-[2.5px] h-4 rounded-full bg-[var(--rd-accent)]`}
+                  className={`rd-edgebar__indicator ${
+                    isLeft
+                      ? 'rd-edgebar__indicator--left'
+                      : 'rd-edgebar__indicator--right'
+                  }`}
                 />
               )}
-              <ViewIcon name={v?.icon} className="w-4 h-4" />
+              <ViewIcon name={v?.icon} className="rd-icon-md" />
             </button>
           );
         })}
@@ -85,14 +83,12 @@ export function WorkbenchEdgeBar({
 
   return (
     <aside
-      className={`ws-themed-stripe w-10 ${
-        isLeft ? 'border-r' : 'border-l'
-      } flex flex-col justify-between items-center py-1.5 px-1 shrink-0 z-20 select-none`}
+      className={`ws-themed-stripe rd-edgebar ${
+        isLeft ? 'rd-edgebar--left' : 'rd-edgebar--right'
+      }`}
     >
       {renderBucket(topGroup, topSlot, false)}
-      <div
-        className="w-5 h-px my-1 bg-[var(--rd-border)] opacity-60"
-      />
+      <div className="rd-edgebar__sep" />
       {renderBucket(bottomGroup, bottomSlot, true)}
     </aside>
   );

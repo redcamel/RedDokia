@@ -126,11 +126,7 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
         zIndex: isDrawer ? 28 : undefined,
         display: groupRect.collapsed ? 'none' : 'flex'
       }}
-      className={`ws-themed-group flex-col border overflow-hidden ${
-        isDrawer
-          ? 'shadow-2xl border-[var(--rd-accent-teal)]/60 ring-1 ring-black/30'
-          : 'shadow-md'
-      }`}
+      className={`ws-themed-group rd-group ${isDrawer ? 'rd-group--drawer' : ''}`}
     >
       <div
         style={{ height: TAB_HEADER_HEIGHT }}
@@ -142,10 +138,9 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
             syncTabListScrollIndicators(listEl);
           }
         }}
-        className="ws-themed-tabbar border-b flex items-center justify-between px-2 gap-1.5 shrink-0 relative select-none"
+        className="ws-themed-tabbar rd-tabbar"
       >
-        <div className="flex items-end h-full gap-1 min-w-0 flex-1 overflow-hidden pt-1">
-          {/* SPEC 08: 그룹 통째 드래그 & 맞바꾸기(Swap) 핸들 */}
+        <div className="rd-tabbar__left">
           {group.views.length > 0 && (
             <div
               onPointerDown={e => {
@@ -159,16 +154,14 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                 );
               }}
               title="드래그하여 이 그룹 전체 이동 또는 다른 그룹과 위치 맞바꾸기 (Group Drag & Swap)"
-              className="w-6 h-6 mb-1 rounded-[5px] flex items-center justify-center hover:bg-[var(--rd-border)]/60 ws-themed-muted opacity-60 hover:opacity-100 cursor-grab active:cursor-grabbing shrink-0 transition-opacity"
+              className="rd-tabbar__grip ws-themed-muted"
             >
-              <GripVertical className="w-3.5 h-3.5" />
+              <GripVertical className="rd-icon-sm" />
             </div>
           )}
 
           {isDrawer && (
-            <span className="mb-1.5 mr-1 px-1.5 py-0.5 rounded-[4px] bg-[var(--rd-accent-teal)]/15 border border-[var(--rd-accent-teal)]/35 text-[var(--rd-accent-teal)] font-mono text-[9.5px] font-bold leading-none shrink-0">
-              DRAWER
-            </span>
+            <span className="rd-mode-pill">DRAWER</span>
           )}
 
           <div
@@ -179,7 +172,7 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
             onScroll={e => syncTabListScrollIndicators(e.currentTarget)}
             role="tablist"
             aria-label={group.id}
-            className="rd-tablist-scroll flex items-end h-full gap-0.5 min-w-0 overflow-x-auto no-scrollbar"
+            className="rd-tablist-scroll"
           >
             {group.views.map((vId, idx) => {
               const v = views[vId];
@@ -191,11 +184,7 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                 <>
                   <ViewIcon
                     name={v?.icon}
-                    className={`w-3.5 h-3.5 shrink-0 transition-opacity ${
-                      active
-                        ? 'opacity-100'
-                        : 'opacity-75 group-hover/tab:opacity-100'
-                    }`}
+                    className="rd-tab__icon"
                   />
                   {isRenaming ? (
                     <input
@@ -219,19 +208,19 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                           setRenamingViewId(null);
                         }
                       }}
-                      className="h-5 w-28 px-1.5 rounded bg-[var(--rd-shell-bg)] border border-[var(--rd-accent-teal)] text-[12px] text-[var(--rd-text-main)] focus:outline-none"
+                      className="rd-tab__rename-input"
                     />
                   ) : (
                     <span
-                      className={`truncate max-w-[168px] ${
-                        isPreview ? 'italic opacity-90' : ''
+                      className={`rd-tab__title ${
+                        isPreview ? 'rd-tab__title--preview' : ''
                       }`}
                     >
                       {v?.title || vId}
                     </span>
                   )}
                   {v?.badge !== undefined && (
-                    <span className="rd-tab-badge px-1.5 py-0.5 rounded-[4px] text-[10.5px] font-mono font-semibold leading-none shrink-0">
+                    <span className="rd-tab-badge">
                       {v.badge}
                     </span>
                   )}
@@ -243,9 +232,9 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                         togglePinView(vId);
                       }}
                       title="고정됨 (클릭하여 고정 해제)"
-                      className="w-5 h-5 -mr-0.5 rounded-[5px] text-[var(--rd-accent-teal)] hover:bg-[var(--rd-border)]/60 flex items-center justify-center transition-colors"
+                      className="rd-tab__btn rd-tab__btn--pin"
                     >
-                      <Pin className="w-3 h-3" />
+                      <Pin className="rd-icon-xs" />
                     </button>
                   ) : v?.dirty ? (
                     v?.closable !== false ? (
@@ -256,17 +245,17 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                           closeViewById(vId);
                         }}
                         title="저장되지 않은 변경사항 (클릭하여 닫기)"
-                        className="w-5 h-5 -mr-0.5 rounded-[5px] hover:bg-[var(--rd-border)]/60 flex items-center justify-center transition-colors"
+                        className="rd-tab__btn rd-tab__btn--dirty"
                       >
-                        <span className="w-2 h-2 rounded-full bg-[var(--rd-accent-teal)] group-hover/tab:hidden" />
-                        <X className="w-3.5 h-3.5 hidden group-hover/tab:block opacity-80 hover:opacity-100" />
+                        <span className="rd-tab__dirty-dot" />
+                        <X className="rd-tab__dirty-close-icon" />
                       </button>
                     ) : (
                       <span
                         title="저장되지 않은 변경사항"
-                        className="w-5 h-5 -mr-0.5 flex items-center justify-center"
+                        className="rd-tab__btn"
                       >
-                        <span className="w-2 h-2 rounded-full bg-[var(--rd-accent-teal)]" />
+                        <span className="rd-tab__dirty-dot" />
                       </span>
                     )
                   ) : (
@@ -278,13 +267,9 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                           closeViewById(vId);
                         }}
                         title="탭 닫기"
-                        className={`w-5 h-5 -mr-0.5 rounded-[5px] flex items-center justify-center hover:bg-[var(--rd-border)]/70 transition-all ${
-                          active
-                            ? 'opacity-70 hover:opacity-100'
-                            : 'opacity-0 group-hover/tab:opacity-65 hover:!opacity-100'
-                        }`}
+                        className="rd-tab__btn rd-tab__btn--close"
                       >
-                        <X className="w-3.5 h-3.5" />
+                        <X className="rd-icon-sm" />
                       </button>
                     )
                   )}
@@ -388,9 +373,7 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                       ? '프리뷰 탭 (더블클릭하여 정규 탭으로 유지 · 우클릭 메뉴)'
                       : '드래그하여 도킹/순서 변경 · 휠클릭 닫기 · 우클릭 메뉴'
                   }
-                  className={`group/tab h-8 pl-3 pr-2 rounded-t-[6px] flex items-center gap-2 text-[12.5px] cursor-pointer active:cursor-grabbing border-t-2 shrink-0 transition-colors ${
-                    active ? 'font-semibold' : 'font-medium'
-                  }`}
+                  className={`rd-tab ${active ? 'rd-tab--active' : ''}`}
                 >
                   {renderTab ? renderTab(tabRenderProps) : defaultTabNode}
                 </div>
@@ -401,11 +384,10 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
 
         <div
           onDoubleClick={e => e.stopPropagation()}
-          className="flex items-center gap-1 shrink-0 pl-1.5"
+          className="rd-tabbar__actions"
         >
-          {/* SPEC 07: 다중 탭 목록 오버플로우 드롭다운(▾) */}
           {group.views.length > 1 && (
-            <div className="relative">
+            <div className="rd-tabbar__overflow-wrap">
               <button
                 type="button"
                 onClick={e => {
@@ -415,16 +397,16 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                   );
                 }}
                 title="열려 있는 전체 탭 목록 보기"
-                className="h-6 px-1.5 rounded-[5px] hover:bg-[var(--rd-border)]/60 ws-themed-muted flex items-center gap-0.5 font-mono text-[11px] transition-colors"
+                className="rd-tabbar__overflow-btn ws-themed-muted"
               >
                 <span>{group.views.length}</span>
-                <ChevronDown className="w-3 h-3" />
+                <ChevronDown className="rd-icon-xs" />
               </button>
 
               {openOverflowGroupId === group.id && (
                 <div
                   onClick={e => e.stopPropagation()}
-                  className="ws-themed-popover absolute right-0 top-7 min-w-[220px] rounded-xl border shadow-2xl p-1.5 z-50 text-[12.5px]"
+                  className="ws-themed-popover rd-tabbar__overflow-menu"
                 >
                   {group.views.map(vId => {
                     const spec = views[vId];
@@ -436,27 +418,27 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                           openViewInDocumentGroup(vId, group.id);
                           setOpenOverflowGroupId(null);
                         }}
-                        className="px-2.5 py-1.5 rounded-[6px] flex items-center justify-between gap-2 hover:bg-[var(--rd-accent)]/15 cursor-pointer transition-colors"
+                        className="rd-tabbar__overflow-item"
                       >
-                        <div className="flex items-center gap-2 min-w-0">
+                        <div className="rd-tabbar__overflow-item-left">
                           <ViewIcon
                             name={spec?.icon}
-                            className="w-3.5 h-3.5 text-[var(--rd-accent)] shrink-0"
+                            className="rd-icon-sm rd-icon-accent"
                           />
                           <span
-                            className={`truncate ${
-                              isAct ? 'font-semibold' : ''
-                            } ${spec?.preview ? 'italic opacity-90' : ''}`}
+                            className={`rd-truncate ${
+                              isAct ? 'rd-tab--active' : ''
+                            } ${spec?.preview ? 'rd-tab__title--preview' : ''}`}
                           >
                             {spec?.title || vId}
                           </span>
                           {spec?.dirty && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-[var(--rd-accent-teal)] shrink-0" />
+                            <span className="rd-tab__dirty-dot" />
                           )}
                         </div>
-                        <div className="flex items-center gap-1 shrink-0">
+                        <div className="rd-tabbar__overflow-item-right">
                           {isAct && (
-                            <Check className="w-3.5 h-3.5 text-[var(--rd-accent-teal)]" />
+                            <Check className="rd-icon-sm rd-icon-teal" />
                           )}
                           {spec?.closable !== false && !spec?.pinned && (
                             <button
@@ -465,9 +447,9 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                                 e.stopPropagation();
                                 closeViewById(vId);
                               }}
-                              className="w-5 h-5 rounded-[4px] flex items-center justify-center hover:bg-rose-500/20 ws-themed-muted hover:text-rose-400 transition-colors"
+                              className="rd-tabbar__overflow-close"
                             >
-                              <X className="w-3 h-3" />
+                              <X className="rd-icon-xs" />
                             </button>
                           )}
                         </div>
@@ -489,7 +471,6 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
               controller
             })}
 
-          {/* SPEC 34: EdgeSlot 패널 도킹(Grid Push) ↔ 슬라이드 오버(Slide-Over Drawer) 전환 버튼 */}
           {group.edgeSlot && !isMaximized && (
             <button
               type="button"
@@ -499,10 +480,8 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                   controller.toggleEdgeSlotDrawer(group.edgeSlot);
                 }
               }}
-              className={`w-6 h-6 rounded-[5px] flex items-center justify-center transition-colors ${
-                isDrawer
-                  ? 'bg-[var(--rd-accent-teal)]/20 text-[var(--rd-accent-teal)] hover:bg-[var(--rd-accent-teal)]/30'
-                  : 'hover:bg-[var(--rd-border)]/60 ws-themed-muted'
+              className={`rd-tabbar__icon-btn ${
+                isDrawer ? 'rd-tabbar__icon-btn--drawer-active' : 'ws-themed-muted'
               }`}
               title={
                 isDrawer
@@ -510,7 +489,7 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                   : '현재 그리드 고정 도킹 모드 (클릭하여 Slide-Over 오버레이 드로어로 전환)'
               }
             >
-              <Layers className="w-3.5 h-3.5" />
+              <Layers className="rd-icon-sm" />
             </button>
           )}
 
@@ -521,23 +500,23 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                 e.stopPropagation();
                 toggleGroupCollapse(group.id);
               }}
-              className="w-6 h-6 rounded-[5px] flex items-center justify-center hover:bg-[var(--rd-border)]/60 ws-themed-muted transition-colors"
+              className="rd-tabbar__icon-btn ws-themed-muted"
               title="패널 접기"
             >
-              <Minimize2 className="w-3.5 h-3.5" />
+              <Minimize2 className="rd-icon-sm" />
             </button>
           )}
         </div>
       </div>
       {group.views.length === 0 && (
-        <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
+        <div className="rd-group__empty">
           {renderEmptyCenter ? (
             renderEmptyCenter({
               controller
             })
           ) : (
-            <div className="ws-themed-popover max-w-md w-full p-5 rounded-2xl border space-y-3">
-              <div className="text-sm font-bold">
+            <div className="ws-themed-popover rd-group__empty-card">
+              <div className="rd-group__empty-title">
                 모든 문서를 닫아도 중앙 컨텐츠 공간은 항상 유지됩니다
               </div>
             </div>
@@ -545,26 +524,27 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
         </div>
       )}
 
-      {/* SPEC 37: Slide-Over Drawer 전용 120fps Direct-DOM 리사이즈 핸들 */}
       {isDrawer && group.edgeSlot && onDrawerResizePointerDown && (
         <div
           role="separator"
           aria-label={`Resize drawer ${group.id}`}
           onPointerDown={e => onDrawerResizePointerDown(e, groupRect)}
           title="드래그하여 Slide-Over 드로어 크기 조절 (120fps Direct-DOM)"
-          className={`absolute z-40 group/drawersash flex items-center justify-center ${
+          className={`rd-drawer-sash ${
             group.edgeSlot === 'left-top' || group.edgeSlot === 'left-bottom'
-              ? 'top-0 right-0 bottom-0 w-2 cursor-col-resize'
+              ? 'rd-drawer-sash--right'
               : group.edgeSlot === 'right-top' ||
                   group.edgeSlot === 'right-bottom'
-                ? 'top-0 left-0 bottom-0 w-2 cursor-col-resize'
-                : 'top-0 left-0 right-0 h-2 cursor-row-resize'
+                ? 'rd-drawer-sash--left'
+                : 'rd-drawer-sash--top'
           }`}
         >
           <span
-            className={`${
-              group.edgeSlot === 'bottom' ? 'h-1 w-10' : 'w-1 h-10'
-            } rounded-full bg-transparent group-hover/drawersash:bg-[var(--rd-accent-teal)] transition-colors duration-150`}
+            className={`rd-drawer-sash__pill ${
+              group.edgeSlot === 'bottom'
+                ? 'rd-drawer-sash__pill--horiz'
+                : 'rd-drawer-sash__pill--vert'
+            }`}
           />
         </div>
       )}

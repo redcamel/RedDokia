@@ -70,20 +70,10 @@ export const SashLayer: React.FC<SashLayerProps> = ({
               width: sash.rect.width,
               height: sash.rect.height
             }}
-            className={`z-20 group/sash ${
-              isHoriz ? 'cursor-col-resize' : 'cursor-row-resize'
-            } flex items-center justify-center focus:outline-none`}
+            className={`rd-sash ${isHoriz ? 'rd-sash--horiz' : 'rd-sash--vert'}`}
           >
-            <div
-              className={`${
-                isHoriz ? 'w-1 h-full' : 'h-1 w-full'
-              } bg-transparent group-hover/sash:bg-[var(--rd-accent)] group-focus/sash:bg-[var(--rd-accent-teal)] transition-colors duration-150 delay-0 group-hover/sash:delay-120 rounded-full flex items-center justify-center`}
-            >
-              <span
-                className={`${
-                  isHoriz ? 'w-1 h-6' : 'h-1 w-6'
-                } rounded-full bg-white/0 group-hover/sash:bg-white/60 transition-opacity duration-150 delay-0 group-hover/sash:delay-120`}
-              />
+            <div className="rd-sash__line">
+              <span className="rd-sash__grip" />
             </div>
           </div>
         );
@@ -106,9 +96,9 @@ export const SashLayer: React.FC<SashLayerProps> = ({
             height: corner.rect.height,
             zIndex: 25
           }}
-          className="group/corner cursor-move flex items-center justify-center"
+          className="rd-corner-sash"
         >
-          <div className="w-2.5 h-2.5 rounded-full bg-transparent group-hover/corner:bg-[var(--rd-accent-teal)] group-hover/corner:shadow-[0_0_8px_var(--rd-accent-teal)] transition-all duration-150 delay-0 group-hover/corner:delay-120" />
+          <div className="rd-corner-sash__dot" />
         </div>
       ))}
     </>

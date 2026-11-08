@@ -1955,7 +1955,7 @@ export const RedDokiaWorkbench = forwardRef<
         if (tabContextMenu) setTabContextMenu(null);
       }}
       style={rootCssVars}
-      className="reddokia-root w-full h-full flex-1 min-h-0 flex flex-col overflow-hidden select-none font-sans"
+      className="reddokia-root rd-workbench"
     >
       {showTopBar && (
         <WorkbenchTopBar
@@ -1989,7 +1989,7 @@ export const RedDokiaWorkbench = forwardRef<
         />
       )}
 
-      <div className="flex-1 flex min-h-0 relative overflow-hidden">
+      <div className="rd-workbench__body">
         <WorkbenchEdgeBar
           side="left"
           showEdgeBars={effectiveShowLeftEdgeBar}
@@ -2003,7 +2003,7 @@ export const RedDokiaWorkbench = forwardRef<
 
         <main
           ref={workbenchContainerRef}
-          className="reddokia-stage flex-1 relative overflow-hidden"
+          className="reddokia-stage rd-workbench__stage"
         >
           {groupRectList.map(gRect => (
             <GridGroupView
@@ -2061,7 +2061,7 @@ export const RedDokiaWorkbench = forwardRef<
           />
 
           {/* 단일 평면 Zero-Unmount 뷰 포털 */}
-          <div className="pointer-events-none absolute inset-0">
+          <div className="rd-workbench__viewport-layer">
             {mountedViewIds.map(viewId => {
               const vRect = geometry.viewRects[viewId];
               const isVisible = Boolean(vRect && vRect.visible);
@@ -2106,7 +2106,7 @@ export const RedDokiaWorkbench = forwardRef<
                     visibility: isVisible ? 'visible' : 'hidden',
                     pointerEvents: isVisible ? 'auto' : 'none'
                   }}
-                  className="reddokia-view-frame overflow-hidden"
+                  className="reddokia-view-frame rd-workbench__view-frame"
                 >
                   {ViewComponent ? (
                     <ViewComponent {...viewRenderProps} />
@@ -2149,11 +2149,11 @@ export const RedDokiaWorkbench = forwardRef<
           <div
             ref={dropPreviewDomRef}
             style={{ display: 'none', position: 'absolute' }}
-            className="rd-drop-preview pointer-events-none z-40 rounded-lg border-2 border-[var(--rd-accent-teal)] bg-[var(--rd-accent)]/25 backdrop-blur-[1px] items-center justify-center"
+            className="rd-drop-preview"
           >
             <span
               ref={dropPreviewLabelDomRef}
-              className="ws-themed-popover px-2.5 py-1 rounded-md border border-[var(--rd-accent-teal)]/60 text-[var(--rd-accent-teal)] font-mono text-[11px] font-bold tracking-wider shadow-lg"
+              className="ws-themed-popover rd-drop-preview__label"
             />
           </div>
 
@@ -2214,11 +2214,11 @@ export const RedDokiaWorkbench = forwardRef<
       <div
         ref={dragGhostDomRef}
         style={{ display: 'none', position: 'fixed', top: 0, left: 0 }}
-        className="ws-themed-popover pointer-events-none z-50 px-3 py-1.5 rounded-md border border-[var(--rd-accent-teal)] text-xs font-medium shadow-2xl items-center gap-1.5"
+        className="ws-themed-popover rd-drag-ghost"
       >
         <ViewIcon
           name={draggingTabInfo ? views[draggingTabInfo.viewId]?.icon : undefined}
-          className="w-3.5 h-3.5 text-[var(--rd-accent-teal)]"
+          className="rd-icon-sm rd-icon-teal"
         />
         <span>
           {draggingTabInfo
@@ -2283,8 +2283,8 @@ export const RedDokiaWorkbench = forwardRef<
       })}
 
       {toastMsg && (
-        <div className="fixed bottom-9 right-4 z-50 px-3.5 py-2 rounded-lg bg-[var(--rd-accent)] text-white text-xs font-medium shadow-xl flex items-center gap-2">
-          <Check className="w-3.5 h-3.5" />
+        <div className="rd-toast">
+          <Check className="rd-icon-sm" />
           <span>{toastMsg}</span>
         </div>
       )}

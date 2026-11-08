@@ -22,16 +22,14 @@ export function CommandPaletteModal({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px] flex items-start justify-center pt-20 px-4 select-none"
+      className="rd-modal-backdrop"
     >
       <div
         onClick={e => e.stopPropagation()}
-        className="ws-themed-popover w-full max-w-[540px] rounded-xl border shadow-2xl overflow-hidden"
+        className="ws-themed-popover rd-palette"
       >
-        <div
-          className="ws-themed-editor h-12 flex items-center gap-3 px-4 border-b border-[var(--rd-border)]"
-        >
-          <Command className="w-4 h-4 text-[var(--rd-accent-teal)] shrink-0" />
+        <div className="ws-themed-editor rd-palette__header">
+          <Command className="rd-icon-md rd-icon-teal" />
           <input
             autoFocus
             value={query}
@@ -61,17 +59,13 @@ export function CommandPaletteModal({
               }
             }}
             placeholder="명령어, 뷰 이름, 테마 검색... (Enter 실행, Esc 닫기)"
-            className="flex-1 bg-transparent text-[var(--rd-text-main)] text-[13.5px] focus:outline-none"
+            className="rd-palette__input"
           />
-          <kbd
-            className="bg-[var(--rd-group-header-bg)] ws-themed-muted text-[10px] font-mono px-1.5 py-0.5 rounded-[4px]"
-          >
-            ESC
-          </kbd>
+          <kbd className="rd-kbd">ESC</kbd>
         </div>
-        <div className="max-h-80 overflow-y-auto p-1.5 space-y-0.5">
+        <div className="rd-palette__list">
           {filteredCommands.length === 0 ? (
-            <div className="py-8 text-center text-[12.5px] ws-themed-muted">
+            <div className="rd-palette__empty">
               일치하는 명령어가 없습니다.
             </div>
           ) : (
@@ -84,26 +78,20 @@ export function CommandPaletteModal({
                   cmd.action();
                   onClose();
                 }}
-                className={`w-full px-3 py-2 rounded-[8px] text-left text-[12.5px] flex items-center justify-between gap-3 transition-colors ${
-                  idx === selectedIdx
-                    ? 'bg-[var(--rd-accent)]/20 text-[var(--rd-text-main)]'
-                    : 'hover:bg-[var(--rd-accent)]/10'
+                className={`rd-palette__item ${
+                  idx === selectedIdx ? 'rd-palette__item--selected' : ''
                 }`}
               >
-                <div className="flex items-center gap-2 min-w-0">
+                <div className="rd-palette__item-left">
                   {cmd.category && (
-                    <span
-                      className="bg-[var(--rd-group-header-bg)] px-1.5 py-0.5 rounded-[4px] text-[var(--rd-accent-teal)] font-mono text-[10px] shrink-0"
-                    >
+                    <span className="rd-palette__category">
                       {cmd.category}
                     </span>
                   )}
-                  <span className="truncate font-medium">{cmd.label}</span>
+                  <span className="rd-palette__label">{cmd.label}</span>
                 </div>
                 {cmd.shortcut && (
-                  <kbd
-                    className="bg-[var(--rd-editor-bg)] border-[var(--rd-border)] ws-themed-muted text-[10px] font-mono px-1.5 py-0.5 rounded-[4px] border shrink-0"
-                  >
+                  <kbd className="rd-kbd rd-kbd--bordered">
                     {cmd.shortcut}
                   </kbd>
                 )}

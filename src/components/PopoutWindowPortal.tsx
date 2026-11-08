@@ -16,8 +16,6 @@ export interface PopoutWindowPortalProps {
 
 /**
  * SPEC 20: 멀티 모니터 분리를 위한 네이티브 브라우저 팝아웃 윈도우(`window.open` + `createPortal`)
- * - 부모 문서의 스타일시트 및 `data-reddokia-theme` / `--rd-*` CSS 변수를 실시간 미러링합니다.
- * - 팝아웃 창이 닫히면(`beforeunload`) 자동으로 메인 워크벤치 그리드로 재도킹됩니다.
  */
 export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
   popout,
@@ -42,7 +40,6 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
     const win = window.open('', `reddokia-popout-${popout.viewId}`, features);
 
     if (!win) {
-      // 팝업 차단기 등에 의해 열리지 못한 경우 즉시 메인 그리드로 복귀
       onDockBack(popout.viewId);
       return;
     }
@@ -53,7 +50,6 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
     doc.body.style.height = '100vh';
     doc.body.style.overflow = 'hidden';
 
-    // 부모 창의 <style> 및 <link rel="stylesheet"> 복제
     const headNodes = document.head.querySelectorAll(
       'style, link[rel="stylesheet"]'
     );
@@ -116,28 +112,26 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
     <div
       data-reddokia-theme={activeTheme.id}
       style={rootCssVars}
-      className="reddokia-root w-full h-full flex flex-col overflow-hidden select-none font-sans"
+      className="reddokia-root rd-workbench"
     >
-      <header className="ws-themed-tabbar h-9 px-3 border-b flex items-center justify-between shrink-0">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="px-1.5 py-0.5 rounded bg-[var(--rd-accent-teal)]/20 text-[var(--rd-accent-teal)] font-mono text-[9px] font-bold shrink-0">
-            POP-OUT
-          </span>
+      <header className="ws-themed-tabbar rd-popout__header">
+        <div className="rd-popout__title-wrap">
+          <span className="rd-popout__badge">POP-OUT</span>
           <ViewIcon
             name={icon}
-            className="w-3.5 h-3.5 text-[var(--rd-accent)] shrink-0"
+            className="rd-icon-sm rd-icon-accent"
           />
-          <span className="text-xs font-semibold truncate">{title}</span>
+          <span className="rd-popout__title">{title}</span>
         </div>
         <button
           type="button"
           onClick={() => onDockBack(popout.viewId)}
-          className="px-2.5 py-1 rounded bg-[var(--rd-accent)] hover:opacity-90 text-white font-mono text-[10px] font-semibold transition-opacity shrink-0"
+          className="rd-popout__dock-btn"
         >
           Dock Back to Main Window
         </button>
       </header>
-      <div className="ws-themed-editor flex-1 relative overflow-hidden">
+      <div className="ws-themed-editor rd-popout__body">
         {children(size)}
       </div>
     </div>,
