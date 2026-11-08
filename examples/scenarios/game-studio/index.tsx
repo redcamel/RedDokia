@@ -26,7 +26,7 @@ export function GameStudioExample() {
               });
             }}
             title="현재 에디터 그룹에 새 WGSL 셰이더 탭 동적 생성"
-            className="px-1.5 py-0.5 rounded bg-[#3574F0]/20 hover:bg-[#3574F0]/35 text-[10px] font-mono text-[#56A8F5]"
+            className="h-6 px-2 rounded-[5px] bg-[var(--rd-accent)]/18 hover:bg-[var(--rd-accent)] text-[11px] font-mono font-medium text-[var(--rd-accent)] hover:text-white transition-colors"
           >
             + WGSL
           </button>

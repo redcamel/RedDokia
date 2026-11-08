@@ -28,12 +28,12 @@ export function Step15CssThemesAndShellExample() {
         islandGap: islandGapOverride
       }}
       topBarCenterSlot={
-        <span className="px-2.5 py-0.5 rounded-full bg-black/20 border border-white/10 text-[10px] font-mono">
+        <span className="h-6 px-2.5 rounded-[6px] bg-[var(--rd-group-header-bg)] border border-[var(--rd-border)] text-[11.5px] font-mono flex items-center">
           Custom topBarCenterSlot Injected
         </span>
       }
       statusBarRightSlot={
-        <span className="text-[10px] font-mono opacity-80">
+        <span className="text-[11px] font-mono tabular-nums opacity-85">
           Accent: {accentOverride} · Gap: {islandGapOverride}px
         </span>
       }

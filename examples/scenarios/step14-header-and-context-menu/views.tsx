@@ -35,9 +35,9 @@ export function createStep14Views(actionLogs: string[]): RedDokiaViewSchema[] {
       title: 'service.ts (우클릭 테스트)',
       icon: FileCode2,
       render: () => (
-        <div className="p-5 text-xs space-y-2">
-          <div className="font-mono font-bold text-[#00CDD7]">service.ts</div>
-          <p className="opacity-75">
+        <div className="p-5 text-[13px] space-y-2">
+          <div className="font-mono font-semibold text-[#00CDD7]">service.ts</div>
+          <p className="text-[var(--rd-text-muted)] leading-[1.6]">
             이 탭을 우클릭하여 호스트 앱이 주입한 커스텀 메뉴 항목들을 실행해 보세요.
           </p>
         </div>
@@ -49,14 +49,14 @@ export function createStep14Views(actionLogs: string[]): RedDokiaViewSchema[] {
       icon: Terminal,
       closable: false,
       render: () => (
-        <div className="p-4 h-full overflow-auto space-y-2 font-mono text-xs">
-          <div className="flex items-center gap-1.5 text-[#00CDD7] font-bold">
+        <div className="p-4 h-full overflow-auto space-y-2.5 font-mono text-[12px]">
+          <div className="flex items-center gap-1.5 text-[#00CDD7] font-semibold">
             <ListPlus className="w-4 h-4" />
             <span>Header Slot & Context Menu 실행 로그</span>
           </div>
-          <div className="rounded-lg bg-black/40 border border-white/10 p-3 space-y-1.5">
+          <div className="rounded-xl bg-[var(--rd-group-header-bg)]/50 border border-[var(--rd-border)] p-3.5 space-y-1.5">
             {actionLogs.map((log, i) => (
-              <div key={i} className="text-[11px] opacity-85">
+              <div key={i} className="text-[11.5px] text-[var(--rd-text-main)] leading-[1.55]">
                 {log}
               </div>
             ))}

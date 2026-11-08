@@ -8,29 +8,29 @@ export function Step04CenterStageExample() {
 
   return (
     <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
-      <div className="h-8 px-3 bg-[#181A1F] border-b border-[#2B2D30] flex items-center justify-between text-[11px] shrink-0">
-        <span className="text-[#A8ADBD]">
+      <div className="h-9 px-3.5 bg-[#15171D] border-b border-[#262930] flex items-center justify-between text-[12px] shrink-0">
+        <span className="text-[#9BA1B0]">
           모든 탭을 닫아 빈 CenterStage가 되었을 때 아래 버튼으로 즉시 탭을 다시 열 수 있습니다:
         </span>
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => controllerRef.current?.openView('doc-main')}
-            className="px-2 py-0.5 rounded bg-[#3574F0] text-white font-semibold"
+            className="h-6 px-2.5 rounded-[5px] bg-[#3574F0] hover:bg-[#2E65D8] text-white font-medium transition-colors"
           >
-            + main.ts 다시 열기
+            + main.ts 열기
           </button>
           <button
             type="button"
             onClick={() => controllerRef.current?.openView('doc-sub')}
-            className="px-2 py-0.5 rounded bg-white/10 hover:bg-white/15"
+            className="h-6 px-2.5 rounded-[5px] bg-[#22252E] hover:bg-[#2B2F3A] border border-[#2F333F] text-[#DFE1E5] font-medium transition-colors"
           >
-            + readme.md 다시 열기
+            + readme.md 열기
           </button>
           <button
             type="button"
             onClick={() => controllerRef.current?.resetLayout()}
-            className="px-2 py-0.5 rounded bg-white/10 hover:bg-white/15"
+            className="h-6 px-2.5 rounded-[5px] bg-[#22252E] hover:bg-[#2B2F3A] border border-[#2F333F] text-[#DFE1E5] font-medium transition-colors"
           >
             레이아웃 초기화
           </button>

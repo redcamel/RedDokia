@@ -31,26 +31,26 @@ export function createStep01Views(
               <button
                 type="button"
                 onClick={() => onToggleMode('row')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 border transition-all ${
+                className={`h-8 px-3 rounded-[7px] text-[12.5px] font-medium flex items-center gap-1.5 border transition-all ${
                   mode === 'row'
-                    ? 'bg-[#3574F0] border-[#3574F0] text-white'
-                    : 'bg-white/5 border-white/10 hover:bg-white/10'
+                    ? 'bg-[#3574F0] border-[#3574F0] text-white shadow-xs'
+                    : 'bg-[var(--rd-group-header-bg)] border-[var(--rd-border)] hover:border-[var(--rd-accent)]/50'
                 }`}
               >
                 <Columns className="w-3.5 h-3.5" />
-                <span>type: 'row' (좌/우 가로 분할)</span>
+                <span>type: &apos;row&apos; (좌/우 가로 분할)</span>
               </button>
               <button
                 type="button"
                 onClick={() => onToggleMode('col')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 border transition-all ${
+                className={`h-8 px-3 rounded-[7px] text-[12.5px] font-medium flex items-center gap-1.5 border transition-all ${
                   mode === 'col'
-                    ? 'bg-[#3574F0] border-[#3574F0] text-white'
-                    : 'bg-white/5 border-white/10 hover:bg-white/10'
+                    ? 'bg-[#3574F0] border-[#3574F0] text-white shadow-xs'
+                    : 'bg-[var(--rd-group-header-bg)] border-[var(--rd-border)] hover:border-[var(--rd-accent)]/50'
                 }`}
               >
                 <Rows className="w-3.5 h-3.5" />
-                <span>type: 'col' (상/하 세로 분할)</span>
+                <span>type: &apos;col&apos; (상/하 세로 분할)</span>
               </button>
             </div>
           </StepMissionCard>
@@ -63,17 +63,17 @@ export function createStep01Views(
       icon: Rows,
       closable: false,
       render: ({ controller }) => (
-        <div className="p-5 h-full flex flex-col justify-center items-center text-center space-y-3">
-          <div className="text-xs font-mono px-2.5 py-1 rounded bg-[#00CDD7]/15 text-[#00CDD7] border border-[#00CDD7]/30">
+        <div className="p-6 h-full flex flex-col justify-center items-center text-center space-y-3.5">
+          <div className="text-[12px] font-mono px-2.5 py-1 rounded-[6px] bg-[#00CDD7]/12 text-[#00CDD7] border border-[#00CDD7]/30">
             현재 방향: type = &apos;{mode}&apos;
           </div>
-          <p className="text-xs opacity-75 max-w-sm leading-relaxed">
+          <p className="text-[13px] text-[var(--rd-text-muted)] max-w-sm leading-[1.65]">
             상단 툴바·하단 상태바·좌우 엣지 스트립을 모두 끈 순수 그리드 모드입니다. 어떤 웹 앱 내부에도 가벼운 스플릿 뷰로 즉시 임베딩할 수 있습니다.
           </p>
           <button
             type="button"
             onClick={() => controller.resetLayout()}
-            className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/15 border border-white/15"
+            className="h-8 px-3.5 rounded-[7px] text-[12.5px] font-medium bg-[var(--rd-group-header-bg)] hover:bg-[var(--rd-border)]/60 border border-[var(--rd-border)] transition-colors"
           >
             50 : 50 기본 비율로 초기화
           </button>

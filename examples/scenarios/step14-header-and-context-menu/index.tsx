@@ -27,10 +27,10 @@ export function Step14HeaderAndContextMenuExample() {
             onClick={() =>
               appendLog(`Header Action [Refresh] clicked on group "${group.id}"`)
             }
-            className="px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/15 text-[10px] font-mono flex items-center gap-1"
+            className="h-6 px-2 rounded-[5px] bg-[var(--rd-group-header-bg)] hover:bg-[var(--rd-border)]/70 border border-[var(--rd-border)] text-[11px] font-mono flex items-center gap-1 transition-colors"
             title="그룹 새로고침 액션"
           >
-            <RefreshCw className="w-2.5 h-2.5 text-[#00CDD7]" />
+            <RefreshCw className="w-3 h-3 text-[#00CDD7]" />
             <span>Refresh</span>
           </button>
           {activeViewId && group.views.length > 1 && (
@@ -40,10 +40,10 @@ export function Step14HeaderAndContextMenuExample() {
                 controller.dockViewToTarget(activeViewId, group.id, 'right');
                 appendLog(`Header Action [Split Right] executed for "${activeViewId}"`);
               }}
-              className="px-1.5 py-0.5 rounded bg-[#3574F0]/25 hover:bg-[#3574F0]/40 text-[#70A7FF] text-[10px] font-mono flex items-center gap-1"
+              className="h-6 px-2 rounded-[5px] bg-[#3574F0]/20 hover:bg-[#3574F0] text-[#70A7FF] hover:text-white text-[11px] font-mono flex items-center gap-1 transition-colors"
               title="활성 탭 우측 분할"
             >
-              <Columns className="w-2.5 h-2.5" />
+              <Columns className="w-3 h-3" />
               <span>Split Right</span>
             </button>
           )}

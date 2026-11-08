@@ -31,12 +31,12 @@ function DynamicSpawnerPanel({ controller }: { controller: RedDokiaController })
           createdAt: new Date().toLocaleTimeString()
         },
         render: ({ viewId, params, controller: ctrl }) => (
-          <div className="p-5 h-full flex flex-col justify-center items-center text-center space-y-3">
+          <div className="p-5 h-full flex flex-col justify-center items-center text-center space-y-3.5">
             <LineChart className="w-8 h-8 text-[#00CDD7]" />
-            <div className="text-sm font-bold">
-              동적 생성 뷰: <code>{viewId}</code>
+            <div className="text-[14px] font-semibold">
+              동적 생성 뷰: <code className="text-[#00CDD7]">{viewId}</code>
             </div>
-            <div className="rounded-lg bg-black/35 border border-white/10 p-3 text-xs font-mono text-left space-y-1">
+            <div className="rounded-xl bg-[var(--rd-group-header-bg)]/50 border border-[var(--rd-border)] p-3.5 text-[12px] font-mono text-left space-y-1">
               <div>symbol: &quot;{params?.symbol}&quot;</div>
               <div>timeframe: &quot;{params?.timeframe}&quot;</div>
               <div>createdAt: &quot;{params?.createdAt}&quot;</div>
@@ -44,7 +44,7 @@ function DynamicSpawnerPanel({ controller }: { controller: RedDokiaController })
             <button
               type="button"
               onClick={() => ctrl.closeView(viewId)}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#E5534B] text-white"
+              className="h-8 px-3.5 rounded-[7px] text-[12.5px] font-medium bg-[#E5534B] hover:bg-[#D0453E] text-white transition-colors"
             >
               이 동적 탭 닫기 (자동 GC 정리)
             </button>
@@ -77,7 +77,7 @@ function DynamicSpawnerPanel({ controller }: { controller: RedDokiaController })
             <select
               value={symbol}
               onChange={e => setSymbol(e.target.value)}
-              className="px-2.5 py-1.5 rounded-lg bg-black/40 border border-white/15 text-xs font-mono text-[#DFE1E5]"
+              className="h-8 px-2.5 rounded-[7px] bg-[var(--rd-group-header-bg)] border border-[var(--rd-border)] text-[12px] font-mono text-[var(--rd-text-main)]"
             >
               <option value="BTC/USDT">BTC/USDT</option>
               <option value="NVDA">NVDA</option>
@@ -87,7 +87,7 @@ function DynamicSpawnerPanel({ controller }: { controller: RedDokiaController })
             <select
               value={timeframe}
               onChange={e => setTimeframe(e.target.value)}
-              className="px-2.5 py-1.5 rounded-lg bg-black/40 border border-white/15 text-xs font-mono text-[#DFE1E5]"
+              className="h-8 px-2.5 rounded-[7px] bg-[var(--rd-group-header-bg)] border border-[var(--rd-border)] text-[12px] font-mono text-[var(--rd-text-main)]"
             >
               <option value="1m">1m</option>
               <option value="15m">15m</option>
@@ -97,7 +97,7 @@ function DynamicSpawnerPanel({ controller }: { controller: RedDokiaController })
             <button
               type="button"
               onClick={spawnDynamicChart}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#3574F0] hover:bg-[#2E65D8] text-white flex items-center gap-1.5"
+              className="h-8 px-3.5 rounded-[7px] text-[12.5px] font-medium bg-[#3574F0] hover:bg-[#2E65D8] text-white flex items-center gap-1.5 transition-colors"
             >
               <PlusCircle className="w-3.5 h-3.5" />
               <span>+ 동적 차트 탭 생성 (#{seq})</span>
@@ -122,11 +122,11 @@ export const step11Views: RedDokiaViewSchema[] = [
     title: 'Target Stage',
     icon: Terminal,
     render: () => (
-      <div className="p-5 h-full flex flex-col justify-center items-center text-center space-y-2">
+      <div className="p-5 h-full flex flex-col justify-center items-center text-center space-y-3">
         <Terminal className="w-8 h-8 text-[#00CDD7]" />
-        <div className="text-sm font-bold">동적 탭 타겟 그룹 (group-dynamic-stage)</div>
-        <p className="text-xs opacity-75 max-w-xs">
-          좌측 패널에서 <b>[+ 동적 차트 탭 생성]</b> 버튼을 누르면 이 그룹에 새로운 탭이 실시간으로 추가됩니다.
+        <div className="text-[14px] font-semibold">동적 탭 타겟 그룹 (group-dynamic-stage)</div>
+        <p className="text-[13px] text-[var(--rd-text-muted)] max-w-xs leading-[1.6]">
+          좌측 패널에서 <strong className="text-[var(--rd-text-main)]">[+ 동적 차트 탭 생성]</strong> 버튼을 누르면 이 그룹에 새로운 탭이 실시간으로 추가됩니다.
         </p>
       </div>
     )

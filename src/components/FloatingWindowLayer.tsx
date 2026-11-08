@@ -162,7 +162,7 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                         onActivateFloatingTab(fg.id, vId);
                       }}
                       title="드래그하여 그리드/플로팅 이동 · 휠클릭 닫기 · 우클릭 메뉴"
-                      className={`group/tab h-8 pl-2.5 pr-1.5 rounded-t-[6px] flex items-center gap-1.5 text-[12.5px] border-t-2 cursor-grab active:cursor-grabbing shrink-0 transition-colors ${
+                      className={`group/tab h-8 pl-2.5 pr-1.5 rounded-t-[6px] flex items-center gap-1.5 text-[12.5px] border-t-2 cursor-pointer active:cursor-grabbing shrink-0 transition-colors ${
                         active ? 'font-semibold' : 'font-medium'
                       }`}
                     >

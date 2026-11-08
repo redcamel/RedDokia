@@ -31,7 +31,7 @@ export const step06Views: RedDokiaViewSchema[] = [
             <button
               type="button"
               onClick={() => controller.swapGroups('group-alpha', 'group-beta')}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#3574F0] hover:bg-[#2E65D8] text-white flex items-center gap-1.5"
+              className="h-8 px-3 rounded-[7px] text-[12.5px] font-medium bg-[#3574F0] hover:bg-[#2E65D8] text-white flex items-center gap-1.5 transition-colors"
             >
               <ArrowLeftRight className="w-3.5 h-3.5" />
               <span>Group Alpha ↔ Group Beta 통째 스왑 (swapGroups)</span>
@@ -39,7 +39,7 @@ export const step06Views: RedDokiaViewSchema[] = [
             <button
               type="button"
               onClick={() => controller.resetLayout()}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/15 border border-white/15"
+              className="h-8 px-3 rounded-[7px] text-[12.5px] font-medium bg-[var(--rd-group-header-bg)] hover:bg-[var(--rd-border)]/60 border border-[var(--rd-border)] transition-colors"
             >
               초기 탭 배치 복원
             </button>
@@ -53,9 +53,9 @@ export const step06Views: RedDokiaViewSchema[] = [
     title: 'Alpha 2 · Module.ts',
     icon: FileCode2,
     render: () => (
-      <div className="p-5 text-xs space-y-2">
-        <div className="font-mono font-bold text-[#00CDD7]">Alpha 2 탭</div>
-        <p className="opacity-75">이 탭을 잡고 우측 그룹의 TOP / BOTTOM / LEFT / RIGHT 존에 드롭해 보세요.</p>
+      <div className="p-5 text-[13px] space-y-2">
+        <div className="font-mono font-semibold text-[#00CDD7]">Alpha 2 탭</div>
+        <p className="text-[var(--rd-text-muted)] leading-[1.6]">이 탭을 잡고 우측 그룹의 TOP / BOTTOM / LEFT / RIGHT 존에 드롭해 보세요.</p>
       </div>
     )
   },
@@ -64,9 +64,9 @@ export const step06Views: RedDokiaViewSchema[] = [
     title: 'Alpha 3 · Styles.css',
     icon: Layers,
     render: () => (
-      <div className="p-5 text-xs space-y-2">
-        <div className="font-mono font-bold text-[#00CDD7]">Alpha 3 탭</div>
-        <p className="opacity-75">같은 탭 바 안에서 드래그하면 실시간 파란색 삽입 인디케이터와 함께 순서가 변경됩니다.</p>
+      <div className="p-5 text-[13px] space-y-2">
+        <div className="font-mono font-semibold text-[#00CDD7]">Alpha 3 탭</div>
+        <p className="text-[var(--rd-text-muted)] leading-[1.6]">같은 탭 바 안에서 드래그하면 실시간 파란색 삽입 인디케이터와 함께 순서가 변경됩니다.</p>
       </div>
     )
   },
@@ -76,17 +76,17 @@ export const step06Views: RedDokiaViewSchema[] = [
     icon: Move,
     closable: false,
     render: ({ controller }) => (
-      <div className="p-5 h-full flex flex-col justify-center items-center text-center space-y-3">
-        <div className="px-2.5 py-1 rounded bg-[#E5A00D]/20 text-[#E5A00D] text-xs font-mono">
+      <div className="p-5 h-full flex flex-col justify-center items-center text-center space-y-3.5">
+        <div className="px-2.5 py-1 rounded-[6px] bg-[#E5A00D]/15 border border-[#E5A00D]/30 text-[#E5A00D] text-[12px] font-mono">
           Group Beta (beta-1, beta-2)
         </div>
-        <p className="text-xs opacity-75 max-w-xs leading-relaxed">
-          상단 탭 바에서 탭 오른쪽의 <b>빈 헤더 공간</b>을 드래그하여 좌측 그룹 중앙에 드롭하면 두 그룹의 모든 탭이 한 번에 맞바뀝니다.
+        <p className="text-[13px] text-[var(--rd-text-muted)] max-w-xs leading-[1.65]">
+          상단 탭 바에서 탭 오른쪽의 <strong className="text-[var(--rd-text-main)]">빈 헤더 공간</strong>을 드래그하여 좌측 그룹 중앙에 드롭하면 두 그룹의 모든 탭이 한 번에 맞바뀝니다.
         </p>
         <button
           type="button"
           onClick={() => controller.swapGroups('group-alpha', 'group-beta')}
-          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/15 border border-white/15"
+          className="h-8 px-3.5 rounded-[7px] text-[12.5px] font-medium bg-[var(--rd-group-header-bg)] hover:bg-[var(--rd-border)]/60 border border-[var(--rd-border)] transition-colors"
         >
           좌측 그룹과 즉시 맞바꾸기
         </button>
@@ -98,9 +98,9 @@ export const step06Views: RedDokiaViewSchema[] = [
     title: 'Beta 2 · Output',
     icon: Layers,
     render: () => (
-      <div className="p-5 text-xs space-y-2">
-        <div className="font-mono font-bold text-[#E5A00D]">Beta 2 탭</div>
-        <p className="opacity-75">Group Beta에 속한 두 번째 탭입니다.</p>
+      <div className="p-5 text-[13px] space-y-2">
+        <div className="font-mono font-semibold text-[#E5A00D]">Beta 2 탭</div>
+        <p className="text-[var(--rd-text-muted)] leading-[1.6]">Group Beta에 속한 두 번째 탭입니다.</p>
       </div>
     )
   }

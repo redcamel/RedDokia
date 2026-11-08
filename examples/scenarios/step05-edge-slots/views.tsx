@@ -42,14 +42,14 @@ export const step05Views: RedDokiaViewSchema[] = [
             '아래 원클릭 버튼들로 개별 슬롯 또는 좌/우 컬럼 전체를 일괄 토글해 보세요.'
           ]}
         >
-          <div className="space-y-2 pt-1">
+          <div className="space-y-2.5 pt-1">
             <div className="flex flex-wrap gap-1.5">
               {SLOTS.map(item => (
                 <button
                   key={item.slot}
                   type="button"
                   onClick={() => controller.toggleEdgeSlot(item.slot)}
-                  className="px-2.5 py-1 rounded text-xs font-mono bg-[#3574F0]/20 hover:bg-[#3574F0]/35 border border-[#3574F0]/40 text-[#70A7FF]"
+                  className="h-7 px-2.5 rounded-[6px] text-[11.5px] font-mono bg-[#3574F0]/15 hover:bg-[#3574F0]/30 border border-[#3574F0]/35 text-[#70A7FF] transition-colors"
                 >
                   Toggle {item.label}
                 </button>
@@ -59,14 +59,14 @@ export const step05Views: RedDokiaViewSchema[] = [
               <button
                 type="button"
                 onClick={() => controller.toggleLeftColumn()}
-                className="px-2.5 py-1 rounded text-xs font-semibold bg-white/10 hover:bg-white/15 border border-white/15"
+                className="h-8 px-3 rounded-[7px] text-[12.5px] font-medium bg-[var(--rd-group-header-bg)] hover:bg-[var(--rd-border)]/60 border border-[var(--rd-border)] transition-colors"
               >
                 좌측 컬럼 전체 토글
               </button>
               <button
                 type="button"
                 onClick={() => controller.toggleRightColumn()}
-                className="px-2.5 py-1 rounded text-xs font-semibold bg-white/10 hover:bg-white/15 border border-white/15"
+                className="h-8 px-3 rounded-[7px] text-[12.5px] font-medium bg-[var(--rd-group-header-bg)] hover:bg-[var(--rd-border)]/60 border border-[var(--rd-border)] transition-colors"
               >
                 우측 컬럼 전체 토글
               </button>
@@ -81,9 +81,9 @@ export const step05Views: RedDokiaViewSchema[] = [
     title: 'Project (left-top)',
     icon: FolderTree,
     render: () => (
-      <div className="p-3 text-xs space-y-1.5">
-        <div className="font-mono text-[#00CDD7] font-bold">edgeSlot: &apos;left-top&apos;</div>
-        <p className="opacity-75">Alt+1 단축키 또는 좌측 상단 스트립 아이콘으로 즉시 토글됩니다.</p>
+      <div className="p-3.5 text-[12.5px] space-y-1.5">
+        <div className="font-mono text-[12px] text-[#00CDD7] font-semibold">edgeSlot: &apos;left-top&apos;</div>
+        <p className="text-[var(--rd-text-muted)] leading-[1.6]">Alt+1 단축키 또는 좌측 상단 스트립 아이콘으로 즉시 토글됩니다.</p>
       </div>
     )
   },
@@ -92,9 +92,9 @@ export const step05Views: RedDokiaViewSchema[] = [
     title: 'Structure (left-bottom)',
     icon: Layers,
     render: () => (
-      <div className="p-3 text-xs space-y-1.5">
-        <div className="font-mono text-[#00CDD7] font-bold">edgeSlot: &apos;left-bottom&apos;</div>
-        <p className="opacity-75">좌측 하단 아웃라인/스트럭처 전용 엣지 슬롯입니다.</p>
+      <div className="p-3.5 text-[12.5px] space-y-1.5">
+        <div className="font-mono text-[12px] text-[#00CDD7] font-semibold">edgeSlot: &apos;left-bottom&apos;</div>
+        <p className="text-[var(--rd-text-muted)] leading-[1.6]">좌측 하단 아웃라인/스트럭처 전용 엣지 슬롯입니다.</p>
       </div>
     )
   },
@@ -103,9 +103,9 @@ export const step05Views: RedDokiaViewSchema[] = [
     title: 'Inspector (right-top)',
     icon: Sliders,
     render: () => (
-      <div className="p-3 text-xs space-y-1.5">
-        <div className="font-mono text-[#E5A00D] font-bold">edgeSlot: &apos;right-top&apos;</div>
-        <p className="opacity-75">Alt+2 단축키 또는 우측 상단 스트립 아이콘과 연결됩니다.</p>
+      <div className="p-3.5 text-[12.5px] space-y-1.5">
+        <div className="font-mono text-[12px] text-[#E5A00D] font-semibold">edgeSlot: &apos;right-top&apos;</div>
+        <p className="text-[var(--rd-text-muted)] leading-[1.6]">Alt+2 단축키 또는 우측 상단 스트립 아이콘과 연결됩니다.</p>
       </div>
     )
   },
@@ -114,9 +114,9 @@ export const step05Views: RedDokiaViewSchema[] = [
     title: 'Tasks (right-bottom)',
     icon: ListChecks,
     render: () => (
-      <div className="p-3 text-xs space-y-1.5">
-        <div className="font-mono text-[#E5A00D] font-bold">edgeSlot: &apos;right-bottom&apos;</div>
-        <p className="opacity-75">우측 하단 보조 인스펙터/히스토리 슬롯입니다.</p>
+      <div className="p-3.5 text-[12.5px] space-y-1.5">
+        <div className="font-mono text-[12px] text-[#E5A00D] font-semibold">edgeSlot: &apos;right-bottom&apos;</div>
+        <p className="text-[var(--rd-text-muted)] leading-[1.6]">우측 하단 보조 인스펙터/히스토리 슬롯입니다.</p>
       </div>
     )
   },
@@ -125,9 +125,9 @@ export const step05Views: RedDokiaViewSchema[] = [
     title: 'Console (bottom)',
     icon: PanelBottom,
     render: () => (
-      <div className="p-3 text-xs space-y-1.5">
-        <div className="font-mono text-[#57965C] font-bold">edgeSlot: &apos;bottom&apos;</div>
-        <p className="opacity-75">Alt+4 단축키로 언제든 열고 닫을 수 있는 하단 콘솔/터미널 슬롯입니다.</p>
+      <div className="p-3.5 text-[12.5px] space-y-1.5">
+        <div className="font-mono text-[12px] text-[#57965C] font-semibold">edgeSlot: &apos;bottom&apos;</div>
+        <p className="text-[var(--rd-text-muted)] leading-[1.6]">Alt+4 단축키로 언제든 열고 닫을 수 있는 하단 콘솔/터미널 슬롯입니다.</p>
       </div>
     )
   }

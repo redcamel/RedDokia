@@ -46,12 +46,12 @@ function SnapshotLabView({ controller }: { controller: RedDokiaController }) {
           '아래 [Export Snapshot JSON]을 누른 뒤 레이아웃을 마음껏 바꾸고 [Import Snapshot JSON]으로 원상 복원해 보세요!'
         ]}
       >
-        <div className="space-y-2 pt-1">
+        <div className="space-y-2.5 pt-1">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={handleExport}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#3574F0] hover:bg-[#2E65D8] text-white flex items-center gap-1.5"
+              className="h-8 px-3 rounded-[7px] text-[12.5px] font-medium bg-[#3574F0] hover:bg-[#2E65D8] text-white flex items-center gap-1.5 transition-colors"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Export Snapshot JSON (현재 상태 캡처)</span>
@@ -60,7 +60,7 @@ function SnapshotLabView({ controller }: { controller: RedDokiaController }) {
               type="button"
               onClick={handleImport}
               disabled={!snapshotJson}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#57965C] disabled:opacity-40 text-white flex items-center gap-1.5"
+              className="h-8 px-3 rounded-[7px] text-[12.5px] font-medium bg-[#57965C] hover:bg-[#4B8550] disabled:opacity-40 text-white flex items-center gap-1.5 transition-colors"
             >
               <Upload className="w-3.5 h-3.5" />
               <span>Import Snapshot JSON (캡처 시점으로 복원)</span>
@@ -68,7 +68,7 @@ function SnapshotLabView({ controller }: { controller: RedDokiaController }) {
           </div>
 
           {statusMsg && (
-            <div className="text-[11px] font-mono text-[#00CDD7]">{statusMsg}</div>
+            <div className="text-[12px] font-mono text-[#00CDD7]">{statusMsg}</div>
           )}
 
           {snapshotJson && (
@@ -76,7 +76,7 @@ function SnapshotLabView({ controller }: { controller: RedDokiaController }) {
               value={snapshotJson}
               onChange={e => setSnapshotJson(e.target.value)}
               rows={6}
-              className="w-full rounded-lg bg-black/45 border border-white/15 p-2.5 font-mono text-[10.5px] text-[#DFE1E5]"
+              className="w-full rounded-lg bg-black/40 border border-[var(--rd-border)] p-3 font-mono text-[11.5px] leading-[1.55] text-[var(--rd-text-main)]"
             />
           )}
         </div>
@@ -104,18 +104,18 @@ export function createStep16Views(
       title: 'Keyboard A11y Guide (SPEC 21)',
       icon: Keyboard,
       render: () => (
-        <div className="p-5 h-full overflow-auto space-y-3 text-xs">
-          <div className="flex items-center gap-2 font-bold text-sm">
+        <div className="p-5 h-full overflow-auto space-y-3 text-[13px]">
+          <div className="flex items-center gap-2 font-semibold text-[14px]">
             <Keyboard className="w-4 h-4 text-[#00CDD7]" />
             <span>WAI-ARIA 키보드 내비게이션 단축키</span>
           </div>
-          <ul className="space-y-1.5 font-mono text-[11px] opacity-85">
-            <li>• [Tab Header Focus] + ArrowLeft / ArrowRight : 이전/다음 탭 즉시 전환</li>
-            <li>• [Tab Header Focus] + Home / End : 첫 번째 / 마지막 탭으로 이동</li>
-            <li>• [Tab Header Focus] + Delete : 현재 탭 닫기</li>
-            <li>• [Sash Separator Focus] + Arrow : 10px 단위 정밀 리사이즈</li>
-            <li>• [Sash Separator Focus] + Shift + Arrow : 40px 단위 고속 리사이즈</li>
-            <li>• [Sash Separator Focus] + Enter : 형제 패널 균등 분할 (equalizeSplit)</li>
+          <ul className="space-y-2 font-mono text-[12px] text-[var(--rd-text-muted)] leading-[1.6]">
+            <li>• <strong className="text-[var(--rd-text-main)]">[Tab Header Focus] + ← / →</strong> : 이전/다음 탭 즉시 전환</li>
+            <li>• <strong className="text-[var(--rd-text-main)]">[Tab Header Focus] + Home / End</strong> : 첫 번째 / 마지막 탭으로 이동</li>
+            <li>• <strong className="text-[var(--rd-text-main)]">[Tab Header Focus] + Delete</strong> : 현재 탭 닫기</li>
+            <li>• <strong className="text-[var(--rd-text-main)]">[Sash Separator Focus] + Arrow</strong> : 10px 단위 정밀 리사이즈</li>
+            <li>• <strong className="text-[var(--rd-text-main)]">[Sash Separator Focus] + Shift + Arrow</strong> : 40px 단위 고속 리사이즈</li>
+            <li>• <strong className="text-[var(--rd-text-main)]">[Sash Separator Focus] + Enter</strong> : 형제 패널 균등 분할 (equalizeSplit)</li>
           </ul>
         </div>
       )
@@ -126,28 +126,28 @@ export function createStep16Views(
       icon: Gauge,
       closable: false,
       render: () => (
-        <div className="p-5 h-full flex flex-col justify-center items-center text-center space-y-3">
+        <div className="p-5 h-full flex flex-col justify-center items-center text-center space-y-3.5">
           <Gauge className="w-9 h-9 text-[#00CDD7]" />
-          <div className="text-sm font-bold">Real-time Pixel Geometry (onViewResize)</div>
-          <div className="rounded-xl bg-black/35 border border-white/10 p-4 font-mono text-xs space-y-1.5 w-full max-w-xs">
+          <div className="text-[14px] font-semibold">Real-time Pixel Geometry (onViewResize)</div>
+          <div className="rounded-xl bg-[var(--rd-group-header-bg)]/50 border border-[var(--rd-border)] p-4 font-mono text-[12.5px] tabular-nums space-y-2 w-full max-w-xs">
             <div className="flex justify-between">
-              <span className="opacity-70">Width:</span>
-              <span className="text-[#00CDD7] font-bold">
+              <span className="text-[var(--rd-text-muted)]">Width:</span>
+              <span className="text-[#00CDD7] font-semibold">
                 {teleRect ? Math.round(teleRect.width) : 440} px
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="opacity-70">Height:</span>
-              <span className="text-[#00CDD7] font-bold">
+              <span className="text-[var(--rd-text-muted)]">Height:</span>
+              <span className="text-[#00CDD7] font-semibold">
                 {teleRect ? Math.round(teleRect.height) : 600} px
               </span>
             </div>
-            <div className="flex justify-between border-t border-white/10 pt-1.5">
-              <span className="opacity-70">Resize Events:</span>
-              <span className="text-[#73C991] font-bold">{callbackCount} calls</span>
+            <div className="flex justify-between border-t border-[var(--rd-border)] pt-2">
+              <span className="text-[var(--rd-text-muted)]">Resize Events:</span>
+              <span className="text-emerald-400 font-semibold">{callbackCount} calls</span>
             </div>
           </div>
-          <p className="text-[11px] opacity-75 max-w-xs">
+          <p className="text-[12.5px] text-[var(--rd-text-muted)] max-w-xs leading-[1.6]">
             중앙 분할선을 움직이거나 키보드로 조절하면 WebGPU/Canvas 뷰포트 리사이즈에 필요한 정확한 픽셀 치수가 즉시 전달됩니다.
           </p>
         </div>

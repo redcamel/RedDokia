@@ -20,10 +20,10 @@ export function createStep03Views(
         const pct = Math.max(0, Math.min(100, ((leftW - 160) / (420 - 160)) * 100));
         return (
           <div className="p-4 h-full overflow-auto space-y-3">
-            <div className="rounded-lg bg-black/30 border border-white/10 p-3 space-y-2">
-              <div className="flex items-center justify-between text-xs font-mono">
-                <span className="text-[#00CDD7] font-bold">현재 폭: {leftW} px</span>
-                <span className="opacity-65">[160px ~ 420px]</span>
+            <div className="rounded-xl bg-[var(--rd-group-header-bg)]/45 border border-[var(--rd-border)] p-4 space-y-2.5">
+              <div className="flex items-center justify-between text-[12px] font-mono tabular-nums">
+                <span className="text-[#00CDD7] font-semibold">현재 폭: {leftW} px</span>
+                <span className="text-[var(--rd-text-muted)]">[160px ~ 420px]</span>
               </div>
               <div className="h-2 rounded-full bg-white/10 overflow-hidden">
                 <div
@@ -31,9 +31,9 @@ export function createStep03Views(
                   style={{ width: `${pct}%` }}
                 />
               </div>
-              <p className="text-[11px] opacity-75 leading-relaxed">
-                • <b>maxSize: 420</b> — 오른쪽으로 아무리 당겨도 420px 이상 늘어나지 않습니다.
-                <br />• <b>snap: true</b> — 왼쪽 끝으로 강하게 밀면 160px에서 멈추지 않고 착 붙으며 접힙니다!
+              <p className="text-[12.5px] text-[var(--rd-text-muted)] leading-[1.6]">
+                • <strong className="text-[var(--rd-text-main)]">maxSize: 420</strong> — 오른쪽으로 아무리 당겨도 420px 이상 늘어나지 않습니다.
+                <br />• <strong className="text-[var(--rd-text-main)]">snap: true</strong> — 왼쪽 끝으로 강하게 밀면 160px에서 멈추지 않고 착 붙으며 접힙니다!
               </p>
             </div>
           </div>
@@ -60,21 +60,21 @@ export function createStep03Views(
             ]}
           >
             <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-              <span className="px-2.5 py-1 rounded bg-[#3574F0]/20 border border-[#3574F0]/40 text-xs font-mono text-[#70A7FF]">
+              <span className="h-8 px-3 rounded-[7px] bg-[#3574F0]/15 border border-[#3574F0]/35 text-[12px] font-mono tabular-nums text-[#70A7FF] flex items-center">
                 Center 현재 폭: {centerW} px (minSize: 220px)
               </span>
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={() => controller.toggleGroupCollapse('group-snap-left')}
-                  className="px-2.5 py-1 rounded text-xs font-semibold bg-white/10 hover:bg-white/15 border border-white/15"
+                  className="h-8 px-3 rounded-[7px] text-[12.5px] font-medium bg-[var(--rd-group-header-bg)] hover:bg-[var(--rd-border)]/60 border border-[var(--rd-border)] transition-colors"
                 >
                   좌측 패널 접기/펼치기
                 </button>
                 <button
                   type="button"
                   onClick={() => controller.resetLayout()}
-                  className="px-2.5 py-1 rounded text-xs font-semibold bg-[#3574F0] text-white"
+                  className="h-8 px-3 rounded-[7px] text-[12.5px] font-medium bg-[#3574F0] hover:bg-[#2E65D8] text-white transition-colors"
                 >
                   초기 크기로 리셋
                 </button>
@@ -91,13 +91,13 @@ export function createStep03Views(
       closable: false,
       render: () => (
         <div className="p-4 h-full overflow-auto space-y-3">
-          <div className="rounded-lg bg-black/30 border border-white/10 p-3 space-y-2">
-            <div className="flex items-center justify-between text-xs font-mono">
-              <span className="text-[#E5A00D] font-bold">현재 폭: {rightW} px</span>
-              <span className="opacity-65">minSize: 150px</span>
+          <div className="rounded-xl bg-[var(--rd-group-header-bg)]/45 border border-[var(--rd-border)] p-4 space-y-2.5">
+            <div className="flex items-center justify-between text-[12px] font-mono tabular-nums">
+              <span className="text-[#E5A00D] font-semibold">현재 폭: {rightW} px</span>
+              <span className="text-[var(--rd-text-muted)]">minSize: 150px</span>
             </div>
-            <p className="text-[11px] opacity-75 leading-relaxed">
-              우측 분할선을 오른쪽 끝으로 강하게 밀면 <b>snap: true</b>에 의해 이 패널도 깔끔하게 접힙니다.
+            <p className="text-[12.5px] text-[var(--rd-text-muted)] leading-[1.6]">
+              우측 분할선을 오른쪽 끝으로 강하게 밀면 <strong className="text-[var(--rd-text-main)]">snap: true</strong>에 의해 이 패널도 깔끔하게 접힙니다.
             </p>
           </div>
         </div>

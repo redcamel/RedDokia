@@ -51,12 +51,12 @@ function KeepAliveStopwatchView({
           '이 탭(Keep-Alive Canvas)을 드래그해 아래쪽으로 분할하거나 플로팅 창으로 띄워도 타이머와 Mount Count(1회)가 전혀 리셋되지 않음을 확인하세요!'
         ]}
       >
-        <div className="rounded-lg bg-black/35 border border-white/10 p-3 space-y-2">
+        <div className="rounded-xl bg-[var(--rd-group-header-bg)]/50 border border-[var(--rd-border)] p-3.5 space-y-2.5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-mono text-[#00CDD7] font-bold">
+            <span className="text-[12px] font-mono text-[#00CDD7] font-semibold">
               실시간 가동 타이머 (Zero-Unmount 증명)
             </span>
-            <span className="px-2.5 py-0.5 rounded bg-[#57965C]/20 border border-[#57965C]/40 text-xs font-mono font-bold text-[#73C991]">
+            <span className="h-6 px-2.5 rounded-[5px] bg-emerald-500/15 border border-emerald-500/35 text-[11.5px] font-mono tabular-nums font-semibold text-emerald-300 flex items-center">
               {(ticks / 10).toFixed(1)}s 연속 실행 중
             </span>
           </div>
@@ -64,7 +64,7 @@ function KeepAliveStopwatchView({
             type="text"
             value={inputNote}
             onChange={e => setInputNote(e.target.value)}
-            className="w-full rounded bg-black/40 border border-white/15 px-2.5 py-1.5 text-xs font-mono"
+            className="w-full h-8 rounded-[6px] bg-black/35 border border-[var(--rd-border)] px-3 text-[12.5px] font-mono focus:outline-none focus:border-[#3574F0]"
           />
         </div>
       </StepMissionCard>
@@ -79,11 +79,11 @@ function LazyTabView({
 }) {
   useTrackLifecycle('lazy-tab', onUpdate);
   return (
-    <div className="p-5 h-full flex flex-col justify-center items-center text-center space-y-2">
+    <div className="p-5 h-full flex flex-col justify-center items-center text-center space-y-3">
       <Hourglass className="w-8 h-8 text-[#00CDD7]" />
-      <div className="text-sm font-bold">Lazy Background Tab (방금 최초 마운트됨!)</div>
-      <p className="text-xs opacity-75 max-w-sm">
-        이 탭은 초기 부팅 시 비활성 상태였기 때문에 마운트되지 않고 대기하다가, 방금 탭을 클릭한 순간 최초 마운트되었습니다. 이제부터는 다른 탭으로 전환해도 <b>Keep-Alive</b>로 보존됩니다.
+      <div className="text-[14px] font-semibold">Lazy Background Tab (방금 최초 마운트됨!)</div>
+      <p className="text-[13px] text-[var(--rd-text-muted)] max-w-sm leading-[1.6]">
+        이 탭은 초기 부팅 시 비활성 상태였기 때문에 마운트되지 않고 대기하다가, 방금 탭을 클릭한 순간 최초 마운트되었습니다. 이제부터는 다른 탭으로 전환해도 <strong className="text-[var(--rd-text-main)]">Keep-Alive</strong>로 보존됩니다.
       </p>
     </div>
   );
@@ -96,10 +96,10 @@ function EagerTabView({
 }) {
   useTrackLifecycle('eager-tab', onUpdate);
   return (
-    <div className="p-5 h-full flex flex-col justify-center items-center text-center space-y-2">
+    <div className="p-5 h-full flex flex-col justify-center items-center text-center space-y-3">
       <Flame className="w-8 h-8 text-[#E5A00D]" />
-      <div className="text-sm font-bold">Eager Background Tab (eagerMount: true)</div>
-      <p className="text-xs opacity-75 max-w-sm">
+      <div className="text-[14px] font-semibold">Eager Background Tab (eagerMount: true)</div>
+      <p className="text-[13px] text-[var(--rd-text-muted)] max-w-sm leading-[1.6]">
         이 탭은 <code>eagerMount: true</code>가 설정되어 있어, 초기 부팅 시 비활성 탭이었음에도 즉시 백그라운드에서 마운트되었습니다(백그라운드 WebSocket/로그 수집용).
       </p>
     </div>
@@ -143,23 +143,23 @@ export function createStep10Views(
       icon: Cpu,
       closable: false,
       render: ({ controller }) => (
-        <div className="p-4 h-full overflow-auto space-y-3">
-          <div className="text-xs font-bold flex items-center gap-1.5">
+        <div className="p-4 h-full overflow-auto space-y-3.5">
+          <div className="text-[13.5px] font-semibold flex items-center gap-2">
             <Cpu className="w-4 h-4 text-[#00CDD7]" />
             <span>실시간 뷰 마운트 상태 매트릭스 (SPEC 12 증명)</span>
           </div>
 
-          <div className="rounded-xl border border-white/10 overflow-hidden bg-black/25">
-            <table className="w-full text-left text-[11px] font-mono">
-              <thead className="bg-white/5 border-b border-white/10 text-[#A8ADBD]">
+          <div className="rounded-xl border border-[var(--rd-border)] overflow-hidden bg-[var(--rd-group-header-bg)]/35">
+            <table className="w-full text-left text-[12px] font-mono">
+              <thead className="bg-[var(--rd-group-header-bg)] border-b border-[var(--rd-border)] text-[var(--rd-text-muted)] text-[11px] uppercase tracking-wider">
                 <tr>
-                  <th className="p-2.5">View</th>
-                  <th className="p-2.5">정책</th>
-                  <th className="p-2.5">현재 상태</th>
-                  <th className="p-2.5 text-right">Mounts</th>
+                  <th className="px-3 py-2.5">View</th>
+                  <th className="px-3 py-2.5">정책</th>
+                  <th className="px-3 py-2.5">현재 상태</th>
+                  <th className="px-3 py-2.5 text-right">Mounts</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5">
+              <tbody className="divide-y divide-[var(--rd-border)]/50">
                 {rows.map(r => {
                   const rec = records[r.id] || {
                     mounted: false,
@@ -168,20 +168,20 @@ export function createStep10Views(
                   };
                   return (
                     <tr key={r.id}>
-                      <td className="p-2.5 font-sans font-semibold">{r.label}</td>
-                      <td className="p-2.5 text-[#00CDD7]">{r.mode}</td>
-                      <td className="p-2.5">
+                      <td className="px-3 py-2.5 font-sans text-[12.5px] font-medium">{r.label}</td>
+                      <td className="px-3 py-2.5 text-[#00CDD7]">{r.mode}</td>
+                      <td className="px-3 py-2.5">
                         {rec.mounted ? (
-                          <span className="px-2 py-0.5 rounded bg-[#57965C]/20 text-[#73C991] font-bold">
+                          <span className="px-2 py-0.5 rounded-[5px] bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-semibold">
                             Mounted (Keep-Alive)
                           </span>
                         ) : (
-                          <span className="px-2 py-0.5 rounded bg-white/10 text-[#868A91]">
+                          <span className="px-2 py-0.5 rounded-[5px] bg-white/8 text-[var(--rd-text-muted)] text-[11px]">
                             Unmounted ({rec.mountCount === 0 ? 'Lazy' : 'Closed'})
                           </span>
                         )}
                       </td>
-                      <td className="p-2.5 text-right font-bold">{rec.mountCount}회</td>
+                      <td className="px-3 py-2.5 text-right font-semibold tabular-nums">{rec.mountCount}회</td>
                     </tr>
                   );
                 })}
@@ -193,14 +193,14 @@ export function createStep10Views(
             <button
               type="button"
               onClick={() => controller.floatView('canvas-keepalive', { x: 160, y: 120, width: 460, height: 320 })}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#3574F0] text-white"
+              className="h-8 px-3 rounded-[7px] text-[12.5px] font-medium bg-[#3574F0] hover:bg-[#2E65D8] text-white transition-colors"
             >
               Keep-Alive 탭을 플로팅 창으로 분리 (Mounts=1 유지 확인!)
             </button>
             <button
               type="button"
               onClick={() => controller.openView('lazy-tab')}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/15 border border-white/15"
+              className="h-8 px-3 rounded-[7px] text-[12.5px] font-medium bg-[var(--rd-group-header-bg)] hover:bg-[var(--rd-border)]/60 border border-[var(--rd-border)] transition-colors"
             >
               Lazy 탭 활성화 (최초 마운트 트리거)
             </button>

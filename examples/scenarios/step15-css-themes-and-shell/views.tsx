@@ -48,19 +48,19 @@ export function createStep15Views(
                     key={t.id}
                     type="button"
                     onClick={() => controller.setTheme(t.id)}
-                    className="p-2.5 rounded-lg border border-white/15 bg-black/20 hover:bg-black/35 text-left transition-all"
+                    className="p-3 rounded-xl border border-[var(--rd-border)] bg-[var(--rd-group-header-bg)]/45 hover:border-[var(--rd-accent)]/60 text-left transition-all"
                   >
-                    <div className="text-xs font-bold flex items-center gap-1.5">
-                      <SunMoon className="w-3.5 h-3.5 text-[#00CDD7]" />
+                    <div className="text-[13px] font-semibold flex items-center gap-1.5 text-[var(--rd-text-main)]">
+                      <SunMoon className="w-3.5 h-3.5 text-[var(--rd-accent-teal)]" />
                       <span>{t.label}</span>
                     </div>
-                    <div className="text-[10px] opacity-70 mt-0.5">{t.desc}</div>
+                    <div className="text-[11.5px] text-[var(--rd-text-muted)] mt-0.5">{t.desc}</div>
                   </button>
                 ))}
               </div>
 
-              <div className="rounded-lg bg-black/25 border border-white/10 p-3 flex flex-wrap items-center justify-between gap-4">
-                <label className="flex items-center gap-2 text-xs font-mono">
+              <div className="rounded-xl bg-[var(--rd-group-header-bg)]/45 border border-[var(--rd-border)] p-3.5 flex flex-wrap items-center justify-between gap-4">
+                <label className="flex items-center gap-2 text-[12px] font-mono">
                   <span>--rd-accent-color:</span>
                   <input
                     type="color"
@@ -68,10 +68,10 @@ export function createStep15Views(
                     onChange={e => onAccentChange(e.target.value)}
                     className="w-7 h-6 rounded cursor-pointer border-0 bg-transparent"
                   />
-                  <span className="opacity-80">{accentOverride}</span>
+                  <span className="text-[var(--rd-text-muted)]">{accentOverride}</span>
                 </label>
 
-                <label className="flex items-center gap-2 text-xs font-mono">
+                <label className="flex items-center gap-2 text-[12px] font-mono tabular-nums">
                   <span>islandGap: {islandGapOverride}px</span>
                   <input
                     type="range"
@@ -79,7 +79,7 @@ export function createStep15Views(
                     max={14}
                     value={islandGapOverride}
                     onChange={e => onGapChange(Number(e.target.value))}
-                    className="w-28"
+                    className="w-28 accent-[var(--rd-accent)]"
                   />
                 </label>
               </div>
@@ -94,17 +94,19 @@ export function createStep15Views(
       icon: Sparkles,
       closable: false,
       render: () => (
-        <div className="p-5 h-full flex flex-col justify-center space-y-3 text-xs font-mono">
-          <div className="font-bold text-sm font-sans">Active CSS Variables (--rd-*)</div>
-          <div className="rounded-lg border border-white/15 p-3 space-y-1.5 bg-black/15">
-            <div>--rd-bg-canvas</div>
-            <div>--rd-bg-island</div>
-            <div>--rd-bg-header</div>
+        <div className="p-5 h-full flex flex-col justify-center space-y-3.5 text-[12.5px] font-mono">
+          <div className="font-semibold text-[14px] font-sans text-[var(--rd-text-main)]">
+            Active CSS Variables (--rd-*)
+          </div>
+          <div className="rounded-xl border border-[var(--rd-border)] p-3.5 space-y-1.5 bg-[var(--rd-group-header-bg)]/45 text-[12px]">
+            <div>--rd-shell-bg</div>
+            <div>--rd-panel-bg / --rd-editor-bg</div>
+            <div>--rd-group-header-bg</div>
             <div>--rd-text-main / --rd-text-muted</div>
-            <div>--rd-accent-color: {accentOverride}</div>
+            <div className="text-[var(--rd-accent)] font-semibold">--rd-accent: {accentOverride}</div>
             <div>--rd-island-gap: {islandGapOverride}px</div>
           </div>
-          <p className="font-sans opacity-75 leading-relaxed">
+          <p className="font-sans text-[13px] text-[var(--rd-text-muted)] leading-[1.6]">
             라이트 테마(<code>ws-light</code>, <code>ws-classic-light</code>)로 전환해도 모든 텍스트 대비와 보더가 CSS 변수에 의해 자동으로 최적화됩니다.
           </p>
         </div>

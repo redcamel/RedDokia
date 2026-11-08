@@ -97,6 +97,25 @@
   letter-spacing: -0.011em;
 }
 
+.reddokia-root button:not(:disabled),
+.reddokia-root [role="button"]:not(:disabled),
+.reddokia-root select:not(:disabled),
+.reddokia-root summary,
+.reddokia-root a[href],
+.reddokia-root input[type="range"]:not(:disabled),
+.reddokia-root input[type="color"]:not(:disabled),
+.reddokia-root input[type="checkbox"]:not(:disabled),
+.reddokia-root input[type="radio"]:not(:disabled) {
+  cursor: pointer;
+}
+
+.reddokia-root button:disabled,
+.reddokia-root [role="button"]:disabled,
+.reddokia-root select:disabled,
+.reddokia-root input:disabled {
+  cursor: not-allowed;
+}
+
 .reddokia-stage {
   background-color: var(--rd-shell-bg);
 }

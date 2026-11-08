@@ -32,18 +32,18 @@ export function createStep13Views(
             ]}
           >
             <div className="space-y-3 pt-1">
-              <div className="rounded-lg bg-black/35 border border-white/10 p-3 flex items-center justify-between">
-                <span className="text-xs font-mono">
+              <div className="rounded-xl bg-[var(--rd-group-header-bg)]/50 border border-[var(--rd-border)] p-3.5 flex items-center justify-between gap-3">
+                <span className="text-[12.5px] font-mono">
                   메인 창 ↔ 팝아웃 창 실시간 공유 카운터:
                 </span>
                 <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded bg-[#00CDD7]/20 text-[#00CDD7] font-mono font-bold text-sm">
+                  <span className="h-7 px-2.5 rounded-[6px] bg-[#00CDD7]/15 border border-[#00CDD7]/35 text-[#00CDD7] font-mono tabular-nums font-bold text-[13px] flex items-center">
                     {sharedCount}
                   </span>
                   <button
                     type="button"
                     onClick={onIncrement}
-                    className="px-2.5 py-1 rounded bg-white/10 hover:bg-white/15 text-xs font-semibold"
+                    className="h-7 px-2.5 rounded-[6px] bg-[var(--rd-group-header-bg)] hover:bg-[var(--rd-border)]/60 border border-[var(--rd-border)] text-[12px] font-medium transition-colors"
                   >
                     메인 창에서 +1
                   </button>
@@ -59,7 +59,7 @@ export function createStep13Views(
                       height: 420
                     })
                   }
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#3574F0] hover:bg-[#2E65D8] text-white flex items-center gap-1.5"
+                  className="h-8 px-3 rounded-[7px] text-[12.5px] font-medium bg-[#3574F0] hover:bg-[#2E65D8] text-white flex items-center gap-1.5 transition-colors"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   <span>우측 Telemetry 뷰를 새 브라우저 창으로 팝아웃 (popoutView)</span>
@@ -73,7 +73,7 @@ export function createStep13Views(
                       'right'
                     )
                   }
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/15 border border-white/15"
+                  className="h-8 px-3 rounded-[7px] text-[12.5px] font-medium bg-[var(--rd-group-header-bg)] hover:bg-[var(--rd-border)]/60 border border-[var(--rd-border)] transition-colors"
                 >
                   메인 그리드로 즉시 회수
                 </button>
@@ -89,19 +89,19 @@ export function createStep13Views(
       icon: Radio,
       badge: 'POPOUT',
       render: ({ controller }) => (
-        <div className="p-5 h-full flex flex-col justify-center items-center text-center space-y-3">
+        <div className="p-5 h-full flex flex-col justify-center items-center text-center space-y-3.5">
           <Radio className="w-9 h-9 text-[#00CDD7]" />
-          <div className="text-sm font-bold">
+          <div className="text-[14.5px] font-semibold tabular-nums">
             멀티 모니터 텔레메트리 뷰 (공유 카운터: {sharedCount})
           </div>
-          <p className="text-xs opacity-75 max-w-sm leading-relaxed">
+          <p className="text-[13px] text-[var(--rd-text-muted)] max-w-sm leading-[1.6]">
             이 패널은 별도 브라우저 창(<code>window.open</code>)으로 팝아웃된 상태에서도 부모 React 트리의 상태를 그대로 공유합니다!
           </p>
           <div className="flex flex-wrap justify-center gap-2">
             <button
               type="button"
               onClick={onIncrement}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#57965C] hover:bg-[#4B8550] text-white"
+              className="h-8 px-3.5 rounded-[7px] text-[12.5px] font-medium bg-[#57965C] hover:bg-[#4B8550] text-white transition-colors"
             >
               +1 공유 카운터 증가 (부모 창과 즉시 동기화)
             </button>
@@ -113,7 +113,7 @@ export function createStep13Views(
                   height: 420
                 })
               }
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#3574F0] text-white flex items-center gap-1"
+              className="h-8 px-3.5 rounded-[7px] text-[12.5px] font-medium bg-[#3574F0] hover:bg-[#2E65D8] text-white flex items-center gap-1.5 transition-colors"
             >
               <ExternalLink className="w-3.5 h-3.5" />
               <span>새 브라우저 창으로 분리</span>

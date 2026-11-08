@@ -30,14 +30,14 @@ export const step09Views: RedDokiaViewSchema[] = [
             <button
               type="button"
               onClick={() => controller.closeView('unsaved-doc')}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#E5534B] hover:bg-[#D0453E] text-white"
+              className="h-8 px-3 rounded-[7px] text-[12.5px] font-medium bg-[#E5534B] hover:bg-[#D0453E] text-white transition-colors"
             >
               unsaved-config.json 닫기 시도 (가드 모달 호출)
             </button>
             <button
               type="button"
               onClick={() => controller.resetLayout()}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/15 border border-white/15"
+              className="h-8 px-3 rounded-[7px] text-[12.5px] font-medium bg-[var(--rd-group-header-bg)] hover:bg-[var(--rd-border)]/60 border border-[var(--rd-border)] transition-colors"
             >
               닫힌 탭 모두 복원
             </button>
@@ -52,16 +52,16 @@ export const step09Views: RedDokiaViewSchema[] = [
     icon: FileCheck,
     dirty: false,
     render: ({ controller }) => (
-      <div className="p-5 h-full flex flex-col justify-center items-center text-center space-y-3">
+      <div className="p-5 h-full flex flex-col justify-center items-center text-center space-y-3.5">
         <FileCheck className="w-8 h-8 text-[#57965C]" />
-        <div className="text-sm font-bold">clean-notes.md (저장된 일반 탭)</div>
-        <p className="text-xs opacity-75 max-w-sm">
+        <div className="text-[14px] font-semibold">clean-notes.md (저장된 일반 탭)</div>
+        <p className="text-[13px] text-[var(--rd-text-muted)] max-w-sm leading-[1.6]">
           이 탭은 미저장 변경사항이 없으므로 <code>onBeforeCloseView</code>가 즉시 <code>true</code>를 반환해 모달 없이 바로 닫힙니다.
         </p>
         <button
           type="button"
           onClick={() => controller.closeView('clean-doc')}
-          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/15 border border-white/15"
+          className="h-8 px-3.5 rounded-[7px] text-[12.5px] font-medium bg-[var(--rd-group-header-bg)] hover:bg-[var(--rd-border)]/60 border border-[var(--rd-border)] transition-colors"
         >
           이 탭 즉시 닫기
         </button>

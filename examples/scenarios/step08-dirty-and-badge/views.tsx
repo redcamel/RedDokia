@@ -38,26 +38,26 @@ function LiveDirtyEditor({ controller }: { controller: RedDokiaController }) {
           '우측 Diagnostics 패널에서 배지 카운트를 실시간으로 올리고 내려보세요.'
         ]}
       >
-        <div className="space-y-2 pt-1">
+        <div className="space-y-2.5 pt-1">
           <textarea
             value={text}
             onChange={e => handleChange(e.target.value)}
             rows={4}
-            className="w-full rounded-lg bg-black/40 border border-white/15 p-2.5 font-mono text-xs text-[#DFE1E5] focus:outline-none focus:border-[#3574F0]"
+            className="w-full rounded-lg bg-black/35 border border-[var(--rd-border)] p-3 font-mono text-[12.5px] leading-[1.6] text-[var(--rd-text-main)] focus:outline-none focus:border-[#3574F0]"
           />
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-mono">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[12px] font-mono">
               상태:{' '}
               {isDirty ? (
-                <span className="text-[#3574F0] font-bold">● 미저장 변경사항 있음 (dirty: true)</span>
+                <span className="text-[#3574F0] font-semibold">● 미저장 변경사항 있음 (dirty: true)</span>
               ) : (
-                <span className="text-[#57965C] font-bold">✓ 저장 완료 (dirty: false)</span>
+                <span className="text-emerald-400 font-semibold">✓ 저장 완료 (dirty: false)</span>
               )}
             </span>
             <button
               type="button"
               onClick={handleSave}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#57965C] hover:bg-[#4B8550] text-white flex items-center gap-1.5"
+              className="h-8 px-3 rounded-[7px] text-[12.5px] font-medium bg-[#57965C] hover:bg-[#4B8550] text-white flex items-center gap-1.5 transition-colors"
             >
               <Save className="w-3.5 h-3.5" />
               <span>저장 (dirty: false)</span>
@@ -81,24 +81,24 @@ function LiveBadgePanel({ controller }: { controller: RedDokiaController }) {
   };
 
   return (
-    <div className="p-5 h-full flex flex-col justify-center items-center text-center space-y-3">
+    <div className="p-5 h-full flex flex-col justify-center items-center text-center space-y-3.5">
       <Bell className="w-8 h-8 text-[#E5A00D]" />
-      <div className="text-sm font-bold">실시간 탭 배지 (badge: {count})</div>
-      <p className="text-xs opacity-75 max-w-xs">
+      <div className="text-[14px] font-semibold tabular-nums">실시간 탭 배지 (badge: {count})</div>
+      <p className="text-[13px] text-[var(--rd-text-muted)] max-w-xs leading-[1.6]">
         상단 <code>Diagnostics</code> 탭 헤더 우측에 표시되는 배지 숫자를 런타임에 제어합니다.
       </p>
       <div className="flex items-center gap-2">
         <button
           type="button"
           onClick={() => updateCount(count + 1)}
-          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#3574F0] text-white"
+          className="h-8 px-3.5 rounded-[7px] text-[12.5px] font-medium bg-[#3574F0] hover:bg-[#2E65D8] text-white transition-colors"
         >
           + 배지 카운트 증가
         </button>
         <button
           type="button"
           onClick={() => updateCount(0)}
-          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/15 border border-white/15"
+          className="h-8 px-3.5 rounded-[7px] text-[12.5px] font-medium bg-[var(--rd-group-header-bg)] hover:bg-[var(--rd-border)]/60 border border-[var(--rd-border)] transition-colors"
         >
           배지 숨기기 (0)
         </button>

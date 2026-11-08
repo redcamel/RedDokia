@@ -27,14 +27,14 @@ export const step02Views: RedDokiaViewSchema[] = [
             <button
               type="button"
               onClick={() => controller.dockViewToRootEdge('quad-br', 'right')}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#3574F0] hover:bg-[#2E65D8] text-white"
+              className="h-8 px-3 rounded-[7px] text-[12.5px] font-medium bg-[#3574F0] hover:bg-[#2E65D8] text-white transition-colors"
             >
               Quad 4를 최우측 Root-Edge로 분할
             </button>
             <button
               type="button"
               onClick={() => controller.resetLayout()}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/15 border border-white/15"
+              className="h-8 px-3 rounded-[7px] text-[12.5px] font-medium bg-[var(--rd-group-header-bg)] hover:bg-[var(--rd-border)]/60 border border-[var(--rd-border)] transition-colors"
             >
               2×2 쿼드 뷰 원상 복구
             </button>
@@ -48,10 +48,10 @@ export const step02Views: RedDokiaViewSchema[] = [
     title: 'Quad 2 · Top-Right (Perspective)',
     icon: Compass,
     render: () => (
-      <div className="p-4 h-full flex flex-col items-center justify-center text-center space-y-2">
+      <div className="p-5 h-full flex flex-col items-center justify-center text-center space-y-2.5">
         <Compass className="w-7 h-7 text-[#00CDD7]" />
-        <div className="text-xs font-bold">Top-Right Viewport</div>
-        <p className="text-[11px] opacity-70 max-w-xs">
+        <div className="text-[14px] font-semibold tracking-tight">Top-Right Viewport</div>
+        <p className="text-[12.5px] text-[var(--rd-text-muted)] max-w-xs leading-[1.6]">
           좌하단 교차점을 드래그하면 이 뷰포트의 폭과 높이가 동시에 조절됩니다.
         </p>
       </div>
@@ -62,10 +62,10 @@ export const step02Views: RedDokiaViewSchema[] = [
     title: 'Quad 3 · Bottom-Left (Front Ortho)',
     icon: Move,
     render: () => (
-      <div className="p-4 h-full flex flex-col items-center justify-center text-center space-y-2">
+      <div className="p-5 h-full flex flex-col items-center justify-center text-center space-y-2.5">
         <Move className="w-7 h-7 text-[#E5A00D]" />
-        <div className="text-xs font-bold">Bottom-Left Viewport</div>
-        <p className="text-[11px] opacity-70 max-w-xs">
+        <div className="text-[14px] font-semibold tracking-tight">Bottom-Left Viewport</div>
+        <p className="text-[12.5px] text-[var(--rd-text-muted)] max-w-xs leading-[1.6]">
           우상단 교차점을 드래그하여 4개 뷰의 비율을 한 번에 바꿔 보세요.
         </p>
       </div>
@@ -76,10 +76,10 @@ export const step02Views: RedDokiaViewSchema[] = [
     title: 'Quad 4 · Bottom-Right (Right Ortho)',
     icon: Maximize2,
     render: () => (
-      <div className="p-4 h-full flex flex-col items-center justify-center text-center space-y-2">
+      <div className="p-5 h-full flex flex-col items-center justify-center text-center space-y-2.5">
         <Maximize2 className="w-7 h-7 text-[#57965C]" />
-        <div className="text-xs font-bold">Bottom-Right Viewport</div>
-        <p className="text-[11px] opacity-70 max-w-xs">
+        <div className="text-[14px] font-semibold tracking-tight">Bottom-Right Viewport</div>
+        <p className="text-[12.5px] text-[var(--rd-text-muted)] max-w-xs leading-[1.6]">
           이 탭을 화면 맨 오른쪽 끝 테두리로 드래그하면 전체 높이를 차지하는 Root-Edge 컬럼으로 분리됩니다.
         </p>
       </div>

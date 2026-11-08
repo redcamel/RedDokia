@@ -208,7 +208,7 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                     onActivateTab(group.id, vId);
                   }}
                   title="드래그하여 도킹/순서 변경 · 휠클릭 닫기 · 우클릭 메뉴"
-                  className={`group/tab h-8 pl-3 pr-2 rounded-t-[6px] flex items-center gap-2 text-[12.5px] cursor-grab active:cursor-grabbing border-t-2 shrink-0 transition-colors ${
+                  className={`group/tab h-8 pl-3 pr-2 rounded-t-[6px] flex items-center gap-2 text-[12.5px] cursor-pointer active:cursor-grabbing border-t-2 shrink-0 transition-colors ${
                     active ? 'font-semibold' : 'font-medium'
                   }`}
                 >

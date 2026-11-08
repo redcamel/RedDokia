@@ -38,7 +38,7 @@ export const step12Views: RedDokiaViewSchema[] = [
                   height: 300
                 })
               }
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#3574F0] hover:bg-[#2E65D8] text-white flex items-center gap-1.5"
+              className="h-8 px-3 rounded-[7px] text-[12.5px] font-medium bg-[#3574F0] hover:bg-[#2E65D8] text-white flex items-center gap-1.5 transition-colors"
             >
               <AppWindow className="w-3.5 h-3.5" />
               <span>Preview A 플로팅 창으로 띄우기</span>
@@ -53,14 +53,14 @@ export const step12Views: RedDokiaViewSchema[] = [
                   height: 280
                 })
               }
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/15 border border-white/15"
+              className="h-8 px-3 rounded-[7px] text-[12.5px] font-medium bg-[var(--rd-group-header-bg)] hover:bg-[var(--rd-border)]/60 border border-[var(--rd-border)] transition-colors"
             >
               Preview B 플로팅 창으로 띄우기
             </button>
             <button
               type="button"
               onClick={() => controller.resetLayout()}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/15 border border-white/15"
+              className="h-8 px-3 rounded-[7px] text-[12.5px] font-medium bg-[var(--rd-group-header-bg)] hover:bg-[var(--rd-border)]/60 border border-[var(--rd-border)] transition-colors"
             >
               모두 그리드로 재도킹 (초기화)
             </button>
@@ -75,10 +75,10 @@ export const step12Views: RedDokiaViewSchema[] = [
     icon: Maximize2,
     badge: 'FLOAT',
     render: ({ controller }) => (
-      <div className="p-5 h-full flex flex-col justify-center items-center text-center space-y-3">
+      <div className="p-5 h-full flex flex-col justify-center items-center text-center space-y-3.5">
         <Maximize2 className="w-8 h-8 text-[#00CDD7]" />
-        <div className="text-sm font-bold">Preview A — 플로팅 & 8방향 리사이즈 테스트</div>
-        <p className="text-xs opacity-75 max-w-xs">
+        <div className="text-[14px] font-semibold">Preview A — 플로팅 & 8방향 리사이즈 테스트</div>
+        <p className="text-[13px] text-[var(--rd-text-muted)] max-w-xs leading-[1.6]">
           플로팅 상태일 때 상/하/좌/우 및 대각선 모서리 8방향으로 크기를 조절할 수 있고, 다른 탭을 이 창 위로 드롭해 병합할 수 있습니다.
         </p>
         <div className="flex gap-2">
@@ -92,7 +92,7 @@ export const step12Views: RedDokiaViewSchema[] = [
                 height: 300
               })
             }
-            className="px-3 py-1.5 rounded bg-[#3574F0] text-white text-xs font-semibold"
+            className="h-8 px-3 rounded-[7px] bg-[#3574F0] hover:bg-[#2E65D8] text-white text-[12.5px] font-medium transition-colors"
           >
             플로팅 창으로 분리
           </button>
@@ -101,7 +101,7 @@ export const step12Views: RedDokiaViewSchema[] = [
             onClick={() =>
               controller.dockViewToTarget('float-candidate-1', 'group-float-guide', 'center')
             }
-            className="px-3 py-1.5 rounded bg-white/10 hover:bg-white/15 text-xs font-semibold"
+            className="h-8 px-3 rounded-[7px] bg-[var(--rd-group-header-bg)] hover:bg-[var(--rd-border)]/60 border border-[var(--rd-border)] text-[12.5px] font-medium transition-colors"
           >
             메인 그리드로 복귀
           </button>
@@ -114,10 +114,10 @@ export const step12Views: RedDokiaViewSchema[] = [
     title: 'Preview B (Merge into Float)',
     icon: Layers,
     render: () => (
-      <div className="p-5 h-full flex flex-col justify-center items-center text-center space-y-2">
+      <div className="p-5 h-full flex flex-col justify-center items-center text-center space-y-3">
         <Layers className="w-8 h-8 text-[#E5A00D]" />
-        <div className="text-sm font-bold">Preview B — 플로팅 창으로 드래그해 병합해 보세요!</div>
-        <p className="text-xs opacity-75 max-w-xs">
+        <div className="text-[14px] font-semibold">Preview B — 플로팅 창으로 드래그해 병합해 보세요!</div>
+        <p className="text-[13px] text-[var(--rd-text-muted)] max-w-xs leading-[1.6]">
           Preview A가 플로팅 창으로 떠 있을 때, 이 탭을 마우스로 잡고 플로팅 창 위로 드롭하면 하나의 플로팅 창 안에 멀티 탭으로 합쳐집니다.
         </p>
       </div>
@@ -129,10 +129,10 @@ export const step12Views: RedDokiaViewSchema[] = [
     icon: Move,
     closable: false,
     render: () => (
-      <div className="p-5 h-full flex flex-col justify-center items-center text-center space-y-2">
+      <div className="p-5 h-full flex flex-col justify-center items-center text-center space-y-2.5">
         <Move className="w-7 h-7 text-[#57965C]" />
-        <div className="text-xs font-bold">그리드 도킹 타겟 영역</div>
-        <p className="text-[11px] opacity-75 max-w-xs">
+        <div className="text-[14px] font-semibold">그리드 도킹 타겟 영역</div>
+        <p className="text-[12.5px] text-[var(--rd-text-muted)] max-w-xs leading-[1.6]">
           플로팅 창의 탭을 다시 잡고 이 패널의 상/하/좌/우/중앙으로 드래그하면 언제든 그리드로 재도킹됩니다.
         </p>
       </div>
