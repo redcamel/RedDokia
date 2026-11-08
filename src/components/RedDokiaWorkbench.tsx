@@ -87,6 +87,11 @@ import { DockCompassOverlay } from './DockCompassOverlay';
 import { FloatingWindowLayer } from './FloatingWindowLayer';
 import { PopoutWindowPortal } from './PopoutWindowPortal';
 
+const ViewRenderHost: React.FC<{
+  renderFn: (props: any) => React.ReactNode;
+  renderProps: any;
+}> = ({ renderFn, renderProps }) => <>{renderFn(renderProps)}</>;
+
 export const RedDokiaWorkbench = forwardRef<
   RedDokiaController,
   RedDokiaWorkbenchProps
@@ -799,6 +804,41 @@ export const RedDokiaWorkbench = forwardRef<
     setLayoutState(prev => {
       const targetId = groupId || prev.activeGroupId;
       if (!targetId) return prev;
+      // SPEC 61: 대상 그룹이 플로팅 창인 경우 그리드 maximizedGroupId를 오염시키지 않고 플로팅 창 최대화/복원으로 자동 라우팅
+      if (
+        prev.floatingGroups &&
+        prev.floatingGroups.some(fg => fg.id === targetId)
+      ) {
+        return {
+          ...prev,
+          activeGroupId: targetId,
+          floatingGroups: prev.floatingGroups.map(fg => {
+            if (fg.id !== targetId) return fg;
+            if (fg.maximized) {
+              const r = fg.restoreRect;
+              return {
+                ...fg,
+                maximized: false,
+                top: r ? r.top : fg.top,
+                left: r ? r.left : fg.left,
+                width: r ? r.width : fg.width,
+                height: r ? r.height : fg.height
+              };
+            }
+            return {
+              ...fg,
+              maximized: true,
+              collapsed: false,
+              restoreRect: {
+                top: fg.top,
+                left: fg.left,
+                width: fg.width,
+                height: fg.height
+              }
+            };
+          })
+        };
+      }
       return {
         ...prev,
         activeGroupId: targetId,
@@ -1622,36 +1662,54 @@ export const RedDokiaWorkbench = forwardRef<
       direction: LayoutOrientation,
       explicitViewId?: string
     ) => {
-      const group = geometry.groupRects[groupId]?.node;
-      if (!group || group.views.length === 0) return;
       const targetZone: DockZone =
         direction === 'horizontal' ? 'right' : 'bottom';
+      const floatingTarget = layoutState.floatingGroups?.find(
+        fg => fg.id === groupId
+      );
+      const group = geometry.groupRects[groupId]?.node;
+      const sourceViews = floatingTarget ? floatingTarget.views : group?.views;
+      const sourceActiveViewId = floatingTarget
+        ? floatingTarget.activeViewId
+        : group?.activeViewId;
+      if (!sourceViews || sourceViews.length === 0) return;
+
+      // 플로팅 그룹에서 분할 요청 시 그리드 내 첫 문서 그룹(또는 활성 그리드 그룹)을 분할 타겟으로 지정
+      const splitTargetGroupId = floatingTarget
+        ? Object.keys(geometry.groupRects).find(
+            gId =>
+              !geometry.groupRects[gId].collapsed &&
+              !geometry.groupRects[gId].node.edgeSlot
+          ) ||
+          Object.keys(geometry.groupRects)[0] ||
+          defaultActiveGroupId
+        : groupId;
 
       // SPEC 52: 탭이 2개 이상일 때는 지정된(또는 활성/마지막) 탭을 새 분할 그룹으로 이동하고 원본 그룹에는 나머지 탭을 유지
-      if (group.views.length >= 2) {
+      if (sourceViews.length >= 2) {
         const viewToMove =
-          explicitViewId && group.views.includes(explicitViewId)
+          explicitViewId && sourceViews.includes(explicitViewId)
             ? explicitViewId
-            : group.activeViewId || group.views[group.views.length - 1];
+            : sourceActiveViewId || sourceViews[sourceViews.length - 1];
         if (viewToMove) {
-          dockViewToTarget(viewToMove, groupId, targetZone);
+          dockViewToTarget(viewToMove, splitTargetGroupId, targetZone);
         }
         return;
       }
 
       // SPEC 52: 탭이 단 1개뿐일 때는 무관한 닫힌 뷰를 소환하거나 원본 그룹을 비우지 않고,
       // onDuplicateView 콜백 또는 원본 뷰 기반 동적 복제 탭을 생성하여 나란히 분할 배치
-      const soleViewId = group.views[0];
+      const soleViewId = sourceViews[0];
       const soleSpec = views[soleViewId];
 
       if (onDuplicateView) {
         const customDup = onDuplicateView(soleViewId, groupId, direction);
         if (!customDup) return;
         if (typeof customDup === 'string') {
-          dockViewToTarget(customDup, groupId, targetZone);
+          dockViewToTarget(customDup, splitTargetGroupId, targetZone);
         } else {
           registerView(customDup, { open: false });
-          dockViewToTarget(customDup.id, groupId, targetZone);
+          dockViewToTarget(customDup.id, splitTargetGroupId, targetZone);
         }
         return;
       }
@@ -1669,10 +1727,12 @@ export const RedDokiaWorkbench = forwardRef<
         },
         { open: false }
       );
-      dockViewToTarget(dupId, groupId, targetZone);
+      dockViewToTarget(dupId, splitTargetGroupId, targetZone);
     },
     [
+      layoutState.floatingGroups,
       geometry,
+      defaultActiveGroupId,
       views,
       baseViews,
       onDuplicateView,
@@ -1909,10 +1969,13 @@ export const RedDokiaWorkbench = forwardRef<
   useWorkbenchShortcuts({
     enableShortcuts,
     groupRects: geometry.groupRects,
+    floatingGroups: layoutState.floatingGroups,
     activeGroupId: layoutState.activeGroupId,
+    workbenchContainerRef,
     toggleEdgeSlot,
     toggleMaximizeGroup,
     openViewInDocumentGroup,
+    onActivateFloatingTab: handleActivateFloatingTab,
     closeViewById,
     floatView,
     focusAdjacentGroup,
@@ -2113,10 +2176,15 @@ export const RedDokiaWorkbench = forwardRef<
     showToast
   });
 
+  const activeFloatingGroup = layoutState.floatingGroups?.find(
+    fg => fg.id === layoutState.activeGroupId
+  );
+  const activeViewIdForStatus =
+    geometry.groupRects[layoutState.activeGroupId]?.node?.activeViewId ||
+    activeFloatingGroup?.activeViewId ||
+    '';
   const activeViewTitle =
-    views[
-      geometry.groupRects[layoutState.activeGroupId]?.node?.activeViewId || ''
-    ]?.title || layoutState.activeGroupId;
+    views[activeViewIdForStatus]?.title || layoutState.activeGroupId;
 
   const visibleGroupCount = groupRectList.filter(g => !g.collapsed).length;
 
@@ -2392,9 +2460,15 @@ export const RedDokiaWorkbench = forwardRef<
               const viewNode = ViewComponent ? (
                 <ViewComponent {...viewRenderProps} />
               ) : spec?.render ? (
-                spec.render(viewRenderProps)
+                <ViewRenderHost
+                  renderFn={spec.render}
+                  renderProps={viewRenderProps}
+                />
               ) : renderView ? (
-                renderView(viewRenderProps)
+                <ViewRenderHost
+                  renderFn={renderView}
+                  renderProps={viewRenderProps}
+                />
               ) : null;
 
               return (

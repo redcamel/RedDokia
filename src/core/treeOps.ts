@@ -138,7 +138,9 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
         fixed: g.fixed
       },
       views,
-      activeViewId
+      activeViewId,
+      showHeader: g.showHeader,
+      locked: g.locked
     };
   }
 

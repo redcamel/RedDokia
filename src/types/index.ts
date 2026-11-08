@@ -106,6 +106,16 @@ export interface GroupNode {
   views: string[];
   /** 현재 화면에 활성화된 탭의 뷰 ID */
   activeViewId: string | null;
+  /**
+   * 그룹 상단 탭 헤더바 표시 여부 (SPEC 61, 기본값: `true`).
+   * `false`로 설정하면 36px 탭 바를 숨기고 뷰 콘텐츠에 그룹 전체 높이를 100% 할당합니다.
+   */
+  showHeader?: boolean;
+  /**
+   * 그룹 잠금 여부 (SPEC 61, 기본값: `false`).
+   * `true`로 설정하면 외부 탭 드롭 병합/분할로부터 이 그룹의 구조를 보호합니다.
+   */
+  locked?: boolean;
 }
 
 /**
@@ -180,6 +190,10 @@ export interface RedDokiaGroupSchema {
   edgeSlot?: EdgeSlot;
   /** 중앙 보호 스테이지 그룹 여부 (`true` 시 모든 탭이 닫혀도 영역 유지) */
   centerStage?: boolean;
+  /** 그룹 상단 탭 헤더바 표시 여부 (`false` 시 36px 탭 헤더를 숨기는 Headerless Chrome 모드, SPEC 61) */
+  showHeader?: boolean;
+  /** 외부 탭 드롭 병합/분할로부터 그룹을 보호하는 잠금 여부 (SPEC 61) */
+  locked?: boolean;
 }
 
 /**

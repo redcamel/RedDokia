@@ -1,13 +1,21 @@
-import { useEffect } from 'react';
-import type { EdgeSlot, GroupNode, Rect } from '../types';
+import React, { useEffect } from 'react';
+import type {
+  EdgeSlot,
+  GroupNode,
+  Rect,
+  RedDokiaFloatingGroup
+} from '../types';
 
 export interface UseWorkbenchShortcutsParams {
   enableShortcuts: boolean;
   groupRects: Record<string, Rect & { node: GroupNode; collapsed: boolean }>;
+  floatingGroups?: readonly RedDokiaFloatingGroup[];
   activeGroupId: string;
+  workbenchContainerRef?: React.RefObject<HTMLElement | null>;
   toggleEdgeSlot: (slot: EdgeSlot) => void;
   toggleMaximizeGroup: (groupId?: string) => void;
   openViewInDocumentGroup: (viewId: string, preferredGroupId?: string) => void;
+  onActivateFloatingTab?: (floatingId: string, viewId: string) => void;
   closeViewById: (viewId: string) => void;
   floatView: (viewId: string) => void;
   focusAdjacentGroup?: (
@@ -20,15 +28,19 @@ export interface UseWorkbenchShortcutsParams {
 }
 
 /**
- * SPEC 11, SPEC 17, SPEC 29, SPEC 48: IDE 표준 키보드 네비게이션 훅 (입력창 포커스 가드, 방향성 그룹 이동 및 레이아웃 Undo/Redo 포함)
+ * SPEC 11, SPEC 17, SPEC 29, SPEC 48, SPEC 61: IDE 표준 키보드 네비게이션 훅
+ * (입력창 포커스 가드, 다중 워크벤치 인스턴스 스코프 가드, 플로팅 창 단축키, 방향성 그룹 이동 및 레이아웃 Undo/Redo 포함)
  */
 export function useWorkbenchShortcuts({
   enableShortcuts,
   groupRects,
+  floatingGroups,
   activeGroupId,
+  workbenchContainerRef,
   toggleEdgeSlot,
   toggleMaximizeGroup,
   openViewInDocumentGroup,
+  onActivateFloatingTab,
   closeViewById,
   floatView,
   focusAdjacentGroup,
@@ -41,6 +53,18 @@ export function useWorkbenchShortcuts({
     if (!enableShortcuts) return;
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
+      // SPEC 61: 다중 워크벤치 인스턴스 환경에서 다른 워크벤치 내부에 포커스가 있을 경우 단축키 간섭 차단
+      if (
+        target &&
+        typeof target.closest === 'function' &&
+        workbenchContainerRef?.current
+      ) {
+        const closestRoot = target.closest('.reddokia-root');
+        if (closestRoot && closestRoot !== workbenchContainerRef.current) {
+          return;
+        }
+      }
+
       const isTyping =
         target &&
         (target.tagName === 'INPUT' ||
@@ -63,6 +87,8 @@ export function useWorkbenchShortcuts({
       }
 
       if (isTyping) return;
+
+      const activeFg = floatingGroups?.find(fg => fg.id === activeGroupId);
 
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
         e.preventDefault();
@@ -88,12 +114,31 @@ export function useWorkbenchShortcuts({
         e.preventDefault();
         if (
           (e.key === 'ArrowRight' || e.key === 'ArrowLeft') &&
-          focusAdjacentGroup
+          focusAdjacentGroup &&
+          !activeFg
         ) {
           const movedGroupId = focusAdjacentGroup(
             e.key === 'ArrowRight' ? 'right' : 'left'
           );
           if (movedGroupId) return;
+        }
+        if (activeFg) {
+          if (activeFg.views.length < 2) return;
+          const curIdx = activeFg.activeViewId
+            ? activeFg.views.indexOf(activeFg.activeViewId)
+            : 0;
+          const step = e.key === ']' || e.key === 'ArrowRight' ? 1 : -1;
+          const nextIdx =
+            (curIdx + step + activeFg.views.length) % activeFg.views.length;
+          const nextViewId = activeFg.views[nextIdx];
+          if (nextViewId) {
+            if (onActivateFloatingTab) {
+              onActivateFloatingTab(activeFg.id, nextViewId);
+            } else {
+              openViewInDocumentGroup(nextViewId, activeFg.id);
+            }
+          }
+          return;
         }
         const activeG = groupRects[activeGroupId]?.node;
         if (!activeG || activeG.views.length < 2) return;
@@ -109,12 +154,20 @@ export function useWorkbenchShortcuts({
         }
       } else if (e.altKey && e.key.toLowerCase() === 'w') {
         e.preventDefault();
+        if (activeFg?.activeViewId) {
+          closeViewById(activeFg.activeViewId);
+          return;
+        }
         const activeG = groupRects[activeGroupId]?.node;
         if (activeG?.activeViewId) {
           closeViewById(activeG.activeViewId);
         }
       } else if (e.altKey && e.key.toLowerCase() === 'f') {
         e.preventDefault();
+        if (activeFg?.activeViewId) {
+          floatView(activeFg.activeViewId);
+          return;
+        }
         const activeG = groupRects[activeGroupId]?.node;
         if (activeG?.activeViewId) {
           floatView(activeG.activeViewId);
@@ -148,10 +201,13 @@ export function useWorkbenchShortcuts({
   }, [
     enableShortcuts,
     groupRects,
+    floatingGroups,
     activeGroupId,
+    workbenchContainerRef,
     toggleEdgeSlot,
     toggleMaximizeGroup,
     openViewInDocumentGroup,
+    onActivateFloatingTab,
     closeViewById,
     floatView,
     focusAdjacentGroup,

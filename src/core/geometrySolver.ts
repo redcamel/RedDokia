@@ -150,7 +150,17 @@ export function solveLayoutGeometry(
     }
   }
 
-  if (maximizedGroupId && rootNode) {
+  function hasGroupInTree(node: LayoutNode, targetId: string): boolean {
+    if (node.type === 'group') {
+      return node.id === targetId;
+    }
+    for (let i = 0; i < node.children.length; i++) {
+      if (hasGroupInTree(node.children[i], targetId)) return true;
+    }
+    return false;
+  }
+
+  if (maximizedGroupId && rootNode && hasGroupInTree(rootNode, maximizedGroupId)) {
     function traverseMaximized(node: LayoutNode): void {
       if (node.type === 'group') {
         const isMaxTarget = node.id === maximizedGroupId;
@@ -184,10 +194,11 @@ export function solveLayoutGeometry(
         }
 
         if (isMaxTarget && node.activeViewId) {
-          const vTop = gTop + TAB_HEADER_HEIGHT;
+          const headerH = node.showHeader === false ? 0 : TAB_HEADER_HEIGHT;
+          const vTop = gTop + headerH;
           const vLeft = gLeft;
           const vWidth = gWidth > 0 ? gWidth : 0;
-          const vHeight = gHeight > TAB_HEADER_HEIGHT ? gHeight - TAB_HEADER_HEIGHT : 0;
+          const vHeight = gHeight > headerH ? gHeight - headerH : 0;
           const existingView = reuseInPlace ? viewRects[node.activeViewId] : undefined;
           if (existingView) {
             existingView.top = vTop;
@@ -292,12 +303,13 @@ export function solveLayoutGeometry(
 
       if (!isCollapsed && node.activeViewId) {
         const borderOffset = gapInset > 0 ? 1 : 0;
-        const vTop = gTop + TAB_HEADER_HEIGHT;
+        const headerH = node.showHeader === false ? 0 : TAB_HEADER_HEIGHT;
+        const vTop = gTop + headerH + (headerH === 0 ? borderOffset : 0);
         const vLeft = gLeft + borderOffset;
         const vWidth = gWidth > borderOffset * 2 ? gWidth - borderOffset * 2 : 0;
         const vHeight =
-          gHeight > TAB_HEADER_HEIGHT + borderOffset
-            ? gHeight - TAB_HEADER_HEIGHT - borderOffset
+          gHeight > headerH + borderOffset * (headerH === 0 ? 2 : 1)
+            ? gHeight - headerH - borderOffset * (headerH === 0 ? 2 : 1)
             : 0;
         const existingView = reuseInPlace ? viewRects[node.activeViewId] : undefined;
         if (existingView) {

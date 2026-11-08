@@ -64,8 +64,13 @@ export interface FloatingWindowLayerProps {
   toggleFloatingMaximize?: (floatingId: string) => void;
 }
 
+const FloatingTabRenderHost: React.FC<{
+  renderTab: (props: RedDokiaTabRenderProps) => React.ReactNode;
+  tabProps: RedDokiaTabRenderProps;
+}> = ({ renderTab, tabProps }) => <>{renderTab(tabProps)}</>;
+
 /**
- * SPEC 10, SPEC 14, SPEC 16, SPEC 17, SPEC 20, SPEC 21, SPEC 33, SPEC 47: Zero-Unmount 플로팅 패널 크롬, Roll-up/Maximize 및 8방향 리사이즈 레이어
+ * SPEC 10, SPEC 14, SPEC 16, SPEC 17, SPEC 20, SPEC 21, SPEC 33, SPEC 47, SPEC 61: Zero-Unmount 플로팅 패널 크롬, Roll-up/Maximize 및 8방향 리사이즈 레이어
  */
 export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
   floatingGroups,
@@ -214,7 +219,7 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                           {v?.title || vId}
                         </span>
                       )}
-                      {v?.badge && (
+                      {v?.badge !== undefined && v.badge !== '' && (
                         <span className="rd-tab-badge">
                           {v.badge}
                         </span>
@@ -365,7 +370,14 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                         active ? 'rd-tab--active' : ''
                       }`}
                     >
-                      {renderTab ? renderTab(tabRenderProps) : defaultTabNode}
+                      {renderTab ? (
+                        <FloatingTabRenderHost
+                          renderTab={renderTab}
+                          tabProps={tabRenderProps}
+                        />
+                      ) : (
+                        defaultTabNode
+                      )}
                     </div>
                   );
                 })}

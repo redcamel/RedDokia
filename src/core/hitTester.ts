@@ -290,6 +290,7 @@ export function hitTestDockTarget(
       const g = groupRects[gId];
       if (Boolean(g.drawer) !== matchDrawer) continue;
       if (g.collapsed || g.width <= 1 || g.height <= 1) continue;
+      if (g.node.locked) continue;
 
       if (
         localX >= g.left &&
@@ -297,8 +298,9 @@ export function hitTestDockTarget(
         localY >= g.top &&
         localY <= g.top + g.height
       ) {
+        const hasHeader = g.node.showHeader !== false;
         // 그룹 상단 탭 헤더 영역 진입 시 탭 순서 삽입(tab-bar) 판별
-        if (localY <= g.top + TAB_HEADER_HEIGHT) {
+        if (hasHeader && localY <= g.top + TAB_HEADER_HEIGHT) {
           const viewCount = g.node.views.length;
           const approxTabWidth = 128;
           const offsetX = Math.max(0, localX - g.left - 6);
@@ -325,8 +327,9 @@ export function hitTestDockTarget(
           return out;
         }
 
-        const bodyTop = g.top + TAB_HEADER_HEIGHT;
-        const bodyHeight = Math.max(1, g.height - TAB_HEADER_HEIGHT);
+        const headerOffset = hasHeader ? TAB_HEADER_HEIGHT : 0;
+        const bodyTop = g.top + headerOffset;
+        const bodyHeight = Math.max(1, g.height - headerOffset);
         const relX = (localX - g.left) / g.width;
         const relY = (localY - bodyTop) / bodyHeight;
         const edgeThreshold = 0.25;

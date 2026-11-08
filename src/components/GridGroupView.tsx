@@ -85,8 +85,13 @@ export interface GridGroupViewProps {
   }) => React.ReactNode;
 }
 
+const TabRenderHost: React.FC<{
+  renderTab: (props: RedDokiaTabRenderProps) => React.ReactNode;
+  tabProps: RedDokiaTabRenderProps;
+}> = ({ renderTab, tabProps }) => <>{renderTab(tabProps)}</>;
+
 /**
- * SPEC 16, SPEC 17, SPEC 33, SPEC 34: 그리드 탭 그룹 크롬, 인라인 탭 이름 변경, 프리뷰 탭, Slide-Over 드로어 헤더 컴포넌트
+ * SPEC 16, SPEC 17, SPEC 33, SPEC 34, SPEC 61: 그리드 탭 그룹 크롬, Headerless 모드, 인라인 탭 이름 변경, 프리뷰 탭, Slide-Over 드로어 헤더 컴포넌트
  */
 export const GridGroupView: React.FC<GridGroupViewProps> = ({
   groupRect,
@@ -123,6 +128,7 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
 }) => {
   const group = groupRect.node;
   const isDrawer = Boolean(groupRect.drawer);
+  const showHeader = group.showHeader !== false;
   const [renameDraft, setRenameDraft] = useState('');
 
   useEffect(() => {
@@ -150,6 +156,7 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
         isActiveGroup ? 'rd-group--active' : ''
       }`}
     >
+      {showHeader && (
       <div
         style={{ height: TAB_HEADER_HEIGHT }}
         onDoubleClick={() => toggleMaximizeGroup(group.id)}
@@ -402,7 +409,14 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                   }
                   className={`rd-tab ${active ? 'rd-tab--active' : ''}`}
                 >
-                  {renderTab ? renderTab(tabRenderProps) : defaultTabNode}
+                  {renderTab ? (
+                    <TabRenderHost
+                      renderTab={renderTab}
+                      tabProps={tabRenderProps}
+                    />
+                  ) : (
+                    defaultTabNode
+                  )}
                 </div>
               );
             })}
@@ -629,6 +643,7 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
           )}
         </div>
       </div>
+      )}
       {group.views.length === 0 && (
         <div className="rd-group__empty">
           {renderEmptyCenter ? (
