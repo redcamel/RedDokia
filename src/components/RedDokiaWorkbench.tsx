@@ -857,6 +857,8 @@ export const RedDokiaWorkbench = forwardRef<
     toggleFloatingCollapse,
     toggleFloatingMaximize,
     popoutView,
+    popoutGroup,
+    handleActivatePopoutTab,
     handleActivateFloatingTab
   } = useFloatingAndPopoutActions({
     containerSize,
@@ -868,13 +870,29 @@ export const RedDokiaWorkbench = forwardRef<
     showToast
   });
 
+  const allPopoutViewIds = useMemo<string[]>(() => {
+    if (popoutWindows.length === 0) return [];
+    const list: string[] = [];
+    for (let i = 0; i < popoutWindows.length; i++) {
+      const pw = popoutWindows[i];
+      if (pw.views && pw.views.length > 0) {
+        for (let j = 0; j < pw.views.length; j++) {
+          if (!list.includes(pw.views[j])) {
+            list.push(pw.views[j]);
+          }
+        }
+      } else if (!list.includes(pw.viewId)) {
+        list.push(pw.viewId);
+      }
+    }
+    return list;
+  }, [popoutWindows]);
+
   useEffect(() => {
     if (storageKey && typeof window !== 'undefined') {
       try {
         const popoutIds =
-          popoutWindows.length > 0
-            ? popoutWindows.map(pw => pw.viewId)
-            : undefined;
+          allPopoutViewIds.length > 0 ? allPopoutViewIds : undefined;
         const json = createSerializedSnapshotJson(
           layoutState,
           String(storageVersion),
@@ -891,7 +909,7 @@ export const RedDokiaWorkbench = forwardRef<
     }
   }, [
     layoutState,
-    popoutWindows,
+    allPopoutViewIds,
     storageKey,
     storageVersion,
     fallbackTreeFactory,
@@ -1787,6 +1805,62 @@ export const RedDokiaWorkbench = forwardRef<
     [geometry.groupRects, dockViewToTarget]
   );
 
+  const dockBackPopoutView = useCallback(
+    (viewId: string, preferredGroupId?: string) => {
+      const targetPopout = popoutWindows.find(
+        pw => pw.viewId === viewId || (pw.views && pw.views.includes(viewId))
+      );
+      if (targetPopout && targetPopout.views && targetPopout.views.length > 1) {
+        const idsToRestore = targetPopout.views.slice();
+        const activeToRestore = targetPopout.viewId;
+        setPopoutWindows(prev => prev.filter(pw => pw !== targetPopout));
+        for (let i = 0; i < idsToRestore.length; i++) {
+          openViewInDocumentGroup(idsToRestore[i], preferredGroupId);
+        }
+        openViewInDocumentGroup(activeToRestore, preferredGroupId);
+        return;
+      }
+      openViewInDocumentGroup(viewId, preferredGroupId);
+    },
+    [popoutWindows, openViewInDocumentGroup, setPopoutWindows]
+  );
+
+  const setGroupOptions = useCallback(
+    (
+      groupId: string,
+      options: { showHeader?: boolean; locked?: boolean }
+    ) => {
+      setLayoutState(prev => {
+        const clone = cloneLayoutTree(prev.rootGrid);
+        let updated = false;
+        function applyOptions(node: LayoutNode) {
+          if (node.type === 'group') {
+            if (node.id === groupId) {
+              if (options.showHeader !== undefined) {
+                node.showHeader = options.showHeader;
+              }
+              if (options.locked !== undefined) {
+                node.locked = options.locked;
+              }
+              updated = true;
+            }
+            return;
+          }
+          for (let i = 0; i < node.children.length; i++) {
+            applyOptions(node.children[i]);
+          }
+        }
+        applyOptions(clone);
+        if (!updated) return prev;
+        return {
+          ...prev,
+          rootGrid: clone
+        };
+      });
+    },
+    [setLayoutState]
+  );
+
   const controller = useMemo<RedDokiaController>(
     () => ({
       openView: (
@@ -1835,9 +1909,15 @@ export const RedDokiaWorkbench = forwardRef<
         toggleFloatingMaximize(floatingId),
       popoutView: (viewId: string, rect?: Partial<Rect>) =>
         popoutView(viewId, rect),
-      getPopoutViewIds: () => popoutWindows.map(pw => pw.viewId),
+      popoutGroup: (groupId: string, rect?: Partial<Rect>) =>
+        popoutGroup(groupId, rect),
+      getPopoutViewIds: () => allPopoutViewIds.slice(),
       dockBackPopoutView: (viewId: string, preferredGroupId?: string) =>
-        openViewInDocumentGroup(viewId, preferredGroupId),
+        dockBackPopoutView(viewId, preferredGroupId),
+      setGroupOptions: (
+        groupId: string,
+        options: { showHeader?: boolean; locked?: boolean }
+      ) => setGroupOptions(groupId, options),
       swapGroups: (sourceGroupId: string, targetGroupId: string) =>
         swapGroups(sourceGroupId, targetGroupId),
       focusAdjacentGroup: (direction: 'left' | 'right' | 'up' | 'down') =>
@@ -1867,9 +1947,7 @@ export const RedDokiaWorkbench = forwardRef<
         createSerializedSnapshotJson(
           liveStateRef.current,
           String(storageVersion),
-          popoutWindows.length > 0
-            ? popoutWindows.map(pw => pw.viewId)
-            : undefined,
+          allPopoutViewIds.length > 0 ? allPopoutViewIds : undefined,
           fallbackTreeFactory
         ),
       importLayoutJson: (json: string) => {
@@ -1918,7 +1996,10 @@ export const RedDokiaWorkbench = forwardRef<
       toggleFloatingCollapse,
       toggleFloatingMaximize,
       popoutView,
-      popoutWindows,
+      popoutGroup,
+      allPopoutViewIds,
+      dockBackPopoutView,
+      setGroupOptions,
       swapGroups,
       focusAdjacentGroup,
       moveActiveViewToAdjacentGroup,
@@ -2103,9 +2184,16 @@ export const RedDokiaWorkbench = forwardRef<
 
     const popoutSet = new Set<string>();
     for (let i = 0; i < popoutWindows.length; i++) {
-      const pvId = popoutWindows[i].viewId;
-      popoutSet.add(pvId);
-      activeSet.add(pvId);
+      const pw = popoutWindows[i];
+      if (pw.views && pw.views.length > 0) {
+        for (let j = 0; j < pw.views.length; j++) {
+          popoutSet.add(pw.views[j]);
+          activeSet.add(pw.views[j]);
+        }
+      } else {
+        popoutSet.add(pw.viewId);
+        activeSet.add(pw.viewId);
+      }
     }
 
     for (const trackedId of activeSet) {
@@ -2409,6 +2497,7 @@ export const RedDokiaWorkbench = forwardRef<
             openViewInDocumentGroup={openViewInDocumentGroup}
             redockFloatingGroup={redockFloatingGroup}
             popoutView={popoutView}
+            popoutGroup={popoutGroup}
             toggleFloatingCollapse={toggleFloatingCollapse}
             toggleFloatingMaximize={toggleFloatingMaximize}
           />
@@ -2417,7 +2506,9 @@ export const RedDokiaWorkbench = forwardRef<
           <div className="rd-workbench__viewport-layer">
             {mountedViewIds.map(viewId => {
               const popoutEntry = popoutWindows.find(
-                pw => pw.viewId === viewId
+                pw =>
+                  pw.viewId === viewId ||
+                  (pw.views && pw.views.includes(viewId))
               );
               const isPoppedOut = Boolean(popoutEntry);
               const vRect = geometry.viewRects[viewId];
@@ -2590,7 +2681,7 @@ export const RedDokiaWorkbench = forwardRef<
           controller={controller}
           toggleEdgeSlot={toggleEdgeSlot}
           onActivateOrToggleEdgeView={handleActivateOrToggleEdgeView}
-          onDockBackPopoutView={vId => openViewInDocumentGroup(vId)}
+          onDockBackPopoutView={vId => dockBackPopoutView(vId)}
           startDockDragSession={startDockDragSession}
           renderStatusBarRight={renderStatusBarRight}
         />
@@ -2647,21 +2738,25 @@ export const RedDokiaWorkbench = forwardRef<
         />
       )}
 
-      {/* SPEC 20 & SPEC 58: 멀티 모니터 Cross-Window Zero-Unmount 브라우저 팝아웃 윈도우 포털 */}
+      {/* SPEC 20, SPEC 58, SPEC 63: 멀티 모니터 Cross-Window Zero-Unmount 다중 탭 브라우저 팝아웃 윈도우 포털 */}
       {popoutWindows.map(pw => {
         const spec = views[pw.viewId];
+        const popoutKey =
+          pw.views && pw.views.length > 0 ? pw.views[0] : pw.viewId;
         return (
           <PopoutWindowPortal
-            key={pw.viewId}
+            key={popoutKey}
             popout={pw}
             title={spec?.title || pw.viewId}
             icon={spec?.icon}
+            views={views}
             activeTheme={activeTheme}
             rootCssVars={rootCssVars}
             localeStrings={localeStrings}
             viewHostEl={getOrCreateViewHostElement(pw.viewId)}
             fallbackFrameEl={viewDomRefs.current[pw.viewId]}
-            onDockBack={vId => openViewInDocumentGroup(vId)}
+            onActivateTab={handleActivatePopoutTab}
+            onDockBack={vId => dockBackPopoutView(vId)}
             onPopoutResize={(vId, w, h) => {
               setPopoutDimsMap(prev => {
                 const cur = prev[vId];

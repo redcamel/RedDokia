@@ -103,6 +103,28 @@ export function useDockDragSession({
       let lastClientY = startY;
       let isAltPressed = e.altKey;
       let isDragging = false;
+      let autoScrollRafId = 0;
+
+      const scheduleStationaryEdgeAutoScroll = (tabListEl: HTMLElement) => {
+        if (autoScrollRafId !== 0) return;
+        const rect = tabListEl.getBoundingClientRect();
+        const edgeThreshold = 36;
+        const nearLeft =
+          lastClientX >= rect.left &&
+          lastClientX < rect.left + edgeThreshold &&
+          tabListEl.scrollLeft > 0;
+        const nearRight =
+          lastClientX <= rect.right &&
+          lastClientX > rect.right - edgeThreshold &&
+          tabListEl.scrollLeft + tabListEl.clientWidth < tabListEl.scrollWidth;
+        if (!nearLeft && !nearRight) return;
+
+        autoScrollRafId = requestAnimationFrame(() => {
+          autoScrollRafId = 0;
+          if (!isDragging) return;
+          evaluateDragAtPointer(lastClientX, lastClientY, isAltPressed);
+        });
+      };
 
       const detectEdgeSlotAtPoint = (
         clientX: number,
@@ -196,6 +218,7 @@ export function useDockDragSession({
 
           if (tabListEl && hostWidth > 0) {
             applyTabDragEdgeAutoScroll(tabListEl, clientX);
+            scheduleStationaryEdgeAutoScroll(tabListEl);
             const rawChildren = tabListEl.children;
             let tabIdx = 0;
             let measuredIdx = 0;
@@ -370,6 +393,10 @@ export function useDockDragSession({
       };
 
       const hideDragOverlaysAndCleanup = () => {
+        if (autoScrollRafId !== 0) {
+          cancelAnimationFrame(autoScrollRafId);
+          autoScrollRafId = 0;
+        }
         if (typeof document !== 'undefined') {
           document.body.removeAttribute('data-reddokia-dragging');
         }

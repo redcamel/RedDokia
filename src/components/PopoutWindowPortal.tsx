@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type {
   RedDokiaLocaleStrings,
   RedDokiaPopoutWindow,
-  RedDokiaTheme
+  RedDokiaTheme,
+  RedDokiaViewSpec
 } from '../types';
 import { ViewIcon } from './ViewIcon';
 
@@ -11,6 +12,7 @@ export interface PopoutWindowPortalProps {
   popout: RedDokiaPopoutWindow;
   title: string;
   icon?: string | React.ReactNode | React.ComponentType<{ className?: string }>;
+  views?: Record<string, RedDokiaViewSpec>;
   activeTheme: RedDokiaTheme;
   rootCssVars: React.CSSProperties;
   localeStrings?: RedDokiaLocaleStrings;
@@ -18,41 +20,76 @@ export interface PopoutWindowPortalProps {
   viewHostEl?: HTMLElement | null;
   /** 팝아웃 종료 시 viewHostEl을 즉시 복귀시킬 메인 윈도우 프레임 엘리먼트 */
   fallbackFrameEl?: HTMLElement | null;
+  onActivateTab?: (currentRepViewId: string, nextViewId: string) => void;
   onDockBack: (viewId: string) => void;
   onPopoutResize: (viewId: string, width: number, height: number) => void;
   children?: (dimensions: { width: number; height: number }) => React.ReactNode;
 }
 
 /**
- * SPEC 20 & SPEC 58: 멀티 모니터 분리를 위한 Cross-Window Zero-Unmount 네이티브 브라우저 팝아웃 윈도우(`window.open` + 영구 DOM 호스트 이관)
+ * SPEC 20, SPEC 58, SPEC 63: 멀티 모니터 분리를 위한 Cross-Window Zero-Unmount 다중 탭 네이티브 브라우저 팝아웃 윈도우(`window.open` + 영구 DOM 호스트 이관)
  */
 export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
   popout,
   title,
   icon,
+  views,
   activeTheme,
   rootCssVars,
   localeStrings,
   viewHostEl,
   fallbackFrameEl,
+  onActivateTab,
   onDockBack,
   onPopoutResize,
   children
 }) => {
   const [containerEl, setContainerEl] = useState<HTMLDivElement | null>(null);
   const [childWin, setChildWin] = useState<Window | null>(null);
+  const bodyElRef = useRef<HTMLDivElement | null>(null);
+  const latestViewIdRef = useRef(popout.viewId);
+  latestViewIdRef.current = popout.viewId;
+  const latestHostRef = useRef<{
+    host: HTMLElement | null | undefined;
+    fallback: HTMLElement | null | undefined;
+  }>({ host: viewHostEl, fallback: fallbackFrameEl });
+
+  const windowKey =
+    popout.views && popout.views.length > 0 ? popout.views[0] : popout.viewId;
+
   const [size, setSize] = useState({
     width: popout.width,
     height: Math.max(120, popout.height - 36)
   });
 
+  // 다중 탭 팝아웃 창 내에서 활성 탭(viewHostEl) 변경 시 이전 탭 호스트는 메인 프레임으로 복귀시키고 새 탭 호스트를 장착
+  useEffect(() => {
+    const prev = latestHostRef.current;
+    if (
+      prev.host &&
+      prev.host !== viewHostEl &&
+      prev.fallback &&
+      prev.host.parentNode !== prev.fallback
+    ) {
+      try {
+        prev.fallback.appendChild(prev.host);
+      } catch {
+        // Ignore cross-document adoption edge errors
+      }
+    }
+    latestHostRef.current = { host: viewHostEl, fallback: fallbackFrameEl };
+    if (bodyElRef.current && viewHostEl && viewHostEl.parentNode !== bodyElRef.current) {
+      bodyElRef.current.appendChild(viewHostEl);
+    }
+  }, [viewHostEl, fallbackFrameEl]);
+
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const features = `popup=yes,width=${popout.width},height=${popout.height},menubar=no,toolbar=no,location=no,status=no`;
-    const win = window.open('', `reddokia-popout-${popout.viewId}`, features);
+    const win = window.open('', `reddokia-popout-${windowKey}`, features);
 
     if (!win) {
-      onDockBack(popout.viewId);
+      onDockBack(latestViewIdRef.current);
       return;
     }
 
@@ -141,7 +178,7 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
       const w = Math.max(100, Math.floor(win.innerWidth));
       const h = Math.max(80, Math.floor(win.innerHeight - 36));
       setSize({ width: w, height: h });
-      onPopoutResize(popout.viewId, w, h);
+      onPopoutResize(latestViewIdRef.current, w, h);
     };
 
     handleResize();
@@ -150,7 +187,7 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
     let closedByParent = false;
     const handleUnload = () => {
       if (!closedByParent) {
-        onDockBack(popout.viewId);
+        onDockBack(latestViewIdRef.current);
       }
     };
     win.addEventListener('beforeunload', handleUnload);
@@ -168,9 +205,11 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
       win.removeEventListener('beforeunload', handleUnload);
       window.removeEventListener('beforeunload', handleParentUnload);
       // SPEC 58: 팝아웃 창을 닫기 직전에 영구 뷰 호스트 DOM을 메인 윈도우 프레임으로 안전하게 복귀
-      if (viewHostEl && fallbackFrameEl && viewHostEl.parentNode !== fallbackFrameEl) {
+      const curHost = latestHostRef.current.host;
+      const curFallback = latestHostRef.current.fallback;
+      if (curHost && curFallback && curHost.parentNode !== curFallback) {
         try {
-          fallbackFrameEl.appendChild(viewHostEl);
+          curFallback.appendChild(curHost);
         } catch {
           // Ignore cross-document adoption edge errors
         }
@@ -179,7 +218,7 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
         win.close();
       }
     };
-  }, [popout.viewId]);
+  }, [windowKey]);
 
   useEffect(() => {
     if (!childWin || childWin.closed) return;
@@ -187,6 +226,8 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
   }, [childWin, title]);
 
   if (!containerEl) return null;
+
+  const hasMultipleTabs = Boolean(popout.views && popout.views.length > 1);
 
   return createPortal(
     <div
@@ -197,11 +238,40 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
       <header className="ws-themed-tabbar rd-popout__header">
         <div className="rd-popout__title-wrap">
           <span className="rd-popout__badge">POP-OUT</span>
-          <ViewIcon
-            name={icon}
-            className="rd-icon-sm rd-icon-accent"
-          />
-          <span className="rd-popout__title">{title}</span>
+          {hasMultipleTabs && popout.views ? (
+            <div className="rd-tablist-scroll">
+              {popout.views.map(vId => {
+                const vSpec = views?.[vId];
+                const isAct = popout.viewId === vId;
+                return (
+                  <button
+                    key={vId}
+                    type="button"
+                    onClick={() => onActivateTab?.(popout.viewId, vId)}
+                    className={`rd-tab rd-tab--compact ${
+                      isAct ? 'rd-tab--active' : ''
+                    }`}
+                  >
+                    <ViewIcon
+                      name={vSpec?.icon}
+                      className="rd-tab__icon"
+                    />
+                    <span className="rd-tab__title rd-tab__title--float">
+                      {vSpec?.title || vId}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <>
+              <ViewIcon
+                name={icon}
+                className="rd-icon-sm rd-icon-accent"
+              />
+              <span className="rd-popout__title">{title}</span>
+            </>
+          )}
         </div>
         <button
           type="button"
@@ -213,6 +283,7 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
       </header>
       <div
         ref={bodyEl => {
+          bodyElRef.current = bodyEl;
           if (bodyEl && viewHostEl && viewHostEl.parentNode !== bodyEl) {
             bodyEl.appendChild(viewHostEl);
           }

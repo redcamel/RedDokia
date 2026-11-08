@@ -60,6 +60,7 @@ export interface FloatingWindowLayerProps {
   openViewInDocumentGroup: (viewId: string, preferredGroupId?: string) => void;
   redockFloatingGroup?: (floatingId: string, preferredGroupId?: string) => void;
   popoutView?: (viewId: string) => void;
+  popoutGroup?: (groupId: string) => void;
   toggleFloatingCollapse?: (floatingId: string) => void;
   toggleFloatingMaximize?: (floatingId: string) => void;
 }
@@ -98,6 +99,7 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
   openViewInDocumentGroup,
   redockFloatingGroup,
   popoutView,
+  popoutGroup,
   toggleFloatingCollapse,
   toggleFloatingMaximize
 }) => {
@@ -506,11 +508,15 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                     )}
                   </button>
                 )}
-                {popoutView && fg.activeViewId && (
+                {(popoutView || popoutGroup) && fg.activeViewId && (
                   <button
                     type="button"
                     onClick={() => {
-                      if (fg.activeViewId) popoutView(fg.activeViewId);
+                      if (fg.views.length > 1 && popoutGroup) {
+                        popoutGroup(fg.id);
+                      } else if (fg.activeViewId && popoutView) {
+                        popoutView(fg.activeViewId);
+                      }
                     }}
                     title={
                       localeStrings?.popoutWindow ||

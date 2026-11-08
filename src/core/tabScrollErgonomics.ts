@@ -23,19 +23,24 @@ export function syncTabListScrollIndicators(el: HTMLElement | null): void {
 export function applyTabDragEdgeAutoScroll(
   el: HTMLElement | null,
   clientX: number
-): void {
-  if (!el || el.scrollWidth <= el.clientWidth) return;
+): boolean {
+  if (!el || el.scrollWidth <= el.clientWidth) return false;
   const rect = el.getBoundingClientRect();
   const edgeThreshold = 36;
   const maxStep = 10;
+  const prevScroll = el.scrollLeft;
 
   if (clientX >= rect.left && clientX < rect.left + edgeThreshold) {
     const ratio = 1 - (clientX - rect.left) / edgeThreshold;
-    el.scrollLeft -= Math.ceil(maxStep * ratio);
+    el.scrollLeft = Math.max(0, prevScroll - Math.ceil(maxStep * ratio));
     syncTabListScrollIndicators(el);
+    return el.scrollLeft !== prevScroll;
   } else if (clientX <= rect.right && clientX > rect.right - edgeThreshold) {
     const ratio = 1 - (rect.right - clientX) / edgeThreshold;
-    el.scrollLeft += Math.ceil(maxStep * ratio);
+    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+    el.scrollLeft = Math.min(maxScroll, prevScroll + Math.ceil(maxStep * ratio));
     syncTabListScrollIndicators(el);
+    return el.scrollLeft !== prevScroll;
   }
+  return false;
 }

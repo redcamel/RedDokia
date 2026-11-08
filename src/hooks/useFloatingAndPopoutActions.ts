@@ -378,8 +378,10 @@ export function useFloatingAndPopoutActions({
         };
       });
       setPopoutWindows(prev => {
-        const filtered = prev.filter(p => p.viewId !== viewId);
-        return [...filtered, { viewId, width: w, height: h }];
+        const filtered = prev.filter(
+          p => p.viewId !== viewId && !(p.views && p.views.includes(viewId))
+        );
+        return [...filtered, { viewId, views: [viewId], width: w, height: h }];
       });
       showToast(
         `'${views[viewId]?.title || viewId}' 탭이 별도 OS 브라우저 팝아웃 창으로 분리되었습니다.`
@@ -392,6 +394,82 @@ export function useFloatingAndPopoutActions({
       showToast,
       views
     ]
+  );
+
+  // SPEC 63: 그리드 그룹 또는 다중 탭 플로팅 창 전체를 단일 다중 탭 OS 브라우저 팝아웃 창으로 분리
+  const popoutGroup = useCallback(
+    (groupId: string, rect?: Partial<Rect>) => {
+      const w = Math.max(420, rect?.width || 720);
+      const h = Math.max(300, rect?.height || 520);
+      let extractedViews: string[] = [];
+      let activeViewId: string | null = null;
+
+      setLayoutState(prev => {
+        const targetFg = prev.floatingGroups?.find(fg => fg.id === groupId);
+        if (targetFg && targetFg.views.length > 0) {
+          extractedViews = targetFg.views.slice();
+          activeViewId = targetFg.activeViewId || extractedViews[0];
+          const remaining = prev.floatingGroups!.filter(fg => fg.id !== groupId);
+          return {
+            ...prev,
+            maximizedGroupId: null,
+            floatingGroups:
+              remaining.length > 0
+                ? normalizeFloatingZOrders(remaining)
+                : undefined
+          };
+        }
+
+        const res = extractGroupViewsForFloatingInTree(
+          prev.rootGrid,
+          groupId,
+          fallbackTreeFactory
+        );
+        if (res.extractedViews.length === 0) return prev;
+        extractedViews = res.extractedViews;
+        activeViewId = res.extractedActiveViewId || extractedViews[0];
+        return {
+          ...prev,
+          maximizedGroupId: null,
+          rootGrid: res.rootGrid
+        };
+      });
+
+      if (extractedViews.length > 0 && activeViewId) {
+        const repId = activeViewId;
+        const allIds = extractedViews.slice();
+        setPopoutWindows(prev => {
+          const filtered = prev.filter(
+            p =>
+              !allIds.includes(p.viewId) &&
+              !(p.views && p.views.some(v => allIds.includes(v)))
+          );
+          return [
+            ...filtered,
+            { viewId: repId, views: allIds, width: w, height: h }
+          ];
+        });
+        showToast(
+          `'${groupId}' 그룹(${allIds.length}개 탭)이 다중 탭 OS 브라우저 팝아웃 창으로 분리되었습니다.`
+        );
+      }
+    },
+    [fallbackTreeFactory, setLayoutState, showToast]
+  );
+
+  const handleActivatePopoutTab = useCallback(
+    (currentRepViewId: string, nextViewId: string) => {
+      recordMruView(nextViewId);
+      setPopoutWindows(prev =>
+        prev.map(pw =>
+          pw.viewId === currentRepViewId ||
+          (pw.views && pw.views.includes(currentRepViewId))
+            ? { ...pw, viewId: nextViewId }
+            : pw
+        )
+      );
+    },
+    [recordMruView]
   );
 
   const handleActivateFloatingTab = useCallback(
@@ -418,6 +496,8 @@ export function useFloatingAndPopoutActions({
     toggleFloatingCollapse,
     toggleFloatingMaximize,
     popoutView,
+    popoutGroup,
+    handleActivatePopoutTab,
     handleActivateFloatingTab
   };
 }
