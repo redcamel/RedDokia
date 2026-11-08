@@ -143,9 +143,11 @@ export function WorkbenchStatusBar({
           <div className="rd-statusbar__popout-list">
             {popoutWindows.map(pw => {
               const spec = views?.[pw.viewId];
+              const extraCount =
+                pw.views && pw.views.length > 1 ? pw.views.length - 1 : 0;
               return (
                 <button
-                  key={pw.viewId}
+                  key={pw.id || pw.viewId}
                   type="button"
                   onClick={() => onDockBackPopoutView?.(pw.viewId)}
                   title={
@@ -155,7 +157,11 @@ export function WorkbenchStatusBar({
                   className="rd-statusbar__popout-btn"
                 >
                   <ExternalLink className="rd-icon-xs" />
-                  <span>{spec?.title || pw.viewId}</span>
+                  <span>
+                    {`${spec?.title || pw.viewId}${
+                      extraCount > 0 ? ` (+${extraCount})` : ''
+                    }`}
+                  </span>
                 </button>
               );
             })}

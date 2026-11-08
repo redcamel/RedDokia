@@ -72,7 +72,10 @@ import { useWorkbenchShortcuts } from '../hooks/useWorkbenchShortcuts';
 import { useWorkbenchCommands } from '../hooks/useWorkbenchCommands';
 import { useSashResizeHandlers } from '../hooks/useSashResizeHandlers';
 import { useFloatingWindowHandlers } from '../hooks/useFloatingWindowHandlers';
-import { useFloatingAndPopoutActions } from '../hooks/useFloatingAndPopoutActions';
+import {
+  reconcilePopoutWindowsWithLayout,
+  useFloatingAndPopoutActions
+} from '../hooks/useFloatingAndPopoutActions';
 import { useDockDragSession } from '../hooks/useDockDragSession';
 import { useDrawerResizeHandlers } from '../hooks/useDrawerResizeHandlers';
 import { isValidViewIconValue, ViewIcon } from './ViewIcon';
@@ -894,6 +897,25 @@ export const RedDokiaWorkbench = forwardRef<
     return list;
   }, [popoutWindows]);
   popoutViewIdsRef.current = allPopoutViewIds;
+
+  // SPEC 67: Undo / Redo / JSON Import / Preset 전환 등으로 메인 그리드 또는 플로팅 창에 복원된 뷰가
+  // popoutWindows에 동시에 남아 있는 Dual-Mount 상태를 즉시 정합성 정리
+  useLayoutEffect(() => {
+    if (popoutWindows.length === 0) return;
+    setPopoutWindows(prev =>
+      reconcilePopoutWindowsWithLayout(
+        prev,
+        layoutState.rootGrid,
+        layoutState.floatingGroups,
+        mruViewsRef.current
+      )
+    );
+  }, [
+    layoutState.rootGrid,
+    layoutState.floatingGroups,
+    popoutWindows.length,
+    setPopoutWindows
+  ]);
 
   useEffect(() => {
     if (storageKey && typeof window !== 'undefined') {
@@ -1845,16 +1867,64 @@ export const RedDokiaWorkbench = forwardRef<
           const idsToRestore = targetPopout.views.slice();
           const activeToRestore = targetPopout.viewId;
           setPopoutWindows(prev => prev.filter(pw => pw !== targetPopout));
-          for (let i = 0; i < idsToRestore.length; i++) {
-            openViewInDocumentGroup(idsToRestore[i], preferredGroupId);
-          }
-          openViewInDocumentGroup(activeToRestore, preferredGroupId);
+          recordMruView(activeToRestore);
+          // SPEC 67: 다중 탭 팝아웃 전체 복귀 시 단일 원자적 setLayoutState 트랜잭션으로 병합하여 Undo 히스토리 다중 오염 방지
+          setLayoutState(prev => {
+            let nextRoot = prev.rootGrid;
+            let nextFloating = prev.floatingGroups;
+            let lastActiveGroupId = prev.activeGroupId;
+            for (let i = 0; i < idsToRestore.length; i++) {
+              const vId = idsToRestore[i];
+              nextFloating = removeViewFromFloatingList(nextFloating, vId);
+              const res = openViewInDocumentGroupInTree(
+                nextRoot,
+                vId,
+                fallbackTreeFactory,
+                preferredGroupId || lastActiveGroupId
+              );
+              nextRoot = res.rootGrid;
+              if (res.activeGroupId) {
+                lastActiveGroupId = res.activeGroupId;
+              }
+            }
+            if (activeToRestore && idsToRestore.includes(activeToRestore)) {
+              const resActive = openViewInDocumentGroupInTree(
+                nextRoot,
+                activeToRestore,
+                fallbackTreeFactory,
+                lastActiveGroupId
+              );
+              nextRoot = resActive.rootGrid;
+              if (resActive.activeGroupId) {
+                lastActiveGroupId = resActive.activeGroupId;
+              }
+            }
+            return {
+              ...prev,
+              activeGroupId: lastActiveGroupId,
+              maximizedGroupId:
+                prev.maximizedGroupId &&
+                prev.maximizedGroupId !== lastActiveGroupId
+                  ? null
+                  : prev.maximizedGroupId,
+              rootGrid: nextRoot,
+              floatingGroups: nextFloating
+            };
+          });
           return;
         }
       }
       openViewInDocumentGroup(viewId, preferredGroupId);
     },
-    [popoutWindows, openViewInDocumentGroup, setPopoutWindows]
+    [
+      popoutWindows,
+      openViewInDocumentGroup,
+      setPopoutWindows,
+      recordMruView,
+      setLayoutState,
+      removeViewFromFloatingList,
+      fallbackTreeFactory
+    ]
   );
 
   const setGroupOptions = useCallback(

@@ -220,6 +220,7 @@ export function useWorkbenchCommands({
             setLayoutState(p => ({
               ...p,
               maximizedGroupId: null,
+              floatingGroups: undefined,
               rootGrid: compileLayoutSchema(targetSchema)
             }));
             showToast(`'${preset.label}' 레이아웃 프리셋이 적용되었습니다.`);

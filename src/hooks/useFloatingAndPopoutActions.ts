@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import type {
+  LayoutNode,
   Rect,
   RedDokiaFloatingGroup,
   RedDokiaLayoutState,
@@ -62,6 +63,67 @@ export function removeViewFromPopoutWindows(
     }
   }
   return next;
+}
+
+/**
+ * SPEC 67: Undo / Redo / JSON Import / Preset 적용 등으로 인해 `rootGrid` 또는 `floatingGroups`에
+ * 복원된 뷰가 `popoutWindows`에도 동시에 남아 있는 경우(Dual-Mount), 이를 감지하여 `popoutWindows`에서 자동 제거합니다.
+ * 변경 사항이 없으면 원본 배열 참조(`popoutList`)를 그대로 반환하여 불필요한 리렌더링을 방지합니다.
+ */
+export function reconcilePopoutWindowsWithLayout(
+  popoutList: readonly RedDokiaPopoutWindow[],
+  rootGrid: LayoutNode,
+  floatingGroups?: readonly RedDokiaFloatingGroup[],
+  mruViews?: readonly string[]
+): RedDokiaPopoutWindow[] {
+  if (!popoutList || popoutList.length === 0) {
+    return popoutList as RedDokiaPopoutWindow[];
+  }
+  const inMainSet = new Set<string>();
+  function scan(node: LayoutNode) {
+    if (node.type === 'group') {
+      for (let i = 0; i < node.views.length; i++) {
+        inMainSet.add(node.views[i]);
+      }
+    } else {
+      for (let i = 0; i < node.children.length; i++) {
+        scan(node.children[i]);
+      }
+    }
+  }
+  scan(rootGrid);
+  if (floatingGroups) {
+    for (let i = 0; i < floatingGroups.length; i++) {
+      const fg = floatingGroups[i];
+      for (let j = 0; j < fg.views.length; j++) {
+        inMainSet.add(fg.views[j]);
+      }
+    }
+  }
+
+  let reconciled: RedDokiaPopoutWindow[] | null = null;
+  for (let i = 0; i < popoutList.length; i++) {
+    const pw = popoutList[i];
+    if (pw.views && pw.views.length > 0) {
+      for (let j = 0; j < pw.views.length; j++) {
+        const vId = pw.views[j];
+        if (inMainSet.has(vId)) {
+          reconciled = removeViewFromPopoutWindows(
+            reconciled || popoutList,
+            vId,
+            mruViews
+          );
+        }
+      }
+    } else if (inMainSet.has(pw.viewId)) {
+      reconciled = removeViewFromPopoutWindows(
+        reconciled || popoutList,
+        pw.viewId,
+        mruViews
+      );
+    }
+  }
+  return reconciled || (popoutList as RedDokiaPopoutWindow[]);
 }
 
 /**
