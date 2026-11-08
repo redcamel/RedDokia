@@ -1,5 +1,7 @@
 import React from 'react';
+import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { RedDokiaWorkbench } from '../../components/RedDokiaWorkbench';
 import { cloneLayoutTree, compileLayoutSchema } from '../treeOps';
 import { solveLayoutGeometry, TAB_HEADER_HEIGHT } from '../geometrySolver';
 import {
@@ -368,6 +370,72 @@ describe('Phase 7 Critical Architecture & Zero-Defect Audit Fixes (SPEC 56 ~ SPE
 
       expect(restored).not.toBeNull();
       expect(restored!.runtimeViews?.center_view_1?.icon).toBeUndefined();
+
+      // 3. Full RedDokiaWorkbench render with forwardRef icon and corrupted runtimeViews icon `{}` does not throw
+      const ForwardRefIcon = React.forwardRef<SVGSVGElement, { className?: string }>(
+        (props, ref) => React.createElement('svg', { ...props, ref })
+      );
+      const html = renderToString(
+        React.createElement(RedDokiaWorkbench, {
+          views: [
+            {
+              id: 'left_view',
+              title: 'Left',
+              icon: ForwardRefIcon,
+              render: () => React.createElement('div', null, 'Left Content')
+            },
+            {
+              id: 'center_view_1',
+              title: 'Center 1',
+              icon: {} as any,
+              render: () => React.createElement('div', null, 'Center 1 Content')
+            },
+            {
+              id: 'center_view_2',
+              title: 'Center 2',
+              render: () => React.createElement('div', null, 'Center 2 Content')
+            },
+            {
+              id: 'bottom_view',
+              title: 'Bottom',
+              icon: {} as any,
+              render: () => React.createElement('div', null, 'Bottom Content')
+            }
+          ],
+          defaultLayout: {
+            type: 'split',
+            id: 'root',
+            orientation: 'horizontal',
+            children: [
+              {
+                type: 'group',
+                id: 'grp_left',
+                role: 'side',
+                edgeSlot: 'left-top',
+                size: 240,
+                views: ['left_view']
+              },
+              {
+                type: 'group',
+                id: 'grp_center',
+                role: 'document',
+                flex: 1,
+                views: ['center_view_1', 'center_view_2']
+              },
+              {
+                type: 'group',
+                id: 'grp_bottom',
+                role: 'bottom',
+                edgeSlot: 'bottom',
+                size: 200,
+                views: ['bottom_view']
+              }
+            ]
+          }
+        })
+      );
+      expect(html).toContain('Center 1 Content');
+      expect(html).toContain('Bottom');
     });
   });
 });
