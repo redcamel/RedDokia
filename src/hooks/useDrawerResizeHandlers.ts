@@ -133,10 +133,15 @@ export function useDrawerResizeHandlers({
           }
           if (activeViewId) {
             const viewEl = viewDomRefs.current[activeViewId];
-            const vTop = nextTop + TAB_HEADER_HEIGHT;
+            const headerH =
+              drawerRect.node.showHeader === false ? 0 : TAB_HEADER_HEIGHT;
+            const vTop = nextTop + headerH + (headerH === 0 ? borderOffset : 0);
             const vLeft = nextLeft + borderOffset;
             const vW = Math.max(0, nextW - borderOffset * 2);
-            const vH = Math.max(0, nextH - TAB_HEADER_HEIGHT - borderOffset);
+            const vH = Math.max(
+              0,
+              nextH - headerH - borderOffset * (headerH === 0 ? 2 : 1)
+            );
             if (viewEl) {
               viewEl.style.top = `${vTop}px`;
               viewEl.style.left = `${vLeft}px`;

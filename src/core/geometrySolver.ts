@@ -787,12 +787,13 @@ export function solveLayoutGeometry(
 
       if (node.activeViewId) {
         const borderOffset = gapInset > 0 ? 1 : 0;
-        const vTop = dTop + TAB_HEADER_HEIGHT;
+        const headerH = node.showHeader === false ? 0 : TAB_HEADER_HEIGHT;
+        const vTop = dTop + headerH + (headerH === 0 ? borderOffset : 0);
         const vLeft = dLeft + borderOffset;
         const vWidth = dWidth > borderOffset * 2 ? dWidth - borderOffset * 2 : 0;
         const vHeight =
-          dHeight > TAB_HEADER_HEIGHT + borderOffset
-            ? dHeight - TAB_HEADER_HEIGHT - borderOffset
+          dHeight > headerH + borderOffset * (headerH === 0 ? 2 : 1)
+            ? dHeight - headerH - borderOffset * (headerH === 0 ? 2 : 1)
             : 0;
         const existingView = reuseInPlace ? viewRects[node.activeViewId] : undefined;
         if (existingView) {

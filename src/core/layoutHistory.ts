@@ -54,6 +54,12 @@ export function isStructuralTreeChange(a: LayoutNode, b: LayoutNode): boolean {
     if (Boolean(a.isCenterRootGroup) !== Boolean(b.isCenterRootGroup)) {
       return true;
     }
+    if (Boolean(a.showHeader !== false) !== Boolean(b.showHeader !== false)) {
+      return true;
+    }
+    if (Boolean(a.locked) !== Boolean(b.locked)) {
+      return true;
+    }
     if (a.edgeSlot !== b.edgeSlot) return true;
     if (a.views.length !== b.views.length) return true;
     for (let i = 0; i < a.views.length; i++) {
