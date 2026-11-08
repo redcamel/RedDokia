@@ -25,7 +25,9 @@ export const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
   dirtyTooltip: '저장되지 않은 변경사항',
   closeTabTooltip: '탭 닫기',
   overflowTabsTooltip: '열려 있는 전체 탭 목록 보기',
-  splitRightHeaderTooltip: '우측으로 빠른 분할 (Split Right)',
+  splitRightHeaderTooltip: '우측으로 빠른 분할 (Split Right · Alt+클릭 시 하단 분할)',
+  splitDownHeaderTooltip: '하단으로 빠른 분할 (Split Down)',
+  floatViewHeaderTooltip: '활성 탭을 플로팅 창으로 분리 (Float)',
   maximizeGroupTooltip: '그룹 최대화 (Maximize Group)',
   restoreGroupTooltip: '그룹 크기 복원 (Restore Group)',
   collapsePanelTooltip: '패널 접기',
@@ -61,6 +63,10 @@ export const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
   popoutButton: 'Pop-out',
   dockButton: 'Dock',
   dockBackToMainWindow: 'Dock Back to Main Window',
+  rollupFloatingTooltip: '플로팅 창 접기 (Roll-up)',
+  expandFloatingTooltip: '플로팅 창 펼치기 (Expand)',
+  maximizeFloatingTooltip: '플로팅 창 최대화 (Maximize)',
+  restoreFloatingTooltip: '플로팅 창 크기 복원 (Restore)',
 
   // StatusBar
   statusBarActive: 'Active',
@@ -99,7 +105,9 @@ export const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
   dirtyTooltip: 'Unsaved changes',
   closeTabTooltip: 'Close Tab',
   overflowTabsTooltip: 'Show all open tabs',
-  splitRightHeaderTooltip: 'Split Right',
+  splitRightHeaderTooltip: 'Split Right (Alt+Click to Split Down)',
+  splitDownHeaderTooltip: 'Split Down',
+  floatViewHeaderTooltip: 'Float Active Tab',
   maximizeGroupTooltip: 'Maximize Group',
   restoreGroupTooltip: 'Restore Group',
   collapsePanelTooltip: 'Collapse Panel',
@@ -136,6 +144,10 @@ export const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
   popoutButton: 'Pop-out',
   dockButton: 'Dock',
   dockBackToMainWindow: 'Dock Back to Main Window',
+  rollupFloatingTooltip: 'Roll-up Floating Window',
+  expandFloatingTooltip: 'Expand Floating Window',
+  maximizeFloatingTooltip: 'Maximize Floating Window',
+  restoreFloatingTooltip: 'Restore Floating Window',
 
   // StatusBar
   statusBarActive: 'Active',

@@ -10,6 +10,9 @@ export interface UseWorkbenchShortcutsParams {
   openViewInDocumentGroup: (viewId: string, preferredGroupId?: string) => void;
   closeViewById: (viewId: string) => void;
   floatView: (viewId: string) => void;
+  focusAdjacentGroup?: (
+    direction: 'left' | 'right' | 'up' | 'down'
+  ) => string | null;
   undoLayout?: () => boolean;
   redoLayout?: () => boolean;
   onToggleCommandPalette: () => void;
@@ -17,7 +20,7 @@ export interface UseWorkbenchShortcutsParams {
 }
 
 /**
- * SPEC 11, SPEC 17, SPEC 29: IDE 표준 키보드 네비게이션 훅 (입력창 포커스 가드 및 레이아웃 Undo/Redo 포함)
+ * SPEC 11, SPEC 17, SPEC 29, SPEC 48: IDE 표준 키보드 네비게이션 훅 (입력창 포커스 가드, 방향성 그룹 이동 및 레이아웃 Undo/Redo 포함)
  */
 export function useWorkbenchShortcuts({
   enableShortcuts,
@@ -28,6 +31,7 @@ export function useWorkbenchShortcuts({
   openViewInDocumentGroup,
   closeViewById,
   floatView,
+  focusAdjacentGroup,
   undoLayout,
   redoLayout,
   onToggleCommandPalette,
@@ -68,12 +72,29 @@ export function useWorkbenchShortcuts({
         toggleEdgeSlot('bottom');
       } else if (
         e.altKey &&
+        (e.key === 'ArrowUp' || e.key === 'ArrowDown')
+      ) {
+        if (focusAdjacentGroup) {
+          e.preventDefault();
+          focusAdjacentGroup(e.key === 'ArrowUp' ? 'up' : 'down');
+        }
+      } else if (
+        e.altKey &&
         (e.key === ']' ||
           e.key === '[' ||
           e.key === 'ArrowRight' ||
           e.key === 'ArrowLeft')
       ) {
         e.preventDefault();
+        if (
+          (e.key === 'ArrowRight' || e.key === 'ArrowLeft') &&
+          focusAdjacentGroup
+        ) {
+          const movedGroupId = focusAdjacentGroup(
+            e.key === 'ArrowRight' ? 'right' : 'left'
+          );
+          if (movedGroupId) return;
+        }
         const activeG = groupRects[activeGroupId]?.node;
         if (!activeG || activeG.views.length < 2) return;
         const curIdx = activeG.activeViewId
@@ -133,6 +154,7 @@ export function useWorkbenchShortcuts({
     openViewInDocumentGroup,
     closeViewById,
     floatView,
+    focusAdjacentGroup,
     undoLayout,
     redoLayout,
     onToggleCommandPalette,

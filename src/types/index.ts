@@ -71,6 +71,8 @@ export interface NodeConstraints {
   priority?: ConstraintPriority;
   /** 최소 크기 이하로 Sash 드래그 시 자동으로 접힘(Collapse) 처리할지 여부 */
   snap?: boolean;
+  /** 뷰포트 리사이즈 시 비례 확대/축소하지 않고 현재 픽셀 크기(size)를 고정 유지할지 여부 (Sash 수동 드래그는 정상 허용, SPEC 46) */
+  fixed?: boolean;
 }
 
 /**
@@ -170,6 +172,8 @@ export interface RedDokiaGroupSchema {
   maxHeight?: number;
   /** 최소 크기 이하로 Sash를 당겼을 때 자동 접힘(Auto-Snap Collapse) 허용 여부 */
   snap?: boolean;
+  /** 뷰포트 리사이즈 시 비례 확대/축소하지 않고 현재 픽셀 크기(size)를 고정 유지할지 여부 (SPEC 46) */
+  fixed?: boolean;
   /** 초기에 접힌 상태로 시작할지 여부 (기본값: `false`) */
   collapsed?: boolean;
   /** 외곽 EdgeBar 슬롯 연동 위치 (`'left-top'`, `'left-bottom'`, `'right-top'`, `'right-bottom'`, `'bottom'`) */
@@ -206,6 +210,8 @@ export interface RedDokiaSplitSchema {
   maxHeight?: number;
   /** 최소 크기 이하로 Sash를 당겼을 때 자동 접힘(Auto-Snap Collapse) 허용 여부 */
   snap?: boolean;
+  /** 뷰포트 리사이즈 시 비례 확대/축소하지 않고 현재 픽셀 크기(size)를 고정 유지할지 여부 (SPEC 46) */
+  fixed?: boolean;
   /** 초기에 접힌 상태로 시작할지 여부 */
   collapsed?: boolean;
   /** 중앙 보호 스테이지 컨테이너 여부 */
@@ -304,6 +310,12 @@ export interface RedDokiaFloatingGroup {
   activeViewId: string | null;
   /** 포커스 스태킹 순서 가중치 */
   zOrder: number;
+  /** 플로팅 창을 헤더만 남기고 접은(Roll-up / Shade) 상태 여부 (SPEC 47) */
+  collapsed?: boolean;
+  /** 플로팅 창을 스테이지 전체 크기로 최대화한 상태 여부 (SPEC 47) */
+  maximized?: boolean;
+  /** 최대화 해제 시 복원할 이전 플로팅 창 좌표 및 크기 (SPEC 47) */
+  restoreRect?: Rect;
 }
 
 /**
@@ -698,6 +710,8 @@ export interface RedDokiaLocaleStrings {
   closeTabTooltip: string;
   overflowTabsTooltip: string;
   splitRightHeaderTooltip: string;
+  splitDownHeaderTooltip: string;
+  floatViewHeaderTooltip: string;
   maximizeGroupTooltip: string;
   restoreGroupTooltip: string;
   collapsePanelTooltip: string;
@@ -730,6 +744,10 @@ export interface RedDokiaLocaleStrings {
   popoutButton: string;
   dockButton: string;
   dockBackToMainWindow: string;
+  rollupFloatingTooltip: string;
+  expandFloatingTooltip: string;
+  maximizeFloatingTooltip: string;
+  restoreFloatingTooltip: string;
 
   // StatusBar
   statusBarActive: string;
@@ -796,8 +814,18 @@ export interface RedDokiaController {
   dockViewToEdge: (viewId: string, slot: EdgeSlot) => void;
   /** 특정 뷰를 그리드에서 분리하여 Zero-Unmount 플로팅 창으로 띄웁니다. */
   floatView: (viewId: string, rect?: Partial<Rect>) => void;
+  /** 특정 그리드 그룹의 모든 탭을 다중 탭 플로팅 창으로 한 번에 분리합니다 (SPEC 46). */
+  floatGroup: (groupId: string, rect?: Partial<Rect>) => void;
+  /** 플로팅 창의 헤더만 남기고 접기(Roll-up / Shade) 상태를 토글합니다 (SPEC 47). */
+  toggleFloatingCollapse: (floatingId: string) => void;
+  /** 플로팅 창의 전체 스테이지 최대화 상태를 토글합니다 (SPEC 47). */
+  toggleFloatingMaximize: (floatingId: string) => void;
   /** 특정 뷰를 멀티 모니터용 별도 OS 브라우저 창(`window.open` Portal)으로 분리하여 띄웁니다 (SPEC 20). */
   popoutView: (viewId: string, rect?: Partial<Rect>) => void;
+  /** 현재 활성 그룹에서 지정한 방향(`'left' | 'right' | 'up' | 'down'`)에 인접한 그룹으로 포커스를 이동합니다 (SPEC 48). */
+  focusAdjacentGroup: (direction: 'left' | 'right' | 'up' | 'down') => boolean;
+  /** 현재 활성 탭을 지정한 방향(`'left' | 'right' | 'up' | 'down'`)에 인접한 그룹으로 이동시킵니다 (SPEC 48). */
+  moveActiveViewToAdjacentGroup: (direction: 'left' | 'right' | 'up' | 'down') => boolean;
   /** 두 그룹의 탭 목록(`views`, `activeViewId`)을 1:1로 맞바꿉니다 (슬롯 정체성 보존). */
   swapGroups: (sourceGroupId: string, targetGroupId: string) => void;
   /** 특정 그룹의 접힘(Collapse) 상태를 토글합니다. */

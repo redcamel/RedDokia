@@ -50,6 +50,7 @@ export interface UseDockDragSessionParams {
   dockViewToRootEdge: (viewId: string, zone: Exclude<DockZone, 'center'>) => void;
   dockViewToTarget: (viewId: string, targetGroupId: string, zone: DockZone) => void;
   floatView: (viewId: string, rect?: Partial<Rect>) => void;
+  floatGroup?: (groupId: string, rect?: Partial<Rect>) => void;
   closeViewById: (viewId: string) => void;
   showToast: (msg: string) => void;
 }
@@ -82,6 +83,7 @@ export function useDockDragSession({
   dockViewToRootEdge,
   dockViewToTarget,
   floatView,
+  floatGroup,
   closeViewById,
   showToast
 }: UseDockDragSessionParams) {
@@ -413,6 +415,17 @@ export function useDockDragSession({
         const hit = hitTargetBufferRef.current;
 
         if (isGroupDrag) {
+          if (hit.kind === 'tear-off-float') {
+            if (floatGroup) {
+              floatGroup(sourceGroupId, {
+                top: hit.previewRect.top,
+                left: hit.previewRect.left,
+                width: hit.previewRect.width,
+                height: hit.previewRect.height
+              });
+            }
+            return;
+          }
           if (hit.kind === 'root-zone' && hit.zone && hit.zone !== 'center') {
             const zone = hit.zone;
             setLayoutState(prev => {
@@ -669,6 +682,7 @@ export function useDockDragSession({
       dockViewToRootEdge,
       dockViewToTarget,
       floatView,
+      floatGroup,
       showToast
     ]
   );

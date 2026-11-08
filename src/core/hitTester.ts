@@ -98,8 +98,8 @@ export function hitTestDockTarget(
 ): DockHitTarget {
   const out = resetHitBuffer(targetBuffer);
 
-  // SPEC 36: 개별 탭 드래그 중 Alt 키 홀드(forceTearOffFloat) 시 모든 스냅을 우회하고 즉시 Tear-Off Float 모드로 전환
-  if (!isGroupDrag && forceTearOffFloat) {
+  // SPEC 36 & SPEC 46: 개별 탭 또는 그룹 통째 드래그 중 Alt 키 홀드(forceTearOffFloat) 시 모든 스냅을 우회하고 즉시 Tear-Off Float 모드로 전환
+  if (forceTearOffFloat) {
     return writeTearOffFloatPreview(
       out,
       localX,
@@ -144,23 +144,20 @@ export function hitTestDockTarget(
     return out;
   }
 
-  // SPEC 36: 포인터가 스테이지 영역 바깥으로 벗어난 경우, 개별 탭 드래그라면 드래그 취소 대신 Tear-Off Float로 판정
+  // SPEC 36 & SPEC 46: 포인터가 스테이지 영역 바깥으로 벗어난 경우, 개별 탭 또는 그룹 통째 드래그 모두 Tear-Off Float로 판정
   if (
     localX < 0 ||
     localY < 0 ||
     localX > containerWidth ||
     localY > containerHeight
   ) {
-    if (!isGroupDrag) {
-      return writeTearOffFloatPreview(
-        out,
-        localX,
-        localY,
-        containerWidth,
-        containerHeight
-      );
-    }
-    return out;
+    return writeTearOffFloatPreview(
+      out,
+      localX,
+      localY,
+      containerWidth,
+      containerHeight
+    );
   }
 
   // 2순위: 컨테이너 최외곽 경계 진입 시 워크벤치 전체 폭/높이 분할(root-zone) 판별

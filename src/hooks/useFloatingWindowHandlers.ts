@@ -10,6 +10,7 @@ import { TAB_HEADER_HEIGHT } from '../core/geometrySolver';
 export interface UseFloatingWindowHandlersParams {
   containerSize: { width: number; height: number };
   views: Record<string, RedDokiaViewSpec>;
+  floatingGroups?: RedDokiaFloatingGroup[];
   floatingGroupDomRefs: React.MutableRefObject<Record<string, HTMLElement | null>>;
   viewDomRefs: React.MutableRefObject<Record<string, HTMLElement | null>>;
   setLayoutState: React.Dispatch<React.SetStateAction<RedDokiaLayoutState>>;
@@ -23,12 +24,123 @@ export interface UseFloatingWindowHandlersParams {
   ) => void;
 }
 
+const _sharedSnapPoint = { left: 0, top: 0 };
+
 /**
- * SPEC 10, SPEC 14, SPEC 19: 플로팅 창 포커스 승격, 헤더 드래그 이동 및 8방향 리사이즈 Direct-DOM 컨트롤러 훅
+ * SPEC 47: Zero-Allocation 정적 버퍼 기반 플로팅 윈도우 마그네틱 에지/상호 스냅 연산기
+ * - 스테이지 4면 외곽 및 다른 플로팅 창들의 경계선에 임계값(기본 10px) 이내 접근 시 자석 스냅
+ */
+export function computeMagneticFloatingSnap(
+  rawLeft: number,
+  rawTop: number,
+  width: number,
+  height: number,
+  containerWidth: number,
+  containerHeight: number,
+  floatingGroups: readonly RedDokiaFloatingGroup[] | undefined,
+  selfId: string,
+  snapThreshold: number = 10
+): { left: number; top: number } {
+  let snappedLeft = rawLeft;
+  let snappedTop = rawTop;
+  let bestDx = snapThreshold + 1;
+  let bestDy = snapThreshold + 1;
+
+  // 1. 스테이지 4면 경계 스냅
+  const distLeftEdge = Math.abs(rawLeft);
+  if (distLeftEdge <= snapThreshold && distLeftEdge < bestDx) {
+    bestDx = distLeftEdge;
+    snappedLeft = 0;
+  }
+  const distRightEdge = Math.abs(rawLeft + width - containerWidth);
+  if (distRightEdge <= snapThreshold && distRightEdge < bestDx) {
+    bestDx = distRightEdge;
+    snappedLeft = containerWidth - width;
+  }
+  const distTopEdge = Math.abs(rawTop);
+  if (distTopEdge <= snapThreshold && distTopEdge < bestDy) {
+    bestDy = distTopEdge;
+    snappedTop = 0;
+  }
+  const distBottomEdge = Math.abs(rawTop + height - containerHeight);
+  if (distBottomEdge <= snapThreshold && distBottomEdge < bestDy) {
+    bestDy = distBottomEdge;
+    snappedTop = containerHeight - height;
+  }
+
+  // 2. 타 플로팅 창과의 상호 경계/정렬 스냅
+  if (floatingGroups) {
+    for (let i = 0; i < floatingGroups.length; i++) {
+      const other = floatingGroups[i];
+      if (other.id === selfId || other.maximized) continue;
+      const otherH = other.collapsed ? TAB_HEADER_HEIGHT : other.height;
+      const otherRight = other.left + other.width;
+      const otherBottom = other.top + otherH;
+
+      // X축 후보: 좌↔우 맞닿음, 우↔좌 맞닿음, 좌↔좌 정렬, 우↔우 정렬
+      const dLtoR = Math.abs(rawLeft - otherRight);
+      if (dLtoR <= snapThreshold && dLtoR < bestDx) {
+        bestDx = dLtoR;
+        snappedLeft = otherRight;
+      }
+      const dRtoL = Math.abs(rawLeft + width - other.left);
+      if (dRtoL <= snapThreshold && dRtoL < bestDx) {
+        bestDx = dRtoL;
+        snappedLeft = other.left - width;
+      }
+      const dLtoL = Math.abs(rawLeft - other.left);
+      if (dLtoL <= snapThreshold && dLtoL < bestDx) {
+        bestDx = dLtoL;
+        snappedLeft = other.left;
+      }
+      const dRtoR = Math.abs(rawLeft + width - otherRight);
+      if (dRtoR <= snapThreshold && dRtoR < bestDx) {
+        bestDx = dRtoR;
+        snappedLeft = otherRight - width;
+      }
+
+      // Y축 후보: 상↔하 맞닿음, 하↔상 맞닿음, 상↔상 정렬, 하↔하 정렬
+      const dTtoB = Math.abs(rawTop - otherBottom);
+      if (dTtoB <= snapThreshold && dTtoB < bestDy) {
+        bestDy = dTtoB;
+        snappedTop = otherBottom;
+      }
+      const dBtoT = Math.abs(rawTop + height - other.top);
+      if (dBtoT <= snapThreshold && dBtoT < bestDy) {
+        bestDy = dBtoT;
+        snappedTop = other.top - height;
+      }
+      const dTtoT = Math.abs(rawTop - other.top);
+      if (dTtoT <= snapThreshold && dTtoT < bestDy) {
+        bestDy = dTtoT;
+        snappedTop = other.top;
+      }
+      const dBtoB = Math.abs(rawTop + height - otherBottom);
+      if (dBtoB <= snapThreshold && dBtoB < bestDy) {
+        bestDy = dBtoB;
+        snappedTop = otherBottom - height;
+      }
+    }
+  }
+
+  _sharedSnapPoint.left = Math.max(
+    0,
+    Math.min(containerWidth - 120, snappedLeft)
+  );
+  _sharedSnapPoint.top = Math.max(
+    0,
+    Math.min(containerHeight - TAB_HEADER_HEIGHT, snappedTop)
+  );
+  return _sharedSnapPoint;
+}
+
+/**
+ * SPEC 10, SPEC 14, SPEC 19, SPEC 47: 플로팅 창 포커스 승격, 마그네틱 스냅 이동 및 8방향 리사이즈 Direct-DOM 컨트롤러 훅
  */
 export function useFloatingWindowHandlers({
   containerSize,
   views,
+  floatingGroups,
   floatingGroupDomRefs,
   viewDomRefs,
   setLayoutState,
@@ -78,35 +190,56 @@ export function useFloatingWindowHandlers({
       e.stopPropagation();
 
       promoteFloatingWindowFocus(fg.id);
+      if (fg.maximized) return;
 
       const startX = e.clientX;
       const startY = e.clientY;
       const initTop = fg.top;
       const initLeft = fg.left;
+      const fgHeight = fg.collapsed ? TAB_HEADER_HEIGHT : fg.height;
       let nextTop = initTop;
       let nextLeft = initLeft;
       let rafId = 0;
 
       const frameEl = floatingGroupDomRefs.current[fg.id];
-      const activeViewEl = fg.activeViewId
-        ? viewDomRefs.current[fg.activeViewId]
-        : null;
+      const activeViewEl =
+        !fg.collapsed && fg.activeViewId
+          ? viewDomRefs.current[fg.activeViewId]
+          : null;
 
       const onPointerMove = (moveEvent: PointerEvent) => {
-        nextTop = Math.max(
+        const rawTop = Math.max(
           0,
           Math.min(
             containerSize.height - TAB_HEADER_HEIGHT,
             initTop + (moveEvent.clientY - startY)
           )
         );
-        nextLeft = Math.max(
+        const rawLeft = Math.max(
           0,
           Math.min(
             containerSize.width - 120,
             initLeft + (moveEvent.clientX - startX)
           )
         );
+        if (!moveEvent.altKey) {
+          const snapped = computeMagneticFloatingSnap(
+            rawLeft,
+            rawTop,
+            fg.width,
+            fgHeight,
+            containerSize.width,
+            containerSize.height,
+            floatingGroups,
+            fg.id,
+            10
+          );
+          nextLeft = snapped.left;
+          nextTop = snapped.top;
+        } else {
+          nextLeft = rawLeft;
+          nextTop = rawTop;
+        }
         if (rafId !== 0) cancelAnimationFrame(rafId);
         rafId = requestAnimationFrame(() => {
           rafId = 0;
@@ -138,6 +271,7 @@ export function useFloatingWindowHandlers({
     },
     [
       containerSize,
+      floatingGroups,
       floatingGroupDomRefs,
       viewDomRefs,
       promoteFloatingWindowFocus,
@@ -151,7 +285,7 @@ export function useFloatingWindowHandlers({
       fg: RedDokiaFloatingGroup,
       direction: FloatingResizeDirection = 'se'
     ) => {
-      if (e.button !== 0) return;
+      if (e.button !== 0 || fg.maximized || fg.collapsed) return;
       e.preventDefault();
       e.stopPropagation();
 

@@ -26,6 +26,9 @@ export interface UseWorkbenchCommandsParams {
   toggleMaximizeGroup: (groupId?: string) => void;
   toggleEdgeSlot: (slot: EdgeSlot) => void;
   toggleEdgeSlotDrawer: (slot: EdgeSlot) => void;
+  focusAdjacentGroup?: (
+    direction: 'left' | 'right' | 'up' | 'down'
+  ) => string | null;
   resetLayout: () => void;
   undoLayout: () => boolean;
   redoLayout: () => boolean;
@@ -51,6 +54,7 @@ export function useWorkbenchCommands({
   toggleMaximizeGroup,
   toggleEdgeSlot,
   toggleEdgeSlotDrawer,
+  focusAdjacentGroup,
   resetLayout,
   undoLayout,
   redoLayout,
@@ -100,6 +104,42 @@ export function useWorkbenchCommands({
         label: '현재 그룹 하단 분할 (Split Down)',
         category: 'Layout',
         action: () => quickSplitGroup(activeGroupId, 'vertical')
+      },
+      {
+        id: 'cmd-focus-group-left',
+        label: '좌측 인접 그룹으로 포커스 이동 (Focus Left Group)',
+        category: 'Navigation',
+        shortcut: 'Alt+←',
+        action: () => {
+          focusAdjacentGroup?.('left');
+        }
+      },
+      {
+        id: 'cmd-focus-group-right',
+        label: '우측 인접 그룹으로 포커스 이동 (Focus Right Group)',
+        category: 'Navigation',
+        shortcut: 'Alt+→',
+        action: () => {
+          focusAdjacentGroup?.('right');
+        }
+      },
+      {
+        id: 'cmd-focus-group-up',
+        label: '상단 인접 그룹으로 포커스 이동 (Focus Above Group)',
+        category: 'Navigation',
+        shortcut: 'Alt+↑',
+        action: () => {
+          focusAdjacentGroup?.('up');
+        }
+      },
+      {
+        id: 'cmd-focus-group-down',
+        label: '하단 인접 그룹으로 포커스 이동 (Focus Below Group)',
+        category: 'Navigation',
+        shortcut: 'Alt+↓',
+        action: () => {
+          focusAdjacentGroup?.('down');
+        }
       },
       {
         id: 'cmd-maximize-group',
@@ -204,6 +244,7 @@ export function useWorkbenchCommands({
     toggleMaximizeGroup,
     toggleEdgeSlot,
     toggleEdgeSlotDrawer,
+    focusAdjacentGroup,
     resetLayout,
     undoLayout,
     redoLayout,

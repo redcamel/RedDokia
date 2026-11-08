@@ -3,11 +3,13 @@ import {
   Check,
   ChevronDown,
   Columns,
+  ExternalLink,
   GripVertical,
   Layers,
   Maximize2,
   Minimize2,
   Pin,
+  Rows,
   X
 } from 'lucide-react';
 import type {
@@ -51,6 +53,7 @@ export interface GridGroupViewProps {
   togglePinView: (viewId: string) => void;
   closeViewById: (viewId: string) => void;
   openViewInDocumentGroup: (viewId: string, preferredGroupId?: string) => void;
+  floatView?: (viewId: string) => void;
   startDockDragSession: (
     e: React.PointerEvent<HTMLElement>,
     viewId: string,
@@ -107,6 +110,7 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
   togglePinView,
   closeViewById,
   openViewInDocumentGroup,
+  floatView,
   startDockDragSession,
   handleTabPointerDown,
   onDrawerResizePointerDown,
@@ -495,23 +499,66 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
             group.views.length > 0 &&
             !isMaximized &&
             quickSplitGroup && (
+              <>
+                <button
+                  type="button"
+                  onClick={e => {
+                    e.stopPropagation();
+                    quickSplitGroup(
+                      group.id,
+                      e.altKey ? 'vertical' : 'horizontal',
+                      group.activeViewId || undefined
+                    );
+                  }}
+                  className="rd-tabbar__icon-btn ws-themed-muted"
+                  title={
+                    localeStrings?.splitRightHeaderTooltip ||
+                    '우측으로 빠른 분할 (Alt+클릭: 하단 분할)'
+                  }
+                >
+                  <Columns className="rd-icon-sm" />
+                </button>
+                <button
+                  type="button"
+                  onClick={e => {
+                    e.stopPropagation();
+                    quickSplitGroup(
+                      group.id,
+                      'vertical',
+                      group.activeViewId || undefined
+                    );
+                  }}
+                  className="rd-tabbar__icon-btn ws-themed-muted"
+                  title={
+                    localeStrings?.splitDownHeaderTooltip ||
+                    '하단으로 빠른 분할 (Split Down)'
+                  }
+                >
+                  <Rows className="rd-icon-sm" />
+                </button>
+              </>
+            )}
+
+          {showGroupHeaderActions &&
+            group.views.length > 0 &&
+            !isMaximized &&
+            floatView &&
+            group.activeViewId && (
               <button
                 type="button"
                 onClick={e => {
                   e.stopPropagation();
-                  quickSplitGroup(
-                    group.id,
-                    'horizontal',
-                    group.activeViewId || undefined
-                  );
+                  if (group.activeViewId) {
+                    floatView(group.activeViewId);
+                  }
                 }}
                 className="rd-tabbar__icon-btn ws-themed-muted"
                 title={
-                  localeStrings?.splitRightHeaderTooltip ||
-                  '우측으로 빠른 분할 (Split Right)'
+                  localeStrings?.floatViewHeaderTooltip ||
+                  '활성 탭을 플로팅 창으로 분리 (Float Active Tab)'
                 }
               >
-                <Columns className="rd-icon-sm" />
+                <ExternalLink className="rd-icon-sm" />
               </button>
             )}
 

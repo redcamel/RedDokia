@@ -2,6 +2,7 @@ import type {
   DockZone,
   EdgeGroupsScanResult,
   EdgeSlot,
+  GroupGeometry,
   GroupNode,
   GroupRole,
   LayoutNode,
@@ -81,7 +82,8 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
           minHeight: s.minHeight,
           maxHeight: s.maxHeight,
           priority: isCenter ? 'high' : 'normal',
-          snap: s.snap !== undefined ? s.snap : !isCenter
+          snap: s.snap !== undefined ? s.snap : !isCenter,
+          fixed: s.fixed
         },
         children: compiledChildren
       };
@@ -132,7 +134,8 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
         minHeight: g.minHeight,
         maxHeight: g.maxHeight,
         priority: isCenterRoot ? 'high' : isEdge ? 'fixed' : 'normal',
-        snap: g.snap !== undefined ? g.snap : !isCenterRoot
+        snap: g.snap !== undefined ? g.snap : !isCenterRoot,
+        fixed: g.fixed
       },
       views,
       activeViewId
@@ -1626,4 +1629,134 @@ export function dockGroupToRootEdgeInTree(
     rootGrid:
       (normalizeTree(mutatedRoot, true, fallbackFactory) as SplitNode) || mutatedRoot
   };
+}
+
+/**
+ * SPEC 46: 그리드 그룹(`groupId`)에 속한 모든 탭(`views`, `activeViewId`)을 추출하여
+ * 다중 탭 플로팅 창으로 분리할 수 있도록 그리드에서 비우고 트리를 정규화합니다.
+ */
+export function extractGroupViewsForFloatingInTree(
+  root: SplitNode,
+  groupId: string,
+  fallbackFactory?: () => SplitNode
+): {
+  rootGrid: SplitNode;
+  extractedViews: string[];
+  extractedActiveViewId: string | null;
+} {
+  const clone = cloneLayoutTree(root);
+  let extractedViews: string[] = [];
+  let extractedActiveViewId: string | null = null;
+
+  function extract(node: LayoutNode): boolean {
+    if (node.type === 'group') {
+      if (node.id === groupId && node.views.length > 0) {
+        extractedViews = node.views.slice();
+        extractedActiveViewId = node.activeViewId || extractedViews[0] || null;
+        node.views = [];
+        node.activeViewId = null;
+        return true;
+      }
+      return false;
+    }
+    for (let i = 0; i < node.children.length; i++) {
+      if (extract(node.children[i])) return true;
+    }
+    return false;
+  }
+
+  extract(clone);
+  if (extractedViews.length === 0) {
+    return {
+      rootGrid: root,
+      extractedViews: [],
+      extractedActiveViewId: null
+    };
+  }
+
+  const normalized =
+    (normalizeTree(clone, true, fallbackFactory) as SplitNode) || clone;
+  return {
+    rootGrid: normalized,
+    extractedViews,
+    extractedActiveViewId
+  };
+}
+
+/**
+ * SPEC 48: 2D 픽셀 기하학 좌표(`groupRects`)를 기반으로 현재 그룹(`currentGroupId`)에서
+ * 지정한 방향(`'left' | 'right' | 'up' | 'down'`)에 위치한 가장 가까운 활성 그리드 그룹 ID를 탐색합니다.
+ * (Zero-Allocation 순수 스캔)
+ */
+export function findAdjacentGroupId(
+  groupRects: Record<string, GroupGeometry>,
+  currentGroupId: string,
+  direction: 'left' | 'right' | 'up' | 'down'
+): string | null {
+  const current = groupRects[currentGroupId];
+  if (!current || current.collapsed || current.width <= 1 || current.height <= 1) {
+    return null;
+  }
+
+  const curCenterX = current.left + current.width * 0.5;
+  const curCenterY = current.top + current.height * 0.5;
+  const curRight = current.left + current.width;
+  const curBottom = current.top + current.height;
+
+  let bestId: string | null = null;
+  let bestScore = Infinity;
+
+  for (const id in groupRects) {
+    if (id === currentGroupId) continue;
+    const cand = groupRects[id];
+    if (!cand || cand.collapsed || cand.width <= 1 || cand.height <= 1) {
+      continue;
+    }
+
+    const candCenterX = cand.left + cand.width * 0.5;
+    const candCenterY = cand.top + cand.height * 0.5;
+    const candRight = cand.left + cand.width;
+    const candBottom = cand.top + cand.height;
+
+    let primaryDist = 0;
+    let crossDist = 0;
+
+    if (direction === 'left') {
+      if (candCenterX >= curCenterX - 1) continue;
+      primaryDist = Math.max(0, current.left - candRight);
+      const overlapY =
+        Math.min(curBottom, candBottom) - Math.max(current.top, cand.top);
+      crossDist = overlapY > 0 ? 0 : Math.abs(curCenterY - candCenterY);
+    } else if (direction === 'right') {
+      if (candCenterX <= curCenterX + 1) continue;
+      primaryDist = Math.max(0, cand.left - curRight);
+      const overlapY =
+        Math.min(curBottom, candBottom) - Math.max(current.top, cand.top);
+      crossDist = overlapY > 0 ? 0 : Math.abs(curCenterY - candCenterY);
+    } else if (direction === 'up') {
+      if (candCenterY >= curCenterY - 1) continue;
+      primaryDist = Math.max(0, current.top - candBottom);
+      const overlapX =
+        Math.min(curRight, candRight) - Math.max(current.left, cand.left);
+      crossDist = overlapX > 0 ? 0 : Math.abs(curCenterX - candCenterX);
+    } else {
+      if (candCenterY <= curCenterY + 1) continue;
+      primaryDist = Math.max(0, cand.top - curBottom);
+      const overlapX =
+        Math.min(curRight, candRight) - Math.max(current.left, cand.left);
+      crossDist = overlapX > 0 ? 0 : Math.abs(curCenterX - candCenterX);
+    }
+
+    const centerTieBreaker =
+      Math.abs(curCenterX - candCenterX) * 0.01 +
+      Math.abs(curCenterY - candCenterY) * 0.01;
+    const score = primaryDist + crossDist * 2.5 + centerTieBreaker;
+
+    if (score < bestScore) {
+      bestScore = score;
+      bestId = id;
+    }
+  }
+
+  return bestId;
 }

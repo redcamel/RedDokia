@@ -15,6 +15,7 @@ export * from './hooks/useWorkbenchShortcuts';
 export * from './hooks/useWorkbenchCommands';
 export * from './hooks/useSashResizeHandlers';
 export * from './hooks/useFloatingWindowHandlers';
+export * from './hooks/useFloatingAndPopoutActions';
 export * from './hooks/useDockDragSession';
 export * from './hooks/useDrawerResizeHandlers';
 export * from './components/ViewIcon';

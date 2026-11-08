@@ -29,6 +29,7 @@ const SCRATCH_STRIDE = MAX_SPLIT_CHILDREN;
  * 정적 TypedArray 스크래치 버퍼 (트리 깊이별 슬롯 분리)
  */
 const _scratchCollapsedFlags = new Uint8Array(MAX_TREE_DEPTH * SCRATCH_STRIDE);
+const _scratchFixedFlags = new Uint8Array(MAX_TREE_DEPTH * SCRATCH_STRIDE);
 const _scratchAllocatedSizes = new Float64Array(MAX_TREE_DEPTH * SCRATCH_STRIDE);
 const _scratchMinSizes = new Float64Array(MAX_TREE_DEPTH * SCRATCH_STRIDE);
 const _scratchMaxSizes = new Float64Array(MAX_TREE_DEPTH * SCRATCH_STRIDE);
@@ -287,17 +288,30 @@ export function solveLayoutGeometry(
 
     let activeCount = 0;
     let rawSum = 0;
+    let fixedCount = 0;
+    let flexRawSum = 0;
     let lastActiveIdx = -1;
 
     for (let i = 0; i < childCount; i++) {
       const c = children[i];
+      const slot = baseOffset + i;
       const collapsed = isSubtreeCollapsed(c, edgeDrawerSlots);
-      _scratchCollapsedFlags[baseOffset + i] = collapsed ? 1 : 0;
+      _scratchCollapsedFlags[slot] = collapsed ? 1 : 0;
       if (!collapsed) {
         activeCount++;
         const sz = c.size || 200;
-        rawSum += sz > 40 ? sz : 40;
+        const clamped = sz > 40 ? sz : 40;
+        rawSum += clamped;
+        const isFixed = Boolean(c.constraints?.fixed);
+        _scratchFixedFlags[slot] = isFixed ? 1 : 0;
+        if (isFixed) {
+          fixedCount++;
+        } else {
+          flexRawSum += clamped;
+        }
         lastActiveIdx = i;
+      } else {
+        _scratchFixedFlags[slot] = 0;
       }
     }
 
@@ -308,11 +322,14 @@ export function solveLayoutGeometry(
       return;
     }
 
+    const hasMixedFixedAndFlex = fixedCount > 0 && fixedCount < activeCount;
     const safeRawSum = rawSum || 1;
     const equalShare = totalSpace / activeCount;
     let allocatedSum = 0;
+    let fixedAllocatedSum = 0;
 
-    // SPEC 13 Pass 1: 마지막 자식을 포함한 모든 활성 자식에 동일한 비례 크기 및 [minPx, maxPx] 클램핑 적용
+    // SPEC 13 & SPEC 46 Pass 1:
+    // - 혼합(Fixed + Flex) 구성일 경우 fixed 노드에 먼저 픽셀 크기(size)를 할당하고, 남은 공간을 flex 노드들에 비례 배분
     for (let i = 0; i < childCount; i++) {
       const slot = baseOffset + i;
       if (_scratchCollapsedFlags[slot] === 1) {
@@ -322,9 +339,6 @@ export function solveLayoutGeometry(
         continue;
       }
       const child = children[i];
-      const childBaseSize = child.size || 200;
-      const clampedSize = childBaseSize > 40 ? childBaseSize : 40;
-      const ratio = clampedSize / safeRawSum;
       const rawMin = getEffectiveMinSize(
         child,
         node.orientation,
@@ -346,7 +360,36 @@ export function solveLayoutGeometry(
       _scratchMinSizes[slot] = minPx;
       _scratchMaxSizes[slot] = maxPx;
 
-      let computed = totalSpace * ratio;
+      if (hasMixedFixedAndFlex && _scratchFixedFlags[slot] === 1) {
+        const childBaseSize = child.size || 200;
+        let computed = childBaseSize > 40 ? childBaseSize : 40;
+        if (computed < minPx) computed = minPx;
+        if (computed > maxPx) computed = maxPx;
+        _scratchAllocatedSizes[slot] = computed;
+        fixedAllocatedSum += computed;
+        allocatedSum += computed;
+      }
+    }
+
+    const remainingFlexSpace = hasMixedFixedAndFlex
+      ? Math.max(0, totalSpace - fixedAllocatedSum)
+      : totalSpace;
+    const safeFlexRawSum = flexRawSum || 1;
+
+    for (let i = 0; i < childCount; i++) {
+      const slot = baseOffset + i;
+      if (_scratchCollapsedFlags[slot] === 1) continue;
+      if (hasMixedFixedAndFlex && _scratchFixedFlags[slot] === 1) continue;
+
+      const child = children[i];
+      const childBaseSize = child.size || 200;
+      const clampedSize = childBaseSize > 40 ? childBaseSize : 40;
+      const minPx = _scratchMinSizes[slot];
+      const maxPx = _scratchMaxSizes[slot];
+
+      let computed = hasMixedFixedAndFlex
+        ? remainingFlexSpace * (clampedSize / safeFlexRawSum)
+        : totalSpace * (clampedSize / safeRawSum);
       if (computed < minPx) computed = minPx;
       if (computed > maxPx) computed = maxPx;
 
@@ -354,16 +397,29 @@ export function solveLayoutGeometry(
       allocatedSum += computed;
     }
 
-    // SPEC 13 Pass 2: minSize/maxSize 클램핑으로 발생한 과부족(Deficit / Surplus)을 여유(Slack)가 있는 자식들에게 공평하게 재분배
+    // SPEC 13 & SPEC 46 Pass 2: minSize/maxSize 클램핑 과부족 재분배 (혼합 모드에서는 Flex 자식이 우선 흡수)
     for (let pass = 0; pass < 2; pass++) {
       const diff = totalSpace - allocatedSum;
       if (diff > 0.5) {
         let growableSlack = 0;
-        for (let i = 0; i < childCount; i++) {
-          const slot = baseOffset + i;
-          if (_scratchCollapsedFlags[slot] === 1) continue;
-          const room = _scratchMaxSizes[slot] - _scratchAllocatedSizes[slot];
-          if (room > 0) growableSlack += room;
+        let useFlexOnly = false;
+        if (hasMixedFixedAndFlex) {
+          for (let i = 0; i < childCount; i++) {
+            const slot = baseOffset + i;
+            if (_scratchCollapsedFlags[slot] === 1 || _scratchFixedFlags[slot] === 1) continue;
+            const room = _scratchMaxSizes[slot] - _scratchAllocatedSizes[slot];
+            if (room > 0) growableSlack += room;
+          }
+          if (growableSlack > 0) useFlexOnly = true;
+        }
+        if (!useFlexOnly) {
+          growableSlack = 0;
+          for (let i = 0; i < childCount; i++) {
+            const slot = baseOffset + i;
+            if (_scratchCollapsedFlags[slot] === 1) continue;
+            const room = _scratchMaxSizes[slot] - _scratchAllocatedSizes[slot];
+            if (room > 0) growableSlack += room;
+          }
         }
         if (growableSlack <= 0) break;
         const distribute = diff < growableSlack ? diff : growableSlack;
@@ -371,20 +427,35 @@ export function solveLayoutGeometry(
         for (let i = 0; i < childCount; i++) {
           const slot = baseOffset + i;
           if (_scratchCollapsedFlags[slot] === 1) continue;
-          const room = _scratchMaxSizes[slot] - _scratchAllocatedSizes[slot];
-          if (room > 0) {
-            _scratchAllocatedSizes[slot] += distribute * (room / growableSlack);
+          if (!useFlexOnly || _scratchFixedFlags[slot] === 0) {
+            const room = _scratchMaxSizes[slot] - _scratchAllocatedSizes[slot];
+            if (room > 0) {
+              _scratchAllocatedSizes[slot] += distribute * (room / growableSlack);
+            }
           }
           allocatedSum += _scratchAllocatedSizes[slot];
         }
       } else if (diff < -0.5) {
         const deficit = -diff;
         let shrinkableSlack = 0;
-        for (let i = 0; i < childCount; i++) {
-          const slot = baseOffset + i;
-          if (_scratchCollapsedFlags[slot] === 1) continue;
-          const room = _scratchAllocatedSizes[slot] - _scratchMinSizes[slot];
-          if (room > 0) shrinkableSlack += room;
+        let useFlexOnly = false;
+        if (hasMixedFixedAndFlex) {
+          for (let i = 0; i < childCount; i++) {
+            const slot = baseOffset + i;
+            if (_scratchCollapsedFlags[slot] === 1 || _scratchFixedFlags[slot] === 1) continue;
+            const room = _scratchAllocatedSizes[slot] - _scratchMinSizes[slot];
+            if (room > 0) shrinkableSlack += room;
+          }
+          if (shrinkableSlack > 0) useFlexOnly = true;
+        }
+        if (!useFlexOnly) {
+          shrinkableSlack = 0;
+          for (let i = 0; i < childCount; i++) {
+            const slot = baseOffset + i;
+            if (_scratchCollapsedFlags[slot] === 1) continue;
+            const room = _scratchAllocatedSizes[slot] - _scratchMinSizes[slot];
+            if (room > 0) shrinkableSlack += room;
+          }
         }
         if (shrinkableSlack <= 0) break;
         const reclaim = deficit < shrinkableSlack ? deficit : shrinkableSlack;
@@ -392,9 +463,11 @@ export function solveLayoutGeometry(
         for (let i = 0; i < childCount; i++) {
           const slot = baseOffset + i;
           if (_scratchCollapsedFlags[slot] === 1) continue;
-          const room = _scratchAllocatedSizes[slot] - _scratchMinSizes[slot];
-          if (room > 0) {
-            _scratchAllocatedSizes[slot] -= reclaim * (room / shrinkableSlack);
+          if (!useFlexOnly || _scratchFixedFlags[slot] === 0) {
+            const room = _scratchAllocatedSizes[slot] - _scratchMinSizes[slot];
+            if (room > 0) {
+              _scratchAllocatedSizes[slot] -= reclaim * (room / shrinkableSlack);
+            }
           }
           allocatedSum += _scratchAllocatedSizes[slot];
         }
@@ -415,17 +488,34 @@ export function solveLayoutGeometry(
 
     const remainder = totalSpace - roundedSum;
     if (remainder !== 0 && lastActiveIdx !== -1) {
-      let targetIdx = lastActiveIdx;
-      for (let i = childCount - 1; i >= 0; i--) {
-        const slot = baseOffset + i;
-        if (_scratchCollapsedFlags[slot] === 1) continue;
-        const cur = _scratchAllocatedSizes[slot];
-        if (
-          (remainder > 0 && cur + remainder <= _scratchMaxSizes[slot]) ||
-          (remainder < 0 && cur + remainder >= _scratchMinSizes[slot])
-        ) {
-          targetIdx = i;
-          break;
+      let targetIdx = -1;
+      if (hasMixedFixedAndFlex) {
+        for (let i = childCount - 1; i >= 0; i--) {
+          const slot = baseOffset + i;
+          if (_scratchCollapsedFlags[slot] === 1 || _scratchFixedFlags[slot] === 1) continue;
+          const cur = _scratchAllocatedSizes[slot];
+          if (
+            (remainder > 0 && cur + remainder <= _scratchMaxSizes[slot]) ||
+            (remainder < 0 && cur + remainder >= _scratchMinSizes[slot])
+          ) {
+            targetIdx = i;
+            break;
+          }
+        }
+      }
+      if (targetIdx === -1) {
+        targetIdx = lastActiveIdx;
+        for (let i = childCount - 1; i >= 0; i--) {
+          const slot = baseOffset + i;
+          if (_scratchCollapsedFlags[slot] === 1) continue;
+          const cur = _scratchAllocatedSizes[slot];
+          if (
+            (remainder > 0 && cur + remainder <= _scratchMaxSizes[slot]) ||
+            (remainder < 0 && cur + remainder >= _scratchMinSizes[slot])
+          ) {
+            targetIdx = i;
+            break;
+          }
         }
       }
       const targetSlot = baseOffset + targetIdx;
@@ -718,16 +808,26 @@ export function solveLayoutGeometry(
     }
   }
 
-  // SPEC 10: Zero-Unmount 플로팅 그룹의 활성 뷰 좌표를 단일 뷰 포털로 투영
+  // SPEC 10 & SPEC 47: Zero-Unmount 플로팅 그룹의 활성 뷰 좌표를 단일 뷰 포털로 투영 (Roll-up 접기 및 최대화 상태 지원)
   if (floatingGroups && floatingGroups.length > 0) {
     for (let i = 0; i < floatingGroups.length; i++) {
       const fg = floatingGroups[i];
       if (!fg.activeViewId) continue;
-      const vTop = fg.top + TAB_HEADER_HEIGHT;
-      const vLeft = fg.left + 1;
-      const vWidth = fg.width > 2 ? fg.width - 2 : 0;
+      const isMaximized = Boolean(fg.maximized);
+      const isRolledUp = Boolean(fg.collapsed && !isMaximized);
+      const effTop = isMaximized ? containerRect.top : fg.top;
+      const effLeft = isMaximized ? containerRect.left : fg.left;
+      const effWidth = isMaximized ? containerRect.width : fg.width;
+      const effHeight = isMaximized ? containerRect.height : fg.height;
+
+      const vTop = effTop + TAB_HEADER_HEIGHT;
+      const vLeft = effLeft + 1;
+      const vWidth = !isRolledUp && effWidth > 2 ? effWidth - 2 : 0;
       const vHeight =
-        fg.height > TAB_HEADER_HEIGHT + 1 ? fg.height - TAB_HEADER_HEIGHT - 1 : 0;
+        !isRolledUp && effHeight > TAB_HEADER_HEIGHT + 1
+          ? effHeight - TAB_HEADER_HEIGHT - 1
+          : 0;
+      const isVisible = !isRolledUp && vWidth > 0 && vHeight > 0;
 
       const existingView = reuseInPlace ? viewRects[fg.activeViewId] : undefined;
       if (existingView) {
@@ -736,7 +836,7 @@ export function solveLayoutGeometry(
         existingView.width = vWidth;
         existingView.height = vHeight;
         existingView.groupId = fg.id;
-        existingView.visible = true;
+        existingView.visible = isVisible;
         existingView.floating = true;
         existingView.drawer = false;
         existingView.zOrder = fg.zOrder || i + 1;
@@ -747,7 +847,7 @@ export function solveLayoutGeometry(
           width: vWidth,
           height: vHeight,
           groupId: fg.id,
-          visible: true,
+          visible: isVisible,
           floating: true,
           drawer: false,
           zOrder: fg.zOrder || i + 1

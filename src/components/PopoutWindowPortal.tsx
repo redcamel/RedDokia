@@ -56,11 +56,70 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
     doc.body.style.height = '100vh';
     doc.body.style.overflow = 'hidden';
 
+    const cloneMap = new WeakMap<Node, Node>();
+    const isStyleNode = (node: Node): node is HTMLElement =>
+      node.nodeType === Node.ELEMENT_NODE &&
+      ((node as HTMLElement).tagName === 'STYLE' ||
+        ((node as HTMLElement).tagName === 'LINK' &&
+          (node as HTMLLinkElement).rel === 'stylesheet'));
+
+    const syncStyleNode = (srcNode: Node) => {
+      if (!isStyleNode(srcNode)) return;
+      const existing = cloneMap.get(srcNode);
+      if (existing && existing.parentNode === doc.head) {
+        existing.textContent = srcNode.textContent;
+        return;
+      }
+      const cloned = srcNode.cloneNode(true);
+      cloneMap.set(srcNode, cloned);
+      doc.head.appendChild(cloned);
+    };
+
     const headNodes = document.head.querySelectorAll(
       'style, link[rel="stylesheet"]'
     );
     headNodes.forEach(node => {
-      doc.head.appendChild(node.cloneNode(true));
+      syncStyleNode(node);
+    });
+
+    // SPEC 48: 부모 document.head 동적 스타일(CSS-in-JS / HMR / Lazy chunk) 실시간 동기화 옵저버
+    const headObserver =
+      typeof MutationObserver !== 'undefined'
+        ? new MutationObserver(mutations => {
+            if (win.closed) return;
+            for (let i = 0; i < mutations.length; i++) {
+              const m = mutations[i];
+              if (m.type === 'childList') {
+                m.addedNodes.forEach(added => {
+                  if (isStyleNode(added)) {
+                    syncStyleNode(added);
+                  } else if (
+                    added.parentNode &&
+                    isStyleNode(added.parentNode)
+                  ) {
+                    syncStyleNode(added.parentNode);
+                  }
+                });
+                m.removedNodes.forEach(removed => {
+                  const mapped = cloneMap.get(removed);
+                  if (mapped && mapped.parentNode === doc.head) {
+                    doc.head.removeChild(mapped);
+                    cloneMap.delete(removed);
+                  }
+                });
+              } else if (m.type === 'characterData') {
+                if (m.target.parentNode && isStyleNode(m.target.parentNode)) {
+                  syncStyleNode(m.target.parentNode);
+                }
+              }
+            }
+          })
+        : null;
+
+    headObserver?.observe(document.head, {
+      childList: true,
+      subtree: true,
+      characterData: true
     });
 
     const mountNode = doc.createElement('div');
@@ -98,6 +157,7 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
 
     return () => {
       closedByParent = true;
+      headObserver?.disconnect();
       win.removeEventListener('resize', handleResize);
       win.removeEventListener('beforeunload', handleUnload);
       window.removeEventListener('beforeunload', handleParentUnload);

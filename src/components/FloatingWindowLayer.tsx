@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Pin, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, Maximize2, Minimize2, Pin, X } from 'lucide-react';
 import type {
   FloatingResizeDirection,
   RedDokiaController,
@@ -48,10 +48,12 @@ export interface FloatingWindowLayerProps {
   closeViewById: (viewId: string) => void;
   openViewInDocumentGroup: (viewId: string, preferredGroupId?: string) => void;
   popoutView?: (viewId: string) => void;
+  toggleFloatingCollapse?: (floatingId: string) => void;
+  toggleFloatingMaximize?: (floatingId: string) => void;
 }
 
 /**
- * SPEC 10, SPEC 14, SPEC 16, SPEC 17, SPEC 20, SPEC 21, SPEC 33: Zero-Unmount 플로팅 패널 크롬 및 8방향 리사이즈 레이어
+ * SPEC 10, SPEC 14, SPEC 16, SPEC 17, SPEC 20, SPEC 21, SPEC 33, SPEC 47: Zero-Unmount 플로팅 패널 크롬, Roll-up/Maximize 및 8방향 리사이즈 레이어
  */
 export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
   floatingGroups,
@@ -74,7 +76,9 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
   togglePinView,
   closeViewById,
   openViewInDocumentGroup,
-  popoutView
+  popoutView,
+  toggleFloatingCollapse,
+  toggleFloatingMaximize
 }) => {
   const [renameDraft, setRenameDraft] = useState('');
 
@@ -90,6 +94,8 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
     <>
       {floatingGroups.map(fg => {
         const frameZ = 30 + (fg.zOrder || 1) * 2;
+        const isMaximized = Boolean(fg.maximized);
+        const isCollapsed = Boolean(fg.collapsed) && !isMaximized;
         return (
           <section
             key={fg.id}
@@ -99,10 +105,14 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
             onPointerDown={() => promoteFloatingWindowFocus(fg.id)}
             style={{
               position: 'absolute',
-              top: fg.top,
-              left: fg.left,
-              width: fg.width,
-              height: fg.height,
+              top: isMaximized ? 0 : fg.top,
+              left: isMaximized ? 0 : fg.left,
+              width: isMaximized ? '100%' : fg.width,
+              height: isMaximized
+                ? '100%'
+                : isCollapsed
+                  ? TAB_HEADER_HEIGHT
+                  : fg.height,
               zIndex: frameZ
             }}
             className="ws-themed-group rd-group rd-group--floating"
@@ -110,6 +120,7 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
             <div
               style={{ height: TAB_HEADER_HEIGHT }}
               onPointerDown={e => handleFloatingWindowMoveDown(e, fg)}
+              onDoubleClick={() => toggleFloatingMaximize?.(fg.id)}
               onWheel={e => {
                 const listEl = e.currentTarget.querySelector(
                   '[role="tablist"]'
@@ -336,7 +347,50 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                 })}
               </div>
 
-              <div className="rd-tabbar__actions">
+              <div
+                onDoubleClick={e => e.stopPropagation()}
+                className="rd-tabbar__actions"
+              >
+                {toggleFloatingCollapse && !isMaximized && (
+                  <button
+                    type="button"
+                    onClick={() => toggleFloatingCollapse(fg.id)}
+                    title={
+                      isCollapsed
+                        ? localeStrings?.expandFloatingTooltip ||
+                          '플로팅 창 펼치기 (Expand Floating Window)'
+                        : localeStrings?.rollupFloatingTooltip ||
+                          '플로팅 창 타이틀바만 남기고 접기 (Roll-up Floating Window)'
+                    }
+                    className="rd-tabbar__icon-btn ws-themed-muted"
+                  >
+                    {isCollapsed ? (
+                      <ChevronDown className="rd-icon-sm" />
+                    ) : (
+                      <ChevronUp className="rd-icon-sm" />
+                    )}
+                  </button>
+                )}
+                {toggleFloatingMaximize && (
+                  <button
+                    type="button"
+                    onClick={() => toggleFloatingMaximize(fg.id)}
+                    title={
+                      isMaximized
+                        ? localeStrings?.restoreFloatingTooltip ||
+                          '플로팅 창 크기 복원 (Restore Floating Window)'
+                        : localeStrings?.maximizeFloatingTooltip ||
+                          '플로팅 창 최대화 (Maximize Floating Window)'
+                    }
+                    className="rd-tabbar__icon-btn ws-themed-muted"
+                  >
+                    {isMaximized ? (
+                      <Minimize2 className="rd-icon-sm" />
+                    ) : (
+                      <Maximize2 className="rd-icon-sm" />
+                    )}
+                  </button>
+                )}
                 {popoutView && fg.activeViewId && (
                   <button
                     type="button"
@@ -384,43 +438,47 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
               </div>
             </div>
 
-            <div className="rd-floating__spacer" />
+            {!isCollapsed && <div className="rd-floating__spacer" />}
 
-            <div
-              onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 'n')}
-              className="rd-floating__resizer rd-floating__resizer--n"
-            />
-            <div
-              onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 's')}
-              className="rd-floating__resizer rd-floating__resizer--s"
-            />
-            <div
-              onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 'w')}
-              className="rd-floating__resizer rd-floating__resizer--w"
-            />
-            <div
-              onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 'e')}
-              className="rd-floating__resizer rd-floating__resizer--e"
-            />
-            <div
-              onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 'nw')}
-              className="rd-floating__resizer rd-floating__resizer--nw"
-            />
-            <div
-              onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 'ne')}
-              className="rd-floating__resizer rd-floating__resizer--ne"
-            />
-            <div
-              onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 'sw')}
-              className="rd-floating__resizer rd-floating__resizer--sw"
-            />
-            <div
-              onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 'se')}
-              title="드래그하여 플로팅 창 크기 조절 (8방향 지원)"
-              className="rd-floating__resizer rd-floating__resizer--se"
-            >
-              <div className="rd-floating__se-corner" />
-            </div>
+            {!isMaximized && !isCollapsed && (
+              <>
+                <div
+                  onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 'n')}
+                  className="rd-floating__resizer rd-floating__resizer--n"
+                />
+                <div
+                  onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 's')}
+                  className="rd-floating__resizer rd-floating__resizer--s"
+                />
+                <div
+                  onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 'w')}
+                  className="rd-floating__resizer rd-floating__resizer--w"
+                />
+                <div
+                  onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 'e')}
+                  className="rd-floating__resizer rd-floating__resizer--e"
+                />
+                <div
+                  onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 'nw')}
+                  className="rd-floating__resizer rd-floating__resizer--nw"
+                />
+                <div
+                  onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 'ne')}
+                  className="rd-floating__resizer rd-floating__resizer--ne"
+                />
+                <div
+                  onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 'sw')}
+                  className="rd-floating__resizer rd-floating__resizer--sw"
+                />
+                <div
+                  onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 'se')}
+                  title="드래그하여 플로팅 창 크기 조절 (8방향 지원)"
+                  className="rd-floating__resizer rd-floating__resizer--se"
+                >
+                  <div className="rd-floating__se-corner" />
+                </div>
+              </>
+            )}
           </section>
         );
       })}
