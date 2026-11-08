@@ -155,6 +155,8 @@ export function useDrawerResizeHandlers({
         }
         window.removeEventListener('pointermove', onPointerMove);
         window.removeEventListener('pointerup', onPointerUp);
+        window.removeEventListener('pointercancel', onPointerUp);
+        window.removeEventListener('blur', onPointerUp);
 
         setLayoutState(prev => {
           const clone = cloneLayoutTree(prev.rootGrid);
@@ -188,6 +190,8 @@ export function useDrawerResizeHandlers({
 
       window.addEventListener('pointermove', onPointerMove);
       window.addEventListener('pointerup', onPointerUp);
+      window.addEventListener('pointercancel', onPointerUp);
+      window.addEventListener('blur', onPointerUp);
     },
     [
       islandGap,

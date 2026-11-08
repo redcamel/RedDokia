@@ -69,6 +69,25 @@ export function pruneClosedDynamicViews(
   return hasEntries ? nextRuntime : undefined;
 }
 
+function sanitizeRuntimeViewsForSerialization(
+  runtimeViews: Record<string, RedDokiaViewMetadataPatch> | undefined
+): Record<string, RedDokiaViewMetadataPatch> | undefined {
+  if (!runtimeViews) return undefined;
+  const result: Record<string, RedDokiaViewMetadataPatch> = {};
+  let hasAny = false;
+  for (const vId in runtimeViews) {
+    const patch = runtimeViews[vId];
+    if (!patch || typeof patch !== 'object') continue;
+    const cleanPatch: RedDokiaViewMetadataPatch = { ...patch };
+    if (cleanPatch.icon !== undefined && typeof cleanPatch.icon !== 'string') {
+      delete cleanPatch.icon;
+    }
+    result[vId] = cleanPatch;
+    hasAny = true;
+  }
+  return hasAny ? result : undefined;
+}
+
 /**
  * 현재 `RedDokiaLayoutState`를 전체 상태 JSON 스냅샷 문자열로 직렬화합니다.
  * SPEC 52: 직렬화 시점에 별도 OS 창으로 팝아웃(`popoutViewIds`)되어 있는 뷰가 있으면
@@ -104,7 +123,7 @@ export function createSerializedSnapshotJson(
     activeGroupId: state.activeGroupId,
     rootGrid: serializedRoot,
     floatingGroups: state.floatingGroups,
-    runtimeViews: state.runtimeViews
+    runtimeViews: sanitizeRuntimeViewsForSerialization(state.runtimeViews)
   };
   return JSON.stringify(snapshot, null, 2);
 }
@@ -183,7 +202,14 @@ export function parseAndReconcileSnapshot(
           );
           if (isBaseView || hasValidTemplate || hasDirectComp) {
             if (!sanitizedRuntimeViews) sanitizedRuntimeViews = {};
-            sanitizedRuntimeViews[vId] = patch;
+            const cleanPatch: RedDokiaViewMetadataPatch = { ...patch };
+            if (
+              cleanPatch.icon !== undefined &&
+              typeof cleanPatch.icon !== 'string'
+            ) {
+              delete cleanPatch.icon;
+            }
+            sanitizedRuntimeViews[vId] = cleanPatch;
             validViewIds.add(vId);
           }
         }

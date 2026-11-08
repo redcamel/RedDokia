@@ -19,21 +19,21 @@ export const DockCompassOverlay: React.FC<DockCompassOverlayProps> = ({
 }) => {
   return (
     <>
-      {/* 전용 탭 삽입 수직 핀 (Vertical Tab Insertion Pin, z-45) */}
+      {/* 전용 탭 삽입 수직 핀 (Vertical Tab Insertion Pin, z-210) */}
       <div
         ref={tabInsertPinDomRef}
-        style={{ display: 'none', position: 'absolute', zIndex: 45 }}
+        style={{ display: 'none', position: 'absolute', zIndex: 210 }}
         className="rd-tab-insert-pin"
       >
         <span className="rd-tab-insert-pin__cap rd-tab-insert-pin__cap--top" />
         <span className="rd-tab-insert-pin__cap rd-tab-insert-pin__cap--bottom" />
       </div>
 
-      {/* 대상 그룹 중앙 5-Zone Visual Dock Compass 클러스터 (z-45) */}
+      {/* 대상 그룹 중앙 5-Zone Visual Dock Compass 클러스터 (z-210) */}
       <div
         ref={compassClusterDomRef}
         data-active-zone="none"
-        style={{ display: 'none', position: 'absolute', zIndex: 45 }}
+        style={{ display: 'none', position: 'absolute', zIndex: 210 }}
         className="rd-dock-compass ws-themed-popover"
       >
         <div />

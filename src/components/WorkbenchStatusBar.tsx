@@ -1,17 +1,24 @@
 import React from 'react';
-import { ChevronRight, Terminal, Zap } from 'lucide-react';
+import { ChevronRight, ExternalLink, Terminal, Zap } from 'lucide-react';
 import type {
   EdgeGroupsScanResult,
   EdgeSlot,
   RedDokiaController,
-  RedDokiaTheme
+  RedDokiaLocaleStrings,
+  RedDokiaPopoutWindow,
+  RedDokiaTheme,
+  RedDokiaViewSpec
 } from '../types';
+import { ViewIcon } from './ViewIcon';
 
 export interface WorkbenchStatusBarProps {
   showEdgeBars: boolean;
   bottomBarEnabled: boolean;
   edgeGroups: EdgeGroupsScanResult;
   edgeBucketDomRefs: React.MutableRefObject<Record<EdgeSlot, HTMLElement | null>>;
+  views?: Record<string, RedDokiaViewSpec>;
+  localeStrings?: RedDokiaLocaleStrings;
+  popoutWindows?: RedDokiaPopoutWindow[];
   activeGroupId: string;
   activeViewTitle: string;
   visibleGroupCount: number;
@@ -19,6 +26,14 @@ export interface WorkbenchStatusBarProps {
   containerSize: { width: number; height: number };
   controller: RedDokiaController;
   toggleEdgeSlot: (slot: EdgeSlot) => void;
+  onActivateOrToggleEdgeView?: (groupId: string, viewId: string) => void;
+  onDockBackPopoutView?: (viewId: string) => void;
+  startDockDragSession?: (
+    e: React.PointerEvent<HTMLElement>,
+    viewId: string,
+    sourceGroupId: string,
+    isGroupDrag?: boolean
+  ) => void;
   renderStatusBarRight?: (props: { controller: RedDokiaController }) => React.ReactNode;
 }
 
@@ -27,6 +42,9 @@ export function WorkbenchStatusBar({
   bottomBarEnabled,
   edgeGroups,
   edgeBucketDomRefs,
+  views,
+  localeStrings,
+  popoutWindows,
   activeGroupId,
   activeViewTitle,
   visibleGroupCount,
@@ -34,9 +52,16 @@ export function WorkbenchStatusBar({
   containerSize,
   controller,
   toggleEdgeSlot,
+  onActivateOrToggleEdgeView,
+  onDockBackPopoutView,
+  startDockDragSession,
   renderStatusBarRight
 }: WorkbenchStatusBarProps) {
-  const isBottomOpen = Boolean(edgeGroups.bottom && !edgeGroups.bottom.collapsed);
+  const bottomGroup = edgeGroups.bottom;
+  const isBottomOpen = Boolean(bottomGroup && !bottomGroup.collapsed);
+  const bottomLabel = localeStrings?.statusBarBottom || 'Bottom';
+  const activeLabel = localeStrings?.statusBarActive || 'Active';
+  const panelsLabel = localeStrings?.statusBarPanels || 'Panels';
 
   return (
     <footer className="ws-themed-header rd-statusbar">
@@ -54,13 +79,54 @@ export function WorkbenchStatusBar({
               }`}
             >
               <Terminal className="rd-icon-xs rd-icon-accent" />
-              <span>Bottom ({edgeGroups.bottom ? edgeGroups.bottom.views.length : 0})</span>
+              <span>
+                {bottomLabel} ({bottomGroup ? bottomGroup.views.length : 0})
+              </span>
             </button>
+            {bottomGroup && bottomGroup.views.length > 0 && (
+              <div className="rd-statusbar__bottom-tabs" role="group" aria-label={bottomLabel}>
+                {bottomGroup.views.map(vId => {
+                  const spec = views?.[vId];
+                  const isViewActive =
+                    isBottomOpen && bottomGroup.activeViewId === vId;
+                  return (
+                    <button
+                      key={vId}
+                      type="button"
+                      data-reddokia-bottom-tab-id={vId}
+                      onPointerDown={e => {
+                        if (e.button === 0 && startDockDragSession) {
+                          startDockDragSession(e, vId, bottomGroup.id, false);
+                        }
+                      }}
+                      onClick={() => {
+                        if (onActivateOrToggleEdgeView) {
+                          onActivateOrToggleEdgeView(bottomGroup.id, vId);
+                        } else {
+                          toggleEdgeSlot('bottom');
+                        }
+                      }}
+                      title={`${spec?.title || vId} (${bottomLabel})`}
+                      className={`rd-statusbar__bottom-tab ${
+                        isViewActive
+                          ? 'rd-statusbar__bottom-tab--active'
+                          : 'ws-themed-muted'
+                      }`}
+                    >
+                      <ViewIcon name={spec?.icon} className="rd-icon-xs" />
+                      <span className="rd-statusbar__bottom-tab-label">
+                        {spec?.title || vId}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
             <span className="rd-divider-v" aria-hidden="true" />
           </>
         )}
         <div className="rd-statusbar__active-info ws-themed-muted">
-          <span className="rd-statusbar__active-label">Active</span>
+          <span className="rd-statusbar__active-label">{activeLabel}</span>
           <ChevronRight className="rd-icon-xs" />
           <span className="rd-statusbar__active-title">
             {activeViewTitle || activeGroupId}
@@ -69,8 +135,32 @@ export function WorkbenchStatusBar({
         <span className="rd-divider-v rd-statusbar__lg-sep" aria-hidden="true" />
         <span className="rd-statusbar__panels-badge">
           <Zap className="rd-icon-xs" />
-          <span>Panels: {visibleGroupCount}</span>
+          <span>
+            {panelsLabel}: {visibleGroupCount}
+          </span>
         </span>
+        {popoutWindows && popoutWindows.length > 0 && (
+          <div className="rd-statusbar__popout-list">
+            {popoutWindows.map(pw => {
+              const spec = views?.[pw.viewId];
+              return (
+                <button
+                  key={pw.viewId}
+                  type="button"
+                  onClick={() => onDockBackPopoutView?.(pw.viewId)}
+                  title={
+                    localeStrings?.dockBackToMainWindow ||
+                    'Dock Back to Main Window'
+                  }
+                  className="rd-statusbar__popout-btn"
+                >
+                  <ExternalLink className="rd-icon-xs" />
+                  <span>{spec?.title || pw.viewId}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
       <div className="rd-statusbar__right ws-themed-muted">
         {renderStatusBarRight && renderStatusBarRight({ controller })}

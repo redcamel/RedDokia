@@ -6,7 +6,7 @@
 /* --- Drop Preview & Drag Ghost --- */
 .rd-drop-preview {
   pointer-events: none;
-  z-index: 40;
+  z-index: 200;
   border-radius: 8px;
   border: 2px solid var(--rd-accent-teal);
   background-color: color-mix(in srgb, var(--rd-accent) 25%, transparent);
@@ -36,7 +36,7 @@
 
 .rd-drag-ghost {
   pointer-events: none;
-  z-index: 50;
+  z-index: 400;
   padding: 6px 12px;
   border-radius: 6px;
   border: 1px solid var(--rd-accent-teal);
@@ -159,7 +159,7 @@
   pointer-events: none;
   position: absolute;
   inset: 0;
-  z-index: 45;
+  z-index: 210;
 }
 
 .rd-root-pill {
@@ -231,7 +231,7 @@
 
 /* --- Tab Context Menu --- */
 .rd-context-menu {
-  z-index: 50;
+  z-index: 300;
   min-width: 236px;
   border-radius: 12px;
   border: 1px solid var(--rd-border);
@@ -277,7 +277,7 @@
 .rd-modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 50;
+  z-index: 400;
   background-color: rgba(0, 0, 0, 0.55);
   backdrop-filter: blur(2px);
   display: flex;

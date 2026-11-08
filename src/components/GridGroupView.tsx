@@ -29,6 +29,7 @@ import type { TabContextMenuState } from './TabContextMenu';
 export interface GridGroupViewProps {
   groupRect: GroupGeometry;
   isMaximized: boolean;
+  isActiveGroup?: boolean;
   views: Record<string, RedDokiaViewSpec>;
   openOverflowGroupId: string | null;
   setOpenOverflowGroupId: React.Dispatch<React.SetStateAction<string | null>>;
@@ -90,6 +91,7 @@ export interface GridGroupViewProps {
 export const GridGroupView: React.FC<GridGroupViewProps> = ({
   groupRect,
   isMaximized,
+  isActiveGroup = false,
   views,
   openOverflowGroupId,
   setOpenOverflowGroupId,
@@ -144,7 +146,9 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
         zIndex: isDrawer ? 28 : undefined,
         display: groupRect.collapsed ? 'none' : 'flex'
       }}
-      className={`ws-themed-group rd-group ${isDrawer ? 'rd-group--drawer' : ''}`}
+      className={`ws-themed-group rd-group ${isDrawer ? 'rd-group--drawer' : ''} ${
+        isActiveGroup ? 'rd-group--active' : ''
+      }`}
     >
       <div
         style={{ height: TAB_HEADER_HEIGHT }}

@@ -200,34 +200,53 @@ export function hitTestDockTarget(
     return out;
   }
 
-  // 3순위: 개별 탭 드래그 시 떠 있는 플로팅 창(`floating-group` 및 플로팅 `tab-bar` 순서 변경) 히트 판별 (최상위 zOrder 우선, SPEC 43)
+  // 3순위: 개별 탭 드래그 시 떠 있는 플로팅 창(`floating-group` 및 플로팅 `tab-bar` 순서 변경) 히트 판별 (최상위 zOrder 우선, SPEC 43 & SPEC 56: Roll-up/Maximize 실효 경계 반영)
   if (!isGroupDrag && floatingGroups && floatingGroups.length > 0) {
     let bestFg: RedDokiaFloatingGroup | null = null;
     let bestZ = -Infinity;
+    let bestEffLeft = 0;
+    let bestEffTop = 0;
+    let bestEffWidth = 0;
+    let bestEffHeight = 0;
 
     for (let i = 0; i < floatingGroups.length; i++) {
       const fg = floatingGroups[i];
       if (!fg) continue;
+      const isMax = Boolean(fg.maximized);
+      const isRolledUp = Boolean(fg.collapsed && !isMax);
+      const effLeft = isMax ? 0 : fg.left;
+      const effTop = isMax ? 0 : fg.top;
+      const effWidth = isMax ? containerWidth : fg.width;
+      const effHeight = isMax
+        ? containerHeight
+        : isRolledUp
+          ? TAB_HEADER_HEIGHT
+          : fg.height;
+
       if (
-        localX >= fg.left &&
-        localX <= fg.left + fg.width &&
-        localY >= fg.top &&
-        localY <= fg.top + fg.height
+        localX >= effLeft &&
+        localX <= effLeft + effWidth &&
+        localY >= effTop &&
+        localY <= effTop + effHeight
       ) {
         const z = fg.zOrder || 0;
         if (z >= bestZ) {
           bestZ = z;
           bestFg = fg;
+          bestEffLeft = effLeft;
+          bestEffTop = effTop;
+          bestEffWidth = effWidth;
+          bestEffHeight = effHeight;
         }
       }
     }
 
     if (bestFg) {
       // 플로팅 창 상단 탭 바 영역 진입 시 동일 플로팅 창 내 탭 순서 변경 또는 타 플로팅 창 특정 인덱스 삽입(tab-bar) 판별
-      if (localY <= bestFg.top + TAB_HEADER_HEIGHT) {
+      if (localY <= bestEffTop + TAB_HEADER_HEIGHT) {
         const viewCount = bestFg.views.length;
         const approxTabWidth = 116;
-        const offsetX = Math.max(0, localX - bestFg.left - 44);
+        const offsetX = Math.max(0, localX - bestEffLeft - 44);
         const insertIdx = Math.min(
           viewCount,
           Math.max(
@@ -241,10 +260,10 @@ export function hitTestDockTarget(
         out.tabInsertIndex = insertIdx;
 
         const indicatorLeft = Math.min(
-          bestFg.left + bestFg.width - 8,
-          bestFg.left + 44 + insertIdx * approxTabWidth
+          bestEffLeft + bestEffWidth - 8,
+          bestEffLeft + 44 + insertIdx * approxTabWidth
         );
-        out.previewRect.top = bestFg.top + 4;
+        out.previewRect.top = bestEffTop + 4;
         out.previewRect.left = indicatorLeft;
         out.previewRect.width = 4;
         out.previewRect.height = TAB_HEADER_HEIGHT - 8;
@@ -255,10 +274,10 @@ export function hitTestDockTarget(
         out.kind = 'floating-group';
         out.groupId = bestFg.id;
         out.zone = 'center';
-        out.previewRect.top = bestFg.top;
-        out.previewRect.left = bestFg.left;
-        out.previewRect.width = bestFg.width;
-        out.previewRect.height = bestFg.height;
+        out.previewRect.top = bestEffTop;
+        out.previewRect.left = bestEffLeft;
+        out.previewRect.width = bestEffWidth;
+        out.previewRect.height = bestEffHeight;
       }
       return out;
     }

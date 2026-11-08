@@ -34,8 +34,29 @@ export interface ViewIconProps {
   className?: string;
 }
 
+/**
+ * 전달된 아이콘 값이 유효한 문자열 식별자, React 엘리먼트, 함수형 컴포넌트,
+ * 또는 React 특수 컴포넌트 객체(`forwardRef`, `memo` 등 `$$typeof: symbol`)인지 검증합니다.
+ * JSON 직렬화/역직렬화로 손상된 빈 객체(`{}`) 등을 걸러냅니다.
+ */
+export function isValidViewIconValue(name: unknown): boolean {
+  if (!name) return false;
+  if (typeof name === 'string') return name.trim().length > 0;
+  if ( typeof name === 'function') return true;
+  if (React.isValidElement(name)) return true;
+  if (
+    typeof name === 'object' &&
+    name !== null &&
+    '$$typeof' in name &&
+    typeof (name as { $$typeof?: unknown }).$$typeof === 'symbol'
+  ) {
+    return true;
+  }
+  return false;
+}
+
 export function ViewIcon({ name, className = 'rd-icon-md' }: ViewIconProps) {
-  if (!name) {
+  if (!name || !isValidViewIconValue(name)) {
     return <Layout className={className} />;
   }
   if (typeof name === 'string') {
@@ -51,14 +72,13 @@ export function ViewIcon({ name, className = 'rd-icon-md' }: ViewIconProps) {
   }
   if (
     typeof name === 'function' ||
-    (typeof name === 'object' && name !== null && '$$typeof' in name)
+    (typeof name === 'object' &&
+      name !== null &&
+      '$$typeof' in name &&
+      typeof (name as { $$typeof?: unknown }).$$typeof === 'symbol')
   ) {
     const CustomIcon = name as React.ComponentType<{ className?: string }>;
     return <CustomIcon className={className} />;
   }
-  return (
-    <span className={`rd-icon-wrap ${className}`}>
-      {name as React.ReactNode}
-    </span>
-  );
+  return <Layout className={className} />;
 }

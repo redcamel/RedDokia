@@ -101,6 +101,55 @@ export function solveLayoutGeometry(
   let sashCount = 0;
   const gapInset = islandGap > 0 ? Math.max(1, Math.round(islandGap * 0.5)) : 0;
 
+  function projectFloatingGroups(): void {
+    // SPEC 10, SPEC 47, SPEC 56: Zero-Unmount 플로팅 그룹의 활성 뷰 좌표를 단일 뷰 포털로 투영 (그리드 최대화 중에도 플로팅 창 컨텐츠 유지)
+    if (!floatingGroups || floatingGroups.length === 0) return;
+    for (let i = 0; i < floatingGroups.length; i++) {
+      const fg = floatingGroups[i];
+      if (!fg.activeViewId) continue;
+      const isMaximized = Boolean(fg.maximized);
+      const isRolledUp = Boolean(fg.collapsed && !isMaximized);
+      const effTop = isMaximized ? containerRect.top : fg.top;
+      const effLeft = isMaximized ? containerRect.left : fg.left;
+      const effWidth = isMaximized ? containerRect.width : fg.width;
+      const effHeight = isMaximized ? containerRect.height : fg.height;
+
+      const vTop = effTop + TAB_HEADER_HEIGHT;
+      const vLeft = effLeft + 1;
+      const vWidth = !isRolledUp && effWidth > 2 ? effWidth - 2 : 0;
+      const vHeight =
+        !isRolledUp && effHeight > TAB_HEADER_HEIGHT + 1
+          ? effHeight - TAB_HEADER_HEIGHT - 1
+          : 0;
+      const isVisible = !isRolledUp && vWidth > 0 && vHeight > 0;
+
+      const existingView = reuseInPlace ? viewRects[fg.activeViewId] : undefined;
+      if (existingView) {
+        existingView.top = vTop;
+        existingView.left = vLeft;
+        existingView.width = vWidth;
+        existingView.height = vHeight;
+        existingView.groupId = fg.id;
+        existingView.visible = isVisible;
+        existingView.floating = true;
+        existingView.drawer = false;
+        existingView.zOrder = fg.zOrder || i + 1;
+      } else {
+        viewRects[fg.activeViewId] = {
+          top: vTop,
+          left: vLeft,
+          width: vWidth,
+          height: vHeight,
+          groupId: fg.id,
+          visible: isVisible,
+          floating: true,
+          drawer: false,
+          zOrder: fg.zOrder || i + 1
+        };
+      }
+    }
+  }
+
   if (maximizedGroupId && rootNode) {
     function traverseMaximized(node: LayoutNode): void {
       if (node.type === 'group') {
@@ -184,6 +233,7 @@ export function solveLayoutGeometry(
     traverseMaximized(rootNode);
     if (sashes.length > 0) sashes.length = 0;
     if (intersections.length > 0) intersections.length = 0;
+    projectFloatingGroups();
     return out;
   }
 
@@ -808,53 +858,7 @@ export function solveLayoutGeometry(
     }
   }
 
-  // SPEC 10 & SPEC 47: Zero-Unmount 플로팅 그룹의 활성 뷰 좌표를 단일 뷰 포털로 투영 (Roll-up 접기 및 최대화 상태 지원)
-  if (floatingGroups && floatingGroups.length > 0) {
-    for (let i = 0; i < floatingGroups.length; i++) {
-      const fg = floatingGroups[i];
-      if (!fg.activeViewId) continue;
-      const isMaximized = Boolean(fg.maximized);
-      const isRolledUp = Boolean(fg.collapsed && !isMaximized);
-      const effTop = isMaximized ? containerRect.top : fg.top;
-      const effLeft = isMaximized ? containerRect.left : fg.left;
-      const effWidth = isMaximized ? containerRect.width : fg.width;
-      const effHeight = isMaximized ? containerRect.height : fg.height;
-
-      const vTop = effTop + TAB_HEADER_HEIGHT;
-      const vLeft = effLeft + 1;
-      const vWidth = !isRolledUp && effWidth > 2 ? effWidth - 2 : 0;
-      const vHeight =
-        !isRolledUp && effHeight > TAB_HEADER_HEIGHT + 1
-          ? effHeight - TAB_HEADER_HEIGHT - 1
-          : 0;
-      const isVisible = !isRolledUp && vWidth > 0 && vHeight > 0;
-
-      const existingView = reuseInPlace ? viewRects[fg.activeViewId] : undefined;
-      if (existingView) {
-        existingView.top = vTop;
-        existingView.left = vLeft;
-        existingView.width = vWidth;
-        existingView.height = vHeight;
-        existingView.groupId = fg.id;
-        existingView.visible = isVisible;
-        existingView.floating = true;
-        existingView.drawer = false;
-        existingView.zOrder = fg.zOrder || i + 1;
-      } else {
-        viewRects[fg.activeViewId] = {
-          top: vTop,
-          left: vLeft,
-          width: vWidth,
-          height: vHeight,
-          groupId: fg.id,
-          visible: isVisible,
-          floating: true,
-          drawer: false,
-          zOrder: fg.zOrder || i + 1
-        };
-      }
-    }
-  }
+  projectFloatingGroups();
 
   return out;
 }

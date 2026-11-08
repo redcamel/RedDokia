@@ -1,5 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { ChevronDown, ChevronUp, Maximize2, Minimize2, Pin, X } from 'lucide-react';
+import {
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Maximize2,
+  Minimize2,
+  Pin,
+  X
+} from 'lucide-react';
 import type {
   FloatingResizeDirection,
   RedDokiaController,
@@ -15,6 +23,9 @@ import type { TabContextMenuState } from './TabContextMenu';
 
 export interface FloatingWindowLayerProps {
   floatingGroups?: RedDokiaFloatingGroup[];
+  activeGroupId?: string;
+  openOverflowGroupId?: string | null;
+  setOpenOverflowGroupId?: React.Dispatch<React.SetStateAction<string | null>>;
   views: Record<string, RedDokiaViewSpec>;
   renamingViewId: string | null;
   setRenamingViewId: React.Dispatch<React.SetStateAction<string | null>>;
@@ -58,6 +69,9 @@ export interface FloatingWindowLayerProps {
  */
 export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
   floatingGroups,
+  activeGroupId,
+  openOverflowGroupId,
+  setOpenOverflowGroupId,
   views,
   renamingViewId,
   setRenamingViewId,
@@ -95,9 +109,11 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
   return (
     <>
       {floatingGroups.map(fg => {
-        const frameZ = 30 + (fg.zOrder || 1) * 2;
+        const frameZ = 30 + (fg.zOrder || 1) * 3;
+        const headerAndResizerZ = frameZ + 2;
         const isMaximized = Boolean(fg.maximized);
         const isCollapsed = Boolean(fg.collapsed) && !isMaximized;
+        const isActiveGroup = activeGroupId === fg.id;
         return (
           <section
             key={fg.id}
@@ -114,13 +130,19 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                 ? '100%'
                 : isCollapsed
                   ? TAB_HEADER_HEIGHT
-                  : fg.height,
-              zIndex: frameZ
+                  : fg.height
             }}
-            className="ws-themed-group rd-group rd-group--floating"
+            className={`ws-themed-group rd-group rd-group--floating ${
+              isActiveGroup ? 'rd-group--active' : ''
+            }`}
           >
             <div
-              style={{ height: TAB_HEADER_HEIGHT }}
+              style={{ zIndex: frameZ }}
+              className="ws-themed-group rd-floating__chrome"
+              aria-hidden="true"
+            />
+            <div
+              style={{ height: TAB_HEADER_HEIGHT, zIndex: headerAndResizerZ }}
               onPointerDown={e => handleFloatingWindowMoveDown(e, fg)}
               onDoubleClick={() => toggleFloatingMaximize?.(fg.id)}
               onWheel={e => {
@@ -353,6 +375,85 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                 onDoubleClick={e => e.stopPropagation()}
                 className="rd-tabbar__actions"
               >
+                {fg.views.length > 1 && setOpenOverflowGroupId && (
+                  <div className="rd-tabbar__overflow-wrap">
+                    <button
+                      type="button"
+                      onClick={e => {
+                        e.stopPropagation();
+                        setOpenOverflowGroupId(prev =>
+                          prev === fg.id ? null : fg.id
+                        );
+                      }}
+                      title={
+                        localeStrings?.overflowTabsTooltip ||
+                        '열려 있는 전체 탭 목록 보기'
+                      }
+                      className="rd-tabbar__overflow-btn ws-themed-muted"
+                    >
+                      <span>{fg.views.length}</span>
+                      <ChevronDown className="rd-icon-xs" />
+                    </button>
+
+                    {openOverflowGroupId === fg.id && (
+                      <div
+                        onClick={e => e.stopPropagation()}
+                        className="ws-themed-popover rd-tabbar__overflow-menu"
+                      >
+                        {fg.views.map(vId => {
+                          const spec = views[vId];
+                          const isAct = fg.activeViewId === vId;
+                          return (
+                            <div
+                              key={vId}
+                              onClick={() => {
+                                onActivateFloatingTab(fg.id, vId);
+                                setOpenOverflowGroupId(null);
+                              }}
+                              className="rd-tabbar__overflow-item"
+                            >
+                              <div className="rd-tabbar__overflow-item-left">
+                                <ViewIcon
+                                  name={spec?.icon}
+                                  className="rd-icon-sm rd-icon-accent"
+                                />
+                                <span
+                                  className={`rd-truncate ${
+                                    isAct ? 'rd-tab--active' : ''
+                                  } ${
+                                    spec?.preview ? 'rd-tab__title--preview' : ''
+                                  }`}
+                                >
+                                  {spec?.title || vId}
+                                </span>
+                                {spec?.dirty && (
+                                  <span className="rd-tab__dirty-dot" />
+                                )}
+                              </div>
+                              <div className="rd-tabbar__overflow-item-right">
+                                {isAct && (
+                                  <Check className="rd-icon-sm rd-icon-teal" />
+                                )}
+                                {spec?.closable !== false && !spec?.pinned && (
+                                  <button
+                                    type="button"
+                                    onClick={e => {
+                                      e.stopPropagation();
+                                      closeViewById(vId);
+                                    }}
+                                    className="rd-tabbar__overflow-close"
+                                  >
+                                    <X className="rd-icon-xs" />
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
                 {toggleFloatingCollapse && !isMaximized && (
                   <button
                     type="button"
@@ -447,34 +548,42 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
             {!isMaximized && !isCollapsed && (
               <>
                 <div
+                  style={{ zIndex: headerAndResizerZ }}
                   onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 'n')}
                   className="rd-floating__resizer rd-floating__resizer--n"
                 />
                 <div
+                  style={{ zIndex: headerAndResizerZ }}
                   onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 's')}
                   className="rd-floating__resizer rd-floating__resizer--s"
                 />
                 <div
+                  style={{ zIndex: headerAndResizerZ }}
                   onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 'w')}
                   className="rd-floating__resizer rd-floating__resizer--w"
                 />
                 <div
+                  style={{ zIndex: headerAndResizerZ }}
                   onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 'e')}
                   className="rd-floating__resizer rd-floating__resizer--e"
                 />
                 <div
+                  style={{ zIndex: headerAndResizerZ }}
                   onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 'nw')}
                   className="rd-floating__resizer rd-floating__resizer--nw"
                 />
                 <div
+                  style={{ zIndex: headerAndResizerZ }}
                   onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 'ne')}
                   className="rd-floating__resizer rd-floating__resizer--ne"
                 />
                 <div
+                  style={{ zIndex: headerAndResizerZ }}
                   onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 'sw')}
                   className="rd-floating__resizer rd-floating__resizer--sw"
                 />
                 <div
+                  style={{ zIndex: headerAndResizerZ }}
                   onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 'se')}
                   title="드래그하여 플로팅 창 크기 조절 (8방향 지원)"
                   className="rd-floating__resizer rd-floating__resizer--se"

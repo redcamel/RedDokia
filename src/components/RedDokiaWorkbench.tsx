@@ -3,10 +3,12 @@ import React, {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState
 } from 'react';
+import { createPortal } from 'react-dom';
 import { Check } from 'lucide-react';
 import type {
   DockZone,
@@ -73,7 +75,7 @@ import { useFloatingWindowHandlers } from '../hooks/useFloatingWindowHandlers';
 import { useFloatingAndPopoutActions } from '../hooks/useFloatingAndPopoutActions';
 import { useDockDragSession } from '../hooks/useDockDragSession';
 import { useDrawerResizeHandlers } from '../hooks/useDrawerResizeHandlers';
-import { ViewIcon } from './ViewIcon';
+import { isValidViewIconValue, ViewIcon } from './ViewIcon';
 import { WorkbenchTopBar } from './WorkbenchTopBar';
 import { WorkbenchEdgeBar } from './WorkbenchEdgeBar';
 import { WorkbenchStatusBar } from './WorkbenchStatusBar';
@@ -192,11 +194,40 @@ export const RedDokiaWorkbench = forwardRef<
   const dynamicRenderMapRef = useRef<
     Record<string, ((props: any) => React.ReactNode) | undefined>
   >({});
+  const dynamicIconMapRef = useRef<
+    Record<
+      string,
+      | string
+      | React.ReactNode
+      | React.ComponentType<{ className?: string }>
+      | undefined
+    >
+  >({});
   const workbenchContainerRef = useRef<HTMLElement | null>(null);
   const groupDomRefs = useRef<Record<string, HTMLElement | null>>({});
   const floatingGroupDomRefs = useRef<Record<string, HTMLElement | null>>({});
   const tabListDomRefs = useRef<Record<string, HTMLElement | null>>({});
   const viewDomRefs = useRef<Record<string, HTMLElement | null>>({});
+  const viewHostElementsRef = useRef<Record<string, HTMLDivElement | null>>({});
+  const [popoutDimsMap, setPopoutDimsMap] = useState<
+    Record<string, { width: number; height: number }>
+  >({});
+
+  const getOrCreateViewHostElement = useCallback(
+    (vId: string): HTMLDivElement | null => {
+      if (typeof document === 'undefined') return null;
+      let hostEl = viewHostElementsRef.current[vId];
+      if (!hostEl) {
+        hostEl = document.createElement('div');
+        hostEl.className = 'rd-view-host';
+        hostEl.style.width = '100%';
+        hostEl.style.height = '100%';
+        viewHostElementsRef.current[vId] = hostEl;
+      }
+      return hostEl;
+    },
+    []
+  );
   const sashDomRefs = useRef<Record<string, HTMLElement | null>>({});
   const cornerSashDomRefs = useRef<Record<string, HTMLElement | null>>({});
   const dropPreviewDomRef = useRef<HTMLDivElement | null>(null);
@@ -217,7 +248,9 @@ export const RedDokiaWorkbench = forwardRef<
   const cleanupViewRefs = useCallback((vId: string) => {
     delete dynamicComponentMapRef.current[vId];
     delete dynamicRenderMapRef.current[vId];
+    delete dynamicIconMapRef.current[vId];
     delete viewDomRefs.current[vId];
+    delete viewHostElementsRef.current[vId];
     delete prevViewDimsRef.current[vId];
   }, []);
 
@@ -336,11 +369,23 @@ export const RedDokiaWorkbench = forwardRef<
           : undefined;
       const directComp = dynamicComponentMapRef.current[viewId];
       const directRender = dynamicRenderMapRef.current[viewId];
+      const directIcon = dynamicIconMapRef.current[viewId];
+      const validPatchIcon = isValidViewIconValue(patch.icon)
+        ? patch.icon
+        : undefined;
 
       if (base) {
         merged[viewId] = {
           ...base,
           ...patch,
+          icon:
+            validPatchIcon !== undefined
+              ? validPatchIcon
+              : directIcon !== undefined
+              ? directIcon
+              : base.icon !== undefined
+              ? base.icon
+              : template?.icon,
           params:
             patch.params !== undefined
               ? { ...(base.params || {}), ...patch.params }
@@ -353,7 +398,12 @@ export const RedDokiaWorkbench = forwardRef<
           id: viewId,
           templateId: patch.templateId,
           title: patch.title || template?.title || viewId,
-          icon: patch.icon !== undefined ? patch.icon : template?.icon,
+          icon:
+            validPatchIcon !== undefined
+              ? validPatchIcon
+              : directIcon !== undefined
+              ? directIcon
+              : template?.icon,
           defaultRole: patch.defaultRole || template?.defaultRole || 'document',
           badge: patch.badge !== undefined ? patch.badge : template?.badge,
           closable: patch.closable !== undefined ? patch.closable : true,
@@ -825,6 +875,9 @@ export const RedDokiaWorkbench = forwardRef<
       if (options?.render) {
         dynamicRenderMapRef.current[viewId] = options.render;
       }
+      if (options?.icon !== undefined && isValidViewIconValue(options.icon)) {
+        dynamicIconMapRef.current[viewId] = options.icon;
+      }
 
       setPopoutWindows(prev => prev.filter(p => p.viewId !== viewId));
       recordMruView(viewId);
@@ -952,6 +1005,9 @@ export const RedDokiaWorkbench = forwardRef<
 
   const updateViewMetadata = useCallback(
     (viewId: string, patch: RedDokiaViewMetadataPatch) => {
+      if (patch.icon !== undefined && isValidViewIconValue(patch.icon)) {
+        dynamicIconMapRef.current[viewId] = patch.icon;
+      }
       setLayoutState(prev => {
         const existing = prev.runtimeViews?.[viewId] || {};
         const mergedPatch: RedDokiaViewMetadataPatch = {
@@ -1460,6 +1516,7 @@ export const RedDokiaWorkbench = forwardRef<
   const resetLayout = useCallback(() => {
     dynamicComponentMapRef.current = {};
     dynamicRenderMapRef.current = {};
+    dynamicIconMapRef.current = {};
     setPopoutWindows([]);
     setLayoutState(prev => ({
       ...prev,
@@ -1489,6 +1546,9 @@ export const RedDokiaWorkbench = forwardRef<
       }
       if (spec.render) {
         dynamicRenderMapRef.current[spec.id] = spec.render;
+      }
+      if (spec.icon !== undefined && isValidViewIconValue(spec.icon)) {
+        dynamicIconMapRef.current[spec.id] = spec.icon;
       }
       if (options?.open !== false) {
         openViewInDocumentGroup(spec.id, {
@@ -1715,6 +1775,9 @@ export const RedDokiaWorkbench = forwardRef<
         toggleFloatingMaximize(floatingId),
       popoutView: (viewId: string, rect?: Partial<Rect>) =>
         popoutView(viewId, rect),
+      getPopoutViewIds: () => popoutWindows.map(pw => pw.viewId),
+      dockBackPopoutView: (viewId: string, preferredGroupId?: string) =>
+        openViewInDocumentGroup(viewId, preferredGroupId),
       swapGroups: (sourceGroupId: string, targetGroupId: string) =>
         swapGroups(sourceGroupId, targetGroupId),
       focusAdjacentGroup: (direction: 'left' | 'right' | 'up' | 'down') =>
@@ -1977,13 +2040,16 @@ export const RedDokiaWorkbench = forwardRef<
 
     const popoutSet = new Set<string>();
     for (let i = 0; i < popoutWindows.length; i++) {
-      popoutSet.add(popoutWindows[i].viewId);
+      const pvId = popoutWindows[i].viewId;
+      popoutSet.add(pvId);
+      activeSet.add(pvId);
     }
 
     for (const trackedId of activeSet) {
       if (!openSet.has(trackedId) && !popoutSet.has(trackedId)) {
         activeSet.delete(trackedId);
         delete viewDomRefs.current[trackedId];
+        delete viewHostElementsRef.current[trackedId];
         delete prevViewDimsRef.current[trackedId];
       }
     }
@@ -1991,7 +2057,7 @@ export const RedDokiaWorkbench = forwardRef<
     const result: string[] = [];
     for (let i = 0; i < viewIds.length; i++) {
       const vId = viewIds[i];
-      if (openSet.has(vId) && activeSet.has(vId)) {
+      if ((openSet.has(vId) || popoutSet.has(vId)) && activeSet.has(vId)) {
         result.push(vId);
       }
     }
@@ -2003,6 +2069,20 @@ export const RedDokiaWorkbench = forwardRef<
     views,
     viewIds
   ]);
+
+  // SPEC 58: 팝아웃 창에서 메인 윈도우로 복귀하거나 마운트 상태가 갱신될 때 영구 뷰 DOM 호스트를 메인 프레임에 재장착
+  useLayoutEffect(() => {
+    const popoutSet = new Set(popoutWindows.map(pw => pw.viewId));
+    for (let i = 0; i < mountedViewIds.length; i++) {
+      const vId = mountedViewIds[i];
+      if (popoutSet.has(vId)) continue;
+      const frameEl = viewDomRefs.current[vId];
+      const hostEl = getOrCreateViewHostElement(vId);
+      if (frameEl && hostEl && hostEl.parentNode !== frameEl) {
+        frameEl.appendChild(hostEl);
+      }
+    }
+  }, [mountedViewIds, popoutWindows, getOrCreateViewHostElement]);
 
   const groupRectList = useMemo(
     () => Object.values(geometry.groupRects),
@@ -2202,6 +2282,7 @@ export const RedDokiaWorkbench = forwardRef<
               key={gRect.node.id}
               groupRect={gRect}
               isMaximized={layoutState.maximizedGroupId === gRect.node.id}
+              isActiveGroup={layoutState.activeGroupId === gRect.node.id}
               views={views}
               openOverflowGroupId={openOverflowGroupId}
               setOpenOverflowGroupId={setOpenOverflowGroupId}
@@ -2233,9 +2314,12 @@ export const RedDokiaWorkbench = forwardRef<
             />
           ))}
 
-          {/* SPEC 10 & SPEC 14: Zero-Unmount 플로팅 패널 크롬 레이어 */}
+          {/* SPEC 10, SPEC 14, SPEC 57, SPEC 59: Zero-Unmount 플로팅 패널 크롬 레이어 */}
           <FloatingWindowLayer
             floatingGroups={layoutState.floatingGroups}
+            activeGroupId={layoutState.activeGroupId}
+            openOverflowGroupId={openOverflowGroupId}
+            setOpenOverflowGroupId={setOpenOverflowGroupId}
             views={views}
             renamingViewId={renamingViewId}
             setRenamingViewId={setRenamingViewId}
@@ -2261,15 +2345,28 @@ export const RedDokiaWorkbench = forwardRef<
             toggleFloatingMaximize={toggleFloatingMaximize}
           />
 
-          {/* 단일 평면 Zero-Unmount 뷰 포털 */}
+          {/* 단일 평면 Zero-Unmount 뷰 포털 (SPEC 57 & SPEC 58: Cross-Window 영구 DOM 호스트 및 뷰 바디 클릭 포커스 라우팅) */}
           <div className="rd-workbench__viewport-layer">
             {mountedViewIds.map(viewId => {
+              const popoutEntry = popoutWindows.find(
+                pw => pw.viewId === viewId
+              );
+              const isPoppedOut = Boolean(popoutEntry);
               const vRect = geometry.viewRects[viewId];
-              const isVisible = Boolean(vRect && vRect.visible);
-              const vWidth = vRect ? vRect.width : 0;
-              const vHeight = vRect ? vRect.height : 0;
+              const isVisible = Boolean(!isPoppedOut && vRect && vRect.visible);
+              const popoutDims = popoutDimsMap[viewId];
+              const vWidth = isPoppedOut
+                ? popoutDims?.width ?? popoutEntry!.width
+                : vRect
+                  ? vRect.width
+                  : 0;
+              const vHeight = isPoppedOut
+                ? popoutDims?.height ?? Math.max(120, popoutEntry!.height - 36)
+                : vRect
+                  ? vRect.height
+                  : 0;
               const vZIndex = vRect?.floating
-                ? 31 + (vRect.zOrder || 1) * 2
+                ? 31 + (vRect.zOrder || 1) * 3
                 : vRect?.drawer
                   ? 29
                   : 10;
@@ -2279,14 +2376,27 @@ export const RedDokiaWorkbench = forwardRef<
                 viewId,
                 viewSpec: spec,
                 params: spec?.params,
-                groupId: vRect ? vRect.groupId : null,
-                isActive: isVisible,
+                groupId: isPoppedOut
+                  ? `popout-${viewId}`
+                  : vRect
+                    ? vRect.groupId
+                    : null,
+                isActive: isPoppedOut || isVisible,
                 width: vWidth,
                 height: vHeight,
                 layoutState,
                 geometry,
                 controller
               };
+              const hostEl = getOrCreateViewHostElement(viewId);
+              const viewNode = ViewComponent ? (
+                <ViewComponent {...viewRenderProps} />
+              ) : spec?.render ? (
+                spec.render(viewRenderProps)
+              ) : renderView ? (
+                renderView(viewRenderProps)
+              ) : null;
+
               return (
                 <div
                   key={viewId}
@@ -2294,28 +2404,37 @@ export const RedDokiaWorkbench = forwardRef<
                   role="tabpanel"
                   aria-labelledby={`reddokia-tab-${viewId}`}
                   aria-hidden={!isVisible}
+                  onPointerDown={() => {
+                    if (vRect?.floating && vRect.groupId) {
+                      promoteFloatingWindowFocus(vRect.groupId);
+                    } else if (vRect?.groupId) {
+                      handleActivateGroup(vRect.groupId);
+                    }
+                  }}
                   ref={el => {
                     viewDomRefs.current[viewId] = el;
+                    if (
+                      el &&
+                      hostEl &&
+                      !isPoppedOut &&
+                      hostEl.parentNode !== el
+                    ) {
+                      el.appendChild(hostEl);
+                    }
                   }}
                   style={{
                     position: 'absolute',
                     top: vRect ? vRect.top : 0,
                     left: vRect ? vRect.left : 0,
-                    width: vWidth,
-                    height: vHeight,
+                    width: isPoppedOut ? 0 : vWidth,
+                    height: isPoppedOut ? 0 : vHeight,
                     zIndex: vZIndex,
                     visibility: isVisible ? 'visible' : 'hidden',
                     pointerEvents: isVisible ? 'auto' : 'none'
                   }}
                   className="reddokia-view-frame rd-workbench__view-frame"
                 >
-                  {ViewComponent ? (
-                    <ViewComponent {...viewRenderProps} />
-                  ) : spec?.render ? (
-                    spec.render(viewRenderProps)
-                  ) : renderView ? (
-                    renderView(viewRenderProps)
-                  ) : null}
+                  {hostEl ? createPortal(viewNode, hostEl, viewId) : viewNode}
                 </div>
               );
             })}
@@ -2386,6 +2505,9 @@ export const RedDokiaWorkbench = forwardRef<
           bottomBarEnabled={layoutState.edgeBars.bottom}
           edgeGroups={edgeGroups}
           edgeBucketDomRefs={edgeBucketDomRefs}
+          views={views}
+          localeStrings={localeStrings}
+          popoutWindows={popoutWindows}
           activeGroupId={layoutState.activeGroupId}
           activeViewTitle={activeViewTitle}
           visibleGroupCount={visibleGroupCount}
@@ -2393,6 +2515,9 @@ export const RedDokiaWorkbench = forwardRef<
           containerSize={containerSize}
           controller={controller}
           toggleEdgeSlot={toggleEdgeSlot}
+          onActivateOrToggleEdgeView={handleActivateOrToggleEdgeView}
+          onDockBackPopoutView={vId => openViewInDocumentGroup(vId)}
+          startDockDragSession={startDockDragSession}
           renderStatusBarRight={renderStatusBarRight}
         />
       )}
@@ -2448,10 +2573,9 @@ export const RedDokiaWorkbench = forwardRef<
         />
       )}
 
-      {/* SPEC 20: 멀티 모니터 네이티브 브라우저 팝아웃 윈도우 포털 */}
+      {/* SPEC 20 & SPEC 58: 멀티 모니터 Cross-Window Zero-Unmount 브라우저 팝아웃 윈도우 포털 */}
       {popoutWindows.map(pw => {
         const spec = views[pw.viewId];
-        const ViewComponent = spec?.component;
         return (
           <PopoutWindowPortal
             key={pw.viewId}
@@ -2461,33 +2585,18 @@ export const RedDokiaWorkbench = forwardRef<
             activeTheme={activeTheme}
             rootCssVars={rootCssVars}
             localeStrings={localeStrings}
+            viewHostEl={getOrCreateViewHostElement(pw.viewId)}
+            fallbackFrameEl={viewDomRefs.current[pw.viewId]}
             onDockBack={vId => openViewInDocumentGroup(vId)}
-            onPopoutResize={(vId, w, h) =>
-              emitSingleViewResize(vId, `popout-${vId}`, 0, 0, w, h)
-            }
-          >
-            {dims => {
-              const popoutRenderProps = {
-                viewId: pw.viewId,
-                viewSpec: spec,
-                params: spec?.params,
-                groupId: `popout-${pw.viewId}`,
-                isActive: true,
-                width: dims.width,
-                height: dims.height,
-                layoutState,
-                geometry,
-                controller
-              };
-              return ViewComponent ? (
-                <ViewComponent {...popoutRenderProps} />
-              ) : spec?.render ? (
-                spec.render(popoutRenderProps)
-              ) : renderView ? (
-                renderView(popoutRenderProps)
-              ) : null;
+            onPopoutResize={(vId, w, h) => {
+              setPopoutDimsMap(prev => {
+                const cur = prev[vId];
+                if (cur && cur.width === w && cur.height === h) return prev;
+                return { ...prev, [vId]: { width: w, height: h } };
+              });
+              emitSingleViewResize(vId, `popout-${vId}`, 0, 0, w, h);
             }}
-          </PopoutWindowPortal>
+          />
         );
       })}
 

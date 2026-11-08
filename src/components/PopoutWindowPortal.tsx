@@ -14,13 +14,17 @@ export interface PopoutWindowPortalProps {
   activeTheme: RedDokiaTheme;
   rootCssVars: React.CSSProperties;
   localeStrings?: RedDokiaLocaleStrings;
+  /** SPEC 58: Cross-Window Zero-Unmount를 위한 영구 뷰 DOM 호스트 엘리먼트 */
+  viewHostEl?: HTMLElement | null;
+  /** 팝아웃 종료 시 viewHostEl을 즉시 복귀시킬 메인 윈도우 프레임 엘리먼트 */
+  fallbackFrameEl?: HTMLElement | null;
   onDockBack: (viewId: string) => void;
   onPopoutResize: (viewId: string, width: number, height: number) => void;
-  children: (dimensions: { width: number; height: number }) => React.ReactNode;
+  children?: (dimensions: { width: number; height: number }) => React.ReactNode;
 }
 
 /**
- * SPEC 20: 멀티 모니터 분리를 위한 네이티브 브라우저 팝아웃 윈도우(`window.open` + `createPortal`)
+ * SPEC 20 & SPEC 58: 멀티 모니터 분리를 위한 Cross-Window Zero-Unmount 네이티브 브라우저 팝아웃 윈도우(`window.open` + 영구 DOM 호스트 이관)
  */
 export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
   popout,
@@ -29,6 +33,8 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
   activeTheme,
   rootCssVars,
   localeStrings,
+  viewHostEl,
+  fallbackFrameEl,
   onDockBack,
   onPopoutResize,
   children
@@ -161,6 +167,14 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
       win.removeEventListener('resize', handleResize);
       win.removeEventListener('beforeunload', handleUnload);
       window.removeEventListener('beforeunload', handleParentUnload);
+      // SPEC 58: 팝아웃 창을 닫기 직전에 영구 뷰 호스트 DOM을 메인 윈도우 프레임으로 안전하게 복귀
+      if (viewHostEl && fallbackFrameEl && viewHostEl.parentNode !== fallbackFrameEl) {
+        try {
+          fallbackFrameEl.appendChild(viewHostEl);
+        } catch {
+          // Ignore cross-document adoption edge errors
+        }
+      }
       if (!win.closed) {
         win.close();
       }
@@ -197,8 +211,15 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
           {localeStrings?.dockBackToMainWindow || 'Dock Back to Main Window'}
         </button>
       </header>
-      <div className="ws-themed-editor rd-popout__body">
-        {children(size)}
+      <div
+        ref={bodyEl => {
+          if (bodyEl && viewHostEl && viewHostEl.parentNode !== bodyEl) {
+            bodyEl.appendChild(viewHostEl);
+          }
+        }}
+        className="ws-themed-editor rd-popout__body"
+      >
+        {children ? children(size) : null}
       </div>
     </div>,
     containerEl

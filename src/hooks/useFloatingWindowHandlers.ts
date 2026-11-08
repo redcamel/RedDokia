@@ -135,7 +135,53 @@ export function computeMagneticFloatingSnap(
 }
 
 /**
- * SPEC 10, SPEC 14, SPEC 19, SPEC 47: 플로팅 창 포커스 승격, 마그네틱 스냅 이동 및 8방향 리사이즈 Direct-DOM 컨트롤러 훅
+ * SPEC 57: 플로팅 윈도우들의 zOrder를 항상 1..N 범위로 정규화하여
+ * 오버레이(드롭 프리뷰, 도킹 나침반, 컨텍스트 메뉴, 모달)의 z-index 침범을 원천 차단합니다.
+ */
+export function normalizeFloatingZOrders(
+  floatingGroups: readonly RedDokiaFloatingGroup[] | undefined,
+  topFloatingId?: string
+): RedDokiaFloatingGroup[] | undefined {
+  if (!floatingGroups || floatingGroups.length === 0) return undefined;
+  const len = floatingGroups.length;
+  const indices: number[] = new Array(len);
+  for (let i = 0; i < len; i++) {
+    indices[i] = i;
+  }
+  indices.sort((a, b) => {
+    const fgA = floatingGroups[a];
+    const fgB = floatingGroups[b];
+    const isTopA = topFloatingId && fgA.id === topFloatingId ? 1 : 0;
+    const isTopB = topFloatingId && fgB.id === topFloatingId ? 1 : 0;
+    if (isTopA !== isTopB) return isTopA - isTopB;
+    const zDiff = (fgA.zOrder || 0) - (fgB.zOrder || 0);
+    return zDiff !== 0 ? zDiff : a - b;
+  });
+
+  const targetZByIndex: number[] = new Array(len);
+  let anyChanged = false;
+  for (let rank = 0; rank < len; rank++) {
+    const idx = indices[rank];
+    const nextZ = rank + 1;
+    targetZByIndex[idx] = nextZ;
+    if (floatingGroups[idx].zOrder !== nextZ) {
+      anyChanged = true;
+    }
+  }
+
+  if (!anyChanged) {
+    return floatingGroups as RedDokiaFloatingGroup[];
+  }
+
+  return floatingGroups.map((fg, idx) =>
+    fg.zOrder === targetZByIndex[idx]
+      ? fg
+      : { ...fg, zOrder: targetZByIndex[idx] }
+  );
+}
+
+/**
+ * SPEC 10, SPEC 14, SPEC 19, SPEC 47, SPEC 56, SPEC 57: 플로팅 창 포커스 승격, 마그네틱 스냅 이동 및 8방향 리사이즈 Direct-DOM 컨트롤러 훅
  */
 export function useFloatingWindowHandlers({
   containerSize,
@@ -149,17 +195,15 @@ export function useFloatingWindowHandlers({
   const promoteFloatingWindowFocus = useCallback(
     (floatingId: string) => {
       setLayoutState(prev => {
-        if (!prev.floatingGroups) return prev;
-        let maxZ = 0;
-        for (let i = 0; i < prev.floatingGroups.length; i++) {
-          if (prev.floatingGroups[i].zOrder > maxZ) {
-            maxZ = prev.floatingGroups[i].zOrder;
-          }
+        if (!prev.floatingGroups || prev.floatingGroups.length === 0) {
+          return prev;
         }
-        const target = prev.floatingGroups.find(item => item.id === floatingId);
+        const normalized = normalizeFloatingZOrders(
+          prev.floatingGroups,
+          floatingId
+        );
         if (
-          target &&
-          target.zOrder === maxZ &&
+          normalized === prev.floatingGroups &&
           prev.activeGroupId === floatingId
         ) {
           return prev;
@@ -167,9 +211,7 @@ export function useFloatingWindowHandlers({
         return {
           ...prev,
           activeGroupId: floatingId,
-          floatingGroups: prev.floatingGroups.map(item =>
-            item.id === floatingId ? { ...item, zOrder: maxZ + 1 } : item
-          )
+          floatingGroups: normalized
         };
       });
     },
@@ -190,9 +232,6 @@ export function useFloatingWindowHandlers({
       e.stopPropagation();
 
       promoteFloatingWindowFocus(fg.id);
-      if (typeof document !== 'undefined') {
-        document.body.setAttribute('data-reddokia-dragging', 'true');
-      }
       if (fg.maximized) return;
 
       if (typeof document !== 'undefined') {
@@ -268,6 +307,8 @@ export function useFloatingWindowHandlers({
         }
         window.removeEventListener('pointermove', onPointerMove);
         window.removeEventListener('pointerup', onPointerUp);
+        window.removeEventListener('pointercancel', onPointerUp);
+        window.removeEventListener('blur', onPointerUp);
         setLayoutState(prev => ({
           ...prev,
           floatingGroups: prev.floatingGroups?.map(item =>
@@ -278,6 +319,8 @@ export function useFloatingWindowHandlers({
 
       window.addEventListener('pointermove', onPointerMove);
       window.addEventListener('pointerup', onPointerUp);
+      window.addEventListener('pointercancel', onPointerUp);
+      window.addEventListener('blur', onPointerUp);
     },
     [
       containerSize,
@@ -395,6 +438,8 @@ export function useFloatingWindowHandlers({
         }
         window.removeEventListener('pointermove', onPointerMove);
         window.removeEventListener('pointerup', onPointerUp);
+        window.removeEventListener('pointercancel', onPointerUp);
+        window.removeEventListener('blur', onPointerUp);
         setLayoutState(prev => ({
           ...prev,
           floatingGroups: prev.floatingGroups?.map(item =>
@@ -413,6 +458,8 @@ export function useFloatingWindowHandlers({
 
       window.addEventListener('pointermove', onPointerMove);
       window.addEventListener('pointerup', onPointerUp);
+      window.addEventListener('pointercancel', onPointerUp);
+      window.addEventListener('blur', onPointerUp);
     },
     [
       containerSize,

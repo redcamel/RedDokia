@@ -17,6 +17,7 @@ import {
   dockGroupToTargetInTree,
   reorderGroupViewInTree
 } from '../core/treeOps';
+import { normalizeFloatingZOrders } from './useFloatingWindowHandlers';
 
 export interface UseDockDragSessionParams {
   containerSize: { width: number; height: number };
@@ -186,8 +187,8 @@ export function useDockDragSession({
             ) {
               const fg = liveStateRef.current.floatingGroups[i];
               if (fg.id === hit.groupId) {
-                hostLeft = fg.left;
-                hostWidth = fg.width;
+                hostLeft = fg.maximized ? 0 : fg.left;
+                hostWidth = fg.maximized ? containerSize.width : fg.width;
                 break;
               }
             }
@@ -374,6 +375,8 @@ export function useDockDragSession({
         }
         window.removeEventListener('pointermove', onPointerMove);
         window.removeEventListener('pointerup', onPointerUp);
+        window.removeEventListener('pointercancel', onPointerCancelOrBlur);
+        window.removeEventListener('blur', onPointerCancelOrBlur);
         window.removeEventListener('keydown', onKeyChange);
         window.removeEventListener('keyup', onKeyChange);
 
@@ -393,6 +396,15 @@ export function useDockDragSession({
         }
         const ghostEl = dragGhostDomRef.current;
         if (ghostEl) ghostEl.style.display = 'none';
+      };
+
+      const onPointerCancelOrBlur = () => {
+        const wasDragging = isDragging;
+        isDragging = false;
+        hideDragOverlaysAndCleanup();
+        if (wasDragging) {
+          setDraggingTabInfo(null);
+        }
       };
 
       const onKeyChange = (keyEvent: KeyboardEvent) => {
@@ -522,18 +534,21 @@ export function useDockDragSession({
             for (let i = 0; i < cleaned.length; i++) {
               if (cleaned[i].zOrder > maxZ) maxZ = cleaned[i].zOrder;
             }
-            const mergedFloating = cleaned.map(fg => {
-              if (fg.id !== targetFloatingId) return fg;
-              const nextViews = fg.views.includes(viewId)
-                ? fg.views
-                : [...fg.views, viewId];
-              return {
-                ...fg,
-                views: nextViews,
-                activeViewId: viewId,
-                zOrder: maxZ + 1
-              };
-            });
+            const mergedFloating = normalizeFloatingZOrders(
+              cleaned.map(fg => {
+                if (fg.id !== targetFloatingId) return fg;
+                const nextViews = fg.views.includes(viewId)
+                  ? fg.views
+                  : [...fg.views, viewId];
+                return {
+                  ...fg,
+                  views: nextViews,
+                  activeViewId: viewId,
+                  zOrder: maxZ + 1
+                };
+              }),
+              targetFloatingId
+            );
             return {
               ...prev,
               activeGroupId: targetFloatingId,
@@ -625,13 +640,16 @@ export function useDockDragSession({
                 });
               }
 
+              const normalizedFloating = normalizeFloatingZOrders(
+                nextFloating,
+                targetGroupId
+              );
               return {
                 ...prev,
                 activeGroupId: targetGroupId,
                 maximizedGroupId: null,
                 rootGrid: nextRoot,
-                floatingGroups:
-                  nextFloating.length > 0 ? nextFloating : undefined
+                floatingGroups: normalizedFloating
               };
             }
 
@@ -662,6 +680,8 @@ export function useDockDragSession({
 
       window.addEventListener('pointermove', onPointerMove);
       window.addEventListener('pointerup', onPointerUp);
+      window.addEventListener('pointercancel', onPointerCancelOrBlur);
+      window.addEventListener('blur', onPointerCancelOrBlur);
       window.addEventListener('keydown', onKeyChange);
       window.addEventListener('keyup', onKeyChange);
     },

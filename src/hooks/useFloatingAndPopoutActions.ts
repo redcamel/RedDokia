@@ -13,6 +13,7 @@ import {
   openViewInDocumentGroupInTree,
   resolveNextActiveViewByMru
 } from '../core/treeOps';
+import { normalizeFloatingZOrders } from './useFloatingWindowHandlers';
 
 export interface UseFloatingAndPopoutActionsParams {
   containerSize: { width: number; height: number };
@@ -68,7 +69,7 @@ export function useFloatingAndPopoutActions({
           });
         }
       }
-      return next.length > 0 ? next : undefined;
+      return next.length > 0 ? normalizeFloatingZOrders(next) : undefined;
     },
     [mruViewsRef]
   );
@@ -112,8 +113,9 @@ export function useFloatingAndPopoutActions({
             Math.round((containerSize.width - w) * 0.5) + offsetStep
           );
 
+        const newId = `float-${Date.now().toString(36).slice(-4)}`;
         const newFg: RedDokiaFloatingGroup = {
-          id: `float-${Date.now().toString(36).slice(-4)}`,
+          id: newId,
           top,
           left,
           width: w,
@@ -125,9 +127,13 @@ export function useFloatingAndPopoutActions({
 
         return {
           ...prev,
+          activeGroupId: newId,
           maximizedGroupId: null,
           rootGrid: nextRoot,
-          floatingGroups: [...cleanedFloating, newFg]
+          floatingGroups: normalizeFloatingZOrders(
+            [...cleanedFloating, newFg],
+            newId
+          )
         };
       });
       showToast(
@@ -216,7 +222,10 @@ export function useFloatingAndPopoutActions({
           activeGroupId: fgId,
           maximizedGroupId: null,
           rootGrid: extracted.rootGrid,
-          floatingGroups: [...cleanedFloating, newFg]
+          floatingGroups: normalizeFloatingZOrders(
+            [...cleanedFloating, newFg],
+            fgId
+          )
         };
       });
       if (createdFloatingId) {
@@ -282,7 +291,9 @@ export function useFloatingAndPopoutActions({
           activeGroupId: lastActiveGroupId,
           rootGrid: nextRoot,
           floatingGroups:
-            remainingFloating.length > 0 ? remainingFloating : undefined
+            remainingFloating.length > 0
+              ? normalizeFloatingZOrders(remainingFloating)
+              : undefined
         };
       });
     },

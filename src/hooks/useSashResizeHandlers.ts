@@ -108,7 +108,7 @@ export function useSashResizeHandlers({
           el.style.width = `${vRect.width}px`;
           el.style.height = `${vRect.height}px`;
           el.style.zIndex = String(
-            vRect.floating ? 31 + (vRect.zOrder || 1) * 2 : vRect.drawer ? 29 : 10
+            vRect.floating ? 31 + (vRect.zOrder || 1) * 3 : vRect.drawer ? 29 : 10
           );
           el.style.visibility = 'visible';
           el.style.pointerEvents = 'auto';
@@ -201,6 +201,8 @@ export function useSashResizeHandlers({
         }
         window.removeEventListener('pointermove', onPointerMove);
         window.removeEventListener('pointerup', onPointerUp);
+        window.removeEventListener('pointercancel', onPointerUp);
+        window.removeEventListener('blur', onPointerUp);
         setLayoutState(prev => ({
           ...prev,
           rootGrid:
@@ -211,6 +213,8 @@ export function useSashResizeHandlers({
 
       window.addEventListener('pointermove', onPointerMove);
       window.addEventListener('pointerup', onPointerUp);
+      window.addEventListener('pointercancel', onPointerUp);
+      window.addEventListener('blur', onPointerUp);
     },
     [liveTreeRef, nodeRects, applyFastDomGeometry, setLayoutState, fallbackTreeFactory]
   );
@@ -270,6 +274,8 @@ export function useSashResizeHandlers({
         }
         window.removeEventListener('pointermove', onPointerMove);
         window.removeEventListener('pointerup', onPointerUp);
+        window.removeEventListener('pointercancel', onPointerUp);
+        window.removeEventListener('blur', onPointerUp);
         setLayoutState(prev => ({
           ...prev,
           rootGrid:
@@ -280,6 +286,8 @@ export function useSashResizeHandlers({
 
       window.addEventListener('pointermove', onPointerMove);
       window.addEventListener('pointerup', onPointerUp);
+      window.addEventListener('pointercancel', onPointerUp);
+      window.addEventListener('blur', onPointerUp);
     },
     [liveTreeRef, nodeRects, applyFastDomGeometry, setLayoutState, fallbackTreeFactory]
   );

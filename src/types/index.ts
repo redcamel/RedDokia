@@ -824,6 +824,10 @@ export interface RedDokiaController {
   toggleFloatingMaximize: (floatingId: string) => void;
   /** 특정 뷰를 멀티 모니터용 별도 OS 브라우저 창(`window.open` Portal)으로 분리하여 띄웁니다 (SPEC 20). */
   popoutView: (viewId: string, rect?: Partial<Rect>) => void;
+  /** 현재 별도 OS 브라우저 팝아웃 창으로 분리되어 열려 있는 뷰 ID 목록을 반환합니다 (SPEC 58). */
+  getPopoutViewIds: () => string[];
+  /** 팝아웃 창으로 분리된 특정 뷰를 메인 워크벤치 그리드로 즉시 복귀시킵니다 (SPEC 58). */
+  dockBackPopoutView: (viewId: string, preferredGroupId?: string) => void;
   /** 현재 활성 그룹에서 지정한 방향(`'left' | 'right' | 'up' | 'down'`)에 인접한 그룹으로 포커스를 이동합니다 (SPEC 48). */
   focusAdjacentGroup: (direction: 'left' | 'right' | 'up' | 'down') => boolean;
   /** 현재 활성 탭을 지정한 방향(`'left' | 'right' | 'up' | 'down'`)에 인접한 그룹으로 이동시킵니다 (SPEC 48). */

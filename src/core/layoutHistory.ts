@@ -1,4 +1,8 @@
-import type { RedDokiaFloatingGroup, RedDokiaLayoutState } from '../types';
+import type {
+  LayoutNode,
+  RedDokiaFloatingGroup,
+  RedDokiaLayoutState
+} from '../types';
 import { cloneLayoutTree } from './treeOps';
 
 const DEFAULT_MAX_HISTORY = 30;
@@ -32,6 +36,50 @@ export function cloneLayoutStateSnapshot(
 }
 
 /**
+ * SPEC 56: 단순 탭 전환(activeViewId 변경) 및 캐시 크기(cachedSize)를 제외한
+ * 순수 레이아웃 트리 구조 변경 여부를 Zero-Allocation 재귀 비교로 판별합니다.
+ */
+export function isStructuralTreeChange(a: LayoutNode, b: LayoutNode): boolean {
+  if (a === b) return false;
+  if (
+    a.type !== b.type ||
+    a.id !== b.id ||
+    a.size !== b.size ||
+    Boolean(a.collapsed) !== Boolean(b.collapsed)
+  ) {
+    return true;
+  }
+
+  if (a.type === 'group' && b.type === 'group') {
+    if (Boolean(a.isCenterRootGroup) !== Boolean(b.isCenterRootGroup)) {
+      return true;
+    }
+    if (a.edgeSlot !== b.edgeSlot) return true;
+    if (a.views.length !== b.views.length) return true;
+    for (let i = 0; i < a.views.length; i++) {
+      if (a.views[i] !== b.views[i]) return true;
+    }
+    return false;
+  }
+
+  if (a.type === 'split' && b.type === 'split') {
+    if (Boolean(a.isCenterStage) !== Boolean(b.isCenterStage)) {
+      return true;
+    }
+    if (a.orientation !== b.orientation) return true;
+    if (a.children.length !== b.children.length) return true;
+    for (let i = 0; i < a.children.length; i++) {
+      if (isStructuralTreeChange(a.children[i], b.children[i])) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  return true;
+}
+
+/**
  * 두 레이아웃 상태의 구조적 변경 여부(단순 탭 포커스/테마 변경이 아닌 분할, 도킹, 닫기, 접기, 플로팅 등)를 비교합니다.
  */
 export function isStructuralLayoutChange(
@@ -47,11 +95,22 @@ export function isStructuralLayoutChange(
   ) {
     return true;
   }
-  if (
-    JSON.stringify(prev.edgeDrawerSlots || {}) !==
-    JSON.stringify(next.edgeDrawerSlots || {})
-  ) {
-    return true;
+  const prevDrawers = prev.edgeDrawerSlots;
+  const nextDrawers = next.edgeDrawerSlots;
+  if (prevDrawers !== nextDrawers) {
+    const slots = [
+      'left-top',
+      'left-bottom',
+      'right-top',
+      'right-bottom',
+      'bottom'
+    ] as const;
+    for (let i = 0; i < slots.length; i++) {
+      const s = slots[i];
+      if (Boolean(prevDrawers?.[s]) !== Boolean(nextDrawers?.[s])) {
+        return true;
+      }
+    }
   }
 
   const prevFloats = prev.floatingGroups || [];
@@ -66,6 +125,8 @@ export function isStructuralLayoutChange(
       pf.left !== nf.left ||
       pf.width !== nf.width ||
       pf.height !== nf.height ||
+      Boolean(pf.collapsed) !== Boolean(nf.collapsed) ||
+      Boolean(pf.maximized) !== Boolean(nf.maximized) ||
       pf.views.length !== nf.views.length
     ) {
       return true;
@@ -75,7 +136,7 @@ export function isStructuralLayoutChange(
     }
   }
 
-  return JSON.stringify(prev.rootGrid) !== JSON.stringify(next.rootGrid);
+  return isStructuralTreeChange(prev.rootGrid, next.rootGrid);
 }
 
 /**

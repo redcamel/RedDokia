@@ -142,7 +142,7 @@
   position: fixed;
   bottom: 36px;
   right: 16px;
-  z-index: 50;
+  z-index: 400;
   padding: 8px 14px;
   border-radius: 8px;
   background-color: var(--rd-accent);
@@ -167,7 +167,7 @@
   justify-content: space-between;
   gap: 8px;
   flex-shrink: 0;
-  z-index: 30;
+  z-index: 150;
   user-select: none;
 }
 
@@ -254,7 +254,7 @@
   color: var(--rd-text-main);
   box-shadow: 0 20px 38px rgba(0, 0, 0, 0.45);
   padding: 6px;
-  z-index: 50;
+  z-index: 300;
   font-size: 12.5px;
 }
 
@@ -550,6 +550,64 @@
   background-color: color-mix(in srgb, var(--rd-accent) 20%, transparent);
   color: var(--rd-accent);
   font-weight: 500;
+}
+
+.rd-statusbar__bottom-tabs {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.rd-statusbar__bottom-tab {
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--rd-text-muted);
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.rd-statusbar__bottom-tab:hover {
+  color: var(--rd-text-main);
+  background-color: color-mix(in srgb, var(--rd-border) 45%, transparent);
+}
+
+.rd-statusbar__bottom-tab--active,
+.rd-statusbar__bottom-tab--active:hover {
+  background-color: color-mix(in srgb, var(--rd-accent-teal) 18%, transparent);
+  color: var(--rd-accent-teal);
+  font-weight: 600;
+}
+
+.rd-statusbar__bottom-tab-label {
+  max-width: 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rd-statusbar__popout-list {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rd-statusbar__popout-btn {
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background-color: color-mix(in srgb, var(--rd-accent-teal) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--rd-accent-teal) 40%, transparent);
+  color: var(--rd-accent-teal);
+  font-family: var(--rd-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .rd-statusbar__active-info {
