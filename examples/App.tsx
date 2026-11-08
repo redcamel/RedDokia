@@ -139,7 +139,7 @@ export function App() {
           <button
             type="button"
             onClick={() => setCodeDrawerOpen(v => !v)}
-            title="현재 시나리오의 layout.ts / views.tsx / index.tsx 소스 코드 열기/닫기"
+            title="현재 시나리오의 layout.ts / views.ts / panels.tsx / index.tsx 소스 코드 열기/닫기"
             className={`h-7 px-2.5 rounded-[6px] text-[12px] font-medium flex items-center gap-1.5 border transition-all ${
               codeDrawerOpen
                 ? 'bg-[#3574F0] border-[#3574F0] text-white shadow-sm'

@@ -403,14 +403,12 @@ describe('Phase 7 Critical Architecture & Zero-Defect Audit Fixes (SPEC 56 ~ SPE
             }
           ],
           defaultLayout: {
-            type: 'split',
-            id: 'root',
-            orientation: 'horizontal',
+            type: 'row',
             children: [
               {
                 type: 'group',
                 id: 'grp_left',
-                role: 'side',
+                role: 'tool',
                 edgeSlot: 'left-top',
                 size: 240,
                 views: ['left_view']
@@ -419,13 +417,13 @@ describe('Phase 7 Critical Architecture & Zero-Defect Audit Fixes (SPEC 56 ~ SPE
                 type: 'group',
                 id: 'grp_center',
                 role: 'document',
-                flex: 1,
+                weight: 1,
                 views: ['center_view_1', 'center_view_2']
               },
               {
                 type: 'group',
                 id: 'grp_bottom',
-                role: 'bottom',
+                role: 'tool',
                 edgeSlot: 'bottom',
                 size: 200,
                 views: ['bottom_view']

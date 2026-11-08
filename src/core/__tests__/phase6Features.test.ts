@@ -165,6 +165,9 @@ describe('Phase 6 Ultra-Deep Ergonomics & Precision (SPEC 51 ~ SPEC 54)', () => 
       docGroup.activeViewId = docGroup.views[0] ?? null;
 
       const state: RedDokiaLayoutState = {
+        wsTheme: 'ws-islands',
+        edgeBars: { left: true, right: true, bottom: true },
+        statusBarVisible: true,
         activeGroupId: 'grp_center_doc',
         maximizedGroupId: null,
         edgeDrawerSlots: {},

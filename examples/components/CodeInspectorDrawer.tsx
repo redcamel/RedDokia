@@ -3,7 +3,8 @@ import { Check, Code2, Copy, Cpu, FileCode2, X } from 'lucide-react';
 
 export interface StepSourceFiles {
   layoutTs: string;
-  viewsTsx: string;
+  viewsTs: string;
+  panelsTsx?: string;
   indexTsx: string;
 }
 
@@ -16,7 +17,7 @@ export interface CodeInspectorDrawerProps {
   files: StepSourceFiles;
 }
 
-type FileTabKey = 'layout.ts' | 'views.tsx' | 'index.tsx';
+type FileTabKey = 'layout.ts' | 'views.ts' | 'panels.tsx' | 'index.tsx';
 
 export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
   open,
@@ -29,13 +30,23 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
   const [activeTab, setActiveTab] = useState<FileTabKey>('layout.ts');
   const [copied, setCopied] = useState(false);
 
+  const availableTabs = useMemo<FileTabKey[]>(
+    () =>
+      files.panelsTsx
+        ? ['layout.ts', 'views.ts', 'panels.tsx', 'index.tsx']
+        : ['layout.ts', 'views.ts', 'index.tsx'],
+    [files.panelsTsx]
+  );
+
   const currentCode = useMemo(() => {
     const raw =
       activeTab === 'layout.ts'
         ? files.layoutTs
-        : activeTab === 'views.tsx'
-          ? files.viewsTsx
-          : files.indexTsx;
+        : activeTab === 'views.ts'
+          ? files.viewsTs
+          : activeTab === 'panels.tsx'
+            ? files.panelsTsx || ''
+            : files.indexTsx;
     return raw.trim();
   }, [activeTab, files]);
 
@@ -86,21 +97,21 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
 
       {/* File Tabs & Copy Button */}
       <div className="h-9 px-3 bg-[#12141A] border-b border-[#262930] flex items-center justify-between gap-2 shrink-0">
-        <div className="flex items-center gap-1 p-0.5 rounded-[7px] bg-[#181B22] border border-[#262930]">
-          {(['layout.ts', 'views.tsx', 'index.tsx'] as FileTabKey[]).map(tab => {
+        <div className="flex items-center gap-0.5 p-0.5 rounded-[7px] bg-[#181B22] border border-[#262930]">
+          {availableTabs.map(tab => {
             const isTabActive = activeTab === tab;
             return (
               <button
                 key={tab}
                 type="button"
                 onClick={() => setActiveTab(tab)}
-                className={`h-6 px-2 rounded-[5px] text-[11.5px] font-mono flex items-center gap-1.5 transition-all ${
+                className={`h-6 px-2 rounded-[5px] text-[11px] font-mono flex items-center gap-1 transition-all ${
                   isTabActive
                     ? 'bg-[#3574F0] text-white font-semibold shadow-xs'
                     : 'text-[#8E939E] hover:text-[#E6E8EC]'
                 }`}
               >
-                <FileCode2 className="w-3.5 h-3.5" />
+                <FileCode2 className="w-3 h-3" />
                 <span>{tab}</span>
               </button>
             );

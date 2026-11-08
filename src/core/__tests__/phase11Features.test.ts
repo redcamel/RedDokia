@@ -135,7 +135,9 @@ describe('Phase 11 (SPEC 67): Popout-Layout Reconciliation, Atomic Multi-Tab Doc
           rightCol: null,
           rightTop: null,
           rightBottom: null,
-          bottom: null
+          bottom: null,
+          leftVisible: false,
+          rightVisible: false
         },
         edgeBucketDomRefs: {
           current: {
