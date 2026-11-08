@@ -4,6 +4,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Code2,
+  Cpu,
   PanelLeftClose,
   PanelLeftOpen,
   RotateCcw,
@@ -18,10 +19,10 @@ import {
 } from './curriculumRegistry';
 
 function getStepIdFromHash(): string {
-  if (typeof window === 'undefined') return 'step01-basic-row-col';
+  if (typeof window === 'undefined') return 'showcase-webgpu-studio';
   const raw = window.location.hash.replace(/^#/, '').trim();
   const found = CURRICULUM_STEPS.find(s => s.id === raw);
-  return found ? found.id : 'step01-basic-row-col';
+  return found ? found.id : 'showcase-webgpu-studio';
 }
 
 export function App() {
@@ -75,6 +76,7 @@ export function App() {
         s.fullTitle.toLowerCase().includes(q) ||
         s.atomicFeature.toLowerCase().includes(q) ||
         s.stepBadge.toLowerCase().includes(q) ||
+        s.specBadge.toLowerCase().includes(q) ||
         s.keywords.some(k => k.toLowerCase().includes(q))
     );
   }, [searchQuery]);
@@ -108,10 +110,14 @@ export function App() {
             <span className="h-5 px-2 rounded-[5px] bg-[#3574F0]/20 border border-[#3574F0]/40 text-[#70A7FF] font-mono font-semibold text-[11px] flex items-center shrink-0 tabular-nums">
               {currentStep.stepBadge}
             </span>
+            <span className="hidden md:inline-flex items-center gap-1 h-5 px-2 rounded-[5px] bg-[#00CDD7]/12 border border-[#00CDD7]/30 text-[#00CDD7] font-mono text-[10.5px] shrink-0 tabular-nums">
+              <Cpu className="w-3 h-3" />
+              <span>{currentStep.specBadge}</span>
+            </span>
             <span className="text-[13.5px] font-semibold text-[#F1F3F7] truncate tracking-[-0.015em]">
               {currentStep.fullTitle}
             </span>
-            <span className="hidden xl:inline-flex items-center h-5 px-2 rounded-[5px] bg-[#00CDD7]/12 border border-[#00CDD7]/25 text-[#00CDD7] font-mono text-[11px] shrink-0">
+            <span className="hidden 2xl:inline-flex items-center h-5 px-2 rounded-[5px] bg-[#1C202B] border border-[#2D3343] text-[#9BA3B4] font-mono text-[11px] shrink-0">
               {currentStep.atomicFeature}
             </span>
           </div>
@@ -122,7 +128,7 @@ export function App() {
           <button
             type="button"
             onClick={() => setResetNonce(n => n + 1)}
-            title="현재 스텝의 레이아웃과 상태를 초기 상태로 즉시 리셋"
+            title="현재 시나리오 인스턴스를 초기 상태로 즉시 리셋"
             className="h-7 px-2.5 rounded-[6px] text-[12px] font-medium flex items-center gap-1.5 bg-[#1C1E24] hover:bg-[#262932] text-[#DFE1E5] border border-[#2B2E37] transition-colors"
           >
             <RotateCcw className="w-3.5 h-3.5 text-[#E5A00D]" />
@@ -133,7 +139,7 @@ export function App() {
           <button
             type="button"
             onClick={() => setCodeDrawerOpen(v => !v)}
-            title="현재 스텝의 layout.ts / views.tsx / index.tsx 소스 코드 열기/닫기"
+            title="현재 시나리오의 layout.ts / views.tsx / index.tsx 소스 코드 열기/닫기"
             className={`h-7 px-2.5 rounded-[6px] text-[12px] font-medium flex items-center gap-1.5 border transition-all ${
               codeDrawerOpen
                 ? 'bg-[#3574F0] border-[#3574F0] text-white shadow-sm'
@@ -151,7 +157,7 @@ export function App() {
             <button
               type="button"
               onClick={goPrev}
-              title="이전 스텝"
+              title="이전 시나리오"
               className="w-7 h-7 rounded-[6px] flex items-center justify-center bg-[#1C1E24] hover:bg-[#262932] text-[#DFE1E5] border border-[#2B2E37] transition-colors"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
@@ -162,7 +168,7 @@ export function App() {
             <button
               type="button"
               onClick={goNext}
-              title="다음 스텝"
+              title="다음 시나리오"
               className="w-7 h-7 rounded-[6px] flex items-center justify-center bg-[#1C1E24] hover:bg-[#262932] text-[#DFE1E5] border border-[#2B2E37] transition-colors"
             >
               <ChevronRight className="w-3.5 h-3.5" />
@@ -185,7 +191,7 @@ export function App() {
       <div className="flex-1 min-h-0 flex overflow-hidden">
         {/* Left Categorized Curriculum Sidebar */}
         {sidebarOpen && (
-          <aside className="w-[272px] bg-[#111318] border-r border-[#262930] flex flex-col shrink-0 z-30">
+          <aside className="w-[280px] bg-[#111318] border-r border-[#262930] flex flex-col shrink-0 z-30">
             {/* Search Input */}
             <div className="p-2.5 border-b border-[#262930]">
               <div className="relative flex items-center">
@@ -194,7 +200,7 @@ export function App() {
                   type="text"
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
-                  placeholder="기능 검색 (snap, dirty, popout...)"
+                  placeholder="검색 (preview, drawer, alt, undo...)"
                   className="w-full h-8 pl-8 pr-2.5 rounded-[7px] bg-[#181B22] border border-[#2A2D36] text-[12.5px] text-[#E6E8EC] placeholder-[#707580] focus:outline-none focus:border-[#3574F0] transition-colors"
                 />
               </div>
@@ -222,7 +228,7 @@ export function App() {
                     <div className="space-y-0.5">
                       {trackSteps.map(step => {
                         const isSelected = step.id === activeStepId;
-                        const isStudio = step.id === 'game-studio';
+                        const isShowcase = step.trackId === 'showcase';
                         return (
                           <button
                             key={step.id}
@@ -230,21 +236,21 @@ export function App() {
                             onClick={() => selectStep(step.id)}
                             className={`relative w-full px-2.5 py-1.5 rounded-[7px] text-left transition-all flex items-center justify-between gap-2 ${
                               isSelected
-                                ? isStudio
-                                  ? 'bg-[#3574F0]/20 text-white border border-[#00CDD7]/40 font-semibold'
+                                ? isShowcase
+                                  ? 'bg-[#3574F0]/22 text-white border border-[#00CDD7]/45 font-semibold'
                                   : 'bg-[#3574F0]/18 text-white border border-[#3574F0]/40 font-semibold'
                                 : 'border border-transparent text-[#B4B9C6] hover:text-[#F1F3F7] hover:bg-[#191C24]'
                             }`}
                           >
                             {isSelected && (
-                              <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[2.5px] h-4 rounded-full bg-[#3574F0]" />
+                              <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[2.5px] h-4 rounded-full bg-[#00CDD7]" />
                             )}
                             <div className="min-w-0 truncate pl-0.5">
                               <div className="text-[12.5px] leading-snug truncate tracking-[-0.01em]">
                                 {step.shortTitle}
                               </div>
                               <div
-                                className={`text-[11px] font-mono truncate mt-0.5 ${
+                                className={`text-[10.5px] font-mono truncate mt-0.5 ${
                                   isSelected
                                     ? 'text-[#70A7FF]'
                                     : 'text-[#6D727E]'
@@ -257,7 +263,9 @@ export function App() {
                               className={`px-1.5 py-0.5 rounded-[4px] text-[10px] font-mono tabular-nums shrink-0 ${
                                 isSelected
                                   ? 'bg-[#3574F0] text-white font-semibold'
-                                  : 'bg-[#1B1E26] text-[#868A91]'
+                                  : isShowcase
+                                    ? 'bg-[#00CDD7]/15 text-[#00CDD7]'
+                                    : 'bg-[#1B1E26] text-[#868A91]'
                               }`}
                             >
                               {step.stepBadge.replace('STEP ', 'S')}
@@ -283,6 +291,7 @@ export function App() {
           open={codeDrawerOpen}
           onClose={() => setCodeDrawerOpen(false)}
           stepTitle={currentStep.shortTitle}
+          specBadge={currentStep.specBadge}
           atomicFeature={currentStep.atomicFeature}
           files={currentStep.files}
         />

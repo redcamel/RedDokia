@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Check, Code2, Copy, FileCode2, X } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Check, Code2, Copy, Cpu, FileCode2, X } from 'lucide-react';
 
 export interface StepSourceFiles {
   layoutTs: string;
@@ -11,6 +11,7 @@ export interface CodeInspectorDrawerProps {
   open: boolean;
   onClose: () => void;
   stepTitle: string;
+  specBadge?: string;
   atomicFeature: string;
   files: StepSourceFiles;
 }
@@ -21,26 +22,30 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
   open,
   onClose,
   stepTitle,
+  specBadge,
   atomicFeature,
   files
 }) => {
   const [activeTab, setActiveTab] = useState<FileTabKey>('layout.ts');
   const [copied, setCopied] = useState(false);
 
+  const currentCode = useMemo(() => {
+    const raw =
+      activeTab === 'layout.ts'
+        ? files.layoutTs
+        : activeTab === 'views.tsx'
+          ? files.viewsTsx
+          : files.indexTsx;
+    return raw.trim();
+  }, [activeTab, files]);
+
+  const lines = useMemo(() => currentCode.split('\n'), [currentCode]);
+
   if (!open) return null;
-
-  const currentCode =
-    activeTab === 'layout.ts'
-      ? files.layoutTs
-      : activeTab === 'views.tsx'
-        ? files.viewsTsx
-        : files.indexTsx;
-
-  const lineCount = currentCode.trim().split('\n').length;
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(currentCode.trim());
+      await navigator.clipboard.writeText(currentCode);
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     } catch {
@@ -49,7 +54,7 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
   };
 
   return (
-    <div className="w-[460px] max-w-[45vw] h-full bg-[#101217] border-l border-[#262930] flex flex-col shrink-0 z-30 shadow-2xl">
+    <div className="w-[470px] max-w-[45vw] h-full bg-[#101217] border-l border-[#262930] flex flex-col shrink-0 z-30 shadow-2xl">
       {/* Header */}
       <div className="h-10 px-3.5 bg-[#15171D] border-b border-[#262930] flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2 min-w-0">
@@ -58,7 +63,13 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
             <span className="text-[12.5px] font-semibold text-[#F1F3F7] truncate">
               {stepTitle}
             </span>
-            <span className="text-[11px] font-mono text-[#00CDD7] truncate">
+            {specBadge && (
+              <span className="px-1.5 py-0.5 rounded-[4px] bg-[#00CDD7]/15 border border-[#00CDD7]/30 text-[10px] font-mono text-[#00CDD7] flex items-center gap-1 shrink-0">
+                <Cpu className="w-2.5 h-2.5" />
+                <span>{specBadge}</span>
+              </span>
+            )}
+            <span className="text-[11px] font-mono text-[#70A7FF] truncate">
               {atomicFeature}
             </span>
           </div>
@@ -98,7 +109,7 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
 
         <div className="flex items-center gap-2">
           <span className="text-[11px] font-mono tabular-nums text-[#707580]">
-            {lineCount}L
+            {lines.length}L · Copy-Paste Ready
           </span>
           <button
             type="button"
@@ -124,11 +135,22 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
         </div>
       </div>
 
-      {/* Source Code Content */}
-      <div className="flex-1 min-h-0 overflow-auto p-3.5 font-mono text-[12px] leading-[1.65] bg-[#0B0C0F] text-[#E3E6ED] select-text">
-        <pre className="whitespace-pre overflow-x-auto">
-          <code>{currentCode.trim()}</code>
-        </pre>
+      {/* Source Code Content with Line Numbers */}
+      <div className="flex-1 min-h-0 overflow-auto py-3 px-2 font-mono text-[12px] leading-[1.65] bg-[#0B0C0F] text-[#E3E6ED] select-text">
+        <table className="w-full border-collapse">
+          <tbody>
+            {lines.map((line, idx) => (
+              <tr key={idx} className="hover:bg-[#151821]">
+                <td className="w-9 pr-3 pl-2 text-right text-[11px] text-[#4E5360] select-none align-top tabular-nums">
+                  {idx + 1}
+                </td>
+                <td className="pr-3 whitespace-pre text-[#E3E6ED]">
+                  {line || ' '}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   );
