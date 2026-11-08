@@ -9,11 +9,6 @@ import type {
 } from '../types';
 import { deserializeLayoutTree, reconcileRestoredTree } from './treeOps';
 
-export interface PruneClosedDynamicViewsOptions {
-  baseViews: Record<string, RedDokiaViewSpec>;
-  onCleanupViewId?: (viewId: string) => void;
-}
-
 /**
  * SPEC 15 & SPEC 19: 그리드(`nextRoot`)와 플로팅 창(`nextFloatingGroups`) 어디에도 열려 있지 않은
  * 런타임 동적 뷰 메타데이터를 정리합니다.
@@ -75,6 +70,7 @@ export function createSerializedSnapshotJson(
     version: String(state.version ?? fallbackVersion),
     wsTheme: state.wsTheme,
     edgeBars: state.edgeBars,
+    edgeDrawerSlots: state.edgeDrawerSlots,
     statusBarVisible: state.statusBarVisible,
     activeGroupId: state.activeGroupId,
     rootGrid: state.rootGrid,
@@ -98,7 +94,7 @@ export interface ParseSnapshotOptions {
 }
 
 /**
- * 전체 스냅샷 JSON(`RedDokiaSerializedSnapshot`) 또는 레거시 단일 `SplitNode` JSON을 파싱하고,
+ * 전체 스냅샷 JSON(`RedDokiaSerializedSnapshot`)을 파싱하고,
  * 유효한 뷰 ID 집합(`baseViews ∪ validRuntimeViews`)에 맞춰 트리와 플로팅 창을 무손실 복원합니다.
  */
 export function parseAndReconcileSnapshot(
@@ -202,6 +198,10 @@ export function parseAndReconcileSnapshot(
             right: true,
             bottom: true
           },
+        edgeDrawerSlots:
+          parsed.edgeDrawerSlots && typeof parsed.edgeDrawerSlots === 'object'
+            ? { ...parsed.edgeDrawerSlots }
+            : existingState?.edgeDrawerSlots,
         statusBarVisible:
           typeof parsed.statusBarVisible === 'boolean'
             ? parsed.statusBarVisible
@@ -222,48 +222,6 @@ export function parseAndReconcileSnapshot(
               onCleanupViewId
             )
           : undefined
-      };
-    }
-
-    // Case 2: 레거시 단일 SplitNode 트리 포맷 하위 호환 지원
-    if (parsed.type === 'split' && !requireVersionMatch) {
-      const restoredTree = deserializeLayoutTree(
-        typeof rawInput === 'string' ? rawInput : JSON.stringify(parsed),
-        fallbackTreeFactory
-      );
-      if (!restoredTree) return null;
-      const validViewIds = new Set<string>(Object.keys(baseViews));
-      const currentRuntime = existingState?.runtimeViews;
-      if (currentRuntime) {
-        for (const vId in currentRuntime) {
-          validViewIds.add(vId);
-        }
-      }
-      const reconciledTree = reconcileRestoredTree(
-        restoredTree,
-        validViewIds,
-        fallbackTreeFactory
-      );
-      return {
-        version: targetVersion,
-        wsTheme: existingState?.wsTheme || defaultThemeId,
-        edgeBars: existingState?.edgeBars || {
-          left: true,
-          right: true,
-          bottom: true
-        },
-        statusBarVisible: existingState?.statusBarVisible ?? showStatusBar,
-        activeGroupId: existingState?.activeGroupId || defaultActiveGroupId,
-        maximizedGroupId: null,
-        rootGrid: reconciledTree,
-        floatingGroups: existingState?.floatingGroups,
-        runtimeViews: pruneClosedDynamicViews(
-          reconciledTree,
-          currentRuntime,
-          existingState?.floatingGroups,
-          baseViews,
-          onCleanupViewId
-        )
       };
     }
   } catch {

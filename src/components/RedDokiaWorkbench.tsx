@@ -11,10 +11,10 @@ import { Check } from 'lucide-react';
 import type {
   DockZone,
   EdgeSlot,
+  GroupGeometry,
   LayoutNode,
   LayoutOrientation,
   Rect,
-  RedDokiaCommandItem,
   RedDokiaController,
   RedDokiaFloatingGroup,
   RedDokiaLayoutState,
@@ -48,8 +48,18 @@ import {
   parseAndReconcileSnapshot,
   pruneClosedDynamicViews
 } from '../core/snapshotSerializer';
-import { solveLayoutGeometry } from '../core/geometrySolver';
+import { solveLayoutGeometry, TAB_HEADER_HEIGHT } from '../core/geometrySolver';
+import { syncTabListScrollIndicators } from '../core/tabScrollErgonomics';
+import {
+  isStructuralLayoutChange,
+  LayoutHistoryManager
+} from '../core/layoutHistory';
+import {
+  type AutoCollapseTarget,
+  evaluateResponsiveCollapse
+} from '../core/responsiveCollapse';
 import { useWorkbenchShortcuts } from '../hooks/useWorkbenchShortcuts';
+import { useWorkbenchCommands } from '../hooks/useWorkbenchCommands';
 import { useSashResizeHandlers } from '../hooks/useSashResizeHandlers';
 import { useFloatingWindowHandlers } from '../hooks/useFloatingWindowHandlers';
 import { useDockDragSession } from '../hooks/useDockDragSession';
@@ -60,6 +70,8 @@ import { WorkbenchStatusBar } from './WorkbenchStatusBar';
 import { TabContextMenu, type TabContextMenuState } from './TabContextMenu';
 import { CommandPaletteModal } from './CommandPaletteModal';
 import { GridGroupView } from './GridGroupView';
+import { SashLayer } from './SashLayer';
+import { DockCompassOverlay } from './DockCompassOverlay';
 import { FloatingWindowLayer } from './FloatingWindowLayer';
 import { PopoutWindowPortal } from './PopoutWindowPortal';
 
@@ -72,14 +84,13 @@ export const RedDokiaWorkbench = forwardRef<
     defaultLayout,
     onReady,
     renderView,
+    renderTab,
+    onRenameView,
     renderEmptyCenter,
     renderGroupHeaderActions,
     renderTopBarRight,
-    topBarCenterSlot,
     renderStatusBarRight,
-    statusBarRightSlot,
     getTabContextMenuItems,
-    getExtraTabContextMenuItems,
     onBeforeCloseView,
     themes = REDDOKIA_THEMES,
     customTheme,
@@ -98,12 +109,11 @@ export const RedDokiaWorkbench = forwardRef<
     commands: externalCommands,
     presets,
     onLayoutChange,
-    onViewResize
+    onViewResize,
+    responsiveCollapse
   },
   ref
 ) {
-  const effectiveGetTabContextMenuItems =
-    getTabContextMenuItems || getExtraTabContextMenuItems;
   const effectiveShowLeftEdgeBar =
     showLeftEdgeBar !== undefined ? showLeftEdgeBar : showEdgeBars;
   const effectiveShowRightEdgeBar =
@@ -142,6 +152,9 @@ export const RedDokiaWorkbench = forwardRef<
   const cornerSashDomRefs = useRef<Record<string, HTMLElement | null>>({});
   const dropPreviewDomRef = useRef<HTMLDivElement | null>(null);
   const dropPreviewLabelDomRef = useRef<HTMLSpanElement | null>(null);
+  const tabInsertPinDomRef = useRef<HTMLDivElement | null>(null);
+  const compassClusterDomRef = useRef<HTMLDivElement | null>(null);
+  const compassRootDomRef = useRef<HTMLDivElement | null>(null);
   const dragGhostDomRef = useRef<HTMLDivElement | null>(null);
   const edgeBucketDomRefs = useRef<Record<EdgeSlot, HTMLElement | null>>({
     'left-top': null,
@@ -183,7 +196,7 @@ export const RedDokiaWorkbench = forwardRef<
     [baseViews, cleanupViewRefs]
   );
 
-  const [layoutState, setLayoutState] = useState<RedDokiaLayoutState>(() => {
+  const [layoutState, setRawLayoutState] = useState<RedDokiaLayoutState>(() => {
     const targetVersion = String(storageVersion);
     if (storageKey && typeof window !== 'undefined') {
       try {
@@ -210,6 +223,7 @@ export const RedDokiaWorkbench = forwardRef<
       version: targetVersion,
       wsTheme: defaultThemeId,
       edgeBars: { left: true, right: true, bottom: true },
+      edgeDrawerSlots: undefined,
       statusBarVisible: showStatusBar,
       activeGroupId: defaultActiveGroupId,
       maximizedGroupId: null,
@@ -221,6 +235,45 @@ export const RedDokiaWorkbench = forwardRef<
 
   // SPEC 20: 멀티 모니터 네이티브 팝아웃 창 상태
   const [popoutWindows, setPopoutWindows] = useState<RedDokiaPopoutWindow[]>([]);
+
+  // SPEC 29: Layout Time-Machine (Undo / Redo 히스토리 매니저)
+  const historyRef = useRef<LayoutHistoryManager>(new LayoutHistoryManager(30));
+  const [, setHistoryTick] = useState(0);
+
+  // SPEC 28: 반응형 자동 접힘 추적 슬롯
+  const autoCollapsedRef = useRef<Set<AutoCollapseTarget>>(new Set());
+
+  const setLayoutState = useCallback<
+    React.Dispatch<React.SetStateAction<RedDokiaLayoutState>>
+  >(action => {
+    setRawLayoutState(prev => {
+      const next = typeof action === 'function' ? action(prev) : action;
+      if (next !== prev && isStructuralLayoutChange(prev, next)) {
+        historyRef.current.push(prev);
+        setHistoryTick(t => t + 1);
+      }
+      return next;
+    });
+  }, []);
+
+  const undoLayout = useCallback((): boolean => {
+    const restored = historyRef.current.undo(liveStateRef.current);
+    if (!restored) return false;
+    setRawLayoutState(restored);
+    setHistoryTick(t => t + 1);
+    return true;
+  }, []);
+
+  const redoLayout = useCallback((): boolean => {
+    const restored = historyRef.current.redo(liveStateRef.current);
+    if (!restored) return false;
+    setRawLayoutState(restored);
+    setHistoryTick(t => t + 1);
+    return true;
+  }, []);
+
+  const canUndoLayout = historyRef.current.canUndo();
+  const canRedoLayout = historyRef.current.canRedo();
 
   const views = useMemo<Record<string, RedDokiaViewSpec>>(() => {
     const runtimeViews = layoutState.runtimeViews;
@@ -260,6 +313,11 @@ export const RedDokiaWorkbench = forwardRef<
           closable: patch.closable !== undefined ? patch.closable : true,
           dirty: patch.dirty,
           pinned: patch.pinned,
+          renamable:
+            patch.renamable !== undefined
+              ? patch.renamable
+              : template?.renamable,
+          preview: patch.preview,
           params:
             patch.params !== undefined
               ? { ...(template?.params || {}), ...patch.params }
@@ -282,7 +340,7 @@ export const RedDokiaWorkbench = forwardRef<
     return {
       ...baseActiveTheme,
       ...customTheme,
-      accent: customTheme.accent || customTheme.accentColor || baseActiveTheme.accent,
+      accent: customTheme.accent || baseActiveTheme.accent,
       islandGap:
         customTheme.islandGap !== undefined
           ? customTheme.islandGap
@@ -299,6 +357,7 @@ export const RedDokiaWorkbench = forwardRef<
   const [openOverflowGroupId, setOpenOverflowGroupId] = useState<string | null>(
     null
   );
+  const [renamingViewId, setRenamingViewId] = useState<string | null>(null);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [commandQuery, setCommandQuery] = useState('');
   const [selectedCommandIdx, setSelectedCommandIdx] = useState(0);
@@ -429,6 +488,26 @@ export const RedDokiaWorkbench = forwardRef<
     layoutState.statusBarVisible
   ]);
 
+  // SPEC 28: 뷰포트 크기에 따른 반응형 자동 접힘 / 복원 (히스토리 오염 없이 setRawLayoutState 사용)
+  useEffect(() => {
+    if (!responsiveCollapse) return;
+    setRawLayoutState(prev => {
+      const evaluated = evaluateResponsiveCollapse(
+        prev.rootGrid,
+        containerSize.width,
+        containerSize.height,
+        responsiveCollapse,
+        autoCollapsedRef.current
+      );
+      autoCollapsedRef.current = evaluated.nextAutoCollapsed;
+      if (!evaluated.changed) return prev;
+      return {
+        ...prev,
+        rootGrid: evaluated.nextRoot
+      };
+    });
+  }, [containerSize.width, containerSize.height, responsiveCollapse]);
+
   const geometry = useMemo(
     () =>
       solveLayoutGeometry(
@@ -442,14 +521,16 @@ export const RedDokiaWorkbench = forwardRef<
         undefined,
         layoutState.maximizedGroupId,
         activeTheme.islandGap,
-        layoutState.floatingGroups
+        layoutState.floatingGroups,
+        layoutState.edgeDrawerSlots
       ),
     [
       layoutState.rootGrid,
       containerSize,
       layoutState.maximizedGroupId,
       activeTheme.islandGap,
-      layoutState.floatingGroups
+      layoutState.floatingGroups,
+      layoutState.edgeDrawerSlots
     ]
   );
 
@@ -473,24 +554,88 @@ export const RedDokiaWorkbench = forwardRef<
           inline: 'nearest'
         });
       }
+      syncTabListScrollIndicators(listEl);
     }
   }, [layoutState.rootGrid, layoutState.activeGroupId, geometry.groupRects]);
 
   const toggleGroupCollapse = useCallback((targetId: string) => {
-    setLayoutState(prev => ({
-      ...prev,
-      maximizedGroupId:
-        prev.maximizedGroupId === targetId ? null : prev.maximizedGroupId,
-      rootGrid: toggleNodeCollapseInTree(prev.rootGrid, targetId)
-    }));
-  }, []);
+    setLayoutState(prev => {
+      const scanned = scanEdgeGroups(prev.rootGrid);
+      if (
+        targetId === scanned.rightCol?.id ||
+        targetId === scanned.rightTop?.id ||
+        targetId === scanned.rightBottom?.id
+      ) {
+        autoCollapsedRef.current.delete('right');
+      } else if (
+        targetId === scanned.leftCol?.id ||
+        targetId === scanned.leftTop?.id ||
+        targetId === scanned.leftBottom?.id
+      ) {
+        autoCollapsedRef.current.delete('left');
+      } else if (targetId === scanned.bottom?.id) {
+        autoCollapsedRef.current.delete('bottom');
+      }
+      return {
+        ...prev,
+        maximizedGroupId:
+          prev.maximizedGroupId === targetId ? null : prev.maximizedGroupId,
+        rootGrid: toggleNodeCollapseInTree(prev.rootGrid, targetId)
+      };
+    });
+  }, [setLayoutState]);
 
   const toggleEdgeSlot = useCallback((slot: EdgeSlot) => {
+    if (slot === 'right-top' || slot === 'right-bottom') {
+      autoCollapsedRef.current.delete('right');
+    } else if (slot === 'left-top' || slot === 'left-bottom') {
+      autoCollapsedRef.current.delete('left');
+    } else if (slot === 'bottom') {
+      autoCollapsedRef.current.delete('bottom');
+    }
     setLayoutState(prev => ({
       ...prev,
       maximizedGroupId: null,
       rootGrid: toggleEdgeSlotInTree(prev.rootGrid, slot)
     }));
+  }, [setLayoutState]);
+
+  // SPEC 34: EdgeSlot 도킹(Grid Push) ↔ 슬라이드 오버(Slide-Over Drawer) 모드 전환
+  const toggleEdgeSlotDrawer = useCallback((slot: EdgeSlot) => {
+    setLayoutState(prev => {
+      const currentlyDrawer = Boolean(prev.edgeDrawerSlots?.[slot]);
+      const nextDrawer = !currentlyDrawer;
+      const nextSlots: Partial<Record<EdgeSlot, boolean>> = {
+        ...(prev.edgeDrawerSlots || {}),
+        [slot]: nextDrawer
+      };
+
+      const clone = cloneLayoutTree(prev.rootGrid);
+      function ensureVisible(node: LayoutNode, parent: SplitNode | null = null) {
+        if (node.type === 'group' && node.edgeSlot === slot) {
+          if (node.views.length > 0) {
+            node.collapsed = false;
+            if (parent) parent.collapsed = false;
+          }
+        } else if (node.type === 'split') {
+          for (let i = 0; i < node.children.length; i++) {
+            ensureVisible(node.children[i], node);
+          }
+        }
+      }
+      ensureVisible(clone, null);
+
+      return {
+        ...prev,
+        maximizedGroupId: null,
+        edgeDrawerSlots: nextSlots,
+        rootGrid: clone
+      };
+    });
+  }, [setLayoutState]);
+
+  const isEdgeSlotDrawer = useCallback((slot: EdgeSlot): boolean => {
+    return Boolean(liveStateRef.current.edgeDrawerSlots?.[slot]);
   }, []);
 
   const toggleMaximizeGroup = useCallback((groupId?: string) => {
@@ -503,7 +648,7 @@ export const RedDokiaWorkbench = forwardRef<
         maximizedGroupId: prev.maximizedGroupId === targetId ? null : targetId
       };
     });
-  }, []);
+  }, [setLayoutState]);
 
   const removeViewFromFloatingList = useCallback(
     (
@@ -563,6 +708,8 @@ export const RedDokiaWorkbench = forwardRef<
           options.closable !== undefined ||
           options.dirty !== undefined ||
           options.pinned !== undefined ||
+          options.renamable !== undefined ||
+          options.preview !== undefined ||
           options.params !== undefined ||
           !baseViews[viewId]);
 
@@ -571,11 +718,40 @@ export const RedDokiaWorkbench = forwardRef<
           prev.floatingGroups,
           viewId
         );
+
+        let replacePreviewSet: Set<string> | undefined;
+        const isOpeningAsPreview =
+          options?.preview !== undefined
+            ? options.preview
+            : Boolean(baseViews[viewId]?.preview);
+        if (isOpeningAsPreview) {
+          replacePreviewSet = new Set<string>();
+          for (const vId in baseViews) {
+            const rt = prev.runtimeViews?.[vId];
+            const isPrev =
+              rt?.preview !== undefined ? rt.preview : Boolean(baseViews[vId]?.preview);
+            const isPin =
+              rt?.pinned !== undefined ? rt.pinned : Boolean(baseViews[vId]?.pinned);
+            if (isPrev && !isPin) {
+              replacePreviewSet.add(vId);
+            }
+          }
+          if (prev.runtimeViews) {
+            for (const vId in prev.runtimeViews) {
+              const rt = prev.runtimeViews[vId];
+              if (rt?.preview && !rt.pinned) {
+                replacePreviewSet.add(vId);
+              }
+            }
+          }
+        }
+
         const res = openViewInDocumentGroupInTree(
           prev.rootGrid,
           viewId,
           fallbackTreeFactory,
-          preferredGroupId
+          preferredGroupId,
+          replacePreviewSet
         );
         if (!res.activeGroupId) return prev;
 
@@ -593,6 +769,9 @@ export const RedDokiaWorkbench = forwardRef<
           if (options.closable !== undefined) patch.closable = options.closable;
           if (options.dirty !== undefined) patch.dirty = options.dirty;
           if (options.pinned !== undefined) patch.pinned = options.pinned;
+          if (options.renamable !== undefined)
+            patch.renamable = options.renamable;
+          if (options.preview !== undefined) patch.preview = options.preview;
           if (options.params !== undefined) {
             patch.params = {
               ...(existingPatch.params || {}),
@@ -603,6 +782,14 @@ export const RedDokiaWorkbench = forwardRef<
             ...(prev.runtimeViews || {}),
             [viewId]: patch
           };
+        }
+
+        if (res.replacedViewId && nextRuntimeViews) {
+          nextRuntimeViews = pruneDynamic(
+            res.rootGrid,
+            nextRuntimeViews,
+            nextFloating
+          );
         }
 
         return {
@@ -619,7 +806,7 @@ export const RedDokiaWorkbench = forwardRef<
         };
       });
     },
-    [baseViews, fallbackTreeFactory, removeViewFromFloatingList]
+    [baseViews, fallbackTreeFactory, pruneDynamic, removeViewFromFloatingList, setLayoutState]
   );
 
   const updateViewMetadata = useCallback(
@@ -643,7 +830,26 @@ export const RedDokiaWorkbench = forwardRef<
         };
       });
     },
-    []
+    [setLayoutState]
+  );
+
+  // SPEC 33: 인라인 탭 이름 변경 및 프리뷰 탭 승격
+  const renameView = useCallback(
+    (viewId: string, newTitle: string) => {
+      const trimmed = newTitle.trim();
+      setRenamingViewId(null);
+      if (!trimmed) return;
+      updateViewMetadata(viewId, { title: trimmed, preview: false });
+      onRenameView?.(viewId, trimmed);
+    },
+    [updateViewMetadata, onRenameView]
+  );
+
+  const promotePreviewView = useCallback(
+    (viewId: string) => {
+      updateViewMetadata(viewId, { preview: false });
+    },
+    [updateViewMetadata]
   );
 
   const pinnedViewIds = useMemo<ReadonlySet<string>>(() => {
@@ -677,7 +883,8 @@ export const RedDokiaWorkbench = forwardRef<
           ...(prev.runtimeViews || {}),
           [viewId]: {
             ...existingPatch,
-            pinned: nextPinned
+            pinned: nextPinned,
+            preview: nextPinned ? false : existingPatch.preview
           }
         };
 
@@ -738,12 +945,15 @@ export const RedDokiaWorkbench = forwardRef<
         };
       });
     },
-    [views]
+    [views, setLayoutState]
   );
 
   const setViewDirty = useCallback(
     (viewId: string, dirty: boolean) => {
-      updateViewMetadata(viewId, { dirty });
+      updateViewMetadata(
+        viewId,
+        dirty ? { dirty: true, preview: false } : { dirty: false }
+      );
     },
     [updateViewMetadata]
   );
@@ -773,7 +983,7 @@ export const RedDokiaWorkbench = forwardRef<
         };
       });
     },
-    [fallbackTreeFactory, pruneDynamic, removeViewFromFloatingList]
+    [fallbackTreeFactory, pruneDynamic, removeViewFromFloatingList, setLayoutState]
   );
 
   const closeViewById = useCallback(
@@ -834,11 +1044,11 @@ export const RedDokiaWorkbench = forwardRef<
         };
       });
     },
-    [fallbackTreeFactory, protectedViewIds, pruneDynamic]
+    [fallbackTreeFactory, protectedViewIds, pruneDynamic, setLayoutState]
   );
 
   const floatView = useCallback(
-    (viewId: string, rect?: Partial<Rect> & { x?: number; y?: number }) => {
+    (viewId: string, rect?: Partial<Rect>) => {
       setPopoutWindows(prev => prev.filter(p => p.viewId !== viewId));
       setLayoutState(prev => {
         const cleanedFloating =
@@ -865,11 +1075,9 @@ export const RedDokiaWorkbench = forwardRef<
         const offsetStep = (cleanedFloating.length % 5) * 26;
         const top =
           rect?.top ??
-          rect?.y ??
           Math.max(24, Math.round((containerSize.height - h) * 0.25) + offsetStep);
         const left =
           rect?.left ??
-          rect?.x ??
           Math.max(24, Math.round((containerSize.width - w) * 0.5) + offsetStep);
 
         const newFg: RedDokiaFloatingGroup = {
@@ -898,6 +1106,7 @@ export const RedDokiaWorkbench = forwardRef<
       containerSize,
       fallbackTreeFactory,
       removeViewFromFloatingList,
+      setLayoutState,
       showToast,
       views
     ]
@@ -933,7 +1142,7 @@ export const RedDokiaWorkbench = forwardRef<
         `'${views[viewId]?.title || viewId}' 탭이 별도 OS 브라우저 팝아웃 창으로 분리되었습니다.`
       );
     },
-    [fallbackTreeFactory, removeViewFromFloatingList, showToast, views]
+    [fallbackTreeFactory, removeViewFromFloatingList, setLayoutState, showToast, views]
   );
 
   const dockViewToTarget = useCallback(
@@ -962,7 +1171,7 @@ export const RedDokiaWorkbench = forwardRef<
         };
       });
     },
-    [views, fallbackTreeFactory, removeViewFromFloatingList]
+    [views, fallbackTreeFactory, removeViewFromFloatingList, setLayoutState]
   );
 
   const dockViewToEdge = useCallback(
@@ -988,7 +1197,7 @@ export const RedDokiaWorkbench = forwardRef<
         };
       });
     },
-    [fallbackTreeFactory, removeViewFromFloatingList]
+    [fallbackTreeFactory, removeViewFromFloatingList, setLayoutState]
   );
 
   const dockViewToRootEdge = useCallback(
@@ -1016,7 +1225,7 @@ export const RedDokiaWorkbench = forwardRef<
         };
       });
     },
-    [views, fallbackTreeFactory, removeViewFromFloatingList]
+    [views, fallbackTreeFactory, removeViewFromFloatingList, setLayoutState]
   );
 
   const swapGroups = useCallback(
@@ -1028,7 +1237,7 @@ export const RedDokiaWorkbench = forwardRef<
         rootGrid: swapGroupsInTree(prev.rootGrid, sourceGroupId, targetGroupId)
       }));
     },
-    []
+    [setLayoutState]
   );
 
   const equalizeSplit = useCallback((splitId: string) => {
@@ -1036,7 +1245,7 @@ export const RedDokiaWorkbench = forwardRef<
       ...prev,
       rootGrid: equalizeSplitChildrenInTree(prev.rootGrid, splitId)
     }));
-  }, []);
+  }, [setLayoutState]);
 
   const resetLayout = useCallback(() => {
     dynamicComponentMapRef.current = {};
@@ -1046,12 +1255,13 @@ export const RedDokiaWorkbench = forwardRef<
       ...prev,
       activeGroupId: defaultActiveGroupId,
       maximizedGroupId: null,
+      edgeDrawerSlots: undefined,
       rootGrid: fallbackTreeFactory(),
       floatingGroups: undefined,
       runtimeViews: undefined
     }));
     showToast('레이아웃이 기본 상태로 초기화되었습니다.');
-  }, [defaultActiveGroupId, fallbackTreeFactory, showToast]);
+  }, [defaultActiveGroupId, fallbackTreeFactory, setLayoutState, showToast]);
 
   const registerView = useCallback(
     <TParams = Record<string, any>>(
@@ -1075,6 +1285,8 @@ export const RedDokiaWorkbench = forwardRef<
           closable: spec.closable,
           dirty: spec.dirty,
           pinned: spec.pinned,
+          renamable: spec.renamable,
+          preview: spec.preview,
           params: spec.params,
           component: spec.component,
           render: spec.render
@@ -1089,6 +1301,8 @@ export const RedDokiaWorkbench = forwardRef<
           closable: spec.closable,
           dirty: spec.dirty,
           pinned: spec.pinned,
+          renamable: spec.renamable,
+          preview: spec.preview,
           params: spec.params
         });
       }
@@ -1097,9 +1311,11 @@ export const RedDokiaWorkbench = forwardRef<
   );
 
   const toggleLeftColumn = useCallback(() => {
+    autoCollapsedRef.current.delete('left');
     setLayoutState(prev => {
       const scanned = scanEdgeGroups(prev.rootGrid);
-      const targetId = scanned.leftCol?.id || scanned.leftTop?.id || scanned.leftBottom?.id;
+      const targetId =
+        scanned.leftCol?.id || scanned.leftTop?.id || scanned.leftBottom?.id;
       if (!targetId) return prev;
       return {
         ...prev,
@@ -1107,12 +1323,14 @@ export const RedDokiaWorkbench = forwardRef<
         rootGrid: toggleNodeCollapseInTree(prev.rootGrid, targetId)
       };
     });
-  }, []);
+  }, [setLayoutState]);
 
   const toggleRightColumn = useCallback(() => {
+    autoCollapsedRef.current.delete('right');
     setLayoutState(prev => {
       const scanned = scanEdgeGroups(prev.rootGrid);
-      const targetId = scanned.rightCol?.id || scanned.rightTop?.id || scanned.rightBottom?.id;
+      const targetId =
+        scanned.rightCol?.id || scanned.rightTop?.id || scanned.rightBottom?.id;
       if (!targetId) return prev;
       return {
         ...prev,
@@ -1120,7 +1338,7 @@ export const RedDokiaWorkbench = forwardRef<
         rootGrid: toggleNodeCollapseInTree(prev.rootGrid, targetId)
       };
     });
-  }, []);
+  }, [setLayoutState]);
 
   const quickSplitGroup = useCallback(
     (
@@ -1167,22 +1385,18 @@ export const RedDokiaWorkbench = forwardRef<
       ) => openViewInDocumentGroup(viewId, targetGroupOrOptions),
       updateView: (viewId: string, patch: RedDokiaViewMetadataPatch) =>
         updateViewMetadata(viewId, patch),
-      updateViewMetadata: (viewId: string, patch: RedDokiaViewMetadataPatch) =>
-        updateViewMetadata(viewId, patch),
       registerView: (spec, options) => registerView(spec, options),
       togglePinView: (viewId: string) => togglePinView(viewId),
       setViewDirty: (viewId: string, dirty: boolean) =>
         setViewDirty(viewId, dirty),
+      renameView: (viewId: string, newTitle: string) =>
+        renameView(viewId, newTitle),
+      promotePreviewView: (viewId: string) => promotePreviewView(viewId),
       closeView: (viewId: string) => closeViewById(viewId),
       activateView: (viewId: string) => openViewInDocumentGroup(viewId),
       splitGroup: (groupId: string, direction: LayoutOrientation) =>
         quickSplitGroup(groupId, direction),
       dockViewToGroup: (
-        viewId: string,
-        targetGroupId: string,
-        zone: DockZone
-      ) => dockViewToTarget(viewId, targetGroupId, zone),
-      dockViewToTarget: (
         viewId: string,
         targetGroupId: string,
         zone: DockZone
@@ -1193,7 +1407,7 @@ export const RedDokiaWorkbench = forwardRef<
       ) => dockViewToRootEdge(viewId, zone),
       dockViewToEdge: (viewId: string, slot: EdgeSlot) =>
         dockViewToEdge(viewId, slot),
-      floatView: (viewId: string, rect?: Partial<Rect> & { x?: number; y?: number }) =>
+      floatView: (viewId: string, rect?: Partial<Rect>) =>
         floatView(viewId, rect),
       popoutView: (viewId: string, rect?: Partial<Rect>) =>
         popoutView(viewId, rect),
@@ -1201,6 +1415,8 @@ export const RedDokiaWorkbench = forwardRef<
         swapGroups(sourceGroupId, targetGroupId),
       toggleGroupCollapse: (groupId: string) => toggleGroupCollapse(groupId),
       toggleEdgeSlot: (slot: EdgeSlot) => toggleEdgeSlot(slot),
+      toggleEdgeSlotDrawer: (slot: EdgeSlot) => toggleEdgeSlotDrawer(slot),
+      isEdgeSlotDrawer: (slot: EdgeSlot) => isEdgeSlotDrawer(slot),
       toggleLeftColumn: () => toggleLeftColumn(),
       toggleRightColumn: () => toggleRightColumn(),
       toggleMaximizeGroup: (groupId?: string) => toggleMaximizeGroup(groupId),
@@ -1235,7 +1451,11 @@ export const RedDokiaWorkbench = forwardRef<
         setLayoutState(restored);
         return true;
       },
-      getLayoutState: () => liveStateRef.current
+      getLayoutState: () => liveStateRef.current,
+      undoLayout: () => undoLayout(),
+      redoLayout: () => redoLayout(),
+      canUndoLayout: () => historyRef.current.canUndo(),
+      canRedoLayout: () => historyRef.current.canRedo()
     }),
     [
       openViewInDocumentGroup,
@@ -1243,6 +1463,8 @@ export const RedDokiaWorkbench = forwardRef<
       registerView,
       togglePinView,
       setViewDirty,
+      renameView,
+      promotePreviewView,
       closeViewById,
       quickSplitGroup,
       dockViewToTarget,
@@ -1253,11 +1475,14 @@ export const RedDokiaWorkbench = forwardRef<
       swapGroups,
       toggleGroupCollapse,
       toggleEdgeSlot,
+      toggleEdgeSlotDrawer,
+      isEdgeSlotDrawer,
       toggleLeftColumn,
       toggleRightColumn,
       toggleMaximizeGroup,
       equalizeSplit,
       resetLayout,
+      setLayoutState,
       storageVersion,
       baseViews,
       fallbackTreeFactory,
@@ -1265,7 +1490,9 @@ export const RedDokiaWorkbench = forwardRef<
       showStatusBar,
       defaultActiveGroupId,
       hasDirectDynamicComponent,
-      cleanupViewRefs
+      cleanupViewRefs,
+      undoLayout,
+      redoLayout
     ]
   );
 
@@ -1285,6 +1512,7 @@ export const RedDokiaWorkbench = forwardRef<
     setOpenMenu(null);
     setOpenOverflowGroupId(null);
     setTabContextMenu(null);
+    setRenamingViewId(null);
     setCommandPaletteOpen(false);
   }, []);
 
@@ -1297,6 +1525,8 @@ export const RedDokiaWorkbench = forwardRef<
     openViewInDocumentGroup,
     closeViewById,
     floatView,
+    undoLayout,
+    redoLayout,
     onToggleCommandPalette: handleToggleCommandPalette,
     onEscapeAllOverlays: handleEscapeAllOverlays
   });
@@ -1344,6 +1574,9 @@ export const RedDokiaWorkbench = forwardRef<
     tabListDomRefs,
     dropPreviewDomRef,
     dropPreviewLabelDomRef,
+    tabInsertPinDomRef,
+    compassClusterDomRef,
+    compassRootDomRef,
     dragGhostDomRef,
     setDraggingTabInfo,
     setLayoutState,
@@ -1352,9 +1585,131 @@ export const RedDokiaWorkbench = forwardRef<
     dockViewToEdge,
     dockViewToRootEdge,
     dockViewToTarget,
+    floatView,
     closeViewById,
     showToast
   });
+
+  // SPEC 37: Slide-Over Drawer 120fps Direct-DOM 리사이즈 핸들러
+  const handleDrawerResizePointerDown = useCallback(
+    (
+      e: React.PointerEvent<HTMLDivElement>,
+      drawerRect: GroupGeometry
+    ) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+
+      const slot = drawerRect.node.edgeSlot;
+      if (!slot) return;
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const startW = drawerRect.width;
+      const startH = drawerRect.height;
+      const startLeft = drawerRect.left;
+      const startTop = drawerRect.top;
+      const gapInset =
+        activeTheme.islandGap > 0
+          ? Math.max(1, Math.round(activeTheme.islandGap * 0.5))
+          : 0;
+      const borderOffset = gapInset > 0 ? 1 : 0;
+      const groupId = drawerRect.node.id;
+      const activeViewId = drawerRect.node.activeViewId;
+
+      let committedSize =
+        slot === 'bottom' ? startH + gapInset * 2 : startW + gapInset * 2;
+      let rafId = 0;
+
+      const onPointerMove = (moveEvent: PointerEvent) => {
+        const dx = moveEvent.clientX - startX;
+        const dy = moveEvent.clientY - startY;
+
+        let nextTop = startTop;
+        let nextLeft = startLeft;
+        let nextW = startW;
+        let nextH = startH;
+
+        if (slot === 'left-top' || slot === 'left-bottom') {
+          const maxW = Math.max(180, containerSize.width - 80 - gapInset * 2);
+          nextW = Math.max(180 - gapInset * 2, Math.min(maxW, Math.round(startW + dx)));
+          committedSize = nextW + gapInset * 2;
+        } else if (slot === 'right-top' || slot === 'right-bottom') {
+          const maxW = Math.max(180, containerSize.width - 80 - gapInset * 2);
+          nextW = Math.max(180 - gapInset * 2, Math.min(maxW, Math.round(startW - dx)));
+          nextLeft = containerSize.width - nextW - gapInset;
+          committedSize = nextW + gapInset * 2;
+        } else if (slot === 'bottom') {
+          const maxH = Math.max(140, containerSize.height - 80 - gapInset * 2);
+          nextH = Math.max(140 - gapInset * 2, Math.min(maxH, Math.round(startH - dy)));
+          nextTop = containerSize.height - nextH - gapInset;
+          committedSize = nextH + gapInset * 2;
+        }
+
+        if (rafId !== 0) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(() => {
+          rafId = 0;
+          const groupEl = groupDomRefs.current[groupId];
+          if (groupEl) {
+            groupEl.style.top = `${nextTop}px`;
+            groupEl.style.left = `${nextLeft}px`;
+            groupEl.style.width = `${nextW}px`;
+            groupEl.style.height = `${nextH}px`;
+          }
+          if (activeViewId) {
+            const viewEl = viewDomRefs.current[activeViewId];
+            const vTop = nextTop + TAB_HEADER_HEIGHT;
+            const vLeft = nextLeft + borderOffset;
+            const vW = Math.max(0, nextW - borderOffset * 2);
+            const vH = Math.max(0, nextH - TAB_HEADER_HEIGHT - borderOffset);
+            if (viewEl) {
+              viewEl.style.top = `${vTop}px`;
+              viewEl.style.left = `${vLeft}px`;
+              viewEl.style.width = `${vW}px`;
+              viewEl.style.height = `${vH}px`;
+            }
+            emitSingleViewResize(activeViewId, groupId, vTop, vLeft, vW, vH);
+          }
+        });
+      };
+
+      const onPointerUp = () => {
+        if (rafId !== 0) cancelAnimationFrame(rafId);
+        window.removeEventListener('pointermove', onPointerMove);
+        window.removeEventListener('pointerup', onPointerUp);
+
+        setLayoutState(prev => {
+          const clone = cloneLayoutTree(prev.rootGrid);
+          function updateDrawerSize(node: LayoutNode) {
+            if (node.type === 'group') {
+              if (
+                node.id === groupId ||
+                (slot !== 'bottom' &&
+                  node.edgeSlot &&
+                  node.edgeSlot.startsWith(slot.startsWith('left') ? 'left' : 'right') &&
+                  prev.edgeDrawerSlots?.[node.edgeSlot])
+              ) {
+                node.size = committedSize;
+                node.cachedSize = committedSize;
+              }
+            } else {
+              for (let i = 0; i < node.children.length; i++) {
+                updateDrawerSize(node.children[i]);
+              }
+            }
+          }
+          updateDrawerSize(clone);
+          return {
+            ...prev,
+            rootGrid: clone
+          };
+        });
+      };
+
+      window.addEventListener('pointermove', onPointerMove);
+      window.addEventListener('pointerup', onPointerUp);
+    },
+    [activeTheme.islandGap, containerSize, emitSingleViewResize, setLayoutState]
+  );
 
   const edgeGroups = useMemo(
     () => scanEdgeGroups(layoutState.rootGrid),
@@ -1434,133 +1789,27 @@ export const RedDokiaWorkbench = forwardRef<
   );
   const themeList = useMemo(() => Object.values(themes), [themes]);
 
-  const allCommands = useMemo<RedDokiaCommandItem[]>(() => {
-    const list: RedDokiaCommandItem[] = [];
-    for (let i = 0; i < viewIds.length; i++) {
-      const vId = viewIds[i];
-      const v = views[vId];
-      list.push({
-        id: `open-view-${vId}`,
-        label: `뷰 열기: ${v?.title || vId}`,
-        category: 'View',
-        icon: v?.icon,
-        action: () => openViewInDocumentGroup(vId)
-      });
-    }
-    list.push(
-      {
-        id: 'cmd-split-right',
-        label: '현재 그룹 우측 분할 (Split Right)',
-        category: 'Layout',
-        action: () => quickSplitGroup(layoutState.activeGroupId, 'horizontal')
-      },
-      {
-        id: 'cmd-split-down',
-        label: '현재 그룹 하단 분할 (Split Down)',
-        category: 'Layout',
-        action: () => quickSplitGroup(layoutState.activeGroupId, 'vertical')
-      },
-      {
-        id: 'cmd-maximize-group',
-        label: layoutState.maximizedGroupId
-          ? '최대화 해제 (Restore Group Size)'
-          : '현재 그룹 최대화 / Zen 모드 (Maximize Group)',
-        category: 'Layout',
-        shortcut: 'Shift+Esc',
-        action: () => toggleMaximizeGroup()
-      },
-      {
-        id: 'cmd-toggle-left',
-        label: '좌측 사이드바 토글 (Toggle Left Sidebar)',
-        category: 'Panel',
-        shortcut: 'Ctrl+B',
-        action: () => toggleEdgeSlot('left-top')
-      },
-      {
-        id: 'cmd-toggle-bottom',
-        label: '하단 패널 토글 (Toggle Bottom Panel)',
-        category: 'Panel',
-        shortcut: 'Ctrl+J',
-        action: () => toggleEdgeSlot('bottom')
-      },
-      {
-        id: 'cmd-toggle-right',
-        label: '우측 사이드바 토글 (Toggle Right Sidebar)',
-        category: 'Panel',
-        action: () => toggleEdgeSlot('right-top')
-      },
-      {
-        id: 'cmd-reset-layout',
-        label: '기본 레이아웃으로 초기화 (Reset Layout)',
-        category: 'Layout',
-        action: () => resetLayout()
-      }
-    );
-
-    for (let i = 0; i < themeList.length; i++) {
-      const t = themeList[i];
-      list.push({
-        id: `cmd-theme-${t.id}`,
-        label: `테마 변경: ${t.label}`,
-        category: 'Theme',
-        action: () => setLayoutState(p => ({ ...p, wsTheme: t.id }))
-      });
-    }
-
-    if (presets) {
-      for (let i = 0; i < presets.length; i++) {
-        const preset = presets[i];
-        list.push({
-          id: `cmd-preset-${preset.id}`,
-          label: `프리셋 적용: ${preset.label}`,
-          category: 'Preset',
-          action: () => {
-            const targetSchema =
-              preset.layout ||
-              (preset.createLayout ? preset.createLayout() : defaultLayout);
-            setLayoutState(p => ({
-              ...p,
-              maximizedGroupId: null,
-              rootGrid: compileLayoutSchema(targetSchema)
-            }));
-            showToast(`'${preset.label}' 레이아웃 프리셋이 적용되었습니다.`);
-          }
-        });
-      }
-    }
-
-    if (externalCommands) {
-      for (let i = 0; i < externalCommands.length; i++) {
-        list.push(externalCommands[i]);
-      }
-    }
-    return list;
-  }, [
+  const { filteredCommands } = useWorkbenchCommands({
     viewIds,
     views,
-    openViewInDocumentGroup,
-    quickSplitGroup,
-    layoutState.activeGroupId,
-    layoutState.maximizedGroupId,
-    toggleMaximizeGroup,
-    toggleEdgeSlot,
-    resetLayout,
+    activeGroupId: layoutState.activeGroupId,
+    maximizedGroupId: layoutState.maximizedGroupId,
     themeList,
     presets,
     defaultLayout,
     externalCommands,
+    commandQuery,
+    openViewInDocumentGroup,
+    quickSplitGroup,
+    toggleMaximizeGroup,
+    toggleEdgeSlot,
+    toggleEdgeSlotDrawer,
+    resetLayout,
+    undoLayout,
+    redoLayout,
+    setLayoutState,
     showToast
-  ]);
-
-  const filteredCommands = useMemo(() => {
-    const q = commandQuery.trim().toLowerCase();
-    if (!q) return allCommands;
-    return allCommands.filter(
-      c =>
-        c.label.toLowerCase().includes(q) ||
-        (c.category && c.category.toLowerCase().includes(q))
-    );
-  }, [allCommands, commandQuery]);
+  });
 
   const activeViewTitle =
     views[
@@ -1569,9 +1818,51 @@ export const RedDokiaWorkbench = forwardRef<
 
   const visibleGroupCount = groupRectList.filter(g => !g.collapsed).length;
 
-  const handleActivateGroup = useCallback((groupId: string) => {
-    setLayoutState(p => ({ ...p, activeGroupId: groupId }));
-  }, []);
+  const handleActivateGroup = useCallback(
+    (groupId: string) => {
+      setLayoutState(prev => {
+        const clickedRect = geometry.groupRects[groupId];
+        const isClickedDrawer = Boolean(clickedRect?.drawer);
+        let nextRoot = prev.rootGrid;
+
+        // SPEC 34: 비-드로어(일반 에디터/패널) 그룹 클릭 시 열려 있는 Slide-Over Drawer 자동 닫기
+        if (!isClickedDrawer && prev.edgeDrawerSlots) {
+          let collapsedAnyDrawer = false;
+          const clone = cloneLayoutTree(prev.rootGrid);
+          function collapseOpenDrawers(node: LayoutNode) {
+            if (node.type === 'group') {
+              if (
+                node.edgeSlot &&
+                prev.edgeDrawerSlots?.[node.edgeSlot] &&
+                !node.collapsed
+              ) {
+                node.collapsed = true;
+                collapsedAnyDrawer = true;
+              }
+            } else {
+              for (let i = 0; i < node.children.length; i++) {
+                collapseOpenDrawers(node.children[i]);
+              }
+            }
+          }
+          collapseOpenDrawers(clone);
+          if (collapsedAnyDrawer) {
+            nextRoot = clone;
+          }
+        }
+
+        if (prev.activeGroupId === groupId && nextRoot === prev.rootGrid) {
+          return prev;
+        }
+        return {
+          ...prev,
+          activeGroupId: groupId,
+          rootGrid: nextRoot
+        };
+      });
+    },
+    [geometry.groupRects, setLayoutState]
+  );
 
   const handleActivateGridTab = useCallback(
     (groupId: string, viewId: string) => {
@@ -1594,7 +1885,7 @@ export const RedDokiaWorkbench = forwardRef<
         };
       });
     },
-    []
+    [setLayoutState]
   );
 
   const handleActivateFloatingTab = useCallback(
@@ -1607,7 +1898,7 @@ export const RedDokiaWorkbench = forwardRef<
         )
       }));
     },
-    []
+    [setLayoutState]
   );
 
   const rootCssVars = useMemo(() => {
@@ -1654,10 +1945,13 @@ export const RedDokiaWorkbench = forwardRef<
           viewIds={viewIds}
           views={views}
           activeGroupId={layoutState.activeGroupId}
-          activeTheme={activeTheme}
           wsTheme={layoutState.wsTheme}
           themeList={themeList}
           controller={controller}
+          canUndoLayout={canUndoLayout}
+          canRedoLayout={canRedoLayout}
+          undoLayout={undoLayout}
+          redoLayout={redoLayout}
           openViewInDocumentGroup={openViewInDocumentGroup}
           quickSplitGroup={quickSplitGroup}
           toggleMaximizeGroup={toggleMaximizeGroup}
@@ -1670,10 +1964,7 @@ export const RedDokiaWorkbench = forwardRef<
             setSelectedCommandIdx(0);
             setCommandPaletteOpen(true);
           }}
-          renderTopBarRight={
-            renderTopBarRight ||
-            (topBarCenterSlot ? () => topBarCenterSlot : undefined)
-          }
+          renderTopBarRight={renderTopBarRight}
         />
       )}
 
@@ -1699,9 +1990,12 @@ export const RedDokiaWorkbench = forwardRef<
               groupRect={gRect}
               isMaximized={layoutState.maximizedGroupId === gRect.node.id}
               views={views}
-              activeTheme={activeTheme}
               openOverflowGroupId={openOverflowGroupId}
               setOpenOverflowGroupId={setOpenOverflowGroupId}
+              renamingViewId={renamingViewId}
+              setRenamingViewId={setRenamingViewId}
+              onCommitRenameView={renameView}
+              onPromotePreviewView={promotePreviewView}
               controller={controller}
               groupDomRefs={groupDomRefs}
               tabListDomRefs={tabListDomRefs}
@@ -1714,7 +2008,9 @@ export const RedDokiaWorkbench = forwardRef<
               openViewInDocumentGroup={openViewInDocumentGroup}
               startDockDragSession={startDockDragSession}
               handleTabPointerDown={handleTabPointerDown}
+              onDrawerResizePointerDown={handleDrawerResizePointerDown}
               setTabContextMenu={setTabContextMenu}
+              renderTab={renderTab}
               renderGroupHeaderActions={renderGroupHeaderActions}
               renderEmptyCenter={renderEmptyCenter}
             />
@@ -1724,7 +2020,12 @@ export const RedDokiaWorkbench = forwardRef<
           <FloatingWindowLayer
             floatingGroups={layoutState.floatingGroups}
             views={views}
-            activeTheme={activeTheme}
+            renamingViewId={renamingViewId}
+            setRenamingViewId={setRenamingViewId}
+            onCommitRenameView={renameView}
+            onPromotePreviewView={promotePreviewView}
+            controller={controller}
+            renderTab={renderTab}
             floatingGroupDomRefs={floatingGroupDomRefs}
             promoteFloatingWindowFocus={promoteFloatingWindowFocus}
             handleFloatingWindowMoveDown={handleFloatingWindowMoveDown}
@@ -1747,7 +2048,9 @@ export const RedDokiaWorkbench = forwardRef<
               const vHeight = vRect ? vRect.height : 0;
               const vZIndex = vRect?.floating
                 ? 31 + (vRect.zOrder || 1) * 2
-                : 10;
+                : vRect?.drawer
+                  ? 29
+                  : 10;
               const spec = views[viewId];
               const ViewComponent = spec?.component;
               const viewRenderProps = {
@@ -1796,90 +2099,49 @@ export const RedDokiaWorkbench = forwardRef<
             })}
           </div>
 
-          {/* 1차원 Sash 리사이즈 핸들 (z-20, SPEC 21 키보드 제어 포함) */}
-          {geometry.sashes.map(sash => {
-            const isHoriz = sash.orientation === 'horizontal';
-            return (
-              <div
-                key={sash.id}
-                role="separator"
-                tabIndex={0}
-                aria-orientation={sash.orientation}
-                aria-label={`Resize ${sash.beforeId} and ${sash.afterId}`}
-                ref={el => {
-                  sashDomRefs.current[sash.id] = el;
-                }}
-                onPointerDown={e => handleSashPointerDown(e, sash)}
-                onKeyDown={e => handleSashKeyDown(e, sash)}
-                onDoubleClick={() => equalizeSplit(sash.splitId)}
-                title="드래그 또는 포커스 후 방향키(←/→/↑/↓)로 크기 조절 · 더블클릭/Enter로 균등 분할"
-                style={{
-                  position: 'absolute',
-                  top: sash.rect.top,
-                  left: sash.rect.left,
-                  width: sash.rect.width,
-                  height: sash.rect.height
-                }}
-                className={`z-20 group/sash ${
-                  isHoriz ? 'cursor-col-resize' : 'cursor-row-resize'
-                } flex items-center justify-center focus:outline-none`}
-              >
-                <div
-                  className={`${
-                    isHoriz ? 'w-1 h-full' : 'h-1 w-full'
-                  } bg-transparent group-hover/sash:bg-[var(--rd-accent)] group-focus/sash:bg-[var(--rd-accent-teal)] transition-colors rounded-full`}
-                />
-              </div>
-            );
-          })}
+          {/* SPEC 31: 모듈화된 1D Sash 및 2D Corner 교차점 리사이즈 레이어 */}
+          <SashLayer
+            sashes={geometry.sashes}
+            intersections={geometry.intersections}
+            sashDomRefs={sashDomRefs}
+            cornerSashDomRefs={cornerSashDomRefs}
+            onSashPointerDown={handleSashPointerDown}
+            onSashKeyDown={handleSashKeyDown}
+            onEqualizeSplit={equalizeSplit}
+            onCornerSashPointerDown={handleCornerSashPointerDown}
+            onEqualizeCorner={corner => {
+              setLayoutState(prev => {
+                const next1 = equalizeSplitChildrenInTree(
+                  prev.rootGrid,
+                  corner.horizSash.splitId
+                );
+                const next2 = equalizeSplitChildrenInTree(
+                  next1,
+                  corner.vertSash.splitId
+                );
+                return { ...prev, rootGrid: next2 };
+              });
+            }}
+          />
 
-          {/* SPEC 09: 2차원 십자 교차점(Corner Sash Intersection) 동시 리사이즈 핸들 (z-25) */}
-          {geometry.intersections.map(corner => (
-            <div
-              key={corner.id}
-              ref={el => {
-                cornerSashDomRefs.current[corner.id] = el;
-              }}
-              onPointerDown={e => handleCornerSashPointerDown(e, corner)}
-              onDoubleClick={() => {
-                setLayoutState(prev => {
-                  const next1 = equalizeSplitChildrenInTree(
-                    prev.rootGrid,
-                    corner.horizSash.splitId
-                  );
-                  const next2 = equalizeSplitChildrenInTree(
-                    next1,
-                    corner.vertSash.splitId
-                  );
-                  return { ...prev, rootGrid: next2 };
-                });
-              }}
-              title="드래그하여 가로·세로 동시 리사이즈 (2D Corner) · 더블클릭하여 십자 균등 분할"
-              style={{
-                position: 'absolute',
-                top: corner.rect.top,
-                left: corner.rect.left,
-                width: corner.rect.width,
-                height: corner.rect.height,
-                zIndex: 25
-              }}
-              className="group/corner cursor-move flex items-center justify-center"
-            >
-              <div className="w-2.5 h-2.5 rounded-full bg-transparent group-hover/corner:bg-[var(--rd-accent-teal)] group-hover/corner:shadow-[0_0_8px_var(--rd-accent-teal)] transition-all" />
-            </div>
-          ))}
-
-          {/* SPEC 08 & SPEC 14: 무지연 Direct-DOM 도킹 가이드 프리뷰 레이어 & 스마트 픽셀 HUD */}
+          {/* SPEC 08, SPEC 14, SPEC 26: 무지연 Direct-DOM 도킹 가이드 프리뷰 레이어 & 스마트 픽셀 HUD */}
           <div
             ref={dropPreviewDomRef}
             style={{ display: 'none', position: 'absolute' }}
-            className="pointer-events-none z-40 rounded-lg border-2 border-[var(--rd-accent-teal)] bg-[var(--rd-accent)]/25 backdrop-blur-[1px] items-center justify-center"
+            className="rd-drop-preview pointer-events-none z-40 rounded-lg border-2 border-[var(--rd-accent-teal)] bg-[var(--rd-accent)]/25 backdrop-blur-[1px] items-center justify-center"
           >
             <span
               ref={dropPreviewLabelDomRef}
               className="ws-themed-popover px-2.5 py-1 rounded-md border border-[var(--rd-accent-teal)]/60 text-[var(--rd-accent-teal)] font-mono text-[11px] font-bold tracking-wider shadow-lg"
             />
           </div>
+
+          {/* SPEC 32: Visual 5-Zone Dock Compass HUD & 전용 탭 삽입 수직 핀 */}
+          <DockCompassOverlay
+            compassClusterDomRef={compassClusterDomRef}
+            compassRootDomRef={compassRootDomRef}
+            tabInsertPinDomRef={tabInsertPinDomRef}
+          />
         </main>
 
         <WorkbenchEdgeBar
@@ -1907,10 +2169,7 @@ export const RedDokiaWorkbench = forwardRef<
           containerSize={containerSize}
           controller={controller}
           toggleEdgeSlot={toggleEdgeSlot}
-          renderStatusBarRight={
-            renderStatusBarRight ||
-            (statusBarRightSlot ? () => statusBarRightSlot : undefined)
-          }
+          renderStatusBarRight={renderStatusBarRight}
         />
       )}
 
@@ -1925,7 +2184,9 @@ export const RedDokiaWorkbench = forwardRef<
           closeOtherViewsInGroup={closeOtherViewsInGroup}
           quickSplitGroup={quickSplitGroup}
           toggleMaximizeGroup={toggleMaximizeGroup}
-          getTabContextMenuItems={effectiveGetTabContextMenuItems}
+          onStartRenameView={vId => setRenamingViewId(vId)}
+          onPromotePreviewView={promotePreviewView}
+          getTabContextMenuItems={getTabContextMenuItems}
         />
       )}
 

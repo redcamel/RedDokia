@@ -1,0 +1,22 @@
+/* ============================================================================
+ * RedDokia Library Stylesheet (SPEC 27: Zero-Bleed CSS Isolation)
+ * - 호스트 애플리케이션의 html, body, #root 전역 스타일을 절대 오염시키지 않습니다.
+ * - Tailwind v4 전역 Preflight를 배제하고 src/components 및 src/hooks 유틸리티만 스캔합니다.
+ * ============================================================================ */
+
+@import "tailwindcss/theme" layer(theme);
+@import "tailwindcss/utilities" layer(utilities);
+@import "../themes/themes.css";
+
+@source "../components";
+@source "../hooks";
+
+@theme {
+  --font-sans: "Pretendard Variable", Pretendard, "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+}

@@ -1,4 +1,4 @@
-import './index.css';
+import './styles/reddokia-lib.css';
 
 export * from './types';
 export * from './themes';
@@ -7,7 +7,11 @@ export * from './core/snapshotSerializer';
 export * from './core/geometrySolver';
 export * from './core/hitTester';
 export * from './core/sashResizeController';
+export * from './core/layoutHistory';
+export * from './core/responsiveCollapse';
+export * from './core/tabScrollErgonomics';
 export * from './hooks/useWorkbenchShortcuts';
+export * from './hooks/useWorkbenchCommands';
 export * from './hooks/useSashResizeHandlers';
 export * from './hooks/useFloatingWindowHandlers';
 export * from './hooks/useDockDragSession';
@@ -18,6 +22,8 @@ export * from './components/WorkbenchStatusBar';
 export * from './components/TabContextMenu';
 export * from './components/CommandPaletteModal';
 export * from './components/GridGroupView';
+export * from './components/SashLayer';
+export * from './components/DockCompassOverlay';
 export * from './components/FloatingWindowLayer';
 export * from './components/PopoutWindowPortal';
 export * from './components/RedDokiaWorkbench';

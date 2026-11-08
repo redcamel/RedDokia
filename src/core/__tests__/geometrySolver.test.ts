@@ -12,23 +12,25 @@ describe('geometrySolver (SPEC 13: 2-Pass Constraint-Aware Solver)', () => {
     const schema: RedDokiaLayoutSchema = {
       type: 'split',
       orientation: 'horizontal',
-      sizes: [0.1, 0.1, 0.8],
       children: [
         {
           type: 'group',
           id: 'g-left',
+          size: 100,
           views: ['v1'],
           minSize: 250
         },
         {
           type: 'group',
           id: 'g-center',
+          size: 100,
           views: ['v2'],
           minSize: 300
         },
         {
           type: 'group',
           id: 'g-right',
+          size: 800,
           views: ['v3'],
           minSize: 200,
           maxSize: 250

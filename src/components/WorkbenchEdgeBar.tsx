@@ -91,8 +91,7 @@ export function WorkbenchEdgeBar({
     >
       {renderBucket(topGroup, topSlot, false)}
       <div
-        style={{ backgroundColor: 'var(--rd-border, #393B40)' }}
-        className="w-5 h-px my-1 opacity-60"
+        className="w-5 h-px my-1 bg-[var(--rd-border)] opacity-60"
       />
       {renderBucket(bottomGroup, bottomSlot, true)}
     </aside>

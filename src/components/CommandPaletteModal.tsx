@@ -26,19 +26,10 @@ export function CommandPaletteModal({
     >
       <div
         onClick={e => e.stopPropagation()}
-        style={{
-          backgroundColor: 'var(--rd-panel-bg, #25262A)',
-          borderColor: 'var(--rd-border, #393B40)',
-          color: 'var(--rd-text-main, #DFE1E5)'
-        }}
         className="ws-themed-popover w-full max-w-[540px] rounded-xl border shadow-2xl overflow-hidden"
       >
         <div
-          style={{
-            backgroundColor: 'var(--rd-editor-bg, #1E1F22)',
-            borderColor: 'var(--rd-border, #393B40)'
-          }}
-          className="h-12 flex items-center gap-3 px-4 border-b"
+          className="ws-themed-editor h-12 flex items-center gap-3 px-4 border-b border-[var(--rd-border)]"
         >
           <Command className="w-4 h-4 text-[var(--rd-accent-teal)] shrink-0" />
           <input
@@ -70,15 +61,10 @@ export function CommandPaletteModal({
               }
             }}
             placeholder="명령어, 뷰 이름, 테마 검색... (Enter 실행, Esc 닫기)"
-            style={{ color: 'var(--rd-text-main, #DFE1E5)' }}
-            className="flex-1 bg-transparent text-[13.5px] focus:outline-none"
+            className="flex-1 bg-transparent text-[var(--rd-text-main)] text-[13.5px] focus:outline-none"
           />
           <kbd
-            style={{
-              backgroundColor: 'var(--rd-group-header-bg, #2B2D30)',
-              color: 'var(--rd-text-muted, #868A91)'
-            }}
-            className="text-[10px] font-mono px-1.5 py-0.5 rounded-[4px]"
+            className="bg-[var(--rd-group-header-bg)] ws-themed-muted text-[10px] font-mono px-1.5 py-0.5 rounded-[4px]"
           >
             ESC
           </kbd>
@@ -107,10 +93,7 @@ export function CommandPaletteModal({
                 <div className="flex items-center gap-2 min-w-0">
                   {cmd.category && (
                     <span
-                      style={{
-                        backgroundColor: 'var(--rd-group-header-bg, #2B2D30)'
-                      }}
-                      className="px-1.5 py-0.5 rounded-[4px] text-[var(--rd-accent-teal)] font-mono text-[10px] shrink-0"
+                      className="bg-[var(--rd-group-header-bg)] px-1.5 py-0.5 rounded-[4px] text-[var(--rd-accent-teal)] font-mono text-[10px] shrink-0"
                     >
                       {cmd.category}
                     </span>
@@ -119,12 +102,7 @@ export function CommandPaletteModal({
                 </div>
                 {cmd.shortcut && (
                   <kbd
-                    style={{
-                      backgroundColor: 'var(--rd-editor-bg, #1E1F22)',
-                      borderColor: 'var(--rd-border, #393B40)',
-                      color: 'var(--rd-text-muted, #868A91)'
-                    }}
-                    className="text-[10px] font-mono px-1.5 py-0.5 rounded-[4px] border shrink-0"
+                    className="bg-[var(--rd-editor-bg)] border-[var(--rd-border)] ws-themed-muted text-[10px] font-mono px-1.5 py-0.5 rounded-[4px] border shrink-0"
                   >
                     {cmd.shortcut}
                   </kbd>

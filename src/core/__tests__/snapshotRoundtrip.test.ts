@@ -158,11 +158,21 @@ describe('snapshotSerializer (SPEC 15, SPEC 19, SPEC 22: Full-State Roundtrip)',
     }
   });
 
-  it('supports backward-compatible bare SplitNode JSON import', () => {
-    const bareTree = createFallbackTree();
-    const restored = parseAndReconcileSnapshot(JSON.stringify(bareTree), {
-      storageVersion: '1',
-      requireVersionMatch: false,
+  it('rejects snapshots when requireVersionMatch is true and storageVersion differs', () => {
+    const rootGrid = createFallbackTree();
+    const snapshot = {
+      __reddokiaSnapshot: true,
+      version: '1',
+      wsTheme: 'ws-islands',
+      edgeBars: { left: true, right: true, bottom: true },
+      statusBarVisible: true,
+      activeGroupId: 'group-editor-1',
+      rootGrid
+    };
+
+    const restored = parseAndReconcileSnapshot(JSON.stringify(snapshot), {
+      storageVersion: '2',
+      requireVersionMatch: true,
       baseViews,
       fallbackTreeFactory: createFallbackTree,
       defaultThemeId: 'ws-islands',
@@ -170,8 +180,7 @@ describe('snapshotSerializer (SPEC 15, SPEC 19, SPEC 22: Full-State Roundtrip)',
       defaultActiveGroupId: 'group-editor-1'
     });
 
-    expect(restored).not.toBeNull();
-    expect(restored?.rootGrid.type).toBe('split');
+    expect(restored).toBeNull();
   });
 
   it('prunes closed dynamic views cleanly while keeping open dynamic views', () => {

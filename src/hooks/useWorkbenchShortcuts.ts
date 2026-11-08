@@ -10,12 +10,14 @@ export interface UseWorkbenchShortcutsParams {
   openViewInDocumentGroup: (viewId: string, preferredGroupId?: string) => void;
   closeViewById: (viewId: string) => void;
   floatView: (viewId: string) => void;
+  undoLayout?: () => boolean;
+  redoLayout?: () => boolean;
   onToggleCommandPalette: () => void;
   onEscapeAllOverlays: () => void;
 }
 
 /**
- * SPEC 11 & SPEC 17: IDE 표준 키보드 네비게이션 훅 (입력창 포커스 가드 포함)
+ * SPEC 11, SPEC 17, SPEC 29: IDE 표준 키보드 네비게이션 훅 (입력창 포커스 가드 및 레이아웃 Undo/Redo 포함)
  */
 export function useWorkbenchShortcuts({
   enableShortcuts,
@@ -26,6 +28,8 @@ export function useWorkbenchShortcuts({
   openViewInDocumentGroup,
   closeViewById,
   floatView,
+  undoLayout,
+  redoLayout,
   onToggleCommandPalette,
   onEscapeAllOverlays
 }: UseWorkbenchShortcutsParams): void {
@@ -94,6 +98,28 @@ export function useWorkbenchShortcuts({
         if (activeG?.activeViewId) {
           floatView(activeG.activeViewId);
         }
+      } else if (
+        e.altKey &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        ((e.shiftKey && e.key.toLowerCase() === 'z') ||
+          (!e.shiftKey && e.key.toLowerCase() === 'y'))
+      ) {
+        if (redoLayout) {
+          e.preventDefault();
+          redoLayout();
+        }
+      } else if (
+        e.altKey &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.shiftKey &&
+        e.key.toLowerCase() === 'z'
+      ) {
+        if (undoLayout) {
+          e.preventDefault();
+          undoLayout();
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -107,6 +133,8 @@ export function useWorkbenchShortcuts({
     openViewInDocumentGroup,
     closeViewById,
     floatView,
+    undoLayout,
+    redoLayout,
     onToggleCommandPalette,
     onEscapeAllOverlays
   ]);

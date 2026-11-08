@@ -74,7 +74,8 @@ export function useSashResizeHandlers({
         fastGeometryBufferRef.current,
         null,
         islandGap,
-        workingFloating ?? liveStateRef.current.floatingGroups
+        workingFloating ?? liveStateRef.current.floatingGroups,
+        liveStateRef.current.edgeDrawerSlots
       );
 
       const groupRects = fastGeometry.groupRects;
@@ -103,7 +104,7 @@ export function useSashResizeHandlers({
           el.style.width = `${vRect.width}px`;
           el.style.height = `${vRect.height}px`;
           el.style.zIndex = String(
-            vRect.floating ? 31 + (vRect.zOrder || 1) * 2 : 10
+            vRect.floating ? 31 + (vRect.zOrder || 1) * 2 : vRect.drawer ? 29 : 10
           );
           el.style.visibility = 'visible';
           el.style.pointerEvents = 'auto';

@@ -1,5 +1,5 @@
 import React from 'react';
-import { RotateCcw, Search } from 'lucide-react';
+import { Redo2, RotateCcw, Search, Undo2 } from 'lucide-react';
 import type {
   LayoutOrientation,
   RedDokiaController,
@@ -16,10 +16,13 @@ export interface WorkbenchTopBarProps {
   viewIds: string[];
   views: Record<string, RedDokiaViewSpec>;
   activeGroupId: string;
-  activeTheme: RedDokiaTheme;
   wsTheme: string;
   themeList: RedDokiaTheme[];
   controller: RedDokiaController;
+  canUndoLayout: boolean;
+  canRedoLayout: boolean;
+  undoLayout: () => boolean;
+  redoLayout: () => boolean;
   openViewInDocumentGroup: (viewId: string) => void;
   quickSplitGroup: (groupId: string, direction: LayoutOrientation) => void;
   toggleMaximizeGroup: (groupId?: string) => void;
@@ -37,10 +40,13 @@ export function WorkbenchTopBar({
   viewIds,
   views,
   activeGroupId,
-  activeTheme,
   wsTheme,
   themeList,
   controller,
+  canUndoLayout,
+  canRedoLayout,
+  undoLayout,
+  redoLayout,
   openViewInDocumentGroup,
   quickSplitGroup,
   toggleMaximizeGroup,
@@ -111,6 +117,41 @@ export function WorkbenchTopBar({
                     })}
                   {menuKey === 'Layout' && (
                     <>
+                      <button
+                        type="button"
+                        disabled={!canUndoLayout}
+                        onClick={() => {
+                          undoLayout();
+                          setOpenMenu(null);
+                        }}
+                        className="w-full px-2.5 py-1.5 rounded-[6px] text-left flex items-center justify-between gap-3 hover:bg-[var(--rd-accent)]/15 disabled:opacity-40 disabled:hover:bg-transparent transition-colors"
+                      >
+                        <span className="flex items-center gap-2">
+                          <Undo2 className="w-3.5 h-3.5 text-[var(--rd-accent)]" />
+                          <span>레이아웃 실행 취소 (Undo)</span>
+                        </span>
+                        <kbd className="px-1.5 py-0.5 rounded-[4px] bg-[var(--rd-group-header-bg)] ws-themed-muted text-[10px] font-mono">
+                          Alt+Z
+                        </kbd>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={!canRedoLayout}
+                        onClick={() => {
+                          redoLayout();
+                          setOpenMenu(null);
+                        }}
+                        className="w-full px-2.5 py-1.5 rounded-[6px] text-left flex items-center justify-between gap-3 hover:bg-[var(--rd-accent)]/15 disabled:opacity-40 disabled:hover:bg-transparent transition-colors"
+                      >
+                        <span className="flex items-center gap-2">
+                          <Redo2 className="w-3.5 h-3.5 text-[var(--rd-accent)]" />
+                          <span>레이아웃 다시 실행 (Redo)</span>
+                        </span>
+                        <kbd className="px-1.5 py-0.5 rounded-[4px] bg-[var(--rd-group-header-bg)] ws-themed-muted text-[10px] font-mono">
+                          Alt+Shift+Z
+                        </kbd>
+                      </button>
+                      <div className="my-1 mx-1 border-t border-[var(--rd-border)]" />
                       <button
                         type="button"
                         onClick={() => {
@@ -201,6 +242,27 @@ export function WorkbenchTopBar({
               </button>
             );
           })}
+        </div>
+
+        <div className="hidden sm:flex items-center gap-0.5">
+          <button
+            type="button"
+            disabled={!canUndoLayout}
+            onClick={undoLayout}
+            className="w-7 h-7 rounded-[6px] border border-[var(--rd-border)] bg-[var(--rd-editor-bg)] flex items-center justify-center ws-themed-muted hover:text-[var(--rd-text-main)] hover:bg-[var(--rd-border)]/50 disabled:opacity-35 disabled:hover:bg-[var(--rd-editor-bg)] transition-colors"
+            title="레이아웃 실행 취소 (Alt+Z)"
+          >
+            <Undo2 className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            disabled={!canRedoLayout}
+            onClick={redoLayout}
+            className="w-7 h-7 rounded-[6px] border border-[var(--rd-border)] bg-[var(--rd-editor-bg)] flex items-center justify-center ws-themed-muted hover:text-[var(--rd-text-main)] hover:bg-[var(--rd-border)]/50 disabled:opacity-35 disabled:hover:bg-[var(--rd-editor-bg)] transition-colors"
+            title="레이아웃 다시 실행 (Alt+Shift+Z)"
+          >
+            <Redo2 className="w-3.5 h-3.5" />
+          </button>
         </div>
 
         <button

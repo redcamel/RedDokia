@@ -195,40 +195,13 @@ export type RedDokiaLayoutNodeSchema = RedDokiaSplitSchema | RedDokiaGroupSchema
 export type RedDokiaLayoutSchema = RedDokiaSplitSchema | SplitNode;
 
 /**
- * `createGroupNode` 헬퍼에 전달할 생성 옵션
- */
-export interface CreateGroupOptions {
-  id: string;
-  views: string[];
-  activeViewId?: string | null;
-  size?: number;
-  role?: GroupRole;
-  isCenterRootGroup?: boolean;
-  emptyBehavior?: EmptyBehavior;
-  edgeSlot?: EdgeSlot;
-  collapsed?: boolean;
-  constraints?: NodeConstraints;
-}
-
-/**
- * `createSplitNode` 헬퍼에 전달할 생성 옵션
- */
-export interface CreateSplitOptions {
-  id: string;
-  orientation: LayoutOrientation;
-  children: LayoutNode[];
-  size?: number;
-  isCenterStage?: boolean;
-  collapsed?: boolean;
-  constraints?: NodeConstraints;
-}
-
-/**
  * 기하학 솔버(`solveLayoutGeometry`)가 계산한 개별 그룹의 픽셀 좌표 및 상태
  */
 export interface GroupGeometry extends Rect {
   /** 그룹이 최종적으로 화면에서 숨겨졌는지(접혔는지) 여부 */
   collapsed: boolean;
+  /** Slide-Over Edge Drawer 오버레이 상태로 열려 있는지 여부 (SPEC 34) */
+  drawer?: boolean;
   /** 원본 그룹 노드 참조 */
   node: GroupNode;
 }
@@ -243,6 +216,8 @@ export interface ViewGeometry extends Rect {
   visible: boolean;
   /** 플로팅(Floating) 창에 속한 활성 뷰인지 여부 */
   floating?: boolean;
+  /** Slide-Over Edge Drawer에 속한 활성 뷰인지 여부 (SPEC 34) */
+  drawer?: boolean;
   /** 플로팅 창일 때의 포커스 스태킹 순서 가중치 */
   zOrder?: number;
 }
@@ -347,7 +322,8 @@ export type DockHitKind =
   | 'edge-slot'
   | 'tab-bar'
   | 'root-zone'
-  | 'floating-group';
+  | 'floating-group'
+  | 'tear-off-float';
 
 /**
  * 탭 드래그 중 `hitTestDockTarget`이 계산하는 도킹 타겟 및 프리뷰 사각형 정보
@@ -453,6 +429,10 @@ export interface RedDokiaViewSpec<TParams = Record<string, any>> {
   dirty?: boolean;
   /** 탭 고정 여부 (`true`일 경우 닫기 버튼이 숨겨지고 일괄 닫기에서 보호됨) */
   pinned?: boolean;
+  /** 탭 제목 인라인 이름 변경 허용 여부 (SPEC 33) */
+  renamable?: boolean;
+  /** 이탤릭체 임시 프리뷰(Preview) 탭 여부 — 다른 프리뷰 오픈 시 교체되며 더블클릭/수정 시 정규 탭으로 승격됨 (SPEC 33) */
+  preview?: boolean;
   /**
    * 비활성 백그라운드 탭 상태에서도 초기 부팅 즉시 마운트할지 여부.
    * - `false` (기본값): 탭이 그룹 또는 플로팅 창에서 최초 1회 활성(`activeViewId`)될 때 Lazy Mount한 뒤 언마운트 없이 Keep-Alive 유지
@@ -466,9 +446,6 @@ export interface RedDokiaViewSpec<TParams = Record<string, any>> {
   /** 이 뷰를 렌더링할 인라인 렌더 함수 (`component` 대안) */
   render?: (props: RedDokiaViewRenderProps<TParams>) => React.ReactNode;
 }
-
-export type RedDokiaViewSchema<TParams = Record<string, any>> =
-  RedDokiaViewSpec<TParams>;
 
 export type RedDokiaThemeId =
   | 'ws-islands'
@@ -499,6 +476,10 @@ export interface RedDokiaOpenViewOptions<TParams = Record<string, any>> {
   dirty?: boolean;
   /** 탭 고정 여부 */
   pinned?: boolean;
+  /** 탭 제목 인라인 이름 변경 허용 여부 (SPEC 33) */
+  renamable?: boolean;
+  /** 임시 프리뷰(Preview) 탭으로 열지 여부 — 대상 그룹 내 기존 프리뷰 탭이 있으면 그 자리를 대체함 (SPEC 33) */
+  preview?: boolean;
   /** 뷰 컴포넌트에 주입할 커스텀 파라미터 */
   params?: TParams;
   /** 동적 뷰 전용 컴포넌트 (`localStorage` 직렬화 복원을 위해서는 `templateId` 권장) */
@@ -521,6 +502,8 @@ export type RedDokiaViewMetadataPatch<TParams = Record<string, any>> = Partial<
     | 'closable'
     | 'dirty'
     | 'pinned'
+    | 'renamable'
+    | 'preview'
     | 'params'
   >
 >;
@@ -537,6 +520,8 @@ export interface RedDokiaLayoutState {
     right: boolean;
     bottom: boolean;
   };
+  /** Slide-Over 오버레이 드로어(Drawer) 모드로 동작할 EdgeSlot 맵 (SPEC 34) */
+  edgeDrawerSlots?: Partial<Record<EdgeSlot, boolean>>;
   /** 하단 상태바 표시 여부 */
   statusBarVisible: boolean;
   /** 현재 포커스된 그룹 ID */
@@ -569,6 +554,8 @@ export interface RedDokiaSerializedSnapshot {
     right: boolean;
     bottom: boolean;
   };
+  /** Slide-Over 오버레이 드로어 모드로 설정된 EdgeSlot 맵 (SPEC 34) */
+  edgeDrawerSlots?: Partial<Record<EdgeSlot, boolean>>;
   /** 하단 상태바 표시 여부 */
   statusBarVisible: boolean;
   /** 마지막 포커스된 그룹 ID */
@@ -648,8 +635,6 @@ export interface RedDokiaController {
    * 특정 뷰의 메타데이터(`title`, `dirty`, `pinned`, `badge`, `params` 등)를 런타임에 즉시 갱신합니다.
    */
   updateView: (viewId: string, patch: RedDokiaViewMetadataPatch) => void;
-  /** `updateView`의 별칭 — 특정 뷰의 메타데이터를 런타임에 즉시 갱신합니다. */
-  updateViewMetadata: (viewId: string, patch: RedDokiaViewMetadataPatch) => void;
   /** 런타임에 새로운 동적 뷰 스키마를 등록하고 선택적으로 즉시 오픈합니다. */
   registerView: <TParams = Record<string, any>>(
     spec: RedDokiaViewSpec<TParams>,
@@ -659,6 +644,10 @@ export interface RedDokiaController {
   togglePinView: (viewId: string) => void;
   /** 특정 뷰 탭의 미저장(`dirty` 도트 `●`) 표시 상태를 설정합니다. */
   setViewDirty: (viewId: string, dirty: boolean) => void;
+  /** 특정 뷰 탭의 제목을 변경합니다 (SPEC 33). */
+  renameView: (viewId: string, newTitle: string) => void;
+  /** 임시 프리뷰(`preview: true`) 탭을 정규 영구 탭(`preview: false`)으로 승격합니다 (SPEC 33). */
+  promotePreviewView: (viewId: string) => void;
   /** 특정 뷰 탭을 닫고 트리를 정규화합니다. */
   closeView: (viewId: string) => void;
   /** 특정 뷰 탭을 찾아 포커스를 이동합니다. */
@@ -667,14 +656,12 @@ export interface RedDokiaController {
   splitGroup: (groupId: string, direction: LayoutOrientation) => void;
   /** 뷰를 대상 그룹의 5-Zone(`'center'`, `'left'`, `'right'`, `'top'`, `'bottom'`)으로 도킹합니다. */
   dockViewToGroup: (viewId: string, targetGroupId: string, zone: DockZone) => void;
-  /** `dockViewToGroup`의 별칭 — 뷰를 대상 그룹의 지정된 `zone`으로 도킹합니다. */
-  dockViewToTarget: (viewId: string, targetGroupId: string, zone: DockZone) => void;
   /** 뷰를 워크벤치 최외곽 Root-Edge(`'left'`, `'right'`, `'top'`, `'bottom'`)로 분할 도킹합니다. */
   dockViewToRootEdge: (viewId: string, zone: Exclude<DockZone, 'center'>) => void;
   /** 뷰를 지정한 EdgeBar 슬롯(`'left-top'` 등)으로 도킹합니다. */
   dockViewToEdge: (viewId: string, slot: EdgeSlot) => void;
   /** 특정 뷰를 그리드에서 분리하여 Zero-Unmount 플로팅 창으로 띄웁니다. */
-  floatView: (viewId: string, rect?: Partial<Rect> & { x?: number; y?: number }) => void;
+  floatView: (viewId: string, rect?: Partial<Rect>) => void;
   /** 특정 뷰를 멀티 모니터용 별도 OS 브라우저 창(`window.open` Portal)으로 분리하여 띄웁니다 (SPEC 20). */
   popoutView: (viewId: string, rect?: Partial<Rect>) => void;
   /** 두 그룹의 탭 목록(`views`, `activeViewId`)을 1:1로 맞바꿉니다 (슬롯 정체성 보존). */
@@ -683,6 +670,10 @@ export interface RedDokiaController {
   toggleGroupCollapse: (groupId: string) => void;
   /** 특정 EdgeBar 슬롯의 접힘 상태를 토글합니다. */
   toggleEdgeSlot: (slot: EdgeSlot) => void;
+  /** 특정 EdgeBar 슬롯의 도킹(Grid Push) / 슬라이드 오버(Slide-Over Drawer) 모드를 전환합니다 (SPEC 34). */
+  toggleEdgeSlotDrawer: (slot: EdgeSlot) => void;
+  /** 특정 EdgeBar 슬롯이 현재 Slide-Over Drawer 모드인지 반환합니다 (SPEC 34). */
+  isEdgeSlotDrawer: (slot: EdgeSlot) => boolean;
   /** 좌측 사이드바 컬럼 전체를 일괄 접거나 펼칩니다. */
   toggleLeftColumn: () => void;
   /** 우측 사이드바 컬럼 전체를 일괄 접거나 펼칩니다. */
@@ -703,6 +694,14 @@ export interface RedDokiaController {
   importLayoutJson: (json: string) => boolean;
   /** 현재 워크벤치의 전체 상태 스냅샷을 반환합니다. */
   getLayoutState: () => RedDokiaLayoutState;
+  /** 직전 레이아웃 구조 변경을 실행 취소(Undo, `Alt+Z`)합니다. 복원 성공 시 `true`를 반환합니다. */
+  undoLayout: () => boolean;
+  /** 실행 취소한 레이아웃 구조 변경을 다시 실행(Redo, `Alt+Shift+Z`)합니다. 복원 성공 시 `true`를 반환합니다. */
+  redoLayout: () => boolean;
+  /** 현재 Undo 가능한 레이아웃 히스토리가 존재하는지 반환합니다. */
+  canUndoLayout: () => boolean;
+  /** 현재 Redo 가능한 레이아웃 히스토리가 존재하는지 반환합니다. */
+  canRedoLayout: () => boolean;
 }
 
 /**
@@ -754,9 +753,7 @@ export interface RedDokiaTabContextMenuItem {
   /** 이 항목 위에 구분선(Divider)을 표시할지 여부 */
   dividerBefore?: boolean;
   /** 클릭 시 실행할 액션 콜백 */
-  action?: () => void;
-  /** `action`의 별칭 */
-  onClick?: () => void;
+  action: () => void;
 }
 
 /**
@@ -788,6 +785,48 @@ export interface RedDokiaGroupHeaderRenderProps {
 }
 
 /**
+ * `renderTab` 콜백에 전달되는 개별 탭 렌더 컨텍스트 파라미터 (SPEC 33)
+ */
+export interface RedDokiaTabRenderProps {
+  /** 탭의 뷰 ID */
+  viewId: string;
+  /** 탭의 뷰 메타데이터 명세 */
+  viewSpec?: RedDokiaViewSpec;
+  /** 소속된 그룹 ID (또는 플로팅 그룹 ID) */
+  groupId: string;
+  /** 현재 소속 그룹에서 활성화된 탭인지 여부 */
+  isActive: boolean;
+  /** 임시 프리뷰 탭(`preview: true`)인지 여부 */
+  isPreview: boolean;
+  /** 현재 인라인 이름 변경 편집 중인지 여부 */
+  isRenaming: boolean;
+  /** 인라인 이름 변경 모드로 진입하는 트리거 함수 */
+  startRename: () => void;
+  /** 탭 닫기 실행 함수 */
+  close: () => void;
+  /** 탭 고정 토글 함수 */
+  togglePin: () => void;
+  /** 명령형 워크벤치 컨트롤러 인스턴스 */
+  controller: RedDokiaController;
+}
+
+/**
+ * 반응형 자동 접힘(Responsive Auto-Collapse) 및 CenterStage 보호 정책 (SPEC 28)
+ */
+export interface ResponsiveCollapsePolicy {
+  /** 반응형 자동 접힘 활성화 여부 (기본값: `false`) */
+  enabled?: boolean;
+  /** 우측 사이드바 자동 접힘 임계 너비 (기본값: `920` px) */
+  rightCollapseWidth?: number;
+  /** 좌측 사이드바 자동 접힘 임계 너비 (기본값: `680` px) */
+  leftCollapseWidth?: number;
+  /** 하단 패널 자동 접힘 임계 높이 (기본값: `480` px) */
+  bottomCollapseHeight?: number;
+  /** 화면 재확장 시 진동(Flicker) 방지를 위한 히스테리시스 여유 폭 (기본값: `32` px) */
+  hysteresisPx?: number;
+}
+
+/**
  * `<RedDokiaWorkbench />` 메인 컴포넌트 Props 인터페이스
  */
 export interface RedDokiaWorkbenchProps {
@@ -799,24 +838,20 @@ export interface RedDokiaWorkbenchProps {
   onReady?: (controller: RedDokiaController) => void;
   /** 개별 뷰에 `component`가 지정되지 않았을 때 사용할 기본 뷰 렌더러 (선택 사항) */
   renderView?: (props: RedDokiaViewRenderProps) => React.ReactNode;
+  /** 개별 탭 내부 콘텐츠를 커스텀 렌더링할 때 사용하는 렌더 프롭 (SPEC 33) */
+  renderTab?: (props: RedDokiaTabRenderProps) => React.ReactNode;
+  /** 사용자가 탭 이름을 인라인 변경했을 때 호출되는 콜백 (SPEC 33) */
+  onRenameView?: (viewId: string, newTitle: string) => void;
   /** 중앙 편집기 그룹의 모든 탭이 닫혔을 때 표시할 커스텀 빈 화면 렌더러 */
   renderEmptyCenter?: (props: RedDokiaEmptyCenterRenderProps) => React.ReactNode;
   /** 각 탭 그룹 헤더의 우측 액션 영역(최소화 버튼 좌측)에 렌더링할 커스텀 UI 슬롯 */
   renderGroupHeaderActions?: (props: RedDokiaGroupHeaderRenderProps) => React.ReactNode;
   /** 상단 헤더 바 우측 영역(테마 스위처 좌측)에 추가로 렌더링할 커스텀 UI 슬롯 */
   renderTopBarRight?: (props: { controller: RedDokiaController }) => React.ReactNode;
-  /** 상단 헤더 중앙 영역에 렌더링할 커스텀 UI 슬롯 */
-  topBarCenterSlot?: React.ReactNode;
   /** 하단 상태바 우측 영역(해상도 표시 좌측)에 추가로 렌더링할 커스텀 UI 슬롯 */
   renderStatusBarRight?: (props: { controller: RedDokiaController }) => React.ReactNode;
-  /** 하단 상태바 우측 영역에 렌더링할 정적/동적 React 노드 슬롯 */
-  statusBarRightSlot?: React.ReactNode;
   /** 탭을 우클릭했을 때 기본 컨텍스트 메뉴 하단에 추가할 커스텀 메뉴 항목 생성 콜백 */
   getTabContextMenuItems?: (
-    props: RedDokiaTabContextMenuProps
-  ) => RedDokiaTabContextMenuItem[];
-  /** `getTabContextMenuItems`의 별칭 */
-  getExtraTabContextMenuItems?: (
     props: RedDokiaTabContextMenuProps
   ) => RedDokiaTabContextMenuItem[];
   /**
@@ -830,7 +865,7 @@ export interface RedDokiaWorkbenchProps {
   /** 사용할 테마 맵 (기본값: `REDDOKIA_THEMES`) */
   themes?: Record<string, RedDokiaTheme>;
   /** 런타임 커스텀 테마 토큰 오버라이드 */
-  customTheme?: Partial<RedDokiaTheme> & { accentColor?: string };
+  customTheme?: Partial<RedDokiaTheme>;
   /** 초기 테마 ID (기본값: `'ws-islands'`) */
   defaultThemeId?: string;
   /** 초기 활성 그룹 ID (기본값: `'group-editor-1'`) */
@@ -866,4 +901,6 @@ export interface RedDokiaWorkbenchProps {
   onLayoutChange?: (state: RedDokiaLayoutState) => void;
   /** Sash 드래그(120fps Direct-DOM) 또는 리사이즈로 인해 활성 뷰의 픽셀 크기가 바뀔 때 호출되는 Zero-Allocation 콜백 */
   onViewResize?: (event: RedDokiaResizeEvent) => void;
+  /** 뷰포트 축소 시 우선순위에 따라 외곽 사이드바를 자동 접고 확장 시 복원하는 반응형 정책 (SPEC 28) */
+  responsiveCollapse?: boolean | ResponsiveCollapsePolicy;
 }

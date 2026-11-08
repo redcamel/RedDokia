@@ -1,5 +1,14 @@
 import React from 'react';
-import { Columns, ExternalLink, Maximize2, Pin, Rows, X } from 'lucide-react';
+import {
+  Check,
+  Columns,
+  ExternalLink,
+  Maximize2,
+  Pencil,
+  Pin,
+  Rows,
+  X
+} from 'lucide-react';
 import type {
   LayoutOrientation,
   RedDokiaController,
@@ -30,6 +39,8 @@ export interface TabContextMenuProps {
     explicitViewId?: string
   ) => void;
   toggleMaximizeGroup: (groupId?: string) => void;
+  onStartRenameView?: (viewId: string) => void;
+  onPromotePreviewView?: (viewId: string) => void;
   getTabContextMenuItems?: (
     props: RedDokiaTabContextMenuProps
   ) => RedDokiaTabContextMenuItem[];
@@ -45,6 +56,8 @@ export function TabContextMenu({
   closeOtherViewsInGroup,
   quickSplitGroup,
   toggleMaximizeGroup,
+  onStartRenameView,
+  onPromotePreviewView,
   getTabContextMenuItems
 }: TabContextMenuProps) {
   const viewSpec = views[menu.viewId];
@@ -63,13 +76,36 @@ export function TabContextMenu({
       style={{
         position: 'fixed',
         top: menu.y,
-        left: menu.x,
-        backgroundColor: 'var(--rd-panel-bg, #25262A)',
-        borderColor: 'var(--rd-border, #393B40)',
-        color: 'var(--rd-text-main, #DFE1E5)'
+        left: menu.x
       }}
       className="ws-themed-popover z-50 min-w-[236px] rounded-xl border shadow-2xl p-1.5 text-[12.5px] select-none"
     >
+      {viewSpec?.preview && onPromotePreviewView && (
+        <button
+          type="button"
+          onClick={() => {
+            onPromotePreviewView(menu.viewId);
+            onCloseMenu();
+          }}
+          className="w-full px-2.5 py-1.5 rounded-[6px] text-left flex items-center gap-2.5 hover:bg-[var(--rd-accent)]/15 transition-colors"
+        >
+          <Check className="w-3.5 h-3.5 text-[var(--rd-accent-teal)] shrink-0" />
+          <span>정규 탭으로 유지 (Keep Open)</span>
+        </button>
+      )}
+      {onStartRenameView && viewSpec?.renamable !== false && (
+        <button
+          type="button"
+          onClick={() => {
+            onStartRenameView(menu.viewId);
+            onCloseMenu();
+          }}
+          className="w-full px-2.5 py-1.5 rounded-[6px] text-left flex items-center gap-2.5 hover:bg-[var(--rd-accent)]/15 transition-colors"
+        >
+          <Pencil className="w-3.5 h-3.5 text-[var(--rd-accent-teal)] shrink-0" />
+          <span>탭 이름 변경 (Rename Tab)</span>
+        </button>
+      )}
       <button
         type="button"
         onClick={() => {
@@ -109,10 +145,7 @@ export function TabContextMenu({
         <X className="w-3.5 h-3.5 ws-themed-muted shrink-0" />
         <span>다른 탭 모두 닫기</span>
       </button>
-      <div
-        style={{ borderColor: 'var(--rd-border, #393B40)' }}
-        className="my-1 mx-1.5 border-t"
-      />
+      <div className="my-1 mx-1.5 border-t border-[var(--rd-border)]" />
       <button
         type="button"
         onClick={() => {
@@ -135,10 +168,7 @@ export function TabContextMenu({
         <Rows className="w-3.5 h-3.5 text-[var(--rd-accent-teal)] shrink-0" />
         <span>하단으로 분할 이동</span>
       </button>
-      <div
-        style={{ borderColor: 'var(--rd-border, #393B40)' }}
-        className="my-1 mx-1.5 border-t"
-      />
+      <div className="my-1 mx-1.5 border-t border-[var(--rd-border)]" />
       {menu.groupId.startsWith('float-') ? (
         <button
           type="button"
@@ -191,22 +221,16 @@ export function TabContextMenu({
 
       {customItems && customItems.length > 0 && (
         <>
-          <div
-            style={{ borderColor: 'var(--rd-border, #393B40)' }}
-            className="my-1 mx-1.5 border-t"
-          />
+          <div className="my-1 mx-1.5 border-t border-[var(--rd-border)]" />
           {customItems.map(item => (
             <React.Fragment key={item.id}>
               {item.dividerBefore && (
-                <div
-                  style={{ borderColor: 'var(--rd-border, #393B40)' }}
-                  className="my-1 mx-1.5 border-t"
-                />
+                <div className="my-1 mx-1.5 border-t border-[var(--rd-border)]" />
               )}
               <button
                 type="button"
                 onClick={() => {
-                  (item.action || item.onClick)?.();
+                  item.action();
                   onCloseMenu();
                 }}
                 className={`w-full px-2.5 py-1.5 rounded-[6px] text-left flex items-center gap-2.5 hover:bg-[var(--rd-accent)]/15 transition-colors ${

@@ -9,6 +9,7 @@ export function GameStudioExample() {
       title="RedDokia 3D Game & Shader Studio"
       logoText="3D"
       storageKey="reddokia-example-gamestudio-v1"
+      responsiveCollapse
       views={STUDIO_VIEWS}
       defaultLayout={STUDIO_LAYOUT}
       renderGroupHeaderActions={({ group, controller }) =>

@@ -1,6 +1,4 @@
 import type {
-  CreateGroupOptions,
-  CreateSplitOptions,
   DockZone,
   EdgeGroupsScanResult,
   EdgeSlot,
@@ -20,48 +18,6 @@ let _treeNodeUidCounter = 0;
 function createUniqueTreeId(prefix: string): string {
   _treeNodeUidCounter = (_treeNodeUidCounter + 1) & 0x7fffffff;
   return `${prefix}-${Date.now().toString(36).slice(-4)}-${_treeNodeUidCounter.toString(36)}`;
-}
-
-/**
- * 선언적이고 타입 안전하게 `GroupNode`를 생성하는 경량 빌더 헬퍼
- */
-export function createGroupNode(options: CreateGroupOptions): GroupNode {
-  const size = options.size ?? 300;
-  return {
-    id: options.id,
-    type: 'group',
-    size,
-    cachedSize: size,
-    collapsed: options.collapsed ?? false,
-    role: options.role ?? 'any',
-    isCenterRootGroup: options.isCenterRootGroup,
-    emptyBehavior: options.emptyBehavior ?? (options.isCenterRootGroup ? 'keep' : 'prune'),
-    edgeSlot: options.edgeSlot,
-    constraints: options.constraints,
-    views: options.views.slice(),
-    activeViewId:
-      options.activeViewId !== undefined
-        ? options.activeViewId
-        : options.views[0] ?? null
-  };
-}
-
-/**
- * 선언적이고 타입 안전하게 `SplitNode`를 생성하는 경량 빌더 헬퍼
- */
-export function createSplitNode(options: CreateSplitOptions): SplitNode {
-  const size = options.size ?? 1000;
-  return {
-    id: options.id,
-    type: 'split',
-    orientation: options.orientation,
-    size,
-    cachedSize: size,
-    collapsed: options.collapsed ?? false,
-    isCenterStage: options.isCenterStage,
-    constraints: options.constraints,
-    children: options.children.slice()
-  };
 }
 
 /**
@@ -222,18 +178,22 @@ export function cloneLayoutTree<T extends LayoutNode>(node: T): T {
   } as T;
 }
 
-export function isSubtreeCollapsed(node: LayoutNode | null | undefined): boolean {
+export function isSubtreeCollapsed(
+  node: LayoutNode | null | undefined,
+  edgeDrawerSlots?: Partial<Record<EdgeSlot, boolean>>
+): boolean {
   if (!node) return true;
   if (node.type === 'split') {
     if (node.isCenterStage || node.id === 'split-editors') return false;
     if (node.collapsed) return true;
     const children = node.children;
     for (let i = 0; i < children.length; i++) {
-      if (!isSubtreeCollapsed(children[i])) return false;
+      if (!isSubtreeCollapsed(children[i], edgeDrawerSlots)) return false;
     }
     return true;
   }
   if (node.isCenterRootGroup) return false;
+  if (node.edgeSlot && edgeDrawerSlots?.[node.edgeSlot]) return true;
   if (node.collapsed) return true;
   return Boolean(node.edgeSlot && node.views.length === 0);
 }
@@ -480,8 +440,13 @@ export function openViewInDocumentGroupInTree(
   root: SplitNode,
   viewId: string,
   fallbackFactory?: () => SplitNode,
-  preferredGroupId?: string
-): { rootGrid: SplitNode; activeGroupId: string | null } {
+  preferredGroupId?: string,
+  replacePreviewViewIds?: ReadonlySet<string>
+): {
+  rootGrid: SplitNode;
+  activeGroupId: string | null;
+  replacedViewId?: string | null;
+} {
   const clone = cloneLayoutTree(root);
   let existingGroup: GroupNode | null = null;
   let existingParent: SplitNode | null = null;
@@ -517,23 +482,42 @@ export function openViewInDocumentGroupInTree(
     if (existingParent) (existingParent as SplitNode).collapsed = false;
     return {
       rootGrid: clone,
-      activeGroupId: (existingGroup as GroupNode).id
+      activeGroupId: (existingGroup as GroupNode).id,
+      replacedViewId: null
     };
   }
 
   const destGroup = preferredGroup || targetDocGroup;
   if (destGroup) {
-    (destGroup as GroupNode).collapsed = false;
-    (destGroup as GroupNode).views.push(viewId);
-    (destGroup as GroupNode).activeViewId = viewId;
+    const grp = destGroup as GroupNode;
+    grp.collapsed = false;
+    let replacedViewId: string | null = null;
+
+    if (replacePreviewViewIds && replacePreviewViewIds.size > 0) {
+      for (let i = 0; i < grp.views.length; i++) {
+        const candidateId = grp.views[i];
+        if (replacePreviewViewIds.has(candidateId)) {
+          replacedViewId = candidateId;
+          grp.views[i] = viewId;
+          break;
+        }
+      }
+    }
+
+    if (!replacedViewId) {
+      grp.views.push(viewId);
+    }
+
+    grp.activeViewId = viewId;
     if (preferredParent) (preferredParent as SplitNode).collapsed = false;
     return {
       rootGrid: (normalizeTree(clone, true, fallbackFactory) as SplitNode) || clone,
-      activeGroupId: (destGroup as GroupNode).id
+      activeGroupId: grp.id,
+      replacedViewId
     };
   }
 
-  return { rootGrid: clone, activeGroupId: null };
+  return { rootGrid: clone, activeGroupId: null, replacedViewId: null };
 }
 
 export function closeViewByIdInTree(
@@ -1132,13 +1116,17 @@ export function scanEdgeGroups(root: SplitNode): EdgeGroupsScanResult {
   }
 
   scan(root);
-  result.leftVisible = !isSubtreeCollapsed(result.leftCol);
-  result.rightVisible = !isSubtreeCollapsed(result.rightCol);
+  result.leftVisible = Boolean(
+    (result.leftCol && !isSubtreeCollapsed(result.leftCol)) ||
+      (result.leftTop && !isSubtreeCollapsed(result.leftTop)) ||
+      (result.leftBottom && !isSubtreeCollapsed(result.leftBottom))
+  );
+  result.rightVisible = Boolean(
+    (result.rightCol && !isSubtreeCollapsed(result.rightCol)) ||
+      (result.rightTop && !isSubtreeCollapsed(result.rightTop)) ||
+      (result.rightBottom && !isSubtreeCollapsed(result.rightBottom))
+  );
   return result;
-}
-
-export function serializeLayoutTree(root: SplitNode): string {
-  return JSON.stringify(root, null, 2);
 }
 
 export function deserializeLayoutTree(

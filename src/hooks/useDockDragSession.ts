@@ -2,7 +2,7 @@ import React, { useCallback, useRef } from 'react';
 import type {
   DockZone,
   EdgeSlot,
-  GroupNode,
+  GroupGeometry,
   Rect,
   RedDokiaFloatingGroup,
   RedDokiaLayoutState,
@@ -10,6 +10,7 @@ import type {
   SplitNode
 } from '../types';
 import { createDockHitTargetBuffer, hitTestDockTarget } from '../core/hitTester';
+import { applyTabDragEdgeAutoScroll } from '../core/tabScrollErgonomics';
 import {
   closeViewByIdInTree,
   dockGroupToRootEdgeInTree,
@@ -19,7 +20,7 @@ import {
 
 export interface UseDockDragSessionParams {
   containerSize: { width: number; height: number };
-  groupRects: Record<string, Rect & { node: GroupNode; collapsed: boolean }>;
+  groupRects: Record<string, GroupGeometry>;
   views: Record<string, RedDokiaViewSpec>;
   pinnedViewIds: ReadonlySet<string>;
   liveStateRef: React.MutableRefObject<RedDokiaLayoutState>;
@@ -28,6 +29,9 @@ export interface UseDockDragSessionParams {
   tabListDomRefs: React.MutableRefObject<Record<string, HTMLElement | null>>;
   dropPreviewDomRef: React.MutableRefObject<HTMLDivElement | null>;
   dropPreviewLabelDomRef: React.MutableRefObject<HTMLSpanElement | null>;
+  tabInsertPinDomRef?: React.MutableRefObject<HTMLDivElement | null>;
+  compassClusterDomRef?: React.MutableRefObject<HTMLDivElement | null>;
+  compassRootDomRef?: React.MutableRefObject<HTMLDivElement | null>;
   dragGhostDomRef: React.MutableRefObject<HTMLDivElement | null>;
   setDraggingTabInfo: React.Dispatch<
     React.SetStateAction<{
@@ -45,12 +49,15 @@ export interface UseDockDragSessionParams {
   dockViewToEdge: (viewId: string, slot: EdgeSlot) => void;
   dockViewToRootEdge: (viewId: string, zone: Exclude<DockZone, 'center'>) => void;
   dockViewToTarget: (viewId: string, targetGroupId: string, zone: DockZone) => void;
+  floatView: (viewId: string, rect?: Partial<Rect>) => void;
   closeViewById: (viewId: string) => void;
   showToast: (msg: string) => void;
 }
 
 /**
- * SPEC 08, SPEC 14, SPEC 19: 개별 탭 및 그룹 통째 드래그 도킹 세션, 실측 탭 스냅 및 실시간 픽셀 치수 HUD 훅
+ * SPEC 08, SPEC 14, SPEC 19, SPEC 32, SPEC 36:
+ * 개별 탭 및 그룹 통째 드래그 도킹 세션, 실측 탭 삽입 핀, Visual Dock Compass,
+ * 실시간 픽셀 치수 HUD 및 Tear-Off Drag-to-Float (`Alt` 스냅 우회 / 스테이지 외부 드롭) 훅
  */
 export function useDockDragSession({
   containerSize,
@@ -63,6 +70,9 @@ export function useDockDragSession({
   tabListDomRefs,
   dropPreviewDomRef,
   dropPreviewLabelDomRef,
+  tabInsertPinDomRef,
+  compassClusterDomRef,
+  compassRootDomRef,
   dragGhostDomRef,
   setDraggingTabInfo,
   setLayoutState,
@@ -71,6 +81,7 @@ export function useDockDragSession({
   dockViewToEdge,
   dockViewToRootEdge,
   dockViewToTarget,
+  floatView,
   closeViewById,
   showToast
 }: UseDockDragSessionParams) {
@@ -85,6 +96,9 @@ export function useDockDragSession({
     ) => {
       const startX = e.clientX;
       const startY = e.clientY;
+      let lastClientX = startX;
+      let lastClientY = startY;
+      let isAltPressed = e.altKey;
       let isDragging = false;
 
       const detectEdgeSlotAtPoint = (
@@ -116,19 +130,15 @@ export function useDockDragSession({
         return null;
       };
 
-      const onPointerMove = (moveEvent: PointerEvent) => {
-        const dx = moveEvent.clientX - startX;
-        const dy = moveEvent.clientY - startY;
-        if (!isDragging) {
-          if (dx * dx + dy * dy < 36) return;
-          isDragging = true;
-          setDraggingTabInfo({ viewId, sourceGroupId, isGroupDrag });
-        }
-
+      const evaluateDragAtPointer = (
+        clientX: number,
+        clientY: number,
+        altHeld: boolean
+      ) => {
         const ghostEl = dragGhostDomRef.current;
         if (ghostEl) {
-          ghostEl.style.transform = `translate3d(${moveEvent.clientX + 12}px, ${
-            moveEvent.clientY + 12
+          ghostEl.style.transform = `translate3d(${clientX + 12}px, ${
+            clientY + 12
           }px, 0)`;
           ghostEl.style.display = 'flex';
         }
@@ -136,11 +146,12 @@ export function useDockDragSession({
         const mainEl = workbenchContainerRef.current;
         if (!mainEl) return;
         const mainRect = mainEl.getBoundingClientRect();
-        const localX = moveEvent.clientX - mainRect.left;
-        const localY = moveEvent.clientY - mainRect.top;
-        const hoveredEdge = isGroupDrag
-          ? null
-          : detectEdgeSlotAtPoint(moveEvent.clientX, moveEvent.clientY);
+        const localX = clientX - mainRect.left;
+        const localY = clientY - mainRect.top;
+        const hoveredEdge =
+          isGroupDrag || altHeld
+            ? null
+            : detectEdgeSlotAtPoint(clientX, clientY);
 
         const hit = hitTestDockTarget(
           localX,
@@ -152,14 +163,16 @@ export function useDockDragSession({
           hitTargetBufferRef.current,
           liveStateRef.current.floatingGroups,
           sourceGroupId,
-          isGroupDrag
+          isGroupDrag,
+          altHeld
         );
 
-        // 실측 DOM 탭 경계 기반 정밀 탭 삽입 스냅 보정 (개별 탭 드래그 시)
+        // 실측 DOM 탭 경계 기반 정밀 탭 삽입 스냅 보정 및 가장자리 자동 스크롤 (개별 탭 드래그 시)
         if (!isGroupDrag && hit.kind === 'tab-bar' && hit.groupId) {
           const tabListEl = tabListDomRefs.current[hit.groupId];
           const gRect = groupRects[hit.groupId];
           if (tabListEl && gRect) {
+            applyTabDragEdgeAutoScroll(tabListEl, clientX);
             const tabChildren = tabListEl.children;
             const tabCount = tabChildren.length;
             let measuredIdx = tabCount;
@@ -170,7 +183,7 @@ export function useDockDragSession({
                 const tabEl = tabChildren[i] as HTMLElement;
                 const tr = tabEl.getBoundingClientRect();
                 const midX = tr.left + tr.width * 0.5;
-                if (moveEvent.clientX < midX) {
+                if (clientX < midX) {
                   measuredIdx = i;
                   indicatorClientX = tr.left - 2;
                   break;
@@ -194,12 +207,32 @@ export function useDockDragSession({
           }
         }
 
-        // SPEC 08 & SPEC 14: Direct-DOM 도킹 프리뷰 스마트 HUD 라벨 및 실시간 픽셀 치수 갱신 (Zero-Allocation)
+        // SPEC 32 & SPEC 36: 전용 수직 탭 삽입 핀(tabInsertPinDomRef)과 영역/플로팅 프리뷰 박스(dropPreviewDomRef) 제어
         const previewEl = dropPreviewDomRef.current;
         const labelEl = dropPreviewLabelDomRef.current;
+        const pinEl = tabInsertPinDomRef?.current;
+        const isTabBarInsert = hit.kind === 'tab-bar' && !isGroupDrag;
+        const isSelfCenterNoOp =
+          !isGroupDrag &&
+          hit.kind === 'group-zone' &&
+          hit.groupId === sourceGroupId &&
+          hit.zone === 'center';
+
+        if (pinEl) {
+          if (isTabBarInsert) {
+            pinEl.style.display = 'block';
+            pinEl.style.top = `${hit.previewRect.top}px`;
+            pinEl.style.left = `${hit.previewRect.left}px`;
+            pinEl.style.height = `${hit.previewRect.height}px`;
+          } else {
+            pinEl.style.display = 'none';
+          }
+        }
+
         if (previewEl) {
           if (
             hit.kind === 'none' ||
+            isTabBarInsert ||
             (isGroupDrag &&
               hit.groupId === sourceGroupId &&
               hit.kind !== 'root-zone')
@@ -213,44 +246,128 @@ export function useDockDragSession({
             previewEl.style.height = `${hit.previewRect.height}px`;
 
             if (labelEl) {
-              if (hit.kind === 'tab-bar' && !isGroupDrag) {
-                labelEl.style.display = 'none';
-              } else {
-                labelEl.style.display = 'inline-block';
-                const pw = hit.previewRect.width;
-                const ph = hit.previewRect.height;
-                const dimText = `${pw} × ${ph} px`;
-                if (hit.kind === 'edge-slot' && hit.edgeSlot) {
-                  labelEl.textContent = `EDGE DOCK · ${hit.edgeSlot.toUpperCase()} (${dimText})`;
-                } else if (hit.kind === 'root-zone' && hit.zone) {
-                  labelEl.textContent = `ROOT SPLIT · FULL ${hit.zone.toUpperCase()} (${dimText})`;
-                } else if (hit.kind === 'floating-group') {
-                  labelEl.textContent = `MERGE INTO FLOATING WINDOW (${dimText})`;
-                } else if (hit.kind === 'group-zone' && hit.zone) {
-                  if (hit.zone === 'center') {
-                    labelEl.textContent = isGroupDrag
-                      ? `SWAP GROUPS · 위치 맞바꾸기 (${dimText})`
-                      : `MERGE INTO TAB GROUP (${dimText})`;
-                  } else {
-                    labelEl.textContent = isGroupDrag
-                      ? `MOVE GROUP · SPLIT ${hit.zone.toUpperCase()} (${dimText})`
-                      : `SPLIT ${hit.zone.toUpperCase()} (${dimText})`;
-                  }
-                } else if (isGroupDrag && hit.kind === 'tab-bar') {
-                  labelEl.textContent = `SWAP GROUPS · 위치 맞바꾸기 (${dimText})`;
+              labelEl.style.display = 'inline-block';
+              const pw = hit.previewRect.width;
+              const ph = hit.previewRect.height;
+              const dimText = `${pw} × ${ph} px`;
+              if (hit.kind === 'tear-off-float') {
+                labelEl.textContent = `TEAR-OFF FLOATING WINDOW (${dimText})`;
+              } else if (isSelfCenterNoOp) {
+                labelEl.textContent = `HOLD [ALT] OR DRAG OUTSIDE TO TEAR-OFF FLOAT`;
+              } else if (hit.kind === 'edge-slot' && hit.edgeSlot) {
+                labelEl.textContent = `EDGE DOCK · ${hit.edgeSlot.toUpperCase()} (${dimText})`;
+              } else if (hit.kind === 'root-zone' && hit.zone) {
+                labelEl.textContent = `ROOT SPLIT · FULL ${hit.zone.toUpperCase()} (${dimText})`;
+              } else if (hit.kind === 'floating-group') {
+                labelEl.textContent = `MERGE INTO FLOATING WINDOW (${dimText})`;
+              } else if (hit.kind === 'group-zone' && hit.zone) {
+                if (hit.zone === 'center') {
+                  labelEl.textContent = isGroupDrag
+                    ? `SWAP GROUPS · 위치 맞바꾸기 (${dimText})`
+                    : `MERGE INTO TAB GROUP (${dimText})`;
+                } else {
+                  labelEl.textContent = isGroupDrag
+                    ? `MOVE GROUP · SPLIT ${hit.zone.toUpperCase()} (${dimText})`
+                    : `SPLIT ${hit.zone.toUpperCase()} (${dimText})`;
                 }
+              } else if (isGroupDrag && hit.kind === 'tab-bar') {
+                labelEl.textContent = `SWAP GROUPS · 위치 맞바꾸기 (${dimText})`;
               }
             }
           }
+        }
+
+        // SPEC 32: Visual 5-Zone Dock Compass 클러스터 및 Root-Edge 필 Direct-DOM 업데이트
+        const compassEl = compassClusterDomRef?.current;
+        if (compassEl) {
+          const targetG =
+            hit.groupId &&
+            groupRects[hit.groupId] &&
+            !groupRects[hit.groupId].collapsed
+              ? groupRects[hit.groupId]
+              : null;
+          const showCompass =
+            hit.kind !== 'tear-off-float' &&
+            targetG &&
+            targetG.width >= 160 &&
+            targetG.height >= 140 &&
+            (hit.kind === 'group-zone' ||
+              (isGroupDrag && hit.kind === 'tab-bar')) &&
+            !(isGroupDrag && hit.groupId === sourceGroupId);
+
+          if (showCompass && targetG) {
+            compassEl.style.display = 'grid';
+            compassEl.style.top = `${Math.round(targetG.top + targetG.height * 0.5)}px`;
+            compassEl.style.left = `${Math.round(targetG.left + targetG.width * 0.5)}px`;
+            compassEl.setAttribute(
+              'data-active-zone',
+              hit.kind === 'tab-bar' ? 'center' : hit.zone || 'center'
+            );
+          } else {
+            compassEl.style.display = 'none';
+            compassEl.setAttribute('data-active-zone', 'none');
+          }
+        }
+
+        const rootCompassEl = compassRootDomRef?.current;
+        if (rootCompassEl) {
+          if (hit.kind === 'tear-off-float') {
+            rootCompassEl.style.display = 'none';
+            rootCompassEl.setAttribute('data-active-root-zone', 'none');
+          } else {
+            rootCompassEl.style.display = 'block';
+            rootCompassEl.setAttribute(
+              'data-active-root-zone',
+              hit.kind === 'root-zone' && hit.zone ? hit.zone : 'none'
+            );
+          }
+        }
+      };
+
+      const onPointerMove = (moveEvent: PointerEvent) => {
+        lastClientX = moveEvent.clientX;
+        lastClientY = moveEvent.clientY;
+        isAltPressed = moveEvent.altKey;
+
+        const dx = lastClientX - startX;
+        const dy = lastClientY - startY;
+        if (!isDragging) {
+          if (dx * dx + dy * dy < 36) return;
+          isDragging = true;
+          setDraggingTabInfo({ viewId, sourceGroupId, isGroupDrag });
+        }
+
+        evaluateDragAtPointer(lastClientX, lastClientY, isAltPressed);
+      };
+
+      const onKeyChange = (keyEvent: KeyboardEvent) => {
+        if (!isDragging) return;
+        if (keyEvent.key === 'Alt' && keyEvent.altKey !== isAltPressed) {
+          isAltPressed = keyEvent.altKey;
+          evaluateDragAtPointer(lastClientX, lastClientY, isAltPressed);
         }
       };
 
       const onPointerUp = () => {
         window.removeEventListener('pointermove', onPointerMove);
         window.removeEventListener('pointerup', onPointerUp);
+        window.removeEventListener('keydown', onKeyChange);
+        window.removeEventListener('keyup', onKeyChange);
 
         const previewEl = dropPreviewDomRef.current;
         if (previewEl) previewEl.style.display = 'none';
+        const pinEl = tabInsertPinDomRef?.current;
+        if (pinEl) pinEl.style.display = 'none';
+        const compassEl = compassClusterDomRef?.current;
+        if (compassEl) {
+          compassEl.style.display = 'none';
+          compassEl.setAttribute('data-active-zone', 'none');
+        }
+        const rootCompassEl = compassRootDomRef?.current;
+        if (rootCompassEl) {
+          rootCompassEl.style.display = 'none';
+          rootCompassEl.setAttribute('data-active-root-zone', 'none');
+        }
         const ghostEl = dragGhostDomRef.current;
         if (ghostEl) ghostEl.style.display = 'none';
 
@@ -308,6 +425,17 @@ export function useDockDragSession({
                 : `그룹 전체가 [${zone.toUpperCase()}] 분할 영역으로 이동되었습니다.`
             );
           }
+          return;
+        }
+
+        // SPEC 36: Tear-Off Drag-to-Float 드롭 처리
+        if (hit.kind === 'tear-off-float') {
+          floatView(viewId, {
+            top: hit.previewRect.top,
+            left: hit.previewRect.left,
+            width: hit.previewRect.width,
+            height: hit.previewRect.height
+          });
           return;
         }
 
@@ -397,6 +525,8 @@ export function useDockDragSession({
 
       window.addEventListener('pointermove', onPointerMove);
       window.addEventListener('pointerup', onPointerUp);
+      window.addEventListener('keydown', onKeyChange);
+      window.addEventListener('keyup', onKeyChange);
     },
     [
       containerSize,
@@ -409,6 +539,9 @@ export function useDockDragSession({
       tabListDomRefs,
       dropPreviewDomRef,
       dropPreviewLabelDomRef,
+      tabInsertPinDomRef,
+      compassClusterDomRef,
+      compassRootDomRef,
       dragGhostDomRef,
       setDraggingTabInfo,
       setLayoutState,
@@ -417,6 +550,7 @@ export function useDockDragSession({
       dockViewToEdge,
       dockViewToRootEdge,
       dockViewToTarget,
+      floatView,
       showToast
     ]
   );
@@ -427,6 +561,8 @@ export function useDockDragSession({
       viewId: string,
       sourceGroupId: string
     ) => {
+      const targetEl = e.target as HTMLElement;
+      if (targetEl.closest('input')) return;
       if (e.button === 1) {
         if (views[viewId]?.closable !== false && !views[viewId]?.pinned) {
           e.preventDefault();
@@ -436,7 +572,6 @@ export function useDockDragSession({
         return;
       }
       if (e.button !== 0) return;
-      const targetEl = e.target as HTMLElement;
       if (targetEl.closest('button')) return;
       startDockDragSession(e, viewId, sourceGroupId, false);
     },

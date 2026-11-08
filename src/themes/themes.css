@@ -86,7 +86,7 @@
 }
 
 /* ============================================================================
- * Semantic Surface & Component Classes
+ * Semantic Surface & Component Classes (SPEC 24, SPEC 26, SPEC 27)
  * ============================================================================ */
 
 .reddokia-root {
@@ -94,7 +94,39 @@
   color: var(--rd-text-main);
   font-family: var(--rd-font-sans);
   font-size: var(--rd-font-size-ui, 13px);
+  line-height: 1.5;
   letter-spacing: -0.011em;
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.reddokia-root *,
+.reddokia-root *::before,
+.reddokia-root *::after {
+  box-sizing: border-box;
+  border-width: 0;
+  border-style: solid;
+  border-color: var(--rd-border);
+}
+
+.reddokia-root button,
+.reddokia-root input,
+.reddokia-root select,
+.reddokia-root textarea {
+  font: inherit;
+  color: inherit;
+  background-color: transparent;
+  margin: 0;
+  padding: 0;
+}
+
+.reddokia-root code,
+.reddokia-root pre,
+.reddokia-root kbd,
+.reddokia-root samp {
+  font-family: var(--rd-font-mono);
+  letter-spacing: -0.01em;
 }
 
 .reddokia-root button:not(:disabled),
@@ -189,3 +221,58 @@
   font-family: var(--rd-font-mono);
   font-size: var(--rd-font-size-badge, 11px);
 }
+
+/* ============================================================================
+ * SPEC 26: Tab Bar Overflow Gradient Masks & Drop Preview Spring Morphing
+ * ============================================================================ */
+
+.rd-tablist-scroll[data-can-scroll-left="true"]:not([data-can-scroll-right="true"]) {
+  -webkit-mask-image: linear-gradient(to right, transparent 0px, #000 20px, #000 100%);
+  mask-image: linear-gradient(to right, transparent 0px, #000 20px, #000 100%);
+}
+
+.rd-tablist-scroll[data-can-scroll-right="true"]:not([data-can-scroll-left="true"]) {
+  -webkit-mask-image: linear-gradient(to right, #000 0px, #000 calc(100% - 20px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 0px, #000 calc(100% - 20px), transparent 100%);
+}
+
+.rd-tablist-scroll[data-can-scroll-left="true"][data-can-scroll-right="true"] {
+  -webkit-mask-image: linear-gradient(to right, transparent 0px, #000 20px, #000 calc(100% - 20px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0px, #000 20px, #000 calc(100% - 20px), transparent 100%);
+}
+
+.rd-drop-preview {
+  transition:
+    top 130ms cubic-bezier(0.22, 1, 0.36, 1),
+    left 130ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 130ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 130ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: top, left, width, height;
+}
+
+/* ============================================================================
+ * SPEC 32: Visual 5-Zone Dock Compass HUD Active Zone Highlights
+ * ============================================================================ */
+
+.rd-dock-compass[data-active-zone="top"] [data-compass-cell="top"],
+.rd-dock-compass[data-active-zone="bottom"] [data-compass-cell="bottom"],
+.rd-dock-compass[data-active-zone="left"] [data-compass-cell="left"],
+.rd-dock-compass[data-active-zone="right"] [data-compass-cell="right"],
+.rd-dock-compass[data-active-zone="center"] [data-compass-cell="center"] {
+  border-color: var(--rd-accent-teal);
+  background-color: color-mix(in srgb, var(--rd-accent-teal) 24%, var(--rd-panel-bg));
+  transform: scale(1.12);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--rd-accent-teal) 45%, transparent);
+}
+
+.rd-root-compass[data-active-root-zone="top"] [data-root-pill="top"],
+.rd-root-compass[data-active-root-zone="bottom"] [data-root-pill="bottom"],
+.rd-root-compass[data-active-root-zone="left"] [data-root-pill="left"],
+.rd-root-compass[data-active-root-zone="right"] [data-root-pill="right"] {
+  border-color: var(--rd-accent-teal);
+  background-color: color-mix(in srgb, var(--rd-accent-teal) 25%, var(--rd-panel-bg));
+  transform: scale(1.12);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--rd-accent-teal) 50%, transparent);
+}
+
+
