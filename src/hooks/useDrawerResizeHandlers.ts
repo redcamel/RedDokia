@@ -50,6 +50,9 @@ export function useDrawerResizeHandlers({
 
       const slot = drawerRect.node.edgeSlot;
       if (!slot) return;
+      if (typeof document !== 'undefined') {
+        document.body.setAttribute('data-reddokia-dragging', 'true');
+      }
       const startX = e.clientX;
       const startY = e.clientY;
       const startW = drawerRect.width;
@@ -147,6 +150,9 @@ export function useDrawerResizeHandlers({
 
       const onPointerUp = () => {
         if (rafId !== 0) cancelAnimationFrame(rafId);
+        if (typeof document !== 'undefined') {
+          document.body.removeAttribute('data-reddokia-dragging');
+        }
         window.removeEventListener('pointermove', onPointerMove);
         window.removeEventListener('pointerup', onPointerUp);
 

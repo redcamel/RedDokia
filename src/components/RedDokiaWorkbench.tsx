@@ -31,6 +31,7 @@ import type {
 import { DEFAULT_THEME_ID, REDDOKIA_THEMES } from '../themes';
 import { resolveRedDokiaLocale } from '../locales';
 import {
+  activateOrToggleEdgeViewInTree,
   cloneLayoutTree,
   closeAllViewsInGroupInTree,
   closeOtherViewsInGroupInTree,
@@ -123,7 +124,8 @@ export const RedDokiaWorkbench = forwardRef<
     edgeDrawerSlots: edgeDrawerSlotsInput,
     showGroupHeaderActions = true,
     locale: localeProp = 'ko',
-    localeStrings: localeStringsProp
+    localeStrings: localeStringsProp,
+    onDuplicateView
   },
   ref
 ) {
@@ -501,19 +503,6 @@ export const RedDokiaWorkbench = forwardRef<
   }, []);
 
   useEffect(() => {
-    if (storageKey && typeof window !== 'undefined') {
-      try {
-        window.localStorage.setItem(storageKey, JSON.stringify(layoutState));
-      } catch {
-        // Ignore storage quota errors
-      }
-    }
-    if (onLayoutChange) {
-      onLayoutChange(layoutState);
-    }
-  }, [layoutState, storageKey, onLayoutChange]);
-
-  useEffect(() => {
     const el = workbenchContainerRef.current;
     if (!el) return;
     const update = () => {
@@ -666,6 +655,43 @@ export const RedDokiaWorkbench = forwardRef<
     });
   }, [setLayoutState]);
 
+  // SPEC 51: EdgeBar 아이콘 클릭 시 비활성 뷰면 즉시 탭 전환 및 펼침, 이미 활성 뷰면 접힘 토글
+  const handleActivateOrToggleEdgeView = useCallback(
+    (groupId: string, viewId: string) => {
+      recordMruView(viewId);
+      setLayoutState(prev => {
+        const scanned = scanEdgeGroups(prev.rootGrid);
+        if (
+          groupId === scanned.rightCol?.id ||
+          groupId === scanned.rightTop?.id ||
+          groupId === scanned.rightBottom?.id
+        ) {
+          autoCollapsedRef.current.delete('right');
+        } else if (
+          groupId === scanned.leftCol?.id ||
+          groupId === scanned.leftTop?.id ||
+          groupId === scanned.leftBottom?.id
+        ) {
+          autoCollapsedRef.current.delete('left');
+        } else if (groupId === scanned.bottom?.id) {
+          autoCollapsedRef.current.delete('bottom');
+        }
+        return {
+          ...prev,
+          activeGroupId: groupId,
+          maximizedGroupId:
+            prev.maximizedGroupId === groupId ? null : prev.maximizedGroupId,
+          rootGrid: activateOrToggleEdgeViewInTree(
+            prev.rootGrid,
+            groupId,
+            viewId
+          )
+        };
+      });
+    },
+    [recordMruView, setLayoutState]
+  );
+
   const toggleEdgeSlot = useCallback((slot: EdgeSlot) => {
     if (slot === 'right-top' || slot === 'right-bottom') {
       autoCollapsedRef.current.delete('right');
@@ -737,6 +763,7 @@ export const RedDokiaWorkbench = forwardRef<
     removeViewFromFloatingList,
     floatView,
     floatGroup,
+    redockFloatingGroup,
     toggleFloatingCollapse,
     toggleFloatingMaximize,
     popoutView,
@@ -750,6 +777,36 @@ export const RedDokiaWorkbench = forwardRef<
     setLayoutState,
     showToast
   });
+
+  useEffect(() => {
+    if (storageKey && typeof window !== 'undefined') {
+      try {
+        const popoutIds =
+          popoutWindows.length > 0
+            ? popoutWindows.map(pw => pw.viewId)
+            : undefined;
+        const json = createSerializedSnapshotJson(
+          layoutState,
+          String(storageVersion),
+          popoutIds,
+          fallbackTreeFactory
+        );
+        window.localStorage.setItem(storageKey, json);
+      } catch {
+        // Ignore storage quota errors
+      }
+    }
+    if (onLayoutChange) {
+      onLayoutChange(layoutState);
+    }
+  }, [
+    layoutState,
+    popoutWindows,
+    storageKey,
+    storageVersion,
+    fallbackTreeFactory,
+    onLayoutChange
+  ]);
 
   const openViewInDocumentGroup = useCallback(
     (
@@ -1506,34 +1563,62 @@ export const RedDokiaWorkbench = forwardRef<
       explicitViewId?: string
     ) => {
       const group = geometry.groupRects[groupId]?.node;
-      if (!group) return;
-      let viewToMove = explicitViewId;
-      if (!viewToMove) {
-        const allMountedViews = new Set<string>();
-        for (const gId in geometry.groupRects) {
-          const gViews = geometry.groupRects[gId].node.views;
-          for (let i = 0; i < gViews.length; i++) {
-            allMountedViews.add(gViews[i]);
-          }
+      if (!group || group.views.length === 0) return;
+      const targetZone: DockZone =
+        direction === 'horizontal' ? 'right' : 'bottom';
+
+      // SPEC 52: 탭이 2개 이상일 때는 지정된(또는 활성/마지막) 탭을 새 분할 그룹으로 이동하고 원본 그룹에는 나머지 탭을 유지
+      if (group.views.length >= 2) {
+        const viewToMove =
+          explicitViewId && group.views.includes(explicitViewId)
+            ? explicitViewId
+            : group.activeViewId || group.views[group.views.length - 1];
+        if (viewToMove) {
+          dockViewToTarget(viewToMove, groupId, targetZone);
         }
-        const allViewIds = Object.keys(views);
-        const unmountedViewId = allViewIds.find(v => !allMountedViews.has(v));
-        viewToMove =
-          group.views.length > 1
-            ? group.views[group.views.length - 1]
-            : unmountedViewId;
-      }
-      if (!viewToMove) {
-        showToast('분할할 추가 탭이 없습니다.');
         return;
       }
-      dockViewToTarget(
-        viewToMove,
-        groupId,
-        direction === 'horizontal' ? 'right' : 'bottom'
+
+      // SPEC 52: 탭이 단 1개뿐일 때는 무관한 닫힌 뷰를 소환하거나 원본 그룹을 비우지 않고,
+      // onDuplicateView 콜백 또는 원본 뷰 기반 동적 복제 탭을 생성하여 나란히 분할 배치
+      const soleViewId = group.views[0];
+      const soleSpec = views[soleViewId];
+
+      if (onDuplicateView) {
+        const customDup = onDuplicateView(soleViewId, groupId, direction);
+        if (!customDup) return;
+        if (typeof customDup === 'string') {
+          dockViewToTarget(customDup, groupId, targetZone);
+        } else {
+          registerView(customDup, { open: false });
+          dockViewToTarget(customDup.id, groupId, targetZone);
+        }
+        return;
+      }
+
+      if (!soleSpec) return;
+      const dupId = `${soleViewId}__split_${Date.now().toString(36).slice(-4)}`;
+      const templateId = soleSpec.templateId || (baseViews[soleViewId] ? soleViewId : undefined);
+      registerView(
+        {
+          ...soleSpec,
+          id: dupId,
+          templateId,
+          title: `${soleSpec.title || soleViewId} (Split)`,
+          closable: true
+        },
+        { open: false }
       );
+      dockViewToTarget(dupId, groupId, targetZone);
     },
-    [geometry, views, dockViewToTarget, showToast]
+    [
+      geometry,
+      views,
+      baseViews,
+      onDuplicateView,
+      registerView,
+      dockViewToTarget
+    ]
   );
 
   // SPEC 48: 기하학 기반 4방향(상/하/좌/우) 인접 그룹 포커스 이동 및 활성 탭 이동
@@ -1622,6 +1707,8 @@ export const RedDokiaWorkbench = forwardRef<
         floatView(viewId, rect),
       floatGroup: (groupId: string, rect?: Partial<Rect>) =>
         floatGroup(groupId, rect),
+      redockFloatingGroup: (floatingId: string, preferredGroupId?: string) =>
+        redockFloatingGroup(floatingId, preferredGroupId),
       toggleFloatingCollapse: (floatingId: string) =>
         toggleFloatingCollapse(floatingId),
       toggleFloatingMaximize: (floatingId: string) =>
@@ -1656,7 +1743,11 @@ export const RedDokiaWorkbench = forwardRef<
       exportLayoutJson: () =>
         createSerializedSnapshotJson(
           liveStateRef.current,
-          String(storageVersion)
+          String(storageVersion),
+          popoutWindows.length > 0
+            ? popoutWindows.map(pw => pw.viewId)
+            : undefined,
+          fallbackTreeFactory
         ),
       importLayoutJson: (json: string) => {
         const restored = parseAndReconcileSnapshot(json, {
@@ -1700,9 +1791,11 @@ export const RedDokiaWorkbench = forwardRef<
       dockViewToEdge,
       floatView,
       floatGroup,
+      redockFloatingGroup,
       toggleFloatingCollapse,
       toggleFloatingMaximize,
       popoutView,
+      popoutWindows,
       swapGroups,
       focusAdjacentGroup,
       moveActiveViewToAdjacentGroup,
@@ -2096,6 +2189,8 @@ export const RedDokiaWorkbench = forwardRef<
           isDraggingTab={Boolean(draggingTabInfo)}
           edgeBucketDomRefs={edgeBucketDomRefs}
           toggleGroupCollapse={toggleGroupCollapse}
+          onActivateOrToggleEdgeView={handleActivateOrToggleEdgeView}
+          startDockDragSession={startDockDragSession}
         />
 
         <main
@@ -2160,6 +2255,7 @@ export const RedDokiaWorkbench = forwardRef<
             togglePinView={togglePinView}
             closeViewById={closeViewById}
             openViewInDocumentGroup={openViewInDocumentGroup}
+            redockFloatingGroup={redockFloatingGroup}
             popoutView={popoutView}
             toggleFloatingCollapse={toggleFloatingCollapse}
             toggleFloatingMaximize={toggleFloatingMaximize}
@@ -2279,6 +2375,8 @@ export const RedDokiaWorkbench = forwardRef<
           isDraggingTab={Boolean(draggingTabInfo)}
           edgeBucketDomRefs={edgeBucketDomRefs}
           toggleGroupCollapse={toggleGroupCollapse}
+          onActivateOrToggleEdgeView={handleActivateOrToggleEdgeView}
+          startDockDragSession={startDockDragSession}
         />
       </div>
 

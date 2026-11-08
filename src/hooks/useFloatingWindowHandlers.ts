@@ -190,7 +190,14 @@ export function useFloatingWindowHandlers({
       e.stopPropagation();
 
       promoteFloatingWindowFocus(fg.id);
+      if (typeof document !== 'undefined') {
+        document.body.setAttribute('data-reddokia-dragging', 'true');
+      }
       if (fg.maximized) return;
+
+      if (typeof document !== 'undefined') {
+        document.body.setAttribute('data-reddokia-dragging', 'true');
+      }
 
       const startX = e.clientX;
       const startY = e.clientY;
@@ -256,6 +263,9 @@ export function useFloatingWindowHandlers({
 
       const onPointerUp = () => {
         if (rafId !== 0) cancelAnimationFrame(rafId);
+        if (typeof document !== 'undefined') {
+          document.body.removeAttribute('data-reddokia-dragging');
+        }
         window.removeEventListener('pointermove', onPointerMove);
         window.removeEventListener('pointerup', onPointerUp);
         setLayoutState(prev => ({
@@ -290,6 +300,9 @@ export function useFloatingWindowHandlers({
       e.stopPropagation();
 
       promoteFloatingWindowFocus(fg.id);
+      if (typeof document !== 'undefined') {
+        document.body.setAttribute('data-reddokia-dragging', 'true');
+      }
 
       const startX = e.clientX;
       const startY = e.clientY;
@@ -377,6 +390,9 @@ export function useFloatingWindowHandlers({
 
       const onPointerUp = () => {
         if (rafId !== 0) cancelAnimationFrame(rafId);
+        if (typeof document !== 'undefined') {
+          document.body.removeAttribute('data-reddokia-dragging');
+        }
         window.removeEventListener('pointermove', onPointerMove);
         window.removeEventListener('pointerup', onPointerUp);
         setLayoutState(prev => ({

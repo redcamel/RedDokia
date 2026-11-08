@@ -7,18 +7,23 @@ import type {
   RedDokiaViewSpec,
   SplitNode
 } from '../types';
-import { deserializeLayoutTree, reconcileRestoredTree } from './treeOps';
+import {
+  deserializeLayoutTree,
+  openViewInDocumentGroupInTree,
+  reconcileRestoredTree
+} from './treeOps';
 
 /**
- * SPEC 15 & SPEC 19: 그리드(`nextRoot`)와 플로팅 창(`nextFloatingGroups`) 어디에도 열려 있지 않은
- * 런타임 동적 뷰 메타데이터를 정리합니다.
+ * SPEC 15, SPEC 19, SPEC 52: 그리드(`nextRoot`), 플로팅 창(`nextFloatingGroups`), 팝아웃 창(`popoutViewIds`)
+ * 어디에도 열려 있지 않은 런타임 동적 뷰 메타데이터를 정리합니다.
  */
 export function pruneClosedDynamicViews(
   nextRoot: SplitNode,
   currentRuntimeViews: Record<string, RedDokiaViewMetadataPatch> | undefined,
   nextFloatingGroups: RedDokiaFloatingGroup[] | undefined,
   baseViews: Record<string, RedDokiaViewSpec>,
-  onCleanupViewId?: (viewId: string) => void
+  onCleanupViewId?: (viewId: string) => void,
+  popoutViewIds?: readonly string[]
 ): Record<string, RedDokiaViewMetadataPatch> | undefined {
   if (!currentRuntimeViews) return undefined;
   const mountedIds = new Set<string>();
@@ -45,6 +50,12 @@ export function pruneClosedDynamicViews(
     }
   }
 
+  if (popoutViewIds) {
+    for (let i = 0; i < popoutViewIds.length; i++) {
+      mountedIds.add(popoutViewIds[i]);
+    }
+  }
+
   const nextRuntime: Record<string, RedDokiaViewMetadataPatch> = {};
   let hasEntries = false;
   for (const vId in currentRuntimeViews) {
@@ -60,11 +71,29 @@ export function pruneClosedDynamicViews(
 
 /**
  * 현재 `RedDokiaLayoutState`를 전체 상태 JSON 스냅샷 문자열로 직렬화합니다.
+ * SPEC 52: 직렬화 시점에 별도 OS 창으로 팝아웃(`popoutViewIds`)되어 있는 뷰가 있으면
+ * 스냅샷 유실을 방지하기 위해 직렬화 트리(`rootGrid`)의 문서 그룹에 자동 병합하여 저장합니다.
  */
 export function createSerializedSnapshotJson(
   state: RedDokiaLayoutState,
-  fallbackVersion = '1'
+  fallbackVersion = '1',
+  popoutViewIds?: readonly string[],
+  fallbackTreeFactory?: () => SplitNode
 ): string {
+  let serializedRoot = state.rootGrid;
+  if (popoutViewIds && popoutViewIds.length > 0) {
+    for (let i = 0; i < popoutViewIds.length; i++) {
+      const vId = popoutViewIds[i];
+      if (!vId) continue;
+      const res = openViewInDocumentGroupInTree(
+        serializedRoot,
+        vId,
+        fallbackTreeFactory
+      );
+      serializedRoot = res.rootGrid;
+    }
+  }
+
   const snapshot: RedDokiaSerializedSnapshot = {
     __reddokiaSnapshot: true,
     version: String(state.version ?? fallbackVersion),
@@ -73,7 +102,7 @@ export function createSerializedSnapshotJson(
     edgeDrawerSlots: state.edgeDrawerSlots,
     statusBarVisible: state.statusBarVisible,
     activeGroupId: state.activeGroupId,
-    rootGrid: state.rootGrid,
+    rootGrid: serializedRoot,
     floatingGroups: state.floatingGroups,
     runtimeViews: state.runtimeViews
   };

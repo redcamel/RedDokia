@@ -510,6 +510,51 @@ export function toggleEdgeSlotInTree(root: SplitNode, slot: EdgeSlot): SplitNode
   return toggleNodeCollapseInTree(root, target.id);
 }
 
+/**
+ * SPEC 51: EdgeBar(좌·우·하단 스트라이프)에서 특정 뷰 아이콘(`viewId`)을 클릭했을 때:
+ * 1) 대상 그룹(`groupId`)이나 부모 컬럼이 접혀 있거나(`collapsed`), 현재 활성 뷰가 `viewId`가 아니면 → 패널을 펼치고 `activeViewId = viewId`로 즉시 전환합니다.
+ * 2) 이미 펼쳐져 있고 `activeViewId === viewId`이면 → 패널을 토글하여 접습니다.
+ */
+export function activateOrToggleEdgeViewInTree(
+  root: SplitNode,
+  groupId: string,
+  viewId: string
+): SplitNode {
+  const clone = cloneLayoutTree(root);
+
+  function walk(node: LayoutNode, parentSplit: SplitNode | null = null): boolean {
+    if (node.type === 'group' && node.id === groupId) {
+      if (!node.views.includes(viewId)) return true;
+      const isCurrentlyCollapsed =
+        Boolean(node.collapsed) || Boolean(parentSplit?.collapsed);
+      if (isCurrentlyCollapsed || node.activeViewId !== viewId) {
+        node.collapsed = false;
+        node.size = node.size || node.cachedSize || 220;
+        node.activeViewId = viewId;
+        if (parentSplit) {
+          parentSplit.collapsed = false;
+          parentSplit.size = parentSplit.size || parentSplit.cachedSize || 240;
+        }
+      } else {
+        if (!node.isCenterRootGroup) {
+          node.cachedSize = node.size || 220;
+          node.collapsed = true;
+        }
+      }
+      return true;
+    }
+    if (node.type === 'split') {
+      for (let i = 0; i < node.children.length; i++) {
+        if (walk(node.children[i], node)) return true;
+      }
+    }
+    return false;
+  }
+
+  walk(clone, null);
+  return clone;
+}
+
 export function openViewInDocumentGroupInTree(
   root: SplitNode,
   viewId: string,

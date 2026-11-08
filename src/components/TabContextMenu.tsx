@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import {
   Check,
   Columns,
@@ -18,6 +18,26 @@ import type {
   RedDokiaViewSpec
 } from '../types';
 import { ViewIcon } from './ViewIcon';
+
+/**
+ * SPEC 53: 컨텍스트 메뉴가 브라우저 뷰포트 우측/하단 바깥으로 잘리지 않도록 좌표를 클램핑하는 순수 함수
+ */
+export function clampContextMenuPosition(
+  rawX: number,
+  rawY: number,
+  menuWidth: number,
+  menuHeight: number,
+  viewportWidth: number,
+  viewportHeight: number,
+  margin: number = 8
+): { x: number; y: number } {
+  const maxX = Math.max(margin, viewportWidth - menuWidth - margin);
+  const maxY = Math.max(margin, viewportHeight - menuHeight - margin);
+  return {
+    x: Math.max(margin, Math.min(maxX, rawX)),
+    y: Math.max(margin, Math.min(maxY, rawY))
+  };
+}
 
 export interface TabContextMenuState {
   x: number;
@@ -79,13 +99,35 @@ export function TabContextMenu({
       })
     : null;
 
+  const menuDomRef = useRef<HTMLDivElement | null>(null);
+  const [clampedPos, setClampedPos] = useState({ x: menu.x, y: menu.y });
+
+  useLayoutEffect(() => {
+    const el = menuDomRef.current;
+    if (!el || typeof window === 'undefined') {
+      setClampedPos({ x: menu.x, y: menu.y });
+      return;
+    }
+    const nextPos = clampContextMenuPosition(
+      menu.x,
+      menu.y,
+      el.offsetWidth || 220,
+      el.offsetHeight || 280,
+      window.innerWidth,
+      window.innerHeight,
+      8
+    );
+    setClampedPos(nextPos);
+  }, [menu.x, menu.y, menu.viewId, menu.groupId]);
+
   return (
     <div
+      ref={menuDomRef}
       onClick={e => e.stopPropagation()}
       style={{
         position: 'fixed',
-        top: menu.y,
-        left: menu.x
+        top: clampedPos.y,
+        left: clampedPos.x
       }}
       className="ws-themed-popover rd-context-menu"
     >

@@ -30,3 +30,5 @@ export * from './components/DockCompassOverlay';
 export * from './components/FloatingWindowLayer';
 export * from './components/PopoutWindowPortal';
 export * from './components/RedDokiaWorkbench';
+export * from './components/RedDokiaGrid';
+

@@ -359,6 +359,9 @@ export function useDockDragSession({
         if (!isDragging) {
           if (dx * dx + dy * dy < 36) return;
           isDragging = true;
+          if (typeof document !== 'undefined') {
+            document.body.setAttribute('data-reddokia-dragging', 'true');
+          }
           setDraggingTabInfo({ viewId, sourceGroupId, isGroupDrag });
         }
 
@@ -366,6 +369,9 @@ export function useDockDragSession({
       };
 
       const hideDragOverlaysAndCleanup = () => {
+        if (typeof document !== 'undefined') {
+          document.body.removeAttribute('data-reddokia-dragging');
+        }
         window.removeEventListener('pointermove', onPointerMove);
         window.removeEventListener('pointerup', onPointerUp);
         window.removeEventListener('keydown', onKeyChange);

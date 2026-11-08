@@ -718,3 +718,14 @@
   background-color: var(--rd-editor-bg);
   color: var(--rd-text-main);
 }
+
+/* SPEC 53: 드래그/리사이즈 세션 중 내부 <iframe> 및 <canvas>의 포인터 이벤트 가로채기 차단 (Global Drag Shield) */
+body[data-reddokia-dragging='true'] {
+  user-select: none !important;
+}
+
+body[data-reddokia-dragging='true'] .rd-workbench__view-frame,
+body[data-reddokia-dragging='true'] .rd-workbench__view-frame iframe,
+body[data-reddokia-dragging='true'] .rd-workbench__view-frame canvas {
+  pointer-events: none !important;
+}

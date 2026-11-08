@@ -72,6 +72,8 @@ export function prepareSashAxisSession(
 
   let beforeIdx = -1;
   let afterIdx = -1;
+  let flexActiveRawSum = 0;
+  let flexActivePxSum = 0;
 
   for (let i = 0; i < childCount; i++) {
     const c = children[i];
@@ -97,6 +99,34 @@ export function prepareSashAxisSession(
       viewsMap,
       edgeDrawerSlots
     );
+
+    if (!collapsed && !c.constraints?.fixed) {
+      flexActiveRawSum += Math.max(1, c.size || 100);
+      flexActivePxSum += px;
+    }
+  }
+
+  // SPEC 51: Sash 드래그 시작 시 접혀 있는(collapsed) 형제 노드의 size/cachedSize도 동일한 픽셀 스케일로 정규화하여 Pixel-Ratio Drift 원천 차단
+  const scaleFactor =
+    flexActiveRawSum > 0 && flexActivePxSum > 0
+      ? flexActivePxSum / flexActiveRawSum
+      : 1;
+  for (let i = 0; i < childCount; i++) {
+    const c = children[i];
+    const idx = slotOffset + i;
+    if (_sashActiveMask[idx] === 1) {
+      c.size = _sashInitialPx[idx];
+    } else if (!c.constraints?.fixed && scaleFactor > 1.2) {
+      const minPx = _sashMinPx[idx];
+      const maxPx = _sashMaxPx[idx];
+      const rawCollapsed = c.cachedSize || c.size || 20;
+      const scaledPx = Math.max(
+        minPx,
+        Math.min(maxPx, Math.round(rawCollapsed * scaleFactor))
+      );
+      c.size = scaledPx;
+      c.cachedSize = scaledPx;
+    }
   }
 
   if (beforeIdx === -1 || afterIdx === -1) return null;

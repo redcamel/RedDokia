@@ -177,6 +177,10 @@ export function useSashResizeHandlers({
       );
       if (!session) return;
 
+      if (typeof document !== 'undefined') {
+        document.body.setAttribute('data-reddokia-dragging', 'true');
+      }
+
       let rafId = 0;
       const onPointerMove = (moveEvent: PointerEvent) => {
         const delta = isHoriz
@@ -192,6 +196,9 @@ export function useSashResizeHandlers({
 
       const onPointerUp = () => {
         if (rafId !== 0) cancelAnimationFrame(rafId);
+        if (typeof document !== 'undefined') {
+          document.body.removeAttribute('data-reddokia-dragging');
+        }
         window.removeEventListener('pointermove', onPointerMove);
         window.removeEventListener('pointerup', onPointerUp);
         setLayoutState(prev => ({
@@ -237,6 +244,10 @@ export function useSashResizeHandlers({
       );
       if (!sessionX && !sessionY) return;
 
+      if (typeof document !== 'undefined') {
+        document.body.setAttribute('data-reddokia-dragging', 'true');
+      }
+
       let rafId = 0;
       const onPointerMove = (moveEvent: PointerEvent) => {
         if (sessionX) {
@@ -254,6 +265,9 @@ export function useSashResizeHandlers({
 
       const onPointerUp = () => {
         if (rafId !== 0) cancelAnimationFrame(rafId);
+        if (typeof document !== 'undefined') {
+          document.body.removeAttribute('data-reddokia-dragging');
+        }
         window.removeEventListener('pointermove', onPointerMove);
         window.removeEventListener('pointerup', onPointerUp);
         setLayoutState(prev => ({

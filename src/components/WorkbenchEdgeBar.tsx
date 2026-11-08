@@ -16,6 +16,13 @@ export interface WorkbenchEdgeBarProps {
   isDraggingTab: boolean;
   edgeBucketDomRefs: React.MutableRefObject<Record<EdgeSlot, HTMLElement | null>>;
   toggleGroupCollapse: (groupId: string) => void;
+  onActivateOrToggleEdgeView?: (groupId: string, viewId: string) => void;
+  startDockDragSession?: (
+    e: React.PointerEvent<HTMLElement>,
+    viewId: string,
+    sourceGroupId: string,
+    isGroupDrag?: boolean
+  ) => void;
 }
 
 export function WorkbenchEdgeBar({
@@ -26,7 +33,9 @@ export function WorkbenchEdgeBar({
   views,
   isDraggingTab,
   edgeBucketDomRefs,
-  toggleGroupCollapse
+  toggleGroupCollapse,
+  onActivateOrToggleEdgeView,
+  startDockDragSession
 }: WorkbenchEdgeBarProps) {
   if (!showEdgeBars) return null;
   const isLeft = side === 'left';
@@ -59,7 +68,18 @@ export function WorkbenchEdgeBar({
             <button
               key={vId}
               type="button"
-              onClick={() => toggleGroupCollapse(edgeGroup.id)}
+              onPointerDown={e => {
+                if (e.button === 0 && startDockDragSession) {
+                  startDockDragSession(e, vId, edgeGroup.id, false);
+                }
+              }}
+              onClick={() => {
+                if (onActivateOrToggleEdgeView) {
+                  onActivateOrToggleEdgeView(edgeGroup.id, vId);
+                } else {
+                  toggleGroupCollapse(edgeGroup.id);
+                }
+              }}
               className={`rd-edgebar__btn ${
                 isActive ? 'rd-edgebar__btn--active' : 'ws-themed-muted'
               }`}

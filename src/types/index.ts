@@ -816,6 +816,8 @@ export interface RedDokiaController {
   floatView: (viewId: string, rect?: Partial<Rect>) => void;
   /** 특정 그리드 그룹의 모든 탭을 다중 탭 플로팅 창으로 한 번에 분리합니다 (SPEC 46). */
   floatGroup: (groupId: string, rect?: Partial<Rect>) => void;
+  /** 다중 탭 플로팅 창의 모든 탭을 한 번에 문서 그리드 그룹으로 복귀시킵니다 (SPEC 52). */
+  redockFloatingGroup: (floatingId: string, preferredGroupId?: string) => void;
   /** 플로팅 창의 헤더만 남기고 접기(Roll-up / Shade) 상태를 토글합니다 (SPEC 47). */
   toggleFloatingCollapse: (floatingId: string) => void;
   /** 플로팅 창의 전체 스테이지 최대화 상태를 토글합니다 (SPEC 47). */
@@ -1081,4 +1083,14 @@ export interface RedDokiaWorkbenchProps {
   locale?: RedDokiaLocale;
   /** 내장 UI 문자열 중 일부 또는 전체를 사용자 정의 텍스트로 오버라이드 (SPEC 44) */
   localeStrings?: Partial<RedDokiaLocaleStrings>;
+  /**
+   * 탭이 1개뿐인 그룹에서 분할(`Split Right` / `Split Down`)을 실행했을 때
+   * 새 분할 그룹에 배치할 복제 뷰 스펙 또는 뷰 ID를 생성하는 선택적 팩토리 콜백 (SPEC 52).
+   * 생략 시 원본 뷰와 동일한 컴포넌트/템플릿을 공유하는 동적 복제 탭을 자동 생성합니다.
+   */
+  onDuplicateView?: (
+    sourceViewId: string,
+    groupId: string,
+    direction: LayoutOrientation
+  ) => string | RedDokiaViewSpec | null | undefined;
 }

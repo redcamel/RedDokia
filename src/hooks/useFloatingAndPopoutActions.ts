@@ -10,6 +10,7 @@ import type {
 import {
   closeViewByIdInTree,
   extractGroupViewsForFloatingInTree,
+  openViewInDocumentGroupInTree,
   resolveNextActiveViewByMru
 } from '../core/treeOps';
 
@@ -234,6 +235,60 @@ export function useFloatingAndPopoutActions({
     ]
   );
 
+  // SPEC 52: 다중 탭 플로팅 창 전체를 한 번에 문서 그리드 그룹으로 복귀 (Re-dock All)
+  const redockFloatingGroup = useCallback(
+    (floatingId: string, preferredGroupId?: string) => {
+      setLayoutState(prev => {
+        if (!prev.floatingGroups) return prev;
+        const targetFg = prev.floatingGroups.find(fg => fg.id === floatingId);
+        if (!targetFg || targetFg.views.length === 0) return prev;
+
+        let nextRoot = prev.rootGrid;
+        let lastActiveGroupId = prev.activeGroupId;
+        for (let i = 0; i < targetFg.views.length; i++) {
+          const vId = targetFg.views[i];
+          const res = openViewInDocumentGroupInTree(
+            nextRoot,
+            vId,
+            fallbackTreeFactory,
+            preferredGroupId
+          );
+          nextRoot = res.rootGrid;
+          if (res.activeGroupId) {
+            lastActiveGroupId = res.activeGroupId;
+          }
+        }
+        if (
+          targetFg.activeViewId &&
+          targetFg.views.includes(targetFg.activeViewId)
+        ) {
+          const resActive = openViewInDocumentGroupInTree(
+            nextRoot,
+            targetFg.activeViewId,
+            fallbackTreeFactory,
+            lastActiveGroupId
+          );
+          nextRoot = resActive.rootGrid;
+          if (resActive.activeGroupId) {
+            lastActiveGroupId = resActive.activeGroupId;
+          }
+        }
+
+        const remainingFloating = prev.floatingGroups.filter(
+          fg => fg.id !== floatingId
+        );
+        return {
+          ...prev,
+          activeGroupId: lastActiveGroupId,
+          rootGrid: nextRoot,
+          floatingGroups:
+            remainingFloating.length > 0 ? remainingFloating : undefined
+        };
+      });
+    },
+    [fallbackTreeFactory, setLayoutState]
+  );
+
   // SPEC 47: 플로팅 윈도우 Roll-up (타이틀바만 남기고 접기/펼치기)
   const toggleFloatingCollapse = useCallback(
     (floatingId: string) => {
@@ -348,6 +403,7 @@ export function useFloatingAndPopoutActions({
     removeViewFromFloatingList,
     floatView,
     floatGroup,
+    redockFloatingGroup,
     toggleFloatingCollapse,
     toggleFloatingMaximize,
     popoutView,

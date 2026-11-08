@@ -47,6 +47,7 @@ export interface FloatingWindowLayerProps {
   togglePinView: (viewId: string) => void;
   closeViewById: (viewId: string) => void;
   openViewInDocumentGroup: (viewId: string, preferredGroupId?: string) => void;
+  redockFloatingGroup?: (floatingId: string, preferredGroupId?: string) => void;
   popoutView?: (viewId: string) => void;
   toggleFloatingCollapse?: (floatingId: string) => void;
   toggleFloatingMaximize?: (floatingId: string) => void;
@@ -76,6 +77,7 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
   togglePinView,
   closeViewById,
   openViewInDocumentGroup,
+  redockFloatingGroup,
   popoutView,
   toggleFloatingCollapse,
   toggleFloatingMaximize
@@ -409,13 +411,15 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    if (fg.activeViewId) {
+                    if (redockFloatingGroup) {
+                      redockFloatingGroup(fg.id);
+                    } else if (fg.activeViewId) {
                       openViewInDocumentGroup(fg.activeViewId);
                     }
                   }}
                   title={
                     localeStrings?.redockToGrid ||
-                    '활성 탭을 그리드로 다시 도킹 (Re-dock to Grid)'
+                    '플로팅 창의 탭들을 그리드로 다시 도킹 (Re-dock to Grid)'
                   }
                   className="rd-tabbar__pill-btn rd-tabbar__pill-btn--accent"
                 >
