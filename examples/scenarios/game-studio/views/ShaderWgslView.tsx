@@ -30,19 +30,19 @@ export function ShaderWgslView({
   };
 
   return (
-    <div className="h-full flex flex-col bg-[#1E1F22] text-[#DFE1E5]">
-      <div className="h-8 px-3 border-b border-[#2B2D30] bg-[#16181C] flex items-center justify-between text-[11px] font-mono shrink-0">
-        <span className="text-[#868A91]">
+    <div className="h-full flex flex-col bg-[var(--rd-editor-bg)] text-[var(--rd-text-main)]">
+      <div className="h-9 px-3 border-b border-[var(--rd-border)] bg-[var(--rd-group-header-bg)]/50 flex items-center justify-between text-[11.5px] font-mono shrink-0">
+        <span className="text-[var(--rd-text-muted)]">
           {viewSpec?.dirty ? (
-            <span className="text-[#00CDD7]">● Modified (Not Compiled)</span>
+            <span className="text-[var(--rd-accent-teal)] font-medium">● Modified (Not Compiled)</span>
           ) : (
-            <span className="text-emerald-400">✓ {compiledAt}</span>
+            <span className="text-emerald-400 font-medium">✓ {compiledAt}</span>
           )}
         </span>
         <button
           type="button"
           onClick={handleCompile}
-          className="px-2 py-0.5 rounded bg-[#3574F0]/25 hover:bg-[#3574F0]/40 text-[#56A8F5]"
+          className="h-6 px-2.5 rounded-[5px] bg-[var(--rd-accent)]/20 hover:bg-[var(--rd-accent)] text-[var(--rd-accent)] hover:text-white font-sans text-[11.5px] font-medium transition-colors"
         >
           Compile & Save (Ctrl+S)
         </button>
@@ -62,7 +62,7 @@ export function ShaderWgslView({
           }
         }}
         spellCheck={false}
-        className="flex-1 w-full bg-transparent p-3 font-mono text-xs focus:outline-none resize-none leading-relaxed text-cyan-200"
+        className="flex-1 w-full bg-transparent p-3.5 font-mono text-[12.5px] focus:outline-none resize-none leading-[1.65] text-cyan-200"
       />
     </div>
   );

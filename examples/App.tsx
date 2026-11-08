@@ -80,53 +80,53 @@ export function App() {
   }, [searchQuery]);
 
   return (
-    <div className="w-full h-screen flex flex-col overflow-hidden bg-[#0D0E11] text-[#DFE1E5] select-none">
+    <div className="w-full h-screen flex flex-col overflow-hidden bg-[#0D0E11] text-[#DFE1E5] select-none antialiased">
       {/* Top Action Header */}
-      <header className="h-12 px-3.5 bg-[#14161B] border-b border-[#2B2D30] flex items-center justify-between gap-3 shrink-0 z-40">
+      <header className="h-11 px-3.5 bg-[#13151A] border-b border-[#262930] flex items-center justify-between gap-3 shrink-0 z-40">
         <div className="flex items-center gap-2.5 min-w-0">
           <button
             type="button"
             onClick={() => setSidebarOpen(v => !v)}
             title={sidebarOpen ? '커리큘럼 사이드바 접기' : '커리큘럼 사이드바 펼치기'}
-            className="p-1.5 rounded-md bg-[#1E1F22] hover:bg-[#2B2D30] text-[#DFE1E5] border border-[#2B2D30] transition-colors"
+            className="w-7 h-7 rounded-[6px] flex items-center justify-center bg-[#1C1E24] hover:bg-[#262932] text-[#DFE1E5] border border-[#2B2E37] transition-colors shrink-0"
           >
             {sidebarOpen ? (
-              <PanelLeftClose className="w-4 h-4 text-[#00CDD7]" />
+              <PanelLeftClose className="w-3.5 h-3.5 text-[#00CDD7]" />
             ) : (
-              <PanelLeftOpen className="w-4 h-4 text-[#00CDD7]" />
+              <PanelLeftOpen className="w-3.5 h-3.5 text-[#00CDD7]" />
             )}
           </button>
 
-          <div className="flex items-center gap-1.5 font-mono font-bold text-[13px] text-[#00CDD7] shrink-0">
-            <Sparkles className="w-4 h-4" />
-            <span>REDDOKIA PLAYGROUND</span>
+          <div className="flex items-center gap-1.5 font-mono font-semibold text-[12px] tracking-tight text-[#00CDD7] shrink-0">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>REDDOKIA</span>
           </div>
 
-          <span className="text-[#393B40]">|</span>
+          <span className="h-3.5 w-px bg-[#2B2E37]" aria-hidden="true" />
 
           <div className="flex items-center gap-2 min-w-0 truncate">
-            <span className="px-2 py-0.5 rounded bg-[#3574F0] text-white font-mono font-bold text-[11px] shrink-0">
+            <span className="h-5 px-2 rounded-[5px] bg-[#3574F0]/20 border border-[#3574F0]/40 text-[#70A7FF] font-mono font-semibold text-[11px] flex items-center shrink-0 tabular-nums">
               {currentStep.stepBadge}
             </span>
-            <span className="text-[14px] font-bold text-white truncate tracking-[-0.015em]">
+            <span className="text-[13.5px] font-semibold text-[#F1F3F7] truncate tracking-[-0.015em]">
               {currentStep.fullTitle}
             </span>
-            <span className="hidden lg:inline-block px-2 py-0.5 rounded bg-[#00CDD7]/15 border border-[#00CDD7]/30 text-[#00CDD7] font-mono text-[11.5px] shrink-0">
+            <span className="hidden xl:inline-flex items-center h-5 px-2 rounded-[5px] bg-[#00CDD7]/12 border border-[#00CDD7]/25 text-[#00CDD7] font-mono text-[11px] shrink-0">
               {currentStep.atomicFeature}
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
           {/* Reset Current Step */}
           <button
             type="button"
             onClick={() => setResetNonce(n => n + 1)}
             title="현재 스텝의 레이아웃과 상태를 초기 상태로 즉시 리셋"
-            className="px-3 py-1.5 rounded-md text-[12.5px] font-medium flex items-center gap-1.5 bg-[#1E1F22] hover:bg-[#2B2D30] text-[#DFE1E5] border border-[#2B2D30] transition-colors"
+            className="h-7 px-2.5 rounded-[6px] text-[12px] font-medium flex items-center gap-1.5 bg-[#1C1E24] hover:bg-[#262932] text-[#DFE1E5] border border-[#2B2E37] transition-colors"
           >
             <RotateCcw className="w-3.5 h-3.5 text-[#E5A00D]" />
-            <span className="hidden sm:inline">Reset Step</span>
+            <span className="hidden sm:inline">Reset</span>
           </button>
 
           {/* Toggle Source Code Inspector Drawer */}
@@ -134,15 +134,17 @@ export function App() {
             type="button"
             onClick={() => setCodeDrawerOpen(v => !v)}
             title="현재 스텝의 layout.ts / views.tsx / index.tsx 소스 코드 열기/닫기"
-            className={`px-3 py-1.5 rounded-md text-[12.5px] font-semibold flex items-center gap-1.5 border transition-all ${
+            className={`h-7 px-2.5 rounded-[6px] text-[12px] font-medium flex items-center gap-1.5 border transition-all ${
               codeDrawerOpen
                 ? 'bg-[#3574F0] border-[#3574F0] text-white shadow-sm'
-                : 'bg-[#1E1F22] hover:bg-[#2B2D30] border-[#2B2D30] text-[#DFE1E5]'
+                : 'bg-[#1C1E24] hover:bg-[#262932] border-[#2B2E37] text-[#DFE1E5]'
             }`}
           >
             <Code2 className="w-3.5 h-3.5" />
-            <span>Source Code</span>
+            <span>Code</span>
           </button>
+
+          <span className="h-3.5 w-px bg-[#2B2E37] mx-0.5" aria-hidden="true" />
 
           {/* Prev / Next Step Navigation */}
           <div className="flex items-center gap-1">
@@ -150,20 +152,20 @@ export function App() {
               type="button"
               onClick={goPrev}
               title="이전 스텝"
-              className="p-1.5 rounded-md bg-[#1E1F22] hover:bg-[#2B2D30] text-[#DFE1E5] border border-[#2B2D30]"
+              className="w-7 h-7 rounded-[6px] flex items-center justify-center bg-[#1C1E24] hover:bg-[#262932] text-[#DFE1E5] border border-[#2B2E37] transition-colors"
             >
-              <ChevronLeft className="w-4 h-4" />
+              <ChevronLeft className="w-3.5 h-3.5" />
             </button>
-            <span className="text-[12px] font-mono text-[#868A91] px-1">
+            <span className="text-[11.5px] font-mono tabular-nums text-[#8E939E] px-1">
               {currentIdx + 1}/{CURRICULUM_STEPS.length}
             </span>
             <button
               type="button"
               onClick={goNext}
               title="다음 스텝"
-              className="p-1.5 rounded-md bg-[#1E1F22] hover:bg-[#2B2D30] text-[#DFE1E5] border border-[#2B2D30]"
+              className="w-7 h-7 rounded-[6px] flex items-center justify-center bg-[#1C1E24] hover:bg-[#262932] text-[#DFE1E5] border border-[#2B2E37] transition-colors"
             >
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
@@ -171,7 +173,7 @@ export function App() {
             href="/docs/index.html"
             target="_blank"
             rel="noopener noreferrer"
-            className="px-3 py-1.5 rounded-md text-[12.5px] font-semibold flex items-center gap-1.5 bg-[#00CDD7]/15 hover:bg-[#00CDD7]/25 text-[#00CDD7] border border-[#00CDD7]/30 transition-colors"
+            className="h-7 px-2.5 rounded-[6px] text-[12px] font-medium flex items-center gap-1.5 bg-[#00CDD7]/12 hover:bg-[#00CDD7]/20 text-[#00CDD7] border border-[#00CDD7]/25 transition-colors"
           >
             <BookOpen className="w-3.5 h-3.5" />
             <span className="hidden md:inline">Docs</span>
@@ -183,23 +185,23 @@ export function App() {
       <div className="flex-1 min-h-0 flex overflow-hidden">
         {/* Left Categorized Curriculum Sidebar */}
         {sidebarOpen && (
-          <aside className="w-74 bg-[#121419] border-r border-[#2B2D30] flex flex-col shrink-0 z-30">
+          <aside className="w-[272px] bg-[#111318] border-r border-[#262930] flex flex-col shrink-0 z-30">
             {/* Search Input */}
-            <div className="p-3 border-b border-[#2B2D30]">
+            <div className="p-2.5 border-b border-[#262930]">
               <div className="relative flex items-center">
-                <Search className="w-4 h-4 text-[#6F737A] absolute left-3 pointer-events-none" />
+                <Search className="w-3.5 h-3.5 text-[#787D87] absolute left-2.5 pointer-events-none" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
-                  placeholder="단위 기능 검색 (예: snap, dirty, popout...)"
-                  className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-[#1B1D24] border border-[#2B2D30] text-[13px] text-[#DFE1E5] placeholder-[#6F737A] focus:outline-none focus:border-[#3574F0]"
+                  placeholder="기능 검색 (snap, dirty, popout...)"
+                  className="w-full h-8 pl-8 pr-2.5 rounded-[7px] bg-[#181B22] border border-[#2A2D36] text-[12.5px] text-[#E6E8EC] placeholder-[#707580] focus:outline-none focus:border-[#3574F0] transition-colors"
                 />
               </div>
             </div>
 
             {/* Track & Step List */}
-            <div className="flex-1 min-h-0 overflow-y-auto p-2.5 space-y-4">
+            <div className="flex-1 min-h-0 overflow-y-auto p-2 space-y-3.5">
               {CURRICULUM_TRACKS.map(track => {
                 const trackSteps = filteredSteps.filter(
                   s => s.trackId === track.id
@@ -207,17 +209,17 @@ export function App() {
                 if (trackSteps.length === 0) return null;
 
                 return (
-                  <div key={track.id} className="space-y-1.5">
-                    <div className="px-2.5 py-1">
-                      <div className="text-[11.5px] font-bold text-[#A8ADBD] uppercase tracking-wider">
+                  <div key={track.id} className="space-y-1">
+                    <div className="px-2 py-1">
+                      <div className="text-[11px] font-semibold text-[#9BA1B0] uppercase tracking-[0.04em]">
                         {track.title}
                       </div>
-                      <div className="text-[11px] text-[#6F737A] truncate mt-0.5">
+                      <div className="text-[11px] text-[#686D78] truncate mt-0.5">
                         {track.subtitle}
                       </div>
                     </div>
 
-                    <div className="space-y-1">
+                    <div className="space-y-0.5">
                       {trackSteps.map(step => {
                         const isSelected = step.id === activeStepId;
                         const isStudio = step.id === 'game-studio';
@@ -226,33 +228,36 @@ export function App() {
                             key={step.id}
                             type="button"
                             onClick={() => selectStep(step.id)}
-                            className={`w-full px-3 py-2 rounded-lg text-left transition-all flex items-center justify-between gap-2 ${
+                            className={`relative w-full px-2.5 py-1.5 rounded-[7px] text-left transition-all flex items-center justify-between gap-2 ${
                               isSelected
                                 ? isStudio
-                                  ? 'bg-gradient-to-r from-[#3574F0] to-[#00CDD7] text-white font-bold shadow-sm'
-                                  : 'bg-[#3574F0] text-white font-semibold shadow-sm'
-                                : 'text-[#A8ADBD] hover:text-white hover:bg-[#1E2128]'
+                                  ? 'bg-[#3574F0]/20 text-white border border-[#00CDD7]/40 font-semibold'
+                                  : 'bg-[#3574F0]/18 text-white border border-[#3574F0]/40 font-semibold'
+                                : 'border border-transparent text-[#B4B9C6] hover:text-[#F1F3F7] hover:bg-[#191C24]'
                             }`}
                           >
-                            <div className="min-w-0 truncate">
-                              <div className="text-[13.5px] leading-snug truncate">
+                            {isSelected && (
+                              <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[2.5px] h-4 rounded-full bg-[#3574F0]" />
+                            )}
+                            <div className="min-w-0 truncate pl-0.5">
+                              <div className="text-[12.5px] leading-snug truncate tracking-[-0.01em]">
                                 {step.shortTitle}
                               </div>
                               <div
-                                className={`text-[11.5px] font-mono truncate mt-0.5 ${
+                                className={`text-[11px] font-mono truncate mt-0.5 ${
                                   isSelected
-                                    ? 'text-white/85'
-                                    : 'text-[#6F737A]'
+                                    ? 'text-[#70A7FF]'
+                                    : 'text-[#6D727E]'
                                 }`}
                               >
                                 {step.atomicFeature}
                               </div>
                             </div>
                             <span
-                              className={`px-2 py-0.5 rounded text-[10.5px] font-mono shrink-0 ${
+                              className={`px-1.5 py-0.5 rounded-[4px] text-[10px] font-mono tabular-nums shrink-0 ${
                                 isSelected
-                                  ? 'bg-black/30 text-white font-bold'
-                                  : 'bg-[#1E2027] text-[#868A91]'
+                                  ? 'bg-[#3574F0] text-white font-semibold'
+                                  : 'bg-[#1B1E26] text-[#868A91]'
                               }`}
                             >
                               {step.stepBadge.replace('STEP ', 'S')}

@@ -27,16 +27,16 @@ export const StepMissionCard: React.FC<StepMissionCardProps> = ({
   children
 }) => {
   return (
-    <div className="rounded-xl border border-white/10 bg-black/25 p-5 space-y-4 shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex items-center gap-2.5">
+    <div className="rounded-xl border border-[var(--rd-border)] bg-[var(--rd-group-header-bg)]/35 p-5 space-y-4 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
           <span
-            className="px-2.5 py-0.5 rounded-md text-[11.5px] font-mono font-bold text-white shadow-sm tracking-wide"
+            className="h-5 px-2 rounded-[5px] text-[11px] font-mono font-semibold text-white shadow-xs tracking-wide flex items-center tabular-nums"
             style={{ backgroundColor: accentColor }}
           >
             {stepNumber}
           </span>
-          <span className="text-[12.5px] font-mono font-semibold text-[#00CDD7] flex items-center gap-1.5">
+          <span className="text-[12px] font-mono font-semibold text-[var(--rd-accent-teal)] flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5" />
             <span>{atomicFeature}</span>
           </span>
@@ -46,33 +46,33 @@ export const StepMissionCard: React.FC<StepMissionCardProps> = ({
           {apiTags.map(tag => (
             <span
               key={tag}
-              className="px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-[11.5px] font-mono opacity-90 flex items-center gap-1.5"
+              className="h-5 px-2 rounded-[5px] bg-[var(--rd-group-header-bg)] border border-[var(--rd-border)] text-[11px] font-mono text-[var(--rd-text-main)] flex items-center gap-1.5"
             >
-              <Code2 className="w-3 h-3 text-[#00CDD7]" />
-              {tag}
+              <Code2 className="w-3 h-3 text-[var(--rd-accent-teal)]" />
+              <span>{tag}</span>
             </span>
           ))}
         </div>
       </div>
 
       <div className="space-y-1.5">
-        <h2 className="text-[17px] font-bold tracking-[-0.02em] leading-snug">
+        <h2 className="text-[16px] font-semibold tracking-[-0.02em] leading-snug text-[var(--rd-text-main)]">
           {title}
         </h2>
-        <p className="text-[13.5px] opacity-80 leading-[1.65]">
+        <p className="text-[13px] text-[var(--rd-text-muted)] leading-[1.65]">
           {description}
         </p>
       </div>
 
       {missions.length > 0 && (
-        <div className="rounded-lg bg-white/[0.03] border border-white/10 p-3.5 space-y-2">
-          <div className="text-[11px] font-mono uppercase tracking-wider text-[#00CDD7] font-semibold">
+        <div className="rounded-lg bg-[var(--rd-group-header-bg)]/50 border border-[var(--rd-border)]/80 p-3.5 space-y-2">
+          <div className="text-[11px] font-mono uppercase tracking-[0.04em] text-[var(--rd-accent-teal)] font-semibold">
             Try It Yourself — 단위 기능 체험 미션
           </div>
-          <ul className="space-y-1.5 text-[13px] opacity-90">
+          <ul className="space-y-1.5 text-[12.5px] text-[var(--rd-text-main)]">
             {missions.map((m, idx) => (
-              <li key={idx} className="flex items-start gap-2.5 leading-[1.6]">
-                <CheckCircle2 className="w-4 h-4 text-[#57965C] shrink-0 mt-0.5" />
+              <li key={idx} className="flex items-start gap-2 leading-[1.6]">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-1" />
                 <span>{m}</span>
               </li>
             ))}
@@ -80,7 +80,7 @@ export const StepMissionCard: React.FC<StepMissionCardProps> = ({
         </div>
       )}
 
-      {children && <div className="pt-1">{children}</div>}
+      {children && <div className="pt-0.5">{children}</div>}
     </div>
   );
 };
