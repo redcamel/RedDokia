@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import {
   AlertTriangle,
   Bot,
@@ -95,7 +95,7 @@ export const aiIdeViews: RedDokiaViewSchema[] = [
               className="px-2.5 py-1.5 rounded-[6px] hover:bg-[#3574F0]/20 border border-transparent hover:border-[#3574F0]/40 flex items-center justify-between cursor-pointer transition-colors"
             >
               <div className="flex items-center gap-2 min-w-0">
-                <FileCode2 className="w-3.5 h-3.5 text-[#00CDD7] shrink-0" />
+                <FileCode2 className="w-4 h-4 text-[#00CDD7] shrink-0" />
                 <span className="truncate">{file.name}</span>
               </div>
               <span
@@ -138,7 +138,7 @@ export const aiIdeViews: RedDokiaViewSchema[] = [
                 onClick={() => controller.promotePreviewView(viewId)}
                 className="h-6 px-2.5 rounded bg-[#3574F0]/20 hover:bg-[#3574F0]/35 border border-[#3574F0]/40 text-[#70A7FF] text-[11px] flex items-center gap-1"
               >
-                <Pin className="w-3 h-3" />
+                <Pin className="w-3.5 h-3.5" />
                 <span>정식 탭 승격</span>
               </button>
               <button
@@ -155,7 +155,7 @@ export const aiIdeViews: RedDokiaViewSchema[] = [
                 className="h-6 px-2 rounded bg-[#1B1F2A] disabled:opacity-40 border border-[#2E3442] text-[#C8CDD8] text-[11px] flex items-center gap-1"
                 title="Alt+Z 레이아웃 타임머신 Undo"
               >
-                <RotateCcw className="w-3 h-3" />
+                <RotateCcw className="w-3.5 h-3.5" />
                 <span>Undo</span>
               </button>
               <button
@@ -165,7 +165,7 @@ export const aiIdeViews: RedDokiaViewSchema[] = [
                 className="h-6 px-2 rounded bg-[#1B1F2A] disabled:opacity-40 border border-[#2E3442] text-[#C8CDD8] text-[11px] flex items-center gap-1"
                 title="Alt+Shift+Z 레이아웃 타임머신 Redo"
               >
-                <RotateCw className="w-3 h-3" />
+                <RotateCw className="w-3.5 h-3.5" />
                 <span>Redo</span>
               </button>
             </div>
@@ -205,7 +205,7 @@ export const aiIdeViews: RedDokiaViewSchema[] = [
           <div className="space-y-2.5">
             <div className="p-2.5 rounded-lg bg-[#00CDD7]/12 border border-[#00CDD7]/30">
               <div className="font-semibold text-[#00CDD7] flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5" />
+                <Sparkles className="w-4 h-4" />
                 <span>Slide-Over AI Drawer 활성 상태: {isDrawer ? 'ON' : 'OFF'}</span>
               </div>
               <p className="text-[11.5px] text-[var(--rd-text-muted)] mt-1 leading-[1.55]">

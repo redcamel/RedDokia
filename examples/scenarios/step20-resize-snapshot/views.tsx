@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { Activity, Download, Upload } from 'lucide-react';
 import type { RedDokiaViewSchema } from 'reddokia';
 import { StepMissionCard } from '../../components/StepMissionCard';
@@ -50,7 +50,7 @@ export function createStep20Views(
                     }}
                     className="h-7 px-3 rounded-[6px] text-[12px] font-medium bg-[#00CDD7]/15 hover:bg-[#00CDD7]/30 border border-[#00CDD7]/35 text-[#00CDD7] flex items-center gap-1.5"
                   >
-                    <Download className="w-3.5 h-3.5" />
+                    <Download className="w-4 h-4" />
                     <span>Export JSON</span>
                   </button>
                   <button
@@ -65,7 +65,7 @@ export function createStep20Views(
                     }}
                     className="h-7 px-3 rounded-[6px] text-[12px] font-medium bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-500/40 text-emerald-300 flex items-center gap-1.5"
                   >
-                    <Upload className="w-3.5 h-3.5" />
+                    <Upload className="w-4 h-4" />
                     <span>Import JSON</span>
                   </button>
                   {statusMsg && (

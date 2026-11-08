@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { History, Layers, RotateCcw, RotateCw } from 'lucide-react';
 import type { RedDokiaViewSchema } from 'reddokia';
 import { StepMissionCard } from '../../components/StepMissionCard';
@@ -60,7 +60,7 @@ export const step18Views: RedDokiaViewSchema[] = [
               onClick={() => controller.undoLayout()}
               className="h-7 px-3 rounded-[6px] text-[12px] font-medium bg-[#3574F0]/20 hover:bg-[#3574F0] disabled:opacity-40 border border-[#3574F0]/40 text-[#70A7FF] hover:text-white flex items-center gap-1.5"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
+              <RotateCcw className="w-4 h-4" />
               <span>Undo Layout (Alt+Z)</span>
             </button>
             <button
@@ -69,7 +69,7 @@ export const step18Views: RedDokiaViewSchema[] = [
               onClick={() => controller.redoLayout()}
               className="h-7 px-3 rounded-[6px] text-[12px] font-medium bg-[#00CDD7]/15 hover:bg-[#00CDD7]/30 disabled:opacity-40 border border-[#00CDD7]/35 text-[#00CDD7] flex items-center gap-1.5"
             >
-              <RotateCw className="w-3.5 h-3.5" />
+              <RotateCw className="w-4 h-4" />
               <span>Redo Layout (Alt+Shift+Z)</span>
             </button>
           </div>

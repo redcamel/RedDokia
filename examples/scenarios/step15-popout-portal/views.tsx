@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { ExternalLink, Monitor, Sparkles } from 'lucide-react';
 import type { RedDokiaViewSchema } from 'reddokia';
 import { StepMissionCard } from '../../components/StepMissionCard';
@@ -33,7 +33,7 @@ export const step15Views: RedDokiaViewSchema[] = [
             }
             className="h-7 px-3 rounded-[6px] text-[12px] font-medium bg-[#3574F0]/20 hover:bg-[#3574F0] border border-[#3574F0]/40 text-[#70A7FF] hover:text-white flex items-center gap-1.5"
           >
-            <ExternalLink className="w-3.5 h-3.5" />
+            <ExternalLink className="w-4 h-4" />
             <span>Second Monitor 패널 OS 창으로 팝아웃</span>
           </button>
         </StepMissionCard>

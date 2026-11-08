@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { Edit3, FileCode2, FolderTree, Pin, Sparkles } from 'lucide-react';
 import type { RedDokiaViewSchema } from 'reddokia';
 import { StepMissionCard } from '../../components/StepMissionCard';
@@ -95,7 +95,7 @@ export const step07Views: RedDokiaViewSchema[] = [
             }
             className="h-7 px-3 rounded-[6px] text-[12px] font-medium bg-[#3574F0]/20 hover:bg-[#3574F0] border border-[#3574F0]/40 text-[#70A7FF] hover:text-white flex items-center gap-1.5"
           >
-            <Edit3 className="w-3.5 h-3.5" />
+            <Edit3 className="w-4 h-4" />
             <span>API로 탭 이름 즉시 변경 (renameView)</span>
           </button>
         </StepMissionCard>
@@ -122,7 +122,7 @@ export const step07Views: RedDokiaViewSchema[] = [
                 onClick={() => controller.promotePreviewView(viewId)}
                 className="h-7 px-2.5 rounded bg-[#3574F0]/20 border border-[#3574F0]/40 text-[#70A7FF] text-[11.5px] flex items-center gap-1"
               >
-                <Pin className="w-3 h-3" />
+                <Pin className="w-3.5 h-3.5" />
                 <span>정식 탭 승격</span>
               </button>
               <button

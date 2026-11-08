@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { Code2, PlusCircle, Sparkles } from 'lucide-react';
 import type { RedDokiaViewSchema } from 'reddokia';
 import { StepMissionCard } from '../../components/StepMissionCard';
@@ -52,7 +52,7 @@ export const step13Views: RedDokiaViewSchema[] = [
                 }}
                 className="h-7 px-3 rounded-[6px] text-[12px] font-medium bg-[#3574F0]/20 hover:bg-[#3574F0] border border-[#3574F0]/40 text-[#70A7FF] hover:text-white flex items-center gap-1.5"
               >
-                <PlusCircle className="w-3.5 h-3.5" />
+                <PlusCircle className="w-4 h-4" />
                 <span>+ Spawn {preset.lang} Tab</span>
               </button>
             ))}

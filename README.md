@@ -1,8 +1,85 @@
 # RedDokia (`reddokia`)
 
-High-Performance Web IDE & Studio Docking Layout Framework (Protected CenterStage, IntelliJ 4-Corner EdgeBar, 120fps Direct-DOM & Zero-Unmount Flattened View Layer).
+**현대적 웹 IDE, 3D WebGPU 스튜디오, AI 에이전트 워크벤치를 위한 초고성능 Zero-Unmount · Zero-Allocation · Zero-Tailwind 도킹 레이아웃 엔진**
+
+---
+
+## 핵심 아키텍처 강점 (`SPEC 01 ~ SPEC 44`)
+
+1. **Zero-Tailwind 순수 `.rd-*` 스코프 CSS (`SPEC 39`)**:
+   - 외부 CSS 프레임워크(Tailwind 등) 의존성이 **0**이며, `dist/style.css` (`~5.78 kB` gzip) 단일 스타일시트만으로 동작합니다.
+   - 모든 내부 UI 클래스가 `.rd-*` 및 `.ws-themed-*` 네임스페이스로 격리되어 어떤 호스트 애플리케이션과도 스타일 충돌이 발생하지 않습니다.
+2. **100% Zero-Unmount 단일 평면 뷰 포털 (`SPEC 10, 12, 22, 34`)**:
+   - 모든 뷰(`RedDokiaViewSpec`)가 단일 평면 뷰 포털 위에서 절대 좌표와 `zIndex`만으로 투영됩니다.
+   - 탭이 분할(Split), 그리드 이동, Slide-Over 드로어 전환, 플로팅(Floating) 윈도우 분리를 거쳐도 **React 언마운트가 단 1회도 발생하지 않아 WebGPU/WebGL `<canvas>`, `<iframe>`, 터미널 세션을 100% 보존**합니다.
+3. **120fps Direct-DOM & Zero-Allocation 기하학/리사이즈 엔진 (`SPEC 13, 19, 37, 42`)**:
+   - 정적 `TypedArray` 스크래치 버퍼와 In-Place 객체 재사용으로 1D Sash, 2D 십자 코너(`Corner Intersection`), 플로팅 8방향 핸들, Slide-Over 드로어 리사이즈 중 가비지 컬렉션(GC) 할당을 원천 차단합니다.
+   - 그룹·분할·개별 뷰 단위의 축별 픽셀 제약(`minWidth`, `maxWidth`, `minHeight`, `maxHeight`)을 2-Pass 솔버와 모든 리사이저에서 엄격하게 강제합니다 (`SPEC 42`).
+4. **촉각적 도킹 UX & 탭 라이프사이클 (`SPEC 32, 33, 36, 41, 43`)**:
+   - **5-Zone Visual Dock Compass & 실시간 픽셀 HUD**, **Tear-Off Drag-to-Float (`Alt` 스냅 우회 / 스테이지 외부 드롭)**, **`Escape` 키 드래그 즉시 취소 (`SPEC 43`)**
+   - **플로팅 윈도우 탭 바 내부 순서 드래그 변경 (`SPEC 43`)** 및 실측 DOM 탭 경계 수직 삽입 핀
+   - **MRU(Most Recently Used) 탭 포커스 복원 스택**, **일괄 닫기 4종(`Close Others / Close to the Right / Close Saved / Close All`)**, **그룹 헤더 원클릭 `Split Right` & `Maximize/Restore` 액션 버튼 (`SPEC 41`)**
+   - **프리뷰 탭(`preview: true`)**, **인라인 탭 이름 변경(`F2` / 더블클릭)**, **30단계 레이아웃 타임머신(`Alt+Z` / `Alt+Shift+Z`)**
+5. **다국어(`i18n / locale`) 내장 지원 (`SPEC 44`)**:
+   - `locale="ko" | "en"` Prop과 `localeStrings` 부분 오버라이드, `controller.setLocale()` API를 기본 지원합니다.
+
+---
+
+## 빠른 시작 (Quick Start)
 
 ```bash
+# 의존성 설치
 npm install
+
+# 개발 서버 실행 (라이브러리 + 문서 빌드 후 Vite 실행)
 npm run dev
+
+# 라이브러리 번들 빌드 (dist/)
+npm run build:lib
+
+# 단위 테스트 실행 (Vitest 10개 스위트, 38개 테스트)
+npm test
+
+# 전체 프로덕션 빌드 (dist/ + docs/ + dist-example/)
+npm run build
+```
+
+```tsx
+import React, { useRef } from 'react';
+import {
+  RedDokiaWorkbench,
+  type RedDokiaController,
+  type RedDokiaLayoutSchema,
+  type RedDokiaViewSpec
+} from 'reddokia';
+import 'reddokia/style.css';
+
+const VIEWS: RedDokiaViewSpec[] = [
+  { id: 'hierarchy', title: 'Hierarchy', icon: 'ListTree', minWidth: 220, maxWidth: 420 },
+  { id: 'viewport', title: '3D Viewport', icon: 'Frame', minWidth: 400 },
+  { id: 'inspector', title: 'Inspector', icon: 'Sliders', minWidth: 260, maxWidth: 480 }
+];
+
+const DEFAULT_LAYOUT: RedDokiaLayoutSchema = {
+  type: 'row',
+  children: [
+    { edgeSlot: 'left-top', size: 260, views: ['hierarchy'] },
+    { centerStage: true, size: 700, views: ['viewport'] },
+    { edgeSlot: 'right-top', size: 300, views: ['inspector'] }
+  ]
+};
+
+export function App() {
+  const controllerRef = useRef<RedDokiaController | null>(null);
+
+  return (
+    <RedDokiaWorkbench
+      ref={controllerRef}
+      title="RedDokia Studio"
+      locale="en"
+      views={VIEWS}
+      defaultLayout={DEFAULT_LAYOUT}
+    />
+  );
+}
 ```

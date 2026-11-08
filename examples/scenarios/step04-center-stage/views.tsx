@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { FileCode2, Layers, ShieldAlert, Trash2 } from 'lucide-react';
 import type { RedDokiaViewSchema } from 'reddokia';
 import { StepMissionCard } from '../../components/StepMissionCard';
@@ -31,7 +31,7 @@ export const step04Views: RedDokiaViewSchema[] = [
               }}
               className="h-7 px-3 rounded-[6px] text-[12px] font-medium bg-rose-500/20 hover:bg-rose-500/35 border border-rose-500/40 text-rose-300 flex items-center gap-1.5"
             >
-              <Trash2 className="w-3.5 h-3.5" />
+              <Trash2 className="w-4 h-4" />
               <span>CenterStage 모든 탭 닫기</span>
             </button>
             <button

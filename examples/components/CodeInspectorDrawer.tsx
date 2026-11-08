@@ -58,14 +58,14 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
       {/* Header */}
       <div className="h-10 px-3.5 bg-[#15171D] border-b border-[#262930] flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2 min-w-0">
-          <Code2 className="w-3.5 h-3.5 text-[#00CDD7] shrink-0" />
+          <Code2 className="w-4 h-4 text-[#00CDD7] shrink-0" />
           <div className="truncate flex items-center gap-2">
             <span className="text-[12.5px] font-semibold text-[#F1F3F7] truncate">
               {stepTitle}
             </span>
             {specBadge && (
               <span className="px-1.5 py-0.5 rounded-[4px] bg-[#00CDD7]/15 border border-[#00CDD7]/30 text-[10px] font-mono text-[#00CDD7] flex items-center gap-1 shrink-0">
-                <Cpu className="w-2.5 h-2.5" />
+                <Cpu className="w-3.5 h-3.5" />
                 <span>{specBadge}</span>
               </span>
             )}
@@ -80,7 +80,7 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
           title="코드 인스펙터 닫기"
           className="w-6 h-6 rounded-[5px] flex items-center justify-center hover:bg-[#262932] text-[#8E939E] hover:text-white transition-colors"
         >
-          <X className="w-3.5 h-3.5" />
+          <X className="w-4 h-4" />
         </button>
       </div>
 
@@ -100,7 +100,7 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
                     : 'text-[#8E939E] hover:text-[#E6E8EC]'
                 }`}
               >
-                <FileCode2 className="w-3 h-3" />
+                <FileCode2 className="w-3.5 h-3.5" />
                 <span>{tab}</span>
               </button>
             );
@@ -122,12 +122,12 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
           >
             {copied ? (
               <>
-                <Check className="w-3 h-3" />
+                <Check className="w-3.5 h-3.5" />
                 <span>Copied</span>
               </>
             ) : (
               <>
-                <Copy className="w-3 h-3" />
+                <Copy className="w-3.5 h-3.5" />
                 <span>Copy</span>
               </>
             )}

@@ -17,14 +17,14 @@ hero:
       link: /api/
 
 features:
-  - title: "Protected CenterStage"
-    details: "중앙 편집기 및 3D 캔버스 영역은 모든 문서 탭이 닫히거나 주변 Sash를 극단적으로 드래그하더라도 절대 붕괴(Collapse)되거나 제거(Prune)되지 않습니다."
+  - title: "Protected CenterStage & 5-Zone EdgeBar"
+    details: "중앙 편집기/3D 캔버스는 절대 붕괴되지 않으며, 5개 Edge 슬롯(L-TOP, L-BTM, R-TOP, R-BTM, Bottom)을 Grid Push 또는 Slide-Over Drawer 모드로 실시간 전환합니다."
   - title: "Zero-Unmount Flattened View Layer"
-    details: "WebGPU 3D 뷰포트, Iframe, Xterm.js 터미널 등 무거운 상태형 뷰를 트리 깊이 변경(분할·도킹 이동) 시에도 React 언마운트 없이 100% 보존합니다."
-  - title: "120fps Direct-DOM & Zero-Allocation"
-    details: "정적 TypedArray 스크래치 버퍼와 In-Place 기하학 객체 재사용을 통해 Sash 드래그 및 도킹 히트 테스트 중 가비지 컬렉션(GC) 부하를 원천 차단합니다."
-  - title: "IntelliJ 4-Corner + Bottom EdgeBar"
-    details: "좌상단(L-TOP), 좌하단(L-BTM), 우상단(R-TOP), 우하단(R-BTM), 하단(Bottom) 5개 Edge 슬롯 도킹과 원클릭 접기/펼치기를 기본 내장합니다."
+    details: "WebGPU 3D 뷰포트, Iframe, Xterm.js 터미널 등 무거운 상태형 뷰를 트리 깊이 변경(분할·도킹·플로팅·드로어 전환) 시에도 React 언마운트 없이 100% 보존합니다."
+  - title: "120fps Direct-DOM & Axis-Aware Constraints"
+    details: "정적 TypedArray 스크래치 버퍼와 패널/그룹별 minWidth, maxWidth, minHeight, maxHeight 제약 솔버로 GC 멈춤 없는 120fps 리사이징을 보장합니다."
+  - title: "Tactile UX & Zero-Tailwind Pure CSS"
+    details: "5-Zone Dock Compass, Alt Tear-Off 분리, Escape 드래그 취소, MRU 탭 포커스, 대량 탭 닫기, 30단계 타임머신 Undo/Redo, 한/영 다국어(locale)를 외부 CSS 의존성 없이 제공합니다."
 ---
 
 ## 빠른 설치 및 실행

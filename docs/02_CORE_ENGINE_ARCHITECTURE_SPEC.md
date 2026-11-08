@@ -37,3 +37,16 @@ const _scratchAllocatedSizes = new Float64Array(MAX_TREE_DEPTH * SCRATCH_STRIDE)
 ### In-Place 객체 재사용 (`createSolvedGeometryBuffer`, `createDockHitTargetBuffer`)
 - Sash 드래그(`requestAnimationFrame`) 시 `fastGeometryBufferRef.current`를 `solveLayoutGeometry`의 `targetBuffer` 인자로 전달하여 기존 `Rect`, `GroupGeometry`, `ViewGeometry`, `SashGeometry` 인스턴스의 숫자 프로퍼티만 In-Place로 덮어씁니다.
 - 계산된 좌표는 React 상태를 거치지 않고 `groupDomRefs`, `viewDomRefs`, `sashDomRefs`의 `HTMLElement.style`에 직접 반영(Direct-DOM Fast-Path)되며, 드래그가 끝나는 `pointerup` 시점에 단 한 번 React 상태를 동기화합니다.
+
+---
+
+## 2.3 축 인식(Axis-Aware) 최소·최대 픽셀 제약 솔버 (`SPEC 42`)
+
+- 그룹(`RedDokiaGroupSchema`), 분할(`RedDokiaSplitSchema`), 그리고 개별 뷰(`RedDokiaViewSpec`)마다 `minWidth`, `maxWidth`, `minHeight`, `maxHeight`를 선언할 수 있습니다.
+- `getEffectiveMinSize` 및 `getEffectiveMaxSize`가 부모 분할 축(`horizontal` = 폭, `vertical` = 높이)과 현재 그룹의 활성 탭(`activeViewId`) 스펙을 결합하여 유효 픽셀 하한·상한을 계산하며, 2-Pass 기하학 솔버, 1D/2D Sash 리사이저, 플로팅 8방향 리사이저, Slide-Over 드로어 리사이저 전 구간에서 일관되게 강제됩니다.
+
+---
+
+## 2.4 Zero-Tailwind 순수 `.rd-*` 스코프 CSS 아키텍처 (`SPEC 39`)
+
+- `RedDokia` 코어 컴포넌트(`src/components/`)는 외부 유틸리티 CSS 프레임워크에 전혀 의존하지 않으며, 오직 `.rd-*`, `.reddokia-*`, `.ws-themed-*` 자체 클래스와 `--rd-*` CSS 변수만으로 스타일링됩니다 (`dist/style.css` gzip `~5.78 kB`).

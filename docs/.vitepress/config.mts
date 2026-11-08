@@ -76,19 +76,22 @@ export default defineConfig({
         text: 'API: 트리 연산 함수 (TreeOps)',
         collapsed: true,
         items: [
-          { text: 'createGroupNode', link: '/api/functions/createGroupNode' },
-          { text: 'createSplitNode', link: '/api/functions/createSplitNode' },
+          { text: 'compileLayoutSchema', link: '/api/functions/compileLayoutSchema' },
           { text: 'getEffectiveMinSize', link: '/api/functions/getEffectiveMinSize' },
+          { text: 'getEffectiveMaxSize', link: '/api/functions/getEffectiveMaxSize' },
           { text: 'normalizeTree', link: '/api/functions/normalizeTree' },
           { text: 'dockViewToTargetInTree', link: '/api/functions/dockViewToTargetInTree' },
           { text: 'dockViewToEdgeSlotInTree', link: '/api/functions/dockViewToEdgeSlotInTree' },
+          { text: 'dockViewToRootEdgeInTree', link: '/api/functions/dockViewToRootEdgeInTree' },
           { text: 'openViewInDocumentGroupInTree', link: '/api/functions/openViewInDocumentGroupInTree' },
           { text: 'closeViewByIdInTree', link: '/api/functions/closeViewByIdInTree' },
           { text: 'closeOtherViewsInGroupInTree', link: '/api/functions/closeOtherViewsInGroupInTree' },
+          { text: 'closeViewsToRightInGroupInTree', link: '/api/functions/closeViewsToRightInGroupInTree' },
+          { text: 'closeSavedViewsInGroupInTree', link: '/api/functions/closeSavedViewsInGroupInTree' },
+          { text: 'closeAllViewsInGroupInTree', link: '/api/functions/closeAllViewsInGroupInTree' },
           { text: 'reorderGroupViewInTree', link: '/api/functions/reorderGroupViewInTree' },
           { text: 'toggleEdgeSlotInTree', link: '/api/functions/toggleEdgeSlotInTree' },
           { text: 'equalizeSplitChildrenInTree', link: '/api/functions/equalizeSplitChildrenInTree' },
-          { text: 'serializeLayoutTree', link: '/api/functions/serializeLayoutTree' },
           { text: 'deserializeLayoutTree', link: '/api/functions/deserializeLayoutTree' }
         ]
       }

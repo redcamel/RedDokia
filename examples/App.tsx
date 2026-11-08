@@ -93,14 +93,14 @@ export function App() {
             className="w-7 h-7 rounded-[6px] flex items-center justify-center bg-[#1C1E24] hover:bg-[#262932] text-[#DFE1E5] border border-[#2B2E37] transition-colors shrink-0"
           >
             {sidebarOpen ? (
-              <PanelLeftClose className="w-3.5 h-3.5 text-[#00CDD7]" />
+              <PanelLeftClose className="w-4 h-4 text-[#00CDD7]" />
             ) : (
-              <PanelLeftOpen className="w-3.5 h-3.5 text-[#00CDD7]" />
+              <PanelLeftOpen className="w-4 h-4 text-[#00CDD7]" />
             )}
           </button>
 
           <div className="flex items-center gap-1.5 font-mono font-semibold text-[12px] tracking-tight text-[#00CDD7] shrink-0">
-            <Sparkles className="w-3.5 h-3.5" />
+            <Sparkles className="w-4 h-4" />
             <span>REDDOKIA</span>
           </div>
 
@@ -111,7 +111,7 @@ export function App() {
               {currentStep.stepBadge}
             </span>
             <span className="hidden md:inline-flex items-center gap-1 h-5 px-2 rounded-[5px] bg-[#00CDD7]/12 border border-[#00CDD7]/30 text-[#00CDD7] font-mono text-[10.5px] shrink-0 tabular-nums">
-              <Cpu className="w-3 h-3" />
+              <Cpu className="w-3.5 h-3.5" />
               <span>{currentStep.specBadge}</span>
             </span>
             <span className="text-[13.5px] font-semibold text-[#F1F3F7] truncate tracking-[-0.015em]">
@@ -131,7 +131,7 @@ export function App() {
             title="현재 시나리오 인스턴스를 초기 상태로 즉시 리셋"
             className="h-7 px-2.5 rounded-[6px] text-[12px] font-medium flex items-center gap-1.5 bg-[#1C1E24] hover:bg-[#262932] text-[#DFE1E5] border border-[#2B2E37] transition-colors"
           >
-            <RotateCcw className="w-3.5 h-3.5 text-[#E5A00D]" />
+            <RotateCcw className="w-4 h-4 text-[#E5A00D]" />
             <span className="hidden sm:inline">Reset</span>
           </button>
 
@@ -146,7 +146,7 @@ export function App() {
                 : 'bg-[#1C1E24] hover:bg-[#262932] border-[#2B2E37] text-[#DFE1E5]'
             }`}
           >
-            <Code2 className="w-3.5 h-3.5" />
+            <Code2 className="w-4 h-4" />
             <span>Code</span>
           </button>
 
@@ -160,7 +160,7 @@ export function App() {
               title="이전 시나리오"
               className="w-7 h-7 rounded-[6px] flex items-center justify-center bg-[#1C1E24] hover:bg-[#262932] text-[#DFE1E5] border border-[#2B2E37] transition-colors"
             >
-              <ChevronLeft className="w-3.5 h-3.5" />
+              <ChevronLeft className="w-4 h-4" />
             </button>
             <span className="text-[11.5px] font-mono tabular-nums text-[#8E939E] px-1">
               {currentIdx + 1}/{CURRICULUM_STEPS.length}
@@ -171,7 +171,7 @@ export function App() {
               title="다음 시나리오"
               className="w-7 h-7 rounded-[6px] flex items-center justify-center bg-[#1C1E24] hover:bg-[#262932] text-[#DFE1E5] border border-[#2B2E37] transition-colors"
             >
-              <ChevronRight className="w-3.5 h-3.5" />
+              <ChevronRight className="w-4 h-4" />
             </button>
           </div>
 
@@ -181,7 +181,7 @@ export function App() {
             rel="noopener noreferrer"
             className="h-7 px-2.5 rounded-[6px] text-[12px] font-medium flex items-center gap-1.5 bg-[#00CDD7]/12 hover:bg-[#00CDD7]/20 text-[#00CDD7] border border-[#00CDD7]/25 transition-colors"
           >
-            <BookOpen className="w-3.5 h-3.5" />
+            <BookOpen className="w-4 h-4" />
             <span className="hidden md:inline">Docs</span>
           </a>
         </div>
@@ -195,7 +195,7 @@ export function App() {
             {/* Search Input */}
             <div className="p-2.5 border-b border-[#262930]">
               <div className="relative flex items-center">
-                <Search className="w-3.5 h-3.5 text-[#787D87] absolute left-2.5 pointer-events-none" />
+                <Search className="w-4 h-4 text-[#787D87] absolute left-2.5 pointer-events-none" />
                 <input
                   type="text"
                   value={searchQuery}

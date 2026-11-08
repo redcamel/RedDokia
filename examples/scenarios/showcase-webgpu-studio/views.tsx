@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+﻿import React, { useEffect, useRef, useState } from 'react';
 import {
   Activity,
   Box,
@@ -188,7 +188,7 @@ const WebGpuViewportPanel: React.FC<{ controller: RedDokiaController }> = ({
             }
             className="h-6 px-2 rounded text-[11px] font-mono bg-[#3574F0]/20 hover:bg-[#3574F0] border border-[#3574F0]/40 text-[#70A7FF] hover:text-white transition-colors flex items-center gap-1"
           >
-            <Maximize2 className="w-3 h-3" />
+            <Maximize2 className="w-3.5 h-3.5" />
             <span>Float 3D</span>
           </button>
         </div>

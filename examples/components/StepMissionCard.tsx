@@ -42,12 +42,12 @@ export const StepMissionCard: React.FC<StepMissionCardProps> = ({
           </span>
           {specBadge && (
             <span className="h-5 px-2 rounded-[5px] bg-[#00CDD7]/15 border border-[#00CDD7]/35 text-[11px] font-mono font-semibold text-[#00CDD7] flex items-center gap-1 tabular-nums">
-              <Cpu className="w-3 h-3" />
+              <Cpu className="w-3.5 h-3.5" />
               <span>{specBadge}</span>
             </span>
           )}
           <span className="text-[12px] font-mono font-semibold text-[var(--rd-accent-teal)] flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5" />
+            <Sparkles className="w-4 h-4" />
             <span>{atomicFeature}</span>
           </span>
         </div>
@@ -58,7 +58,7 @@ export const StepMissionCard: React.FC<StepMissionCardProps> = ({
               key={tag}
               className="h-5 px-2 rounded-[5px] bg-[var(--rd-group-header-bg)] border border-[var(--rd-border)] text-[11px] font-mono text-[var(--rd-text-main)] flex items-center gap-1.5"
             >
-              <Code2 className="w-3 h-3 text-[var(--rd-accent-teal)]" />
+              <Code2 className="w-3.5 h-3.5 text-[var(--rd-accent-teal)]" />
               <span>{tag}</span>
             </span>
           ))}
@@ -88,7 +88,7 @@ export const StepMissionCard: React.FC<StepMissionCardProps> = ({
           <ul className="space-y-1.5 text-[12.5px] text-[var(--rd-text-main)]">
             {missions.map((m, idx) => (
               <li key={idx} className="flex items-start gap-2 leading-[1.6]">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-1" />
+                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-1" />
                 <span>{m}</span>
               </li>
             ))}
