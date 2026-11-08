@@ -208,19 +208,19 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                     onActivateTab(group.id, vId);
                   }}
                   title="드래그하여 도킹/순서 변경 · 휠클릭 닫기 · 우클릭 메뉴"
-                  className={`group/tab h-8 px-3 rounded-t-md flex items-center gap-1.5 text-xs cursor-grab active:cursor-grabbing border-t-2 shrink-0 transition-colors ${
-                    active ? 'font-medium' : 'hover:opacity-95'
+                  className={`group/tab h-8 px-3 rounded-t-md flex items-center gap-1.5 text-[13px] cursor-grab active:cursor-grabbing border-t-2 shrink-0 transition-colors ${
+                    active ? 'font-semibold' : 'font-medium hover:opacity-95'
                   }`}
                 >
                   <ViewIcon
                     name={v?.icon}
                     className="w-3.5 h-3.5 shrink-0"
                   />
-                  <span className="truncate max-w-[160px]">
+                  <span className="truncate max-w-[180px]">
                     {v?.title || vId}
                   </span>
-                  {v?.badge && (
-                    <span className="rd-tab-badge px-1 py-0.2 rounded text-[9px] font-mono font-semibold leading-tight shrink-0">
+                  {v?.badge !== undefined && (
+                    <span className="rd-tab-badge px-1.5 py-0.5 rounded text-[11px] font-mono font-semibold leading-none shrink-0">
                       {v.badge}
                     </span>
                   )}

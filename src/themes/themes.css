@@ -1,12 +1,18 @@
 /* ============================================================================
  * RedDokia CSS-First Theme Architecture (SPEC 18)
- * - 모든 시각 디자인 토큰(--rd-*)은 순수 CSS Custom Properties로 정의됩니다.
+ * - 모든 시각 디자인 토큰(--rd-*) 및 타이포그래피 스케일은 순수 CSS Custom Properties로 정의됩니다.
  * - 외부 애플리케이션은 [data-reddokia-theme="..."] 선택자 또는 :root 변수를 통해
- *   JS 재빌드 없이 자유롭게 테마를 정의하거나 오버라이드할 수 있습니다.
+ *   JS 재빌드 없이 자유롭게 테마와 폰트 스케일을 정의하거나 오버라이드할 수 있습니다.
  * ============================================================================ */
 
 .reddokia-root,
 [data-reddokia-theme="ws-islands"] {
+  --rd-font-sans: "Pretendard Variable", Pretendard, "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --rd-font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --rd-font-size-tab: 13px;
+  --rd-font-size-ui: 13px;
+  --rd-font-size-badge: 11px;
+
   --rd-shell-bg: #121316;
   --rd-toolbar-bg: #1e1f22;
   --rd-stripe-bg: #1e1f22;
@@ -81,6 +87,9 @@
 .reddokia-root {
   background-color: var(--rd-shell-bg);
   color: var(--rd-text-main);
+  font-family: var(--rd-font-sans);
+  font-size: var(--rd-font-size-ui, 13px);
+  letter-spacing: -0.011em;
 }
 
 .reddokia-stage {
@@ -134,15 +143,20 @@
   background-color: var(--rd-tab-inactive-bg);
   color: var(--rd-text-muted);
   border-top-color: transparent;
+  font-size: var(--rd-font-size-tab, 13px);
+  letter-spacing: -0.01em;
 }
 
 [data-reddokia-tab="true"][aria-selected="true"] {
   background-color: var(--rd-tab-active-bg);
   color: var(--rd-text-main);
   border-top-color: var(--rd-accent);
+  font-weight: 600;
 }
 
 .rd-tab-badge {
   background-color: color-mix(in srgb, var(--rd-accent) 16%, transparent);
   color: var(--rd-accent-teal);
+  font-family: var(--rd-font-mono);
+  font-size: var(--rd-font-size-badge, 11px);
 }
