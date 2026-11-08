@@ -26,6 +26,45 @@ export interface UseFloatingAndPopoutActionsParams {
 }
 
 /**
+ * SPEC 65: 다중 탭 OS 팝아웃 윈도우 목록에서 특정 `viewId` 하나만 안전하게 제거하고,
+ * 형제 탭들이 남아 있으면 OS 창 식별자(`id`)를 보존한 채 다음 활성 탭(`viewId`)을 MRU 기준으로 자동 승격합니다.
+ */
+export function removeViewFromPopoutWindows(
+  popoutList: readonly RedDokiaPopoutWindow[],
+  viewId: string,
+  mruViews?: readonly string[]
+): RedDokiaPopoutWindow[] {
+  if (!popoutList || popoutList.length === 0) return [];
+  const next: RedDokiaPopoutWindow[] = [];
+  for (let i = 0; i < popoutList.length; i++) {
+    const pw = popoutList[i];
+    if (pw.views && pw.views.length > 0) {
+      if (!pw.views.includes(viewId)) {
+        next.push(pw);
+        continue;
+      }
+      const idx = pw.views.indexOf(viewId);
+      const remaining = pw.views.filter(v => v !== viewId);
+      if (remaining.length > 0) {
+        const nextActive =
+          pw.viewId !== viewId && remaining.includes(pw.viewId)
+            ? pw.viewId
+            : resolveNextActiveViewByMru(remaining, idx, mruViews) ||
+              remaining[0];
+        next.push({
+          ...pw,
+          viewId: nextActive,
+          views: remaining
+        });
+      }
+    } else if (pw.viewId !== viewId) {
+      next.push(pw);
+    }
+  }
+  return next;
+}
+
+/**
  * SPEC 46, SPEC 47, SPEC 49: 플로팅 창(단일 탭/그룹 전체 분리, Roll-up, Maximize) 및 네이티브 팝아웃 윈도우 액션 전담 훅
  */
 export function useFloatingAndPopoutActions({
@@ -38,6 +77,15 @@ export function useFloatingAndPopoutActions({
   showToast
 }: UseFloatingAndPopoutActionsParams) {
   const [popoutWindows, setPopoutWindows] = useState<RedDokiaPopoutWindow[]>([]);
+
+  const removeViewFromPopoutList = useCallback(
+    (viewId: string) => {
+      setPopoutWindows(prev =>
+        removeViewFromPopoutWindows(prev, viewId, mruViewsRef.current)
+      );
+    },
+    [mruViewsRef]
+  );
 
   const removeViewFromFloatingList = useCallback(
     (
@@ -76,7 +124,7 @@ export function useFloatingAndPopoutActions({
 
   const floatView = useCallback(
     (viewId: string, rect?: Partial<Rect>) => {
-      setPopoutWindows(prev => prev.filter(p => p.viewId !== viewId));
+      removeViewFromPopoutList(viewId);
       setLayoutState(prev => {
         const cleanedFloating =
           removeViewFromFloatingList(prev.floatingGroups, viewId) || [];
@@ -144,6 +192,7 @@ export function useFloatingAndPopoutActions({
       containerSize,
       fallbackTreeFactory,
       removeViewFromFloatingList,
+      removeViewFromPopoutList,
       setLayoutState,
       showToast,
       views
@@ -378,10 +427,16 @@ export function useFloatingAndPopoutActions({
         };
       });
       setPopoutWindows(prev => {
-        const filtered = prev.filter(
-          p => p.viewId !== viewId && !(p.views && p.views.includes(viewId))
+        const filtered = removeViewFromPopoutWindows(
+          prev,
+          viewId,
+          mruViewsRef.current
         );
-        return [...filtered, { viewId, views: [viewId], width: w, height: h }];
+        const popoutId = `popout-${Date.now().toString(36).slice(-4)}-${viewId}`;
+        return [
+          ...filtered,
+          { id: popoutId, viewId, views: [viewId], width: w, height: h }
+        ];
       });
       showToast(
         `'${views[viewId]?.title || viewId}' 탭이 별도 OS 브라우저 팝아웃 창으로 분리되었습니다.`
@@ -389,6 +444,7 @@ export function useFloatingAndPopoutActions({
     },
     [
       fallbackTreeFactory,
+      mruViewsRef,
       removeViewFromFloatingList,
       setLayoutState,
       showToast,
@@ -438,15 +494,19 @@ export function useFloatingAndPopoutActions({
       if (extractedViews.length > 0 && activeViewId) {
         const repId = activeViewId;
         const allIds = extractedViews.slice();
+        const popoutId = `popout-grp-${Date.now().toString(36).slice(-4)}-${repId}`;
         setPopoutWindows(prev => {
-          const filtered = prev.filter(
-            p =>
-              !allIds.includes(p.viewId) &&
-              !(p.views && p.views.some(v => allIds.includes(v)))
-          );
+          let filtered = prev;
+          for (let i = 0; i < allIds.length; i++) {
+            filtered = removeViewFromPopoutWindows(
+              filtered,
+              allIds[i],
+              mruViewsRef.current
+            );
+          }
           return [
             ...filtered,
-            { viewId: repId, views: allIds, width: w, height: h }
+            { id: popoutId, viewId: repId, views: allIds, width: w, height: h }
           ];
         });
         showToast(
@@ -454,7 +514,7 @@ export function useFloatingAndPopoutActions({
         );
       }
     },
-    [fallbackTreeFactory, setLayoutState, showToast]
+    [fallbackTreeFactory, mruViewsRef, setLayoutState, showToast]
   );
 
   const handleActivatePopoutTab = useCallback(
@@ -489,6 +549,7 @@ export function useFloatingAndPopoutActions({
   return {
     popoutWindows,
     setPopoutWindows,
+    removeViewFromPopoutList,
     removeViewFromFloatingList,
     floatView,
     floatGroup,

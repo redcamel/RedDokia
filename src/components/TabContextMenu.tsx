@@ -66,6 +66,8 @@ export interface TabContextMenuProps {
   toggleMaximizeGroup: (groupId?: string) => void;
   onStartRenameView?: (viewId: string) => void;
   onPromotePreviewView?: (viewId: string) => void;
+  isFloatingGroup?: boolean;
+  groupTabCount?: number;
   getTabContextMenuItems?: (
     props: RedDokiaTabContextMenuProps
   ) => RedDokiaTabContextMenuItem[];
@@ -87,8 +89,12 @@ export function TabContextMenu({
   toggleMaximizeGroup,
   onStartRenameView,
   onPromotePreviewView,
+  isFloatingGroup,
+  groupTabCount,
   getTabContextMenuItems
 }: TabContextMenuProps) {
+  const isFloating = isFloatingGroup ?? menu.groupId.startsWith('float-');
+  const hasMultiTabs = (groupTabCount ?? 0) > 1;
   const viewSpec = views[menu.viewId];
   const customItems = getTabContextMenuItems
     ? getTabContextMenuItems({
@@ -274,34 +280,64 @@ export function TabContextMenu({
         <span>{localeStrings?.splitDownMove || '하단으로 분할 이동'}</span>
       </button>
       <div className="rd-divider-h" />
-      {menu.groupId.startsWith('float-') ? (
-        <button
-          type="button"
-          onClick={() => {
-            controller.openView(menu.viewId);
-            onCloseMenu();
-          }}
-          className="rd-context-menu__item"
-        >
-          <ExternalLink className="rd-icon-sm rd-icon-teal" />
-          <span>
-            {localeStrings?.redockToGrid || '그리드로 다시 도킹 (Re-dock)'}
-          </span>
-        </button>
+      {isFloating ? (
+        <>
+          <button
+            type="button"
+            onClick={() => {
+              controller.openView(menu.viewId);
+              onCloseMenu();
+            }}
+            className="rd-context-menu__item"
+          >
+            <ExternalLink className="rd-icon-sm rd-icon-teal" />
+            <span>
+              {localeStrings?.redockToGrid || '그리드로 다시 도킹 (Re-dock)'}
+            </span>
+          </button>
+          {hasMultiTabs && (
+            <button
+              type="button"
+              onClick={() => {
+                controller.redockFloatingGroup(menu.groupId);
+                onCloseMenu();
+              }}
+              className="rd-context-menu__item"
+            >
+              <ExternalLink className="rd-icon-sm rd-icon-teal" />
+              <span>이 플로팅 창 전체 그리드로 도킹 (Re-dock All)</span>
+            </button>
+          )}
+        </>
       ) : (
-        <button
-          type="button"
-          onClick={() => {
-            controller.floatView(menu.viewId);
-            onCloseMenu();
-          }}
-          className="rd-context-menu__item"
-        >
-          <ExternalLink className="rd-icon-sm rd-icon-amber" />
-          <span>
-            {localeStrings?.floatWindow || '플로팅 창으로 분리 (Float)'}
-          </span>
-        </button>
+        <>
+          <button
+            type="button"
+            onClick={() => {
+              controller.floatView(menu.viewId);
+              onCloseMenu();
+            }}
+            className="rd-context-menu__item"
+          >
+            <ExternalLink className="rd-icon-sm rd-icon-amber" />
+            <span>
+              {localeStrings?.floatWindow || '플로팅 창으로 분리 (Float)'}
+            </span>
+          </button>
+          {hasMultiTabs && (
+            <button
+              type="button"
+              onClick={() => {
+                controller.floatGroup(menu.groupId);
+                onCloseMenu();
+              }}
+              className="rd-context-menu__item"
+            >
+              <ExternalLink className="rd-icon-sm rd-icon-amber" />
+              <span>이 그룹 전체 플로팅 창으로 분리 (Float Group)</span>
+            </button>
+          )}
+        </>
       )}
       <button
         type="button"
@@ -316,21 +352,32 @@ export function TabContextMenu({
           {localeStrings?.popoutWindow || '새 브라우저 창으로 팝아웃 (Pop-out)'}
         </span>
       </button>
-      {!menu.groupId.startsWith('float-') && (
+      {hasMultiTabs && (
         <button
           type="button"
           onClick={() => {
-            toggleMaximizeGroup(menu.groupId);
+            controller.popoutGroup(menu.groupId);
             onCloseMenu();
           }}
           className="rd-context-menu__item"
         >
-          <Maximize2 className="rd-icon-sm rd-icon-accent" />
-          <span>
-            {localeStrings?.maximizeRestoreGroup || '그룹 최대화 / 복원'}
-          </span>
+          <ExternalLink className="rd-icon-sm rd-icon-emerald" />
+          <span>이 그룹 전체 팝아웃 창으로 분리 (Pop-out Group)</span>
         </button>
       )}
+      <button
+        type="button"
+        onClick={() => {
+          toggleMaximizeGroup(menu.groupId);
+          onCloseMenu();
+        }}
+        className="rd-context-menu__item"
+      >
+        <Maximize2 className="rd-icon-sm rd-icon-accent" />
+        <span>
+          {localeStrings?.maximizeRestoreGroup || '그룹 최대화 / 복원'}
+        </span>
+      </button>
 
       {customItems && customItems.length > 0 && (
         <>

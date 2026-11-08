@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { X } from 'lucide-react';
 import type {
   RedDokiaLocaleStrings,
   RedDokiaPopoutWindow,
@@ -22,12 +23,13 @@ export interface PopoutWindowPortalProps {
   fallbackFrameEl?: HTMLElement | null;
   onActivateTab?: (currentRepViewId: string, nextViewId: string) => void;
   onDockBack: (viewId: string) => void;
+  onDockBackSingleTab?: (viewId: string) => void;
   onPopoutResize: (viewId: string, width: number, height: number) => void;
   children?: (dimensions: { width: number; height: number }) => React.ReactNode;
 }
 
 /**
- * SPEC 20, SPEC 58, SPEC 63: 멀티 모니터 분리를 위한 Cross-Window Zero-Unmount 다중 탭 네이티브 브라우저 팝아웃 윈도우(`window.open` + 영구 DOM 호스트 이관)
+ * SPEC 20, SPEC 58, SPEC 63, SPEC 65: 멀티 모니터 분리를 위한 Cross-Window Zero-Unmount 다중 탭 네이티브 브라우저 팝아웃 윈도우(`window.open` + 영구 DOM 호스트 이관)
  */
 export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
   popout,
@@ -41,6 +43,7 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
   fallbackFrameEl,
   onActivateTab,
   onDockBack,
+  onDockBackSingleTab,
   onPopoutResize,
   children
 }) => {
@@ -55,7 +58,8 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
   }>({ host: viewHostEl, fallback: fallbackFrameEl });
 
   const windowKey =
-    popout.views && popout.views.length > 0 ? popout.views[0] : popout.viewId;
+    popout.id ||
+    (popout.views && popout.views.length > 0 ? popout.views[0] : popout.viewId);
 
   const [size, setSize] = useState({
     width: popout.width,
@@ -244,9 +248,11 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
                 const vSpec = views?.[vId];
                 const isAct = popout.viewId === vId;
                 return (
-                  <button
+                  <div
                     key={vId}
-                    type="button"
+                    role="tab"
+                    tabIndex={isAct ? 0 : -1}
+                    aria-selected={isAct}
                     onClick={() => onActivateTab?.(popout.viewId, vId)}
                     className={`rd-tab rd-tab--compact ${
                       isAct ? 'rd-tab--active' : ''
@@ -259,7 +265,23 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
                     <span className="rd-tab__title rd-tab__title--float">
                       {vSpec?.title || vId}
                     </span>
-                  </button>
+                    {onDockBackSingleTab && (
+                      <button
+                        type="button"
+                        onClick={e => {
+                          e.stopPropagation();
+                          onDockBackSingleTab(vId);
+                        }}
+                        title={
+                          localeStrings?.dockBackToMainWindow ||
+                          '이 탭만 메인 창으로 복귀 (Dock Back Tab)'
+                        }
+                        className="rd-tab__btn rd-tab__btn--close"
+                      >
+                        <X className="rd-icon-sm" />
+                      </button>
+                    )}
+                  </div>
                 );
               })}
             </div>

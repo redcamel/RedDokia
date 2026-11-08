@@ -267,6 +267,8 @@ export const RedDokiaWorkbench = forwardRef<
     []
   );
 
+  const popoutViewIdsRef = useRef<string[]>([]);
+
   const pruneDynamic = useCallback(
     (
       nextRoot: SplitNode,
@@ -278,7 +280,10 @@ export const RedDokiaWorkbench = forwardRef<
         currentRuntimeViews,
         nextFloatingGroups,
         baseViews,
-        cleanupViewRefs
+        cleanupViewRefs,
+        popoutViewIdsRef.current.length > 0
+          ? popoutViewIdsRef.current
+          : undefined
       ),
     [baseViews, cleanupViewRefs]
   );
@@ -850,6 +855,7 @@ export const RedDokiaWorkbench = forwardRef<
   const {
     popoutWindows,
     setPopoutWindows,
+    removeViewFromPopoutList,
     removeViewFromFloatingList,
     floatView,
     floatGroup,
@@ -887,6 +893,7 @@ export const RedDokiaWorkbench = forwardRef<
     }
     return list;
   }, [popoutWindows]);
+  popoutViewIdsRef.current = allPopoutViewIds;
 
   useEffect(() => {
     if (storageKey && typeof window !== 'undefined') {
@@ -937,7 +944,7 @@ export const RedDokiaWorkbench = forwardRef<
         dynamicIconMapRef.current[viewId] = options.icon;
       }
 
-      setPopoutWindows(prev => prev.filter(p => p.viewId !== viewId));
+      removeViewFromPopoutList(viewId);
       recordMruView(viewId);
 
       const hasMetadataPatch =
@@ -1215,7 +1222,7 @@ export const RedDokiaWorkbench = forwardRef<
 
   const performCloseViewById = useCallback(
     (viewId: string) => {
-      setPopoutWindows(prev => prev.filter(p => p.viewId !== viewId));
+      removeViewFromPopoutList(viewId);
       setLayoutState(prev => {
         const nextFloating = removeViewFromFloatingList(
           prev.floatingGroups,
@@ -1239,7 +1246,13 @@ export const RedDokiaWorkbench = forwardRef<
         };
       });
     },
-    [fallbackTreeFactory, pruneDynamic, removeViewFromFloatingList, setLayoutState]
+    [
+      fallbackTreeFactory,
+      pruneDynamic,
+      removeViewFromFloatingList,
+      removeViewFromPopoutList,
+      setLayoutState
+    ]
   );
 
   const closeViewById = useCallback(
@@ -1472,7 +1485,7 @@ export const RedDokiaWorkbench = forwardRef<
   const dockViewToTarget = useCallback(
     (viewId: string, targetGroupId: string, zone: DockZone) => {
       const defaultRole = views[viewId]?.defaultRole || 'any';
-      setPopoutWindows(prev => prev.filter(p => p.viewId !== viewId));
+      removeViewFromPopoutList(viewId);
       setLayoutState(prev => {
         const nextFloating = removeViewFromFloatingList(
           prev.floatingGroups,
@@ -1495,12 +1508,18 @@ export const RedDokiaWorkbench = forwardRef<
         };
       });
     },
-    [views, fallbackTreeFactory, removeViewFromFloatingList, setLayoutState]
+    [
+      views,
+      fallbackTreeFactory,
+      removeViewFromFloatingList,
+      removeViewFromPopoutList,
+      setLayoutState
+    ]
   );
 
   const dockViewToEdge = useCallback(
     (viewId: string, slot: EdgeSlot) => {
-      setPopoutWindows(prev => prev.filter(p => p.viewId !== viewId));
+      removeViewFromPopoutList(viewId);
       setLayoutState(prev => {
         const nextFloating = removeViewFromFloatingList(
           prev.floatingGroups,
@@ -1521,13 +1540,18 @@ export const RedDokiaWorkbench = forwardRef<
         };
       });
     },
-    [fallbackTreeFactory, removeViewFromFloatingList, setLayoutState]
+    [
+      fallbackTreeFactory,
+      removeViewFromFloatingList,
+      removeViewFromPopoutList,
+      setLayoutState
+    ]
   );
 
   const dockViewToRootEdge = useCallback(
     (viewId: string, zone: Exclude<DockZone, 'center'>) => {
       const defaultRole = views[viewId]?.defaultRole || 'any';
-      setPopoutWindows(prev => prev.filter(p => p.viewId !== viewId));
+      removeViewFromPopoutList(viewId);
       setLayoutState(prev => {
         const nextFloating = removeViewFromFloatingList(
           prev.floatingGroups,
@@ -1549,7 +1573,13 @@ export const RedDokiaWorkbench = forwardRef<
         };
       });
     },
-    [views, fallbackTreeFactory, removeViewFromFloatingList, setLayoutState]
+    [
+      views,
+      fallbackTreeFactory,
+      removeViewFromFloatingList,
+      removeViewFromPopoutList,
+      setLayoutState
+    ]
   );
 
   const swapGroups = useCallback(
@@ -1806,19 +1836,21 @@ export const RedDokiaWorkbench = forwardRef<
   );
 
   const dockBackPopoutView = useCallback(
-    (viewId: string, preferredGroupId?: string) => {
-      const targetPopout = popoutWindows.find(
-        pw => pw.viewId === viewId || (pw.views && pw.views.includes(viewId))
-      );
-      if (targetPopout && targetPopout.views && targetPopout.views.length > 1) {
-        const idsToRestore = targetPopout.views.slice();
-        const activeToRestore = targetPopout.viewId;
-        setPopoutWindows(prev => prev.filter(pw => pw !== targetPopout));
-        for (let i = 0; i < idsToRestore.length; i++) {
-          openViewInDocumentGroup(idsToRestore[i], preferredGroupId);
+    (viewId: string, preferredGroupId?: string, singleTabOnly?: boolean) => {
+      if (!singleTabOnly) {
+        const targetPopout = popoutWindows.find(
+          pw => pw.viewId === viewId || (pw.views && pw.views.includes(viewId))
+        );
+        if (targetPopout && targetPopout.views && targetPopout.views.length > 1) {
+          const idsToRestore = targetPopout.views.slice();
+          const activeToRestore = targetPopout.viewId;
+          setPopoutWindows(prev => prev.filter(pw => pw !== targetPopout));
+          for (let i = 0; i < idsToRestore.length; i++) {
+            openViewInDocumentGroup(idsToRestore[i], preferredGroupId);
+          }
+          openViewInDocumentGroup(activeToRestore, preferredGroupId);
+          return;
         }
-        openViewInDocumentGroup(activeToRestore, preferredGroupId);
-        return;
       }
       openViewInDocumentGroup(viewId, preferredGroupId);
     },
@@ -1912,8 +1944,11 @@ export const RedDokiaWorkbench = forwardRef<
       popoutGroup: (groupId: string, rect?: Partial<Rect>) =>
         popoutGroup(groupId, rect),
       getPopoutViewIds: () => allPopoutViewIds.slice(),
-      dockBackPopoutView: (viewId: string, preferredGroupId?: string) =>
-        dockBackPopoutView(viewId, preferredGroupId),
+      dockBackPopoutView: (
+        viewId: string,
+        preferredGroupId?: string,
+        singleTabOnly?: boolean
+      ) => dockBackPopoutView(viewId, preferredGroupId, singleTabOnly),
       setGroupOptions: (
         groupId: string,
         options: { showHeader?: boolean; locked?: boolean }
@@ -2511,6 +2546,9 @@ export const RedDokiaWorkbench = forwardRef<
                   (pw.views && pw.views.includes(viewId))
               );
               const isPoppedOut = Boolean(popoutEntry);
+              const isActiveInPopout = Boolean(
+                popoutEntry && popoutEntry.viewId === viewId
+              );
               const vRect = geometry.viewRects[viewId];
               const isVisible = Boolean(!isPoppedOut && vRect && vRect.visible);
               const popoutDims = popoutDimsMap[viewId];
@@ -2540,7 +2578,7 @@ export const RedDokiaWorkbench = forwardRef<
                   : vRect
                     ? vRect.groupId
                     : null,
-                isActive: isPoppedOut || isVisible,
+                isActive: isActiveInPopout || isVisible,
                 width: vWidth,
                 height: vHeight,
                 layoutState,
@@ -2581,7 +2619,7 @@ export const RedDokiaWorkbench = forwardRef<
                     if (
                       el &&
                       hostEl &&
-                      !isPoppedOut &&
+                      !isActiveInPopout &&
                       hostEl.parentNode !== el
                     ) {
                       el.appendChild(hostEl);
@@ -2704,6 +2742,18 @@ export const RedDokiaWorkbench = forwardRef<
           toggleMaximizeGroup={toggleMaximizeGroup}
           onStartRenameView={vId => setRenamingViewId(vId)}
           onPromotePreviewView={promotePreviewView}
+          isFloatingGroup={Boolean(
+            layoutState.floatingGroups?.some(
+              fg => fg.id === tabContextMenu.groupId
+            )
+          )}
+          groupTabCount={
+            layoutState.floatingGroups?.find(
+              fg => fg.id === tabContextMenu.groupId
+            )?.views.length ??
+            geometry.groupRects[tabContextMenu.groupId]?.node.views.length ??
+            1
+          }
           getTabContextMenuItems={getTabContextMenuItems}
         />
       )}
@@ -2738,11 +2788,12 @@ export const RedDokiaWorkbench = forwardRef<
         />
       )}
 
-      {/* SPEC 20, SPEC 58, SPEC 63: 멀티 모니터 Cross-Window Zero-Unmount 다중 탭 브라우저 팝아웃 윈도우 포털 */}
+      {/* SPEC 20, SPEC 58, SPEC 63, SPEC 65: 멀티 모니터 Cross-Window Zero-Unmount 다중 탭 브라우저 팝아웃 윈도우 포털 */}
       {popoutWindows.map(pw => {
         const spec = views[pw.viewId];
         const popoutKey =
-          pw.views && pw.views.length > 0 ? pw.views[0] : pw.viewId;
+          pw.id ||
+          (pw.views && pw.views.length > 0 ? pw.views[0] : pw.viewId);
         return (
           <PopoutWindowPortal
             key={popoutKey}
@@ -2757,6 +2808,7 @@ export const RedDokiaWorkbench = forwardRef<
             fallbackFrameEl={viewDomRefs.current[pw.viewId]}
             onActivateTab={handleActivatePopoutTab}
             onDockBack={vId => dockBackPopoutView(vId)}
+            onDockBackSingleTab={vId => dockBackPopoutView(vId, undefined, true)}
             onPopoutResize={(vId, w, h) => {
               setPopoutDimsMap(prev => {
                 const cur = prev[vId];

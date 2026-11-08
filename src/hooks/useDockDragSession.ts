@@ -19,6 +19,14 @@ import {
 } from '../core/treeOps';
 import { normalizeFloatingZOrders } from './useFloatingWindowHandlers';
 
+const _STATIC_EDGE_SLOTS: readonly EdgeSlot[] = [
+  'left-top',
+  'left-bottom',
+  'right-top',
+  'right-bottom',
+  'bottom'
+];
+
 export interface UseDockDragSessionParams {
   containerSize: { width: number; height: number };
   groupRects: Record<string, GroupGeometry>;
@@ -131,15 +139,8 @@ export function useDockDragSession({
         clientY: number
       ): EdgeSlot | null => {
         const buckets = edgeBucketDomRefs.current;
-        const slots: EdgeSlot[] = [
-          'left-top',
-          'left-bottom',
-          'right-top',
-          'right-bottom',
-          'bottom'
-        ];
-        for (let i = 0; i < slots.length; i++) {
-          const slot = slots[i];
+        for (let i = 0; i < _STATIC_EDGE_SLOTS.length; i++) {
+          const slot = _STATIC_EDGE_SLOTS[i];
           const el = buckets[slot];
           if (!el) continue;
           const r = el.getBoundingClientRect();
@@ -254,6 +255,9 @@ export function useDockDragSession({
             );
             hit.previewRect.left = clampedLocalX;
           }
+        } else if (autoScrollRafId !== 0) {
+          cancelAnimationFrame(autoScrollRafId);
+          autoScrollRafId = 0;
         }
 
         // SPEC 32 & SPEC 36: 전용 수직 탭 삽입 핀(tabInsertPinDomRef)과 영역/플로팅 프리뷰 박스(dropPreviewDomRef) 제어

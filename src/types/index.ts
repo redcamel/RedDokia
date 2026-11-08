@@ -336,6 +336,8 @@ export interface RedDokiaFloatingGroup {
  * 멀티 모니터 분리용 네이티브 브라우저 팝아웃 윈도우(`window.open` Portal) 상태 (SPEC 20 & SPEC 63)
  */
 export interface RedDokiaPopoutWindow {
+  /** 팝아웃 OS 창 인스턴스 불변 식별자 (다중 탭 중 첫 번째 탭이 닫혀도 OS 창이 재부팅되지 않도록 유지, SPEC 65) */
+  id?: string;
   /** 현재 팝아웃 창에 활성화된 대표 뷰 ID */
   viewId: string;
   /** 다중 탭 팝아웃 시 창 내부에 포함된 전체 탭 뷰 ID 목록 (SPEC 63) */
@@ -844,8 +846,12 @@ export interface RedDokiaController {
   popoutGroup: (groupId: string, rect?: Partial<Rect>) => void;
   /** 현재 별도 OS 브라우저 팝아웃 창으로 분리되어 열려 있는 뷰 ID 목록을 반환합니다 (SPEC 58). */
   getPopoutViewIds: () => string[];
-  /** 팝아웃 창으로 분리된 특정 뷰(또는 다중 탭 팝아웃 그룹)를 메인 워크벤치 그리드로 즉시 복귀시킵니다 (SPEC 58). */
-  dockBackPopoutView: (viewId: string, preferredGroupId?: string) => void;
+  /** 팝아웃 창으로 분리된 특정 뷰(또는 다중 탭 팝아웃 그룹)를 메인 워크벤치 그리드로 즉시 복귀시킵니다 (`singleTabOnly: true` 지정 시 해당 탭 1개만 복귀, SPEC 58 & SPEC 65). */
+  dockBackPopoutView: (
+    viewId: string,
+    preferredGroupId?: string,
+    singleTabOnly?: boolean
+  ) => void;
   /** 특정 그리드 그룹의 런타임 옵션(`showHeader`, `locked`)을 변경합니다 (SPEC 63). */
   setGroupOptions: (
     groupId: string,
