@@ -87,111 +87,124 @@
 
 /* ============================================================================
  * Semantic Surface & Component Classes (SPEC 24, SPEC 26, SPEC 27)
+ * - @layer base / @layer components 계층에 배치하여 Tailwind v4 @layer utilities 클래스
+ *   (px-*, py-*, bg-*, text-*, border-*, hover:* 등)가 항상 정상 우선순위로 적용되도록 보장합니다.
  * ============================================================================ */
 
-.reddokia-root {
-  background-color: var(--rd-shell-bg);
-  color: var(--rd-text-main);
-  font-family: var(--rd-font-sans);
-  font-size: var(--rd-font-size-ui, 13px);
-  line-height: 1.5;
-  letter-spacing: -0.011em;
-  box-sizing: border-box;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@layer base {
+  .reddokia-root {
+    background-color: var(--rd-shell-bg);
+    color: var(--rd-text-main);
+    font-family: var(--rd-font-sans);
+    font-size: var(--rd-font-size-ui, 13px);
+    line-height: 1.5;
+    letter-spacing: -0.011em;
+    box-sizing: border-box;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :where(.reddokia-root) *,
+  :where(.reddokia-root) *::before,
+  :where(.reddokia-root) *::after {
+    box-sizing: border-box;
+    border-width: 0;
+    border-style: solid;
+    border-color: var(--rd-border);
+  }
+
+  :where(.reddokia-root) button,
+  :where(.reddokia-root) input,
+  :where(.reddokia-root) select,
+  :where(.reddokia-root) textarea {
+    font: inherit;
+    color: inherit;
+    background-color: transparent;
+    margin: 0;
+    padding: 0;
+  }
+
+  :where(.reddokia-root) code,
+  :where(.reddokia-root) pre,
+  :where(.reddokia-root) kbd,
+  :where(.reddokia-root) samp {
+    font-family: var(--rd-font-mono);
+    letter-spacing: -0.01em;
+  }
+
+  :where(.reddokia-root) button:not(:disabled),
+  :where(.reddokia-root) [role="button"]:not(:disabled),
+  :where(.reddokia-root) select:not(:disabled),
+  :where(.reddokia-root) summary,
+  :where(.reddokia-root) a[href],
+  :where(.reddokia-root) input[type="range"]:not(:disabled),
+  :where(.reddokia-root) input[type="color"]:not(:disabled),
+  :where(.reddokia-root) input[type="checkbox"]:not(:disabled),
+  :where(.reddokia-root) input[type="radio"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :where(.reddokia-root) button:disabled,
+  :where(.reddokia-root) [role="button"]:disabled,
+  :where(.reddokia-root) select:disabled,
+  :where(.reddokia-root) input:disabled {
+    cursor: not-allowed;
+  }
 }
 
-.reddokia-root *,
-.reddokia-root *::before,
-.reddokia-root *::after {
-  box-sizing: border-box;
-  border-width: 0;
-  border-style: solid;
-  border-color: var(--rd-border);
-}
+@layer components {
+  .reddokia-stage {
+    background-color: var(--rd-shell-bg);
+  }
 
-.reddokia-root button,
-.reddokia-root input,
-.reddokia-root select,
-.reddokia-root textarea {
-  font: inherit;
-  color: inherit;
-  background-color: transparent;
-  margin: 0;
-  padding: 0;
-}
+  .ws-themed-header {
+    background-color: var(--rd-toolbar-bg);
+    border-color: var(--rd-border);
+    color: var(--rd-text-main);
+  }
 
-.reddokia-root code,
-.reddokia-root pre,
-.reddokia-root kbd,
-.reddokia-root samp {
-  font-family: var(--rd-font-mono);
-  letter-spacing: -0.01em;
-}
+  .ws-themed-stripe {
+    background-color: var(--rd-stripe-bg);
+    border-color: var(--rd-border);
+  }
 
-.reddokia-root button:not(:disabled),
-.reddokia-root [role="button"]:not(:disabled),
-.reddokia-root select:not(:disabled),
-.reddokia-root summary,
-.reddokia-root a[href],
-.reddokia-root input[type="range"]:not(:disabled),
-.reddokia-root input[type="color"]:not(:disabled),
-.reddokia-root input[type="checkbox"]:not(:disabled),
-.reddokia-root input[type="radio"]:not(:disabled) {
-  cursor: pointer;
-}
+  .ws-themed-group {
+    background-color: var(--rd-panel-bg);
+    border-color: var(--rd-border);
+    border-radius: var(--rd-island-radius);
+  }
 
-.reddokia-root button:disabled,
-.reddokia-root [role="button"]:disabled,
-.reddokia-root select:disabled,
-.reddokia-root input:disabled {
-  cursor: not-allowed;
-}
+  .ws-themed-tabbar {
+    background-color: var(--rd-group-header-bg);
+    border-color: var(--rd-border);
+  }
 
-.reddokia-stage {
-  background-color: var(--rd-shell-bg);
-}
+  .ws-themed-editor {
+    background-color: var(--rd-editor-bg);
+    color: var(--rd-text-main);
+  }
 
-.ws-themed-header {
-  background-color: var(--rd-toolbar-bg);
-  border-color: var(--rd-border);
-  color: var(--rd-text-main);
-}
+  .ws-themed-popover {
+    background-color: var(--rd-panel-bg);
+    border-color: var(--rd-border);
+    color: var(--rd-text-main);
+  }
 
-.ws-themed-stripe {
-  background-color: var(--rd-stripe-bg);
-  border-color: var(--rd-border);
-}
+  .ws-themed-muted {
+    color: var(--rd-text-muted);
+  }
 
-.ws-themed-group {
-  background-color: var(--rd-panel-bg);
-  border-color: var(--rd-border);
-  border-radius: var(--rd-island-radius);
-}
+  .reddokia-view-frame {
+    border-bottom-left-radius: var(--rd-island-radius);
+    border-bottom-right-radius: var(--rd-island-radius);
+  }
 
-.ws-themed-tabbar {
-  background-color: var(--rd-group-header-bg);
-  border-color: var(--rd-border);
-}
-
-.ws-themed-editor {
-  background-color: var(--rd-editor-bg);
-  color: var(--rd-text-main);
-}
-
-.ws-themed-popover {
-  background-color: var(--rd-panel-bg);
-  border-color: var(--rd-border);
-  color: var(--rd-text-main);
-}
-
-.ws-themed-muted {
-  color: var(--rd-text-muted);
-}
-
-.reddokia-view-frame {
-  border-bottom-left-radius: var(--rd-island-radius);
-  border-bottom-right-radius: var(--rd-island-radius);
+  .rd-tab-badge {
+    background-color: color-mix(in srgb, var(--rd-accent) 16%, transparent);
+    color: var(--rd-accent-teal);
+    font-family: var(--rd-font-mono);
+    font-size: var(--rd-font-size-badge, 11px);
+  }
 }
 
 /* 탭(Tab) 활성/비활성 상태 순수 CSS 선택자 규칙 */
@@ -213,13 +226,6 @@
   color: var(--rd-text-main);
   border-top-color: var(--rd-accent);
   font-weight: 600;
-}
-
-.rd-tab-badge {
-  background-color: color-mix(in srgb, var(--rd-accent) 16%, transparent);
-  color: var(--rd-accent-teal);
-  font-family: var(--rd-font-mono);
-  font-size: var(--rd-font-size-badge, 11px);
 }
 
 /* ============================================================================

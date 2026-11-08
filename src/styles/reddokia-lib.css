@@ -4,6 +4,7 @@
  * - Tailwind v4 전역 Preflight를 배제하고 src/components 및 src/hooks 유틸리티만 스캔합니다.
  * ============================================================================ */
 
+@layer theme, base, components, utilities;
 @import "tailwindcss/theme" layer(theme);
 @import "tailwindcss/utilities" layer(utilities);
 @import "../themes/themes.css";
