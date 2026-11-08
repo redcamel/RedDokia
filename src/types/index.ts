@@ -59,6 +59,14 @@ export interface NodeConstraints {
   minSize?: number;
   /** 최대 제한 크기 (px) */
   maxSize?: number;
+  /** 수평 분할(`orientation: 'horizontal'`) 부모 안에 배치될 때 우선 적용되는 최소 폭 (px, SPEC 42) */
+  minWidth?: number;
+  /** 수평 분할(`orientation: 'horizontal'`) 부모 안에 배치될 때 우선 적용되는 최대 폭 (px, SPEC 42) */
+  maxWidth?: number;
+  /** 수직 분할(`orientation: 'vertical'`) 부모 안에 배치될 때 우선 적용되는 최소 높이 (px, SPEC 42) */
+  minHeight?: number;
+  /** 수직 분할(`orientation: 'vertical'`) 부모 안에 배치될 때 우선 적용되는 최대 높이 (px, SPEC 42) */
+  maxHeight?: number;
   /** 공간 배분 우선순위 */
   priority?: ConstraintPriority;
   /** 최소 크기 이하로 Sash 드래그 시 자동으로 접힘(Collapse) 처리할지 여부 */
@@ -152,6 +160,14 @@ export interface RedDokiaGroupSchema {
   minSize?: number;
   /** 최대 제한 크기 (px) */
   maxSize?: number;
+  /** 수평 분할에서 우선 적용되는 최소 폭 (px, SPEC 42) */
+  minWidth?: number;
+  /** 수평 분할에서 우선 적용되는 최대 폭 (px, SPEC 42) */
+  maxWidth?: number;
+  /** 수직 분할에서 우선 적용되는 최소 높이 (px, SPEC 42) */
+  minHeight?: number;
+  /** 수직 분할에서 우선 적용되는 최대 높이 (px, SPEC 42) */
+  maxHeight?: number;
   /** 최소 크기 이하로 Sash를 당겼을 때 자동 접힘(Auto-Snap Collapse) 허용 여부 */
   snap?: boolean;
   /** 초기에 접힌 상태로 시작할지 여부 (기본값: `false`) */
@@ -180,6 +196,14 @@ export interface RedDokiaSplitSchema {
   minSize?: number;
   /** 최대 제한 크기 (px) */
   maxSize?: number;
+  /** 수평 분할에서 우선 적용되는 최소 폭 (px, SPEC 42) */
+  minWidth?: number;
+  /** 수평 분할에서 우선 적용되는 최대 폭 (px, SPEC 42) */
+  maxWidth?: number;
+  /** 수직 분할에서 우선 적용되는 최소 높이 (px, SPEC 42) */
+  minHeight?: number;
+  /** 수직 분할에서 우선 적용되는 최대 높이 (px, SPEC 42) */
+  maxHeight?: number;
   /** 최소 크기 이하로 Sash를 당겼을 때 자동 접힘(Auto-Snap Collapse) 허용 여부 */
   snap?: boolean;
   /** 초기에 접힌 상태로 시작할지 여부 */
@@ -439,6 +463,14 @@ export interface RedDokiaViewSpec<TParams = Record<string, any>> {
   renamable?: boolean;
   /** 이탤릭체 임시 프리뷰(Preview) 탭 여부 — 다른 프리뷰 오픈 시 교체되며 더블클릭/수정 시 정규 탭으로 승격됨 (SPEC 33) */
   preview?: boolean;
+  /** 이 뷰가 활성 탭일 때 호스트 그룹/플로팅 창/드로어가 보장해야 하는 최소 폭 (px, SPEC 42) */
+  minWidth?: number;
+  /** 이 뷰가 활성 탭일 때 호스트 그룹/플로팅 창/드로어가 허용하는 최대 폭 (px, SPEC 42) */
+  maxWidth?: number;
+  /** 이 뷰가 활성 탭일 때 호스트 그룹/플로팅 창/드로어가 보장해야 하는 최소 높이 (px, SPEC 42) */
+  minHeight?: number;
+  /** 이 뷰가 활성 탭일 때 호스트 그룹/플로팅 창/드로어가 허용하는 최대 높이 (px, SPEC 42) */
+  maxHeight?: number;
   /**
    * 비활성 백그라운드 탭 상태에서도 초기 부팅 즉시 마운트할지 여부.
    * - `false` (기본값): 탭이 그룹 또는 플로팅 창에서 최초 1회 활성(`activeViewId`)될 때 Lazy Mount한 뒤 언마운트 없이 Keep-Alive 유지
@@ -490,6 +522,14 @@ export interface RedDokiaOpenViewOptions<TParams = Record<string, any>> {
   renamable?: boolean;
   /** 임시 프리뷰(Preview) 탭으로 열지 여부 — 대상 그룹 내 기존 프리뷰 탭이 있으면 그 자리를 대체함 (SPEC 33) */
   preview?: boolean;
+  /** 뷰 최소 폭 (px, SPEC 42) */
+  minWidth?: number;
+  /** 뷰 최대 폭 (px, SPEC 42) */
+  maxWidth?: number;
+  /** 뷰 최소 높이 (px, SPEC 42) */
+  minHeight?: number;
+  /** 뷰 최대 높이 (px, SPEC 42) */
+  maxHeight?: number;
   /** 뷰 컴포넌트에 주입할 커스텀 파라미터 */
   params?: TParams;
   /** 동적 뷰 전용 컴포넌트 (`localStorage` 직렬화 복원을 위해서는 `templateId` 권장) */
@@ -514,6 +554,10 @@ export type RedDokiaViewMetadataPatch<TParams = Record<string, any>> = Partial<
     | 'pinned'
     | 'renamable'
     | 'preview'
+    | 'minWidth'
+    | 'maxWidth'
+    | 'minHeight'
+    | 'maxHeight'
     | 'params'
   >
 >;
@@ -627,6 +671,78 @@ export interface RedDokiaLayoutPreset {
   createLayout?: () => RedDokiaLayoutSchema;
 }
 
+export type RedDokiaLocale = 'ko' | 'en';
+
+export interface RedDokiaLocaleStrings {
+  // TopBar
+  menuView: string;
+  menuLayout: string;
+  undoLayout: string;
+  redoLayout: string;
+  splitRight: string;
+  splitDown: string;
+  toggleZenMode: string;
+  resetLayout: string;
+  searchCommandPlaceholder: string;
+  resetLayoutTooltip: string;
+  undoTooltip: string;
+  redoTooltip: string;
+
+  // Group Header & Tab
+  groupDragTooltip: string;
+  tabDragTooltip: string;
+  previewTabTooltip: string;
+  pinnedTooltip: string;
+  dirtyClosableTooltip: string;
+  dirtyTooltip: string;
+  closeTabTooltip: string;
+  overflowTabsTooltip: string;
+  splitRightHeaderTooltip: string;
+  maximizeGroupTooltip: string;
+  restoreGroupTooltip: string;
+  collapsePanelTooltip: string;
+  drawerActiveTooltip: string;
+  drawerInactiveTooltip: string;
+  emptyCenterMessage: string;
+
+  // Tab Context Menu
+  keepOpenPreview: string;
+  renameTab: string;
+  pinTab: string;
+  unpinTab: string;
+  closeTab: string;
+  closeOtherTabs: string;
+  closeTabsToRight: string;
+  closeSavedTabs: string;
+  closeAllTabs: string;
+  splitRightMove: string;
+  splitDownMove: string;
+  redockToGrid: string;
+  floatWindow: string;
+  popoutWindow: string;
+  maximizeRestoreGroup: string;
+
+  // Command Palette
+  palettePlaceholder: string;
+  paletteEmpty: string;
+
+  // Floating & Popout
+  popoutButton: string;
+  dockButton: string;
+  dockBackToMainWindow: string;
+
+  // StatusBar
+  statusBarActive: string;
+  statusBarPanels: string;
+  statusBarBottom: string;
+
+  // Toast Messages
+  toastLayoutReset: string;
+  toastNoSplitTab: string;
+  toastGroupSwapped: string;
+  toastDragCancelled: string;
+}
+
 /**
  * `<RedDokiaWorkbench ref={...} />` 또는 뷰 렌더러의 `controller` prop으로 전달되는
  * 프로그래매틱 워크벤치 제어 API
@@ -660,6 +776,14 @@ export interface RedDokiaController {
   promotePreviewView: (viewId: string) => void;
   /** 특정 뷰 탭을 닫고 트리를 정규화합니다. */
   closeView: (viewId: string) => void;
+  /** 그룹 내에서 지정한 탭(`keepViewId`)과 보호된(`pinned` / `closable === false`) 탭을 제외한 다른 모든 탭을 닫습니다 (SPEC 41). */
+  closeOtherViews: (groupId: string, keepViewId: string) => void;
+  /** 그룹 내에서 기준 탭(`pivotViewId`)의 오른쪽에 위치한 닫기 가능한 모든 탭을 일괄 닫습니다 (SPEC 41). */
+  closeViewsToRight: (groupId: string, pivotViewId: string) => void;
+  /** 그룹 내에서 미저장 변경(`dirty: true`) 상태가 아닌 저장 완료된 모든 탭을 일괄 닫습니다 (SPEC 41). */
+  closeSavedViews: (groupId: string) => void;
+  /** 그룹 내에서 보호된(`pinned` / `closable === false`) 탭을 제외한 모든 탭을 일괄 닫습니다 (SPEC 41). */
+  closeAllViews: (groupId: string) => void;
   /** 특정 뷰 탭을 찾아 포커스를 이동합니다. */
   activateView: (viewId: string) => void;
   /** 지정한 그룹을 가로(`'horizontal'`) 또는 세로(`'vertical'`)로 분할합니다. */
@@ -696,6 +820,10 @@ export interface RedDokiaController {
   resetLayout: () => void;
   /** 워크벤치 테마를 변경합니다. */
   setTheme: (themeId: string) => void;
+  /** 런타임 UI 언어(`'ko' | 'en'`)를 즉시 변경합니다 (SPEC 44). */
+  setLocale: (locale: RedDokiaLocale) => void;
+  /** 현재 활성화된 UI 언어(`'ko' | 'en'`)를 반환합니다 (SPEC 44). */
+  getLocale: () => RedDokiaLocale;
   /** 커맨드 팔레트(`Ctrl+K`) 모달을 엽니다. */
   openCommandPalette: () => void;
   /** 현재 레이아웃 트리를 포맷팅된 JSON 문자열로 직렬화하여 반환합니다. */
@@ -919,4 +1047,10 @@ export interface RedDokiaWorkbenchProps {
   responsiveCollapse?: boolean | ResponsiveCollapsePolicy;
   /** 초기에 Slide-Over 오버레이 드로어(Drawer) 모드로 동작할 EdgeSlot 목록 또는 맵 (SPEC 34) */
   edgeDrawerSlots?: EdgeSlot[] | Partial<Record<EdgeSlot, boolean>>;
+  /** 그룹 헤더 우측에 기본 인라인 액션 버튼(우측 분할, 최대화/복원)을 표시할지 여부 (기본값: `true`, SPEC 41) */
+  showGroupHeaderActions?: boolean;
+  /** 내장 크롬 UI 언어 설정 (`'ko'` 기본값 | `'en'`, SPEC 44) */
+  locale?: RedDokiaLocale;
+  /** 내장 UI 문자열 중 일부 또는 전체를 사용자 정의 텍스트로 오버라이드 (SPEC 44) */
+  localeStrings?: Partial<RedDokiaLocaleStrings>;
 }

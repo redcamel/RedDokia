@@ -203,14 +203,14 @@ export function hitTestDockTarget(
     return out;
   }
 
-  // 3순위: 개별 탭 드래그 시 떠 있는 다른 플로팅 창(`floating-group`) 히트 판별 (최상위 zOrder 우선)
+  // 3순위: 개별 탭 드래그 시 떠 있는 플로팅 창(`floating-group` 및 플로팅 `tab-bar` 순서 변경) 히트 판별 (최상위 zOrder 우선, SPEC 43)
   if (!isGroupDrag && floatingGroups && floatingGroups.length > 0) {
     let bestFg: RedDokiaFloatingGroup | null = null;
     let bestZ = -Infinity;
 
     for (let i = 0; i < floatingGroups.length; i++) {
       const fg = floatingGroups[i];
-      if (!fg || fg.id === sourceGroupId) continue;
+      if (!fg) continue;
       if (
         localX >= fg.left &&
         localX <= fg.left + fg.width &&
@@ -226,13 +226,43 @@ export function hitTestDockTarget(
     }
 
     if (bestFg) {
-      out.kind = 'floating-group';
-      out.groupId = bestFg.id;
-      out.zone = 'center';
-      out.previewRect.top = bestFg.top;
-      out.previewRect.left = bestFg.left;
-      out.previewRect.width = bestFg.width;
-      out.previewRect.height = bestFg.height;
+      // 플로팅 창 상단 탭 바 영역 진입 시 동일 플로팅 창 내 탭 순서 변경 또는 타 플로팅 창 특정 인덱스 삽입(tab-bar) 판별
+      if (localY <= bestFg.top + TAB_HEADER_HEIGHT) {
+        const viewCount = bestFg.views.length;
+        const approxTabWidth = 116;
+        const offsetX = Math.max(0, localX - bestFg.left - 44);
+        const insertIdx = Math.min(
+          viewCount,
+          Math.max(
+            0,
+            Math.floor((offsetX + approxTabWidth * 0.5) / approxTabWidth)
+          )
+        );
+
+        out.kind = 'tab-bar';
+        out.groupId = bestFg.id;
+        out.tabInsertIndex = insertIdx;
+
+        const indicatorLeft = Math.min(
+          bestFg.left + bestFg.width - 8,
+          bestFg.left + 44 + insertIdx * approxTabWidth
+        );
+        out.previewRect.top = bestFg.top + 4;
+        out.previewRect.left = indicatorLeft;
+        out.previewRect.width = 4;
+        out.previewRect.height = TAB_HEADER_HEIGHT - 8;
+        return out;
+      }
+
+      if (bestFg.id !== sourceGroupId) {
+        out.kind = 'floating-group';
+        out.groupId = bestFg.id;
+        out.zone = 'center';
+        out.previewRect.top = bestFg.top;
+        out.previewRect.left = bestFg.left;
+        out.previewRect.width = bestFg.width;
+        out.previewRect.height = bestFg.height;
+      }
       return out;
     }
   }

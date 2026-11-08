@@ -4,12 +4,17 @@ import type {
   LayoutNode,
   Rect,
   RedDokiaFloatingGroup,
+  RedDokiaViewSpec,
   SashGeometry,
   SashIntersectionGeometry,
   SolvedGeometry,
   ViewGeometry
 } from '../types';
-import { getEffectiveMinSize, isSubtreeCollapsed } from './treeOps';
+import {
+  getEffectiveMaxSize,
+  getEffectiveMinSize,
+  isSubtreeCollapsed
+} from './treeOps';
 
 export const SASH_THICKNESS = 4;
 export const CORNER_SASH_SIZE = 14;
@@ -65,7 +70,8 @@ export function solveLayoutGeometry(
   maximizedGroupId?: string | null,
   islandGap = 0,
   floatingGroups?: RedDokiaFloatingGroup[],
-  edgeDrawerSlots?: Partial<Record<EdgeSlot, boolean>>
+  edgeDrawerSlots?: Partial<Record<EdgeSlot, boolean>>,
+  viewsMap?: Record<string, RedDokiaViewSpec>
 ): SolvedGeometry {
   const reuseInPlace = Boolean(targetBuffer);
   const out: SolvedGeometry = targetBuffer || {
@@ -319,9 +325,22 @@ export function solveLayoutGeometry(
       const childBaseSize = child.size || 200;
       const clampedSize = childBaseSize > 40 ? childBaseSize : 40;
       const ratio = clampedSize / safeRawSum;
-      const rawMin = getEffectiveMinSize(child, node.orientation);
+      const rawMin = getEffectiveMinSize(
+        child,
+        node.orientation,
+        viewsMap,
+        edgeDrawerSlots
+      );
       const minPx = rawMin < equalShare ? rawMin : equalShare;
-      const rawMax = child.constraints?.maxSize || totalSpace;
+      const rawMax = Math.min(
+        totalSpace,
+        getEffectiveMaxSize(
+          child,
+          node.orientation,
+          viewsMap,
+          edgeDrawerSlots
+        )
+      );
       const maxPx = rawMax > minPx ? rawMax : minPx;
 
       _scratchMinSizes[slot] = minPx;

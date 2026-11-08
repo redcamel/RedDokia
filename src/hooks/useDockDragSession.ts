@@ -167,39 +167,62 @@ export function useDockDragSession({
           altHeld
         );
 
-        // 실측 DOM 탭 경계 기반 정밀 탭 삽입 스냅 보정 및 가장자리 자동 스크롤 (개별 탭 드래그 시)
+        // 실측 DOM 탭 경계 기반 정밀 탭 삽입 스냅 보정 및 가장자리 자동 스크롤 (개별 탭 드래그 시: 그리드 그룹 및 플로팅 창 공통, SPEC 43)
         if (!isGroupDrag && hit.kind === 'tab-bar' && hit.groupId) {
           const tabListEl = tabListDomRefs.current[hit.groupId];
+          let hostLeft = 0;
+          let hostWidth = 0;
           const gRect = groupRects[hit.groupId];
-          if (tabListEl && gRect) {
-            applyTabDragEdgeAutoScroll(tabListEl, clientX);
-            const tabChildren = tabListEl.children;
-            const tabCount = tabChildren.length;
-            let measuredIdx = tabCount;
-            let indicatorClientX = gRect.left + mainRect.left + 6;
+          if (gRect) {
+            hostLeft = gRect.left;
+            hostWidth = gRect.width;
+          } else if (liveStateRef.current.floatingGroups) {
+            for (
+              let i = 0;
+              i < liveStateRef.current.floatingGroups.length;
+              i++
+            ) {
+              const fg = liveStateRef.current.floatingGroups[i];
+              if (fg.id === hit.groupId) {
+                hostLeft = fg.left;
+                hostWidth = fg.width;
+                break;
+              }
+            }
+          }
 
-            if (tabCount > 0) {
-              for (let i = 0; i < tabCount; i++) {
-                const tabEl = tabChildren[i] as HTMLElement;
-                const tr = tabEl.getBoundingClientRect();
-                const midX = tr.left + tr.width * 0.5;
-                if (clientX < midX) {
-                  measuredIdx = i;
-                  indicatorClientX = tr.left - 2;
-                  break;
-                }
-                if (i === tabCount - 1) {
-                  measuredIdx = tabCount;
-                  indicatorClientX = tr.right + 1;
-                }
+          if (tabListEl && hostWidth > 0) {
+            applyTabDragEdgeAutoScroll(tabListEl, clientX);
+            const rawChildren = tabListEl.children;
+            let tabIdx = 0;
+            let measuredIdx = 0;
+            let indicatorClientX = hostLeft + mainRect.left + 6;
+            let foundBefore = false;
+
+            for (let i = 0; i < rawChildren.length; i++) {
+              const childEl = rawChildren[i] as HTMLElement;
+              if (childEl.getAttribute('data-reddokia-tab') !== 'true') {
+                continue;
+              }
+              const tr = childEl.getBoundingClientRect();
+              const midX = tr.left + tr.width * 0.5;
+              if (!foundBefore && clientX < midX) {
+                measuredIdx = tabIdx;
+                indicatorClientX = tr.left - 2;
+                foundBefore = true;
+              }
+              tabIdx += 1;
+              if (!foundBefore) {
+                measuredIdx = tabIdx;
+                indicatorClientX = tr.right + 1;
               }
             }
 
             hit.tabInsertIndex = measuredIdx;
             const clampedLocalX = Math.max(
-              gRect.left + 2,
+              hostLeft + 2,
               Math.min(
-                gRect.left + gRect.width - 6,
+                hostLeft + hostWidth - 6,
                 Math.round(indicatorClientX - mainRect.left)
               )
             );
@@ -340,15 +363,7 @@ export function useDockDragSession({
         evaluateDragAtPointer(lastClientX, lastClientY, isAltPressed);
       };
 
-      const onKeyChange = (keyEvent: KeyboardEvent) => {
-        if (!isDragging) return;
-        if (keyEvent.key === 'Alt' && keyEvent.altKey !== isAltPressed) {
-          isAltPressed = keyEvent.altKey;
-          evaluateDragAtPointer(lastClientX, lastClientY, isAltPressed);
-        }
-      };
-
-      const onPointerUp = () => {
+      const hideDragOverlaysAndCleanup = () => {
         window.removeEventListener('pointermove', onPointerMove);
         window.removeEventListener('pointerup', onPointerUp);
         window.removeEventListener('keydown', onKeyChange);
@@ -370,6 +385,27 @@ export function useDockDragSession({
         }
         const ghostEl = dragGhostDomRef.current;
         if (ghostEl) ghostEl.style.display = 'none';
+      };
+
+      const onKeyChange = (keyEvent: KeyboardEvent) => {
+        if (!isDragging) return;
+        // SPEC 43: Escape 키 입력 시 진행 중인 드래그 도킹 세션을 즉시 취소하고 원상 복구
+        if (keyEvent.key === 'Escape' && keyEvent.type === 'keydown') {
+          keyEvent.preventDefault();
+          keyEvent.stopPropagation();
+          isDragging = false;
+          hideDragOverlaysAndCleanup();
+          setDraggingTabInfo(null);
+          return;
+        }
+        if (keyEvent.key === 'Alt' && keyEvent.altKey !== isAltPressed) {
+          isAltPressed = keyEvent.altKey;
+          evaluateDragAtPointer(lastClientX, lastClientY, isAltPressed);
+        }
+      };
+
+      const onPointerUp = () => {
+        hideDragOverlaysAndCleanup();
 
         if (!isDragging) return;
         setDraggingTabInfo(null);
@@ -498,6 +534,88 @@ export function useDockDragSession({
           const targetGroupId = hit.groupId;
           const targetIndex = hit.tabInsertIndex;
           setLayoutState(prev => {
+            const isTargetFloating = Boolean(
+              prev.floatingGroups?.some(fg => fg.id === targetGroupId)
+            );
+            if (isTargetFloating && prev.floatingGroups) {
+              const nextRoot = closeViewByIdInTree(
+                prev.rootGrid,
+                viewId,
+                fallbackTreeFactory
+              );
+              let maxZ = 0;
+              for (let i = 0; i < prev.floatingGroups.length; i++) {
+                if (prev.floatingGroups[i].zOrder > maxZ) {
+                  maxZ = prev.floatingGroups[i].zOrder;
+                }
+              }
+              const nextFloating: RedDokiaFloatingGroup[] = [];
+              for (let i = 0; i < prev.floatingGroups.length; i++) {
+                const fg = prev.floatingGroups[i];
+                if (fg.id !== targetGroupId) {
+                  if (!fg.views.includes(viewId)) {
+                    nextFloating.push(fg);
+                  } else {
+                    const filtered = fg.views.filter(v => v !== viewId);
+                    if (filtered.length > 0) {
+                      nextFloating.push({
+                        ...fg,
+                        views: filtered,
+                        activeViewId:
+                          fg.activeViewId === viewId
+                            ? filtered[0]
+                            : fg.activeViewId
+                      });
+                    }
+                  }
+                  continue;
+                }
+
+                const existingIdx = fg.views.indexOf(viewId);
+                const copy = fg.views.filter(v => v !== viewId);
+                let adjustedIdx = targetIndex;
+                if (existingIdx !== -1 && existingIdx < targetIndex) {
+                  adjustedIdx = Math.max(0, targetIndex - 1);
+                }
+
+                let minIdx = 0;
+                let maxIdx = copy.length;
+                if (pinnedViewIds) {
+                  let pinnedCount = 0;
+                  for (let j = 0; j < copy.length; j++) {
+                    if (pinnedViewIds.has(copy[j])) {
+                      pinnedCount += 1;
+                    }
+                  }
+                  if (pinnedViewIds.has(viewId)) {
+                    maxIdx = pinnedCount;
+                  } else {
+                    minIdx = pinnedCount;
+                  }
+                }
+                const clampedIdx = Math.max(
+                  minIdx,
+                  Math.min(maxIdx, adjustedIdx)
+                );
+                copy.splice(clampedIdx, 0, viewId);
+                nextFloating.push({
+                  ...fg,
+                  views: copy,
+                  activeViewId: viewId,
+                  zOrder: maxZ + 1
+                });
+              }
+
+              return {
+                ...prev,
+                activeGroupId: targetGroupId,
+                maximizedGroupId: null,
+                rootGrid: nextRoot,
+                floatingGroups:
+                  nextFloating.length > 0 ? nextFloating : undefined
+              };
+            }
+
             const nextFloating = removeViewFromFloatingList(
               prev.floatingGroups,
               viewId

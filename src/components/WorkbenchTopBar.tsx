@@ -3,6 +3,7 @@ import { Redo2, RotateCcw, Search, Undo2 } from 'lucide-react';
 import type {
   LayoutOrientation,
   RedDokiaController,
+  RedDokiaLocaleStrings,
   RedDokiaTheme,
   RedDokiaViewSpec
 } from '../types';
@@ -29,6 +30,7 @@ export interface WorkbenchTopBarProps {
   resetLayout: () => void;
   onSelectTheme: (themeId: string) => void;
   onOpenCommandPalette: () => void;
+  localeStrings?: RedDokiaLocaleStrings;
   renderTopBarRight?: (props: { controller: RedDokiaController }) => React.ReactNode;
 }
 
@@ -53,6 +55,7 @@ export function WorkbenchTopBar({
   resetLayout,
   onSelectTheme,
   onOpenCommandPalette,
+  localeStrings,
   renderTopBarRight
 }: WorkbenchTopBarProps) {
   return (
@@ -128,7 +131,10 @@ export function WorkbenchTopBar({
                       >
                         <span className="rd-topbar__dropdown-label">
                           <Undo2 className="rd-icon-sm rd-icon-accent" />
-                          <span>레이아웃 실행 취소 (Undo)</span>
+                          <span>
+                            {localeStrings?.undoLayout ||
+                              '레이아웃 실행 취소 (Undo)'}
+                          </span>
                         </span>
                         <kbd className="rd-kbd">Alt+Z</kbd>
                       </button>
@@ -143,7 +149,10 @@ export function WorkbenchTopBar({
                       >
                         <span className="rd-topbar__dropdown-label">
                           <Redo2 className="rd-icon-sm rd-icon-accent" />
-                          <span>레이아웃 다시 실행 (Redo)</span>
+                          <span>
+                            {localeStrings?.redoLayout ||
+                              '레이아웃 다시 실행 (Redo)'}
+                          </span>
                         </span>
                         <kbd className="rd-kbd">Alt+Shift+Z</kbd>
                       </button>
@@ -156,7 +165,7 @@ export function WorkbenchTopBar({
                         }}
                         className="rd-topbar__dropdown-item"
                       >
-                        우측 분할 (Split Right)
+                        {localeStrings?.splitRight || '우측 분할 (Split Right)'}
                       </button>
                       <button
                         type="button"
@@ -166,7 +175,7 @@ export function WorkbenchTopBar({
                         }}
                         className="rd-topbar__dropdown-item"
                       >
-                        하단 분할 (Split Down)
+                        {localeStrings?.splitDown || '하단 분할 (Split Down)'}
                       </button>
                       <button
                         type="button"
@@ -176,7 +185,10 @@ export function WorkbenchTopBar({
                         }}
                         className="rd-topbar__dropdown-item"
                       >
-                        <span>그룹 최대화 토글 (Zen Mode)</span>
+                        <span>
+                          {localeStrings?.toggleZenMode ||
+                            '그룹 최대화 토글 (Zen Mode)'}
+                        </span>
                         <kbd className="rd-kbd">Shift+Esc</kbd>
                       </button>
                       <div className="rd-divider-h" />
@@ -189,7 +201,9 @@ export function WorkbenchTopBar({
                         className="rd-topbar__dropdown-item rd-topbar__dropdown-item--danger"
                       >
                         <RotateCcw className="rd-icon-sm" />
-                        <span>기본 레이아웃 초기화</span>
+                        <span>
+                          {localeStrings?.resetLayout || '기본 레이아웃 초기화'}
+                        </span>
                       </button>
                     </>
                   )}
@@ -211,7 +225,9 @@ export function WorkbenchTopBar({
         >
           <span className="rd-topbar__dropdown-label">
             <Search className="rd-icon-sm rd-icon-accent" />
-            <span className="rd-truncate">명령어 검색...</span>
+            <span className="rd-truncate">
+              {localeStrings?.searchCommandPlaceholder || '명령어 검색...'}
+            </span>
           </span>
           <kbd className="rd-kbd">Ctrl+K</kbd>
         </button>
@@ -240,7 +256,7 @@ export function WorkbenchTopBar({
             disabled={!canUndoLayout}
             onClick={undoLayout}
             className="rd-topbar__icon-btn ws-themed-muted"
-            title="레이아웃 실행 취소 (Alt+Z)"
+            title={localeStrings?.undoTooltip || '레이아웃 실행 취소 (Alt+Z)'}
           >
             <Undo2 className="rd-icon-sm" />
           </button>
@@ -249,7 +265,9 @@ export function WorkbenchTopBar({
             disabled={!canRedoLayout}
             onClick={redoLayout}
             className="rd-topbar__icon-btn ws-themed-muted"
-            title="레이아웃 다시 실행 (Alt+Shift+Z)"
+            title={
+              localeStrings?.redoTooltip || '레이아웃 다시 실행 (Alt+Shift+Z)'
+            }
           >
             <Redo2 className="rd-icon-sm" />
           </button>
@@ -259,7 +277,7 @@ export function WorkbenchTopBar({
           type="button"
           onClick={resetLayout}
           className="rd-topbar__icon-btn ws-themed-muted"
-          title="기본 레이아웃으로 초기화"
+          title={localeStrings?.resetLayoutTooltip || '기본 레이아웃으로 초기화'}
         >
           <RotateCcw className="rd-icon-sm" />
         </button>

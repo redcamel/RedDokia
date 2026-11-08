@@ -10,6 +10,7 @@ import type {
   RedDokiaLayoutNodeSchema,
   RedDokiaLayoutSchema,
   RedDokiaSplitSchema,
+  RedDokiaViewSpec,
   SplitNode
 } from '../types';
 
@@ -75,6 +76,10 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
         constraints: runtimeSplit.constraints || {
           minSize: s.minSize ?? (isCenter ? 180 : 150),
           maxSize: s.maxSize,
+          minWidth: s.minWidth,
+          maxWidth: s.maxWidth,
+          minHeight: s.minHeight,
+          maxHeight: s.maxHeight,
           priority: isCenter ? 'high' : 'normal',
           snap: s.snap !== undefined ? s.snap : !isCenter
         },
@@ -122,6 +127,10 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
       constraints: g.constraints || {
         minSize: g.minSize ?? (isCenterRoot ? 180 : 100),
         maxSize: g.maxSize,
+        minWidth: g.minWidth,
+        maxWidth: g.maxWidth,
+        minHeight: g.minHeight,
+        maxHeight: g.maxHeight,
         priority: isCenterRoot ? 'high' : isEdge ? 'fixed' : 'normal',
         snap: g.snap !== undefined ? g.snap : !isCenterRoot
       },
@@ -199,23 +208,48 @@ export function isSubtreeCollapsed(
 }
 
 /**
- * 중첩 분할 트리의 Bottom-Up 유효 최소 픽셀 크기를 계산합니다 (Zero-Allocation 재귀).
+ * 중첩 분할 트리의 축 방향(`horizontal` = 폭, `vertical` = 높이) Bottom-Up 유효 최소 픽셀 크기를 계산합니다 (SPEC 42, Zero-Allocation 재귀).
  */
 export function getEffectiveMinSize(
   node: LayoutNode,
-  parentOrientation: 'horizontal' | 'vertical'
+  parentOrientation: 'horizontal' | 'vertical',
+  viewsMap?: Record<string, RedDokiaViewSpec>,
+  edgeDrawerSlots?: Partial<Record<EdgeSlot, boolean>>
 ): number {
-  const explicitMin = node.constraints?.minSize || 90;
+  const c = node.constraints;
+  let explicitMin =
+    (parentOrientation === 'horizontal'
+      ? c?.minWidth ?? c?.minSize
+      : c?.minHeight ?? c?.minSize) || 90;
+
   if (node.type === 'group') {
+    if (viewsMap && node.activeViewId) {
+      const activeSpec = viewsMap[node.activeViewId];
+      if (activeSpec) {
+        const viewMin =
+          parentOrientation === 'horizontal'
+            ? activeSpec.minWidth
+            : activeSpec.minHeight;
+        if (viewMin !== undefined && viewMin > explicitMin) {
+          explicitMin = viewMin;
+        }
+      }
+    }
     return explicitMin;
   }
+
   const children = node.children;
   let computed = 0;
   const sameAxis = node.orientation === parentOrientation;
   for (let i = 0; i < children.length; i++) {
-    const c = children[i];
-    if (isSubtreeCollapsed(c)) continue;
-    const childMin = getEffectiveMinSize(c, node.orientation);
+    const child = children[i];
+    if (isSubtreeCollapsed(child, edgeDrawerSlots)) continue;
+    const childMin = getEffectiveMinSize(
+      child,
+      parentOrientation,
+      viewsMap,
+      edgeDrawerSlots
+    );
     if (sameAxis) {
       computed += childMin;
     } else if (childMin > computed) {
@@ -223,6 +257,43 @@ export function getEffectiveMinSize(
     }
   }
   return computed > explicitMin ? computed : explicitMin;
+}
+
+/**
+ * 노드 및 활성 뷰 스펙의 축 방향(`horizontal` = 폭, `vertical` = 높이) 유효 최대 픽셀 크기를 계산합니다 (SPEC 42).
+ */
+export function getEffectiveMaxSize(
+  node: LayoutNode,
+  parentOrientation: 'horizontal' | 'vertical',
+  viewsMap?: Record<string, RedDokiaViewSpec>,
+  edgeDrawerSlots?: Partial<Record<EdgeSlot, boolean>>
+): number {
+  const c = node.constraints;
+  let explicitMax =
+    (parentOrientation === 'horizontal'
+      ? c?.maxWidth ?? c?.maxSize
+      : c?.maxHeight ?? c?.maxSize) ?? 100000;
+
+  if (node.type === 'group' && viewsMap && node.activeViewId) {
+    const activeSpec = viewsMap[node.activeViewId];
+    if (activeSpec) {
+      const viewMax =
+        parentOrientation === 'horizontal'
+          ? activeSpec.maxWidth
+          : activeSpec.maxHeight;
+      if (viewMax !== undefined && viewMax < explicitMax) {
+        explicitMax = viewMax;
+      }
+    }
+  }
+
+  const minFloor = getEffectiveMinSize(
+    node,
+    parentOrientation,
+    viewsMap,
+    edgeDrawerSlots
+  );
+  return explicitMax < minFloor ? minFloor : explicitMax;
 }
 
 export function createFallbackCenterTree(): SplitNode {
@@ -520,10 +591,33 @@ export function openViewInDocumentGroupInTree(
   return { rootGrid: clone, activeGroupId: null, replacedViewId: null };
 }
 
+/**
+ * 그룹에서 활성 탭이 닫혔을 때 MRU(Most Recently Used) 포커스 히스토리 스택을 우선 조회하여
+ * 다음 활성 탭 ID를 결정하고, 일치하는 탭이 없으면 인접 인덱스 탭으로 폴백합니다 (SPEC 41).
+ */
+export function resolveNextActiveViewByMru(
+  remainingViews: readonly string[],
+  fallbackIdx: number,
+  mruViewIds?: readonly string[]
+): string | null {
+  if (remainingViews.length === 0) return null;
+  if (mruViewIds && mruViewIds.length > 0) {
+    for (let i = 0; i < mruViewIds.length; i++) {
+      const candidate = mruViewIds[i];
+      if (remainingViews.includes(candidate)) {
+        return candidate;
+      }
+    }
+  }
+  const clamped = Math.min(Math.max(0, fallbackIdx), remainingViews.length - 1);
+  return remainingViews[clamped] || remainingViews[0] || null;
+}
+
 export function closeViewByIdInTree(
   root: SplitNode,
   viewId: string,
-  fallbackFactory?: () => SplitNode
+  fallbackFactory?: () => SplitNode,
+  mruViewIds?: readonly string[]
 ): SplitNode {
   const clone = cloneLayoutTree(root);
 
@@ -533,7 +627,11 @@ export function closeViewByIdInTree(
       if (idx !== -1) {
         node.views.splice(idx, 1);
         if (node.activeViewId === viewId) {
-          node.activeViewId = node.views[Math.min(idx, node.views.length - 1)] || null;
+          node.activeViewId = resolveNextActiveViewByMru(
+            node.views,
+            idx,
+            mruViewIds
+          );
         }
       }
     } else {
@@ -585,6 +683,116 @@ export function closeOtherViewsInGroupInTree(
 
   walk(clone);
   return (normalizeTree(clone, true, fallbackFactory) as SplitNode) || clone;
+}
+
+/**
+ * 지정한 그룹 내에서 기준 탭(`pivotViewId`)의 오른쪽에 위치한 닫기 가능한 모든 탭을 일괄 닫습니다 (SPEC 41).
+ */
+export function closeViewsToRightInGroupInTree(
+  root: SplitNode,
+  groupId: string,
+  pivotViewId: string,
+  fallbackFactory?: () => SplitNode,
+  protectedViewIds?: ReadonlySet<string>,
+  mruViewIds?: readonly string[]
+): SplitNode {
+  const clone = cloneLayoutTree(root);
+
+  function walk(node: LayoutNode): boolean {
+    if (node.type === 'group' && node.id === groupId) {
+      const pivotIdx = node.views.indexOf(pivotViewId);
+      if (pivotIdx !== -1) {
+        const nextViews: string[] = [];
+        for (let i = 0; i < node.views.length; i++) {
+          const vId = node.views[i];
+          if (
+            i <= pivotIdx ||
+            (protectedViewIds && protectedViewIds.has(vId))
+          ) {
+            nextViews.push(vId);
+          }
+        }
+        node.views = nextViews;
+        if (!node.activeViewId || !nextViews.includes(node.activeViewId)) {
+          node.activeViewId =
+            resolveNextActiveViewByMru(nextViews, pivotIdx, mruViewIds) ||
+            pivotViewId;
+        }
+      }
+      return true;
+    }
+    if (node.type === 'split') {
+      for (let i = 0; i < node.children.length; i++) {
+        if (walk(node.children[i])) return true;
+      }
+    }
+    return false;
+  }
+
+  walk(clone);
+  return (normalizeTree(clone, true, fallbackFactory) as SplitNode) || clone;
+}
+
+/**
+ * 지정한 그룹 내에서 미저장(`dirty: true`) 상태가 아닌 저장 완료된 모든 탭을 일괄 닫습니다 (`keepViewIds`: `dirty || pinned || closable === false`, SPEC 41).
+ */
+export function closeSavedViewsInGroupInTree(
+  root: SplitNode,
+  groupId: string,
+  fallbackFactory?: () => SplitNode,
+  keepViewIds?: ReadonlySet<string>,
+  mruViewIds?: readonly string[]
+): SplitNode {
+  const clone = cloneLayoutTree(root);
+
+  function walk(node: LayoutNode): boolean {
+    if (node.type === 'group' && node.id === groupId) {
+      const nextViews: string[] = [];
+      for (let i = 0; i < node.views.length; i++) {
+        const vId = node.views[i];
+        if (keepViewIds && keepViewIds.has(vId)) {
+          nextViews.push(vId);
+        }
+      }
+      node.views = nextViews;
+      if (!node.activeViewId || !nextViews.includes(node.activeViewId)) {
+        node.activeViewId = resolveNextActiveViewByMru(
+          nextViews,
+          nextViews.length - 1,
+          mruViewIds
+        );
+      }
+      return true;
+    }
+    if (node.type === 'split') {
+      for (let i = 0; i < node.children.length; i++) {
+        if (walk(node.children[i])) return true;
+      }
+    }
+    return false;
+  }
+
+  walk(clone);
+  return (normalizeTree(clone, true, fallbackFactory) as SplitNode) || clone;
+}
+
+/**
+ * 지정한 그룹 내에서 보호된 탭(`pinned` / `closable === false`)을 제외한 모든 탭을 일괄 닫습니다 (SPEC 41).
+ */
+export function closeAllViewsInGroupInTree(
+  root: SplitNode,
+  groupId: string,
+  fallbackFactory?: () => SplitNode,
+  protectedViewIds?: ReadonlySet<string>,
+  mruViewIds?: readonly string[]
+): SplitNode {
+  return closeSavedViewsInGroupInTree(
+    root,
+    groupId,
+    fallbackFactory,
+    protectedViewIds,
+    mruViewIds
+  );
 }
 
 export function dockViewToTargetInTree(

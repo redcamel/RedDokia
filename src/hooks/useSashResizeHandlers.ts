@@ -3,6 +3,7 @@ import type {
   Rect,
   RedDokiaFloatingGroup,
   RedDokiaLayoutState,
+  RedDokiaViewSpec,
   SashGeometry,
   SashIntersectionGeometry,
   SolvedGeometry,
@@ -22,6 +23,7 @@ export interface UseSashResizeHandlersParams {
   containerSize: { width: number; height: number };
   islandGap: number;
   nodeRects: Record<string, Rect>;
+  views: Record<string, RedDokiaViewSpec>;
   liveTreeRef: React.MutableRefObject<SplitNode>;
   liveStateRef: React.MutableRefObject<RedDokiaLayoutState>;
   groupDomRefs: React.MutableRefObject<Record<string, HTMLElement | null>>;
@@ -41,6 +43,7 @@ export function useSashResizeHandlers({
   containerSize,
   islandGap,
   nodeRects,
+  views,
   liveTreeRef,
   liveStateRef,
   groupDomRefs,
@@ -75,7 +78,8 @@ export function useSashResizeHandlers({
         null,
         islandGap,
         workingFloating ?? liveStateRef.current.floatingGroups,
-        liveStateRef.current.edgeDrawerSlots
+        liveStateRef.current.edgeDrawerSlots,
+        views
       );
 
       const groupRects = fastGeometry.groupRects;
@@ -167,7 +171,9 @@ export function useSashResizeHandlers({
         workingTree,
         sash,
         nodeRects,
-        0
+        0,
+        views,
+        liveStateRef.current.edgeDrawerSlots
       );
       if (!session) return;
 
@@ -217,13 +223,17 @@ export function useSashResizeHandlers({
         workingTree,
         corner.horizSash,
         nodeRects,
-        0
+        0,
+        views,
+        liveStateRef.current.edgeDrawerSlots
       );
       const sessionY = prepareSashAxisSession(
         workingTree,
         corner.vertSash,
         nodeRects,
-        1
+        1,
+        views,
+        liveStateRef.current.edgeDrawerSlots
       );
       if (!sessionX && !sessionY) return;
 
@@ -291,7 +301,9 @@ export function useSashResizeHandlers({
         workingTree,
         sash,
         nodeRects,
-        0
+        0,
+        views,
+        liveStateRef.current.edgeDrawerSlots
       );
       if (!session) return;
 

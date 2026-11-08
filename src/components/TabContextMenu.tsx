@@ -12,6 +12,7 @@ import {
 import type {
   LayoutOrientation,
   RedDokiaController,
+  RedDokiaLocaleStrings,
   RedDokiaTabContextMenuItem,
   RedDokiaTabContextMenuProps,
   RedDokiaViewSpec
@@ -33,6 +34,10 @@ export interface TabContextMenuProps {
   togglePinView: (viewId: string) => void;
   closeViewById: (viewId: string) => void;
   closeOtherViewsInGroup: (groupId: string, keepViewId: string) => void;
+  closeViewsToRightInGroup?: (groupId: string, pivotViewId: string) => void;
+  closeSavedViewsInGroup?: (groupId: string) => void;
+  closeAllViewsInGroup?: (groupId: string) => void;
+  localeStrings?: RedDokiaLocaleStrings;
   quickSplitGroup: (
     groupId: string,
     direction: LayoutOrientation,
@@ -54,6 +59,10 @@ export function TabContextMenu({
   togglePinView,
   closeViewById,
   closeOtherViewsInGroup,
+  closeViewsToRightInGroup,
+  closeSavedViewsInGroup,
+  closeAllViewsInGroup,
+  localeStrings,
   quickSplitGroup,
   toggleMaximizeGroup,
   onStartRenameView,
@@ -90,7 +99,9 @@ export function TabContextMenu({
           className="rd-context-menu__item"
         >
           <Check className="rd-icon-sm rd-icon-teal" />
-          <span>정규 탭으로 유지 (Keep Open)</span>
+          <span>
+            {localeStrings?.keepOpenPreview || '정규 탭으로 유지 (Keep Open)'}
+          </span>
         </button>
       )}
       {onStartRenameView && viewSpec?.renamable !== false && (
@@ -103,7 +114,9 @@ export function TabContextMenu({
           className="rd-context-menu__item"
         >
           <Pencil className="rd-icon-sm rd-icon-teal" />
-          <span>탭 이름 변경 (Rename Tab)</span>
+          <span>
+            {localeStrings?.renameTab || '탭 이름 변경 (Rename Tab)'}
+          </span>
         </button>
       )}
       <button
@@ -117,8 +130,8 @@ export function TabContextMenu({
         <Pin className="rd-icon-sm rd-icon-teal" />
         <span>
           {viewSpec?.pinned
-            ? '탭 고정 해제 (Unpin Tab)'
-            : '탭 고정 (Pin Tab)'}
+            ? localeStrings?.unpinTab || '탭 고정 해제 (Unpin Tab)'
+            : localeStrings?.pinTab || '탭 고정 (Pin Tab)'}
         </span>
       </button>
       {viewSpec?.closable !== false && !viewSpec?.pinned && (
@@ -131,7 +144,7 @@ export function TabContextMenu({
           className="rd-context-menu__item rd-context-menu__item--danger"
         >
           <X className="rd-icon-sm rd-icon-danger" />
-          <span>탭 닫기 (Close)</span>
+          <span>{localeStrings?.closeTab || '탭 닫기 (Close)'}</span>
         </button>
       )}
       <button
@@ -143,8 +156,58 @@ export function TabContextMenu({
         className="rd-context-menu__item"
       >
         <X className="rd-icon-sm ws-themed-muted" />
-        <span>다른 탭 모두 닫기</span>
+        <span>
+          {localeStrings?.closeOtherTabs || '다른 탭 모두 닫기 (Close Others)'}
+        </span>
       </button>
+      {closeViewsToRightInGroup && (
+        <button
+          type="button"
+          onClick={() => {
+            closeViewsToRightInGroup(menu.groupId, menu.viewId);
+            onCloseMenu();
+          }}
+          className="rd-context-menu__item"
+        >
+          <X className="rd-icon-sm ws-themed-muted" />
+          <span>
+            {localeStrings?.closeTabsToRight ||
+              '우측 탭 모두 닫기 (Close to the Right)'}
+          </span>
+        </button>
+      )}
+      {closeSavedViewsInGroup && (
+        <button
+          type="button"
+          onClick={() => {
+            closeSavedViewsInGroup(menu.groupId);
+            onCloseMenu();
+          }}
+          className="rd-context-menu__item"
+        >
+          <X className="rd-icon-sm ws-themed-muted" />
+          <span>
+            {localeStrings?.closeSavedTabs ||
+              '저장된 탭 모두 닫기 (Close Saved)'}
+          </span>
+        </button>
+      )}
+      {closeAllViewsInGroup && (
+        <button
+          type="button"
+          onClick={() => {
+            closeAllViewsInGroup(menu.groupId);
+            onCloseMenu();
+          }}
+          className="rd-context-menu__item rd-context-menu__item--danger"
+        >
+          <X className="rd-icon-sm rd-icon-danger" />
+          <span>
+            {localeStrings?.closeAllTabs ||
+              '이 그룹의 모든 탭 닫기 (Close All)'}
+          </span>
+        </button>
+      )}
       <div className="rd-divider-h" />
       <button
         type="button"
@@ -155,7 +218,7 @@ export function TabContextMenu({
         className="rd-context-menu__item"
       >
         <Columns className="rd-icon-sm rd-icon-teal" />
-        <span>우측으로 분할 이동</span>
+        <span>{localeStrings?.splitRightMove || '우측으로 분할 이동'}</span>
       </button>
       <button
         type="button"
@@ -166,7 +229,7 @@ export function TabContextMenu({
         className="rd-context-menu__item"
       >
         <Rows className="rd-icon-sm rd-icon-teal" />
-        <span>하단으로 분할 이동</span>
+        <span>{localeStrings?.splitDownMove || '하단으로 분할 이동'}</span>
       </button>
       <div className="rd-divider-h" />
       {menu.groupId.startsWith('float-') ? (
@@ -179,7 +242,9 @@ export function TabContextMenu({
           className="rd-context-menu__item"
         >
           <ExternalLink className="rd-icon-sm rd-icon-teal" />
-          <span>그리드로 다시 도킹 (Re-dock)</span>
+          <span>
+            {localeStrings?.redockToGrid || '그리드로 다시 도킹 (Re-dock)'}
+          </span>
         </button>
       ) : (
         <button
@@ -191,7 +256,9 @@ export function TabContextMenu({
           className="rd-context-menu__item"
         >
           <ExternalLink className="rd-icon-sm rd-icon-amber" />
-          <span>플로팅 창으로 분리 (Float)</span>
+          <span>
+            {localeStrings?.floatWindow || '플로팅 창으로 분리 (Float)'}
+          </span>
         </button>
       )}
       <button
@@ -203,7 +270,9 @@ export function TabContextMenu({
         className="rd-context-menu__item"
       >
         <ExternalLink className="rd-icon-sm rd-icon-emerald" />
-        <span>새 브라우저 창으로 팝아웃 (Pop-out)</span>
+        <span>
+          {localeStrings?.popoutWindow || '새 브라우저 창으로 팝아웃 (Pop-out)'}
+        </span>
       </button>
       {!menu.groupId.startsWith('float-') && (
         <button
@@ -215,7 +284,9 @@ export function TabContextMenu({
           className="rd-context-menu__item"
         >
           <Maximize2 className="rd-icon-sm rd-icon-accent" />
-          <span>그룹 최대화 / 복원</span>
+          <span>
+            {localeStrings?.maximizeRestoreGroup || '그룹 최대화 / 복원'}
+          </span>
         </button>
       )}
 

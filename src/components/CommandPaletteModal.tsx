@@ -1,6 +1,6 @@
 import React from 'react';
 import { Command } from 'lucide-react';
-import type { RedDokiaCommandItem } from '../types';
+import type { RedDokiaCommandItem, RedDokiaLocaleStrings } from '../types';
 
 export interface CommandPaletteModalProps {
   query: string;
@@ -8,6 +8,7 @@ export interface CommandPaletteModalProps {
   selectedIdx: number;
   setSelectedIdx: React.Dispatch<React.SetStateAction<number>>;
   filteredCommands: RedDokiaCommandItem[];
+  localeStrings?: RedDokiaLocaleStrings;
   onClose: () => void;
 }
 
@@ -17,6 +18,7 @@ export function CommandPaletteModal({
   selectedIdx,
   setSelectedIdx,
   filteredCommands,
+  localeStrings,
   onClose
 }: CommandPaletteModalProps) {
   return (
@@ -58,7 +60,10 @@ export function CommandPaletteModal({
                 onClose();
               }
             }}
-            placeholder="명령어, 뷰 이름, 테마 검색... (Enter 실행, Esc 닫기)"
+            placeholder={
+              localeStrings?.palettePlaceholder ||
+              '명령어, 뷰 이름, 테마 검색... (Enter 실행, Esc 닫기)'
+            }
             className="rd-palette__input"
           />
           <kbd className="rd-kbd">ESC</kbd>
@@ -66,7 +71,7 @@ export function CommandPaletteModal({
         <div className="rd-palette__list">
           {filteredCommands.length === 0 ? (
             <div className="rd-palette__empty">
-              일치하는 명령어가 없습니다.
+              {localeStrings?.paletteEmpty || '일치하는 명령어가 없습니다.'}
             </div>
           ) : (
             filteredCommands.map((cmd, idx) => (

@@ -1,0 +1,167 @@
+import type { RedDokiaLocale, RedDokiaLocaleStrings } from '../types';
+
+export const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
+  // TopBar
+  menuView: 'View',
+  menuLayout: 'Layout',
+  undoLayout: '레이아웃 실행 취소 (Undo)',
+  redoLayout: '레이아웃 다시 실행 (Redo)',
+  splitRight: '우측 분할 (Split Right)',
+  splitDown: '하단 분할 (Split Down)',
+  toggleZenMode: '그룹 최대화 토글 (Zen Mode)',
+  resetLayout: '기본 레이아웃 초기화',
+  searchCommandPlaceholder: '명령어 검색...',
+  resetLayoutTooltip: '기본 레이아웃으로 초기화',
+  undoTooltip: '레이아웃 실행 취소 (Alt+Z)',
+  redoTooltip: '레이아웃 다시 실행 (Alt+Shift+Z)',
+
+  // Group Header & Tab
+  groupDragTooltip:
+    '드래그하여 이 그룹 전체 이동 또는 다른 그룹과 위치 맞바꾸기 (Group Drag & Swap)',
+  tabDragTooltip: '드래그하여 도킹/순서 변경 · 휠클릭 닫기 · 우클릭 메뉴',
+  previewTabTooltip: '프리뷰 탭 (더블클릭하여 정규 탭으로 유지 · 우클릭 메뉴)',
+  pinnedTooltip: '고정됨 (클릭하여 고정 해제)',
+  dirtyClosableTooltip: '저장되지 않은 변경사항 (클릭하여 닫기)',
+  dirtyTooltip: '저장되지 않은 변경사항',
+  closeTabTooltip: '탭 닫기',
+  overflowTabsTooltip: '열려 있는 전체 탭 목록 보기',
+  splitRightHeaderTooltip: '우측으로 빠른 분할 (Split Right)',
+  maximizeGroupTooltip: '그룹 최대화 (Maximize Group)',
+  restoreGroupTooltip: '그룹 크기 복원 (Restore Group)',
+  collapsePanelTooltip: '패널 접기',
+  drawerActiveTooltip:
+    '현재 Slide-Over 드로어 모드 (클릭하여 그리드 고정 도킹으로 전환)',
+  drawerInactiveTooltip:
+    '현재 그리드 고정 도킹 모드 (클릭하여 Slide-Over 오버레이 드로어로 전환)',
+  emptyCenterMessage:
+    '모든 문서를 닫아도 중앙 컨텐츠 공간은 항상 유지됩니다',
+
+  // Tab Context Menu
+  keepOpenPreview: '정규 탭으로 유지 (Keep Open)',
+  renameTab: '탭 이름 변경 (Rename Tab)',
+  pinTab: '탭 고정 (Pin Tab)',
+  unpinTab: '탭 고정 해제 (Unpin Tab)',
+  closeTab: '탭 닫기 (Close)',
+  closeOtherTabs: '다른 탭 모두 닫기 (Close Others)',
+  closeTabsToRight: '우측 탭 모두 닫기 (Close to the Right)',
+  closeSavedTabs: '저장된 탭 모두 닫기 (Close Saved)',
+  closeAllTabs: '이 그룹의 모든 탭 닫기 (Close All)',
+  splitRightMove: '우측으로 분할 이동',
+  splitDownMove: '하단으로 분할 이동',
+  redockToGrid: '그리드로 다시 도킹 (Re-dock)',
+  floatWindow: '플로팅 창으로 분리 (Float)',
+  popoutWindow: '새 브라우저 창으로 팝아웃 (Pop-out)',
+  maximizeRestoreGroup: '그룹 최대화 / 복원',
+
+  // Command Palette
+  palettePlaceholder: '명령어, 뷰 이름, 테마 검색... (Enter 실행, Esc 닫기)',
+  paletteEmpty: '일치하는 명령어가 없습니다.',
+
+  // Floating & Popout
+  popoutButton: 'Pop-out',
+  dockButton: 'Dock',
+  dockBackToMainWindow: 'Dock Back to Main Window',
+
+  // StatusBar
+  statusBarActive: 'Active',
+  statusBarPanels: 'Panels',
+  statusBarBottom: 'Bottom',
+
+  // Toast Messages
+  toastLayoutReset: '레이아웃이 기본 상태로 초기화되었습니다.',
+  toastNoSplitTab: '분할할 추가 탭이 없습니다.',
+  toastGroupSwapped: '두 그룹의 위치가 맞바뀌었습니다 (Swapped).',
+  toastDragCancelled: '드래그 도킹이 취소되었습니다 (Esc).'
+};
+
+export const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
+  // TopBar
+  menuView: 'View',
+  menuLayout: 'Layout',
+  undoLayout: 'Undo Layout',
+  redoLayout: 'Redo Layout',
+  splitRight: 'Split Right',
+  splitDown: 'Split Down',
+  toggleZenMode: 'Toggle Maximize Group (Zen Mode)',
+  resetLayout: 'Reset Default Layout',
+  searchCommandPlaceholder: 'Search commands...',
+  resetLayoutTooltip: 'Reset to default layout',
+  undoTooltip: 'Undo Layout (Alt+Z)',
+  redoTooltip: 'Redo Layout (Alt+Shift+Z)',
+
+  // Group Header & Tab
+  groupDragTooltip:
+    'Drag to move entire group or swap with another group',
+  tabDragTooltip: 'Drag to dock/reorder · Middle-click to close · Right-click menu',
+  previewTabTooltip: 'Preview tab (Double-click to keep open · Right-click menu)',
+  pinnedTooltip: 'Pinned (Click to unpin)',
+  dirtyClosableTooltip: 'Unsaved changes (Click to close)',
+  dirtyTooltip: 'Unsaved changes',
+  closeTabTooltip: 'Close Tab',
+  overflowTabsTooltip: 'Show all open tabs',
+  splitRightHeaderTooltip: 'Split Right',
+  maximizeGroupTooltip: 'Maximize Group',
+  restoreGroupTooltip: 'Restore Group',
+  collapsePanelTooltip: 'Collapse Panel',
+  drawerActiveTooltip:
+    'Slide-Over Drawer Mode (Click to switch to Grid Dock)',
+  drawerInactiveTooltip:
+    'Grid Dock Mode (Click to switch to Slide-Over Drawer)',
+  emptyCenterMessage:
+    'Center document area remains preserved even when all tabs are closed',
+
+  // Tab Context Menu
+  keepOpenPreview: 'Keep Open',
+  renameTab: 'Rename Tab',
+  pinTab: 'Pin Tab',
+  unpinTab: 'Unpin Tab',
+  closeTab: 'Close',
+  closeOtherTabs: 'Close Others',
+  closeTabsToRight: 'Close to the Right',
+  closeSavedTabs: 'Close Saved',
+  closeAllTabs: 'Close All',
+  splitRightMove: 'Move & Split Right',
+  splitDownMove: 'Move & Split Down',
+  redockToGrid: 'Re-dock to Grid',
+  floatWindow: 'Float Window',
+  popoutWindow: 'Pop-out to Browser Window',
+  maximizeRestoreGroup: 'Maximize / Restore Group',
+
+  // Command Palette
+  palettePlaceholder:
+    'Search commands, views, themes... (Enter to run, Esc to close)',
+  paletteEmpty: 'No matching commands found.',
+
+  // Floating & Popout
+  popoutButton: 'Pop-out',
+  dockButton: 'Dock',
+  dockBackToMainWindow: 'Dock Back to Main Window',
+
+  // StatusBar
+  statusBarActive: 'Active',
+  statusBarPanels: 'Panels',
+  statusBarBottom: 'Bottom',
+
+  // Toast Messages
+  toastLayoutReset: 'Layout has been reset to default.',
+  toastNoSplitTab: 'No additional tab available to split.',
+  toastGroupSwapped: 'Groups have been swapped.',
+  toastDragCancelled: 'Dock drag cancelled (Esc).'
+};
+
+export const REDDOKIA_LOCALES: Record<RedDokiaLocale, RedDokiaLocaleStrings> = {
+  ko: REDDOKIA_LOCALE_KO,
+  en: REDDOKIA_LOCALE_EN
+};
+
+export function resolveRedDokiaLocale(
+  locale: RedDokiaLocale = 'ko',
+  overrides?: Partial<RedDokiaLocaleStrings>
+): RedDokiaLocaleStrings {
+  const base = REDDOKIA_LOCALES[locale] || REDDOKIA_LOCALE_KO;
+  if (!overrides) return base;
+  return {
+    ...base,
+    ...overrides
+  };
+}

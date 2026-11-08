@@ -2,12 +2,14 @@ import React, { useCallback } from 'react';
 import type {
   FloatingResizeDirection,
   RedDokiaFloatingGroup,
-  RedDokiaLayoutState
+  RedDokiaLayoutState,
+  RedDokiaViewSpec
 } from '../types';
 import { TAB_HEADER_HEIGHT } from '../core/geometrySolver';
 
 export interface UseFloatingWindowHandlersParams {
   containerSize: { width: number; height: number };
+  views: Record<string, RedDokiaViewSpec>;
   floatingGroupDomRefs: React.MutableRefObject<Record<string, HTMLElement | null>>;
   viewDomRefs: React.MutableRefObject<Record<string, HTMLElement | null>>;
   setLayoutState: React.Dispatch<React.SetStateAction<RedDokiaLayoutState>>;
@@ -26,6 +28,7 @@ export interface UseFloatingWindowHandlersParams {
  */
 export function useFloatingWindowHandlers({
   containerSize,
+  views,
   floatingGroupDomRefs,
   viewDomRefs,
   setLayoutState,
@@ -160,8 +163,11 @@ export function useFloatingWindowHandlers({
       const initLeft = fg.left;
       const initW = fg.width;
       const initH = fg.height;
-      const minW = 240;
-      const minH = 160;
+      const activeSpec = fg.activeViewId ? views[fg.activeViewId] : undefined;
+      const minW = Math.max(240, activeSpec?.minWidth || 240);
+      const maxW = Math.max(minW, activeSpec?.maxWidth || 16384);
+      const minH = Math.max(160, activeSpec?.minHeight || 160);
+      const maxH = Math.max(minH, activeSpec?.maxHeight || 16384);
 
       let nextTop = initTop;
       let nextLeft = initLeft;
@@ -187,11 +193,12 @@ export function useFloatingWindowHandlers({
         if (hasE) {
           nextW = Math.max(
             minW,
-            Math.min(containerSize.width - initLeft, initW + dx)
+            Math.min(maxW, Math.min(containerSize.width - initLeft, initW + dx))
           );
         } else if (hasW) {
           const maxWestShift = initW - minW;
-          const clampedDx = Math.max(-initLeft, Math.min(maxWestShift, dx));
+          const minWestShift = Math.max(-initLeft, initW - maxW);
+          const clampedDx = Math.max(minWestShift, Math.min(maxWestShift, dx));
           nextLeft = initLeft + clampedDx;
           nextW = initW - clampedDx;
         }
@@ -199,11 +206,12 @@ export function useFloatingWindowHandlers({
         if (hasS) {
           nextH = Math.max(
             minH,
-            Math.min(containerSize.height - initTop, initH + dy)
+            Math.min(maxH, Math.min(containerSize.height - initTop, initH + dy))
           );
         } else if (hasN) {
           const maxNorthShift = initH - minH;
-          const clampedDy = Math.max(-initTop, Math.min(maxNorthShift, dy));
+          const minNorthShift = Math.max(-initTop, initH - maxH);
+          const clampedDy = Math.max(minNorthShift, Math.min(maxNorthShift, dy));
           nextTop = initTop + clampedDy;
           nextH = initH - clampedDy;
         }
@@ -258,6 +266,7 @@ export function useFloatingWindowHandlers({
     },
     [
       containerSize,
+      views,
       floatingGroupDomRefs,
       viewDomRefs,
       promoteFloatingWindowFocus,

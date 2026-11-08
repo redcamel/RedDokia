@@ -2,8 +2,10 @@ import React, { useEffect, useState } from 'react';
 import {
   Check,
   ChevronDown,
+  Columns,
   GripVertical,
   Layers,
+  Maximize2,
   Minimize2,
   Pin,
   X
@@ -11,7 +13,9 @@ import {
 import type {
   GroupGeometry,
   GroupNode,
+  LayoutOrientation,
   RedDokiaController,
+  RedDokiaLocaleStrings,
   RedDokiaTabRenderProps,
   RedDokiaViewSpec
 } from '../types';
@@ -35,6 +39,13 @@ export interface GridGroupViewProps {
   tabListDomRefs: React.MutableRefObject<Record<string, HTMLElement | null>>;
   onActivateGroup: (groupId: string) => void;
   onActivateTab: (groupId: string, viewId: string) => void;
+  quickSplitGroup?: (
+    groupId: string,
+    direction: LayoutOrientation,
+    explicitViewId?: string
+  ) => void;
+  showGroupHeaderActions?: boolean;
+  localeStrings?: RedDokiaLocaleStrings;
   toggleMaximizeGroup: (groupId?: string) => void;
   toggleGroupCollapse: (groupId: string) => void;
   togglePinView: (viewId: string) => void;
@@ -88,6 +99,9 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
   tabListDomRefs,
   onActivateGroup,
   onActivateTab,
+  quickSplitGroup,
+  showGroupHeaderActions = true,
+  localeStrings,
   toggleMaximizeGroup,
   toggleGroupCollapse,
   togglePinView,
@@ -153,7 +167,10 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                   true
                 );
               }}
-              title="드래그하여 이 그룹 전체 이동 또는 다른 그룹과 위치 맞바꾸기 (Group Drag & Swap)"
+              title={
+                localeStrings?.groupDragTooltip ||
+                '드래그하여 이 그룹 전체 이동 또는 다른 그룹과 위치 맞바꾸기 (Group Drag & Swap)'
+              }
               className="rd-tabbar__grip ws-themed-muted"
             >
               <GripVertical className="rd-icon-sm" />
@@ -370,8 +387,10 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                   }}
                   title={
                     isPreview
-                      ? '프리뷰 탭 (더블클릭하여 정규 탭으로 유지 · 우클릭 메뉴)'
-                      : '드래그하여 도킹/순서 변경 · 휠클릭 닫기 · 우클릭 메뉴'
+                      ? localeStrings?.previewTabTooltip ||
+                        '프리뷰 탭 (더블클릭하여 정규 탭으로 유지 · 우클릭 메뉴)'
+                      : localeStrings?.tabDragTooltip ||
+                        '드래그하여 도킹/순서 변경 · 휠클릭 닫기 · 우클릭 메뉴'
                   }
                   className={`rd-tab ${active ? 'rd-tab--active' : ''}`}
                 >
@@ -471,6 +490,55 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
               controller
             })}
 
+          {showGroupHeaderActions &&
+            !group.edgeSlot &&
+            group.views.length > 0 &&
+            !isMaximized &&
+            quickSplitGroup && (
+              <button
+                type="button"
+                onClick={e => {
+                  e.stopPropagation();
+                  quickSplitGroup(
+                    group.id,
+                    'horizontal',
+                    group.activeViewId || undefined
+                  );
+                }}
+                className="rd-tabbar__icon-btn ws-themed-muted"
+                title={
+                  localeStrings?.splitRightHeaderTooltip ||
+                  '우측으로 빠른 분할 (Split Right)'
+                }
+              >
+                <Columns className="rd-icon-sm" />
+              </button>
+            )}
+
+          {showGroupHeaderActions && group.views.length > 0 && (
+            <button
+              type="button"
+              onClick={e => {
+                e.stopPropagation();
+                toggleMaximizeGroup(group.id);
+              }}
+              className="rd-tabbar__icon-btn ws-themed-muted"
+              title={
+                isMaximized
+                  ? localeStrings?.restoreGroupTooltip ||
+                    '그룹 크기 복원 (Restore Group)'
+                  : localeStrings?.maximizeGroupTooltip ||
+                    '그룹 최대화 (Maximize Group)'
+              }
+            >
+              {isMaximized ? (
+                <Minimize2 className="rd-icon-sm" />
+              ) : (
+                <Maximize2 className="rd-icon-sm" />
+              )}
+            </button>
+          )}
+
           {group.edgeSlot && !isMaximized && (
             <button
               type="button"
@@ -485,8 +553,10 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
               }`}
               title={
                 isDrawer
-                  ? '현재 Slide-Over 드로어 모드 (클릭하여 그리드 고정 도킹으로 전환)'
-                  : '현재 그리드 고정 도킹 모드 (클릭하여 Slide-Over 오버레이 드로어로 전환)'
+                  ? localeStrings?.drawerActiveTooltip ||
+                    '현재 Slide-Over 드로어 모드 (클릭하여 그리드 고정 도킹으로 전환)'
+                  : localeStrings?.drawerInactiveTooltip ||
+                    '현재 그리드 고정 도킹 모드 (클릭하여 Slide-Over 오버레이 드로어로 전환)'
               }
             >
               <Layers className="rd-icon-sm" />
@@ -501,7 +571,7 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                 toggleGroupCollapse(group.id);
               }}
               className="rd-tabbar__icon-btn ws-themed-muted"
-              title="패널 접기"
+              title={localeStrings?.collapsePanelTooltip || '패널 접기'}
             >
               <Minimize2 className="rd-icon-sm" />
             </button>
@@ -517,7 +587,8 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
           ) : (
             <div className="ws-themed-popover rd-group__empty-card">
               <div className="rd-group__empty-title">
-                모든 문서를 닫아도 중앙 컨텐츠 공간은 항상 유지됩니다
+                {localeStrings?.emptyCenterMessage ||
+                  '모든 문서를 닫아도 중앙 컨텐츠 공간은 항상 유지됩니다'}
               </div>
             </div>
           )}

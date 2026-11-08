@@ -4,6 +4,7 @@ import type {
   FloatingResizeDirection,
   RedDokiaController,
   RedDokiaFloatingGroup,
+  RedDokiaLocaleStrings,
   RedDokiaTabRenderProps,
   RedDokiaViewSpec
 } from '../types';
@@ -22,6 +23,8 @@ export interface FloatingWindowLayerProps {
   controller: RedDokiaController;
   renderTab?: (props: RedDokiaTabRenderProps) => React.ReactNode;
   floatingGroupDomRefs: React.MutableRefObject<Record<string, HTMLElement | null>>;
+  tabListDomRefs?: React.MutableRefObject<Record<string, HTMLElement | null>>;
+  localeStrings?: RedDokiaLocaleStrings;
   promoteFloatingWindowFocus: (floatingId: string) => void;
   handleFloatingWindowMoveDown: (
     e: React.PointerEvent<HTMLDivElement>,
@@ -60,6 +63,8 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
   controller,
   renderTab,
   floatingGroupDomRefs,
+  tabListDomRefs,
+  localeStrings,
   promoteFloatingWindowFocus,
   handleFloatingWindowMoveDown,
   handleFloatingWindowResizeDown,
@@ -117,7 +122,12 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
               className="ws-themed-tabbar rd-tabbar rd-tabbar--draggable"
             >
               <div
-                ref={el => syncTabListScrollIndicators(el)}
+                ref={el => {
+                  if (tabListDomRefs) {
+                    tabListDomRefs.current[fg.id] = el;
+                  }
+                  syncTabListScrollIndicators(el);
+                }}
                 onScroll={e => syncTabListScrollIndicators(e.currentTarget)}
                 role="tablist"
                 aria-label={fg.id}
@@ -333,10 +343,13 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                     onClick={() => {
                       if (fg.activeViewId) popoutView(fg.activeViewId);
                     }}
-                    title="별도 OS 브라우저 창으로 분리 (Multi-Monitor Pop-out)"
+                    title={
+                      localeStrings?.popoutWindow ||
+                      '별도 OS 브라우저 창으로 분리 (Multi-Monitor Pop-out)'
+                    }
                     className="rd-tabbar__pill-btn rd-tabbar__pill-btn--teal"
                   >
-                    Pop-out
+                    {localeStrings?.popoutButton || 'Pop-out'}
                   </button>
                 )}
                 <button
@@ -346,10 +359,13 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                       openViewInDocumentGroup(fg.activeViewId);
                     }
                   }}
-                  title="활성 탭을 그리드로 다시 도킹 (Re-dock to Grid)"
+                  title={
+                    localeStrings?.redockToGrid ||
+                    '활성 탭을 그리드로 다시 도킹 (Re-dock to Grid)'
+                  }
                   className="rd-tabbar__pill-btn rd-tabbar__pill-btn--accent"
                 >
-                  Dock
+                  {localeStrings?.dockButton || 'Dock'}
                 </button>
                 {fg.activeViewId &&
                   views[fg.activeViewId]?.closable !== false &&

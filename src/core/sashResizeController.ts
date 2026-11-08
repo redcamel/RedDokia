@@ -1,5 +1,16 @@
-import type { LayoutNode, Rect, SashGeometry, SplitNode } from '../types';
-import { getEffectiveMinSize, isSubtreeCollapsed } from './treeOps';
+import type {
+  EdgeSlot,
+  LayoutNode,
+  Rect,
+  RedDokiaViewSpec,
+  SashGeometry,
+  SplitNode
+} from '../types';
+import {
+  getEffectiveMaxSize,
+  getEffectiveMinSize,
+  isSubtreeCollapsed
+} from './treeOps';
 
 /**
  * 1D Sash 및 2D Corner 교차점 리사이즈를 동시에 처리하기 위한
@@ -47,7 +58,9 @@ export function prepareSashAxisSession(
   workingTree: SplitNode,
   sash: SashGeometry,
   nodeRects: Record<string, Rect>,
-  axisSlot: 0 | 1 = 0
+  axisSlot: 0 | 1 = 0,
+  viewsMap?: Record<string, RedDokiaViewSpec>,
+  edgeDrawerSlots?: Partial<Record<EdgeSlot, boolean>>
 ): PreparedSashAxisSession | null {
   const targetSplit = findSplitById(workingTree, sash.splitId);
   if (!targetSplit) return null;
@@ -65,15 +78,25 @@ export function prepareSashAxisSession(
     if (c.id === sash.beforeId) beforeIdx = i;
     else if (c.id === sash.afterId) afterIdx = i;
 
-    const collapsed = isSubtreeCollapsed(c);
+    const collapsed = isSubtreeCollapsed(c, edgeDrawerSlots);
     const idx = slotOffset + i;
     _sashActiveMask[idx] = collapsed ? 0 : 1;
     const rect = nodeRects[c.id];
     const px = (rect ? (isHoriz ? rect.width : rect.height) : 0) || c.size || 220;
     _sashInitialPx[idx] = collapsed ? 0 : px;
     _sashNextPx[idx] = _sashInitialPx[idx];
-    _sashMinPx[idx] = getEffectiveMinSize(c, targetSplit.orientation);
-    _sashMaxPx[idx] = c.constraints?.maxSize || 16384;
+    _sashMinPx[idx] = getEffectiveMinSize(
+      c,
+      targetSplit.orientation,
+      viewsMap,
+      edgeDrawerSlots
+    );
+    _sashMaxPx[idx] = getEffectiveMaxSize(
+      c,
+      targetSplit.orientation,
+      viewsMap,
+      edgeDrawerSlots
+    );
   }
 
   if (beforeIdx === -1 || afterIdx === -1) return null;

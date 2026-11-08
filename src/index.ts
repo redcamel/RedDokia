@@ -2,6 +2,7 @@ import './styles/reddokia-lib.css';
 
 export * from './types';
 export * from './themes';
+export * from './locales';
 export * from './core/treeOps';
 export * from './core/snapshotSerializer';
 export * from './core/geometrySolver';
@@ -15,6 +16,7 @@ export * from './hooks/useWorkbenchCommands';
 export * from './hooks/useSashResizeHandlers';
 export * from './hooks/useFloatingWindowHandlers';
 export * from './hooks/useDockDragSession';
+export * from './hooks/useDrawerResizeHandlers';
 export * from './components/ViewIcon';
 export * from './components/WorkbenchTopBar';
 export * from './components/WorkbenchEdgeBar';

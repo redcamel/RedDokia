@@ -1,6 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import type { RedDokiaPopoutWindow, RedDokiaTheme } from '../types';
+import type {
+  RedDokiaLocaleStrings,
+  RedDokiaPopoutWindow,
+  RedDokiaTheme
+} from '../types';
 import { ViewIcon } from './ViewIcon';
 
 export interface PopoutWindowPortalProps {
@@ -9,6 +13,7 @@ export interface PopoutWindowPortalProps {
   icon?: string | React.ReactNode | React.ComponentType<{ className?: string }>;
   activeTheme: RedDokiaTheme;
   rootCssVars: React.CSSProperties;
+  localeStrings?: RedDokiaLocaleStrings;
   onDockBack: (viewId: string) => void;
   onPopoutResize: (viewId: string, width: number, height: number) => void;
   children: (dimensions: { width: number; height: number }) => React.ReactNode;
@@ -23,6 +28,7 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
   icon,
   activeTheme,
   rootCssVars,
+  localeStrings,
   onDockBack,
   onPopoutResize,
   children
@@ -128,7 +134,7 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
           onClick={() => onDockBack(popout.viewId)}
           className="rd-popout__dock-btn"
         >
-          Dock Back to Main Window
+          {localeStrings?.dockBackToMainWindow || 'Dock Back to Main Window'}
         </button>
       </header>
       <div className="ws-themed-editor rd-popout__body">
