@@ -296,6 +296,14 @@ export function useDockDragSession({
             if (wasHidden) {
               previewEl.style.transition = 'none';
             }
+            previewEl.setAttribute(
+              'data-preview-mode',
+              isSelfCenterNoOp
+                ? 'noop'
+                : hit.kind === 'tear-off-float'
+                  ? 'tearoff'
+                  : 'dock'
+            );
             previewEl.style.top = `${hit.previewRect.top}px`;
             previewEl.style.left = `${hit.previewRect.left}px`;
             previewEl.style.width = `${hit.previewRect.width}px`;

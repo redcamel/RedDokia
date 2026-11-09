@@ -246,7 +246,10 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                             e.stopPropagation();
                             togglePinView(vId);
                           }}
-                          title="고정됨 (클릭하여 고정 해제)"
+                          title={
+                            localeStrings?.pinnedTooltip ||
+                            '고정됨 (클릭하여 고정 해제)'
+                          }
                           className="rd-tab__btn rd-tab__btn--pin"
                         >
                           <Pin className="rd-icon-xs" />
@@ -259,7 +262,10 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                               e.stopPropagation();
                               closeViewById(vId);
                             }}
-                            title="저장되지 않은 변경사항 (클릭하여 닫기)"
+                            title={
+                              localeStrings?.dirtyClosableTooltip ||
+                              '저장되지 않은 변경사항 (클릭하여 닫기)'
+                            }
                             className="rd-tab__btn rd-tab__btn--dirty"
                           >
                             <span className="rd-tab__dirty-dot" />
@@ -267,7 +273,10 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                           </button>
                         ) : (
                           <span
-                            title="저장되지 않은 변경사항"
+                            title={
+                              localeStrings?.dirtyTooltip ||
+                              '저장되지 않은 변경사항'
+                            }
                             className="rd-tab__btn"
                           >
                             <span className="rd-tab__dirty-dot" />
@@ -281,7 +290,7 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                               e.stopPropagation();
                               closeViewById(vId);
                             }}
-                            title="탭 닫기"
+                            title={localeStrings?.closeTabTooltip || '탭 닫기'}
                             className="rd-tab__btn rd-tab__btn--close"
                           >
                             <X className="rd-icon-sm" />
@@ -574,7 +583,9 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                       onClick={() => {
                         if (fg.activeViewId) closeViewById(fg.activeViewId);
                       }}
-                      title="활성 플로팅 탭 닫기"
+                      title={
+                        localeStrings?.closeTabTooltip || '활성 플로팅 탭 닫기'
+                      }
                       className="rd-tabbar__icon-btn rd-tabbar__icon-btn--danger ws-themed-muted"
                     >
                       <X className="rd-icon-sm" />

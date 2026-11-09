@@ -131,12 +131,57 @@ export function TabContextMenu({
       8
     );
     setClampedPos(nextPos);
+    const firstBtn = el.querySelector(
+      'button:not(:disabled)'
+    ) as HTMLButtonElement | null;
+    firstBtn?.focus();
   }, [menu.x, menu.y, menu.viewId, menu.groupId]);
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      onCloseMenu();
+      return;
+    }
+    const el = menuDomRef.current;
+    if (!el) return;
+    const buttons = Array.from(
+      el.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')
+    );
+    if (buttons.length === 0) return;
+    const curIdx = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      e.stopPropagation();
+      const next = curIdx >= 0 ? (curIdx + 1) % buttons.length : 0;
+      buttons[next]?.focus();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      e.stopPropagation();
+      const next =
+        curIdx >= 0
+          ? (curIdx - 1 + buttons.length) % buttons.length
+          : buttons.length - 1;
+      buttons[next]?.focus();
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      e.stopPropagation();
+      buttons[0]?.focus();
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      e.stopPropagation();
+      buttons[buttons.length - 1]?.focus();
+    }
+  };
 
   return (
     <div
       ref={menuDomRef}
+      role="menu"
+      tabIndex={-1}
       onClick={e => e.stopPropagation()}
+      onKeyDown={handleKeyDown}
       style={{
         position: 'fixed',
         top: clampedPos.y,
@@ -210,6 +255,7 @@ export function TabContextMenu({
       )}
       <button
         type="button"
+        disabled={!hasMultiTabs}
         onClick={() => {
           closeOtherViewsInGroup(menu.groupId, menu.viewId);
           onCloseMenu();
@@ -224,6 +270,7 @@ export function TabContextMenu({
       {closeViewsToRightInGroup && (
         <button
           type="button"
+          disabled={!hasMultiTabs}
           onClick={() => {
             closeViewsToRightInGroup(menu.groupId, menu.viewId);
             onCloseMenu();
@@ -318,7 +365,10 @@ export function TabContextMenu({
               className="rd-context-menu__item"
             >
               <Layers className="rd-icon-sm rd-icon-teal" />
-              <span>이 플로팅 창 전체 그리드로 도킹 (Re-dock All)</span>
+              <span>
+                {localeStrings?.redockGroupToGrid ||
+                  '이 플로팅 창 전체 그리드로 도킹 (Re-dock All)'}
+              </span>
             </button>
           )}
         </>
@@ -347,7 +397,10 @@ export function TabContextMenu({
               className="rd-context-menu__item"
             >
               <Layers className="rd-icon-sm rd-icon-amber" />
-              <span>이 그룹 전체 플로팅 창으로 분리 (Float Group)</span>
+              <span>
+                {localeStrings?.floatGroupWindow ||
+                  '이 그룹 전체 플로팅 창으로 분리 (Float Group)'}
+              </span>
             </button>
           )}
         </>
@@ -375,7 +428,10 @@ export function TabContextMenu({
           className="rd-context-menu__item"
         >
           <ExternalLink className="rd-icon-sm rd-icon-emerald" />
-          <span>이 그룹 전체 팝아웃 창으로 분리 (Pop-out Group)</span>
+          <span>
+            {localeStrings?.popoutGroupWindow ||
+              '이 그룹 전체 팝아웃 창으로 분리 (Pop-out Group)'}
+          </span>
         </button>
       )}
       <button

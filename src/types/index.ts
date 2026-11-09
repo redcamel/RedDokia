@@ -735,6 +735,7 @@ export interface RedDokiaLocaleStrings {
   collapsePanelTooltip: string;
   drawerActiveTooltip: string;
   drawerInactiveTooltip: string;
+  lockedGroupTooltip?: string;
   emptyCenterMessage: string;
 
   // Tab Context Menu
@@ -750,8 +751,11 @@ export interface RedDokiaLocaleStrings {
   splitRightMove: string;
   splitDownMove: string;
   redockToGrid: string;
+  redockGroupToGrid?: string;
   floatWindow: string;
+  floatGroupWindow?: string;
   popoutWindow: string;
+  popoutGroupWindow?: string;
   maximizeRestoreGroup: string;
 
   // Command Palette

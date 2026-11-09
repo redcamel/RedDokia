@@ -35,6 +35,7 @@ export const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
     '현재 Slide-Over 드로어 모드 (클릭하여 그리드 고정 도킹으로 전환)',
   drawerInactiveTooltip:
     '현재 그리드 고정 도킹 모드 (클릭하여 Slide-Over 오버레이 드로어로 전환)',
+  lockedGroupTooltip: '외부 탭 드롭 잠금 활성화됨 (Locked Group)',
   emptyCenterMessage:
     '모든 문서를 닫아도 중앙 컨텐츠 공간은 항상 유지됩니다',
 
@@ -51,8 +52,11 @@ export const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
   splitRightMove: '우측으로 분할 이동',
   splitDownMove: '하단으로 분할 이동',
   redockToGrid: '그리드로 다시 도킹 (Re-dock)',
+  redockGroupToGrid: '이 플로팅 창 전체 그리드로 도킹 (Re-dock All)',
   floatWindow: '플로팅 창으로 분리 (Float)',
+  floatGroupWindow: '이 그룹 전체 플로팅 창으로 분리 (Float Group)',
   popoutWindow: '새 브라우저 창으로 팝아웃 (Pop-out)',
+  popoutGroupWindow: '이 그룹 전체 팝아웃 창으로 분리 (Pop-out Group)',
   maximizeRestoreGroup: '그룹 최대화 / 복원',
 
   // Command Palette
@@ -115,6 +119,7 @@ export const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
     'Slide-Over Drawer Mode (Click to switch to Grid Dock)',
   drawerInactiveTooltip:
     'Grid Dock Mode (Click to switch to Slide-Over Drawer)',
+  lockedGroupTooltip: 'External tab drop locked (Locked Group)',
   emptyCenterMessage:
     'Center document area remains preserved even when all tabs are closed',
 
@@ -131,8 +136,11 @@ export const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
   splitRightMove: 'Move & Split Right',
   splitDownMove: 'Move & Split Down',
   redockToGrid: 'Re-dock to Grid',
+  redockGroupToGrid: 'Re-dock All Tabs to Grid',
   floatWindow: 'Float Window',
+  floatGroupWindow: 'Float Entire Group',
   popoutWindow: 'Pop-out to Browser Window',
+  popoutGroupWindow: 'Pop-out Entire Group',
   maximizeRestoreGroup: 'Maximize / Restore Group',
 
   // Command Palette

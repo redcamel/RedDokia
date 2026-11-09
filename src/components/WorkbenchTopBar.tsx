@@ -95,7 +95,11 @@ export function WorkbenchTopBar({
                     : 'ws-themed-muted'
                 }`}
               >
-                <span>{menuKey}</span>
+                <span>
+                  {menuKey === 'View'
+                    ? localeStrings?.menuView || 'View'
+                    : localeStrings?.menuLayout || 'Layout'}
+                </span>
                 <ChevronDown className="rd-icon-xs" />
               </button>
               {openMenu === menuKey && (
@@ -250,6 +254,15 @@ export function WorkbenchTopBar({
 
       <div className="rd-topbar__right">
         {renderTopBarRight && renderTopBarRight({ controller })}
+
+        <button
+          type="button"
+          onClick={onOpenCommandPalette}
+          className="rd-topbar__search-icon-btn ws-themed-muted"
+          title="Command Palette (Ctrl+K)"
+        >
+          <Search className="rd-icon-sm rd-icon-accent" />
+        </button>
 
         <button
           type="button"

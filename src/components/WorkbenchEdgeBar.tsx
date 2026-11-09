@@ -11,6 +11,7 @@ export interface WorkbenchEdgeBarProps {
   side: 'left' | 'right';
   showEdgeBars: boolean;
   edgeBarsState: { left: boolean; right: boolean; bottom: boolean };
+  edgeDrawerSlots?: Partial<Record<EdgeSlot, boolean>>;
   edgeGroups: EdgeGroupsScanResult;
   views: Record<string, RedDokiaViewSpec>;
   isDraggingTab: boolean;
@@ -29,6 +30,7 @@ export function WorkbenchEdgeBar({
   side,
   showEdgeBars,
   edgeBarsState,
+  edgeDrawerSlots,
   edgeGroups,
   views,
   isDraggingTab,
@@ -51,55 +53,62 @@ export function WorkbenchEdgeBar({
     edgeGroup: GroupNode | null,
     slot: EdgeSlot,
     alignBottom = false
-  ) => (
-    <div
-      ref={el => {
-        edgeBucketDomRefs.current[slot] = el;
-      }}
-      className={`rd-edgebar__bucket ${
-        alignBottom ? 'rd-edgebar__bucket--bottom' : ''
-      } ${isDraggingTab ? 'rd-edgebar__bucket--droppable' : ''}`}
-    >
-      {edgeGroup &&
-        edgeGroup.views.map(vId => {
-          const v = views[vId];
-          const isActive = !edgeGroup.collapsed && edgeGroup.activeViewId === vId;
-          return (
-            <button
-              key={vId}
-              type="button"
-              onPointerDown={e => {
-                if (e.button === 0 && startDockDragSession) {
-                  startDockDragSession(e, vId, edgeGroup.id, false);
-                }
-              }}
-              onClick={() => {
-                if (onActivateOrToggleEdgeView) {
-                  onActivateOrToggleEdgeView(edgeGroup.id, vId);
-                } else {
-                  toggleGroupCollapse(edgeGroup.id);
-                }
-              }}
-              className={`rd-edgebar__btn ${
-                isActive ? 'rd-edgebar__btn--active' : 'ws-themed-muted'
-              }`}
-              title={v?.title || vId}
-            >
-              {isActive && (
-                <span
-                  className={`rd-edgebar__indicator ${
-                    isLeft
-                      ? 'rd-edgebar__indicator--left'
-                      : 'rd-edgebar__indicator--right'
-                  }`}
-                />
-              )}
-              <ViewIcon name={v?.icon} className="rd-icon-md" />
-            </button>
-          );
-        })}
-    </div>
-  );
+  ) => {
+    const isDrawerSlot = Boolean(edgeDrawerSlots?.[slot]);
+    return (
+      <div
+        ref={el => {
+          edgeBucketDomRefs.current[slot] = el;
+        }}
+        className={`rd-edgebar__bucket ${
+          alignBottom ? 'rd-edgebar__bucket--bottom' : ''
+        } ${isDraggingTab ? 'rd-edgebar__bucket--droppable' : ''}`}
+      >
+        {edgeGroup &&
+          edgeGroup.views.map(vId => {
+            const v = views[vId];
+            const isActive =
+              !edgeGroup.collapsed && edgeGroup.activeViewId === vId;
+            return (
+              <button
+                key={vId}
+                type="button"
+                onPointerDown={e => {
+                  if (e.button === 0 && startDockDragSession) {
+                    startDockDragSession(e, vId, edgeGroup.id, false);
+                  }
+                }}
+                onClick={() => {
+                  if (onActivateOrToggleEdgeView) {
+                    onActivateOrToggleEdgeView(edgeGroup.id, vId);
+                  } else {
+                    toggleGroupCollapse(edgeGroup.id);
+                  }
+                }}
+                className={`rd-edgebar__btn ${
+                  isActive ? 'rd-edgebar__btn--active' : 'ws-themed-muted'
+                } ${isDrawerSlot ? 'rd-edgebar__btn--drawer' : ''}`}
+                title={`${v?.title || vId}${isDrawerSlot ? ' (Drawer)' : ''}`}
+              >
+                {isActive && (
+                  <span
+                    className={`rd-edgebar__indicator ${
+                      isLeft
+                        ? 'rd-edgebar__indicator--left'
+                        : 'rd-edgebar__indicator--right'
+                    } ${isDrawerSlot ? 'rd-edgebar__indicator--drawer' : ''}`}
+                  />
+                )}
+                {isDrawerSlot && !isActive && (
+                  <span className="rd-edgebar__drawer-dot" />
+                )}
+                <ViewIcon name={v?.icon} className="rd-icon-md" />
+              </button>
+            );
+          })}
+      </div>
+    );
+  };
 
   const showSeparator =
     isDraggingTab ||

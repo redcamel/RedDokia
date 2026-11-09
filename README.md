@@ -1,56 +1,47 @@
-# RedDokia (`reddokia`)
+# RedDokia
 
-**현대적 웹 IDE, 3D WebGPU 스튜디오, AI 에이전트 워크벤치를 위한 초고성능 Zero-Unmount · Zero-Allocation · Zero-Tailwind 도킹 레이아웃 엔진**
-
----
-
-## 핵심 아키텍처 강점 (`SPEC 01 ~ SPEC 73`)
-
-1. **Zero-Tailwind 순수 `.rd-*` 스코프 CSS & CSS-First 테마 아키텍처 (`SPEC 18, 27, 39, 71, 72, 73`)**:
-   - 외부 CSS 프레임워크(Tailwind 등) 의존성이 **0**이며, `dist/style.css` 단일 스타일시트만으로 동작합니다.
-   - `.reddokia-root` 고우선순위 스코프 리셋과 `.rd-*` 고유 네임스페이스로 외부 호스트 애플리케이션의 전역 태그 스타일 침투 및 오염을 100% 차단합니다.
-   - 다크(`ws-islands`, `ws-darcula`) 및 라이트(`ws-light`, `ws-classic-light`) 4종 기본 테마에 엘리베이션 그림자 토큰(`--rd-shadow-*`, Islands 입체형 vs Classic/Darcula 플랫형 분리)과 WCAG AA 시맨틱 컬러 토큰(`--rd-color-*`)이 분리되어 있으며, 50종 이상의 내장 `ViewIcon` 레지스트리, 전역 `:focus-visible` 키보드 접근성 포커스 링, 그리고 모던 슬림 스크롤바(`6px`)를 제공합니다 (`SPEC 71, 72, 73`).
-2. **100% Cross-Window Zero-Unmount 단일 평면 뷰 포털 & 무손실 팝아웃 영속성 (`SPEC 10, 12, 20, 22, 34, 48, 52, 53, 56, 57, 58, 63, 65, 67, 72`)**:
-   - 모든 뷰(`RedDokiaViewSpec`)가 영구 DOM 호스트(`viewHostElementsRef`) 기반 단일 `createPortal`과 절대 좌표(`zIndex`)로 투영됩니다.
-   - 탭이 분할(Split), 그리드 이동, Slide-Over 드로어 전환, 플로팅(Floating) 윈도우 분리뿐 아니라 **멀티 모니터 OS 브라우저 팝아웃(`PopoutWindowPortal`, 단일 탭 `popoutView` 및 다중 탭 그룹 `popoutGroup`) 분리 및 복귀(`dockBackPopoutView`)를 거쳐도 React 언마운트가 단 1회도 발생하지 않아 WebGPU/WebGL `<canvas>`, `<iframe>`, 터미널 세션을 100% 보존**합니다.
-   - 그리드 그룹 최대화(Zen Mode) 상태에서도 플로팅 창의 뷰 콘텐츠가 공존하며(`SPEC 56`), Headerless 모드(`showHeader: false`) 4면 라운드 코너 자동 클리핑(`data-reddokia-headerless`)과 플로팅 창 접기(`collapsed`)·최대화(`maximized`) 상태별 외곽선 곡률 동기화를 지원합니다 (`SPEC 72`).
-3. **120fps Direct-DOM & Zero-Allocation 기하학/리사이즈 엔진 (`SPEC 13, 19, 37, 42, 46, 51, 56, 57, 72`)**:
-   - 정적 `TypedArray` 스크래치 버퍼와 In-Place 객체 재사용으로 1D Sash, 2D 십자 코너(`Corner Intersection`), 플로팅 8방향 핸들, Slide-Over 드로어 리사이즈 중 가비지 컬렉션(GC) 할당을 원천 차단하며, 120fps 고속 드래그 중에도 Sash 액센트 가이드라인이 깜빡이지 않도록 `data-dragging="true"` 상태를 고정합니다 (`SPEC 72`).
-   - 그룹·분할·개별 뷰 단위의 축별 픽셀 제약(`minWidth`, `maxWidth`, `minHeight`, `maxHeight`, `SPEC 42`), **뷰포트 리사이즈 시 픽셀 고정 사이드바(`fixed: true`, `SPEC 46`)**, 그리고 **접힌(`collapsed`) 형제 노드의 픽셀 스케일 자동 정규화(`SPEC 51`)**를 완벽히 지원합니다.
-4. **촉각적 도킹 UX · 고급 플로팅 제어 & 방향성 네비게이션 (`SPEC 32, 33, 36, 41, 43, 46, 47, 48, 51, 52, 53, 56, 57, 59, 61, 71, 72`)**:
-   - **5-Zone Visual Dock Compass & 실시간 픽셀 HUD**, **개별 탭 및 그룹 전체 Tear-Off Drag-to-Float (`floatView` / `floatGroup`, `SPEC 36, 46`)**, **다중 탭 플로팅 일괄 Re-dock (`redockFloatingGroup`, `SPEC 52`)**, **`Escape` 키 드래그 즉시 취소 (`SPEC 43`)**
-   - **좌·우 EdgeBar 및 하단 StatusBar 개별 뷰 스마트 탭 전환, 빈 버킷 구분선 자동 정리 및 탭 드래그 중 점선 드롭 슬롯 가이드라인 (`SPEC 51, 59, 72`)**
-   - **Headerless Chrome (`showHeader: false`) 및 드롭 잠금 (`locked: true`) 런타임 토글 (`setGroupOptions`, `SPEC 61, 63`)**, **비활성 탭의 숨겨진 닫기 버튼 오클릭(Ghost Click) 차단 (`pointer-events: none`, `SPEC 72`)**
-   - **MRU(Most Recently Used) 탭 포커스 복원 스택**, **일괄 닫기 4종(`Close Others / Close to the Right / Close Saved / Close All`)**, **컨텍스트 메뉴 뷰포트 경계 자동 클램핑 및 단축키 배지 (`SPEC 53, 71`)**, **커맨드 팔레트 키보드 탐색 자동 스크롤 (`scrollIntoView`, `SPEC 72`)**, **순수 구조 변경만 기록하는 30단계 레이아웃 타임머신 (`SPEC 29, 56`)**
-5. **선언형 4-File 역할 분리 표준 (`SPEC 70`) & 다국어(`i18n`) 내장 (`SPEC 44, 54`)**:
-   - **`layout.ts`** (순수 `RedDokiaLayoutSchema` 트리) + **`views.ts`** (순수 `RedDokiaViewSchema[]` 메타데이터 레지스트리, `.ts` 확장자로 인라인 JSX 원천 분리) + **`panels.tsx`** (독립 UI 렌더 컴포넌트) + **`index.tsx`** (`<RedDokiaWorkbench />` 조립 엔트리)의 깔끔한 4-File 아키텍처를 지원합니다.
-   - 풀스펙 IDE 쉘(`<RedDokiaWorkbench />`)과 순수 도킹 그리드 캔버스(`<RedDokiaGrid />`, `SPEC 54`), 그리고 런타임 한/영 다국어(`setLocale('ko' | 'en')`)를 내장하고 있습니다.
+웹 IDE, 3D 에디터, 데이터 워크벤치를 위한 **웹 도킹 레이아웃 라이브러리**입니다.
 
 ---
 
-## 빠른 시작 (Quick Start)
+## 주요 특징
+
+- **자유로운 패널 배치**: 드래그 앤 드롭을 통한 화면 분할(Split), 탭 이동, 사이드바 접기/펼치기, Slide-Over 드로어를 지원합니다.
+- **플로팅 및 멀티 모니터 팝아웃**: 패널을 화면 위 플로팅 창이나 별도의 브라우저 팝아웃 창으로 분리하고 다시 도킹할 수 있습니다.
+- **상태 유지**: 패널을 이동하거나 분리해도 내부 화면(3D 캔버스, 영상, 터미널 등)이 초기화되지 않고 그대로 유지됩니다.
+- **유연한 구성**: 상·하·좌·우 툴바와 커맨드 팔레트가 포함된 전체 워크벤치(`<RedDokiaWorkbench />`)와 도킹 그리드 단독 컴포넌트(`<RedDokiaGrid />`)를 모두 제공합니다.
+- **테마 및 다국어 기본 제공**: 다크/라이트 4종 기본 테마와 한국어/영어 다국어를 지원합니다.
+
+---
+
+## 설치 및 실행
 
 ```bash
 # 의존성 설치
 npm install
 
-# 개발 서버 실행 (라이브러리 + 문서 빌드 후 Vite 실행)
+# 개발 서버 실행
 npm run dev
 
-# 라이브러리 번들 빌드 (dist/)
+# 라이브러리 빌드 (dist/)
 npm run build:lib
 
-# 단위 테스트 실행 (Vitest 17개 스위트, 71개 테스트)
+# 테스트 실행
 npm test
 
-# 전체 프로덕션 빌드 (dist/ + docs/ + dist-example/)
+# 전체 프로덕션 빌드
 npm run build
 ```
 
-### 선언형 4-File 아키텍처 예제 (`SPEC 70`)
+---
+
+## 빠른 시작 (4-File 구조)
+
+RedDokia는 레이아웃 정의(`layout.ts`), 뷰 레지스트리(`views.ts`), 패널 UI(`panels.tsx`), 워크벤치 조립(`index.tsx`)을 분리하는 4-File 구조를 권장합니다.
+
+### 1. `layout.ts` — 레이아웃 트리 정의
 
 ```ts
-// 1. layout.ts — 순수 레이아웃 트리 정의 (Zero-JSX)
 import type { RedDokiaLayoutSchema } from 'reddokia';
 
 export const layout: RedDokiaLayoutSchema = {
@@ -63,8 +54,9 @@ export const layout: RedDokiaLayoutSchema = {
 };
 ```
 
+### 2. `views.ts` — 뷰 메타데이터 레지스트리
+
 ```ts
-// 2. views.ts — 순수 뷰 메타데이터 레지스트리 (.ts 확장자로 인라인 JSX 금지)
 import type { RedDokiaViewSchema } from 'reddokia';
 import { HierarchyPanel, ViewportPanel, InspectorPanel } from './panels';
 
@@ -75,8 +67,20 @@ export const views: RedDokiaViewSchema[] = [
 ];
 ```
 
+### 3. `panels.tsx` — 패널 UI 컴포넌트
+
 ```tsx
-// 3. index.tsx — 워크벤치 조립 엔트리
+import React from 'react';
+import type { RedDokiaPanelProps } from 'reddokia';
+
+export const HierarchyPanel: React.FC<RedDokiaPanelProps> = () => <div>Hierarchy</div>;
+export const ViewportPanel: React.FC<RedDokiaPanelProps> = () => <div>3D Viewport</div>;
+export const InspectorPanel: React.FC<RedDokiaPanelProps> = () => <div>Inspector</div>;
+```
+
+### 4. `index.tsx` — 워크벤치 엔트리
+
+```tsx
 import React, { useRef } from 'react';
 import { RedDokiaWorkbench, type RedDokiaController } from 'reddokia';
 import 'reddokia/style.css';
@@ -97,3 +101,47 @@ export function App() {
   );
 }
 ```
+
+---
+
+## 주요 API (`RedDokiaController`)
+
+`ref`를 통해 워크벤치 상태를 프로그래밍 방식으로 제어할 수 있습니다.
+
+| 메서드 | 설명 |
+| :--- | :--- |
+| `openView(viewId, options?)` | 뷰 열기 및 포커스 활성화 |
+| `closeView(viewId)` | 뷰 닫기 |
+| `splitGroup(groupId, direction, newViewId?)` | 그룹 수평/수직 분할 |
+| `floatView(viewId, rect?)` / `floatGroup(groupId, rect?)` | 탭 또는 그룹을 플로팅 창으로 분리 |
+| `redockFloatingGroup(floatingId)` | 플로팅 창을 그리드로 복귀 |
+| `popoutView(viewId)` / `popoutGroup(groupId)` | 브라우저 팝아웃 창으로 분리 |
+| `dockBackPopoutView(viewId)` | 팝아웃 창을 워크벤치로 복귀 |
+| `toggleMaximizeGroup(groupId)` | 그룹 최대화(Zen Mode) 토글 |
+| `setGroupOptions(groupId, { showHeader, locked })` | 그룹 헤더 표시 및 잠금 상태 변경 |
+| `saveLayout()` / `loadLayout(serialized)` | 레이아웃 직렬화 저장 및 복원 |
+| `undoLayout()` / `redoLayout()` | 레이아웃 구조 변경 실행 취소 / 다시 실행 |
+| `setTheme(themeId)` / `setLocale(locale)` | 테마 및 언어(`'ko' \| 'en'`) 변경 |
+
+---
+
+## 기본 단축키
+
+| 단축키 | 동작 |
+| :--- | :--- |
+| `Ctrl/Cmd + K` 또는 `Ctrl/Cmd + Shift + P` | 커맨드 팔레트 열기 |
+| `Alt + Shift + F` | 활성 그룹 최대화(Zen Mode) 토글 |
+| `Alt + Arrow (←/→/↑/↓)` | 인접 도킹 그룹으로 포커스 이동 |
+| `Ctrl/Cmd + Z` / `Ctrl/Cmd + Y` | 레이아웃 구조 Undo / Redo |
+
+---
+
+## 문서 안내
+
+상세한 아키텍처 및 API 명세는 `docs/` 디렉터리에서 확인할 수 있습니다.
+
+- [01. Product Requirements (PRD)](docs/01_PRODUCT_REQUIREMENTS_PRD.md)
+- [02. Core Engine Architecture](docs/02_CORE_ENGINE_ARCHITECTURE_SPEC.md)
+- [03. Public API Reference](docs/03_PUBLIC_API_REFERENCE.md)
+- [04. Theme & Styling Guide](docs/04_THEME_AND_STYLING_GUIDE.md)
+- [05. Scenario & Integration Guide](docs/05_SCENARIO_AND_INTEGRATION_GUIDE.md)

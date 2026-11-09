@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Pin, X } from 'lucide-react';
+import { AppWindow, Pin, X } from 'lucide-react';
 import type {
   RedDokiaLocaleStrings,
   RedDokiaPopoutWindow,
@@ -348,13 +348,37 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
               })}
             </div>
           ) : (
-            <>
-              <ViewIcon
-                name={icon}
-                className="rd-icon-sm rd-icon-accent"
-              />
-              <span className="rd-popout__title">{title}</span>
-            </>
+            (() => {
+              const singleSpec = views?.[popout.viewId];
+              return (
+                <>
+                  <ViewIcon
+                    name={icon}
+                    className="rd-icon-sm rd-icon-accent"
+                  />
+                  <span
+                    className={`rd-popout__title ${
+                      singleSpec?.preview ? 'rd-tab__title--preview' : ''
+                    }`}
+                  >
+                    {title}
+                  </span>
+                  {singleSpec?.badge !== undefined && singleSpec.badge !== '' && (
+                    <span className="rd-tab-badge">
+                      {singleSpec.badge}
+                    </span>
+                  )}
+                  {singleSpec?.pinned && (
+                    <span className="rd-tab__btn rd-tab__btn--pin">
+                      <Pin className="rd-icon-xs" />
+                    </span>
+                  )}
+                  {singleSpec?.dirty && (
+                    <span className="rd-tab__dirty-dot" />
+                  )}
+                </>
+              );
+            })()
           )}
         </div>
         <button
@@ -362,7 +386,10 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
           onClick={() => onDockBack(popout.viewId)}
           className="rd-popout__dock-btn"
         >
-          {localeStrings?.dockBackToMainWindow || 'Dock Back to Main Window'}
+          <AppWindow className="rd-icon-xs" />
+          <span>
+            {localeStrings?.dockBackToMainWindow || 'Dock Back to Main Window'}
+          </span>
         </button>
       </header>
       <div
