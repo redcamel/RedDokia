@@ -57,7 +57,7 @@ export default defineConfig({
           { text: 'NodeConstraints', link: '/api/interfaces/NodeConstraints' },
           { text: 'RedDokiaTheme', link: '/api/interfaces/RedDokiaTheme' },
           { text: 'RedDokiaCommandItem', link: '/api/interfaces/RedDokiaCommandItem' },
-          { text: 'REDDOKIA_THEMES', link: '/api/variables/REDDOKIA_THEMES' }
+          { text: 'REDDOKIA_BUILT_IN_THEMES', link: '/api/variables/REDDOKIA_BUILT_IN_THEMES' }
         ]
       },
       {
@@ -92,7 +92,7 @@ export default defineConfig({
           { text: 'reorderGroupViewInTree', link: '/api/functions/reorderGroupViewInTree' },
           { text: 'toggleEdgeSlotInTree', link: '/api/functions/toggleEdgeSlotInTree' },
           { text: 'equalizeSplitChildrenInTree', link: '/api/functions/equalizeSplitChildrenInTree' },
-          { text: 'deserializeLayoutTree', link: '/api/functions/deserializeLayoutTree' }
+          { text: 'reconcileRestoredTree', link: '/api/functions/reconcileRestoredTree' }
         ]
       }
     ],

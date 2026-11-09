@@ -43,11 +43,11 @@ export const views: RedDokiaViewSchema[] = [
 ```tsx
 // 3. panels.tsx
 import React from 'react';
-import type { RedDokiaPanelProps } from 'reddokia';
+import type { RedDokiaViewRenderProps } from 'reddokia';
 
-export const HierarchyPanel: React.FC<RedDokiaPanelProps> = () => <div>Hierarchy</div>;
-export const ViewportPanel: React.FC<RedDokiaPanelProps> = () => <div>Viewport</div>;
-export const InspectorPanel: React.FC<RedDokiaPanelProps> = () => <div>Inspector</div>;
+export const HierarchyPanel: React.FC<RedDokiaViewRenderProps> = () => <div>Hierarchy</div>;
+export const ViewportPanel: React.FC<RedDokiaViewRenderProps> = () => <div>Viewport</div>;
+export const InspectorPanel: React.FC<RedDokiaViewRenderProps> = () => <div>Inspector</div>;
 ```
 
 ```tsx
