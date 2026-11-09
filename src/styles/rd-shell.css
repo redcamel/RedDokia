@@ -35,12 +35,6 @@
   flex-shrink: 0;
 }
 
-.rd-icon-lg {
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-}
-
 .rd-icon-accent {
   color: var(--rd-accent);
 }
@@ -51,10 +45,6 @@
 
 .rd-icon-amber {
   color: var(--rd-color-warning);
-}
-
-.rd-icon-emerald {
-  color: var(--rd-color-success);
 }
 
 .rd-icon-danger {
@@ -823,16 +813,9 @@
   font-variant-numeric: tabular-nums;
 }
 
-.rd-statusbar__lg-sep {
-  display: none;
-}
-
 @media (min-width: 1024px) {
   .rd-statusbar__panels-badge {
     display: flex;
-  }
-  .rd-statusbar__lg-sep {
-    display: inline-block;
   }
 }
 

@@ -603,7 +603,7 @@ export type RedDokiaViewMetadataPatch<TParams = Record<string, any>> = Partial<
  */
 export interface RedDokiaLayoutState {
   /** 현재 선택된 테마 ID */
-  wsTheme: string;
+  themeId: string;
   /** 좌/우/하단 EdgeBar 표시 여부 */
   edgeBars: {
     left: boolean;
@@ -637,7 +637,7 @@ export interface RedDokiaSerializedSnapshot {
   /** 스토리지/스키마 버전 */
   version: string;
   /** 활성 테마 ID */
-  wsTheme: string;
+  themeId: string;
   /** 좌/우/하단 EdgeBar 표시 여부 */
   edgeBars: {
     left: boolean;
@@ -1117,7 +1117,7 @@ export interface RedDokiaWorkbenchProps {
   customTheme?: Partial<RedDokiaTheme>;
   /** 초기 테마 ID (기본값: `'dark'`) */
   defaultThemeId?: string;
-  /** 초기 활성 그룹 ID (기본값: `'group-editor-1'`) */
+  /** 초기 활성 그룹 ID (생략 시 `defaultLayout`의 `centerStage` 그룹 또는 첫 번째 그룹 ID 자동 선택) */
   defaultActiveGroupId?: string;
   /** 상단 헤더에 표시할 워크벤치 타이틀 */
   title?: string;

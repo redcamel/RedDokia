@@ -13,7 +13,6 @@ import { Check } from 'lucide-react';
 import type {
   DockZone,
   EdgeSlot,
-  GroupGeometry,
   LayoutNode,
   LayoutOrientation,
   Rect,
@@ -22,7 +21,6 @@ import type {
   RedDokiaLayoutState,
   RedDokiaLocale,
   RedDokiaOpenViewOptions,
-  RedDokiaPopoutWindow,
   RedDokiaResizeEvent,
   RedDokiaViewMetadataPatch,
   RedDokiaViewSpec,
@@ -95,6 +93,33 @@ const ViewRenderHost: React.FC<{
   renderProps: any;
 }> = ({ renderFn, renderProps }) => <>{renderFn(renderProps)}</>;
 
+function resolveInitialActiveGroupId(
+  rootGrid: SplitNode,
+  explicitId?: string
+): string {
+  if (explicitId) return explicitId;
+  let firstGroupId: string | null = null;
+  let firstDocGroupId: string | null = null;
+  let centerGroupId: string | null = null;
+
+  function scan(node: LayoutNode) {
+    if (centerGroupId) return;
+    if (node.type === 'group') {
+      if (!firstGroupId) firstGroupId = node.id;
+      if (!firstDocGroupId && !node.edgeSlot) firstDocGroupId = node.id;
+      if (node.isCenterRootGroup) {
+        centerGroupId = node.id;
+      }
+      return;
+    }
+    for (let i = 0; i < node.children.length; i++) {
+      scan(node.children[i]);
+    }
+  }
+  scan(rootGrid);
+  return centerGroupId || firstDocGroupId || firstGroupId || 'group-1';
+}
+
 export const RedDokiaWorkbench = forwardRef<
   RedDokiaController,
   RedDokiaWorkbenchProps
@@ -115,7 +140,7 @@ export const RedDokiaWorkbench = forwardRef<
     themes = REDDOKIA_THEMES,
     customTheme,
     defaultThemeId = DEFAULT_THEME_ID,
-    defaultActiveGroupId = 'group-editor-1',
+    defaultActiveGroupId,
     title = 'RedDokia Workbench',
     logoText = 'RD',
     showTopBar = true,
@@ -293,6 +318,11 @@ export const RedDokiaWorkbench = forwardRef<
 
   const [layoutState, setRawLayoutState] = useState<RedDokiaLayoutState>(() => {
     const targetVersion = String(storageVersion);
+    const initialTree = fallbackTreeFactory();
+    const initialActiveGroupId = resolveInitialActiveGroupId(
+      initialTree,
+      defaultActiveGroupId
+    );
     if (storageKey && typeof window !== 'undefined') {
       try {
         const raw = window.localStorage.getItem(storageKey);
@@ -304,13 +334,13 @@ export const RedDokiaWorkbench = forwardRef<
             fallbackTreeFactory,
             defaultThemeId,
             showStatusBar,
-            defaultActiveGroupId,
+            defaultActiveGroupId: initialActiveGroupId,
             hasDirectDynamicComponent,
             onCleanupViewId: cleanupViewRefs
           });
           if (restored) {
-            if (!themes[restored.wsTheme]) {
-              restored.wsTheme = themes[defaultThemeId]
+            if (!themes[restored.themeId]) {
+              restored.themeId = themes[defaultThemeId]
                 ? defaultThemeId
                 : DEFAULT_THEME_ID;
             }
@@ -323,13 +353,13 @@ export const RedDokiaWorkbench = forwardRef<
     }
     return {
       version: targetVersion,
-      wsTheme: defaultThemeId,
+      themeId: defaultThemeId,
       edgeBars: { left: true, right: true, bottom: true },
       edgeDrawerSlots: initialEdgeDrawerSlots,
       statusBarVisible: showStatusBar,
-      activeGroupId: defaultActiveGroupId,
+      activeGroupId: initialActiveGroupId,
       maximizedGroupId: null,
-      rootGrid: fallbackTreeFactory(),
+      rootGrid: initialTree,
       floatingGroups: undefined,
       runtimeViews: undefined
     };
@@ -459,7 +489,7 @@ export const RedDokiaWorkbench = forwardRef<
   }, [baseViews, layoutState.runtimeViews]);
 
   const baseActiveTheme =
-    themes[layoutState.wsTheme] ||
+    themes[layoutState.themeId] ||
     themes[defaultThemeId] ||
     REDDOKIA_THEMES[DEFAULT_THEME_ID];
 
@@ -1636,12 +1666,17 @@ export const RedDokiaWorkbench = forwardRef<
     dynamicRenderMapRef.current = {};
     dynamicIconMapRef.current = {};
     setPopoutWindows([]);
+    const nextTree = fallbackTreeFactory();
+    const nextActiveGroupId = resolveInitialActiveGroupId(
+      nextTree,
+      defaultActiveGroupId
+    );
     setLayoutState(prev => ({
       ...prev,
-      activeGroupId: defaultActiveGroupId,
+      activeGroupId: nextActiveGroupId,
       maximizedGroupId: null,
       edgeDrawerSlots: initialEdgeDrawerSlots,
-      rootGrid: fallbackTreeFactory(),
+      rootGrid: nextTree,
       floatingGroups: undefined,
       runtimeViews: undefined
     }));
@@ -1764,7 +1799,10 @@ export const RedDokiaWorkbench = forwardRef<
               !geometry.groupRects[gId].node.edgeSlot
           ) ||
           Object.keys(geometry.groupRects)[0] ||
-          defaultActiveGroupId
+          resolveInitialActiveGroupId(
+            liveTreeRef.current,
+            defaultActiveGroupId
+          )
         : groupId;
 
       // SPEC 52: 탭이 2개 이상일 때는 지정된(또는 활성/마지막) 탭을 새 분할 그룹으로 이동하고 원본 그룹에는 나머지 탭을 유지
@@ -2052,7 +2090,7 @@ export const RedDokiaWorkbench = forwardRef<
       equalizeSplit: (splitId: string) => equalizeSplit(splitId),
       resetLayout: () => resetLayout(),
       setTheme: (themeId: string) =>
-        setLayoutState(p => ({ ...p, wsTheme: themeId })),
+        setLayoutState(p => ({ ...p, themeId })),
       setLocale: (nextLocale: RedDokiaLocale) => setActiveLocale(nextLocale),
       getLocale: () => activeLocale,
       openCommandPalette: () => {
@@ -2075,7 +2113,10 @@ export const RedDokiaWorkbench = forwardRef<
           fallbackTreeFactory,
           defaultThemeId,
           showStatusBar,
-          defaultActiveGroupId,
+          defaultActiveGroupId: resolveInitialActiveGroupId(
+            liveTreeRef.current,
+            defaultActiveGroupId
+          ),
           existingState: liveStateRef.current,
           hasDirectDynamicComponent,
           onCleanupViewId: cleanupViewRefs
@@ -2560,7 +2601,7 @@ export const RedDokiaWorkbench = forwardRef<
           toggleMaximizeGroup={toggleMaximizeGroup}
           resetLayout={resetLayout}
           onSelectTheme={themeId =>
-            setLayoutState(p => ({ ...p, wsTheme: themeId }))
+            setLayoutState(p => ({ ...p, themeId }))
           }
           onOpenCommandPalette={() => {
             setCommandQuery('');

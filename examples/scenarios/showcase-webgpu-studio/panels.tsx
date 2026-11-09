@@ -20,7 +20,6 @@ export const WebGpuViewportPanel: React.FC<RedDokiaViewRenderProps> = ({
   controller
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const sizeBadgeRef = useRef<HTMLSpanElement | null>(null);
   const frameBadgeRef = useRef<HTMLSpanElement | null>(null);
   const [mountId] = useState(() => ++studioViewportMountSeq);
   const [wireColor, setWireColor] = useState('#00CDD7');
@@ -129,10 +128,7 @@ export const WebGpuViewportPanel: React.FC<RedDokiaViewRenderProps> = ({
           >
             Frame #0
           </span>
-          <span
-            ref={sizeBadgeRef}
-            className="hidden sm:inline-block px-2.5 py-1 rounded-[6px] bg-[#1B1F2A] border border-[#2C3140] text-[#9DA3B4] tabular-nums"
-          >
+          <span className="hidden sm:inline-block px-2.5 py-1 rounded-[6px] bg-[#1B1F2A] border border-[#2C3140] text-[#9DA3B4] tabular-nums">
             60fps Canvas
           </span>
         </div>

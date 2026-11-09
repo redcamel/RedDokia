@@ -252,7 +252,7 @@ export function useWorkbenchCommands({
         label: `${themePrefix}: ${t.label}`,
         category: 'Theme',
         icon: 'Sparkles',
-        action: () => setLayoutState(p => ({ ...p, wsTheme: t.id }))
+        action: () => setLayoutState(p => ({ ...p, themeId: t.id }))
       });
     }
 

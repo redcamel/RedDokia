@@ -39,7 +39,7 @@ export const CssThemeGuidePanel: React.FC<RedDokiaViewRenderProps> = ({
                 type="button"
                 onClick={() => controller.setTheme(t.id)}
                 className={`font-mono border transition-colors ${
-                  layoutState.wsTheme === t.id
+                  layoutState.themeId === t.id
                     ? 'bg-[#3574F0] border-[#3574F0] text-white font-semibold'
                     : 'bg-[var(--rd-group-header-bg)] border-[var(--rd-border)] text-[var(--rd-text-main)]'
                 }`}
@@ -76,7 +76,7 @@ export const CssThemePreviewSidePanel: React.FC<RedDokiaViewRenderProps> = ({
   layoutState
 }) => (
   <div className="lab-surface-card font-mono">
-    <span className="lab-surface-badge">Theme: {layoutState.wsTheme}</span>
+    <span className="lab-surface-badge">Theme: {layoutState.themeId}</span>
     <div className="lab-surface-title">
       Locale: {controller.getLocale().toUpperCase()}
     </div>

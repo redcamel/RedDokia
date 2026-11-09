@@ -27,7 +27,7 @@ function createBaseState(): RedDokiaLayoutState {
 
   return {
     version: '1',
-    wsTheme: 'dark',
+    themeId: 'dark',
     edgeBars: { left: true, right: true, bottom: true },
     statusBarVisible: true,
     activeGroupId: 'group-editor-1',
@@ -92,7 +92,7 @@ describe('LayoutHistoryManager (SPEC 29: Layout Time-Machine)', () => {
     const s1 = createBaseState();
     const sThemeOnly: RedDokiaLayoutState = {
       ...s1,
-      wsTheme: 'light'
+      themeId: 'light'
     };
     const sMaximized: RedDokiaLayoutState = {
       ...s1,

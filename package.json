@@ -21,7 +21,7 @@
     "dev": "npm run build:lib && npm run build:docs && vite",
     "build": "npm run build:lib && npm run build:docs && vite build --outDir dist-example",
     "build:lib": "vite build --config vite.lib.config.ts && tsc -p tsconfig.lib.json",
-    "build:docs": "typedoc && node -e \"const fs=require('fs');if(fs.existsSync('docs/api/README.md')&&!fs.existsSync('docs/api/index.md'))fs.copyFileSync('docs/api/README.md','docs/api/index.md');\" && vitepress build docs",
+    "build:docs": "typedoc && vitepress build docs",
     "test": "vitest run"
   },
   "peerDependencies": {

@@ -27,7 +27,6 @@ export interface PopoutWindowPortalProps {
   onDockBack: (viewId: string) => void;
   onDockBackSingleTab?: (viewId: string) => void;
   onPopoutResize: (viewId: string, width: number, height: number) => void;
-  children?: (dimensions: { width: number; height: number }) => React.ReactNode;
 }
 
 /**
@@ -46,8 +45,7 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
   onActivateTab,
   onDockBack,
   onDockBackSingleTab,
-  onPopoutResize,
-  children
+  onPopoutResize
 }) => {
   const [containerEl, setContainerEl] = useState<HTMLDivElement | null>(null);
   const [childWin, setChildWin] = useState<Window | null>(null);
@@ -62,11 +60,6 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
   const windowKey =
     popout.id ||
     (popout.views && popout.views.length > 0 ? popout.views[0] : popout.viewId);
-
-  const [size, setSize] = useState({
-    width: popout.width,
-    height: Math.max(120, popout.height - TAB_HEADER_HEIGHT)
-  });
 
   // 다중 탭 팝아웃 창 내에서 활성 탭(viewHostEl) 변경 시 이전 탭 호스트는 메인 프레임으로 복귀시키고 새 탭 호스트를 장착
   useEffect(() => {
@@ -183,7 +176,6 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
     const handleResize = () => {
       const w = Math.max(100, Math.floor(win.innerWidth));
       const h = Math.max(80, Math.floor(win.innerHeight - TAB_HEADER_HEIGHT));
-      setSize({ width: w, height: h });
       onPopoutResize(latestViewIdRef.current, w, h);
     };
 
@@ -440,9 +432,7 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
           }
         }}
         className="rd-popout__body"
-      >
-        {children ? children(size) : null}
-      </div>
+      />
     </div>,
     containerEl
   );

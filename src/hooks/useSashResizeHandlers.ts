@@ -341,7 +341,6 @@ export function useSashResizeHandlers({
   );
 
   return {
-    applyFastDomGeometry,
     handleSashPointerDown,
     handleCornerSashPointerDown,
     handleSashKeyDown

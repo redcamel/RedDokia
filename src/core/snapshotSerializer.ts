@@ -116,7 +116,7 @@ export function createSerializedSnapshotJson(
   const snapshot: RedDokiaSerializedSnapshot = {
     __reddokiaSnapshot: true,
     version: String(state.version ?? fallbackVersion),
-    wsTheme: state.wsTheme,
+    themeId: state.themeId,
     edgeBars: state.edgeBars,
     edgeDrawerSlots: state.edgeDrawerSlots,
     statusBarVisible: state.statusBarVisible,
@@ -246,7 +246,11 @@ export function parseAndReconcileSnapshot(
 
       return {
         version: targetVersion,
-        wsTheme: parsed.wsTheme || existingState?.wsTheme || defaultThemeId,
+        themeId:
+          parsed.themeId ||
+          parsed.wsTheme ||
+          existingState?.themeId ||
+          defaultThemeId,
         edgeBars: parsed.edgeBars ||
           existingState?.edgeBars || {
             left: true,
