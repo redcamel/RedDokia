@@ -106,12 +106,22 @@ export const SashLayer: React.FC<SashLayerProps> = ({
       {intersections.map(corner => (
         <div
           key={corner.id}
+          role="separator"
+          tabIndex={0}
+          aria-label={`Resize corner ${corner.id}`}
           ref={el => {
             cornerSashDomRefs.current[corner.id] = el;
           }}
           onPointerDown={e => {
             bindDragHighlight(e.currentTarget);
             onCornerSashPointerDown(e, corner);
+          }}
+          onKeyDown={e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              e.stopPropagation();
+              onEqualizeCorner(corner);
+            }
           }}
           onDoubleClick={() => onEqualizeCorner(corner)}
           title={

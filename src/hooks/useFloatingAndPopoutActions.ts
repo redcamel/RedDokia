@@ -4,6 +4,7 @@ import type {
   Rect,
   RedDokiaFloatingGroup,
   RedDokiaLayoutState,
+  RedDokiaLocaleStrings,
   RedDokiaPopoutWindow,
   RedDokiaViewSpec,
   SplitNode
@@ -24,6 +25,7 @@ export interface UseFloatingAndPopoutActionsParams {
   fallbackTreeFactory: () => SplitNode;
   setLayoutState: React.Dispatch<React.SetStateAction<RedDokiaLayoutState>>;
   showToast: (msg: string) => void;
+  localeStrings?: RedDokiaLocaleStrings;
 }
 
 /**
@@ -136,7 +138,8 @@ export function useFloatingAndPopoutActions({
   recordMruView,
   fallbackTreeFactory,
   setLayoutState,
-  showToast
+  showToast,
+  localeStrings
 }: UseFloatingAndPopoutActionsParams) {
   const [popoutWindows, setPopoutWindows] = useState<RedDokiaPopoutWindow[]>([]);
 
@@ -247,12 +250,16 @@ export function useFloatingAndPopoutActions({
         };
       });
       showToast(
-        `'${views[viewId]?.title || viewId}' 탭이 Zero-Unmount 플로팅 창으로 분리되었습니다.`
+        `'${views[viewId]?.title || viewId}' — ${
+          localeStrings?.toastTabFloated ||
+          '탭이 Zero-Unmount 플로팅 창으로 분리되었습니다.'
+        }`
       );
     },
     [
       containerSize,
       fallbackTreeFactory,
+      localeStrings?.toastTabFloated,
       removeViewFromFloatingList,
       removeViewFromPopoutList,
       setLayoutState,
@@ -341,7 +348,10 @@ export function useFloatingAndPopoutActions({
       });
       if (createdFloatingId) {
         showToast(
-          `'${groupId}' 그룹 전체가 Zero-Unmount 플로팅 창으로 분리되었습니다.`
+          `'${groupId}' — ${
+            localeStrings?.toastGroupFloated ||
+            '그룹 전체가 Zero-Unmount 플로팅 창으로 분리되었습니다.'
+          }`
         );
       }
       return createdFloatingId;
@@ -349,6 +359,7 @@ export function useFloatingAndPopoutActions({
     [
       containerSize,
       fallbackTreeFactory,
+      localeStrings?.toastGroupFloated,
       removeViewFromFloatingList,
       setLayoutState,
       showToast
@@ -501,11 +512,15 @@ export function useFloatingAndPopoutActions({
         ];
       });
       showToast(
-        `'${views[viewId]?.title || viewId}' 탭이 별도 OS 브라우저 팝아웃 창으로 분리되었습니다.`
+        `'${views[viewId]?.title || viewId}' — ${
+          localeStrings?.toastTabPoppedOut ||
+          '탭이 별도 OS 브라우저 팝아웃 창으로 분리되었습니다.'
+        }`
       );
     },
     [
       fallbackTreeFactory,
+      localeStrings?.toastTabPoppedOut,
       mruViewsRef,
       removeViewFromFloatingList,
       setLayoutState,
@@ -572,11 +587,20 @@ export function useFloatingAndPopoutActions({
           ];
         });
         showToast(
-          `'${groupId}' 그룹(${allIds.length}개 탭)이 다중 탭 OS 브라우저 팝아웃 창으로 분리되었습니다.`
+          `'${groupId}' (${allIds.length}) — ${
+            localeStrings?.toastGroupPoppedOut ||
+            '그룹이 다중 탭 OS 브라우저 팝아웃 창으로 분리되었습니다.'
+          }`
         );
       }
     },
-    [fallbackTreeFactory, mruViewsRef, setLayoutState, showToast]
+    [
+      fallbackTreeFactory,
+      localeStrings?.toastGroupPoppedOut,
+      mruViewsRef,
+      setLayoutState,
+      showToast
+    ]
   );
 
   const handleActivatePopoutTab = useCallback(

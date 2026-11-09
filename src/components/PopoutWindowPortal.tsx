@@ -409,7 +409,7 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
                     </span>
                   )}
                   {singleSpec?.pinned && (
-                    <span className="rd-tab__btn rd-tab__btn--pin">
+                    <span className="rd-popout__pin-badge">
                       <Pin className="rd-icon-xs" />
                     </span>
                   )}

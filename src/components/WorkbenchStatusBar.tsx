@@ -78,6 +78,8 @@ export function WorkbenchStatusBar({
                 edgeBucketDomRefs.current.bottom = el;
               }}
               type="button"
+              aria-expanded={isBottomOpen}
+              aria-label={`${bottomLabel}${isBottomDrawer ? ' (Drawer)' : ''}`}
               onClick={() => toggleEdgeSlot('bottom')}
               title={`${bottomLabel}${isBottomDrawer ? ' (Drawer)' : ''}`}
               className={`rd-statusbar__bottom-btn ${
@@ -108,6 +110,7 @@ export function WorkbenchStatusBar({
                     <button
                       key={vId}
                       type="button"
+                      aria-pressed={isViewActive}
                       data-reddokia-bottom-tab-id={vId}
                       onPointerDown={e => {
                         if (e.button === 0 && startDockDragSession) {

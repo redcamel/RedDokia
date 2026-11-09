@@ -277,7 +277,8 @@
   transition: background-color 140ms ease, color 140ms ease;
 }
 
-.rd-context-menu__item:hover:not(:disabled) {
+.rd-context-menu__item:hover:not(:disabled),
+.rd-context-menu__item:focus-visible:not(:disabled) {
   background-color: color-mix(in srgb, var(--rd-accent) 14%, transparent);
 }
 
@@ -289,7 +290,8 @@
   color: var(--rd-color-danger);
 }
 
-.rd-context-menu__item--danger:hover:not(:disabled) {
+.rd-context-menu__item--danger:hover:not(:disabled),
+.rd-context-menu__item--danger:focus-visible:not(:disabled) {
   background-color: var(--rd-color-danger-bg);
 }
 
@@ -393,6 +395,11 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
+}
+
+.rd-palette__item-icon {
+  flex-shrink: 0;
+  opacity: 0.88;
 }
 
 .rd-palette__category {

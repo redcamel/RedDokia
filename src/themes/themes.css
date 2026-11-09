@@ -468,3 +468,15 @@
     transform: translateY(0) scale(1);
   }
 }
+
+/* SPEC 77: 모션 민감성 사용자 접근성 (WCAG 2.1 AAA prefers-reduced-motion 지원) */
+@media (prefers-reduced-motion: reduce) {
+  .reddokia-root *,
+  .reddokia-root *::before,
+  .reddokia-root *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

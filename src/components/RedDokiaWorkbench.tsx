@@ -876,7 +876,8 @@ export const RedDokiaWorkbench = forwardRef<
     recordMruView,
     fallbackTreeFactory,
     setLayoutState,
-    showToast
+    showToast,
+    localeStrings
   });
 
   const allPopoutViewIds = useMemo<string[]>(() => {
@@ -2235,7 +2236,8 @@ export const RedDokiaWorkbench = forwardRef<
     floatView,
     floatGroup,
     closeViewById,
-    showToast
+    showToast,
+    localeStrings
   });
 
   const { handleDrawerResizePointerDown } = useDrawerResizeHandlers({
@@ -2360,6 +2362,7 @@ export const RedDokiaWorkbench = forwardRef<
     defaultLayout,
     externalCommands,
     commandQuery,
+    localeStrings,
     openViewInDocumentGroup,
     quickSplitGroup,
     toggleMaximizeGroup,
@@ -2477,8 +2480,46 @@ export const RedDokiaWorkbench = forwardRef<
       vars['--rd-tab-inactive-bg'] = activeTheme.tabInactiveBg;
     if (activeTheme.islandRadius)
       vars['--rd-island-radius'] = activeTheme.islandRadius;
+    if (activeTheme.fontSans) vars['--rd-font-sans'] = activeTheme.fontSans;
+    if (activeTheme.fontMono) vars['--rd-font-mono'] = activeTheme.fontMono;
+    if (activeTheme.colorWarning)
+      vars['--rd-color-warning'] = activeTheme.colorWarning;
+    if (activeTheme.colorSuccess)
+      vars['--rd-color-success'] = activeTheme.colorSuccess;
+    if (activeTheme.colorDanger)
+      vars['--rd-color-danger'] = activeTheme.colorDanger;
     return vars as React.CSSProperties;
   }, [activeTheme]);
+
+  const allOpenViewMap = useMemo(() => {
+    const map: Record<string, boolean> = {};
+    for (const vId in geometry.viewRects) {
+      map[vId] = true;
+    }
+    if (layoutState.floatingGroups) {
+      for (let i = 0; i < layoutState.floatingGroups.length; i++) {
+        const fg = layoutState.floatingGroups[i];
+        for (let j = 0; j < fg.views.length; j++) {
+          map[fg.views[j]] = true;
+        }
+      }
+    }
+    for (let i = 0; i < popoutWindows.length; i++) {
+      const pw = popoutWindows[i];
+      if (pw.views && pw.views.length > 0) {
+        for (let j = 0; j < pw.views.length; j++) {
+          map[pw.views[j]] = true;
+        }
+      } else if (pw.viewId) {
+        map[pw.viewId] = true;
+      }
+    }
+    return map;
+  }, [geometry.viewRects, layoutState.floatingGroups, popoutWindows]);
+
+  const isActiveGroupLocked = Boolean(
+    geometry.groupRects[layoutState.activeGroupId]?.node.locked
+  );
 
   return (
     <div
@@ -2499,8 +2540,9 @@ export const RedDokiaWorkbench = forwardRef<
           setOpenMenu={setOpenMenu}
           viewIds={viewIds}
           views={views}
-          openViewMap={geometry.viewRects}
+          openViewMap={allOpenViewMap}
           activeGroupId={layoutState.activeGroupId}
+          isActiveGroupLocked={isActiveGroupLocked}
           wsTheme={layoutState.wsTheme}
           themeList={themeList}
           controller={controller}
@@ -2840,6 +2882,9 @@ export const RedDokiaWorkbench = forwardRef<
             layoutState.floatingGroups?.some(
               fg => fg.id === tabContextMenu.groupId
             )
+          )}
+          isGroupLocked={Boolean(
+            geometry.groupRects[tabContextMenu.groupId]?.node.locked
           )}
           groupTabCount={
             layoutState.floatingGroups?.find(

@@ -441,6 +441,11 @@
   animation: rd-popover-in 120ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.rd-tabbar__overflow-menu--up {
+  top: auto;
+  bottom: 34px;
+}
+
 .rd-tabbar__overflow-item {
   padding: 7px 10px;
   border-radius: 6px;
@@ -452,7 +457,8 @@
   transition: background-color 140ms ease, color 140ms ease;
 }
 
-.rd-tabbar__overflow-item:hover {
+.rd-tabbar__overflow-item:hover,
+.rd-tabbar__overflow-item:focus-visible {
   background-color: color-mix(in srgb, var(--rd-accent) 14%, transparent);
 }
 
@@ -751,6 +757,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  outline: none;
 }
 
 .rd-corner-sash__dot {
@@ -762,12 +769,14 @@
 }
 
 .rd-corner-sash:hover .rd-corner-sash__dot,
+.rd-corner-sash:focus-visible .rd-corner-sash__dot,
 .rd-corner-sash[data-dragging="true"] .rd-corner-sash__dot {
   background-color: var(--rd-accent-teal);
   box-shadow: 0 0 8px var(--rd-accent-teal);
   transition-delay: 80ms;
 }
 
+.rd-corner-sash:focus-visible .rd-corner-sash__dot,
 .rd-corner-sash[data-dragging="true"] .rd-corner-sash__dot {
   transition-delay: 0ms;
 }
@@ -781,6 +790,12 @@
 .rd-floating__resizer {
   position: absolute;
   z-index: 50;
+  border-radius: 4px;
+  transition: background-color 140ms ease;
+}
+
+.rd-floating__resizer:hover {
+  background-color: color-mix(in srgb, var(--rd-accent-teal) 24%, transparent);
 }
 
 .rd-floating__resizer--n {
@@ -855,9 +870,18 @@
 .rd-floating__se-corner {
   width: 8px;
   height: 8px;
-  border-right: 2px solid var(--rd-accent-teal);
-  border-bottom: 2px solid var(--rd-accent-teal);
+  border-right: 2px solid var(--rd-text-muted);
+  border-bottom: 2px solid var(--rd-text-muted);
   border-bottom-right-radius: 2px;
+  opacity: 0.42;
+  transition: border-color 140ms ease, opacity 140ms ease;
+}
+
+.rd-group--floating.rd-group--active .rd-floating__se-corner,
+.rd-floating__resizer--se:hover .rd-floating__se-corner {
+  border-right-color: var(--rd-accent-teal);
+  border-bottom-color: var(--rd-accent-teal);
+  opacity: 1;
 }
 
 .rd-popout__header {
@@ -903,6 +927,15 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.rd-popout__pin-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--rd-accent-teal);
+  flex-shrink: 0;
+  pointer-events: none;
 }
 
 .rd-popout__dock-btn {

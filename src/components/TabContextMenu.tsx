@@ -7,12 +7,14 @@ import {
   Columns,
   ExternalLink,
   Layers,
+  Lock,
   Maximize2,
   Pencil,
   Pin,
   PinOff,
   Rows,
   Trash2,
+  Unlock,
   X,
   XCircle
 } from 'lucide-react';
@@ -74,6 +76,7 @@ export interface TabContextMenuProps {
   onStartRenameView?: (viewId: string) => void;
   onPromotePreviewView?: (viewId: string) => void;
   isFloatingGroup?: boolean;
+  isGroupLocked?: boolean;
   groupTabCount?: number;
   groupViews?: string[];
   getTabContextMenuItems?: (
@@ -98,6 +101,7 @@ export function TabContextMenu({
   onStartRenameView,
   onPromotePreviewView,
   isFloatingGroup,
+  isGroupLocked = false,
   groupTabCount,
   groupViews,
   getTabContextMenuItems
@@ -260,6 +264,7 @@ export function TabContextMenu({
       {viewSpec?.closable !== false && !viewSpec?.pinned && (
         <button
           type="button"
+          disabled={isGroupLocked}
           onClick={() => {
             closeViewById(menu.viewId);
             onCloseMenu();
@@ -273,7 +278,7 @@ export function TabContextMenu({
       )}
       <button
         type="button"
-        disabled={!canCloseOthers}
+        disabled={isGroupLocked || !canCloseOthers}
         onClick={() => {
           closeOtherViewsInGroup(menu.groupId, menu.viewId);
           onCloseMenu();
@@ -288,7 +293,7 @@ export function TabContextMenu({
       {closeViewsToRightInGroup && (
         <button
           type="button"
-          disabled={!canCloseToRight}
+          disabled={isGroupLocked || !canCloseToRight}
           onClick={() => {
             closeViewsToRightInGroup(menu.groupId, menu.viewId);
             onCloseMenu();
@@ -305,7 +310,7 @@ export function TabContextMenu({
       {closeSavedViewsInGroup && (
         <button
           type="button"
-          disabled={!canCloseSaved}
+          disabled={isGroupLocked || !canCloseSaved}
           onClick={() => {
             closeSavedViewsInGroup(menu.groupId);
             onCloseMenu();
@@ -322,7 +327,7 @@ export function TabContextMenu({
       {closeAllViewsInGroup && (
         <button
           type="button"
-          disabled={!canCloseAll}
+          disabled={isGroupLocked || !canCloseAll}
           onClick={() => {
             closeAllViewsInGroup(menu.groupId);
             onCloseMenu();
@@ -339,6 +344,7 @@ export function TabContextMenu({
       <div className="rd-divider-h" />
       <button
         type="button"
+        disabled={isGroupLocked}
         onClick={() => {
           quickSplitGroup(menu.groupId, 'horizontal', menu.viewId);
           onCloseMenu();
@@ -350,6 +356,7 @@ export function TabContextMenu({
       </button>
       <button
         type="button"
+        disabled={isGroupLocked}
         onClick={() => {
           quickSplitGroup(menu.groupId, 'vertical', menu.viewId);
           onCloseMenu();
@@ -396,6 +403,7 @@ export function TabContextMenu({
         <>
           <button
             type="button"
+            disabled={isGroupLocked}
             onClick={() => {
               controller.floatView(menu.viewId);
               onCloseMenu();
@@ -410,6 +418,7 @@ export function TabContextMenu({
           {hasMultiTabs && (
             <button
               type="button"
+              disabled={isGroupLocked}
               onClick={() => {
                 controller.floatGroup(menu.groupId);
                 onCloseMenu();
@@ -427,6 +436,7 @@ export function TabContextMenu({
       )}
       <button
         type="button"
+        disabled={isGroupLocked}
         onClick={() => {
           controller.popoutView(menu.viewId);
           onCloseMenu();
@@ -441,6 +451,7 @@ export function TabContextMenu({
       {hasMultiTabs && (
         <button
           type="button"
+          disabled={isGroupLocked}
           onClick={() => {
             controller.popoutGroup(menu.groupId);
             onCloseMenu();
@@ -451,6 +462,29 @@ export function TabContextMenu({
           <span>
             {localeStrings?.popoutGroupWindow ||
               '이 그룹 전체 팝아웃 창으로 분리 (Pop-out Group)'}
+          </span>
+        </button>
+      )}
+      {!isFloating && typeof controller.setGroupOptions === 'function' && (
+        <button
+          type="button"
+          onClick={() => {
+            controller.setGroupOptions(menu.groupId, {
+              locked: !isGroupLocked
+            });
+            onCloseMenu();
+          }}
+          className="rd-context-menu__item"
+        >
+          {isGroupLocked ? (
+            <Unlock className="rd-icon-sm rd-icon-amber" />
+          ) : (
+            <Lock className="rd-icon-sm rd-icon-amber" />
+          )}
+          <span>
+            {isGroupLocked
+              ? localeStrings?.unlockGroup || '그룹 잠금 해제 (Unlock Group)'
+              : localeStrings?.lockGroup || '그룹 잠금 (Lock Group)'}
           </span>
         </button>
       )}

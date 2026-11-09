@@ -6,6 +6,7 @@ import type {
   Rect,
   RedDokiaFloatingGroup,
   RedDokiaLayoutState,
+  RedDokiaLocaleStrings,
   RedDokiaViewSpec,
   SplitNode
 } from '../types';
@@ -62,6 +63,7 @@ export interface UseDockDragSessionParams {
   floatGroup?: (groupId: string, rect?: Partial<Rect>) => void;
   closeViewById: (viewId: string) => void;
   showToast: (msg: string) => void;
+  localeStrings?: RedDokiaLocaleStrings;
 }
 
 /**
@@ -94,7 +96,8 @@ export function useDockDragSession({
   floatView,
   floatGroup,
   closeViewById,
-  showToast
+  showToast,
+  localeStrings
 }: UseDockDragSessionParams) {
   const hitTargetBufferRef = useRef(createDockHitTargetBuffer());
 
@@ -322,7 +325,9 @@ export function useDockDragSession({
               if (hit.kind === 'tear-off-float') {
                 labelEl.textContent = `TEAR-OFF FLOATING WINDOW (${dimText})`;
               } else if (isSelfCenterNoOp) {
-                labelEl.textContent = `HOLD [ALT] OR DRAG OUTSIDE TO TEAR-OFF FLOAT`;
+                labelEl.textContent =
+                  localeStrings?.hudHoldAltTearOff ||
+                  `HOLD [ALT] OR DRAG OUTSIDE TO TEAR-OFF FLOAT`;
               } else if (hit.kind === 'edge-slot' && hit.edgeSlot) {
                 labelEl.textContent = `EDGE DOCK · ${hit.edgeSlot.toUpperCase()} (${dimText})`;
               } else if (hit.kind === 'root-zone' && hit.zone) {
@@ -332,7 +337,7 @@ export function useDockDragSession({
               } else if (hit.kind === 'group-zone' && hit.zone) {
                 if (hit.zone === 'center') {
                   labelEl.textContent = isGroupDrag
-                    ? `SWAP GROUPS · 위치 맞바꾸기 (${dimText})`
+                    ? `${localeStrings?.hudSwapGroups || 'SWAP GROUPS · 위치 맞바꾸기'} (${dimText})`
                     : `MERGE INTO TAB GROUP (${dimText})`;
                 } else {
                   labelEl.textContent = isGroupDrag
@@ -340,7 +345,7 @@ export function useDockDragSession({
                     : `SPLIT ${hit.zone.toUpperCase()} (${dimText})`;
                 }
               } else if (isGroupDrag && hit.kind === 'tab-bar') {
-                labelEl.textContent = `SWAP GROUPS · 위치 맞바꾸기 (${dimText})`;
+                labelEl.textContent = `${localeStrings?.hudSwapGroups || 'SWAP GROUPS · 위치 맞바꾸기'} (${dimText})`;
               }
             }
           }
@@ -508,7 +513,10 @@ export function useDockDragSession({
               };
             });
             showToast(
-              `그룹 전체가 최외곽 [${zone.toUpperCase()}] 영역으로 이동되었습니다.`
+              `[${zone.toUpperCase()}] ${
+                localeStrings?.toastGroupMovedRootEdge ||
+                '그룹 전체가 최외곽 영역으로 이동되었습니다.'
+              }`
             );
           } else if (
             (hit.kind === 'group-zone' || hit.kind === 'tab-bar') &&
@@ -535,8 +543,12 @@ export function useDockDragSession({
             });
             showToast(
               zone === 'center'
-                ? '두 그룹의 위치가 맞바뀌었습니다 (Swapped).'
-                : `그룹 전체가 [${zone.toUpperCase()}] 분할 영역으로 이동되었습니다.`
+                ? localeStrings?.toastGroupSwapped ||
+                    '두 그룹의 위치가 맞바뀌었습니다 (Swapped).'
+                : `[${zone.toUpperCase()}] ${
+                    localeStrings?.toastGroupMovedSplit ||
+                    '그룹 전체가 분할 영역으로 이동되었습니다.'
+                  }`
             );
           }
           return;
@@ -556,7 +568,10 @@ export function useDockDragSession({
         if (hit.kind === 'edge-slot' && hit.edgeSlot) {
           dockViewToEdge(viewId, hit.edgeSlot);
           showToast(
-            `'${views[viewId]?.title || viewId}' 탭이 [${hit.edgeSlot}] 슬롯에 도킹되었습니다.`
+            `'${views[viewId]?.title || viewId}' [${hit.edgeSlot}] — ${
+              localeStrings?.toastTabDockedEdge ||
+              '탭이 사이드 슬롯에 도킹되었습니다.'
+            }`
           );
         } else if (
           hit.kind === 'root-zone' &&
@@ -565,7 +580,10 @@ export function useDockDragSession({
         ) {
           dockViewToRootEdge(viewId, hit.zone);
           showToast(
-            `'${views[viewId]?.title || viewId}' 탭이 워크벤치 최외곽 [${hit.zone.toUpperCase()}] 전체 분할 영역에 도킹되었습니다.`
+            `'${views[viewId]?.title || viewId}' [${hit.zone.toUpperCase()}] — ${
+              localeStrings?.toastTabDockedRootEdge ||
+              '탭이 최외곽 분할 영역에 도킹되었습니다.'
+            }`
           );
         } else if (hit.kind === 'floating-group' && hit.groupId) {
           const targetFloatingId = hit.groupId;
@@ -605,7 +623,10 @@ export function useDockDragSession({
             };
           });
           showToast(
-            `'${views[viewId]?.title || viewId}' 탭이 플로팅 창에 병합되었습니다.`
+            `'${views[viewId]?.title || viewId}' — ${
+              localeStrings?.toastTabMergedFloating ||
+              '탭이 플로팅 창에 병합되었습니다.'
+            }`
           );
         } else if (
           hit.kind === 'tab-bar' &&
@@ -756,7 +777,8 @@ export function useDockDragSession({
       dockViewToTarget,
       floatView,
       floatGroup,
-      showToast
+      showToast,
+      localeStrings
     ]
   );
 
@@ -769,7 +791,11 @@ export function useDockDragSession({
       const targetEl = e.target as HTMLElement;
       if (targetEl.closest('input')) return;
       if (e.button === 1) {
-        if (views[viewId]?.closable !== false && !views[viewId]?.pinned) {
+        if (
+          !groupRects[sourceGroupId]?.node.locked &&
+          views[viewId]?.closable !== false &&
+          !views[viewId]?.pinned
+        ) {
           e.preventDefault();
           e.stopPropagation();
           closeViewById(viewId);
@@ -778,9 +804,10 @@ export function useDockDragSession({
       }
       if (e.button !== 0) return;
       if (targetEl.closest('button')) return;
+      if (groupRects[sourceGroupId]?.node.locked) return;
       startDockDragSession(e, viewId, sourceGroupId, false);
     },
-    [views, closeViewById, startDockDragSession]
+    [groupRects, views, closeViewById, startDockDragSession]
   );
 
   return {

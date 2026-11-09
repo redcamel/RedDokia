@@ -73,6 +73,8 @@ export function WorkbenchEdgeBar({
               <button
                 key={vId}
                 type="button"
+                aria-label={v?.title || vId}
+                aria-expanded={isActive}
                 onPointerDown={e => {
                   if (e.button === 0 && startDockDragSession) {
                     startDockDragSession(e, vId, edgeGroup.id, false);
@@ -103,6 +105,10 @@ export function WorkbenchEdgeBar({
                   <span className="rd-edgebar__drawer-dot" />
                 )}
                 <ViewIcon name={v?.icon} className="rd-icon-md" />
+                {v?.dirty && <span className="rd-edgebar__dirty-dot" />}
+                {v?.badge !== undefined && v.badge !== '' && (
+                  <span className="rd-edgebar__badge">{v.badge}</span>
+                )}
               </button>
             );
           })}

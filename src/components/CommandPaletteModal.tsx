@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Command, X } from 'lucide-react';
 import type { RedDokiaCommandItem, RedDokiaLocaleStrings } from '../types';
+import { ViewIcon } from './ViewIcon';
 
 export interface CommandPaletteModalProps {
   query: string;
@@ -122,6 +123,19 @@ export function CommandPaletteModal({
                 }`}
               >
                 <div className="rd-palette__item-left">
+                  <ViewIcon
+                    name={
+                      cmd.icon ||
+                      (cmd.category === 'Theme'
+                        ? 'sparkles'
+                        : cmd.category === 'Panel'
+                          ? 'panel-left'
+                          : cmd.category === 'Preset'
+                            ? 'layers'
+                            : 'layout')
+                    }
+                    className="rd-icon-sm rd-icon-teal rd-palette__item-icon"
+                  />
                   {cmd.category && (
                     <span className="rd-palette__category">
                       {cmd.category}

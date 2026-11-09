@@ -497,7 +497,11 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                       <div
                         role="menu"
                         onClick={e => e.stopPropagation()}
-                        className="ws-themed-popover rd-tabbar__overflow-menu"
+                        className={`ws-themed-popover rd-tabbar__overflow-menu ${
+                          fg.top > 260 && fg.collapsed
+                            ? 'rd-tabbar__overflow-menu--up'
+                            : ''
+                        }`}
                       >
                         {fg.views.map(vId => {
                           const spec = views[vId];
@@ -505,6 +509,11 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                           return (
                             <div
                               key={vId}
+                              ref={el => {
+                                if (isAct && el) {
+                                  el.scrollIntoView?.({ block: 'nearest' });
+                                }
+                              }}
                               role="menuitem"
                               tabIndex={0}
                               onClick={() => {

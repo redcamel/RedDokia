@@ -65,12 +65,30 @@ export const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
   popoutWindow: '새 브라우저 창으로 팝아웃 (Pop-out)',
   popoutGroupWindow: '이 그룹 전체 팝아웃 창으로 분리 (Pop-out Group)',
   maximizeRestoreGroup: '그룹 최대화 / 복원',
+  lockGroup: '그룹 잠금 (Lock Group)',
+  unlockGroup: '그룹 잠금 해제 (Unlock Group)',
 
   // Command Palette
   palettePlaceholder: '명령어, 뷰 이름, 테마 검색... (Enter 실행, Esc 닫기)',
   paletteEmpty: '일치하는 명령어가 없습니다.',
   paletteClearTooltip: '검색어 지우기',
   paletteFooterHint: '↑↓ 이동 · Enter 실행 · Esc 닫기',
+  cmdOpenViewPrefix: '뷰 열기',
+  cmdThemePrefix: '테마 변경',
+  cmdPresetPrefix: '프리셋 적용',
+  cmdFocusLeftGroup: '좌측 인접 그룹으로 포커스 이동 (Focus Left Group)',
+  cmdFocusRightGroup: '우측 인접 그룹으로 포커스 이동 (Focus Right Group)',
+  cmdFocusUpGroup: '상단 인접 그룹으로 포커스 이동 (Focus Above Group)',
+  cmdFocusDownGroup: '하단 인접 그룹으로 포커스 이동 (Focus Below Group)',
+  cmdToggleLeftSidebar: '좌측 사이드바 토글 (Toggle Left Sidebar)',
+  cmdToggleBottomPanel: '하단 패널 토글 (Toggle Bottom Panel)',
+  cmdToggleRightSidebar: '우측 사이드바 토글 (Toggle Right Sidebar)',
+  cmdToggleLeftDrawer:
+    '좌측 사이드바 Slide-Over 드로어 모드 전환 (Toggle Left Drawer Mode)',
+  cmdToggleRightDrawer:
+    '우측 사이드바 Slide-Over 드로어 모드 전환 (Toggle Right Drawer Mode)',
+  cmdToggleBottomDrawer:
+    '하단 패널 Slide-Over 드로어 모드 전환 (Toggle Bottom Drawer Mode)',
 
   // Floating & Popout
   popoutButton: 'Pop-out',
@@ -87,11 +105,23 @@ export const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
   statusBarPanels: 'Panels',
   statusBarBottom: 'Bottom',
 
-  // Toast Messages
+  // Drag HUD & Toast Messages
+  hudSwapGroups: 'SWAP GROUPS · 위치 맞바꾸기',
+  hudHoldAltTearOff: 'HOLD [ALT] OR DRAG OUTSIDE TO TEAR-OFF FLOAT',
   toastLayoutReset: '레이아웃이 기본 상태로 초기화되었습니다.',
   toastNoSplitTab: '분할할 추가 탭이 없습니다.',
   toastGroupSwapped: '두 그룹의 위치가 맞바뀌었습니다 (Swapped).',
-  toastDragCancelled: '드래그 도킹이 취소되었습니다 (Esc).'
+  toastDragCancelled: '드래그 도킹이 취소되었습니다 (Esc).',
+  toastPresetApplied: '레이아웃 프리셋이 적용되었습니다.',
+  toastGroupMovedRootEdge: '그룹 전체가 최외곽 영역으로 이동되었습니다.',
+  toastGroupMovedSplit: '그룹 전체가 분할 영역으로 이동되었습니다.',
+  toastTabDockedEdge: '탭이 사이드 슬롯에 도킹되었습니다.',
+  toastTabDockedRootEdge: '탭이 최외곽 분할 영역에 도킹되었습니다.',
+  toastTabMergedFloating: '탭이 플로팅 창에 병합되었습니다.',
+  toastTabFloated: '탭이 Zero-Unmount 플로팅 창으로 분리되었습니다.',
+  toastGroupFloated: '그룹 전체가 Zero-Unmount 플로팅 창으로 분리되었습니다.',
+  toastTabPoppedOut: '탭이 별도 OS 브라우저 팝아웃 창으로 분리되었습니다.',
+  toastGroupPoppedOut: '그룹이 다중 탭 OS 브라우저 팝아웃 창으로 분리되었습니다.'
 };
 
 export const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
@@ -159,6 +189,8 @@ export const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
   popoutWindow: 'Pop-out to Browser Window',
   popoutGroupWindow: 'Pop-out Entire Group',
   maximizeRestoreGroup: 'Maximize / Restore Group',
+  lockGroup: 'Lock Group',
+  unlockGroup: 'Unlock Group',
 
   // Command Palette
   palettePlaceholder:
@@ -166,6 +198,19 @@ export const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
   paletteEmpty: 'No matching commands found.',
   paletteClearTooltip: 'Clear search query',
   paletteFooterHint: '↑↓ Navigate · Enter Run · Esc Close',
+  cmdOpenViewPrefix: 'Open View',
+  cmdThemePrefix: 'Switch Theme',
+  cmdPresetPrefix: 'Apply Preset',
+  cmdFocusLeftGroup: 'Focus Left Group',
+  cmdFocusRightGroup: 'Focus Right Group',
+  cmdFocusUpGroup: 'Focus Above Group',
+  cmdFocusDownGroup: 'Focus Below Group',
+  cmdToggleLeftSidebar: 'Toggle Left Sidebar',
+  cmdToggleBottomPanel: 'Toggle Bottom Panel',
+  cmdToggleRightSidebar: 'Toggle Right Sidebar',
+  cmdToggleLeftDrawer: 'Toggle Left Slide-Over Drawer Mode',
+  cmdToggleRightDrawer: 'Toggle Right Slide-Over Drawer Mode',
+  cmdToggleBottomDrawer: 'Toggle Bottom Slide-Over Drawer Mode',
 
   // Floating & Popout
   popoutButton: 'Pop-out',
@@ -182,11 +227,23 @@ export const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
   statusBarPanels: 'Panels',
   statusBarBottom: 'Bottom',
 
-  // Toast Messages
+  // Drag HUD & Toast Messages
+  hudSwapGroups: 'SWAP GROUPS',
+  hudHoldAltTearOff: 'HOLD [ALT] OR DRAG OUTSIDE TO TEAR-OFF FLOAT',
   toastLayoutReset: 'Layout has been reset to default.',
   toastNoSplitTab: 'No additional tab available to split.',
   toastGroupSwapped: 'Groups have been swapped.',
-  toastDragCancelled: 'Dock drag cancelled (Esc).'
+  toastDragCancelled: 'Dock drag cancelled (Esc).',
+  toastPresetApplied: 'Layout preset has been applied.',
+  toastGroupMovedRootEdge: 'Entire group moved to root edge.',
+  toastGroupMovedSplit: 'Entire group moved to split zone.',
+  toastTabDockedEdge: 'Tab docked to edge slot.',
+  toastTabDockedRootEdge: 'Tab docked to root split zone.',
+  toastTabMergedFloating: 'Tab merged into floating window.',
+  toastTabFloated: 'Tab detached to Zero-Unmount floating window.',
+  toastGroupFloated: 'Entire group detached to Zero-Unmount floating window.',
+  toastTabPoppedOut: 'Tab detached to native OS browser pop-out window.',
+  toastGroupPoppedOut: 'Group detached to multi-tab OS browser pop-out window.'
 };
 
 export const REDDOKIA_LOCALES: Record<RedDokiaLocale, RedDokiaLocaleStrings> = {

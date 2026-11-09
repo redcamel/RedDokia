@@ -462,6 +462,16 @@ export interface RedDokiaTheme {
   tabInactiveBg?: string;
   /** (선택) 아일랜드 패널 모서리 곡률 (`--rd-island-radius` 오버라이드, 예: `'10px'`) */
   islandRadius?: string;
+  /** (선택) UI 기본 산세리프 폰트 스택 (`--rd-font-sans` 오버라이드, SPEC 76) */
+  fontSans?: string;
+  /** (선택) 코드/수치 모노스페이스 폰트 스택 (`--rd-font-mono` 오버라이드, SPEC 76) */
+  fontMono?: string;
+  /** (선택) 경고/고정 시맨틱 컬러 (`--rd-color-warning` 오버라이드, SPEC 76) */
+  colorWarning?: string;
+  /** (선택) 성공/온라인 시맨틱 컬러 (`--rd-color-success` 오버라이드, SPEC 76) */
+  colorSuccess?: string;
+  /** (선택) 위험/닫기 시맨틱 컬러 (`--rd-color-danger` 오버라이드, SPEC 76) */
+  colorDanger?: string;
 }
 
 /**
@@ -761,12 +771,27 @@ export interface RedDokiaLocaleStrings {
   popoutWindow: string;
   popoutGroupWindow?: string;
   maximizeRestoreGroup: string;
+  lockGroup?: string;
+  unlockGroup?: string;
 
   // Command Palette
   palettePlaceholder: string;
   paletteEmpty: string;
   paletteClearTooltip?: string;
   paletteFooterHint?: string;
+  cmdOpenViewPrefix?: string;
+  cmdThemePrefix?: string;
+  cmdPresetPrefix?: string;
+  cmdFocusLeftGroup?: string;
+  cmdFocusRightGroup?: string;
+  cmdFocusUpGroup?: string;
+  cmdFocusDownGroup?: string;
+  cmdToggleLeftSidebar?: string;
+  cmdToggleBottomPanel?: string;
+  cmdToggleRightSidebar?: string;
+  cmdToggleLeftDrawer?: string;
+  cmdToggleRightDrawer?: string;
+  cmdToggleBottomDrawer?: string;
 
   // Floating & Popout
   popoutButton: string;
@@ -783,11 +808,23 @@ export interface RedDokiaLocaleStrings {
   statusBarPanels: string;
   statusBarBottom: string;
 
-  // Toast Messages
+  // Drag HUD & Toast Messages
+  hudSwapGroups?: string;
+  hudHoldAltTearOff?: string;
   toastLayoutReset: string;
   toastNoSplitTab: string;
   toastGroupSwapped: string;
   toastDragCancelled: string;
+  toastPresetApplied?: string;
+  toastGroupMovedRootEdge?: string;
+  toastGroupMovedSplit?: string;
+  toastTabDockedEdge?: string;
+  toastTabDockedRootEdge?: string;
+  toastTabMergedFloating?: string;
+  toastTabFloated?: string;
+  toastGroupFloated?: string;
+  toastTabPoppedOut?: string;
+  toastGroupPoppedOut?: string;
 }
 
 /**

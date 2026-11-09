@@ -29,6 +29,7 @@ export interface WorkbenchTopBarProps {
   views: Record<string, RedDokiaViewSpec>;
   openViewMap?: Record<string, unknown>;
   activeGroupId: string;
+  isActiveGroupLocked?: boolean;
   wsTheme: string;
   themeList: RedDokiaTheme[];
   controller: RedDokiaController;
@@ -55,6 +56,7 @@ export function WorkbenchTopBar({
   views,
   openViewMap,
   activeGroupId,
+  isActiveGroupLocked = false,
   wsTheme,
   themeList,
   controller,
@@ -166,6 +168,7 @@ export function WorkbenchTopBar({
                         <button
                           key={vId}
                           type="button"
+                          role="menuitem"
                           onClick={() => {
                             openViewInDocumentGroup(vId);
                             setOpenMenu(null);
@@ -196,6 +199,7 @@ export function WorkbenchTopBar({
                     <>
                       <button
                         type="button"
+                        role="menuitem"
                         disabled={!canUndoLayout}
                         onClick={() => {
                           undoLayout();
@@ -214,6 +218,7 @@ export function WorkbenchTopBar({
                       </button>
                       <button
                         type="button"
+                        role="menuitem"
                         disabled={!canRedoLayout}
                         onClick={() => {
                           redoLayout();
@@ -233,6 +238,8 @@ export function WorkbenchTopBar({
                       <div className="rd-divider-h" />
                       <button
                         type="button"
+                        role="menuitem"
+                        disabled={isActiveGroupLocked}
                         onClick={() => {
                           quickSplitGroup(activeGroupId, 'horizontal');
                           setOpenMenu(null);
@@ -248,6 +255,8 @@ export function WorkbenchTopBar({
                       </button>
                       <button
                         type="button"
+                        role="menuitem"
+                        disabled={isActiveGroupLocked}
                         onClick={() => {
                           quickSplitGroup(activeGroupId, 'vertical');
                           setOpenMenu(null);
@@ -263,6 +272,7 @@ export function WorkbenchTopBar({
                       </button>
                       <button
                         type="button"
+                        role="menuitem"
                         onClick={() => {
                           toggleMaximizeGroup();
                           setOpenMenu(null);
@@ -285,6 +295,7 @@ export function WorkbenchTopBar({
                           <button
                             key={t.id}
                             type="button"
+                            role="menuitem"
                             onClick={() => {
                               onSelectTheme(t.id);
                               setOpenMenu(null);
@@ -304,6 +315,7 @@ export function WorkbenchTopBar({
                       <div className="rd-divider-h" />
                       <button
                         type="button"
+                        role="menuitem"
                         onClick={() => {
                           resetLayout();
                           setOpenMenu(null);

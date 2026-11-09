@@ -183,7 +183,7 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
         className="ws-themed-tabbar rd-tabbar"
       >
         <div className="rd-tabbar__left">
-          {group.views.length > 0 && (
+          {group.views.length > 0 && !group.locked && (
             <div
               onPointerDown={e => {
                 if (e.button !== 0) return;
@@ -282,7 +282,7 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                       {v?.title || vId}
                     </span>
                   )}
-                  {v?.badge !== undefined && (
+                  {v?.badge !== undefined && v.badge !== '' && (
                     <span className="rd-tab-badge">
                       {v.badge}
                     </span>
@@ -303,7 +303,7 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                       <Pin className="rd-icon-xs" />
                     </button>
                   ) : v?.dirty ? (
-                    v?.closable !== false ? (
+                    v?.closable !== false && !group.locked ? (
                       <button
                         type="button"
                         onClick={e => {
@@ -331,7 +331,8 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                       </span>
                     )
                   ) : (
-                    v?.closable !== false && (
+                    v?.closable !== false &&
+                    !group.locked && (
                       <button
                         type="button"
                         onClick={e => {
@@ -404,6 +405,7 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                       nextIdx = count - 1;
                     } else if (
                       e.key === 'Delete' &&
+                      !group.locked &&
                       v?.closable !== false &&
                       !v?.pinned
                     ) {
@@ -541,7 +543,11 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                 <div
                   role="menu"
                   onClick={e => e.stopPropagation()}
-                  className="ws-themed-popover rd-tabbar__overflow-menu"
+                  className={`ws-themed-popover rd-tabbar__overflow-menu ${
+                    groupRect.top > 220 && groupRect.height < 220
+                      ? 'rd-tabbar__overflow-menu--up'
+                      : ''
+                  }`}
                 >
                   {group.views.map(vId => {
                     const spec = views[vId];
@@ -549,6 +555,11 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                     return (
                       <div
                         key={vId}
+                        ref={el => {
+                          if (isAct && el) {
+                            el.scrollIntoView?.({ block: 'nearest' });
+                          }
+                        }}
                         role="menuitem"
                         tabIndex={0}
                         onClick={() => {
@@ -593,7 +604,8 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                           {spec?.pinned ? (
                             <Pin className="rd-icon-xs rd-icon-teal" />
                           ) : (
-                            spec?.closable !== false && (
+                            spec?.closable !== false &&
+                            !group.locked && (
                               <button
                                 type="button"
                                 onClick={e => {
@@ -627,6 +639,7 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
 
           {showGroupHeaderActions &&
             !group.edgeSlot &&
+            !group.locked &&
             group.views.length > 0 &&
             !isMaximized &&
             quickSplitGroup && (
@@ -671,6 +684,7 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
             )}
 
           {showGroupHeaderActions &&
+            !group.locked &&
             group.views.length > 0 &&
             !isMaximized &&
             floatView &&
