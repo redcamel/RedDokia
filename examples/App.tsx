@@ -265,8 +265,10 @@ export function App() {
         )}
 
         {/* Center Workbench Stage */}
-        <main className="flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden">
-          <ActiveComponent key={`${currentStep.id}-${resetNonce}`} />
+        <main className="pg-stage">
+          <div className="pg-stage-viewport">
+            <ActiveComponent key={`${currentStep.id}-${resetNonce}`} />
+          </div>
         </main>
 
         {/* Right Live Source Code Inspector Drawer */}
