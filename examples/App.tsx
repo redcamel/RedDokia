@@ -293,24 +293,16 @@ export function App() {
 
             {/* Categorized Showcase & Tutorial List */}
             <div className="pg-sidebar-scroll">
-              {/* SECTION 1: SHOWCASE (examples/showcase/*) */}
+              {/* SECTION 1: SHOWCASE */}
               {showcaseSteps.length > 0 && (
-                <section className="pg-section-showcase">
-                  <div className="pg-section-banner pg-section-banner-showcase">
-                    <div className="pg-section-banner-top">
-                      <span className="pg-section-kicker pg-section-kicker-showcase">
-                        <Sparkles className="w-3.5 h-3.5" />
-                        <span>SHOWCASE</span>
-                      </span>
-                      <span className="pg-section-path">examples/showcase/*</span>
-                    </div>
-                    <div className="pg-section-desc">
-                      Production-grade full workspace demos
-                    </div>
+                <section className="pg-nav-section">
+                  <div className="pg-nav-section-header pg-nav-section-header-showcase">
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>SHOWCASE</span>
                   </div>
 
                   <div className="pg-step-list">
-                    {showcaseSteps.map(step => {
+                    {showcaseSteps.map((step, idx) => {
                       const isSelected = step.id === activeStepId;
                       return (
                         <button
@@ -321,17 +313,11 @@ export function App() {
                             isSelected ? 'pg-step-item-active' : ''
                           }`}
                         >
-                          {isSelected && <span className="pg-step-indicator" />}
-                          <div className="pg-step-item-body">
-                            <div className="pg-step-item-title">
-                              {step.shortTitle}
-                            </div>
-                            <div className="pg-step-item-feature">
-                              {step.atomicFeature}
-                            </div>
-                          </div>
-                          <span className="pg-step-pill pg-step-pill-showcase">
-                            {step.stepBadge}
+                          <span className="pg-step-index pg-step-index-showcase">
+                            {idx === 0 ? '3D' : 'AI'}
+                          </span>
+                          <span className="pg-step-item-title">
+                            {step.shortTitle}
                           </span>
                         </button>
                       );
@@ -345,20 +331,12 @@ export function App() {
                 <div className="pg-section-divider" aria-hidden="true" />
               )}
 
-              {/* SECTION 2: TUTORIAL (examples/tutorial/*) */}
+              {/* SECTION 2: TUTORIAL */}
               {hasTutorialResults && (
-                <section className="pg-section-tutorial">
-                  <div className="pg-section-banner pg-section-banner-tutorial">
-                    <div className="pg-section-banner-top">
-                      <span className="pg-section-kicker pg-section-kicker-tutorial">
-                        <GraduationCap className="w-3.5 h-3.5" />
-                        <span>TUTORIAL</span>
-                      </span>
-                      <span className="pg-section-path">examples/tutorial/*</span>
-                    </div>
-                    <div className="pg-section-desc">
-                      Step-by-step interactive feature curriculum
-                    </div>
+                <section className="pg-nav-section">
+                  <div className="pg-nav-section-header pg-nav-section-header-tutorial">
+                    <GraduationCap className="w-3.5 h-3.5" />
+                    <span>TUTORIAL</span>
                   </div>
 
                   <div className="pg-tutorial-tracks">
@@ -371,15 +349,16 @@ export function App() {
                       return (
                         <div key={track.id} className="pg-track-group">
                           <div className="pg-track-header">
-                            <div className="pg-track-title">{track.title}</div>
-                            <div className="pg-track-subtitle">
-                              {track.subtitle}
-                            </div>
+                            <span className="pg-track-title">{track.title}</span>
                           </div>
 
                           <div className="pg-step-list">
                             {trackSteps.map(step => {
                               const isSelected = step.id === activeStepId;
+                              const numLabel = step.stepBadge.replace(
+                                /^STEP\s+/i,
+                                ''
+                              );
                               return (
                                 <button
                                   key={step.id}
@@ -389,19 +368,11 @@ export function App() {
                                     isSelected ? 'pg-step-item-active' : ''
                                   }`}
                                 >
-                                  {isSelected && (
-                                    <span className="pg-step-indicator" />
-                                  )}
-                                  <div className="pg-step-item-body">
-                                    <div className="pg-step-item-title">
-                                      {step.shortTitle}
-                                    </div>
-                                    <div className="pg-step-item-feature">
-                                      {step.atomicFeature}
-                                    </div>
-                                  </div>
-                                  <span className="pg-step-pill">
-                                    {step.stepBadge.replace('STEP ', 'S')}
+                                  <span className="pg-step-index">
+                                    {numLabel}
+                                  </span>
+                                  <span className="pg-step-item-title">
+                                    {step.shortTitle}
                                   </span>
                                 </button>
                               );

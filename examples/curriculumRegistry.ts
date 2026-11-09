@@ -166,39 +166,33 @@ export interface CurriculumTrackMeta {
   id: TrackId;
   category: ExampleCategory;
   title: string;
-  subtitle: string;
 }
 
 export const CURRICULUM_TRACKS: CurriculumTrackMeta[] = [
   {
     id: 'showcase',
     category: 'showcase',
-    title: 'Production Showcases',
-    subtitle: 'WebGPU 3D Studio & Next-Gen AI Code IDE'
+    title: 'Production Showcases'
   },
   {
     id: 'track1',
     category: 'tutorial',
-    title: 'Track 1 · Layout & Group Options',
-    subtitle: 'Basic Split · 2D Corner (+) · Constraints · CenterStage · EdgeSlot · Headerless/Locked'
+    title: 'Track 1 · Layout & Group Options'
   },
   {
     id: 'track2',
     category: 'tutorial',
-    title: 'Track 2 · Docking & Tab Lifecycle',
-    subtitle: '5-Zone Compass · Preview/F2 · Pinned · Dirty/Badge · Close Guard · MRU/Bulk · renderTab'
+    title: 'Track 2 · Docking & Tab Lifecycle'
   },
   {
     id: 'track3',
     category: 'tutorial',
-    title: 'Track 3 · Portal, Floating & Pop-out',
-    subtitle: 'Zero-Unmount/Lazy · Dynamic Views · Multi-Tab Float · Multi-Monitor OS Pop-out'
+    title: 'Track 3 · Portal, Floating & Pop-out'
   },
   {
     id: 'track4',
     category: 'tutorial',
-    title: 'Track 4 · Drawer, History & Themes',
-    subtitle: 'Slide-Over Drawer · Responsive Collapse · Alt+Z Undo/Redo · Themes/i18n · Snapshot'
+    title: 'Track 4 · Drawer, History & Themes'
   }
 ];
 
