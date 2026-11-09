@@ -209,7 +209,7 @@ export function TabContextMenu({
         top: clampedPos.y,
         left: clampedPos.x
       }}
-      className="ws-themed-popover rd-context-menu"
+      className="rd-context-menu"
     >
       {viewSpec?.preview && onPromotePreviewView && (
         <button
@@ -285,7 +285,7 @@ export function TabContextMenu({
         }}
         className="rd-context-menu__item"
       >
-        <XCircle className="rd-icon-sm ws-themed-muted" />
+        <XCircle className="rd-icon-sm rd-icon-muted" />
         <span>
           {localeStrings?.closeOtherTabs || '다른 탭 모두 닫기 (Close Others)'}
         </span>
@@ -300,7 +300,7 @@ export function TabContextMenu({
           }}
           className="rd-context-menu__item"
         >
-          <ArrowRightToLine className="rd-icon-sm ws-themed-muted" />
+          <ArrowRightToLine className="rd-icon-sm rd-icon-muted" />
           <span>
             {localeStrings?.closeTabsToRight ||
               '우측 탭 모두 닫기 (Close to the Right)'}
@@ -317,7 +317,7 @@ export function TabContextMenu({
           }}
           className="rd-context-menu__item"
         >
-          <CheckCircle2 className="rd-icon-sm ws-themed-muted" />
+          <CheckCircle2 className="rd-icon-sm rd-icon-muted" />
           <span>
             {localeStrings?.closeSavedTabs ||
               '저장된 탭 모두 닫기 (Close Saved)'}

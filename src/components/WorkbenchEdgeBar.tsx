@@ -88,7 +88,7 @@ export function WorkbenchEdgeBar({
                   }
                 }}
                 className={`rd-edgebar__btn ${
-                  isActive ? 'rd-edgebar__btn--active' : 'ws-themed-muted'
+                  isActive ? 'rd-edgebar__btn--active' : ''
                 } ${isDrawerSlot ? 'rd-edgebar__btn--drawer' : ''}`}
                 title={`${v?.title || vId}${isDrawerSlot ? ' (Drawer)' : ''}`}
               >
@@ -123,7 +123,7 @@ export function WorkbenchEdgeBar({
 
   return (
     <aside
-      className={`ws-themed-stripe rd-edgebar ${
+      className={`rd-edgebar ${
         isLeft ? 'rd-edgebar--left' : 'rd-edgebar--right'
       }`}
     >

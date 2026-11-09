@@ -140,7 +140,7 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                   ? TAB_HEADER_HEIGHT
                   : fg.height
             }}
-            className={`ws-themed-group rd-group rd-group--floating ${
+            className={`rd-group rd-group--floating ${
               isActiveGroup ? 'rd-group--active' : ''
             } ${isCollapsed ? 'rd-group--collapsed' : ''} ${
               isMaximized ? 'rd-group--maximized' : ''
@@ -148,7 +148,7 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
           >
             <div
               style={{ zIndex: frameZ }}
-              className="ws-themed-group rd-floating__chrome"
+              className="rd-floating__chrome"
               aria-hidden="true"
             />
             <div
@@ -167,7 +167,7 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                   syncTabListScrollIndicators(listEl);
                 }
               }}
-              className="ws-themed-tabbar rd-tabbar rd-tabbar--draggable"
+              className="rd-tabbar rd-tabbar--draggable"
             >
               <div className="rd-tabbar__left">
                 <span className="rd-mode-pill">FLOAT</span>
@@ -487,7 +487,7 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                         localeStrings?.overflowTabsTooltip ||
                         '열려 있는 전체 탭 목록 보기'
                       }
-                      className="rd-tabbar__overflow-btn ws-themed-muted"
+                      className="rd-tabbar__overflow-btn"
                     >
                       <span>{fg.views.length}</span>
                       <ChevronDown className="rd-icon-xs" />
@@ -497,7 +497,7 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                       <div
                         role="menu"
                         onClick={e => e.stopPropagation()}
-                        className={`ws-themed-popover rd-tabbar__overflow-menu ${
+                        className={`rd-tabbar__overflow-menu ${
                           fg.top > 260 && fg.collapsed
                             ? 'rd-tabbar__overflow-menu--up'
                             : ''
@@ -590,7 +590,7 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                         : localeStrings?.rollupFloatingTooltip ||
                           '플로팅 창 타이틀바만 남기고 접기 (Roll-up Floating Window)'
                     }
-                    className="rd-tabbar__icon-btn ws-themed-muted"
+                    className="rd-tabbar__icon-btn"
                   >
                     {isCollapsed ? (
                       <ChevronDown className="rd-icon-sm" />
@@ -610,7 +610,7 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                         : localeStrings?.maximizeFloatingTooltip ||
                           '플로팅 창 최대화 (Maximize Floating Window)'
                     }
-                    className="rd-tabbar__icon-btn ws-themed-muted"
+                    className="rd-tabbar__icon-btn"
                   >
                     {isMaximized ? (
                       <Minimize2 className="rd-icon-sm" />
@@ -666,7 +666,7 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                       title={
                         localeStrings?.closeTabTooltip || '활성 플로팅 탭 닫기'
                       }
-                      className="rd-tabbar__icon-btn rd-tabbar__icon-btn--danger ws-themed-muted"
+                      className="rd-tabbar__icon-btn rd-tabbar__icon-btn--danger"
                     >
                       <X className="rd-icon-sm" />
                     </button>

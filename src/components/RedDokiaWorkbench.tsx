@@ -308,7 +308,14 @@ export const RedDokiaWorkbench = forwardRef<
             hasDirectDynamicComponent,
             onCleanupViewId: cleanupViewRefs
           });
-          if (restored) return restored;
+          if (restored) {
+            if (!themes[restored.wsTheme]) {
+              restored.wsTheme = themes[defaultThemeId]
+                ? defaultThemeId
+                : DEFAULT_THEME_ID;
+            }
+            return restored;
+          }
         }
       } catch {
         // Ignore invalid stored state
@@ -2543,7 +2550,7 @@ export const RedDokiaWorkbench = forwardRef<
           openViewMap={allOpenViewMap}
           activeGroupId={layoutState.activeGroupId}
           isActiveGroupLocked={isActiveGroupLocked}
-          wsTheme={layoutState.wsTheme}
+          wsTheme={activeTheme.id}
           themeList={themeList}
           controller={controller}
           canUndoLayout={canUndoLayout}
@@ -2584,7 +2591,7 @@ export const RedDokiaWorkbench = forwardRef<
 
         <main
           ref={workbenchContainerRef}
-          className="reddokia-stage rd-workbench__stage"
+          className="rd-workbench__stage"
         >
           {groupRectList.map(gRect => (
             <GridGroupView
@@ -2767,7 +2774,7 @@ export const RedDokiaWorkbench = forwardRef<
                     visibility: isVisible ? 'visible' : 'hidden',
                     pointerEvents: isVisible ? 'auto' : 'none'
                   }}
-                  className="reddokia-view-frame rd-workbench__view-frame"
+                  className="rd-workbench__view-frame"
                 >
                   {hostEl ? createPortal(viewNode, hostEl, viewId) : viewNode}
                 </div>
@@ -2809,7 +2816,7 @@ export const RedDokiaWorkbench = forwardRef<
           >
             <span
               ref={dropPreviewLabelDomRef}
-              className="ws-themed-popover rd-drop-preview__label"
+              className="rd-drop-preview__label"
             />
           </div>
 
@@ -2906,7 +2913,7 @@ export const RedDokiaWorkbench = forwardRef<
       <div
         ref={dragGhostDomRef}
         style={{ display: 'none', position: 'fixed', top: 0, left: 0 }}
-        className="ws-themed-popover rd-drag-ghost"
+        className="rd-drag-ghost"
       >
         <ViewIcon
           name={draggingTabInfo ? views[draggingTabInfo.viewId]?.icon : undefined}

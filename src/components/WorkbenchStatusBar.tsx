@@ -69,7 +69,7 @@ export function WorkbenchStatusBar({
   const panelsLabel = localeStrings?.statusBarPanels || 'Panels';
 
   return (
-    <footer className="ws-themed-header rd-statusbar">
+    <footer className="rd-statusbar">
       <div className="rd-statusbar__left">
         {showEdgeBars && bottomBarEnabled && (
           <>
@@ -83,7 +83,7 @@ export function WorkbenchStatusBar({
               onClick={() => toggleEdgeSlot('bottom')}
               title={`${bottomLabel}${isBottomDrawer ? ' (Drawer)' : ''}`}
               className={`rd-statusbar__bottom-btn ${
-                isBottomOpen ? 'rd-statusbar__bottom-btn--active' : 'ws-themed-muted'
+                isBottomOpen ? 'rd-statusbar__bottom-btn--active' : ''
               } ${isBottomDrawer ? 'rd-statusbar__bottom-btn--drawer' : ''} ${
                 isDraggingTab ? 'rd-statusbar__bottom-btn--droppable' : ''
               }`}
@@ -126,9 +126,7 @@ export function WorkbenchStatusBar({
                       }}
                       title={`${spec?.title || vId} (${bottomLabel})`}
                       className={`rd-statusbar__bottom-tab ${
-                        isViewActive
-                          ? 'rd-statusbar__bottom-tab--active'
-                          : 'ws-themed-muted'
+                        isViewActive ? 'rd-statusbar__bottom-tab--active' : ''
                       }`}
                     >
                       <ViewIcon name={spec?.icon} className="rd-icon-xs" />
@@ -151,7 +149,7 @@ export function WorkbenchStatusBar({
             <span className="rd-divider-v" aria-hidden="true" />
           </>
         )}
-        <div className="rd-statusbar__active-info ws-themed-muted">
+        <div className="rd-statusbar__active-info">
           <span className="rd-statusbar__active-label">{activeLabel}</span>
           <ChevronRight className="rd-icon-xs" />
           <span className="rd-statusbar__active-title">
@@ -194,7 +192,7 @@ export function WorkbenchStatusBar({
           </div>
         )}
       </div>
-      <div className="rd-statusbar__right ws-themed-muted">
+      <div className="rd-statusbar__right">
         {renderStatusBarRight && renderStatusBarRight({ controller })}
         <span className="rd-statusbar__sm-only">
           {activeTheme.label}

@@ -155,14 +155,14 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
         height: groupRect.height,
         display: groupRect.collapsed ? 'none' : 'flex'
       }}
-      className={`ws-themed-group rd-group ${isDrawer ? 'rd-group--drawer' : ''} ${
+      className={`rd-group ${isDrawer ? 'rd-group--drawer' : ''} ${
         isActiveGroup ? 'rd-group--active' : ''
       }`}
     >
       {isDrawer && (
         <div
           style={{ zIndex: 28 }}
-          className="ws-themed-group rd-drawer__chrome"
+          className="rd-drawer__chrome"
           aria-hidden="true"
         />
       )}
@@ -180,7 +180,7 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
             syncTabListScrollIndicators(listEl);
           }
         }}
-        className="ws-themed-tabbar rd-tabbar"
+        className="rd-tabbar"
       >
         <div className="rd-tabbar__left">
           {group.views.length > 0 && !group.locked && (
@@ -199,7 +199,7 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                 localeStrings?.groupDragTooltip ||
                 '드래그하여 이 그룹 전체 이동 또는 다른 그룹과 위치 맞바꾸기 (Group Drag & Swap)'
               }
-              className="rd-tabbar__grip ws-themed-muted"
+              className="rd-tabbar__grip"
             >
               <GripVertical className="rd-icon-sm" />
             </div>
@@ -533,7 +533,7 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                   localeStrings?.overflowTabsTooltip ||
                   '열려 있는 전체 탭 목록 보기'
                 }
-                className="rd-tabbar__overflow-btn ws-themed-muted"
+                className="rd-tabbar__overflow-btn"
               >
                 <span>{group.views.length}</span>
                 <ChevronDown className="rd-icon-xs" />
@@ -543,7 +543,7 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                 <div
                   role="menu"
                   onClick={e => e.stopPropagation()}
-                  className={`ws-themed-popover rd-tabbar__overflow-menu ${
+                  className={`rd-tabbar__overflow-menu ${
                     groupRect.top > 220 && groupRect.height < 220
                       ? 'rd-tabbar__overflow-menu--up'
                       : ''
@@ -654,7 +654,7 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                       group.activeViewId || undefined
                     );
                   }}
-                  className="rd-tabbar__icon-btn ws-themed-muted"
+                  className="rd-tabbar__icon-btn"
                   title={
                     localeStrings?.splitRightHeaderTooltip ||
                     '우측으로 빠른 분할 (Alt+클릭: 하단 분할)'
@@ -672,7 +672,7 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                       group.activeViewId || undefined
                     );
                   }}
-                  className="rd-tabbar__icon-btn ws-themed-muted"
+                  className="rd-tabbar__icon-btn"
                   title={
                     localeStrings?.splitDownHeaderTooltip ||
                     '하단으로 빠른 분할 (Split Down)'
@@ -697,7 +697,7 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                     floatView(group.activeViewId);
                   }
                 }}
-                className="rd-tabbar__icon-btn ws-themed-muted"
+                className="rd-tabbar__icon-btn"
                 title={
                   localeStrings?.floatViewHeaderTooltip ||
                   '활성 탭을 플로팅 창으로 분리 (Float Active Tab)'
@@ -714,7 +714,7 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                 e.stopPropagation();
                 toggleMaximizeGroup(group.id);
               }}
-              className="rd-tabbar__icon-btn ws-themed-muted"
+              className="rd-tabbar__icon-btn"
               title={
                 isMaximized
                   ? localeStrings?.restoreGroupTooltip ||
@@ -741,7 +741,7 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                 }
               }}
               className={`rd-tabbar__icon-btn ${
-                isDrawer ? 'rd-tabbar__icon-btn--drawer-active' : 'ws-themed-muted'
+                isDrawer ? 'rd-tabbar__icon-btn--drawer-active' : ''
               }`}
               title={
                 isDrawer
@@ -762,7 +762,7 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                 e.stopPropagation();
                 toggleGroupCollapse(group.id);
               }}
-              className="rd-tabbar__icon-btn ws-themed-muted"
+              className="rd-tabbar__icon-btn"
               title={localeStrings?.collapsePanelTooltip || '패널 접기'}
             >
               <Minus className="rd-icon-sm" />
@@ -778,7 +778,7 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
               controller
             })
           ) : (
-            <div className="ws-themed-popover rd-group__empty-card">
+            <div className="rd-group__empty-card">
               <div className="rd-group__empty-icon">
                 <Layers className="rd-icon-md" />
               </div>

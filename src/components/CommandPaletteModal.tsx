@@ -43,9 +43,9 @@ export function CommandPaletteModal({
         aria-modal="true"
         aria-label="Command Palette"
         onClick={e => e.stopPropagation()}
-        className="ws-themed-popover rd-palette"
+        className="rd-palette"
       >
-        <div className="ws-themed-editor rd-palette__header">
+        <div className="rd-palette__header">
           <Command className="rd-icon-md rd-icon-teal" />
           <input
             autoFocus
@@ -93,7 +93,7 @@ export function CommandPaletteModal({
                 setSelectedIdx(0);
               }}
               title={localeStrings?.paletteClearTooltip || '검색어 지우기'}
-              className="rd-palette__clear-btn ws-themed-muted"
+              className="rd-palette__clear-btn"
             >
               <X className="rd-icon-xs" />
             </button>
@@ -152,7 +152,7 @@ export function CommandPaletteModal({
             ))
           )}
         </div>
-        <div className="rd-palette__footer ws-themed-muted">
+        <div className="rd-palette__footer">
           <span>
             {localeStrings?.paletteFooterHint ||
               '↑↓ 이동 · Enter 실행 · Esc 닫기'}

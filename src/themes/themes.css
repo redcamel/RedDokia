@@ -7,8 +7,7 @@
  * ============================================================================ */
 
 .reddokia-root,
-[data-reddokia-theme="dark"],
-[data-reddokia-theme="ws-islands"] {
+[data-reddokia-theme="dark"] {
   --rd-font-sans: "Pretendard Variable", Pretendard, "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --rd-font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --rd-font-size-tab: 12.5px;
@@ -64,8 +63,7 @@
   --rd-shadow-toast: 0 12px 28px rgba(0, 0, 0, 0.42);
 }
 
-[data-reddokia-theme="light"],
-[data-reddokia-theme="ws-light"] {
+[data-reddokia-theme="light"] {
   --rd-shell-bg: #e9edf3;
   --rd-toolbar-bg: #f8fafc;
   --rd-stripe-bg: #f8fafc;
@@ -216,63 +214,8 @@
 }
 
 /* ============================================================================
- * Semantic Surface & Tab State Classes (SPEC 24, SPEC 26, SPEC 71, SPEC 72)
+ * Semantic Tab State & Overflow Gradient Rules (SPEC 24, SPEC 26, SPEC 71, SPEC 72)
  * ============================================================================ */
-
-.reddokia-stage {
-  background-color: var(--rd-shell-bg);
-}
-
-.ws-themed-header {
-  background-color: var(--rd-toolbar-bg);
-  border-color: var(--rd-border);
-  color: var(--rd-text-main);
-}
-
-.ws-themed-stripe {
-  background-color: var(--rd-stripe-bg);
-  border-color: var(--rd-border);
-}
-
-.ws-themed-group {
-  background-color: var(--rd-panel-bg);
-  border-color: var(--rd-border);
-  border-radius: var(--rd-island-radius);
-}
-
-.ws-themed-tabbar {
-  background-color: var(--rd-group-header-bg);
-  border-color: var(--rd-border);
-}
-
-.ws-themed-editor {
-  background-color: var(--rd-editor-bg);
-  color: var(--rd-text-main);
-}
-
-.ws-themed-popover {
-  background-color: var(--rd-panel-bg);
-  border-color: var(--rd-border);
-  color: var(--rd-text-main);
-}
-
-.ws-themed-muted {
-  color: var(--rd-text-muted);
-}
-
-.reddokia-view-frame {
-  border-bottom-left-radius: max(0px, calc(var(--rd-island-radius) - 1px));
-  border-bottom-right-radius: max(0px, calc(var(--rd-island-radius) - 1px));
-}
-
-.reddokia-view-frame[data-reddokia-headerless="true"] {
-  border-top-left-radius: max(0px, calc(var(--rd-island-radius) - 1px));
-  border-top-right-radius: max(0px, calc(var(--rd-island-radius) - 1px));
-}
-
-.reddokia-view-frame[data-reddokia-maximized="true"] {
-  border-radius: 0 !important;
-}
 
 /* 탭(Tab) 활성/비활성 상태 순수 CSS 선택자 규칙 (그리드, 플로팅, 팝아웃 공통) */
 .rd-tab,
@@ -326,37 +269,6 @@
 .rd-tablist-scroll[data-can-scroll-left="true"][data-can-scroll-right="true"] {
   -webkit-mask-image: linear-gradient(to right, transparent 0px, #000 20px, #000 calc(100% - 20px), transparent 100%);
   mask-image: linear-gradient(to right, transparent 0px, #000 20px, #000 calc(100% - 20px), transparent 100%);
-}
-
-/* ============================================================================
- * SPEC 32: Visual 5-Zone Dock Compass HUD Active Zone Highlights
- * ============================================================================ */
-
-.rd-dock-compass[data-active-zone="top"] [data-compass-cell="top"],
-.rd-dock-compass[data-active-zone="bottom"] [data-compass-cell="bottom"],
-.rd-dock-compass[data-active-zone="left"] [data-compass-cell="left"],
-.rd-dock-compass[data-active-zone="right"] [data-compass-cell="right"],
-.rd-dock-compass[data-active-zone="center"] [data-compass-cell="center"] {
-  border-color: var(--rd-accent-teal);
-  background-color: color-mix(in srgb, var(--rd-accent-teal) 24%, var(--rd-panel-bg));
-  transform: scale(1.12);
-  box-shadow: 0 0 12px color-mix(in srgb, var(--rd-accent-teal) 45%, transparent);
-}
-
-.rd-root-compass[data-active-root-zone="top"] [data-root-pill="top"],
-.rd-root-compass[data-active-root-zone="bottom"] [data-root-pill="bottom"] {
-  border-color: var(--rd-accent-teal);
-  background-color: color-mix(in srgb, var(--rd-accent-teal) 25%, var(--rd-panel-bg));
-  transform: translateX(-50%) scale(1.12);
-  box-shadow: 0 0 12px color-mix(in srgb, var(--rd-accent-teal) 50%, transparent);
-}
-
-.rd-root-compass[data-active-root-zone="left"] [data-root-pill="left"],
-.rd-root-compass[data-active-root-zone="right"] [data-root-pill="right"] {
-  border-color: var(--rd-accent-teal);
-  background-color: color-mix(in srgb, var(--rd-accent-teal) 25%, var(--rd-panel-bg));
-  transform: translateY(-50%) scale(1.12);
-  box-shadow: 0 0 12px color-mix(in srgb, var(--rd-accent-teal) 50%, transparent);
 }
 
 /* ============================================================================

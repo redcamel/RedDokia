@@ -34,7 +34,7 @@ export const DockCompassOverlay: React.FC<DockCompassOverlayProps> = ({
         ref={compassClusterDomRef}
         data-active-zone="none"
         style={{ display: 'none', position: 'absolute', zIndex: 210 }}
-        className="rd-dock-compass ws-themed-popover"
+        className="rd-dock-compass"
       >
         <div />
         <div
@@ -83,25 +83,25 @@ export const DockCompassOverlay: React.FC<DockCompassOverlayProps> = ({
       >
         <div
           data-root-pill="top"
-          className="rd-root-pill rd-root-pill--top ws-themed-popover"
+          className="rd-root-pill rd-root-pill--top"
         >
           <span className="rd-root-pill__bar-h" />
         </div>
         <div
           data-root-pill="bottom"
-          className="rd-root-pill rd-root-pill--bottom ws-themed-popover"
+          className="rd-root-pill rd-root-pill--bottom"
         >
           <span className="rd-root-pill__bar-h" />
         </div>
         <div
           data-root-pill="left"
-          className="rd-root-pill rd-root-pill--left ws-themed-popover"
+          className="rd-root-pill rd-root-pill--left"
         >
           <span className="rd-root-pill__bar-v" />
         </div>
         <div
           data-root-pill="right"
-          className="rd-root-pill rd-root-pill--right ws-themed-popover"
+          className="rd-root-pill rd-root-pill--right"
         >
           <span className="rd-root-pill__bar-v" />
         </div>

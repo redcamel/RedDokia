@@ -1,8 +1,2 @@
-/* ============================================================================
- * RedDokia Core Stylesheet Entry (SPEC 39: 100% Zero-Tailwind Pure CSS)
- * ============================================================================ */
-
-@import "./themes/themes.css";
-@import "./styles/rd-shell.css";
-@import "./styles/rd-grid.css";
-@import "./styles/rd-overlays.css";
+/* Single source of truth entry forwarded to ./styles/reddokia-lib.css */
+@import './styles/reddokia-lib.css';

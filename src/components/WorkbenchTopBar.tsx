@@ -111,7 +111,7 @@ export function WorkbenchTopBar({
   };
 
   return (
-    <header className="ws-themed-header rd-topbar">
+    <header className="rd-topbar">
       <div className="rd-topbar__left">
         <div className="rd-topbar__logo">
           {logoText}
@@ -142,9 +142,7 @@ export function WorkbenchTopBar({
                   }
                 }}
                 className={`rd-topbar__menu-btn ${
-                  openMenu === menuKey
-                    ? 'rd-topbar__menu-btn--open'
-                    : 'ws-themed-muted'
+                  openMenu === menuKey ? 'rd-topbar__menu-btn--open' : ''
                 }`}
               >
                 <span>
@@ -158,7 +156,7 @@ export function WorkbenchTopBar({
                 <div
                   role="menu"
                   onClick={e => e.stopPropagation()}
-                  className="ws-themed-popover rd-topbar__dropdown"
+                  className="rd-topbar__dropdown"
                 >
                   {menuKey === 'View' &&
                     viewIds.map(vId => {
@@ -344,7 +342,7 @@ export function WorkbenchTopBar({
         <button
           type="button"
           onClick={onOpenCommandPalette}
-          className="rd-topbar__search-icon-btn ws-themed-muted"
+          className="rd-topbar__search-icon-btn"
           title="Command Palette (Ctrl+K)"
         >
           <Search className="rd-icon-sm rd-icon-accent" />
@@ -353,7 +351,7 @@ export function WorkbenchTopBar({
         <button
           type="button"
           onClick={onOpenCommandPalette}
-          className="rd-topbar__search-btn ws-themed-muted"
+          className="rd-topbar__search-btn"
           title="Command Palette (Ctrl+K)"
         >
           <span className="rd-topbar__dropdown-label">
@@ -374,7 +372,7 @@ export function WorkbenchTopBar({
                 type="button"
                 onClick={() => onSelectTheme(t.id)}
                 className={`rd-topbar__theme-btn ${
-                  isSelected ? 'rd-topbar__theme-btn--active' : 'ws-themed-muted'
+                  isSelected ? 'rd-topbar__theme-btn--active' : ''
                 }`}
               >
                 {t.label}
@@ -388,7 +386,7 @@ export function WorkbenchTopBar({
             type="button"
             disabled={!canUndoLayout}
             onClick={undoLayout}
-            className="rd-topbar__icon-btn ws-themed-muted"
+            className="rd-topbar__icon-btn"
             title={localeStrings?.undoTooltip || '레이아웃 실행 취소 (Alt+Z)'}
           >
             <Undo2 className="rd-icon-sm" />
@@ -397,7 +395,7 @@ export function WorkbenchTopBar({
             type="button"
             disabled={!canRedoLayout}
             onClick={redoLayout}
-            className="rd-topbar__icon-btn ws-themed-muted"
+            className="rd-topbar__icon-btn"
             title={
               localeStrings?.redoTooltip || '레이아웃 다시 실행 (Alt+Shift+Z)'
             }
@@ -409,7 +407,7 @@ export function WorkbenchTopBar({
         <button
           type="button"
           onClick={resetLayout}
-          className="rd-topbar__icon-btn ws-themed-muted"
+          className="rd-topbar__icon-btn"
           title={localeStrings?.resetLayoutTooltip || '기본 레이아웃으로 초기화'}
         >
           <RotateCcw className="rd-icon-sm" />

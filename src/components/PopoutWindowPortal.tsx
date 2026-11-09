@@ -251,7 +251,7 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
             syncTabListScrollIndicators(listEl);
           }
         }}
-        className="ws-themed-tabbar rd-popout__header"
+        className="rd-popout__header"
       >
         <div
           className={`rd-popout__title-wrap ${
@@ -439,7 +439,7 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
             bodyEl.appendChild(viewHostEl);
           }
         }}
-        className="ws-themed-editor rd-popout__body"
+        className="rd-popout__body"
       >
         {children ? children(size) : null}
       </div>

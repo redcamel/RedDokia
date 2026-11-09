@@ -239,14 +239,31 @@
   background-color: color-mix(in srgb, var(--rd-accent-teal) 75%, transparent);
 }
 
-.rd-root-compass[data-active-root-zone="top"] .rd-root-pill--top,
-.rd-root-compass[data-active-root-zone="bottom"] .rd-root-pill--bottom {
-  transform: translateX(-50%) scale(1.12);
+.rd-dock-compass[data-active-zone="top"] [data-compass-cell="top"],
+.rd-dock-compass[data-active-zone="bottom"] [data-compass-cell="bottom"],
+.rd-dock-compass[data-active-zone="left"] [data-compass-cell="left"],
+.rd-dock-compass[data-active-zone="right"] [data-compass-cell="right"],
+.rd-dock-compass[data-active-zone="center"] [data-compass-cell="center"] {
+  border-color: var(--rd-accent-teal);
+  background-color: color-mix(in srgb, var(--rd-accent-teal) 24%, var(--rd-panel-bg));
+  transform: scale(1.12);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--rd-accent-teal) 45%, transparent);
 }
 
-.rd-root-compass[data-active-root-zone="left"] .rd-root-pill--left,
-.rd-root-compass[data-active-root-zone="right"] .rd-root-pill--right {
+.rd-root-compass[data-active-root-zone="top"] [data-root-pill="top"],
+.rd-root-compass[data-active-root-zone="bottom"] [data-root-pill="bottom"] {
+  border-color: var(--rd-accent-teal);
+  background-color: color-mix(in srgb, var(--rd-accent-teal) 25%, var(--rd-panel-bg));
+  transform: translateX(-50%) scale(1.12);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--rd-accent-teal) 50%, transparent);
+}
+
+.rd-root-compass[data-active-root-zone="left"] [data-root-pill="left"],
+.rd-root-compass[data-active-root-zone="right"] [data-root-pill="right"] {
+  border-color: var(--rd-accent-teal);
+  background-color: color-mix(in srgb, var(--rd-accent-teal) 25%, var(--rd-panel-bg));
   transform: translateY(-50%) scale(1.12);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--rd-accent-teal) 50%, transparent);
 }
 
 /* --- Tab Context Menu --- */
@@ -442,6 +459,7 @@
   padding: 0 14px;
   border-top: 1px solid var(--rd-border);
   background-color: var(--rd-group-header-bg);
+  color: var(--rd-text-muted);
   display: flex;
   align-items: center;
   justify-content: space-between;
