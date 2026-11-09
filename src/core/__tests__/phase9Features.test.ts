@@ -133,7 +133,7 @@ describe('Phase 9 (SPEC 63): Drawer Headerless Parity, Undo/Redo Group Options, 
     const rootGrid = compileLayoutSchema(schema);
     const state: RedDokiaLayoutState = {
       version: '2',
-      wsTheme: 'ws-islands',
+      themeId: 'dark',
       edgeBars: { left: true, right: true, bottom: true },
       statusBarVisible: true,
       activeGroupId: 'g_main',
@@ -153,7 +153,7 @@ describe('Phase 9 (SPEC 63): Drawer Headerless Parity, Undo/Redo Group Options, 
         v_pop_2: { id: 'v_pop_2', title: 'Pop 2' }
       },
       fallbackTreeFactory: () => rootGrid,
-      defaultThemeId: 'ws-islands',
+      defaultThemeId: 'dark',
       showStatusBar: true,
       defaultActiveGroupId: 'g_main'
     });

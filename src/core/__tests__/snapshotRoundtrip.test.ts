@@ -29,7 +29,7 @@ const createFallbackTree = () => {
 };
 
 describe('snapshotSerializer (SPEC 15, SPEC 19, SPEC 22: Full-State Roundtrip)', () => {
-  it('losslessly serializes and restores rootGrid, floatingGroups, runtimeViews, wsTheme, and edgeBars', () => {
+  it('losslessly serializes and restores rootGrid, floatingGroups, runtimeViews, themeId, and edgeBars', () => {
     const rootGrid = compileLayoutSchema({
       type: 'row',
       children: [
@@ -45,7 +45,7 @@ describe('snapshotSerializer (SPEC 15, SPEC 19, SPEC 22: Full-State Roundtrip)',
 
     const initialState: RedDokiaLayoutState = {
       version: '2',
-      wsTheme: 'ws-light',
+      themeId: 'light',
       edgeBars: { left: true, right: false, bottom: true },
       statusBarVisible: false,
       activeGroupId: 'float-1',
@@ -85,14 +85,14 @@ describe('snapshotSerializer (SPEC 15, SPEC 19, SPEC 22: Full-State Roundtrip)',
       requireVersionMatch: true,
       baseViews,
       fallbackTreeFactory: createFallbackTree,
-      defaultThemeId: 'ws-islands',
+      defaultThemeId: 'dark',
       showStatusBar: true,
       defaultActiveGroupId: 'group-editor-1'
     });
 
     expect(restored).not.toBeNull();
     if (restored) {
-      expect(restored.wsTheme).toBe('ws-light');
+      expect(restored.themeId).toBe('light');
       expect(restored.edgeBars).toEqual({ left: true, right: false, bottom: true });
       expect(restored.statusBarVisible).toBe(false);
       expect(restored.activeGroupId).toBe('float-1');
@@ -125,7 +125,7 @@ describe('snapshotSerializer (SPEC 15, SPEC 19, SPEC 22: Full-State Roundtrip)',
     const snapshot = {
       __reddokiaSnapshot: true,
       version: '1',
-      wsTheme: 'ws-islands',
+      themeId: 'dark',
       edgeBars: { left: true, right: true, bottom: true },
       statusBarVisible: true,
       activeGroupId: 'group-editor-1',
@@ -143,7 +143,7 @@ describe('snapshotSerializer (SPEC 15, SPEC 19, SPEC 22: Full-State Roundtrip)',
       requireVersionMatch: false,
       baseViews,
       fallbackTreeFactory: createFallbackTree,
-      defaultThemeId: 'ws-islands',
+      defaultThemeId: 'dark',
       showStatusBar: true,
       defaultActiveGroupId: 'group-editor-1'
     });
@@ -163,7 +163,7 @@ describe('snapshotSerializer (SPEC 15, SPEC 19, SPEC 22: Full-State Roundtrip)',
     const snapshot = {
       __reddokiaSnapshot: true,
       version: '1',
-      wsTheme: 'ws-islands',
+      themeId: 'dark',
       edgeBars: { left: true, right: true, bottom: true },
       statusBarVisible: true,
       activeGroupId: 'group-editor-1',
@@ -175,7 +175,7 @@ describe('snapshotSerializer (SPEC 15, SPEC 19, SPEC 22: Full-State Roundtrip)',
       requireVersionMatch: true,
       baseViews,
       fallbackTreeFactory: createFallbackTree,
-      defaultThemeId: 'ws-islands',
+      defaultThemeId: 'dark',
       showStatusBar: true,
       defaultActiveGroupId: 'group-editor-1'
     });

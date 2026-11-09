@@ -103,7 +103,7 @@ describe('SPEC 33 & SPEC 34 Phase-2 Features', () => {
     const root = compileLayoutSchema(TEST_SCHEMA);
     const state: RedDokiaLayoutState = {
       version: '1',
-      wsTheme: 'ws-islands',
+      themeId: 'dark',
       edgeBars: { left: true, right: true, bottom: true },
       edgeDrawerSlots: { 'left-top': true },
       statusBarVisible: true,
@@ -126,7 +126,7 @@ describe('SPEC 33 & SPEC 34 Phase-2 Features', () => {
         inspector: { id: 'inspector', title: 'Inspector' }
       },
       fallbackTreeFactory: () => root,
-      defaultThemeId: 'ws-islands',
+      defaultThemeId: 'dark',
       showStatusBar: true,
       defaultActiveGroupId: 'group-editor-1'
     });

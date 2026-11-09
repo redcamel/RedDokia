@@ -84,7 +84,7 @@ describe('Phase 11 (SPEC 67): Popout-Layout Reconciliation, Atomic Multi-Tab Doc
 
     const initialState: RedDokiaLayoutState = {
       version: '2',
-      wsTheme: 'ws-islands',
+      themeId: 'dark',
       edgeBars: { left: true, right: true, bottom: true },
       statusBarVisible: true,
       activeGroupId: 'g_doc',
@@ -165,7 +165,7 @@ describe('Phase 11 (SPEC 67): Popout-Layout Reconciliation, Atomic Multi-Tab Doc
         activeGroupId: 'g_main',
         activeViewTitle: 'Main Scene',
         visibleGroupCount: 2,
-        activeTheme: REDDOKIA_THEMES['ws-islands'],
+        activeTheme: REDDOKIA_THEMES.dark,
         containerSize: { width: 1200, height: 800 },
         controller: {} as RedDokiaController,
         toggleEdgeSlot: () => {}

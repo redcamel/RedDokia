@@ -103,7 +103,7 @@ describe('Phase 7 Critical Architecture & Zero-Defect Audit Fixes (SPEC 56 ~ SPE
       expect(isStructuralTreeChange(rootA, rootB)).toBe(false);
 
       const baseState: RedDokiaLayoutState = {
-        wsTheme: 'midnight',
+        themeId: 'dark',
         edgeBars: { left: true, right: true, bottom: true },
         statusBarVisible: true,
         activeGroupId: 'grp_center',
@@ -324,7 +324,7 @@ describe('Phase 7 Critical Architecture & Zero-Defect Audit Fixes (SPEC 56 ~ SPE
       const forwardRefIcon = React.forwardRef(() => null);
       const state: RedDokiaLayoutState = {
         version: '1',
-        wsTheme: 'dark',
+        themeId: 'dark',
         edgeBars: { left: true, right: true, bottom: true },
         statusBarVisible: true,
         activeGroupId: 'grp_center',
