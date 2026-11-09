@@ -570,6 +570,18 @@
   color: var(--rd-text-on-teal);
 }
 
+.rd-tabbar__pill-btn--accent {
+  background-color: color-mix(in srgb, var(--rd-accent) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--rd-accent) 32%, transparent);
+  color: var(--rd-accent);
+}
+
+.rd-tabbar__pill-btn--accent:hover {
+  background-color: var(--rd-accent);
+  border-color: var(--rd-accent);
+  color: var(--rd-text-on-accent);
+}
+
 /* --- Empty Center & Drawer Resize Sash --- */
 .rd-group__empty {
   flex: 1 1 0%;
