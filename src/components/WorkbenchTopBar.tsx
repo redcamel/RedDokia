@@ -1,5 +1,15 @@
 import React from 'react';
-import { Redo2, RotateCcw, Search, Undo2 } from 'lucide-react';
+import {
+  Check,
+  ChevronDown,
+  Columns,
+  Maximize2,
+  Redo2,
+  RotateCcw,
+  Rows,
+  Search,
+  Undo2
+} from 'lucide-react';
 import type {
   LayoutOrientation,
   RedDokiaController,
@@ -16,6 +26,7 @@ export interface WorkbenchTopBarProps {
   setOpenMenu: React.Dispatch<React.SetStateAction<string | null>>;
   viewIds: string[];
   views: Record<string, RedDokiaViewSpec>;
+  openViewMap?: Record<string, unknown>;
   activeGroupId: string;
   wsTheme: string;
   themeList: RedDokiaTheme[];
@@ -41,6 +52,7 @@ export function WorkbenchTopBar({
   setOpenMenu,
   viewIds,
   views,
+  openViewMap,
   activeGroupId,
   wsTheme,
   themeList,
@@ -83,7 +95,8 @@ export function WorkbenchTopBar({
                     : 'ws-themed-muted'
                 }`}
               >
-                {menuKey}
+                <span>{menuKey}</span>
+                <ChevronDown className="rd-icon-xs" />
               </button>
               {openMenu === menuKey && (
                 <div
@@ -93,6 +106,7 @@ export function WorkbenchTopBar({
                   {menuKey === 'View' &&
                     viewIds.map(vId => {
                       const v = views[vId];
+                      const isViewOpen = Boolean(openViewMap?.[vId]);
                       return (
                         <button
                           key={vId}
@@ -110,11 +124,16 @@ export function WorkbenchTopBar({
                             />
                             <span className="rd-truncate">{v?.title || vId}</span>
                           </span>
-                          {v?.badge && (
-                            <span className="rd-tab-badge">
-                              {v.badge}
-                            </span>
-                          )}
+                          <span className="rd-topbar__dropdown-right">
+                            {v?.badge !== undefined && v.badge !== '' && (
+                              <span className="rd-tab-badge">
+                                {v.badge}
+                              </span>
+                            )}
+                            {isViewOpen && (
+                              <Check className="rd-icon-xs rd-icon-teal" />
+                            )}
+                          </span>
                         </button>
                       );
                     })}
@@ -165,7 +184,12 @@ export function WorkbenchTopBar({
                         }}
                         className="rd-topbar__dropdown-item"
                       >
-                        {localeStrings?.splitRight || '우측 분할 (Split Right)'}
+                        <span className="rd-topbar__dropdown-label">
+                          <Columns className="rd-icon-sm rd-icon-accent" />
+                          <span>
+                            {localeStrings?.splitRight || '우측 분할 (Split Right)'}
+                          </span>
+                        </span>
                       </button>
                       <button
                         type="button"
@@ -175,7 +199,12 @@ export function WorkbenchTopBar({
                         }}
                         className="rd-topbar__dropdown-item"
                       >
-                        {localeStrings?.splitDown || '하단 분할 (Split Down)'}
+                        <span className="rd-topbar__dropdown-label">
+                          <Rows className="rd-icon-sm rd-icon-accent" />
+                          <span>
+                            {localeStrings?.splitDown || '하단 분할 (Split Down)'}
+                          </span>
+                        </span>
                       </button>
                       <button
                         type="button"
@@ -185,9 +214,12 @@ export function WorkbenchTopBar({
                         }}
                         className="rd-topbar__dropdown-item"
                       >
-                        <span>
-                          {localeStrings?.toggleZenMode ||
-                            '그룹 최대화 토글 (Zen Mode)'}
+                        <span className="rd-topbar__dropdown-label">
+                          <Maximize2 className="rd-icon-sm rd-icon-accent" />
+                          <span>
+                            {localeStrings?.toggleZenMode ||
+                              '그룹 최대화 토글 (Zen Mode)'}
+                          </span>
                         </span>
                         <kbd className="rd-kbd">Shift+Esc</kbd>
                       </button>
@@ -200,9 +232,11 @@ export function WorkbenchTopBar({
                         }}
                         className="rd-topbar__dropdown-item rd-topbar__dropdown-item--danger"
                       >
-                        <RotateCcw className="rd-icon-sm" />
-                        <span>
-                          {localeStrings?.resetLayout || '기본 레이아웃 초기화'}
+                        <span className="rd-topbar__dropdown-label">
+                          <RotateCcw className="rd-icon-sm" />
+                          <span>
+                            {localeStrings?.resetLayout || '기본 레이아웃 초기화'}
+                          </span>
                         </span>
                       </button>
                     </>

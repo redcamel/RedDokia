@@ -121,6 +121,7 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
         const isMaximized = Boolean(fg.maximized);
         const isCollapsed = Boolean(fg.collapsed) && !isMaximized;
         const isActiveGroup = activeGroupId === fg.id;
+        const isOverflowOpen = openOverflowGroupId === fg.id;
         return (
           <section
             key={fg.id}
@@ -151,7 +152,10 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
               aria-hidden="true"
             />
             <div
-              style={{ height: TAB_HEADER_HEIGHT, zIndex: headerAndResizerZ }}
+              style={{
+                height: TAB_HEADER_HEIGHT,
+                zIndex: isOverflowOpen ? 310 : headerAndResizerZ
+              }}
               onPointerDown={e => handleFloatingWindowMoveDown(e, fg)}
               onDoubleClick={() => toggleFloatingMaximize?.(fg.id)}
               onWheel={e => {
@@ -396,6 +400,7 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
               </div>
 
               <div
+                onPointerDown={e => e.stopPropagation()}
                 onDoubleClick={e => e.stopPropagation()}
                 className="rd-tabbar__actions"
               >
@@ -434,7 +439,9 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                                 onActivateFloatingTab(fg.id, vId);
                                 setOpenOverflowGroupId(null);
                               }}
-                              className="rd-tabbar__overflow-item"
+                              className={`rd-tabbar__overflow-item ${
+                                isAct ? 'rd-tabbar__overflow-item--active' : ''
+                              }`}
                             >
                               <div className="rd-tabbar__overflow-item-left">
                                 <ViewIcon
@@ -443,13 +450,14 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                                 />
                                 <span
                                   className={`rd-truncate ${
-                                    isAct ? 'rd-tab--active' : ''
-                                  } ${
                                     spec?.preview ? 'rd-tab__title--preview' : ''
                                   }`}
                                 >
                                   {spec?.title || vId}
                                 </span>
+                                {spec?.badge !== undefined && spec.badge !== '' && (
+                                  <span className="rd-tab-badge">{spec.badge}</span>
+                                )}
                                 {spec?.dirty && (
                                   <span className="rd-tab__dirty-dot" />
                                 )}
@@ -458,17 +466,21 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                                 {isAct && (
                                   <Check className="rd-icon-sm rd-icon-teal" />
                                 )}
-                                {spec?.closable !== false && !spec?.pinned && (
-                                  <button
-                                    type="button"
-                                    onClick={e => {
-                                      e.stopPropagation();
-                                      closeViewById(vId);
-                                    }}
-                                    className="rd-tabbar__overflow-close"
-                                  >
-                                    <X className="rd-icon-xs" />
-                                  </button>
+                                {spec?.pinned ? (
+                                  <Pin className="rd-icon-xs rd-icon-teal" />
+                                ) : (
+                                  spec?.closable !== false && (
+                                    <button
+                                      type="button"
+                                      onClick={e => {
+                                        e.stopPropagation();
+                                        closeViewById(vId);
+                                      }}
+                                      className="rd-tabbar__overflow-close"
+                                    >
+                                      <X className="rd-icon-xs" />
+                                    </button>
+                                  )
                                 )}
                               </div>
                             </div>

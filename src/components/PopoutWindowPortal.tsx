@@ -1,12 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X } from 'lucide-react';
+import { Pin, X } from 'lucide-react';
 import type {
   RedDokiaLocaleStrings,
   RedDokiaPopoutWindow,
   RedDokiaTheme,
   RedDokiaViewSpec
 } from '../types';
+import { syncTabListScrollIndicators } from '../core/tabScrollErgonomics';
 import { ViewIcon } from './ViewIcon';
 
 export interface PopoutWindowPortalProps {
@@ -239,14 +240,42 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
       style={rootCssVars}
       className="reddokia-root rd-workbench"
     >
-      <header className="ws-themed-tabbar rd-popout__header">
-        <div className="rd-popout__title-wrap">
-          <span className="rd-popout__badge">POP-OUT</span>
+      <header
+        onWheel={e => {
+          const listEl = e.currentTarget.querySelector(
+            '[role="tablist"]'
+          ) as HTMLElement | null;
+          if (listEl && e.deltaY !== 0) {
+            listEl.scrollLeft += e.deltaY;
+            syncTabListScrollIndicators(listEl);
+          }
+        }}
+        className="ws-themed-tabbar rd-popout__header"
+      >
+        <div
+          className={`rd-popout__title-wrap ${
+            hasMultipleTabs ? 'rd-popout__title-wrap--tabs' : ''
+          }`}
+        >
+          <span
+            className={`rd-popout__badge ${
+              hasMultipleTabs ? 'rd-popout__badge--tabs' : ''
+            }`}
+          >
+            POP-OUT
+          </span>
           {hasMultipleTabs && popout.views ? (
-            <div className="rd-tablist-scroll rd-tablist-scroll--padded">
+            <div
+              ref={el => syncTabListScrollIndicators(el)}
+              onScroll={e => syncTabListScrollIndicators(e.currentTarget)}
+              role="tablist"
+              aria-label={popout.id || popout.viewId}
+              className="rd-tablist-scroll"
+            >
               {popout.views.map(vId => {
                 const vSpec = views?.[vId];
                 const isAct = popout.viewId === vId;
+                const isPreview = Boolean(vSpec?.preview);
                 return (
                   <div
                     key={vId}
@@ -255,6 +284,7 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
                     aria-selected={isAct}
                     data-reddokia-tab="true"
                     data-reddokia-tab-id={vId}
+                    data-reddokia-preview={isPreview ? 'true' : undefined}
                     onClick={() => onActivateTab?.(popout.viewId, vId)}
                     className={`rd-tab rd-tab--compact ${
                       isAct ? 'rd-tab--active' : ''
@@ -264,9 +294,28 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
                       name={vSpec?.icon}
                       className="rd-tab__icon"
                     />
-                    <span className="rd-tab__title rd-tab__title--float">
+                    <span
+                      className={`rd-tab__title rd-tab__title--float ${
+                        isPreview ? 'rd-tab__title--preview' : ''
+                      }`}
+                    >
                       {vSpec?.title || vId}
                     </span>
+                    {vSpec?.badge !== undefined && vSpec.badge !== '' && (
+                      <span className="rd-tab-badge">
+                        {vSpec.badge}
+                      </span>
+                    )}
+                    {vSpec?.pinned && (
+                      <span className="rd-tab__btn rd-tab__btn--pin">
+                        <Pin className="rd-icon-xs" />
+                      </span>
+                    )}
+                    {vSpec?.dirty && !onDockBackSingleTab && (
+                      <span className="rd-tab__btn">
+                        <span className="rd-tab__dirty-dot" />
+                      </span>
+                    )}
                     {onDockBackSingleTab && (
                       <button
                         type="button"
@@ -278,9 +327,20 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
                           localeStrings?.dockBackToMainWindow ||
                           '이 탭만 메인 창으로 복귀 (Dock Back Tab)'
                         }
-                        className="rd-tab__btn rd-tab__btn--close"
+                        className={`rd-tab__btn ${
+                          vSpec?.dirty
+                            ? 'rd-tab__btn--dirty'
+                            : 'rd-tab__btn--close'
+                        }`}
                       >
-                        <X className="rd-icon-sm" />
+                        {vSpec?.dirty ? (
+                          <>
+                            <span className="rd-tab__dirty-dot" />
+                            <X className="rd-tab__dirty-close-icon" />
+                          </>
+                        ) : (
+                          <X className="rd-icon-sm" />
+                        )}
                       </button>
                     )}
                   </div>

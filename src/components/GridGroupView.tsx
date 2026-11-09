@@ -138,6 +138,8 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
     }
   }, [renamingViewId, group.views, views]);
 
+  const isOverflowOpen = openOverflowGroupId === group.id;
+
   return (
     <section
       ref={el => {
@@ -150,16 +152,25 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
         left: groupRect.left,
         width: groupRect.width,
         height: groupRect.height,
-        zIndex: isDrawer ? 28 : undefined,
         display: groupRect.collapsed ? 'none' : 'flex'
       }}
       className={`ws-themed-group rd-group ${isDrawer ? 'rd-group--drawer' : ''} ${
         isActiveGroup ? 'rd-group--active' : ''
       }`}
     >
+      {isDrawer && (
+        <div
+          style={{ zIndex: 28 }}
+          className="ws-themed-group rd-drawer__chrome"
+          aria-hidden="true"
+        />
+      )}
       {showHeader && (
       <div
-        style={{ height: TAB_HEADER_HEIGHT }}
+        style={{
+          height: TAB_HEADER_HEIGHT,
+          zIndex: isOverflowOpen ? 310 : isDrawer ? 30 : undefined
+        }}
         onDoubleClick={() => toggleMaximizeGroup(group.id)}
         onWheel={e => {
           const listEl = tabListDomRefs.current[group.id];
@@ -466,7 +477,9 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                           openViewInDocumentGroup(vId, group.id);
                           setOpenOverflowGroupId(null);
                         }}
-                        className="rd-tabbar__overflow-item"
+                        className={`rd-tabbar__overflow-item ${
+                          isAct ? 'rd-tabbar__overflow-item--active' : ''
+                        }`}
                       >
                         <div className="rd-tabbar__overflow-item-left">
                           <ViewIcon
@@ -475,11 +488,14 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                           />
                           <span
                             className={`rd-truncate ${
-                              isAct ? 'rd-tab--active' : ''
-                            } ${spec?.preview ? 'rd-tab__title--preview' : ''}`}
+                              spec?.preview ? 'rd-tab__title--preview' : ''
+                            }`}
                           >
                             {spec?.title || vId}
                           </span>
+                          {spec?.badge !== undefined && spec.badge !== '' && (
+                            <span className="rd-tab-badge">{spec.badge}</span>
+                          )}
                           {spec?.dirty && (
                             <span className="rd-tab__dirty-dot" />
                           )}
@@ -488,17 +504,21 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                           {isAct && (
                             <Check className="rd-icon-sm rd-icon-teal" />
                           )}
-                          {spec?.closable !== false && !spec?.pinned && (
-                            <button
-                              type="button"
-                              onClick={e => {
-                                e.stopPropagation();
-                                closeViewById(vId);
-                              }}
-                              className="rd-tabbar__overflow-close"
-                            >
-                              <X className="rd-icon-xs" />
-                            </button>
+                          {spec?.pinned ? (
+                            <Pin className="rd-icon-xs rd-icon-teal" />
+                          ) : (
+                            spec?.closable !== false && (
+                              <button
+                                type="button"
+                                onClick={e => {
+                                  e.stopPropagation();
+                                  closeViewById(vId);
+                                }}
+                                className="rd-tabbar__overflow-close"
+                              >
+                                <X className="rd-icon-xs" />
+                              </button>
+                            )
                           )}
                         </div>
                       </div>

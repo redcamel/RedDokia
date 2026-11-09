@@ -239,6 +239,7 @@
   border-radius: 6px;
   display: flex;
   align-items: center;
+  gap: 4px;
   color: var(--rd-text-muted);
   font-weight: 500;
   transition: background-color 150ms ease, color 150ms ease;
@@ -312,6 +313,13 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.rd-topbar__dropdown-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .rd-topbar__right {
@@ -575,10 +583,29 @@
   font-weight: 600;
 }
 
+.rd-statusbar__bottom-btn--droppable {
+  outline: 1px dashed color-mix(in srgb, var(--rd-accent) 45%, transparent);
+  outline-offset: -2px;
+}
+
+.rd-statusbar__bottom-btn--droppable:hover {
+  background-color: color-mix(in srgb, var(--rd-accent) 18%, transparent);
+  outline-color: var(--rd-accent);
+  color: var(--rd-accent);
+}
+
 .rd-statusbar__bottom-tabs {
   display: flex;
   align-items: center;
   gap: 3px;
+  max-width: 44vw;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.rd-statusbar__bottom-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .rd-statusbar__bottom-tab {

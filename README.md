@@ -4,12 +4,12 @@
 
 ---
 
-## 핵심 아키텍처 강점 (`SPEC 01 ~ SPEC 72`)
+## 핵심 아키텍처 강점 (`SPEC 01 ~ SPEC 73`)
 
-1. **Zero-Tailwind 순수 `.rd-*` 스코프 CSS & CSS-First 테마 아키텍처 (`SPEC 18, 27, 39, 71, 72`)**:
+1. **Zero-Tailwind 순수 `.rd-*` 스코프 CSS & CSS-First 테마 아키텍처 (`SPEC 18, 27, 39, 71, 72, 73`)**:
    - 외부 CSS 프레임워크(Tailwind 등) 의존성이 **0**이며, `dist/style.css` 단일 스타일시트만으로 동작합니다.
    - `.reddokia-root` 고우선순위 스코프 리셋과 `.rd-*` 고유 네임스페이스로 외부 호스트 애플리케이션의 전역 태그 스타일 침투 및 오염을 100% 차단합니다.
-   - 다크(`ws-islands`, `ws-darcula`) 및 라이트(`ws-light`, `ws-classic-light`) 4종 기본 테마에 엘리베이션 그림자 토큰(`--rd-shadow-*`, Islands 입체형 vs Classic/Darcula 플랫형 분리)과 WCAG AA 시맨틱 컬러 토큰(`--rd-color-*`)이 분리되어 있으며, 50종 이상의 내장 `ViewIcon` 레지스트리, 전역 `:focus-visible` 키보드 접근성 포커스 링, 그리고 모던 슬림 스크롤바(`6px`)를 제공합니다 (`SPEC 71, 72`).
+   - 다크(`ws-islands`, `ws-darcula`) 및 라이트(`ws-light`, `ws-classic-light`) 4종 기본 테마에 엘리베이션 그림자 토큰(`--rd-shadow-*`, Islands 입체형 vs Classic/Darcula 플랫형 분리)과 WCAG AA 시맨틱 컬러 토큰(`--rd-color-*`)이 분리되어 있으며, 50종 이상의 내장 `ViewIcon` 레지스트리, 전역 `:focus-visible` 키보드 접근성 포커스 링, 그리고 모던 슬림 스크롤바(`6px`)를 제공합니다 (`SPEC 71, 72, 73`).
 2. **100% Cross-Window Zero-Unmount 단일 평면 뷰 포털 & 무손실 팝아웃 영속성 (`SPEC 10, 12, 20, 22, 34, 48, 52, 53, 56, 57, 58, 63, 65, 67, 72`)**:
    - 모든 뷰(`RedDokiaViewSpec`)가 영구 DOM 호스트(`viewHostElementsRef`) 기반 단일 `createPortal`과 절대 좌표(`zIndex`)로 투영됩니다.
    - 탭이 분할(Split), 그리드 이동, Slide-Over 드로어 전환, 플로팅(Floating) 윈도우 분리뿐 아니라 **멀티 모니터 OS 브라우저 팝아웃(`PopoutWindowPortal`, 단일 탭 `popoutView` 및 다중 탭 그룹 `popoutGroup`) 분리 및 복귀(`dockBackPopoutView`)를 거쳐도 React 언마운트가 단 1회도 발생하지 않아 WebGPU/WebGL `<canvas>`, `<iframe>`, 터미널 세션을 100% 보존**합니다.

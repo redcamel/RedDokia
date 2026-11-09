@@ -403,12 +403,18 @@
 }
 
 .rd-root-compass[data-active-root-zone="top"] [data-root-pill="top"],
-.rd-root-compass[data-active-root-zone="bottom"] [data-root-pill="bottom"],
+.rd-root-compass[data-active-root-zone="bottom"] [data-root-pill="bottom"] {
+  border-color: var(--rd-accent-teal);
+  background-color: color-mix(in srgb, var(--rd-accent-teal) 25%, var(--rd-panel-bg));
+  transform: translateX(-50%) scale(1.12);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--rd-accent-teal) 50%, transparent);
+}
+
 .rd-root-compass[data-active-root-zone="left"] [data-root-pill="left"],
 .rd-root-compass[data-active-root-zone="right"] [data-root-pill="right"] {
   border-color: var(--rd-accent-teal);
   background-color: color-mix(in srgb, var(--rd-accent-teal) 25%, var(--rd-panel-bg));
-  transform: scale(1.12);
+  transform: translateY(-50%) scale(1.12);
   box-shadow: 0 0 12px color-mix(in srgb, var(--rd-accent-teal) 50%, transparent);
 }
 

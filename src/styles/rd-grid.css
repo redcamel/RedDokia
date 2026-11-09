@@ -9,7 +9,7 @@
   border: 1px solid var(--rd-border);
   border-radius: var(--rd-island-radius);
   flex-direction: column;
-  overflow: hidden;
+  overflow: visible;
   box-shadow: var(--rd-shadow-group);
   transition: border-color 140ms ease, box-shadow 140ms ease;
 }
@@ -31,18 +31,42 @@
 }
 
 .rd-group--drawer {
-  border-color: color-mix(in srgb, var(--rd-accent-teal) 62%, var(--rd-border));
-  box-shadow: var(--rd-shadow-drawer);
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+  pointer-events: none;
 }
 
-/* SPEC 72: Slide-Over Drawer 활성화 시 파란색 보더 대신 고유 Teal 시맨틱 보더 및 포커스 링 유지 */
-.rd-group--drawer.rd-group--active {
+.rd-drawer__chrome {
+  position: absolute;
+  inset: 0;
+  background-color: var(--rd-panel-bg);
+  border: 1px solid color-mix(in srgb, var(--rd-accent-teal) 62%, var(--rd-border));
+  border-radius: var(--rd-island-radius);
+  box-shadow: var(--rd-shadow-drawer);
+  pointer-events: auto;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+/* SPEC 72 & 73: Slide-Over Drawer 활성화 시 파란색 보더 대신 고유 Teal 시맨틱 보더 및 포커스 링 유지 */
+.rd-group--drawer.rd-group--active .rd-drawer__chrome {
   border-color: var(--rd-accent-teal);
   box-shadow: var(--rd-shadow-drawer);
 }
 
 .rd-group--drawer.rd-group--active::after {
   border-color: color-mix(in srgb, var(--rd-accent-teal) 82%, var(--rd-border));
+  z-index: 30;
+}
+
+.rd-group--drawer > .rd-tabbar,
+.rd-group--drawer > .rd-group__empty,
+.rd-group--drawer > .rd-drawer-sash {
+  pointer-events: auto;
+}
+
+.rd-group--drawer > .rd-tabbar {
+  margin: 1px 1px 0 1px;
 }
 
 .rd-group--floating {
@@ -98,6 +122,8 @@
 .rd-tabbar {
   background-color: var(--rd-group-header-bg);
   border-bottom: 1px solid var(--rd-border);
+  border-top-left-radius: calc(max(0px, var(--rd-island-radius) - 1px));
+  border-top-right-radius: calc(max(0px, var(--rd-island-radius) - 1px));
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -408,11 +434,21 @@
   justify-content: space-between;
   gap: 8px;
   cursor: pointer;
-  transition: background-color 140ms ease;
+  transition: background-color 140ms ease, color 140ms ease;
 }
 
 .rd-tabbar__overflow-item:hover {
   background-color: color-mix(in srgb, var(--rd-accent) 14%, transparent);
+}
+
+.rd-tabbar__overflow-item--active {
+  background-color: color-mix(in srgb, var(--rd-accent) 18%, transparent);
+  color: var(--rd-text-main);
+  font-weight: 600;
+}
+
+.rd-tabbar__overflow-item--active:hover {
+  background-color: color-mix(in srgb, var(--rd-accent) 24%, transparent);
 }
 
 .rd-tabbar__overflow-item-left {
@@ -524,6 +560,8 @@
   padding: 24px;
   text-align: center;
   background-color: var(--rd-editor-bg);
+  border-bottom-left-radius: calc(max(0px, var(--rd-island-radius) - 1px));
+  border-bottom-right-radius: calc(max(0px, var(--rd-island-radius) - 1px));
 }
 
 .rd-group__empty-card {
@@ -826,6 +864,12 @@
   gap: 8px;
   min-width: 0;
   flex: 1 1 0%;
+  overflow: hidden;
+}
+
+.rd-popout__title-wrap--tabs {
+  align-items: flex-end;
+  padding-top: 4px;
 }
 
 .rd-popout__badge {
@@ -840,6 +884,10 @@
   letter-spacing: 0.03em;
   line-height: 1;
   flex-shrink: 0;
+}
+
+.rd-popout__badge--tabs {
+  margin-bottom: 6px;
 }
 
 .rd-popout__title {

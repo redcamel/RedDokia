@@ -19,6 +19,7 @@ export interface WorkbenchStatusBarProps {
   views?: Record<string, RedDokiaViewSpec>;
   localeStrings?: RedDokiaLocaleStrings;
   popoutWindows?: RedDokiaPopoutWindow[];
+  isDraggingTab?: boolean;
   activeGroupId: string;
   activeViewTitle: string;
   visibleGroupCount: number;
@@ -45,6 +46,7 @@ export function WorkbenchStatusBar({
   views,
   localeStrings,
   popoutWindows,
+  isDraggingTab = false,
   activeGroupId,
   activeViewTitle,
   visibleGroupCount,
@@ -76,7 +78,7 @@ export function WorkbenchStatusBar({
               onClick={() => toggleEdgeSlot('bottom')}
               className={`rd-statusbar__bottom-btn ${
                 isBottomOpen ? 'rd-statusbar__bottom-btn--active' : 'ws-themed-muted'
-              }`}
+              } ${isDraggingTab ? 'rd-statusbar__bottom-btn--droppable' : ''}`}
             >
               <Terminal className="rd-icon-xs rd-icon-accent" />
               <span>
