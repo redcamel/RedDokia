@@ -30,6 +30,13 @@ function getStepIdFromHash(): string {
   return found ? found.id : 'showcase-webgpu-studio';
 }
 
+function getStepBadgeIndex(step: CurriculumStepItem): string {
+  if (step.category === 'showcase') {
+    return step.id === 'showcase-webgpu-studio' ? '3D' : 'AI';
+  }
+  return step.stepBadge.replace(/^STEP\s+/i, '');
+}
+
 export function App() {
   const [activeStepId, setActiveStepId] = useState<string>(getStepIdFromHash);
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -125,39 +132,64 @@ export function App() {
           </button>
 
           <div className="pg-brand">
-            <Sparkles className="w-4 h-4" />
+            <Sparkles className="w-4 h-4 text-[#00CDD7]" />
             <span>REDDOKIA</span>
           </div>
 
           <span className="pg-divider" aria-hidden="true" />
 
-          <div className="pg-title-group">
+          <nav className="pg-breadcrumb" aria-label="Current example breadcrumb">
             <span
-              className={`pg-badge-category ${
+              className={`pg-breadcrumb-cat ${
                 currentStep.category === 'showcase'
-                  ? 'pg-badge-category-showcase'
-                  : 'pg-badge-category-tutorial'
+                  ? 'pg-breadcrumb-cat-showcase'
+                  : 'pg-breadcrumb-cat-tutorial'
               }`}
             >
-              {currentStep.category === 'showcase' ? (
-                <>
-                  <Sparkles className="w-3 h-3" />
-                  <span>SHOWCASE</span>
-                </>
-              ) : (
-                <>
-                  <GraduationCap className="w-3.5 h-3.5" />
-                  <span>TUTORIAL</span>
-                </>
-              )}
+              {currentStep.category === 'showcase' ? 'Showcase' : 'Tutorial'}
             </span>
-            <span className="pg-badge-step">{currentStep.stepBadge}</span>
-            <span className="pg-step-title">{currentStep.fullTitle}</span>
-            <span className="pg-badge-feature">{currentStep.folderPath}</span>
-          </div>
+            <span className="pg-breadcrumb-sep" aria-hidden="true">
+              /
+            </span>
+            <span
+              className={`pg-step-index ${
+                currentStep.category === 'showcase'
+                  ? 'pg-step-index-showcase'
+                  : ''
+              }`}
+            >
+              {getStepBadgeIndex(currentStep)}
+            </span>
+            <span className="pg-step-title">{currentStep.shortTitle}</span>
+          </nav>
         </div>
 
         <div className="pg-header-right">
+          {/* Unified Prev / Next Stepper Capsule */}
+          <div className="pg-stepper">
+            <button
+              type="button"
+              onClick={goPrev}
+              title="이전 예제"
+              className="pg-stepper-btn cursor-pointer"
+            >
+              <ChevronLeft className="w-3.5 h-3.5" />
+            </button>
+            <span className="pg-stepper-count">
+              {currentIdx + 1} / {CURRICULUM_STEPS.length}
+            </span>
+            <button
+              type="button"
+              onClick={goNext}
+              title="다음 예제"
+              className="pg-stepper-btn cursor-pointer"
+            >
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          <span className="pg-divider" aria-hidden="true" />
+
           {/* Reset Current Step */}
           <button
             type="button"
@@ -165,7 +197,7 @@ export function App() {
             title="현재 예제 인스턴스를 초기 상태로 즉시 리셋"
             className="pg-btn cursor-pointer"
           >
-            <RotateCcw className="w-4 h-4 text-[#E5A00D]" />
+            <RotateCcw className="w-3.5 h-3.5 text-[#E5A00D]" />
             <span className="hidden sm:inline">Reset</span>
           </button>
 
@@ -178,34 +210,9 @@ export function App() {
               codeDrawerOpen ? 'pg-btn-active' : ''
             }`}
           >
-            <Code2 className="w-4 h-4" />
+            <Code2 className="w-3.5 h-3.5" />
             <span>Code</span>
           </button>
-
-          <span className="pg-divider" aria-hidden="true" />
-
-          {/* Prev / Next Step Navigation */}
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={goPrev}
-              title="이전 예제"
-              className="pg-icon-btn cursor-pointer"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <span className="pg-nav-counter">
-              {currentIdx + 1}/{CURRICULUM_STEPS.length}
-            </span>
-            <button
-              type="button"
-              onClick={goNext}
-              title="다음 예제"
-              className="pg-icon-btn cursor-pointer"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
 
           <a
             href="/docs/index.html"
@@ -213,7 +220,7 @@ export function App() {
             rel="noopener noreferrer"
             className="pg-btn pg-btn-docs cursor-pointer"
           >
-            <BookOpen className="w-4 h-4" />
+            <BookOpen className="w-3.5 h-3.5" />
             <span className="hidden md:inline">Docs</span>
           </a>
         </div>
@@ -258,7 +265,7 @@ export function App() {
                     categoryFilter === 'all' ? 'pg-category-tab-active' : ''
                   }`}
                 >
-                  <Layers className="w-3.5 h-3.5" />
+                  <Layers className="w-3 h-3 shrink-0" />
                   <span>All</span>
                   <span className="pg-category-count">24</span>
                 </button>
@@ -271,7 +278,7 @@ export function App() {
                     categoryFilter === 'showcase' ? 'pg-category-tab-active' : ''
                   }`}
                 >
-                  <Sparkles className="w-3.5 h-3.5" />
+                  <Sparkles className="w-3 h-3 shrink-0" />
                   <span>Showcase</span>
                   <span className="pg-category-count">2</span>
                 </button>
@@ -284,7 +291,7 @@ export function App() {
                     categoryFilter === 'tutorial' ? 'pg-category-tab-active' : ''
                   }`}
                 >
-                  <GraduationCap className="w-3.5 h-3.5" />
+                  <GraduationCap className="w-3 h-3 shrink-0" />
                   <span>Tutorial</span>
                   <span className="pg-category-count">22</span>
                 </button>
@@ -302,7 +309,7 @@ export function App() {
                   </div>
 
                   <div className="pg-step-list">
-                    {showcaseSteps.map((step, idx) => {
+                    {showcaseSteps.map(step => {
                       const isSelected = step.id === activeStepId;
                       return (
                         <button
@@ -314,7 +321,7 @@ export function App() {
                           }`}
                         >
                           <span className="pg-step-index pg-step-index-showcase">
-                            {idx === 0 ? '3D' : 'AI'}
+                            {getStepBadgeIndex(step)}
                           </span>
                           <span className="pg-step-item-title">
                             {step.shortTitle}
@@ -355,10 +362,6 @@ export function App() {
                           <div className="pg-step-list">
                             {trackSteps.map(step => {
                               const isSelected = step.id === activeStepId;
-                              const numLabel = step.stepBadge.replace(
-                                /^STEP\s+/i,
-                                ''
-                              );
                               return (
                                 <button
                                   key={step.id}
@@ -369,7 +372,7 @@ export function App() {
                                   }`}
                                 >
                                   <span className="pg-step-index">
-                                    {numLabel}
+                                    {getStepBadgeIndex(step)}
                                   </span>
                                   <span className="pg-step-item-title">
                                     {step.shortTitle}
@@ -400,7 +403,6 @@ export function App() {
           open={codeDrawerOpen}
           onClose={() => setCodeDrawerOpen(false)}
           stepTitle={currentStep.shortTitle}
-          atomicFeature={currentStep.folderPath}
           files={currentStep.files}
         />
       </div>

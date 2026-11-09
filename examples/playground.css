@@ -140,16 +140,13 @@ button:disabled,
 .pg-brand {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 5px 10px;
-  border-radius: 8px;
-  background: rgba(0, 205, 215, 0.08);
-  border: 1px solid rgba(0, 205, 215, 0.22);
+  gap: 7px;
+  padding: 0 2px;
   font-family: var(--pg-font-mono);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: #00CDD7;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #F4F6FA;
   flex-shrink: 0;
 }
 
@@ -160,92 +157,88 @@ button:disabled,
   flex-shrink: 0;
 }
 
-.pg-title-group {
+.pg-breadcrumb {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
   overflow: hidden;
 }
 
-.pg-badge-category {
-  height: 24px;
-  padding: 0 9px;
-  border-radius: 6px;
-  font-family: var(--pg-font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  flex-shrink: 0;
-}
-
-.pg-badge-category-showcase {
-  background-color: rgba(0, 205, 215, 0.16);
-  border: 1px solid rgba(0, 205, 215, 0.45);
-  color: #38F3FC;
-  box-shadow: 0 0 12px rgba(0, 205, 215, 0.18);
-}
-
-.pg-badge-category-tutorial {
-  background-color: rgba(53, 116, 240, 0.18);
-  border: 1px solid rgba(53, 116, 240, 0.45);
-  color: #93BDFF;
-}
-
-.pg-badge-step {
-  height: 24px;
-  padding: 0 9px;
-  border-radius: 6px;
-  background-color: rgba(53, 116, 240, 0.2);
-  border: 1px solid rgba(53, 116, 240, 0.45);
-  color: #82B1FF;
-  font-family: var(--pg-font-mono);
-  font-size: 12px;
+.pg-breadcrumb-cat {
+  font-size: 12.5px;
   font-weight: 600;
-  display: inline-flex;
-  align-items: center;
+  letter-spacing: 0.01em;
   flex-shrink: 0;
-  font-variant-numeric: tabular-nums;
+}
+
+.pg-breadcrumb-cat-showcase {
+  color: #38F3FC;
+}
+
+.pg-breadcrumb-cat-tutorial {
+  color: #82B1FF;
+}
+
+.pg-breadcrumb-sep {
+  font-family: var(--pg-font-mono);
+  font-size: 13px;
+  color: #4E566A;
+  flex-shrink: 0;
 }
 
 .pg-step-title {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
-  color: #F4F6FA;
-  letter-spacing: -0.015em;
+  color: #F8FAFC;
+  letter-spacing: -0.01em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.pg-badge-feature {
-  height: 24px;
-  padding: 0 10px;
-  border-radius: 6px;
-  background-color: #191D28;
-  border: 1px solid #2A3042;
-  color: #A6B0C3;
-  font-family: var(--pg-font-mono);
-  font-size: 12px;
-  display: none;
+.pg-stepper {
+  height: 32px;
+  display: inline-flex;
   align-items: center;
+  background-color: #161A24;
+  border: 1px solid #282E3E;
+  border-radius: 8px;
+  padding: 2px;
   flex-shrink: 0;
 }
 
-@media (min-width: 1400px) {
-  .pg-badge-feature {
-    display: inline-flex;
-  }
+.pg-stepper-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #C4CCDC;
+  transition: all 0.14s ease;
+}
+
+.pg-stepper-btn:hover {
+  background-color: #242A3A;
+  color: #FFFFFF;
+}
+
+.pg-stepper-count {
+  font-family: var(--pg-font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #D2DAE8;
+  padding: 0 9px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
 }
 
 .pg-btn {
-  height: 34px;
-  padding: 0 12px;
+  height: 32px;
+  padding: 0 11px;
   border-radius: 8px;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 500;
   display: inline-flex;
   align-items: center;
@@ -289,23 +282,15 @@ button:disabled,
   color: #5CEBF2;
 }
 
-.pg-nav-counter {
-  font-family: var(--pg-font-mono);
-  font-size: 12.5px;
-  font-weight: 500;
-  color: #9BA3B5;
-  padding: 0 6px;
-  font-variant-numeric: tabular-nums;
-}
-
-/* 4. 좌측 커리큘럼 사이드바 (Modern 280px Navigation Rail) */
+/* 4. 좌측 커리큘럼 사이드바 (Modern 288px Navigation Rail) */
 .pg-sidebar {
-  width: 280px;
+  width: 288px;
   background-color: #10131A;
   border-right: 1px solid #232834;
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
+  overflow: hidden;
   z-index: 30;
 }
 
@@ -318,26 +303,33 @@ button:disabled,
 }
 
 .pg-category-tabs {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  width: 100%;
   padding: 3px;
   border-radius: 9px;
   background-color: #151923;
   border: 1px solid #252B3B;
+  box-sizing: border-box;
+  overflow: hidden;
 }
 
 .pg-category-tab {
+  flex: 1 1 auto;
+  min-width: 0;
   height: 28px;
-  padding: 0 6px;
+  padding: 0 5px;
   border-radius: 6px;
-  font-size: 11.5px;
+  border: 1px solid transparent;
+  font-size: 11px;
   font-weight: 600;
   color: #8E97AB;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 3.5px;
+  white-space: nowrap;
   transition: all 0.15s ease;
   cursor: pointer;
 }
@@ -349,6 +341,7 @@ button:disabled,
 
 .pg-category-tab-active {
   background-color: #242B3D;
+  border-color: rgba(255, 255, 255, 0.08);
   color: #FFFFFF;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
 }
@@ -366,15 +359,16 @@ button:disabled,
 }
 
 .pg-category-count {
-  padding: 1px 5px;
+  padding: 1px 4.5px;
   border-radius: 999px;
   font-family: var(--pg-font-mono);
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 700;
   background-color: rgba(0, 0, 0, 0.28);
   color: inherit;
-  opacity: 0.85;
+  opacity: 0.9;
   font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
 }
 
 .pg-search-input-wrap {
@@ -599,9 +593,9 @@ button:disabled,
   color: #FFFFFF;
 }
 
-/* 5. 우측 코드 인스펙터 드로어 (Modern 460px Code Inspector) */
+/* 5. 우측 코드 인스펙터 드로어 (Modern 480px Code Inspector) */
 .pg-code-drawer {
-  width: 460px;
+  width: 480px;
   max-width: 42vw;
   height: 100%;
   background-color: #0E1117;
@@ -635,32 +629,33 @@ button:disabled,
 }
 
 .pg-code-toolbar {
-  min-height: 42px;
+  min-height: 40px;
   padding: 5px 10px;
   background-color: #11141C;
   border-bottom: 1px solid #232834;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
   flex-shrink: 0;
 }
 
 .pg-code-tabs {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 2px;
+  width: 100%;
   padding: 3px;
   border-radius: 8px;
   background-color: #181C26;
   border: 1px solid #272D3D;
   min-width: 0;
-  overflow-x: auto;
+  overflow: hidden;
 }
 
 .pg-code-tab {
+  flex: 1 1 auto;
+  justify-content: center;
   height: 26px;
-  padding: 0 8px;
+  padding: 0 6px;
   border-radius: 6px;
   font-family: var(--pg-font-mono);
   font-size: 11.5px;
@@ -672,7 +667,6 @@ button:disabled,
   transition: all 0.14s ease;
   cursor: pointer;
   white-space: nowrap;
-  flex-shrink: 0;
 }
 
 .pg-code-tab:hover {

@@ -12,7 +12,6 @@ export interface CodeInspectorDrawerProps {
   open: boolean;
   onClose: () => void;
   stepTitle: string;
-  atomicFeature: string;
   files: StepSourceFiles;
 }
 
@@ -116,7 +115,6 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
   open,
   onClose,
   stepTitle,
-  atomicFeature,
   files
 }) => {
   const [activeTab, setActiveTab] = useState<FileTabKey>('layoutSchema.ts');
@@ -158,46 +156,11 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
 
   return (
     <div className="pg-code-drawer">
-      {/* Header */}
+      {/* Header: Title on Left, Line Count + Copy + Close on Right */}
       <div className="pg-code-header">
-        <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center gap-2 min-w-0">
           <Code2 className="w-4 h-4 text-[#00CDD7] shrink-0" />
-          <div className="truncate flex items-center gap-2">
-            <span className="pg-code-title">{stepTitle}</span>
-            <span className="text-[12px] font-mono text-[#70A7FF] truncate">
-              {atomicFeature}
-            </span>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={onClose}
-          title="코드 인스펙터 닫기"
-          className="pg-icon-btn cursor-pointer"
-        >
-          <X className="w-4 h-4" />
-        </button>
-      </div>
-
-      {/* File Tabs & Copy Button */}
-      <div className="pg-code-toolbar">
-        <div className="pg-code-tabs">
-          {availableTabs.map(tab => {
-            const isTabActive = activeTab === tab;
-            return (
-              <button
-                key={tab}
-                type="button"
-                onClick={() => setActiveTab(tab)}
-                className={`pg-code-tab cursor-pointer ${
-                  isTabActive ? 'pg-code-tab-active' : ''
-                }`}
-              >
-                <FileCode2 className="w-3.5 h-3.5" />
-                <span>{tab}</span>
-              </button>
-            );
-          })}
+          <span className="pg-code-title">{stepTitle}</span>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
@@ -225,6 +188,36 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
               </>
             )}
           </button>
+          <button
+            type="button"
+            onClick={onClose}
+            title="코드 인스펙터 닫기"
+            className="pg-icon-btn cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
+      {/* Full-Width File Tabs */}
+      <div className="pg-code-toolbar">
+        <div className="pg-code-tabs">
+          {availableTabs.map(tab => {
+            const isTabActive = activeTab === tab;
+            return (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setActiveTab(tab)}
+                className={`pg-code-tab cursor-pointer ${
+                  isTabActive ? 'pg-code-tab-active' : ''
+                }`}
+              >
+                <FileCode2 className="w-3.5 h-3.5 shrink-0" />
+                <span>{tab}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
