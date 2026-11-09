@@ -4,10 +4,8 @@ import type { RedDokiaThemeId, RedDokiaViewRenderProps } from 'reddokia';
 import { StepMissionCard } from '../../components/StepMissionCard';
 
 const THEME_PRESETS: { id: RedDokiaThemeId; label: string }[] = [
-  { id: 'ws-islands', label: 'Islands Dark (ws-islands)' },
-  { id: 'ws-darcula', label: 'Darcula (ws-darcula)' },
-  { id: 'ws-light', label: 'Islands Light (ws-light)' },
-  { id: 'ws-classic-light', label: 'Classic Light (ws-classic-light)' }
+  { id: 'dark', label: 'Dark (dark)' },
+  { id: 'light', label: 'Light (light)' }
 ];
 
 export const CssThemeGuidePanel: React.FC<RedDokiaViewRenderProps> = ({
@@ -21,15 +19,15 @@ export const CssThemeGuidePanel: React.FC<RedDokiaViewRenderProps> = ({
         stepNumber="STEP 21"
         specBadge="SPEC 16 · 27 · 44 · Themes & i18n"
         title="Zero-Bleed CSS 테마 아키텍처 & 런타임 다국어(ko / en) 전환"
-        atomicFeature="setTheme · setLocale('ko' | 'en') · --rd-*"
-        description="reddokia/style.css는 .reddokia-root 내부로 완전 격리(Zero-Bleed)되어 호스트 앱 스타일을 오염시키지 않으며, setTheme()로 4종의 기본 테마를, setLocale('ko' | 'en')로 내장 UI 언어(우클릭 메뉴, 커맨드 팔레트, 툴팁)를 실시간 전환합니다."
+        atomicFeature="setTheme('dark' | 'light') · setLocale('ko' | 'en') · --rd-*"
+        description="reddokia/style.css는 .reddokia-root 내부로 완전 격리(Zero-Bleed)되어 호스트 앱 스타일을 오염시키지 않으며, setTheme('dark' | 'light')로 기본 테마를, setLocale('ko' | 'en')로 내장 UI 언어(우클릭 메뉴, 커맨드 팔레트, 툴팁)를 실시간 전환합니다."
         apiTags={[
-          'controller.setTheme(id)',
+          "controller.setTheme('dark' | 'light')",
           "controller.setLocale('ko' | 'en')",
           'controller.getLocale()'
         ]}
         missions={[
-          '아래 4종의 프리셋 테마 버튼을 클릭해 다크/라이트 및 Islands Gap 변화를 확인해 보세요.',
+          '아래 Dark / Light 테마 버튼을 클릭해 다크/라이트 테마 전환을 확인해 보세요.',
           '한글(ko) / English(en) 버튼을 전환한 뒤 상단 탭을 우클릭하여 컨텍스트 메뉴 언어가 즉시 바뀌는지 확인해 보세요.'
         ]}
       >

@@ -530,10 +530,8 @@ export type RedDokiaViewSchema<TParams = Record<string, any>> =
   RedDokiaViewSpec<TParams>;
 
 export type RedDokiaThemeId =
-  | 'ws-islands'
-  | 'ws-darcula'
-  | 'ws-light'
-  | 'ws-classic-light'
+  | 'dark'
+  | 'light'
   | (string & {});
 
 /**
@@ -1119,7 +1117,7 @@ export interface RedDokiaWorkbenchProps {
   themes?: Record<string, RedDokiaTheme>;
   /** 런타임 커스텀 테마 토큰 오버라이드 */
   customTheme?: Partial<RedDokiaTheme>;
-  /** 초기 테마 ID (기본값: `'ws-islands'`) */
+  /** 초기 테마 ID (기본값: `'dark'`) */
   defaultThemeId?: string;
   /** 초기 활성 그룹 ID (기본값: `'group-editor-1'`) */
   defaultActiveGroupId?: string;

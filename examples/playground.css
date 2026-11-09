@@ -13,6 +13,41 @@
 
 body {
   font-family: var(--pg-font-sans);
+  color-scheme: dark;
+}
+
+/* 0. 모던 다크 슬림 스크롤바 (흰색 기본 윈도우 스크롤바 제거) */
+.pg-shell *,
+.reddokia-root * {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.26) transparent;
+}
+
+.pg-shell *::-webkit-scrollbar,
+.reddokia-root *::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.pg-shell *::-webkit-scrollbar-track,
+.reddokia-root *::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.pg-shell *::-webkit-scrollbar-thumb,
+.reddokia-root *::-webkit-scrollbar-thumb {
+  background-color: rgba(148, 163, 184, 0.24);
+  border-radius: 999px;
+}
+
+.pg-shell *::-webkit-scrollbar-thumb:hover,
+.reddokia-root *::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(148, 163, 184, 0.42);
+}
+
+.pg-shell *::-webkit-scrollbar-corner,
+.reddokia-root *::-webkit-scrollbar-corner {
+  background: transparent;
 }
 
 /* 1. 모든 클릭 가능한 인터랙티브 요소에 마우스 포인터(손가락 커서) 강제 활성화 */
@@ -253,9 +288,9 @@ button:disabled,
   font-variant-numeric: tabular-nums;
 }
 
-/* 4. 좌측 커리큘럼 사이드바 (Modern 310px Navigation Rail) */
+/* 4. 좌측 커리큘럼 사이드바 (Modern 280px Navigation Rail) */
 .pg-sidebar {
-  width: 310px;
+  width: 280px;
   background-color: #10131A;
   border-right: 1px solid #232834;
   display: flex;
@@ -471,10 +506,10 @@ button:disabled,
   color: #FFFFFF;
 }
 
-/* 5. 우측 코드 인스펙터 드로어 (Modern 520px Code Inspector) */
+/* 5. 우측 코드 인스펙터 드로어 (Modern 460px Code Inspector) */
 .pg-code-drawer {
-  width: 520px;
-  max-width: 46vw;
+  width: 460px;
+  max-width: 42vw;
   height: 100%;
   background-color: #0E1117;
   border-left: 1px solid #242936;
@@ -487,18 +522,18 @@ button:disabled,
 
 .pg-code-header {
   height: 46px;
-  padding: 0 14px;
+  padding: 0 12px;
   background-color: #141821;
   border-bottom: 1px solid #242936;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
 .pg-code-title {
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 600;
   color: #F2F5FA;
   white-space: nowrap;
@@ -507,8 +542,8 @@ button:disabled,
 }
 
 .pg-code-toolbar {
-  height: 44px;
-  padding: 0 12px;
+  min-height: 42px;
+  padding: 5px 10px;
   background-color: #11141C;
   border-bottom: 1px solid #232834;
   display: flex;
@@ -521,26 +556,30 @@ button:disabled,
 .pg-code-tabs {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
   padding: 3px;
   border-radius: 8px;
   background-color: #181C26;
   border: 1px solid #272D3D;
+  min-width: 0;
+  overflow-x: auto;
 }
 
 .pg-code-tab {
-  height: 28px;
-  padding: 0 10px;
+  height: 26px;
+  padding: 0 8px;
   border-radius: 6px;
   font-family: var(--pg-font-mono);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 500;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   color: #969FB2;
   transition: all 0.14s ease;
   cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .pg-code-tab:hover {
@@ -598,24 +637,25 @@ button:disabled,
 }
 
 .lab-scroll-container {
+  container-type: inline-size;
   height: 100%;
   overflow: auto;
-  padding: 20px;
+  padding: clamp(12px, 4cqw, 20px);
 }
 
 /* StepMissionCard 모던 컨테이너 */
 .lab-card {
-  border-radius: 14px;
+  border-radius: 12px;
   border: 1px solid color-mix(in oklab, var(--rd-border, #282E3D) 90%, rgba(255, 255, 255, 0.06));
   background: linear-gradient(
     180deg,
     color-mix(in oklab, var(--rd-group-header-bg, #161A24) 75%, transparent) 0%,
     color-mix(in oklab, var(--rd-group-header-bg, #12151E) 40%, transparent) 100%
   );
-  padding: 22px 24px;
+  padding: clamp(14px, 4.5cqw, 22px);
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
 }
 
@@ -624,55 +664,61 @@ button:disabled,
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
 }
 
 .lab-badge-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .lab-step-pill {
-  height: 26px;
-  padding: 0 10px;
-  border-radius: 7px;
+  min-height: 24px;
+  padding: 3px 9px;
+  border-radius: 6px;
   font-family: var(--pg-font-mono);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
+  line-height: 1.3;
   color: #FFFFFF;
   display: inline-flex;
   align-items: center;
   letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   box-shadow: 0 2px 8px rgba(53, 116, 240, 0.35);
 }
 
 .lab-spec-pill {
-  height: 26px;
-  padding: 0 10px;
-  border-radius: 7px;
+  min-height: 24px;
+  padding: 3px 9px;
+  border-radius: 6px;
   background-color: rgba(0, 205, 215, 0.13);
   border: 1px solid rgba(0, 205, 215, 0.35);
   color: #00CDD7;
   font-family: var(--pg-font-mono);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
+  line-height: 1.3;
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
 .lab-feature-label {
   font-family: var(--pg-font-mono);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
+  line-height: 1.4;
   color: #70A7FF;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
+  word-break: break-word;
 }
 
 .lab-api-tags {
@@ -683,28 +729,29 @@ button:disabled,
 }
 
 .lab-api-chip {
-  height: 26px;
-  padding: 0 10px;
-  border-radius: 7px;
+  min-height: 24px;
+  padding: 3px 9px;
+  border-radius: 6px;
   background-color: color-mix(in oklab, var(--rd-group-header-bg, #181C26) 90%, #000000);
   border: 1px solid var(--rd-border, #2A3040);
   color: var(--rd-text-main, #E4E8F0);
   font-family: var(--pg-font-mono);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 500;
+  line-height: 1.35;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
 }
 
 .lab-heading-group {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .lab-title {
-  font-size: 18px;
+  font-size: clamp(15px, 4.5cqw, 18px);
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.35;
@@ -712,8 +759,8 @@ button:disabled,
 }
 
 .lab-desc {
-  font-size: 14px;
-  line-height: 1.7;
+  font-size: 13.5px;
+  line-height: 1.65;
   color: var(--rd-text-muted, #A4ADBE);
 }
 
@@ -813,8 +860,10 @@ button:disabled,
 
 /* 보조 패널(Secondary / Target / Slot View)을 위한 모던 서피스 카드 */
 .lab-surface-center {
-  padding: 24px;
+  container-type: inline-size;
+  padding: clamp(14px, 5cqw, 24px);
   height: 100%;
+  overflow: auto;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -824,7 +873,8 @@ button:disabled,
 }
 
 .lab-surface-card {
-  padding: 18px 20px;
+  container-type: inline-size;
+  padding: clamp(14px, 4cqw, 20px);
   height: 100%;
   overflow: auto;
   display: flex;
@@ -837,6 +887,7 @@ button:disabled,
 .lab-surface-badge {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   padding: 4px 10px;
   border-radius: 999px;
@@ -844,8 +895,9 @@ button:disabled,
   border: 1px solid rgba(0, 205, 215, 0.3);
   color: #00CDD7;
   font-family: var(--pg-font-mono);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
+  line-height: 1.35;
 }
 
 .lab-surface-title {

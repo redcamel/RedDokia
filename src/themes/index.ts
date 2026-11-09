@@ -1,6 +1,6 @@
 import type { RedDokiaTheme } from '../types';
 
-export const DEFAULT_THEME_ID = 'ws-islands';
+export const DEFAULT_THEME_ID = 'dark';
 
 /**
  * SPEC 18: CSS-First 테마 레지스트리
@@ -8,24 +8,14 @@ export const DEFAULT_THEME_ID = 'ws-islands';
  * - TS 레지스트리는 120fps 지오메트리 연산에 필요한 숫자 픽셀 간격(`islandGap`)과 UI 라벨 메타데이터만 보유합니다.
  */
 export const REDDOKIA_THEMES: Record<string, RedDokiaTheme> = {
-  'ws-darcula': {
-    id: 'ws-darcula',
-    label: 'WS Darcula',
-    islandGap: 0
-  },
-  'ws-islands': {
-    id: 'ws-islands',
-    label: 'WS Islands (New UI)',
+  dark: {
+    id: 'dark',
+    label: 'Dark',
     islandGap: 5
   },
-  'ws-light': {
-    id: 'ws-light',
-    label: 'WS Light (Islands)',
+  light: {
+    id: 'light',
+    label: 'Light',
     islandGap: 5
-  },
-  'ws-classic-light': {
-    id: 'ws-classic-light',
-    label: 'WS Classic Light',
-    islandGap: 0
   }
 };

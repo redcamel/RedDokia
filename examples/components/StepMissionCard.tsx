@@ -42,12 +42,12 @@ export const StepMissionCard: React.FC<StepMissionCardProps> = ({
           </span>
           {specBadge && (
             <span className="lab-spec-pill">
-              <Cpu className="w-3.5 h-3.5" />
+              <Cpu className="w-3.5 h-3.5 shrink-0" />
               <span>{specBadge}</span>
             </span>
           )}
           <span className="lab-feature-label">
-            <Sparkles className="w-4 h-4" />
+            <Sparkles className="w-3.5 h-3.5 shrink-0" />
             <span>{atomicFeature}</span>
           </span>
         </div>
@@ -55,7 +55,7 @@ export const StepMissionCard: React.FC<StepMissionCardProps> = ({
         <div className="lab-api-tags">
           {apiTags.map(tag => (
             <span key={tag} className="lab-api-chip">
-              <Code2 className="w-3.5 h-3.5 text-[var(--rd-accent-teal)]" />
+              <Code2 className="w-3.5 h-3.5 shrink-0 text-[var(--rd-accent-teal)]" />
               <span>{tag}</span>
             </span>
           ))}

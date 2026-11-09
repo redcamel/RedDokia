@@ -106,7 +106,7 @@ export function App() {
 | `toggleMaximizeGroup(groupId?)` | 활성 그룹의 전체 화면 최대화(Zen Mode)를 토글합니다. (`Shift+Esc`) |
 | `equalizeSplit(splitId)` | 분할 컨테이너의 자식 크기를 균등하게 맞춥니다. (Sash 더블클릭과 동일) |
 | `undoLayout()` / `redoLayout()` | 최대 30단계 레이아웃 구조 변경을 실행 취소 / 다시 실행합니다 (`SPEC 29`). |
-| `setTheme(themeId)` / `setLocale(locale)` | 런타임에 내장 테마(`ws-islands`, `ws-darcula`, `ws-light`, `ws-classic-light`) 및 UI 언어(`'ko' \| 'en'`)를 전환합니다 (`SPEC 18, 44`). |
+| `setTheme(themeId)` / `setLocale(locale)` | 런타임에 내장 테마(`'dark'` \| `'light'`) 및 UI 언어(`'ko' \| 'en'`)를 전환합니다 (`SPEC 18, 44`). |
 | `exportLayoutJson()` / `importLayoutJson(json)` | 현재 레이아웃 스냅샷(그리드, 플로팅, 팝아웃, 런타임 동적 뷰 포함)을 JSON으로 직렬화하거나 복원합니다 (`SPEC 15, 63`). |
 
 ---

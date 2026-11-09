@@ -19,6 +19,96 @@ export interface CodeInspectorDrawerProps {
 
 type FileTabKey = 'layout.ts' | 'views.ts' | 'panels.tsx' | 'index.tsx';
 
+const TS_KEYWORD_SET = new Set([
+  'import',
+  'from',
+  'export',
+  'const',
+  'let',
+  'var',
+  'function',
+  'return',
+  'type',
+  'interface',
+  'if',
+  'else',
+  'true',
+  'false',
+  'null',
+  'undefined',
+  'async',
+  'await',
+  'new'
+]);
+
+const TOKEN_REGEX =
+  /(\/\/.*$|'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|`(?:\\.|[^`\\])*`|\b[A-Za-z_$][A-Za-z0-9_$]*\b|\b\d+(?:\.\d+)?\b)/gm;
+
+function renderHighlightedLine(line: string): React.ReactNode {
+  if (!line) return ' ';
+  const trimmed = line.trimStart();
+  if (trimmed.startsWith('//') || trimmed.startsWith('/*') || trimmed.startsWith('*')) {
+    return <span className="text-[#6C7689] italic">{line}</span>;
+  }
+
+  const parts: React.ReactNode[] = [];
+  let lastIdx = 0;
+  let match: RegExpExecArray | null;
+  TOKEN_REGEX.lastIndex = 0;
+
+  while ((match = TOKEN_REGEX.exec(line)) !== null) {
+    const idx = match.index;
+    if (idx > lastIdx) {
+      parts.push(line.slice(lastIdx, idx));
+    }
+    const token = match[0];
+    if (token.startsWith('//')) {
+      parts.push(
+        <span key={idx} className="text-[#6C7689] italic">
+          {token}
+        </span>
+      );
+    } else if (
+      token.startsWith("'") ||
+      token.startsWith('"') ||
+      token.startsWith('`')
+    ) {
+      parts.push(
+        <span key={idx} className="text-[#6EE7B7]">
+          {token}
+        </span>
+      );
+    } else if (/^\d/.test(token)) {
+      parts.push(
+        <span key={idx} className="text-[#FBBF24]">
+          {token}
+        </span>
+      );
+    } else if (TS_KEYWORD_SET.has(token)) {
+      parts.push(
+        <span key={idx} className="text-[#82B1FF] font-medium">
+          {token}
+        </span>
+      );
+    } else if (/^[A-Z]/.test(token)) {
+      parts.push(
+        <span key={idx} className="text-[#5CEBF2]">
+          {token}
+        </span>
+      );
+    } else {
+      parts.push(token);
+    }
+    lastIdx = idx + token.length;
+  }
+
+  if (lastIdx < line.length) {
+    parts.push(line.slice(lastIdx));
+  }
+
+  return parts;
+}
+
 export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
   open,
   onClose,
@@ -114,14 +204,14 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
           })}
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="text-[12px] font-mono tabular-nums text-[#8A93A6]">
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="text-[11.5px] font-mono tabular-nums text-[#8A93A6]">
             {lines.length}L
           </span>
           <button
             type="button"
             onClick={handleCopy}
-            className={`h-7 px-2.5 rounded-[6px] text-[12px] font-medium flex items-center gap-1.5 border transition-all cursor-pointer ${
+            className={`h-7 px-2.5 rounded-[6px] text-[12px] font-medium flex items-center gap-1.5 border transition-all cursor-pointer shrink-0 ${
               copied
                 ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300'
                 : 'bg-[#181B22] hover:bg-[#232731] border-[#2B2E37] text-[#DFE1E5]'
@@ -129,12 +219,12 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
           >
             {copied ? (
               <>
-                <Check className="w-3.5 h-3.5" />
+                <Check className="w-3.5 h-3.5 shrink-0" />
                 <span>Copied</span>
               </>
             ) : (
               <>
-                <Copy className="w-3.5 h-3.5" />
+                <Copy className="w-3.5 h-3.5 shrink-0" />
                 <span>Copy</span>
               </>
             )}
@@ -150,7 +240,7 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
               <tr key={idx} className="hover:bg-[#151821]">
                 <td className="pg-code-lineno">{idx + 1}</td>
                 <td className="pr-3 whitespace-pre text-[#E5E9F2]">
-                  {line || ' '}
+                  {renderHighlightedLine(line)}
                 </td>
               </tr>
             ))}
