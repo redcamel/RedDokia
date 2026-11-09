@@ -9,7 +9,8 @@ import {
   PanelLeftOpen,
   RotateCcw,
   Search,
-  Sparkles
+  Sparkles,
+  X
 } from 'lucide-react';
 import { CodeInspectorDrawer } from './components/CodeInspectorDrawer';
 import {
@@ -82,15 +83,15 @@ export function App() {
   }, [searchQuery]);
 
   return (
-    <div className="w-full h-screen flex flex-col overflow-hidden bg-[#0D0E11] text-[#DFE1E5] select-none antialiased">
+    <div className="pg-shell">
       {/* Top Action Header */}
-      <header className="h-11 px-3.5 bg-[#13151A] border-b border-[#262930] flex items-center justify-between gap-3 shrink-0 z-40">
-        <div className="flex items-center gap-2.5 min-w-0">
+      <header className="pg-header">
+        <div className="pg-header-left">
           <button
             type="button"
             onClick={() => setSidebarOpen(v => !v)}
             title={sidebarOpen ? '커리큘럼 사이드바 접기' : '커리큘럼 사이드바 펼치기'}
-            className="w-7 h-7 rounded-[6px] flex items-center justify-center bg-[#1C1E24] hover:bg-[#262932] text-[#DFE1E5] border border-[#2B2E37] transition-colors shrink-0"
+            className="pg-icon-btn cursor-pointer"
           >
             {sidebarOpen ? (
               <PanelLeftClose className="w-4 h-4 text-[#00CDD7]" />
@@ -99,37 +100,31 @@ export function App() {
             )}
           </button>
 
-          <div className="flex items-center gap-1.5 font-mono font-semibold text-[12px] tracking-tight text-[#00CDD7] shrink-0">
+          <div className="pg-brand">
             <Sparkles className="w-4 h-4" />
             <span>REDDOKIA</span>
           </div>
 
-          <span className="h-3.5 w-px bg-[#2B2E37]" aria-hidden="true" />
+          <span className="pg-divider" aria-hidden="true" />
 
-          <div className="flex items-center gap-2 min-w-0 truncate">
-            <span className="h-5 px-2 rounded-[5px] bg-[#3574F0]/20 border border-[#3574F0]/40 text-[#70A7FF] font-mono font-semibold text-[11px] flex items-center shrink-0 tabular-nums">
-              {currentStep.stepBadge}
-            </span>
-            <span className="hidden md:inline-flex items-center gap-1 h-5 px-2 rounded-[5px] bg-[#00CDD7]/12 border border-[#00CDD7]/30 text-[#00CDD7] font-mono text-[10.5px] shrink-0 tabular-nums">
+          <div className="pg-title-group">
+            <span className="pg-badge-step">{currentStep.stepBadge}</span>
+            <span className="pg-badge-spec hidden md:inline-flex">
               <Cpu className="w-3.5 h-3.5" />
               <span>{currentStep.specBadge}</span>
             </span>
-            <span className="text-[13.5px] font-semibold text-[#F1F3F7] truncate tracking-[-0.015em]">
-              {currentStep.fullTitle}
-            </span>
-            <span className="hidden 2xl:inline-flex items-center h-5 px-2 rounded-[5px] bg-[#1C202B] border border-[#2D3343] text-[#9BA3B4] font-mono text-[11px] shrink-0">
-              {currentStep.atomicFeature}
-            </span>
+            <span className="pg-step-title">{currentStep.fullTitle}</span>
+            <span className="pg-badge-feature">{currentStep.atomicFeature}</span>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="pg-header-right">
           {/* Reset Current Step */}
           <button
             type="button"
             onClick={() => setResetNonce(n => n + 1)}
             title="현재 시나리오 인스턴스를 초기 상태로 즉시 리셋"
-            className="h-7 px-2.5 rounded-[6px] text-[12px] font-medium flex items-center gap-1.5 bg-[#1C1E24] hover:bg-[#262932] text-[#DFE1E5] border border-[#2B2E37] transition-colors"
+            className="pg-btn cursor-pointer"
           >
             <RotateCcw className="w-4 h-4 text-[#E5A00D]" />
             <span className="hidden sm:inline">Reset</span>
@@ -140,17 +135,15 @@ export function App() {
             type="button"
             onClick={() => setCodeDrawerOpen(v => !v)}
             title="현재 시나리오의 layout.ts / views.ts / panels.tsx / index.tsx 소스 코드 열기/닫기"
-            className={`h-7 px-2.5 rounded-[6px] text-[12px] font-medium flex items-center gap-1.5 border transition-all ${
-              codeDrawerOpen
-                ? 'bg-[#3574F0] border-[#3574F0] text-white shadow-sm'
-                : 'bg-[#1C1E24] hover:bg-[#262932] border-[#2B2E37] text-[#DFE1E5]'
+            className={`pg-btn cursor-pointer ${
+              codeDrawerOpen ? 'pg-btn-active' : ''
             }`}
           >
             <Code2 className="w-4 h-4" />
             <span>Code</span>
           </button>
 
-          <span className="h-3.5 w-px bg-[#2B2E37] mx-0.5" aria-hidden="true" />
+          <span className="pg-divider" aria-hidden="true" />
 
           {/* Prev / Next Step Navigation */}
           <div className="flex items-center gap-1">
@@ -158,18 +151,18 @@ export function App() {
               type="button"
               onClick={goPrev}
               title="이전 시나리오"
-              className="w-7 h-7 rounded-[6px] flex items-center justify-center bg-[#1C1E24] hover:bg-[#262932] text-[#DFE1E5] border border-[#2B2E37] transition-colors"
+              className="pg-icon-btn cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <span className="text-[11.5px] font-mono tabular-nums text-[#8E939E] px-1">
+            <span className="pg-nav-counter">
               {currentIdx + 1}/{CURRICULUM_STEPS.length}
             </span>
             <button
               type="button"
               onClick={goNext}
               title="다음 시나리오"
-              className="w-7 h-7 rounded-[6px] flex items-center justify-center bg-[#1C1E24] hover:bg-[#262932] text-[#DFE1E5] border border-[#2B2E37] transition-colors"
+              className="pg-icon-btn cursor-pointer"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -179,7 +172,7 @@ export function App() {
             href="/docs/index.html"
             target="_blank"
             rel="noopener noreferrer"
-            className="h-7 px-2.5 rounded-[6px] text-[12px] font-medium flex items-center gap-1.5 bg-[#00CDD7]/12 hover:bg-[#00CDD7]/20 text-[#00CDD7] border border-[#00CDD7]/25 transition-colors"
+            className="pg-btn pg-btn-docs cursor-pointer"
           >
             <BookOpen className="w-4 h-4" />
             <span className="hidden md:inline">Docs</span>
@@ -191,23 +184,33 @@ export function App() {
       <div className="flex-1 min-h-0 flex overflow-hidden">
         {/* Left Categorized Curriculum Sidebar */}
         {sidebarOpen && (
-          <aside className="w-[280px] bg-[#111318] border-r border-[#262930] flex flex-col shrink-0 z-30">
+          <aside className="pg-sidebar">
             {/* Search Input */}
-            <div className="p-2.5 border-b border-[#262930]">
-              <div className="relative flex items-center">
-                <Search className="w-4 h-4 text-[#787D87] absolute left-2.5 pointer-events-none" />
+            <div className="pg-search-box">
+              <div className="pg-search-input-wrap">
+                <Search className="w-4 h-4 pg-search-icon" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
-                  placeholder="검색 (preview, drawer, alt, undo...)"
-                  className="w-full h-8 pl-8 pr-2.5 rounded-[7px] bg-[#181B22] border border-[#2A2D36] text-[12.5px] text-[#E6E8EC] placeholder-[#707580] focus:outline-none focus:border-[#3574F0] transition-colors"
+                  placeholder="시나리오 검색 (preview, drawer, float...)"
+                  className="pg-search-input"
                 />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    title="검색어 지우기"
+                    className="pg-search-clear cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
               </div>
             </div>
 
             {/* Track & Step List */}
-            <div className="flex-1 min-h-0 overflow-y-auto p-2 space-y-3.5">
+            <div className="pg-sidebar-scroll">
               {CURRICULUM_TRACKS.map(track => {
                 const trackSteps = filteredSteps.filter(
                   s => s.trackId === track.id
@@ -215,17 +218,13 @@ export function App() {
                 if (trackSteps.length === 0) return null;
 
                 return (
-                  <div key={track.id} className="space-y-1">
-                    <div className="px-2 py-1">
-                      <div className="text-[11px] font-semibold text-[#9BA1B0] uppercase tracking-[0.04em]">
-                        {track.title}
-                      </div>
-                      <div className="text-[11px] text-[#686D78] truncate mt-0.5">
-                        {track.subtitle}
-                      </div>
+                  <div key={track.id} className="pg-track-group">
+                    <div className="pg-track-header">
+                      <div className="pg-track-title">{track.title}</div>
+                      <div className="pg-track-subtitle">{track.subtitle}</div>
                     </div>
 
-                    <div className="space-y-0.5">
+                    <div className="pg-step-list">
                       {trackSteps.map(step => {
                         const isSelected = step.id === activeStepId;
                         const isShowcase = step.trackId === 'showcase';
@@ -234,38 +233,22 @@ export function App() {
                             key={step.id}
                             type="button"
                             onClick={() => selectStep(step.id)}
-                            className={`relative w-full px-2.5 py-1.5 rounded-[7px] text-left transition-all flex items-center justify-between gap-2 ${
-                              isSelected
-                                ? isShowcase
-                                  ? 'bg-[#3574F0]/22 text-white border border-[#00CDD7]/45 font-semibold'
-                                  : 'bg-[#3574F0]/18 text-white border border-[#3574F0]/40 font-semibold'
-                                : 'border border-transparent text-[#B4B9C6] hover:text-[#F1F3F7] hover:bg-[#191C24]'
-                            }`}
+                            className={`pg-step-item cursor-pointer ${
+                              isSelected ? 'pg-step-item-active' : ''
+                            } ${isShowcase ? 'pg-step-item-showcase' : ''}`}
                           >
-                            {isSelected && (
-                              <span className="absolute left-0 top-1/2 -translate-y-1/2 w-[2.5px] h-4 rounded-full bg-[#00CDD7]" />
-                            )}
-                            <div className="min-w-0 truncate pl-0.5">
-                              <div className="text-[12.5px] leading-snug truncate tracking-[-0.01em]">
+                            {isSelected && <span className="pg-step-indicator" />}
+                            <div className="pg-step-item-body">
+                              <div className="pg-step-item-title">
                                 {step.shortTitle}
                               </div>
-                              <div
-                                className={`text-[10.5px] font-mono truncate mt-0.5 ${
-                                  isSelected
-                                    ? 'text-[#70A7FF]'
-                                    : 'text-[#6D727E]'
-                                }`}
-                              >
+                              <div className="pg-step-item-feature">
                                 {step.atomicFeature}
                               </div>
                             </div>
                             <span
-                              className={`px-1.5 py-0.5 rounded-[4px] text-[10px] font-mono tabular-nums shrink-0 ${
-                                isSelected
-                                  ? 'bg-[#3574F0] text-white font-semibold'
-                                  : isShowcase
-                                    ? 'bg-[#00CDD7]/15 text-[#00CDD7]'
-                                    : 'bg-[#1B1E26] text-[#868A91]'
+                              className={`pg-step-pill ${
+                                isShowcase ? 'pg-step-pill-showcase' : ''
                               }`}
                             >
                               {step.stepBadge.replace('STEP ', 'S')}
