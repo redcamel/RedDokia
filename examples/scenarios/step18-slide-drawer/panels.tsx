@@ -22,7 +22,7 @@ export const DrawerCenterLabPanel: React.FC<RedDokiaViewRenderProps> = ({
   }, []);
 
   return (
-    <div ref={containerRef} className="p-4 h-full overflow-auto">
+    <div ref={containerRef} className="lab-scroll-container">
       <StepMissionCard
         stepNumber="STEP 18"
         specBadge="SPEC 34 · 37 · Slide-Over Drawer"
@@ -35,7 +35,7 @@ export const DrawerCenterLabPanel: React.FC<RedDokiaViewRenderProps> = ({
           'isEdgeSlotDrawer(slot)'
         ]}
         telemetry={
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] font-mono">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] font-mono">
             <span className="text-emerald-400 font-semibold tabular-nums">
               ● Live CenterStage Width: {stageWidth}px (드로어 열기/리사이즈 시 변동 0px!)
             </span>
@@ -51,7 +51,7 @@ export const DrawerCenterLabPanel: React.FC<RedDokiaViewRenderProps> = ({
           '이 중앙 카드 영역을 클릭하면 열려 있던 Slide-Over 드로어가 자동으로 접힙니다(Auto-Dismiss).'
         ]}
       >
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2">
           {DRAWER_SLOTS.map(slot => {
             const isDrawer = controller.isEdgeSlotDrawer(slot);
             return (
@@ -59,7 +59,7 @@ export const DrawerCenterLabPanel: React.FC<RedDokiaViewRenderProps> = ({
                 key={slot}
                 type="button"
                 onClick={() => controller.toggleEdgeSlotDrawer(slot)}
-                className={`h-7 px-2.5 rounded-[6px] text-[11.5px] font-mono border transition-colors ${
+                className={`font-mono border transition-colors ${
                   isDrawer
                     ? 'bg-[#00CDD7]/20 border-[#00CDD7]/50 text-[#00CDD7] font-semibold'
                     : 'bg-[var(--rd-group-header-bg)] border-[var(--rd-border)] text-[var(--rd-text-muted)]'
@@ -76,25 +76,35 @@ export const DrawerCenterLabPanel: React.FC<RedDokiaViewRenderProps> = ({
 };
 
 export const DrawerSlotLtPanel: React.FC<RedDokiaViewRenderProps> = () => (
-  <div className="p-3.5 text-[12.5px] text-[var(--rd-text-muted)]">
-    헤더 우측 드로어 아이콘으로 모드를 전환해 보세요.
+  <div className="lab-surface-card">
+    <span className="lab-surface-badge">left-top Slot</span>
+    <p className="lab-surface-text">
+      헤더 우측 드로어 아이콘으로 모드를 전환해 보세요.
+    </p>
   </div>
 );
 
 export const DrawerSlotRtPanel: React.FC<RedDokiaViewRenderProps> = () => (
-  <div className="p-3.5 text-[12.5px] text-[var(--rd-text-muted)]">
-    좌측 외곽 테두리를 드래그해 120fps로 드로어 폭을 조절해 보세요!
+  <div className="lab-surface-card">
+    <span className="lab-surface-badge">right-top Slide-Over Drawer</span>
+    <p className="lab-surface-text">
+      좌측 외곽 테두리를 드래그해 120fps로 드로어 폭을 조절해 보세요!
+    </p>
   </div>
 );
 
 export const DrawerSlotRbPanel: React.FC<RedDokiaViewRenderProps> = () => (
-  <div className="p-3.5 text-[12.5px] text-[var(--rd-text-muted)]">
-    상단/하단 드로어가 동시에 열리면 수직 공간을 자동 분할합니다(SPEC 37).
+  <div className="lab-surface-card">
+    <span className="lab-surface-badge">right-bottom Slide-Over Drawer</span>
+    <p className="lab-surface-text">
+      상단/하단 드로어가 동시에 열리면 수직 공간을 자동 분할합니다(SPEC 37).
+    </p>
   </div>
 );
 
 export const DrawerSlotBottomPanel: React.FC<RedDokiaViewRenderProps> = () => (
-  <div className="p-3.5 text-[12.5px] text-[var(--rd-text-muted)]">
-    하단 슬롯입니다.
+  <div className="lab-surface-card">
+    <span className="lab-surface-badge">bottom Slot</span>
+    <p className="lab-surface-text">하단 콘솔/터미널 슬롯입니다.</p>
   </div>
 );

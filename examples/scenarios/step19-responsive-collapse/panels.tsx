@@ -3,7 +3,7 @@ import type { RedDokiaViewRenderProps } from 'reddokia';
 import { StepMissionCard } from '../../components/StepMissionCard';
 
 export const RespGuideCenterPanel: React.FC<RedDokiaViewRenderProps> = () => (
-  <div className="p-4 h-full overflow-auto">
+  <div className="lab-scroll-container">
     <StepMissionCard
       stepNumber="STEP 19"
       specBadge="SPEC 28 · Responsive Auto-Collapse"
@@ -25,19 +25,28 @@ export const RespGuideCenterPanel: React.FC<RedDokiaViewRenderProps> = () => (
 );
 
 export const RespViewLeftPanel: React.FC<RedDokiaViewRenderProps> = () => (
-  <div className="p-3 text-[12px] text-[var(--rd-text-muted)]">
-    컨테이너 폭이 <b>680px 미만</b>이 되면 자동으로 접히고 <b>712px 이상</b>에서 복원됩니다.
+  <div className="lab-surface-card">
+    <span className="lab-surface-badge">Left &lt; 680px Auto-Hide</span>
+    <p className="lab-surface-text">
+      컨테이너 폭이 <b>680px 미만</b>이 되면 자동으로 접히고 <b>712px 이상</b>에서 복원됩니다.
+    </p>
   </div>
 );
 
 export const RespViewRightPanel: React.FC<RedDokiaViewRenderProps> = () => (
-  <div className="p-3 text-[12px] text-[var(--rd-text-muted)]">
-    컨테이너 폭이 <b>920px 미만</b>이 되면 1순위로 자동 접히고 <b>952px 이상</b>에서 복원됩니다.
+  <div className="lab-surface-card">
+    <span className="lab-surface-badge">Right &lt; 920px Auto-Hide</span>
+    <p className="lab-surface-text">
+      컨테이너 폭이 <b>920px 미만</b>이 되면 1순위로 자동 접히고 <b>952px 이상</b>에서 복원됩니다.
+    </p>
   </div>
 );
 
 export const RespViewBottomPanel: React.FC<RedDokiaViewRenderProps> = () => (
-  <div className="p-3 text-[12px] text-[var(--rd-text-muted)]">
-    컨테이너 높이가 <b>480px 미만</b>일 때 자동 접힙니다.
+  <div className="lab-surface-card">
+    <span className="lab-surface-badge">Bottom &lt; 480px Auto-Hide</span>
+    <p className="lab-surface-text">
+      컨테이너 높이가 <b>480px 미만</b>일 때 자동 접힙니다.
+    </p>
   </div>
 );

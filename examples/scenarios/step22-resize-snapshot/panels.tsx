@@ -24,7 +24,7 @@ export const ResizeSnapshotGuidePanel: React.FC<RedDokiaViewRenderProps> = ({
   const [statusMsg, setStatusMsg] = useState('');
 
   return (
-    <div className="p-4 h-full overflow-auto">
+    <div className="lab-scroll-container">
       <StepMissionCard
         stepNumber="STEP 22"
         specBadge="SPEC 22 · 23 · Resize & Snapshot"
@@ -43,7 +43,7 @@ export const ResizeSnapshotGuidePanel: React.FC<RedDokiaViewRenderProps> = ({
         ]}
       >
         <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
               onClick={() => {
@@ -51,7 +51,7 @@ export const ResizeSnapshotGuidePanel: React.FC<RedDokiaViewRenderProps> = ({
                 setJsonBuffer(json);
                 setStatusMsg('✓ 현재 레이아웃 JSON 직렬화 완료');
               }}
-              className="h-7 px-3 rounded-[6px] text-[12px] font-medium bg-[#00CDD7]/15 hover:bg-[#00CDD7]/30 border border-[#00CDD7]/35 text-[#00CDD7] flex items-center gap-1.5"
+              className="bg-[#00CDD7]/15 hover:bg-[#00CDD7]/30 border border-[#00CDD7]/35 text-[#00CDD7]"
             >
               <Download className="w-4 h-4" />
               <span>Export JSON</span>
@@ -66,13 +66,13 @@ export const ResizeSnapshotGuidePanel: React.FC<RedDokiaViewRenderProps> = ({
                 const ok = controller.importLayoutJson(jsonBuffer);
                 setStatusMsg(ok ? '✓ JSON 스냅샷 복원 성공' : '✗ 유효하지 않은 JSON');
               }}
-              className="h-7 px-3 rounded-[6px] text-[12px] font-medium bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-500/40 text-emerald-300 flex items-center gap-1.5"
+              className="bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-500/40 text-emerald-300"
             >
               <Upload className="w-4 h-4" />
               <span>Import JSON</span>
             </button>
             {statusMsg && (
-              <span className="text-[11.5px] font-mono text-[#00CDD7]">
+              <span className="text-[12.5px] font-mono text-[#00CDD7]">
                 {statusMsg}
               </span>
             )}
@@ -83,7 +83,7 @@ export const ResizeSnapshotGuidePanel: React.FC<RedDokiaViewRenderProps> = ({
               value={jsonBuffer}
               onChange={e => setJsonBuffer(e.target.value)}
               rows={5}
-              className="w-full p-2.5 rounded-lg bg-[#0B0D12] border border-[var(--rd-border)] font-mono text-[11px] text-[#D2D8E4]"
+              className="w-full p-3 rounded-lg bg-[#0B0D12] border border-[var(--rd-border)] font-mono text-[12px] text-[#D2D8E4]"
             />
           )}
         </div>
@@ -93,11 +93,10 @@ export const ResizeSnapshotGuidePanel: React.FC<RedDokiaViewRenderProps> = ({
 };
 
 export const ResizeTelemetryViewPanel: React.FC<RedDokiaViewRenderProps> = () => (
-  <div className="p-4 space-y-3 text-[12.5px]">
-    <div className="font-mono font-semibold text-[#00CDD7]">
-      Zero-React-ReRender onViewResize Stream
-    </div>
-    <div className="p-3 rounded-lg bg-[#0B0D12] border border-[var(--rd-border)] font-mono text-[12px] text-emerald-400">
+  <div className="lab-surface-card">
+    <span className="lab-surface-badge">120fps Direct-DOM Stream</span>
+    <div className="lab-surface-title">Zero-React-ReRender onViewResize</div>
+    <div className="p-3.5 rounded-lg bg-[#0B0D12] border border-[var(--rd-border)] font-mono text-[13px] text-emerald-400">
       <span
         ref={el => {
           resizeTelemetrySpanEl = el;

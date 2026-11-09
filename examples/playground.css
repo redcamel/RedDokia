@@ -584,3 +584,280 @@ button:disabled,
   vertical-align: top;
   font-variant-numeric: tabular-nums;
 }
+
+
+/* ==========================================================================
+   6. Example View Interior Design System (.lab-*)
+   ========================================================================== */
+
+/* 모든 패널 컨테이너 기본 타이포그래피 및 스크롤 여백 */
+.rd-group-body {
+  font-family: var(--pg-font-sans);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.lab-scroll-container {
+  height: 100%;
+  overflow: auto;
+  padding: 20px;
+}
+
+/* StepMissionCard 모던 컨테이너 */
+.lab-card {
+  border-radius: 14px;
+  border: 1px solid color-mix(in oklab, var(--rd-border, #282E3D) 90%, rgba(255, 255, 255, 0.06));
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--rd-group-header-bg, #161A24) 75%, transparent) 0%,
+    color-mix(in oklab, var(--rd-group-header-bg, #12151E) 40%, transparent) 100%
+  );
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+}
+
+.lab-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.lab-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.lab-step-pill {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-family: var(--pg-font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 2px 8px rgba(53, 116, 240, 0.35);
+}
+
+.lab-spec-pill {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 7px;
+  background-color: rgba(0, 205, 215, 0.13);
+  border: 1px solid rgba(0, 205, 215, 0.35);
+  color: #00CDD7;
+  font-family: var(--pg-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-feature-label {
+  font-family: var(--pg-font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #70A7FF;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lab-api-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.lab-api-chip {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 7px;
+  background-color: color-mix(in oklab, var(--rd-group-header-bg, #181C26) 90%, #000000);
+  border: 1px solid var(--rd-border, #2A3040);
+  color: var(--rd-text-main, #E4E8F0);
+  font-family: var(--pg-font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lab-heading-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lab-title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+  color: var(--rd-text-main, #F3F5FA);
+}
+
+.lab-desc {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--rd-text-muted, #A4ADBE);
+}
+
+.lab-telemetry-box {
+  border-radius: 10px;
+  background-color: rgba(11, 14, 20, 0.78);
+  border: 1px solid var(--rd-border, #293040);
+  padding: 12px 16px;
+  font-size: 13px;
+}
+
+.lab-mission-box {
+  border-radius: 11px;
+  background-color: color-mix(in oklab, var(--rd-group-header-bg, #171B26) 65%, transparent);
+  border: 1px solid var(--rd-border, #282F3E);
+  padding: 15px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lab-mission-header {
+  font-family: var(--pg-font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--rd-accent-teal, #00CDD7);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lab-mission-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lab-mission-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--rd-text-main, #E5E9F2);
+}
+
+.lab-mission-num {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  border-radius: 6px;
+  background-color: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  color: #34D399;
+  font-family: var(--pg-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.lab-actions {
+  padding-top: 4px;
+}
+
+/* View 내부의 모든 버튼 크기·폰트·인터랙션 자동 현대화 */
+.lab-actions button,
+.rd-group-body button:not(.w-4) {
+  min-height: 34px;
+  padding: 0 13px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+  cursor: pointer;
+}
+
+.lab-actions button:hover:not(:disabled),
+.rd-group-body button:not(.w-4):hover:not(:disabled) {
+  transform: translateY(-0.5px);
+  filter: brightness(1.08);
+}
+
+.lab-actions button:active:not(:disabled),
+.rd-group-body button:not(.w-4):active:not(:disabled) {
+  transform: translateY(0);
+}
+
+/* 보조 패널(Secondary / Target / Slot View)을 위한 모던 서피스 카드 */
+.lab-surface-center {
+  padding: 24px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+
+.lab-surface-card {
+  padding: 18px 20px;
+  height: 100%;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+.lab-surface-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: rgba(0, 205, 215, 0.12);
+  border: 1px solid rgba(0, 205, 215, 0.3);
+  color: #00CDD7;
+  font-family: var(--pg-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.lab-surface-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--rd-text-main, #F1F4F9);
+  letter-spacing: -0.01em;
+}
+
+.lab-surface-text {
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--rd-text-muted, #9DA6B8);
+  max-width: 380px;
+}

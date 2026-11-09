@@ -6,7 +6,7 @@ import { StepMissionCard } from '../../components/StepMissionCard';
 export const StageDocMainPanel: React.FC<RedDokiaViewRenderProps> = ({
   controller
 }) => (
-  <div className="p-4 h-full overflow-auto">
+  <div className="lab-scroll-container">
     <StepMissionCard
       stepNumber="STEP 04"
       specBadge="SPEC 04 · CenterStage"
@@ -19,14 +19,14 @@ export const StageDocMainPanel: React.FC<RedDokiaViewRenderProps> = ({
         '아래 "CenterStage 모든 탭 닫기" 버튼을 클릭해 모든 문서 탭이 닫혀도 중앙 영역은 유지됨을 확인해 보세요.'
       ]}
     >
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2.5">
         <button
           type="button"
           onClick={() => {
             controller.closeView('stage-doc-sub');
             controller.closeView('stage-doc-main');
           }}
-          className="h-7 px-3 rounded-[6px] text-[12px] font-medium bg-rose-500/20 hover:bg-rose-500/35 border border-rose-500/40 text-rose-300 flex items-center gap-1.5"
+          className="bg-rose-500/20 hover:bg-rose-500/35 border border-rose-500/40 text-rose-300"
         >
           <Trash2 className="w-4 h-4" />
           <span>CenterStage 모든 탭 닫기</span>
@@ -37,14 +37,14 @@ export const StageDocMainPanel: React.FC<RedDokiaViewRenderProps> = ({
             controller.closeView('ephemeral-tool-1');
             controller.closeView('ephemeral-tool-2');
           }}
-          className="h-7 px-3 rounded-[6px] text-[12px] font-medium bg-amber-500/20 hover:bg-amber-500/35 border border-amber-500/40 text-amber-300"
+          className="bg-amber-500/20 hover:bg-amber-500/35 border border-amber-500/40 text-amber-300"
         >
           좌측 일반 그룹 탭 모두 닫기 (Auto-Prune)
         </button>
         <button
           type="button"
           onClick={() => controller.resetLayout()}
-          className="h-7 px-3 rounded-[6px] text-[12px] font-medium bg-[#3574F0]/20 hover:bg-[#3574F0] border border-[#3574F0]/40 text-[#70A7FF] hover:text-white"
+          className="bg-[#3574F0]/20 hover:bg-[#3574F0] border border-[#3574F0]/40 text-[#70A7FF] hover:text-white"
         >
           레이아웃 복원
         </button>
@@ -54,19 +54,31 @@ export const StageDocMainPanel: React.FC<RedDokiaViewRenderProps> = ({
 );
 
 export const StageDocSubPanel: React.FC<RedDokiaViewRenderProps> = () => (
-  <div className="p-4 text-[13px] text-[var(--rd-text-muted)]">
-    보조 문서 탭입니다.
+  <div className="lab-surface-card">
+    <span className="lab-surface-badge">CenterStage Document #2</span>
+    <div className="lab-surface-title">Secondary_Doc.ts</div>
+    <p className="lab-surface-text">
+      중앙 메인 스테이지에 배치된 보조 문서 탭입니다.
+    </p>
   </div>
 );
 
 export const EphemeralTool1Panel: React.FC<RedDokiaViewRenderProps> = () => (
-  <div className="p-3.5 text-[12.5px] text-[var(--rd-text-muted)]">
-    Tool A와 Tool B를 모두 닫으면 이 좌측 그룹은 자동으로 트리에서 제거됩니다.
+  <div className="lab-surface-card">
+    <span className="lab-surface-badge">Auto-Prune Group</span>
+    <div className="lab-surface-title">Ephemeral Tool A</div>
+    <p className="lab-surface-text">
+      Tool A와 Tool B를 모두 닫으면 이 좌측 그룹은 자동으로 트리에서 제거됩니다.
+    </p>
   </div>
 );
 
 export const EphemeralTool2Panel: React.FC<RedDokiaViewRenderProps> = () => (
-  <div className="p-3.5 text-[12.5px] text-[var(--rd-text-muted)]">
-    × 버튼을 눌러 탭을 닫아보세요.
+  <div className="lab-surface-card">
+    <span className="lab-surface-badge">Auto-Prune Group</span>
+    <div className="lab-surface-title">Ephemeral Tool B</div>
+    <p className="lab-surface-text">
+      상단 탭의 × 버튼을 눌러 탭을 닫아보세요.
+    </p>
   </div>
 );

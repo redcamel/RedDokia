@@ -8,7 +8,7 @@ export const DirtyBadgeGuidePanel: React.FC<RedDokiaViewRenderProps> = ({
 }) => {
   const [errCount, setErrCount] = useState(3);
   return (
-    <div className="p-4 h-full overflow-auto">
+    <div className="lab-scroll-container">
       <StepMissionCard
         stepNumber="STEP 10"
         specBadge="SPEC 10 · Dirty & Badge"
@@ -26,18 +26,18 @@ export const DirtyBadgeGuidePanel: React.FC<RedDokiaViewRenderProps> = ({
           '아래 버튼들로 미저장 상태와 Diagnostics 배지 숫자를 실시간 변경해 보세요.'
         ]}
       >
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2.5">
           <button
             type="button"
             onClick={() => controller.setViewDirty('dirty-editor-doc', true)}
-            className="h-7 px-3 rounded-[6px] text-[12px] font-medium bg-amber-500/20 hover:bg-amber-500/35 border border-amber-500/40 text-amber-300"
+            className="bg-amber-500/20 hover:bg-amber-500/35 border border-amber-500/40 text-amber-300"
           >
             Shader 탭 dirty: true 설정
           </button>
           <button
             type="button"
             onClick={() => controller.setViewDirty('dirty-editor-doc', false)}
-            className="h-7 px-3 rounded-[6px] text-[12px] font-medium bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-500/40 text-emerald-300"
+            className="bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-500/40 text-emerald-300"
           >
             Shader 탭 저장 완료 (dirty: false)
           </button>
@@ -50,7 +50,7 @@ export const DirtyBadgeGuidePanel: React.FC<RedDokiaViewRenderProps> = ({
                 badge: `${next} ERR`
               });
             }}
-            className="h-7 px-3 rounded-[6px] text-[12px] font-medium bg-[#3574F0]/20 hover:bg-[#3574F0] border border-[#3574F0]/40 text-[#70A7FF] hover:text-white flex items-center gap-1.5"
+            className="bg-[#3574F0]/20 hover:bg-[#3574F0] border border-[#3574F0]/40 text-[#70A7FF] hover:text-white"
           >
             <Bell className="w-4 h-4" />
             <span>Diagnostics 배지 카운트 증가 ({errCount} ERR)</span>
@@ -65,22 +65,30 @@ export const DirtyEditorDocPanel: React.FC<RedDokiaViewRenderProps> = ({
   viewId,
   controller
 }) => (
-  <div className="p-4 space-y-2 text-[13px]">
-    <div className="font-mono text-[#00CDD7]">
+  <div className="lab-surface-card">
+    <span className="lab-surface-badge">Unsaved Draft Document</span>
+    <div className="lab-surface-title">Shader_Draft.wgsl</div>
+    <p className="lab-surface-text">
       dirty 상태가 활성화된 에디터 탭입니다.
+    </p>
+    <div>
+      <button
+        type="button"
+        onClick={() => controller.setViewDirty(viewId, false)}
+        className="bg-emerald-500/20 border border-emerald-500/40 text-emerald-300"
+      >
+        저장 완료 처리 (dirty: false)
+      </button>
     </div>
-    <button
-      type="button"
-      onClick={() => controller.setViewDirty(viewId, false)}
-      className="h-7 px-3 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[12px]"
-    >
-      저장 완료 처리
-    </button>
   </div>
 );
 
 export const BadgeDiagnosticsPanel: React.FC<RedDokiaViewRenderProps> = () => (
-  <div className="p-4 text-[13px] text-[var(--rd-text-muted)]">
-    배지(<code>badge</code>)가 실시간 갱신되는 진단 패널입니다.
+  <div className="lab-surface-card">
+    <span className="lab-surface-badge">Live Badge Target</span>
+    <div className="lab-surface-title">Diagnostics Stream</div>
+    <p className="lab-surface-text">
+      <code>updateView</code> 호출로 배지(<code>badge</code>)가 실시간 갱신되는 진단 패널입니다.
+    </p>
   </div>
 );

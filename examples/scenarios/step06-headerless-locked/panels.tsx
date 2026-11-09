@@ -6,7 +6,7 @@ import { StepMissionCard } from '../../components/StepMissionCard';
 export const HeaderlessLockedGuidePanel: React.FC<RedDokiaViewRenderProps> = ({
   controller
 }) => (
-  <div className="p-4 h-full overflow-auto">
+  <div className="lab-scroll-container">
     <StepMissionCard
       stepNumber="STEP 06"
       specBadge="SPEC 59 · 63 · Headerless & Locked"
@@ -24,7 +24,7 @@ export const HeaderlessLockedGuidePanel: React.FC<RedDokiaViewRenderProps> = ({
         '아래 버튼으로 런타임에 우측 그룹의 헤더 표시(showHeader)와 잠금(locked) 상태를 실시간 토글해 보세요.'
       ]}
     >
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2.5">
         <button
           type="button"
           onClick={() =>
@@ -32,9 +32,9 @@ export const HeaderlessLockedGuidePanel: React.FC<RedDokiaViewRenderProps> = ({
               showHeader: true
             })
           }
-          className="h-7 px-3 rounded-[6px] text-[12px] font-medium bg-[#3574F0]/20 hover:bg-[#3574F0] border border-[#3574F0]/40 text-[#70A7FF] hover:text-white flex items-center gap-1.5"
+          className="bg-[#3574F0]/20 hover:bg-[#3574F0] border border-[#3574F0]/40 text-[#70A7FF] hover:text-white"
         >
-          <Eye className="w-3.5 h-3.5" />
+          <Eye className="w-4 h-4" />
           <span>헤더 표시 (showHeader: true)</span>
         </button>
         <button
@@ -44,9 +44,9 @@ export const HeaderlessLockedGuidePanel: React.FC<RedDokiaViewRenderProps> = ({
               showHeader: false
             })
           }
-          className="h-7 px-3 rounded-[6px] text-[12px] font-medium bg-[#00CDD7]/15 hover:bg-[#00CDD7]/30 border border-[#00CDD7]/35 text-[#00CDD7] flex items-center gap-1.5"
+          className="bg-[#00CDD7]/15 hover:bg-[#00CDD7]/30 border border-[#00CDD7]/35 text-[#00CDD7]"
         >
-          <EyeOff className="w-3.5 h-3.5" />
+          <EyeOff className="w-4 h-4" />
           <span>헤더 숨김 (showHeader: false)</span>
         </button>
         <button
@@ -57,9 +57,9 @@ export const HeaderlessLockedGuidePanel: React.FC<RedDokiaViewRenderProps> = ({
               showHeader: true
             })
           }
-          className="h-7 px-3 rounded-[6px] text-[12px] font-medium bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-500/40 text-emerald-300 flex items-center gap-1.5"
+          className="bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-500/40 text-emerald-300"
         >
-          <Unlock className="w-3.5 h-3.5" />
+          <Unlock className="w-4 h-4" />
           <span>잠금 해제 (locked: false)</span>
         </button>
         <button
@@ -70,9 +70,9 @@ export const HeaderlessLockedGuidePanel: React.FC<RedDokiaViewRenderProps> = ({
               showHeader: false
             })
           }
-          className="h-7 px-3 rounded-[6px] text-[12px] font-medium bg-amber-500/20 hover:bg-amber-500/35 border border-amber-500/40 text-amber-300 flex items-center gap-1.5"
+          className="bg-amber-500/20 hover:bg-amber-500/35 border border-amber-500/40 text-amber-300"
         >
-          <Lock className="w-3.5 h-3.5" />
+          <Lock className="w-4 h-4" />
           <span>다시 잠금 + 헤더 숨김</span>
         </button>
       </div>
@@ -84,17 +84,17 @@ export const KioskCanvasWidgetPanel: React.FC<RedDokiaViewRenderProps> = ({
   width,
   height
 }) => (
-  <div className="p-6 h-full flex flex-col justify-center items-center text-center bg-gradient-to-br from-[#0E131F] to-[#0A0D14] space-y-3">
-    <span className="px-2.5 py-1 rounded-full bg-[#00CDD7]/15 border border-[#00CDD7]/35 font-mono text-[11px] text-[#00CDD7]">
+  <div className="lab-surface-center bg-[#0B0E16]">
+    <span className="lab-surface-badge">
       0px Header Chrome · Locked Kiosk Group
     </span>
-    <div className="text-[15px] font-semibold text-[#F1F3F7]">
+    <div className="lab-surface-title">
       Headerless &amp; Locked Dashboard Widget
     </div>
-    <div className="text-[12.5px] font-mono text-[#70A7FF]">
+    <div className="text-[13px] font-mono text-[#70A7FF]">
       Full Content Viewport: {Math.round(width)}px × {Math.round(height)}px
     </div>
-    <p className="text-[12px] text-[var(--rd-text-muted)] max-w-xs leading-[1.6]">
+    <p className="lab-surface-text">
       상단 탭 바 없이 그룹 전체 높이를 100% 활용하며, 실수로 닫히거나 다른 탭이 섞이지 않도록 보호됩니다.
     </p>
   </div>

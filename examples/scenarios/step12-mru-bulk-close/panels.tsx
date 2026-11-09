@@ -6,7 +6,7 @@ import { StepMissionCard } from '../../components/StepMissionCard';
 export const MruBulkGuidePanel: React.FC<RedDokiaViewRenderProps> = ({
   controller
 }) => (
-  <div className="p-4 h-full overflow-auto">
+  <div className="lab-scroll-container">
     <StepMissionCard
       stepNumber="STEP 12"
       specBadge="SPEC 41 · MRU & Bulk Close"
@@ -25,13 +25,13 @@ export const MruBulkGuidePanel: React.FC<RedDokiaViewRenderProps> = ({
         '상단 탭을 우클릭하여 컨텍스트 메뉴에서도 동일한 일괄 닫기 액션을 실행해 보세요.'
       ]}
     >
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2.5">
         <button
           type="button"
           onClick={() => controller.closeSavedViews('mru-bulk-group')}
-          className="h-7 px-3 rounded-[6px] text-[12px] font-medium bg-[#00CDD7]/15 hover:bg-[#00CDD7]/30 border border-[#00CDD7]/35 text-[#00CDD7] flex items-center gap-1.5"
+          className="bg-[#00CDD7]/15 hover:bg-[#00CDD7]/30 border border-[#00CDD7]/35 text-[#00CDD7]"
         >
-          <XCircle className="w-3.5 h-3.5" />
+          <XCircle className="w-4 h-4" />
           <span>저장된 탭만 닫기 (closeSavedViews)</span>
         </button>
         <button
@@ -39,7 +39,7 @@ export const MruBulkGuidePanel: React.FC<RedDokiaViewRenderProps> = ({
           onClick={() =>
             controller.closeViewsToRight('mru-bulk-group', 'mru-dirty-doc-2')
           }
-          className="h-7 px-3 rounded-[6px] text-[12px] font-medium bg-[#3574F0]/20 hover:bg-[#3574F0] border border-[#3574F0]/40 text-[#70A7FF] hover:text-white"
+          className="bg-[#3574F0]/20 hover:bg-[#3574F0] border border-[#3574F0]/40 text-[#70A7FF] hover:text-white"
         >
           Doc #2 우측 탭 닫기 (closeViewsToRight)
         </button>
@@ -48,16 +48,16 @@ export const MruBulkGuidePanel: React.FC<RedDokiaViewRenderProps> = ({
           onClick={() =>
             controller.closeOtherViews('mru-bulk-group', 'mru-bulk-guide')
           }
-          className="h-7 px-3 rounded-[6px] text-[12px] font-medium bg-rose-500/20 hover:bg-rose-500/35 border border-rose-500/40 text-rose-300"
+          className="bg-rose-500/20 hover:bg-rose-500/35 border border-rose-500/40 text-rose-300"
         >
           다른 탭 모두 닫기 (closeOtherViews)
         </button>
         <button
           type="button"
           onClick={() => controller.resetLayout()}
-          className="h-7 px-3 rounded-[6px] text-[12px] font-medium bg-[var(--rd-group-header-bg)] border border-[var(--rd-border)] flex items-center gap-1.5"
+          className="bg-[var(--rd-group-header-bg)] border border-[var(--rd-border)]"
         >
-          <RotateCcw className="w-3.5 h-3.5" />
+          <RotateCcw className="w-4 h-4" />
           <span>전체 탭 복원 (Reset)</span>
         </button>
       </div>
@@ -70,19 +70,22 @@ export const MruSampleDocPanel: React.FC<RedDokiaViewRenderProps> = ({
   viewSpec,
   controller
 }) => (
-  <div className="p-4 space-y-2.5 text-[13px]">
-    <div className="font-mono font-semibold text-[#00CDD7]">
-      {viewSpec?.title} ({viewSpec?.dirty ? '● 미저장 상태 — closeSavedViews 시 보호됨' : '저장됨'})
-    </div>
-    <p className="text-[var(--rd-text-muted)]">
+  <div className="lab-surface-card">
+    <span className="lab-surface-badge">
+      {viewSpec?.dirty ? '● 미저장 상태 — closeSavedViews 시 보호됨' : 'Saved Document'}
+    </span>
+    <div className="lab-surface-title">{viewSpec?.title}</div>
+    <p className="lab-surface-text">
       이 탭을 닫으면 직전에 활성화했던 탭(MRU)으로 포커스가 즉시 복귀합니다.
     </p>
-    <button
-      type="button"
-      onClick={() => controller.closeView(viewId)}
-      className="h-7 px-3 rounded bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[12px]"
-    >
-      현재 탭 닫기 (MRU 복귀 확인)
-    </button>
+    <div>
+      <button
+        type="button"
+        onClick={() => controller.closeView(viewId)}
+        className="bg-rose-500/20 border border-rose-500/40 text-rose-300"
+      >
+        현재 탭 닫기 (MRU 복귀 확인)
+      </button>
+    </div>
   </div>
 );

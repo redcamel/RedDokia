@@ -6,7 +6,7 @@ import { StepMissionCard } from '../../components/StepMissionCard';
 export const TmGuideMainPanel: React.FC<RedDokiaViewRenderProps> = ({
   controller
 }) => (
-  <div className="p-4 h-full overflow-auto">
+  <div className="lab-scroll-container">
     <StepMissionCard
       stepNumber="STEP 20"
       specBadge="SPEC 29 · 67 · Layout Time-Machine"
@@ -20,7 +20,7 @@ export const TmGuideMainPanel: React.FC<RedDokiaViewRenderProps> = ({
         'canRedoLayout()'
       ]}
       telemetry={
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] font-mono">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] font-mono">
           <span className="text-[#00CDD7]">
             ● canUndoLayout(): {String(controller.canUndoLayout())} · canRedoLayout():{' '}
             {String(controller.canRedoLayout())}
@@ -35,18 +35,18 @@ export const TmGuideMainPanel: React.FC<RedDokiaViewRenderProps> = ({
         '"Undo Layout (Alt+Z)"와 "Redo Layout (Alt+Shift+Z)" 버튼을 눌러 레이아웃 타임트래블을 확인해 보세요.'
       ]}
     >
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2.5">
         <button
           type="button"
           onClick={() => controller.toggleLeftColumn()}
-          className="h-7 px-3 rounded-[6px] text-[12px] font-medium bg-[var(--rd-group-header-bg)] border border-[var(--rd-border)]"
+          className="bg-[var(--rd-group-header-bg)] border border-[var(--rd-border)]"
         >
           1. 좌측 패널 토글 (히스토리 생성)
         </button>
         <button
           type="button"
           onClick={() => controller.splitGroup('tm-center-stage', 'horizontal')}
-          className="h-7 px-3 rounded-[6px] text-[12px] font-medium bg-[var(--rd-group-header-bg)] border border-[var(--rd-border)]"
+          className="bg-[var(--rd-group-header-bg)] border border-[var(--rd-border)]"
         >
           2. 우측으로 탭 분할 (히스토리 생성)
         </button>
@@ -54,7 +54,7 @@ export const TmGuideMainPanel: React.FC<RedDokiaViewRenderProps> = ({
           type="button"
           disabled={!controller.canUndoLayout()}
           onClick={() => controller.undoLayout()}
-          className="h-7 px-3 rounded-[6px] text-[12px] font-medium bg-[#3574F0]/20 hover:bg-[#3574F0] disabled:opacity-40 border border-[#3574F0]/40 text-[#70A7FF] hover:text-white flex items-center gap-1.5"
+          className="bg-[#3574F0]/20 hover:bg-[#3574F0] disabled:opacity-40 border border-[#3574F0]/40 text-[#70A7FF] hover:text-white"
         >
           <RotateCcw className="w-4 h-4" />
           <span>Undo Layout (Alt+Z)</span>
@@ -63,7 +63,7 @@ export const TmGuideMainPanel: React.FC<RedDokiaViewRenderProps> = ({
           type="button"
           disabled={!controller.canRedoLayout()}
           onClick={() => controller.redoLayout()}
-          className="h-7 px-3 rounded-[6px] text-[12px] font-medium bg-[#00CDD7]/15 hover:bg-[#00CDD7]/30 disabled:opacity-40 border border-[#00CDD7]/35 text-[#00CDD7] flex items-center gap-1.5"
+          className="bg-[#00CDD7]/15 hover:bg-[#00CDD7]/30 disabled:opacity-40 border border-[#00CDD7]/35 text-[#00CDD7]"
         >
           <RotateCw className="w-4 h-4" />
           <span>Redo Layout (Alt+Shift+Z)</span>
@@ -74,13 +74,20 @@ export const TmGuideMainPanel: React.FC<RedDokiaViewRenderProps> = ({
 );
 
 export const TmDraggableDocPanel: React.FC<RedDokiaViewRenderProps> = () => (
-  <div className="p-4 text-[13px] text-[var(--rd-text-muted)]">
-    이 탭을 드래그해 분할한 뒤 <code>Alt+Z</code>를 눌러 분할 전 상태로 되돌려 보세요!
+  <div className="lab-surface-card">
+    <span className="lab-surface-badge">Time-Machine Tracked Tab</span>
+    <div className="lab-surface-title">Draggable_History_Doc.ts</div>
+    <p className="lab-surface-text">
+      이 탭을 드래그해 분할한 뒤 <code>Alt+Z</code>를 눌러 분할 전 상태로 되돌려 보세요!
+    </p>
   </div>
 );
 
 export const TmSidePanel: React.FC<RedDokiaViewRenderProps> = () => (
-  <div className="p-3.5 text-[12.5px] text-[var(--rd-text-muted)]">
-    사이드바 접기/펼치기 상태도 레이아웃 타임머신 히스토리에 기록됩니다.
+  <div className="lab-surface-card">
+    <span className="lab-surface-badge">History Sidebar</span>
+    <p className="lab-surface-text">
+      사이드바 접기/펼치기 상태도 레이아웃 타임머신 히스토리에 기록됩니다.
+    </p>
   </div>
 );

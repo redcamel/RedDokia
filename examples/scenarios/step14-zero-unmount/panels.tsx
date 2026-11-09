@@ -23,7 +23,7 @@ export const StatefulKeepAliveLabPanel: React.FC<RedDokiaViewRenderProps> = ({
   }, []);
 
   return (
-    <div className="p-4 h-full overflow-auto">
+    <div className="lab-scroll-container">
       <StepMissionCard
         stepNumber="STEP 14"
         specBadge="SPEC 12 · Zero-Unmount Portal"
@@ -36,7 +36,7 @@ export const StatefulKeepAliveLabPanel: React.FC<RedDokiaViewRenderProps> = ({
           'eagerMount: true'
         ]}
         telemetry={
-          <div className="flex flex-wrap items-center justify-between gap-3 text-[12px] font-mono">
+          <div className="flex flex-wrap items-center justify-between gap-3 text-[13px] font-mono">
             <span className="text-emerald-400 font-semibold">
               ● Mount Count: #{mountCount} (언마운트 0회)
             </span>
@@ -53,12 +53,12 @@ export const StatefulKeepAliveLabPanel: React.FC<RedDokiaViewRenderProps> = ({
           '상단의 "Lazy Deferred Tab"을 클릭해 최초 활성화 시점에만 마운트되는지 확인해 보세요.'
         ]}
       >
-        <div className="space-y-2.5">
+        <div className="space-y-3">
           <input
             type="text"
             value={note}
             onChange={e => setNote(e.target.value)}
-            className="w-full h-8 px-3 rounded-[6px] bg-[#0B0D12] border border-[var(--rd-border)] text-[12.5px] text-[var(--rd-text-main)]"
+            className="w-full h-9 px-3.5 rounded-[8px] bg-[#0B0D12] border border-[var(--rd-border)] text-[13.5px] text-[var(--rd-text-main)]"
           />
           <button
             type="button"
@@ -70,7 +70,7 @@ export const StatefulKeepAliveLabPanel: React.FC<RedDokiaViewRenderProps> = ({
                 height: 360
               })
             }
-            className="h-7 px-3 rounded-[6px] text-[12px] font-medium bg-[#3574F0]/20 hover:bg-[#3574F0] border border-[#3574F0]/40 text-[#70A7FF] hover:text-white"
+            className="bg-[#3574F0]/20 hover:bg-[#3574F0] border border-[#3574F0]/40 text-[#70A7FF] hover:text-white"
           >
             플로팅 창으로 분리 (Zero-Unmount 확인)
           </button>
@@ -86,11 +86,12 @@ export const LazyMountProbePanel: React.FC<RedDokiaViewRenderProps> = () => {
     return lazyTabMountedAt;
   });
   return (
-    <div className="p-4 space-y-2 text-[13px]">
-      <div className="font-mono font-semibold text-[#00CDD7]">
-        Smart Lazy Mount 완료 시각: {mountedTime}
+    <div className="lab-surface-card">
+      <span className="lab-surface-badge">Smart Lazy Mount</span>
+      <div className="lab-surface-title">
+        최초 마운트 완료 시각: {mountedTime}
       </div>
-      <p className="text-[var(--rd-text-muted)]">
+      <p className="lab-surface-text">
         최초 클릭 순간에 마운트되었으며 이후 영구 Keep-Alive 됩니다.
       </p>
     </div>
@@ -103,11 +104,12 @@ export const EagerMountProbePanel: React.FC<RedDokiaViewRenderProps> = () => {
     return eagerTabMountedAt;
   });
   return (
-    <div className="p-4 space-y-2 text-[13px]">
-      <div className="font-mono font-semibold text-emerald-400">
-        Eager Mount (eagerMount: true) 완료 시각: {mountedTime}
+    <div className="lab-surface-card">
+      <span className="lab-surface-badge">eagerMount: true</span>
+      <div className="lab-surface-title">
+        백그라운드 마운트 완료 시각: {mountedTime}
       </div>
-      <p className="text-[var(--rd-text-muted)]">
+      <p className="lab-surface-text">
         비활성 탭 상태에서도 부팅 즉시 백그라운드 마운트되었습니다.
       </p>
     </div>
@@ -115,7 +117,11 @@ export const EagerMountProbePanel: React.FC<RedDokiaViewRenderProps> = () => {
 };
 
 export const PortalDropReceiverPanel: React.FC<RedDokiaViewRenderProps> = () => (
-  <div className="p-4 text-[12.5px] text-[var(--rd-text-muted)]">
-    좌측 탭을 이곳으로 드래그해 옮겨도 언마운트가 발생하지 않습니다.
+  <div className="lab-surface-center">
+    <span className="lab-surface-badge">Zero-Unmount Drop Target</span>
+    <div className="lab-surface-title">Drop Receiver Group</div>
+    <p className="lab-surface-text">
+      좌측 탭을 이곳으로 드래그해 옮겨도 언마운트가 발생하지 않습니다.
+    </p>
   </div>
 );

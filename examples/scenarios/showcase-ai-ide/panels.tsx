@@ -51,14 +51,14 @@ export const REPO_FILES: RepoFileItem[] = [
 export const FileTreeExplorerPanel: React.FC<RedDokiaViewRenderProps> = ({
   controller
 }) => (
-  <div className="p-3 text-[12.5px] space-y-2.5 select-none">
-    <div className="p-2.5 rounded-lg bg-[#3574F0]/12 border border-[#3574F0]/30 text-[11.5px] leading-[1.55] text-[#B8C4DC]">
-      <div className="font-semibold text-[#70A7FF] mb-0.5">Preview &amp; Promote 워크플로우</div>
+  <div className="lab-surface-card select-none">
+    <div className="p-3 rounded-lg bg-[#3574F0]/12 border border-[#3574F0]/30 text-[12.5px] leading-[1.6] text-[#C5D0E6]">
+      <div className="font-semibold text-[#70A7FF] mb-1">Preview &amp; Promote 워크플로우</div>
       • <b>단일 클릭</b>: 이탤릭 프리뷰 탭 교체 열기<br />
       • <b>더블 클릭</b>: 정식 탭으로 즉시 승격(고정)
     </div>
 
-    <div className="space-y-1">
+    <div className="space-y-1.5">
       {REPO_FILES.map(file => (
         <div
           key={file.id}
@@ -83,14 +83,14 @@ export const FileTreeExplorerPanel: React.FC<RedDokiaViewRenderProps> = ({
             });
             controller.promotePreviewView(file.id);
           }}
-          className="px-2.5 py-1.5 rounded-[6px] hover:bg-[#3574F0]/20 border border-transparent hover:border-[#3574F0]/40 flex items-center justify-between cursor-pointer transition-colors"
+          className="px-3 py-2 rounded-[8px] hover:bg-[#3574F0]/20 border border-transparent hover:border-[#3574F0]/40 flex items-center justify-between cursor-pointer transition-colors"
         >
-          <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0">
             <FileCode2 className="w-4 h-4 text-[#00CDD7] shrink-0" />
-            <span className="truncate">{file.name}</span>
+            <span className="truncate text-[13px] font-medium">{file.name}</span>
           </div>
           <span
-            className={`text-[10.5px] font-mono font-bold px-1.5 rounded ${
+            className={`text-[11px] font-mono font-bold px-2 py-0.5 rounded ${
               file.gitStatus === 'M'
                 ? 'text-amber-400 bg-amber-500/15'
                 : file.gitStatus === 'A'
@@ -122,19 +122,19 @@ export const IdeCodeEditorPanel: React.FC<RedDokiaViewRenderProps> = ({
   const snippet = (params?.snippet as string) || fallbackSnippet;
 
   return (
-    <div className="p-4 h-full overflow-auto bg-[#0D0F14] font-mono text-[12.5px] space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--rd-border)]">
+    <div className="p-5 h-full overflow-auto bg-[#0D0F14] font-mono text-[13px] space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-[var(--rd-border)]">
         <div className="flex items-center gap-2">
-          <span className="text-[#F1F3F7] font-semibold">{title}</span>
-          <span className="text-[11px] text-[#00CDD7]">
+          <span className="text-[#F1F3F7] font-semibold text-[14px]">{title}</span>
+          <span className="text-[12px] text-[#00CDD7]">
             (탭 더블클릭 또는 F2로 인라인 이름 변경)
           </span>
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => controller.promotePreviewView(viewId)}
-            className="h-6 px-2.5 rounded bg-[#3574F0]/20 hover:bg-[#3574F0]/35 border border-[#3574F0]/40 text-[#70A7FF] text-[11px] flex items-center gap-1"
+            className="px-3 rounded-[6px] bg-[#3574F0]/20 hover:bg-[#3574F0]/35 border border-[#3574F0]/40 text-[#70A7FF] text-[12px] flex items-center gap-1.5 cursor-pointer"
           >
             <Pin className="w-3.5 h-3.5" />
             <span>정식 탭 승격</span>
@@ -142,7 +142,7 @@ export const IdeCodeEditorPanel: React.FC<RedDokiaViewRenderProps> = ({
           <button
             type="button"
             onClick={() => controller.setViewDirty(viewId, true)}
-            className="h-6 px-2.5 rounded bg-amber-500/20 hover:bg-amber-500/35 border border-amber-500/40 text-amber-300 text-[11px]"
+            className="px-3 rounded-[6px] bg-amber-500/20 hover:bg-amber-500/35 border border-amber-500/40 text-amber-300 text-[12px] cursor-pointer"
           >
             코드 수정 시뮬레이션 (dirty + 자동 승격)
           </button>
@@ -150,7 +150,7 @@ export const IdeCodeEditorPanel: React.FC<RedDokiaViewRenderProps> = ({
             type="button"
             disabled={!controller.canUndoLayout()}
             onClick={() => controller.undoLayout()}
-            className="h-6 px-2 rounded bg-[#1B1F2A] disabled:opacity-40 border border-[#2E3442] text-[#C8CDD8] text-[11px] flex items-center gap-1"
+            className="px-2.5 rounded-[6px] bg-[#1B1F2A] disabled:opacity-40 border border-[#2E3442] text-[#C8CDD8] text-[12px] flex items-center gap-1 cursor-pointer"
             title="Alt+Z 레이아웃 타임머신 Undo"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -160,7 +160,7 @@ export const IdeCodeEditorPanel: React.FC<RedDokiaViewRenderProps> = ({
             type="button"
             disabled={!controller.canRedoLayout()}
             onClick={() => controller.redoLayout()}
-            className="h-6 px-2 rounded bg-[#1B1F2A] disabled:opacity-40 border border-[#2E3442] text-[#C8CDD8] text-[11px] flex items-center gap-1"
+            className="px-2.5 rounded-[6px] bg-[#1B1F2A] disabled:opacity-40 border border-[#2E3442] text-[#C8CDD8] text-[12px] flex items-center gap-1 cursor-pointer"
             title="Alt+Shift+Z 레이아웃 타임머신 Redo"
           >
             <RotateCw className="w-3.5 h-3.5" />
@@ -168,7 +168,7 @@ export const IdeCodeEditorPanel: React.FC<RedDokiaViewRenderProps> = ({
           </button>
         </div>
       </div>
-      <pre className="leading-[1.75] text-[#D4DAE6] select-text">{snippet}</pre>
+      <pre className="leading-[1.8] text-[#D8DFEC] select-text">{snippet}</pre>
     </div>
   );
 };
@@ -178,26 +178,26 @@ export const AiCopilotChatPanel: React.FC<RedDokiaViewRenderProps> = ({
 }) => {
   const isDrawer = controller.isEdgeSlotDrawer('right-top');
   return (
-    <div className="p-3.5 h-full flex flex-col justify-between text-[12.5px] space-y-3">
-      <div className="space-y-2.5">
-        <div className="p-2.5 rounded-lg bg-[#00CDD7]/12 border border-[#00CDD7]/30">
-          <div className="font-semibold text-[#00CDD7] flex items-center gap-1.5">
+    <div className="lab-surface-card justify-between">
+      <div className="space-y-3">
+        <div className="p-3.5 rounded-lg bg-[#00CDD7]/12 border border-[#00CDD7]/30">
+          <div className="font-semibold text-[#00CDD7] flex items-center gap-2 text-[13.5px]">
             <Sparkles className="w-4 h-4" />
             <span>Slide-Over AI Drawer 활성 상태: {isDrawer ? 'ON' : 'OFF'}</span>
           </div>
-          <p className="text-[11.5px] text-[var(--rd-text-muted)] mt-1 leading-[1.55]">
+          <p className="text-[12.5px] text-[var(--rd-text-muted)] mt-1.5 leading-[1.6]">
             우측 드로어가 열리거나 좌측 테두리를 드래그해 폭을 조절해도 중앙 코드 에디터(CenterStage)의 폭은 단 1px도 줄어들지 않습니다. 에디터 영역을 클릭하면 드로어가 자동으로 접힙니다.
           </p>
         </div>
         <button
           type="button"
           onClick={() => controller.toggleEdgeSlotDrawer('right-top')}
-          className="w-full h-8 rounded-[6px] font-mono text-[11.5px] bg-[#3574F0]/20 hover:bg-[#3574F0]/35 border border-[#3574F0]/40 text-[#70A7FF]"
+          className="w-full rounded-[8px] font-mono text-[12.5px] bg-[#3574F0]/20 hover:bg-[#3574F0]/35 border border-[#3574F0]/40 text-[#70A7FF] cursor-pointer"
         >
           {isDrawer ? 'Pinned 사이드바 모드로 전환' : 'Slide-Over 드로어 모드로 전환'}
         </button>
       </div>
-      <div className="p-2.5 rounded-lg bg-[var(--rd-group-header-bg)] border border-[var(--rd-border)] text-[11.5px] text-[var(--rd-text-muted)]">
+      <div className="p-3 rounded-lg bg-[var(--rd-group-header-bg)] border border-[var(--rd-border)] text-[12.5px] text-[var(--rd-text-muted)]">
         Ask AI Copilot: &ldquo;현재 레이아웃을 2분할로 나누고 프리뷰 탭을 정식 탭으로 승격해 줘&rdquo;
       </div>
     </div>
@@ -205,14 +205,17 @@ export const AiCopilotChatPanel: React.FC<RedDokiaViewRenderProps> = ({
 };
 
 export const IdeTerminalPanel: React.FC<RedDokiaViewRenderProps> = () => (
-  <div className="p-3 font-mono text-[12px] text-emerald-400 bg-[#0A0C10] h-full">
+  <div className="p-4 font-mono text-[13px] leading-[1.7] text-emerald-400 bg-[#0A0C10] h-full">
     $ npm test &amp;&amp; npm run build:lib{'\n'}
     ✓ 17 test files · 71/71 tests passed (Zero-Allocation Engine Verified)
   </div>
 );
 
 export const IdeProblemsPanel: React.FC<RedDokiaViewRenderProps> = () => (
-  <div className="p-3 text-[12px] text-[var(--rd-text-muted)]">
-    워크스페이스에 감지된 타입 또는 린트 오류가 없습니다.
+  <div className="lab-surface-card">
+    <div className="lab-surface-title">Workspace Diagnostics</div>
+    <p className="lab-surface-text">
+      워크스페이스에 감지된 타입 또는 린트 오류가 없습니다.
+    </p>
   </div>
 );

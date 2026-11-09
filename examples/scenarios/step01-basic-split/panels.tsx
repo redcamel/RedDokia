@@ -5,7 +5,7 @@ import { StepMissionCard } from '../../components/StepMissionCard';
 export const BasicSplitGuidePanel: React.FC<RedDokiaViewRenderProps> = ({
   controller
 }) => (
-  <div className="p-4 h-full overflow-auto">
+  <div className="lab-scroll-container">
     <StepMissionCard
       stepNumber="STEP 01"
       specBadge="SPEC 01 · 26"
@@ -19,18 +19,18 @@ export const BasicSplitGuidePanel: React.FC<RedDokiaViewRenderProps> = ({
         '우측 상단 그룹 헤더의 분할 아이콘을 클릭해 런타임에 패널을 추가 분할해 보세요.'
       ]}
     >
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2.5">
         <button
           type="button"
           onClick={() => controller.equalizeSplit('root-split')}
-          className="h-7 px-3 rounded-[6px] text-[12px] font-medium bg-[#3574F0]/20 hover:bg-[#3574F0] border border-[#3574F0]/40 text-[#70A7FF] hover:text-white transition-colors"
+          className="bg-[#3574F0]/20 hover:bg-[#3574F0] border border-[#3574F0]/40 text-[#70A7FF] hover:text-white"
         >
           50:50 균등 분할 (equalizeSplit)
         </button>
         <button
           type="button"
           onClick={() => controller.resetLayout()}
-          className="h-7 px-3 rounded-[6px] text-[12px] font-medium bg-[var(--rd-group-header-bg)] border border-[var(--rd-border)]"
+          className="bg-[var(--rd-group-header-bg)] border border-[var(--rd-border)]"
         >
           초기 비율 리셋
         </button>
@@ -43,11 +43,12 @@ export const BasicSplitPreviewPanel: React.FC<RedDokiaViewRenderProps> = ({
   width,
   height
 }) => (
-  <div className="p-4 h-full flex flex-col justify-center items-center text-center space-y-2">
-    <div className="text-[13px] font-mono font-semibold text-[#00CDD7]">
-      Right Panel ({Math.round(width)}px × {Math.round(height)}px)
-    </div>
-    <p className="text-[12.5px] text-[var(--rd-text-muted)] max-w-xs leading-[1.6]">
+  <div className="lab-surface-center">
+    <span className="lab-surface-badge">
+      Live Viewport · {Math.round(width)}px × {Math.round(height)}px
+    </span>
+    <div className="lab-surface-title">Right Split Surface</div>
+    <p className="lab-surface-text">
       상단/하단 쉘 바를 모두 숨긴 순수 미니멀 도킹 컨테이너 모드(<code>showTopBar=false</code>)입니다.
     </p>
   </div>

@@ -16,7 +16,7 @@ export const CssThemeGuidePanel: React.FC<RedDokiaViewRenderProps> = ({
 }) => {
   const currentLocale = controller.getLocale();
   return (
-    <div className="p-4 h-full overflow-auto">
+    <div className="lab-scroll-container">
       <StepMissionCard
         stepNumber="STEP 21"
         specBadge="SPEC 16 · 27 · 44 · Themes & i18n"
@@ -33,14 +33,14 @@ export const CssThemeGuidePanel: React.FC<RedDokiaViewRenderProps> = ({
           '한글(ko) / English(en) 버튼을 전환한 뒤 상단 탭을 우클릭하여 컨텍스트 메뉴 언어가 즉시 바뀌는지 확인해 보세요.'
         ]}
       >
-        <div className="space-y-2.5">
+        <div className="space-y-3">
           <div className="flex flex-wrap gap-2">
             {THEME_PRESETS.map(t => (
               <button
                 key={t.id}
                 type="button"
                 onClick={() => controller.setTheme(t.id)}
-                className={`h-7 px-3 rounded-[6px] text-[11.5px] font-mono border transition-colors ${
+                className={`font-mono border transition-colors ${
                   layoutState.wsTheme === t.id
                     ? 'bg-[#3574F0] border-[#3574F0] text-white font-semibold'
                     : 'bg-[var(--rd-group-header-bg)] border-[var(--rd-border)] text-[var(--rd-text-main)]'
@@ -50,19 +50,19 @@ export const CssThemeGuidePanel: React.FC<RedDokiaViewRenderProps> = ({
               </button>
             ))}
           </div>
-          <div className="flex flex-wrap items-center gap-2 pt-1">
+          <div className="flex flex-wrap items-center gap-2">
             {(['ko', 'en'] as const).map(loc => (
               <button
                 key={loc}
                 type="button"
                 onClick={() => controller.setLocale(loc)}
-                className={`h-7 px-3 rounded-[6px] text-[11.5px] font-mono border flex items-center gap-1.5 transition-colors ${
+                className={`font-mono border transition-colors ${
                   currentLocale === loc
                     ? 'bg-[#00CDD7]/20 border-[#00CDD7]/50 text-[#00CDD7] font-semibold'
                     : 'bg-[var(--rd-group-header-bg)] border-[var(--rd-border)] text-[var(--rd-text-main)]'
                 }`}
               >
-                <Globe className="w-3.5 h-3.5" />
+                <Globe className="w-4 h-4" />
                 <span>Locale: {loc.toUpperCase()}</span>
               </button>
             ))}
@@ -77,14 +77,12 @@ export const CssThemePreviewSidePanel: React.FC<RedDokiaViewRenderProps> = ({
   controller,
   layoutState
 }) => (
-  <div className="p-3.5 text-[12.5px] space-y-2 font-mono">
-    <div className="text-[var(--rd-accent-teal)] font-semibold">
-      Theme: {layoutState.wsTheme}
-    </div>
-    <div className="text-[#70A7FF] font-semibold">
+  <div className="lab-surface-card font-mono">
+    <span className="lab-surface-badge">Theme: {layoutState.wsTheme}</span>
+    <div className="lab-surface-title">
       Locale: {controller.getLocale().toUpperCase()}
     </div>
-    <p className="text-[var(--rd-text-muted)] font-sans text-[12px]">
+    <p className="lab-surface-text font-sans">
       모든 배경, 테두리, 아일랜드 간격 및 내장 다국어 문자열이 실시간으로 반영됩니다.
     </p>
   </div>

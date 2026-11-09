@@ -5,7 +5,7 @@ import { StepMissionCard } from '../../components/StepMissionCard';
 export const QuadGuideTlPanel: React.FC<RedDokiaViewRenderProps> = ({
   controller
 }) => (
-  <div className="p-4 h-full overflow-auto">
+  <div className="lab-scroll-container">
     <StepMissionCard
       stepNumber="STEP 02"
       specBadge="SPEC 02 · 2D Corner Sash"
@@ -21,7 +21,7 @@ export const QuadGuideTlPanel: React.FC<RedDokiaViewRenderProps> = ({
       <button
         type="button"
         onClick={() => controller.resetLayout()}
-        className="h-7 px-3 rounded-[6px] text-[12px] font-medium bg-[#3574F0]/20 hover:bg-[#3574F0] border border-[#3574F0]/40 text-[#70A7FF] hover:text-white transition-colors"
+        className="bg-[#3574F0]/20 hover:bg-[#3574F0] border border-[#3574F0]/40 text-[#70A7FF] hover:text-white"
       >
         초기 2×2 쿼드 비율로 리셋
       </button>
@@ -29,34 +29,46 @@ export const QuadGuideTlPanel: React.FC<RedDokiaViewRenderProps> = ({
   </div>
 );
 
-export const QuadPanelTr: React.FC<RedDokiaViewRenderProps> = () => (
-  <div className="p-4 h-full flex flex-col justify-center items-center text-center space-y-2">
-    <div className="text-[13px] font-mono font-semibold text-[#00CDD7]">
-      Top-Right Quadrant
-    </div>
-    <p className="text-[12.5px] text-[var(--rd-text-muted)] max-w-xs">
+export const QuadPanelTr: React.FC<RedDokiaViewRenderProps> = ({
+  width,
+  height
+}) => (
+  <div className="lab-surface-center">
+    <span className="lab-surface-badge">
+      Top-Right · {Math.round(width)}×{Math.round(height)}
+    </span>
+    <div className="lab-surface-title">Quadrant B</div>
+    <p className="lab-surface-text">
       좌하단 모서리의 교차점(+)을 드래그하면 가로·세로 분할 축이 동시에 갱신됩니다.
     </p>
   </div>
 );
 
-export const QuadPanelBl: React.FC<RedDokiaViewRenderProps> = () => (
-  <div className="p-4 h-full flex flex-col justify-center items-center text-center space-y-2">
-    <div className="text-[13px] font-mono font-semibold text-[#70A7FF]">
-      Bottom-Left Quadrant
-    </div>
-    <p className="text-[12.5px] text-[var(--rd-text-muted)] max-w-xs">
+export const QuadPanelBl: React.FC<RedDokiaViewRenderProps> = ({
+  width,
+  height
+}) => (
+  <div className="lab-surface-center">
+    <span className="lab-surface-badge">
+      Bottom-Left · {Math.round(width)}×{Math.round(height)}
+    </span>
+    <div className="lab-surface-title">Quadrant C</div>
+    <p className="lab-surface-text">
       3D 모델링 도구나 CAD의 4분할 뷰포트(Top / Front / Side / Perspective) 구현에 최적화되어 있습니다.
     </p>
   </div>
 );
 
-export const QuadPanelBr: React.FC<RedDokiaViewRenderProps> = () => (
-  <div className="p-4 h-full flex flex-col justify-center items-center text-center space-y-2">
-    <div className="text-[13px] font-mono font-semibold text-emerald-400">
-      Bottom-Right Quadrant
-    </div>
-    <p className="text-[12.5px] text-[var(--rd-text-muted)] max-w-xs">
+export const QuadPanelBr: React.FC<RedDokiaViewRenderProps> = ({
+  width,
+  height
+}) => (
+  <div className="lab-surface-center">
+    <span className="lab-surface-badge">
+      Bottom-Right · {Math.round(width)}×{Math.round(height)}
+    </span>
+    <div className="lab-surface-title">Quadrant D</div>
+    <p className="lab-surface-text">
       드래그 중 React 리렌더링 0회로 120fps 응답성을 유지합니다.
     </p>
   </div>

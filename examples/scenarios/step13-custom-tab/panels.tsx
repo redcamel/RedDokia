@@ -3,7 +3,7 @@ import type { RedDokiaViewRenderProps } from 'reddokia';
 import { StepMissionCard } from '../../components/StepMissionCard';
 
 export const CustomTabGuidePanel: React.FC<RedDokiaViewRenderProps> = () => (
-  <div className="p-4 h-full overflow-auto">
+  <div className="lab-scroll-container">
     <StepMissionCard
       stepNumber="STEP 13"
       specBadge="SPEC 18 · 19 · 33"
@@ -25,14 +25,18 @@ export const CustomTabGuidePanel: React.FC<RedDokiaViewRenderProps> = () => (
 );
 
 export const CustomBuildPipelinePanel: React.FC<RedDokiaViewRenderProps> = () => (
-  <div className="p-4 font-mono text-[12.5px] text-emerald-400 space-y-2">
+  <div className="lab-surface-card font-mono text-[13px] text-emerald-400">
     <div>✓ Step 1: Zero-Allocation Solver Check — Passed</div>
     <div>✓ Step 2: 5-Zone Dock Compass HUD — Passed</div>
   </div>
 );
 
 export const CustomMetricsPanel: React.FC<RedDokiaViewRenderProps> = () => (
-  <div className="p-4 text-[12.5px] text-[var(--rd-text-muted)]">
-    그룹 헤더 우측의 <code>renderGroupHeaderActions</code> 슬롯을 통해 그룹별 커스텀 버튼을 배치할 수 있습니다.
+  <div className="lab-surface-card">
+    <span className="lab-surface-badge">Header Action Slot</span>
+    <div className="lab-surface-title">Live Diagnostics</div>
+    <p className="lab-surface-text">
+      그룹 헤더 우측의 <code>renderGroupHeaderActions</code> 슬롯을 통해 그룹별 커스텀 버튼을 배치할 수 있습니다.
+    </p>
   </div>
 );

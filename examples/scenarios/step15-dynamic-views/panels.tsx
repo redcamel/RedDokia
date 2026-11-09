@@ -8,7 +8,7 @@ let spawnSeq = 1;
 export const DynamicSpawnerGuidePanel: React.FC<RedDokiaViewRenderProps> = ({
   controller
 }) => (
-  <div className="p-4 h-full overflow-auto">
+  <div className="lab-scroll-container">
     <StepMissionCard
       stepNumber="STEP 15"
       specBadge="SPEC 13 · Dynamic View & params"
@@ -21,7 +21,7 @@ export const DynamicSpawnerGuidePanel: React.FC<RedDokiaViewRenderProps> = ({
         '생성된 동적 탭을 드래그해 분할하거나 F2 키로 이름을 변경해 보세요.'
       ]}
     >
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2.5">
         {[
           { lang: 'WGSL', env: 'WebGPU Compute Kernel', badge: 'GPU' },
           { lang: 'TypeScript', env: 'Docking Geometry Worker', badge: 'TS' },
@@ -46,7 +46,7 @@ export const DynamicSpawnerGuidePanel: React.FC<RedDokiaViewRenderProps> = ({
                 }
               });
             }}
-            className="h-7 px-3 rounded-[6px] text-[12px] font-medium bg-[#3574F0]/20 hover:bg-[#3574F0] border border-[#3574F0]/40 text-[#70A7FF] hover:text-white flex items-center gap-1.5"
+            className="bg-[#3574F0]/20 hover:bg-[#3574F0] border border-[#3574F0]/40 text-[#70A7FF] hover:text-white"
           >
             <PlusCircle className="w-4 h-4" />
             <span>+ Spawn {preset.lang} Tab</span>
@@ -64,11 +64,10 @@ export const DynamicInstanceTemplatePanel: React.FC<RedDokiaViewRenderProps> = (
 }) => {
   const title = viewSpec?.title || viewId;
   return (
-    <div className="p-4 font-mono text-[12.5px] space-y-2.5">
-      <div className="text-[#00CDD7] font-semibold">
-        Dynamic Instance: {title} (id: {viewId})
-      </div>
-      <pre className="p-3 rounded-lg bg-[#0B0D13] border border-[var(--rd-border)] text-[#D5DBE6]">
+    <div className="lab-surface-card font-mono text-[13px]">
+      <span className="lab-surface-badge">Dynamic Instance ({viewId})</span>
+      <div className="lab-surface-title">{title}</div>
+      <pre className="p-3.5 rounded-lg bg-[#0B0D13] border border-[var(--rd-border)] text-[#D5DBE6] leading-[1.7]">
         {JSON.stringify(params ?? {}, null, 2)}
       </pre>
     </div>

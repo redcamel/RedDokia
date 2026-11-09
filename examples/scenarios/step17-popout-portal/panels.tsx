@@ -6,7 +6,7 @@ import { StepMissionCard } from '../../components/StepMissionCard';
 export const PopoutGuideMainPanel: React.FC<RedDokiaViewRenderProps> = ({
   controller
 }) => (
-  <div className="p-4 h-full overflow-auto">
+  <div className="lab-scroll-container">
     <StepMissionCard
       stepNumber="STEP 17"
       specBadge="SPEC 15 · 63 · 65 · OS Pop-out Portal"
@@ -23,7 +23,7 @@ export const PopoutGuideMainPanel: React.FC<RedDokiaViewRenderProps> = ({
         '멀티탭 팝아웃 창 상단에서 탭을 전환하거나 개별 탭의 × 버튼을 눌러 본체로 복귀시켜 보세요.'
       ]}
     >
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2.5">
         <button
           type="button"
           onClick={() =>
@@ -32,9 +32,9 @@ export const PopoutGuideMainPanel: React.FC<RedDokiaViewRenderProps> = ({
               height: 400
             })
           }
-          className="h-7 px-3 rounded-[6px] text-[12px] font-medium bg-[#3574F0]/20 hover:bg-[#3574F0] border border-[#3574F0]/40 text-[#70A7FF] hover:text-white flex items-center gap-1.5"
+          className="bg-[#3574F0]/20 hover:bg-[#3574F0] border border-[#3574F0]/40 text-[#70A7FF] hover:text-white"
         >
-          <ExternalLink className="w-3.5 h-3.5" />
+          <ExternalLink className="w-4 h-4" />
           <span>단일 탭 OS 팝아웃 (popoutView)</span>
         </button>
         <button
@@ -45,9 +45,9 @@ export const PopoutGuideMainPanel: React.FC<RedDokiaViewRenderProps> = ({
               height: 420
             })
           }
-          className="h-7 px-3 rounded-[6px] text-[12px] font-medium bg-[#00CDD7]/15 hover:bg-[#00CDD7]/30 border border-[#00CDD7]/35 text-[#00CDD7] flex items-center gap-1.5"
+          className="bg-[#00CDD7]/15 hover:bg-[#00CDD7]/30 border border-[#00CDD7]/35 text-[#00CDD7]"
         >
-          <Layers className="w-3.5 h-3.5" />
+          <Layers className="w-4 h-4" />
           <span>우측 그룹 멀티탭 OS 팝아웃 (popoutGroup)</span>
         </button>
       </div>
@@ -61,15 +61,16 @@ export const PopoutSecondMonitorPanel: React.FC<RedDokiaViewRenderProps> = ({
 }) => {
   const [counter, setCounter] = useState(1);
   return (
-    <div className="p-4 space-y-3 text-[13px]">
-      <div className="font-mono font-semibold text-[#00CDD7]">
+    <div className="lab-surface-card">
+      <span className="lab-surface-badge">
         Multi-Monitor Portal Target · Counter: {counter}
-      </div>
-      <div className="flex flex-wrap gap-2">
+      </span>
+      <div className="lab-surface-title">Second Monitor Telemetry</div>
+      <div className="flex flex-wrap gap-2.5">
         <button
           type="button"
           onClick={() => setCounter(c => c + 1)}
-          className="h-7 px-3 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[12px]"
+          className="bg-emerald-500/20 border border-emerald-500/40 text-emerald-300"
         >
           상태 카운터 +1 ({counter})
         </button>
@@ -81,7 +82,7 @@ export const PopoutSecondMonitorPanel: React.FC<RedDokiaViewRenderProps> = ({
               height: 380
             })
           }
-          className="h-7 px-3 rounded bg-[#3574F0]/20 border border-[#3574F0]/40 text-[#70A7FF] text-[12px]"
+          className="bg-[#3574F0]/20 border border-[#3574F0]/40 text-[#70A7FF]"
         >
           네이티브 창으로 팝아웃
         </button>
@@ -91,7 +92,11 @@ export const PopoutSecondMonitorPanel: React.FC<RedDokiaViewRenderProps> = ({
 };
 
 export const PopoutCompanionPanel: React.FC<RedDokiaViewRenderProps> = () => (
-  <div className="p-4 text-[13px] text-[var(--rd-text-muted)]">
-    <code>popoutGroup</code> 실행 시 첫 번째 탭과 함께 하나의 OS 브라우저 창 안에서 멀티탭으로 동작합니다.
+  <div className="lab-surface-card">
+    <span className="lab-surface-badge">Multi-Tab Popout #2</span>
+    <div className="lab-surface-title">Companion Monitor Tab</div>
+    <p className="lab-surface-text">
+      <code>popoutGroup</code> 실행 시 첫 번째 탭과 함께 하나의 OS 브라우저 창 안에서 멀티탭으로 동작합니다.
+    </p>
   </div>
 );

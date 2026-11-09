@@ -6,7 +6,7 @@ import { StepMissionCard } from '../../components/StepMissionCard';
 export const PinnedHomeTabPanel: React.FC<RedDokiaViewRenderProps> = ({
   controller
 }) => (
-  <div className="p-4 h-full overflow-auto">
+  <div className="lab-scroll-container">
     <StepMissionCard
       stepNumber="STEP 09"
       specBadge="SPEC 09 · 26 · 42 · Pinned & Scroll"
@@ -20,11 +20,11 @@ export const PinnedHomeTabPanel: React.FC<RedDokiaViewRenderProps> = ({
         '아래 버튼으로 일반 탭(Normal Tab #1)을 고정 탭으로 전환해 보세요.'
       ]}
     >
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2.5">
         <button
           type="button"
           onClick={() => controller.togglePinView('normal-closable-tab-1')}
-          className="h-7 px-3 rounded-[6px] text-[12px] font-medium bg-[#3574F0]/20 hover:bg-[#3574F0] border border-[#3574F0]/40 text-[#70A7FF] hover:text-white flex items-center gap-1.5"
+          className="bg-[#3574F0]/20 hover:bg-[#3574F0] border border-[#3574F0]/40 text-[#70A7FF] hover:text-white"
         >
           <Pin className="w-4 h-4" />
           <span>Normal Tab #1 고정(Pin) 토글</span>
@@ -35,15 +35,23 @@ export const PinnedHomeTabPanel: React.FC<RedDokiaViewRenderProps> = ({
 );
 
 export const PinnedConfigTabPanel: React.FC<RedDokiaViewRenderProps> = () => (
-  <div className="p-4 text-[13px] text-[var(--rd-text-muted)]">
-    핀 아이콘을 클릭하면 고정이 해제됩니다.
+  <div className="lab-surface-card">
+    <span className="lab-surface-badge">Pinned Configuration Tab</span>
+    <div className="lab-surface-title">tsconfig.json</div>
+    <p className="lab-surface-text">
+      상단 탭의 핀(📌) 아이콘을 클릭하거나 우클릭 메뉴를 통해 고정을 해제할 수 있습니다.
+    </p>
   </div>
 );
 
 export const NormalClosableTabPanel: React.FC<RedDokiaViewRenderProps> = ({
   viewId
 }) => (
-  <div className="p-4 text-[13px] text-[var(--rd-text-muted)]">
-    일반 탭 ({viewId}) — 우클릭 메뉴로도 Pin 고정이 가능합니다.
+  <div className="lab-surface-card">
+    <span className="lab-surface-badge">Standard Closable Tab</span>
+    <div className="lab-surface-title">{viewId}</div>
+    <p className="lab-surface-text">
+      일반 탭입니다 — 탭을 우클릭하여 Pin 고정 상태로 전환할 수 있습니다.
+    </p>
   </div>
 );

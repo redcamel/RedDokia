@@ -13,7 +13,7 @@ const SLOTS: { slot: EdgeSlot; label: string }[] = [
 export const EdgeGuideCenterPanel: React.FC<RedDokiaViewRenderProps> = ({
   controller
 }) => (
-  <div className="p-4 h-full overflow-auto">
+  <div className="lab-scroll-container">
     <StepMissionCard
       stepNumber="STEP 05"
       specBadge="SPEC 05 · 5-Corner EdgeSlot"
@@ -30,31 +30,31 @@ export const EdgeGuideCenterPanel: React.FC<RedDokiaViewRenderProps> = ({
         '아래 버튼으로 개별 슬롯 또는 좌/우 컬럼 전체를 일괄 토글해 보세요.'
       ]}
     >
-      <div className="space-y-2">
-        <div className="flex flex-wrap gap-1.5">
+      <div className="space-y-2.5">
+        <div className="flex flex-wrap gap-2">
           {SLOTS.map(item => (
             <button
               key={item.slot}
               type="button"
               onClick={() => controller.toggleEdgeSlot(item.slot)}
-              className="h-7 px-2.5 rounded-[6px] text-[11.5px] font-mono bg-[#3574F0]/15 hover:bg-[#3574F0]/30 border border-[#3574F0]/35 text-[#70A7FF]"
+              className="font-mono bg-[#3574F0]/15 hover:bg-[#3574F0]/30 border border-[#3574F0]/35 text-[#70A7FF]"
             >
               Toggle {item.label}
             </button>
           ))}
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2.5">
           <button
             type="button"
             onClick={() => controller.toggleLeftColumn()}
-            className="h-7 px-3 rounded-[6px] text-[12px] bg-[var(--rd-group-header-bg)] border border-[var(--rd-border)]"
+            className="bg-[var(--rd-group-header-bg)] border border-[var(--rd-border)]"
           >
             좌측 컬럼 일괄 토글
           </button>
           <button
             type="button"
             onClick={() => controller.toggleRightColumn()}
-            className="h-7 px-3 rounded-[6px] text-[12px] bg-[var(--rd-group-header-bg)] border border-[var(--rd-border)]"
+            className="bg-[var(--rd-group-header-bg)] border border-[var(--rd-border)]"
           >
             우측 컬럼 일괄 토글
           </button>
@@ -65,31 +65,36 @@ export const EdgeGuideCenterPanel: React.FC<RedDokiaViewRenderProps> = ({
 );
 
 export const SlotLeftTopPanel: React.FC<RedDokiaViewRenderProps> = () => (
-  <div className="p-3 text-[12px] text-[var(--rd-text-muted)]">
-    edgeSlot: &apos;left-top&apos; (Alt+1)
+  <div className="lab-surface-card">
+    <span className="lab-surface-badge">left-top · Alt+1</span>
+    <p className="lab-surface-text">좌측 상단 사이드바 슬롯입니다.</p>
   </div>
 );
 
 export const SlotLeftBottomPanel: React.FC<RedDokiaViewRenderProps> = () => (
-  <div className="p-3 text-[12px] text-[var(--rd-text-muted)]">
-    edgeSlot: &apos;left-bottom&apos;
+  <div className="lab-surface-card">
+    <span className="lab-surface-badge">left-bottom</span>
+    <p className="lab-surface-text">좌측 하단 보조 슬롯입니다.</p>
   </div>
 );
 
 export const SlotRightTopPanel: React.FC<RedDokiaViewRenderProps> = () => (
-  <div className="p-3 text-[12px] text-[var(--rd-text-muted)]">
-    edgeSlot: &apos;right-top&apos; (Alt+2)
+  <div className="lab-surface-card">
+    <span className="lab-surface-badge">right-top · Alt+2</span>
+    <p className="lab-surface-text">우측 상단 인스펙터 슬롯입니다.</p>
   </div>
 );
 
 export const SlotRightBottomPanel: React.FC<RedDokiaViewRenderProps> = () => (
-  <div className="p-3 text-[12px] text-[var(--rd-text-muted)]">
-    edgeSlot: &apos;right-bottom&apos;
+  <div className="lab-surface-card">
+    <span className="lab-surface-badge">right-bottom</span>
+    <p className="lab-surface-text">우측 하단 보조 슬롯입니다.</p>
   </div>
 );
 
 export const SlotBottomPanel: React.FC<RedDokiaViewRenderProps> = () => (
-  <div className="p-3 text-[12px] text-[var(--rd-text-muted)]">
-    edgeSlot: &apos;bottom&apos; (Alt+4)
+  <div className="lab-surface-card">
+    <span className="lab-surface-badge">bottom · Alt+4</span>
+    <p className="lab-surface-text">하단 콘솔/터미널 독 슬롯입니다.</p>
   </div>
 );
