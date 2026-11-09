@@ -1,29 +1,19 @@
 # 3. 시작하기 및 API 가이드 (Getting Started & API Guide)
 
-## 3.1 기본 사용법 (`<RedDokiaWorkbench />`)
+## 3.1 선언형 4-File 역할 분리 표준 (`SPEC 70`)
 
-현대적인 도킹 레이아웃 엔진 표준에 따라 **뷰 컴포넌트 레지스트리(`RedDokiaViewSpec[]`)**와 **선언형 재귀 박스/스플릿 레이아웃 스키마(`RedDokiaLayoutSchema`)**를 정의하여 `<RedDokiaWorkbench />`에 주입합니다.
+`RedDokia`는 레이아웃 구조와 뷰 메타데이터, 그리고 실제 UI 컴포넌트 구현이 뒤섞이지 않도록 **4-File 선언형 아키텍처 표준**을 권장합니다:
 
-```tsx
-import React, { useRef } from 'react';
-import {
-  RedDokiaWorkbench,
-  type RedDokiaController,
-  type RedDokiaLayoutSchema,
-  type RedDokiaViewSpec
-} from 'reddokia';
-import 'reddokia/style.css';
+1. **`layout.ts`**: 순수 `RedDokiaLayoutSchema` 트리 구조 정의 전용 (`0 JSX`)
+2. **`views.ts`**: 순수 `RedDokiaViewSchema[]` 메타데이터 레지스트리 및 `component` 참조 매핑 전용 (`.ts` 확장자로 인라인 JSX 작성 원천 금지)
+3. **`panels.tsx`**: 실제 개별 패널 UI(`React.FC<RedDokiaViewRenderProps>`) 구현 전용
+4. **`index.tsx`**: `<RedDokiaWorkbench />` 또는 `<RedDokiaGrid />` 조립 엔트리 전용
 
-// 1. 뷰 레지스트리 정의 (어디에 배치될지와 무관한 순수 뷰 명세)
-const VIEWS: RedDokiaViewSpec[] = [
-  { id: 'scene-tree', title: '씬 계층구조', icon: 'ListTree', component: SceneTreeView },
-  { id: 'viewport-3d', title: '3D Viewport', icon: 'Frame', component: Viewport3DView },
-  { id: 'shader-wgsl', title: 'PBRSurface.wgsl', icon: 'Code2', component: ShaderWgslView },
-  { id: 'asset-drawer', title: '에셋 브라우저', icon: 'Terminal', component: AssetDrawerView }
-];
+```ts
+// 1. layout.ts — 순수 레이아웃 스키마 정의
+import type { RedDokiaLayoutSchema } from 'reddokia';
 
-// 2. 선언형 재귀 박스/스플릿 레이아웃 스키마 (row / col / views)
-const INITIAL_LAYOUT: RedDokiaLayoutSchema = {
+export const layout: RedDokiaLayoutSchema = {
   type: 'row',
   children: [
     { edgeSlot: 'left-top', size: 240, views: ['scene-tree'] },
@@ -45,6 +35,33 @@ const INITIAL_LAYOUT: RedDokiaLayoutSchema = {
     }
   ]
 };
+```
+
+```ts
+// 2. views.ts — 순수 뷰 메타데이터 레지스트리 (.ts 확장자)
+import type { RedDokiaViewSchema } from 'reddokia';
+import {
+  SceneTreePanel,
+  Viewport3DPanel,
+  ShaderWgslPanel,
+  AssetDrawerPanel
+} from './panels';
+
+export const views: RedDokiaViewSchema[] = [
+  { id: 'scene-tree', title: '씬 계층구조', icon: 'ListTree', component: SceneTreePanel },
+  { id: 'viewport-3d', title: '3D Viewport', icon: 'Frame', component: Viewport3DPanel },
+  { id: 'shader-wgsl', title: 'PBRSurface.wgsl', icon: 'Code2', component: ShaderWgslPanel },
+  { id: 'asset-drawer', title: '에셋 브라우저', icon: 'Terminal', component: AssetDrawerPanel }
+];
+```
+
+```tsx
+// 3. index.tsx — 워크벤치 조립 엔트리
+import React, { useRef } from 'react';
+import { RedDokiaWorkbench, type RedDokiaController } from 'reddokia';
+import 'reddokia/style.css';
+import { layout } from './layout';
+import { views } from './views';
 
 export function App() {
   const controllerRef = useRef<RedDokiaController | null>(null);
@@ -55,8 +72,8 @@ export function App() {
       title="RedDokia Studio"
       logoText="RD"
       storageKey="my-studio-layout-v1"
-      views={VIEWS}
-      defaultLayout={INITIAL_LAYOUT}
+      views={views}
+      defaultLayout={layout}
     />
   );
 }
@@ -71,6 +88,8 @@ export function App() {
 | 메서드 | 설명 |
 | :--- | :--- |
 | `openView(viewId, targetGroupOrOptions?)` | 지정한 뷰를 문서 그룹에 열거나 동적/프리뷰 탭 옵션(`RedDokiaOpenViewOptions`)으로 활성화합니다. |
+| `updateViewMetadata(viewId, patch)` | 런타임에 특정 뷰의 `title`, `dirty`, `badge`, `pinned`, `preview`, `closable` 메타데이터를 즉시 갱신합니다 (`SPEC 02, 33`). |
+| `setGroupOptions(groupId, options)` | 런타임에 특정 그룹의 탭 헤더 표시(`showHeader: boolean`) 및 외부 드롭 잠금(`locked: boolean`)을 전환합니다 (`SPEC 61, 63`). |
 | `closeView(viewId)` | 특정 뷰 탭을 닫고 MRU(Most Recently Used) 포커스 히스토리 스택에 따라 직전 활성 탭으로 복귀합니다 (`SPEC 41`). |
 | `closeOtherViews(groupId, keepViewId)` | 그룹 내에서 지정한 탭과 보호된(`pinned`/`closable: false`) 탭을 제외한 나머지 탭을 일괄 닫습니다 (`SPEC 41`). |
 | `closeViewsToRight(groupId, pivotViewId)` | 그룹 내에서 기준 탭 우측에 위치한 탭들을 일괄 닫습니다 (`SPEC 41`). |
@@ -80,14 +99,15 @@ export function App() {
 | `dockViewToGroup(viewId, groupId, zone)` | 뷰를 대상 그룹의 `'center' \| 'left' \| 'right' \| 'top' \| 'bottom'` 존으로 도킹합니다. |
 | `dockViewToEdge(viewId, slot)` | 뷰를 `'left-top' \| 'left-bottom' \| 'right-top' \| 'right-bottom' \| 'bottom'`에 도킹합니다. |
 | `toggleEdgeSlotDrawer(slot)` | 특정 Edge 슬롯을 그리드 고정 도킹 ↔ Slide-Over 오버레이 드로어 모드로 전환합니다 (`SPEC 34`). |
-| `floatView(viewId, rect?)` | 뷰를 Zero-Unmount 플로팅 윈도우로 분리합니다 (`SPEC 10, 36`). |
-| `popoutView(viewId, rect?)` | 뷰를 별도 OS 브라우저 팝아웃 창(`window.open` Portal)으로 분리합니다 (`SPEC 20`). |
+| `floatView(viewId, rect?)` / `floatGroup(groupId, rect?)` | 단일 뷰 또는 그룹 전체를 Zero-Unmount 플로팅 윈도우로 분리합니다 (`SPEC 10, 36, 46`). |
+| `redockFloatingGroup(floatingId, targetGroupId?)` | 플로팅 창의 모든 탭을 그리드로 일괄 재도킹합니다 (`SPEC 52`). |
+| `popoutView(viewId, rect?)` / `popoutGroup(groupId, rect?)` | 단일 뷰 또는 그룹 전체를 별도 OS 브라우저 팝아웃 창(`window.open` Portal)으로 분리합니다 (`SPEC 20, 58, 63`). |
+| `dockBackPopoutView(viewId, targetGroupId?, singleTabOnly?)` | 팝아웃 창 전체 또는 개별 탭을 메인 윈도우로 즉시 복귀시킵니다 (`SPEC 58, 63`). |
 | `toggleMaximizeGroup(groupId?)` | 활성 그룹의 전체 화면 최대화(Zen Mode)를 토글합니다. (`Shift+Esc`) |
 | `equalizeSplit(splitId)` | 분할 컨테이너의 자식 크기를 균등하게 맞춥니다. (Sash 더블클릭과 동일) |
 | `undoLayout()` / `redoLayout()` | 최대 30단계 레이아웃 구조 변경을 실행 취소 / 다시 실행합니다 (`SPEC 29`). |
-| `setLocale(locale)` / `getLocale()` | 내장 UI 언어(`'ko' \| 'en'`)를 런타임에 전환하거나 조회합니다 (`SPEC 44`). |
-| `exportLayoutJson()` | 현재 레이아웃 스냅샷을 JSON 문자열로 직렬화하여 반환합니다. |
-| `importLayoutJson(json)` | 직렬화된 JSON 스냅샷을 검증·정규화하여 레이아웃을 복원합니다. |
+| `setTheme(themeId)` / `setLocale(locale)` | 런타임에 내장 테마(`ws-islands`, `ws-darcula`, `ws-light`, `ws-classic-light`) 및 UI 언어(`'ko' \| 'en'`)를 전환합니다 (`SPEC 18, 44`). |
+| `exportLayoutJson()` / `importLayoutJson(json)` | 현재 레이아웃 스냅샷(그리드, 플로팅, 팝아웃, 런타임 동적 뷰 포함)을 JSON으로 직렬화하거나 복원합니다 (`SPEC 15, 63`). |
 
 ---
 
@@ -96,9 +116,11 @@ export function App() {
 - **`Ctrl + K` (macOS: `Cmd + K`)**: 내장 커맨드 팔레트 열기 (모든 뷰 열기, 분할, 테마 변경, 프리셋 전환 검색)
 - **`Ctrl + B` (macOS: `Cmd + B`)**: 좌측 상단 사이드바(`left-top`) 토글
 - **`Ctrl + J` (macOS: `Cmd + J`)**: 하단 패널(`bottom`) 토글
+- **`Alt + ← / → / ↑ / ↓`**: 2D 기하학 기반 인접 그룹으로 포커스 점프 (`focusAdjacentGroup`, `SPEC 48`)
 - **`Alt + Z` / `Alt + Shift + Z`**: 레이아웃 구조 변경 실행 취소(Undo) / 다시 실행(Redo) (`SPEC 29`)
 - **`Shift + Escape` (또는 탭 헤더 더블클릭 / 헤더 최대화 버튼)**: 현재 활성 그룹 전체 화면 최대화(Zen Mode) 토글
 - **`F2` (또는 탭 더블클릭)**: 탭 제목 인라인 이름 변경 (`SPEC 33`)
-- **탭 드래그 중 `Alt` 홀드 (또는 스테이지 외부로 드롭)**: 스냅을 우회하고 마우스 위치에 즉시 플로팅 창으로 분리 (`SPEC 36`)
+- **`Delete` (탭 포커스 시)**: 활성 탭 닫기
+- **탭 드래그 중 `Alt` 홀드 (또는 스테이지 외부로 드롭)**: 스냅을 우회하고 마우스 위치에 즉시 플로팅 창으로 분리 (`SPEC 36, 46`)
 - **탭/그룹 드래그 중 `Escape` 키**: 진행 중인 드래그 세션을 즉시 취소하고 원상 복구 (`SPEC 43`)
-- **Sash 구분선 더블클릭**: 인접 분할 영역 균등 크기 복원
+- **Sash 구분선 또는 2D 코너 교차점 더블클릭**: 인접 분할 영역 균등 크기 복원 (`SPEC 09, 21`)
