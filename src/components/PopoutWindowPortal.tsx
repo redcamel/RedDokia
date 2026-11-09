@@ -63,7 +63,7 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
 
   const [size, setSize] = useState({
     width: popout.width,
-    height: Math.max(120, popout.height - 36)
+    height: Math.max(120, popout.height - 40)
   });
 
   // 다중 탭 팝아웃 창 내에서 활성 탭(viewHostEl) 변경 시 이전 탭 호스트는 메인 프레임으로 복귀시키고 새 탭 호스트를 장착
@@ -180,7 +180,7 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
 
     const handleResize = () => {
       const w = Math.max(100, Math.floor(win.innerWidth));
-      const h = Math.max(80, Math.floor(win.innerHeight - 36));
+      const h = Math.max(80, Math.floor(win.innerHeight - 40));
       setSize({ width: w, height: h });
       onPopoutResize(latestViewIdRef.current, w, h);
     };
@@ -243,7 +243,7 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
         <div className="rd-popout__title-wrap">
           <span className="rd-popout__badge">POP-OUT</span>
           {hasMultipleTabs && popout.views ? (
-            <div className="rd-tablist-scroll">
+            <div className="rd-tablist-scroll rd-tablist-scroll--padded">
               {popout.views.map(vId => {
                 const vSpec = views?.[vId];
                 const isAct = popout.viewId === vId;
@@ -253,6 +253,8 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
                     role="tab"
                     tabIndex={isAct ? 0 : -1}
                     aria-selected={isAct}
+                    data-reddokia-tab="true"
+                    data-reddokia-tab-id={vId}
                     onClick={() => onActivateTab?.(popout.viewId, vId)}
                     className={`rd-tab rd-tab--compact ${
                       isAct ? 'rd-tab--active' : ''

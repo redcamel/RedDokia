@@ -1,13 +1,20 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import {
+  AppWindow,
+  ArrowRightToLine,
   Check,
+  CheckCircle2,
   Columns,
   ExternalLink,
+  Layers,
   Maximize2,
   Pencil,
   Pin,
+  PinOff,
   Rows,
-  X
+  Trash2,
+  X,
+  XCircle
 } from 'lucide-react';
 import type {
   LayoutOrientation,
@@ -117,8 +124,8 @@ export function TabContextMenu({
     const nextPos = clampContextMenuPosition(
       menu.x,
       menu.y,
-      el.offsetWidth || 220,
-      el.offsetHeight || 280,
+      el.offsetWidth || 240,
+      el.offsetHeight || 300,
       window.innerWidth,
       window.innerHeight,
       8
@@ -165,6 +172,7 @@ export function TabContextMenu({
           <span>
             {localeStrings?.renameTab || '탭 이름 변경 (Rename Tab)'}
           </span>
+          <span className="rd-context-menu__shortcut">F2</span>
         </button>
       )}
       <button
@@ -175,7 +183,11 @@ export function TabContextMenu({
         }}
         className="rd-context-menu__item"
       >
-        <Pin className="rd-icon-sm rd-icon-teal" />
+        {viewSpec?.pinned ? (
+          <PinOff className="rd-icon-sm rd-icon-teal" />
+        ) : (
+          <Pin className="rd-icon-sm rd-icon-teal" />
+        )}
         <span>
           {viewSpec?.pinned
             ? localeStrings?.unpinTab || '탭 고정 해제 (Unpin Tab)'
@@ -193,6 +205,7 @@ export function TabContextMenu({
         >
           <X className="rd-icon-sm rd-icon-danger" />
           <span>{localeStrings?.closeTab || '탭 닫기 (Close)'}</span>
+          <span className="rd-context-menu__shortcut">Del</span>
         </button>
       )}
       <button
@@ -203,7 +216,7 @@ export function TabContextMenu({
         }}
         className="rd-context-menu__item"
       >
-        <X className="rd-icon-sm ws-themed-muted" />
+        <XCircle className="rd-icon-sm ws-themed-muted" />
         <span>
           {localeStrings?.closeOtherTabs || '다른 탭 모두 닫기 (Close Others)'}
         </span>
@@ -217,7 +230,7 @@ export function TabContextMenu({
           }}
           className="rd-context-menu__item"
         >
-          <X className="rd-icon-sm ws-themed-muted" />
+          <ArrowRightToLine className="rd-icon-sm ws-themed-muted" />
           <span>
             {localeStrings?.closeTabsToRight ||
               '우측 탭 모두 닫기 (Close to the Right)'}
@@ -233,7 +246,7 @@ export function TabContextMenu({
           }}
           className="rd-context-menu__item"
         >
-          <X className="rd-icon-sm ws-themed-muted" />
+          <CheckCircle2 className="rd-icon-sm ws-themed-muted" />
           <span>
             {localeStrings?.closeSavedTabs ||
               '저장된 탭 모두 닫기 (Close Saved)'}
@@ -249,7 +262,7 @@ export function TabContextMenu({
           }}
           className="rd-context-menu__item rd-context-menu__item--danger"
         >
-          <X className="rd-icon-sm rd-icon-danger" />
+          <Trash2 className="rd-icon-sm rd-icon-danger" />
           <span>
             {localeStrings?.closeAllTabs ||
               '이 그룹의 모든 탭 닫기 (Close All)'}
@@ -290,7 +303,7 @@ export function TabContextMenu({
             }}
             className="rd-context-menu__item"
           >
-            <ExternalLink className="rd-icon-sm rd-icon-teal" />
+            <AppWindow className="rd-icon-sm rd-icon-teal" />
             <span>
               {localeStrings?.redockToGrid || '그리드로 다시 도킹 (Re-dock)'}
             </span>
@@ -304,7 +317,7 @@ export function TabContextMenu({
               }}
               className="rd-context-menu__item"
             >
-              <ExternalLink className="rd-icon-sm rd-icon-teal" />
+              <Layers className="rd-icon-sm rd-icon-teal" />
               <span>이 플로팅 창 전체 그리드로 도킹 (Re-dock All)</span>
             </button>
           )}
@@ -319,7 +332,7 @@ export function TabContextMenu({
             }}
             className="rd-context-menu__item"
           >
-            <ExternalLink className="rd-icon-sm rd-icon-amber" />
+            <AppWindow className="rd-icon-sm rd-icon-amber" />
             <span>
               {localeStrings?.floatWindow || '플로팅 창으로 분리 (Float)'}
             </span>
@@ -333,7 +346,7 @@ export function TabContextMenu({
               }}
               className="rd-context-menu__item"
             >
-              <ExternalLink className="rd-icon-sm rd-icon-amber" />
+              <Layers className="rd-icon-sm rd-icon-amber" />
               <span>이 그룹 전체 플로팅 창으로 분리 (Float Group)</span>
             </button>
           )}
@@ -377,6 +390,7 @@ export function TabContextMenu({
         <span>
           {localeStrings?.maximizeRestoreGroup || '그룹 최대화 / 복원'}
         </span>
+        <span className="rd-context-menu__shortcut">Shift+Esc</span>
       </button>
 
       {customItems && customItems.length > 0 && (

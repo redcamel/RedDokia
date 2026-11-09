@@ -2628,7 +2628,7 @@ export const RedDokiaWorkbench = forwardRef<
                   ? vRect.width
                   : 0;
               const vHeight = isPoppedOut
-                ? popoutDims?.height ?? Math.max(120, popoutEntry!.height - 36)
+                ? popoutDims?.height ?? Math.max(120, popoutEntry!.height - 40)
                 : vRect
                   ? vRect.height
                   : 0;
@@ -2840,7 +2840,7 @@ export const RedDokiaWorkbench = forwardRef<
         <span>
           {draggingTabInfo
             ? draggingTabInfo.isGroupDrag
-              ? `[GROUP] ${draggingTabInfo.sourceGroupId}`
+              ? `Group · ${views[draggingTabInfo.viewId]?.title || draggingTabInfo.sourceGroupId}`
               : views[draggingTabInfo.viewId]?.title || draggingTabInfo.viewId
             : ''}
         </span>

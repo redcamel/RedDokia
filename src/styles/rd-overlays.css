@@ -1,5 +1,5 @@
 /* ============================================================================
- * SPEC 39: RedDokia Overlays, Compass, ContextMenu & CommandPalette Stylesheet (rd-overlays.css)
+ * SPEC 39 & SPEC 71: RedDokia Overlays, Compass, ContextMenu & CommandPalette Stylesheet (rd-overlays.css)
  * - 대상: DockCompassOverlay, TabContextMenu, CommandPaletteModal, DragGhost, DropPreview
  * ============================================================================ */
 
@@ -9,8 +9,8 @@
   z-index: 200;
   border-radius: 8px;
   border: 2px solid var(--rd-accent-teal);
-  background-color: color-mix(in srgb, var(--rd-accent) 25%, transparent);
-  backdrop-filter: blur(1px);
+  background-color: color-mix(in srgb, var(--rd-accent) 22%, transparent);
+  backdrop-filter: blur(2px);
   align-items: center;
   justify-content: center;
   transition:
@@ -22,31 +22,32 @@
 }
 
 .rd-drop-preview__label {
-  padding: 4px 10px;
-  border-radius: 6px;
-  border: 1px solid color-mix(in srgb, var(--rd-accent-teal) 60%, var(--rd-border));
+  padding: 5px 11px;
+  border-radius: 7px;
+  border: 1px solid color-mix(in srgb, var(--rd-accent-teal) 55%, var(--rd-border));
   background-color: var(--rd-panel-bg);
   color: var(--rd-accent-teal);
   font-family: var(--rd-font-mono);
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 700;
-  letter-spacing: 0.05em;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.38);
+  letter-spacing: 0.04em;
+  box-shadow: var(--rd-shadow-popover);
 }
 
 .rd-drag-ghost {
   pointer-events: none;
   z-index: 400;
-  padding: 6px 12px;
-  border-radius: 6px;
+  padding: 7px 13px;
+  border-radius: 8px;
   border: 1px solid var(--rd-accent-teal);
   background-color: var(--rd-panel-bg);
   color: var(--rd-text-main);
-  font-size: 12px;
-  font-weight: 500;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.48);
+  font-size: 12.5px;
+  font-weight: 600;
+  box-shadow: var(--rd-shadow-popover);
   align-items: center;
-  gap: 6px;
+  gap: 7px;
+  will-change: transform;
 }
 
 /* --- Visual 5-Zone Dock Compass & Tab Insert Pin --- */
@@ -80,12 +81,12 @@
 .rd-dock-compass {
   pointer-events: none;
   transform: translate(-50%, -50%);
-  width: 104px;
-  height: 104px;
+  width: 108px;
+  height: 108px;
   border-radius: 16px;
-  background-color: color-mix(in srgb, var(--rd-panel-bg) 92%, transparent);
-  border: 1px solid color-mix(in srgb, var(--rd-border) 85%, transparent);
-  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.52);
+  background-color: color-mix(in srgb, var(--rd-panel-bg) 94%, transparent);
+  border: 1px solid color-mix(in srgb, var(--rd-border) 90%, transparent);
+  box-shadow: var(--rd-shadow-popover);
   backdrop-filter: blur(8px);
   padding: 8px;
   display: grid;
@@ -97,11 +98,11 @@
 }
 
 .rd-compass-cell {
-  width: 24px;
-  height: 24px;
+  width: 25px;
+  height: 25px;
   border-radius: 6px;
   border: 1px solid var(--rd-border);
-  background-color: color-mix(in srgb, var(--rd-panel-bg) 82%, transparent);
+  background-color: color-mix(in srgb, var(--rd-panel-bg) 84%, transparent);
   display: flex;
   padding: 4px;
   transition: transform 100ms ease, border-color 100ms ease, background-color 100ms ease, box-shadow 100ms ease;
@@ -138,21 +139,21 @@
   width: 100%;
   height: 8px;
   border-radius: 2px;
-  background-color: color-mix(in srgb, var(--rd-accent-teal) 75%, transparent);
+  background-color: color-mix(in srgb, var(--rd-accent-teal) 78%, transparent);
 }
 
 .rd-compass-cell__bar-v {
   width: 8px;
   height: 100%;
   border-radius: 2px;
-  background-color: color-mix(in srgb, var(--rd-accent-teal) 75%, transparent);
+  background-color: color-mix(in srgb, var(--rd-accent-teal) 78%, transparent);
 }
 
 .rd-compass-cell__bar-center {
   width: 100%;
   height: 100%;
   border-radius: 2px;
-  background-color: color-mix(in srgb, var(--rd-accent) 75%, transparent);
+  background-color: color-mix(in srgb, var(--rd-accent) 78%, transparent);
 }
 
 .rd-root-compass {
@@ -167,6 +168,7 @@
   border-radius: 999px;
   background-color: var(--rd-panel-bg);
   border: 1px solid var(--rd-border);
+  box-shadow: var(--rd-shadow-group);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -209,14 +211,14 @@
   width: 28px;
   height: 4px;
   border-radius: 999px;
-  background-color: color-mix(in srgb, var(--rd-accent-teal) 70%, transparent);
+  background-color: color-mix(in srgb, var(--rd-accent-teal) 75%, transparent);
 }
 
 .rd-root-pill__bar-v {
   width: 4px;
   height: 28px;
   border-radius: 999px;
-  background-color: color-mix(in srgb, var(--rd-accent-teal) 70%, transparent);
+  background-color: color-mix(in srgb, var(--rd-accent-teal) 75%, transparent);
 }
 
 .rd-root-compass[data-active-root-zone="top"] .rd-root-pill--top,
@@ -232,20 +234,23 @@
 /* --- Tab Context Menu --- */
 .rd-context-menu {
   z-index: 300;
-  min-width: 236px;
-  border-radius: 12px;
+  min-width: 256px;
+  max-height: min(440px, 80vh);
+  overflow-y: auto;
+  border-radius: 10px;
   border: 1px solid var(--rd-border);
   background-color: var(--rd-panel-bg);
   color: var(--rd-text-main);
-  box-shadow: 0 20px 38px rgba(0, 0, 0, 0.48);
+  box-shadow: var(--rd-shadow-popover);
   padding: 6px;
   font-size: 12.5px;
   user-select: none;
+  animation: rd-popover-in 120ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .rd-context-menu__item {
   width: 100%;
-  padding: 6px 10px;
+  padding: 7px 10px;
   border-radius: 6px;
   text-align: left;
   display: flex;
@@ -255,22 +260,24 @@
 }
 
 .rd-context-menu__item:hover {
-  background-color: color-mix(in srgb, var(--rd-accent) 15%, transparent);
+  background-color: color-mix(in srgb, var(--rd-accent) 14%, transparent);
 }
 
 .rd-context-menu__item--danger {
-  color: #fb7185;
+  color: var(--rd-color-danger);
 }
 
 .rd-context-menu__item--danger:hover {
-  background-color: rgba(244, 63, 94, 0.15);
+  background-color: var(--rd-color-danger-bg);
 }
 
 .rd-context-menu__shortcut {
   margin-left: auto;
+  padding-left: 12px;
   font-family: var(--rd-font-mono);
-  font-size: 10px;
+  font-size: 11px;
   color: var(--rd-text-muted);
+  flex-shrink: 0;
 }
 
 /* --- Command Palette Modal --- */
@@ -278,8 +285,8 @@
   position: fixed;
   inset: 0;
   z-index: 400;
-  background-color: rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(2px);
+  background-color: var(--rd-backdrop-bg);
+  backdrop-filter: blur(3px);
   display: flex;
   align-items: flex-start;
   justify-content: center;
@@ -296,8 +303,9 @@
   border: 1px solid var(--rd-border);
   background-color: var(--rd-panel-bg);
   color: var(--rd-text-main);
-  box-shadow: 0 24px 52px rgba(0, 0, 0, 0.55);
+  box-shadow: var(--rd-shadow-modal);
   overflow: hidden;
+  animation: rd-popover-in 140ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .rd-palette__header {
@@ -331,7 +339,7 @@
 .rd-palette__empty {
   padding: 32px 0;
   text-align: center;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--rd-text-muted);
 }
 
@@ -340,7 +348,7 @@
   padding: 8px 12px;
   border-radius: 8px;
   text-align: left;
-  font-size: 12.5px;
+  font-size: 13px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -354,7 +362,7 @@
 
 .rd-palette__item--selected,
 .rd-palette__item--selected:hover {
-  background-color: color-mix(in srgb, var(--rd-accent) 20%, transparent);
+  background-color: color-mix(in srgb, var(--rd-accent) 18%, transparent);
   color: var(--rd-text-main);
 }
 
@@ -367,11 +375,13 @@
 
 .rd-palette__category {
   background-color: var(--rd-group-header-bg);
-  padding: 2px 6px;
-  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--rd-border) 70%, transparent);
+  padding: 2px 7px;
+  border-radius: 5px;
   color: var(--rd-accent-teal);
   font-family: var(--rd-font-mono);
-  font-size: 10px;
+  font-size: 11px;
+  font-weight: 600;
   flex-shrink: 0;
 }
 

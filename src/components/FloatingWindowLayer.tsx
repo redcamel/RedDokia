@@ -210,6 +210,12 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                               setRenamingViewId(null);
                             }
                           }}
+                          style={{
+                            width: `${Math.max(
+                              88,
+                              Math.min(184, renameDraft.length * 7.5 + 22)
+                            )}px`
+                          }}
                           className="rd-tab__rename-input"
                         />
                       ) : (

@@ -1,5 +1,5 @@
 /* ============================================================================
- * SPEC 39: RedDokia Grid Group, TabBar & Sash Pure Scoped Stylesheet (rd-grid.css)
+ * SPEC 39 & SPEC 71: RedDokia Grid Group, TabBar & Sash Pure Scoped Stylesheet (rd-grid.css)
  * - 대상: GridGroupView, SashLayer, FloatingWindowLayer, PopoutWindowPortal
  * ============================================================================ */
 
@@ -10,20 +10,29 @@
   border-radius: var(--rd-island-radius);
   flex-direction: column;
   overflow: hidden;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+  box-shadow: var(--rd-shadow-group);
   transition: border-color 140ms ease, box-shadow 140ms ease;
 }
 
 .rd-group--active {
-  border-color: color-mix(in srgb, var(--rd-accent) 72%, var(--rd-border));
-  box-shadow:
-    0 4px 14px rgba(0, 0, 0, 0.28),
-    0 0 0 1px color-mix(in srgb, var(--rd-accent) 32%, transparent);
+  border-color: color-mix(in srgb, var(--rd-accent) 76%, var(--rd-border));
+  box-shadow: var(--rd-shadow-group-active);
+}
+
+/* SPEC 71: islandGap=0 테마에서도 뷰 포털(z-10) 위에 활성 그룹 포커스 링이 가려지지 않도록 보장 */
+.rd-group--active:not(.rd-group--floating)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid color-mix(in srgb, var(--rd-accent) 72%, var(--rd-border));
+  pointer-events: none;
+  z-index: 15;
 }
 
 .rd-group--drawer {
-  border-color: color-mix(in srgb, var(--rd-accent-teal) 60%, var(--rd-border));
-  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.3);
+  border-color: color-mix(in srgb, var(--rd-accent-teal) 62%, var(--rd-border));
+  box-shadow: var(--rd-shadow-drawer);
 }
 
 .rd-group--floating {
@@ -39,21 +48,25 @@
   position: absolute;
   inset: 0;
   background-color: var(--rd-panel-bg);
-  border: 2px solid color-mix(in srgb, var(--rd-accent-teal) 55%, var(--rd-border));
+  border: 1px solid color-mix(in srgb, var(--rd-accent-teal) 58%, var(--rd-border));
   border-radius: var(--rd-island-radius);
-  box-shadow: 0 24px 52px rgba(0, 0, 0, 0.58);
+  box-shadow: var(--rd-shadow-floating);
   pointer-events: auto;
   transition: border-color 140ms ease, box-shadow 140ms ease;
 }
 
 .rd-group--floating.rd-group--active .rd-floating__chrome {
   border-color: var(--rd-accent-teal);
-  box-shadow:
-    0 24px 54px rgba(0, 0, 0, 0.64),
-    0 0 0 1px color-mix(in srgb, var(--rd-accent-teal) 45%, transparent);
+  box-shadow: var(--rd-shadow-floating-active);
 }
 
-.rd-group--floating > .rd-tabbar,
+.rd-group--floating > .rd-tabbar {
+  pointer-events: auto;
+  margin: 1px 1px 0 1px;
+  border-top-left-radius: calc(max(0px, var(--rd-island-radius) - 1px));
+  border-top-right-radius: calc(max(0px, var(--rd-island-radius) - 1px));
+}
+
 .rd-group--floating > .rd-floating__resizer {
   pointer-events: auto;
 }
@@ -89,22 +102,23 @@
 
 .rd-tabbar__grip {
   width: 26px;
-  height: 26px;
+  height: 28px;
   margin-bottom: 4px;
-  border-radius: 5px;
+  border-radius: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--rd-text-muted);
-  opacity: 0.65;
+  opacity: 0.72;
   cursor: grab;
   flex-shrink: 0;
-  transition: opacity 140ms ease, background-color 140ms ease;
+  transition: opacity 140ms ease, background-color 140ms ease, color 140ms ease;
 }
 
 .rd-tabbar__grip:hover {
   opacity: 1;
-  background-color: color-mix(in srgb, var(--rd-border) 60%, transparent);
+  color: var(--rd-text-main);
+  background-color: color-mix(in srgb, var(--rd-border) 55%, transparent);
 }
 
 .rd-tabbar__grip:active {
@@ -114,14 +128,15 @@
 .rd-mode-pill {
   margin-bottom: 6px;
   margin-right: 4px;
-  padding: 2px 6px;
-  border-radius: 4px;
+  padding: 3px 7px;
+  border-radius: 5px;
   background-color: color-mix(in srgb, var(--rd-accent-teal) 15%, transparent);
-  border: 1px solid color-mix(in srgb, var(--rd-accent-teal) 35%, transparent);
+  border: 1px solid color-mix(in srgb, var(--rd-accent-teal) 38%, transparent);
   color: var(--rd-accent-teal);
   font-family: var(--rd-font-mono);
-  font-size: 9.5px;
+  font-size: 10.5px;
   font-weight: 700;
+  letter-spacing: 0.03em;
   line-height: 1;
   flex-shrink: 0;
 }
@@ -147,20 +162,26 @@
 
 /* --- Individual Tab --- */
 .rd-tab {
-  height: 32px;
+  height: 35px;
   padding-left: 12px;
   padding-right: 8px;
-  border-top-left-radius: 6px;
-  border-top-right-radius: 6px;
+  border-top-left-radius: 7px;
+  border-top-right-radius: 7px;
   border-top: 2px solid transparent;
+  border-left: 1px solid transparent;
+  border-right: 1px solid transparent;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   font-size: var(--rd-font-size-tab, 12.5px);
   font-weight: 500;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+  position: relative;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    border-color 140ms ease;
 }
 
 .rd-tab:active {
@@ -169,35 +190,44 @@
 
 .rd-tab--compact {
   padding-left: 10px;
-  padding-right: 6px;
+  padding-right: 7px;
   gap: 6px;
 }
 
 .rd-tab--active {
   font-weight: 600;
+  border-left-color: color-mix(in srgb, var(--rd-border) 70%, transparent);
+  border-right-color: color-mix(in srgb, var(--rd-border) 70%, transparent);
 }
 
 .rd-tab__icon {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   flex-shrink: 0;
-  opacity: 0.82;
-  transition: opacity 140ms ease;
+  opacity: 0.8;
+  transition: opacity 140ms ease, color 140ms ease;
 }
 
-.rd-tab--active .rd-tab__icon,
+.rd-tab--active .rd-tab__icon {
+  opacity: 1;
+  color: var(--rd-accent);
+}
+
 .rd-tab:hover .rd-tab__icon {
   opacity: 1;
 }
 
 .rd-tab__rename-input {
-  height: 20px;
-  width: 112px;
-  padding: 0 6px;
-  border-radius: 4px;
-  background-color: var(--rd-shell-bg);
+  height: 22px;
+  min-width: 84px;
+  max-width: 184px;
+  padding: 0 7px;
+  border-radius: 5px;
+  background-color: var(--rd-editor-bg);
   border: 1px solid var(--rd-accent-teal);
-  font-size: 12px;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--rd-accent-teal) 24%, transparent);
+  font-size: 12.5px;
+  font-weight: 500;
   color: var(--rd-text-main);
   outline: none;
 }
@@ -206,11 +236,11 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 168px;
+  max-width: 172px;
 }
 
 .rd-tab__title--float {
-  max-width: 150px;
+  max-width: 154px;
 }
 
 .rd-tab__title--preview {
@@ -220,13 +250,14 @@
 
 .rd-tab-badge {
   padding: 2px 6px;
-  border-radius: 4px;
+  border-radius: 999px;
   background-color: color-mix(in srgb, var(--rd-accent) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--rd-accent) 28%, transparent);
   color: var(--rd-accent-teal);
   font-family: var(--rd-font-mono);
-  font-size: var(--rd-font-size-badge, 10.5px);
+  font-size: var(--rd-font-size-badge, 11px);
   font-weight: 600;
-  line-height: 1;
+  line-height: 1.1;
   flex-shrink: 0;
 }
 
@@ -243,6 +274,7 @@
 
 .rd-tab__btn:hover {
   background-color: color-mix(in srgb, var(--rd-border) 65%, transparent);
+  color: var(--rd-text-main);
 }
 
 .rd-tab__btn--pin {
@@ -254,11 +286,11 @@
 }
 
 .rd-tab--active .rd-tab__btn--close {
-  opacity: 0.75;
+  opacity: 0.78;
 }
 
 .rd-tab:hover .rd-tab__btn--close {
-  opacity: 0.72;
+  opacity: 0.75;
 }
 
 .rd-tab__btn--close:hover {
@@ -270,13 +302,14 @@
   height: 8px;
   border-radius: 999px;
   background-color: var(--rd-accent-teal);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--rd-accent-teal) 50%, transparent);
 }
 
 .rd-tab__dirty-close-icon {
   display: none;
-  width: 16px;
-  height: 16px;
-  opacity: 0.88;
+  width: 15px;
+  height: 15px;
+  opacity: 0.9;
 }
 
 .rd-tab:hover .rd-tab__btn--dirty .rd-tab__dirty-dot {
@@ -291,7 +324,7 @@
 .rd-tabbar__actions {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   flex-shrink: 0;
   padding-left: 6px;
 }
@@ -302,14 +335,16 @@
 
 .rd-tabbar__overflow-btn {
   height: 26px;
-  padding: 0 7px;
-  border-radius: 5px;
+  padding: 0 8px;
+  border-radius: 6px;
   color: var(--rd-text-muted);
+  background-color: color-mix(in srgb, var(--rd-border) 26%, transparent);
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
   font-family: var(--rd-font-mono);
   font-size: 11.5px;
+  font-weight: 600;
   transition: background-color 140ms ease, color 140ms ease;
 }
 
@@ -321,20 +356,23 @@
 .rd-tabbar__overflow-menu {
   position: absolute;
   right: 0;
-  top: 28px;
-  min-width: 224px;
-  border-radius: 12px;
+  top: 32px;
+  min-width: 236px;
+  max-height: min(340px, 68vh);
+  overflow-y: auto;
+  border-radius: 10px;
   border: 1px solid var(--rd-border);
   background-color: var(--rd-panel-bg);
   color: var(--rd-text-main);
-  box-shadow: 0 20px 38px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--rd-shadow-popover);
   padding: 6px;
   z-index: 300;
   font-size: 12.5px;
+  animation: rd-popover-in 120ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .rd-tabbar__overflow-item {
-  padding: 6px 10px;
+  padding: 7px 10px;
   border-radius: 6px;
   display: flex;
   align-items: center;
@@ -345,7 +383,7 @@
 }
 
 .rd-tabbar__overflow-item:hover {
-  background-color: color-mix(in srgb, var(--rd-accent) 15%, transparent);
+  background-color: color-mix(in srgb, var(--rd-accent) 14%, transparent);
 }
 
 .rd-tabbar__overflow-item-left {
@@ -365,7 +403,7 @@
 .rd-tabbar__overflow-close {
   width: 22px;
   height: 22px;
-  border-radius: 4px;
+  border-radius: 5px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -374,14 +412,14 @@
 }
 
 .rd-tabbar__overflow-close:hover {
-  background-color: rgba(244, 63, 94, 0.2);
-  color: #fb7185;
+  background-color: var(--rd-color-danger-bg);
+  color: var(--rd-color-danger);
 }
 
 .rd-tabbar__icon-btn {
   width: 26px;
   height: 26px;
-  border-radius: 5px;
+  border-radius: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -390,53 +428,61 @@
 }
 
 .rd-tabbar__icon-btn:hover {
-  background-color: color-mix(in srgb, var(--rd-border) 60%, transparent);
+  background-color: color-mix(in srgb, var(--rd-border) 58%, transparent);
   color: var(--rd-text-main);
 }
 
 .rd-tabbar__icon-btn--drawer-active {
-  background-color: color-mix(in srgb, var(--rd-accent-teal) 20%, transparent);
+  background-color: color-mix(in srgb, var(--rd-accent-teal) 18%, transparent);
   color: var(--rd-accent-teal);
 }
 
 .rd-tabbar__icon-btn--drawer-active:hover {
-  background-color: color-mix(in srgb, var(--rd-accent-teal) 30%, transparent);
+  background-color: color-mix(in srgb, var(--rd-accent-teal) 28%, transparent);
   color: var(--rd-accent-teal);
 }
 
 .rd-tabbar__icon-btn--danger:hover {
-  background-color: rgba(244, 63, 94, 0.2);
-  color: #fb7185;
+  background-color: var(--rd-color-danger-bg);
+  color: var(--rd-color-danger);
 }
 
 .rd-tabbar__pill-btn {
-  height: 24px;
-  padding: 0 8px;
-  border-radius: 5px;
-  font-family: var(--rd-font-mono);
-  font-size: 10.5px;
-  font-weight: 500;
-  transition: background-color 140ms ease, color 140ms ease;
+  height: 25px;
+  padding: 0 9px;
+  border-radius: 6px;
+  font-family: var(--rd-font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
 }
 
 .rd-tabbar__pill-btn--teal {
   background-color: color-mix(in srgb, var(--rd-accent-teal) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--rd-accent-teal) 32%, transparent);
   color: var(--rd-accent-teal);
 }
 
 .rd-tabbar__pill-btn--teal:hover {
   background-color: var(--rd-accent-teal);
-  color: #000000;
+  border-color: var(--rd-accent-teal);
+  color: var(--rd-text-on-teal);
 }
 
 .rd-tabbar__pill-btn--accent {
   background-color: color-mix(in srgb, var(--rd-accent) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--rd-accent) 32%, transparent);
   color: var(--rd-accent);
 }
 
 .rd-tabbar__pill-btn--accent:hover {
   background-color: var(--rd-accent);
-  color: #ffffff;
+  border-color: var(--rd-accent);
+  color: var(--rd-text-on-accent);
 }
 
 /* --- Empty Center & Drawer Resize Sash --- */
@@ -448,21 +494,45 @@
   justify-content: center;
   padding: 24px;
   text-align: center;
+  background-color: var(--rd-editor-bg);
 }
 
 .rd-group__empty-card {
-  max-width: 448px;
+  max-width: 420px;
   width: 100%;
-  padding: 20px;
-  border-radius: 16px;
-  border: 1px solid var(--rd-border);
-  background-color: var(--rd-panel-bg);
+  padding: 24px 22px;
+  border-radius: 14px;
+  border: 1px dashed color-mix(in srgb, var(--rd-border) 85%, transparent);
+  background-color: color-mix(in srgb, var(--rd-panel-bg) 75%, var(--rd-editor-bg));
   color: var(--rd-text-main);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.rd-group__empty-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background-color: color-mix(in srgb, var(--rd-accent) 14%, transparent);
+  color: var(--rd-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .rd-group__empty-title {
   font-size: 14px;
   font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--rd-text-main);
+}
+
+.rd-group__empty-desc {
+  font-size: 12.5px;
+  color: var(--rd-text-muted);
+  line-height: 1.5;
 }
 
 .rd-drawer-sash {
@@ -555,7 +625,7 @@
 
 .rd-sash:hover .rd-sash__line {
   background-color: var(--rd-accent);
-  transition-delay: 120ms;
+  transition-delay: 80ms;
 }
 
 .rd-sash:focus-visible .rd-sash__line {
@@ -569,18 +639,18 @@
 }
 
 .rd-sash--horiz .rd-sash__grip {
-  width: 4px;
+  width: 2px;
   height: 24px;
 }
 
 .rd-sash--vert .rd-sash__grip {
-  height: 4px;
+  height: 2px;
   width: 24px;
 }
 
 .rd-sash:hover .rd-sash__grip {
-  background-color: rgba(255, 255, 255, 0.6);
-  transition-delay: 120ms;
+  background-color: var(--rd-sash-grip);
+  transition-delay: 80ms;
 }
 
 .rd-corner-sash {
@@ -601,7 +671,7 @@
 .rd-corner-sash:hover .rd-corner-sash__dot {
   background-color: var(--rd-accent-teal);
   box-shadow: 0 0 8px var(--rd-accent-teal);
-  transition-delay: 120ms;
+  transition-delay: 80ms;
 }
 
 /* --- Floating Window 8-Way Resize Handles & Popout Chrome --- */
@@ -680,7 +750,7 @@
   display: flex;
   align-items: flex-end;
   justify-content: flex-end;
-  padding: 2px;
+  padding: 3px;
   color: var(--rd-accent-teal);
 }
 
@@ -689,59 +759,71 @@
   height: 8px;
   border-right: 2px solid var(--rd-accent-teal);
   border-bottom: 2px solid var(--rd-accent-teal);
+  border-bottom-right-radius: 2px;
 }
 
 .rd-popout__header {
-  height: 36px;
+  height: var(--rd-tabbar-height, 40px);
   padding: 0 12px;
   border-bottom: 1px solid var(--rd-border);
   background-color: var(--rd-group-header-bg);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
   flex-shrink: 0;
 }
 
 .rd-popout__title-wrap {
   display: flex;
   align-items: center;
+  height: 100%;
   gap: 8px;
   min-width: 0;
+  flex: 1 1 0%;
 }
 
 .rd-popout__badge {
-  padding: 2px 6px;
-  border-radius: 4px;
-  background-color: color-mix(in srgb, var(--rd-accent-teal) 20%, transparent);
+  padding: 3px 7px;
+  border-radius: 5px;
+  background-color: color-mix(in srgb, var(--rd-accent-teal) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--rd-accent-teal) 36%, transparent);
   color: var(--rd-accent-teal);
   font-family: var(--rd-font-mono);
-  font-size: 9px;
+  font-size: 10.5px;
   font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1;
   flex-shrink: 0;
 }
 
 .rd-popout__title {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
+  color: var(--rd-text-main);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .rd-popout__dock-btn {
-  padding: 4px 10px;
-  border-radius: 4px;
+  height: 27px;
+  padding: 0 12px;
+  border-radius: 6px;
   background-color: var(--rd-accent);
-  color: #ffffff;
-  font-family: var(--rd-font-mono);
-  font-size: 10px;
+  color: var(--rd-text-on-accent);
+  font-family: var(--rd-font-sans);
+  font-size: 12px;
   font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   flex-shrink: 0;
-  transition: opacity 140ms ease;
+  transition: filter 140ms ease, transform 140ms ease;
 }
 
 .rd-popout__dock-btn:hover {
-  opacity: 0.9;
+  filter: brightness(1.08);
 }
 
 .rd-popout__body {

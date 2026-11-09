@@ -1,6 +1,7 @@
 /* ============================================================================
- * RedDokia CSS-First Theme Architecture (SPEC 18)
- * - 모든 시각 디자인 토큰(--rd-*) 및 타이포그래피 스케일은 순수 CSS Custom Properties로 정의됩니다.
+ * RedDokia CSS-First Theme Architecture (SPEC 18 & SPEC 71)
+ * - 모든 시각 디자인 토큰(--rd-*), 엘리베이션 그림자, 시맨틱 상태 컬러 및 타이포그래피 스케일은
+ *   순수 CSS Custom Properties로 정의됩니다.
  * - 외부 애플리케이션은 [data-reddokia-theme="..."] 선택자 또는 :root 변수를 통해
  *   JS 재빌드 없이 자유롭게 테마와 폰트 스케일을 정의하거나 오버라이드할 수 있습니다.
  * ============================================================================ */
@@ -11,203 +12,303 @@
   --rd-font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --rd-font-size-tab: 12.5px;
   --rd-font-size-ui: 13px;
-  --rd-font-size-badge: 10.5px;
+  --rd-font-size-badge: 11px;
 
   --rd-topbar-height: 40px;
   --rd-edgebar-width: 42px;
-  --rd-tabbar-height: 36px;
-  --rd-statusbar-height: 26px;
+  --rd-tabbar-height: 40px;
+  --rd-statusbar-height: 28px;
 
-  --rd-shell-bg: #121316;
-  --rd-toolbar-bg: #1e1f22;
-  --rd-stripe-bg: #1e1f22;
-  --rd-group-header-bg: #2b2d30;
-  --rd-editor-bg: #1e1f22;
-  --rd-panel-bg: #25262a;
-  --rd-border: #393b40;
-  --rd-accent: #3574f0;
-  --rd-accent-teal: #00cdd7;
-  --rd-text-main: #dfe1e5;
-  --rd-text-muted: #868a91;
-  --rd-tab-active-bg: #1e1f22;
-  --rd-tab-inactive-bg: #2b2d30;
+  --rd-shell-bg: #111317;
+  --rd-toolbar-bg: #1a1c21;
+  --rd-stripe-bg: #1a1c21;
+  --rd-group-header-bg: #23262d;
+  --rd-editor-bg: #181a1f;
+  --rd-panel-bg: #1e2026;
+  --rd-border: #333741;
+  --rd-accent: #3b82f6;
+  --rd-accent-teal: #06b6d4;
+  --rd-text-main: #e2e8f0;
+  --rd-text-muted: #8b93a1;
+  --rd-tab-active-bg: #181a1f;
+  --rd-tab-inactive-bg: #23262d;
   --rd-island-radius: 10px;
+
+  --rd-color-warning: #fbbf24;
+  --rd-color-success: #34d399;
+  --rd-color-danger: #fb7185;
+  --rd-color-danger-bg: rgba(244, 63, 94, 0.16);
+  --rd-text-on-accent: #ffffff;
+  --rd-text-on-teal: #041316;
+  --rd-sash-grip: rgba(255, 255, 255, 0.78);
+  --rd-backdrop-bg: rgba(5, 7, 12, 0.62);
+
+  --rd-shadow-group: 0 4px 14px rgba(0, 0, 0, 0.24);
+  --rd-shadow-group-active:
+    0 6px 18px rgba(0, 0, 0, 0.32),
+    0 0 0 1px color-mix(in srgb, var(--rd-accent) 36%, transparent);
+  --rd-shadow-drawer:
+    0 22px 48px rgba(0, 0, 0, 0.56),
+    0 0 0 1px rgba(0, 0, 0, 0.32);
+  --rd-shadow-floating:
+    0 24px 52px rgba(0, 0, 0, 0.58),
+    0 0 0 1px color-mix(in srgb, var(--rd-accent-teal) 32%, transparent);
+  --rd-shadow-floating-active:
+    0 28px 60px rgba(0, 0, 0, 0.66),
+    0 0 0 1.5px color-mix(in srgb, var(--rd-accent-teal) 68%, transparent);
+  --rd-shadow-popover:
+    0 18px 38px rgba(0, 0, 0, 0.48),
+    0 4px 12px rgba(0, 0, 0, 0.28);
+  --rd-shadow-modal: 0 28px 64px rgba(0, 0, 0, 0.62);
+  --rd-shadow-toast: 0 12px 28px rgba(0, 0, 0, 0.42);
 }
 
 [data-reddokia-theme="ws-darcula"] {
-  --rd-shell-bg: #3c3f41;
-  --rd-toolbar-bg: #3c3f41;
-  --rd-stripe-bg: #3c3f41;
-  --rd-group-header-bg: #3c3f41;
-  --rd-editor-bg: #2b2b2b;
-  --rd-panel-bg: #313335;
-  --rd-border: #515151;
+  --rd-shell-bg: #2b2d30;
+  --rd-toolbar-bg: #313335;
+  --rd-stripe-bg: #313335;
+  --rd-group-header-bg: #353739;
+  --rd-editor-bg: #242527;
+  --rd-panel-bg: #2b2d30;
+  --rd-border: #474a4d;
   --rd-accent: #4a88c7;
-  --rd-accent-teal: #00cdd7;
-  --rd-text-main: #a9b7c6;
-  --rd-text-muted: #787878;
-  --rd-tab-active-bg: #2b2b2b;
-  --rd-tab-inactive-bg: #3c3f41;
+  --rd-accent-teal: #26b8c4;
+  --rd-text-main: #c5ced9;
+  --rd-text-muted: #858c94;
+  --rd-tab-active-bg: #242527;
+  --rd-tab-inactive-bg: #353739;
   --rd-island-radius: 0px;
+
+  --rd-color-warning: #fbbf24;
+  --rd-color-success: #34d399;
+  --rd-color-danger: #fb7185;
+  --rd-color-danger-bg: rgba(244, 63, 94, 0.16);
+  --rd-text-on-accent: #ffffff;
+  --rd-text-on-teal: #041316;
+  --rd-sash-grip: rgba(255, 255, 255, 0.78);
+  --rd-backdrop-bg: rgba(5, 7, 12, 0.62);
 }
 
 [data-reddokia-theme="ws-light"] {
-  --rd-shell-bg: #ebecf0;
-  --rd-toolbar-bg: #f7f8fa;
-  --rd-stripe-bg: #f7f8fa;
-  --rd-group-header-bg: #ebecf0;
+  --rd-shell-bg: #e9edf3;
+  --rd-toolbar-bg: #f8fafc;
+  --rd-stripe-bg: #f8fafc;
+  --rd-group-header-bg: #eef1f6;
   --rd-editor-bg: #ffffff;
   --rd-panel-bg: #ffffff;
-  --rd-border: #d3d5db;
-  --rd-accent: #3574f0;
-  --rd-accent-teal: #00959e;
-  --rd-text-main: #1e1f22;
-  --rd-text-muted: #6c707e;
+  --rd-border: #cfd6e2;
+  --rd-accent: #2563eb;
+  --rd-accent-teal: #0891b2;
+  --rd-text-main: #1e293b;
+  --rd-text-muted: #64748b;
   --rd-tab-active-bg: #ffffff;
-  --rd-tab-inactive-bg: #ebecf0;
+  --rd-tab-inactive-bg: #eef1f6;
   --rd-island-radius: 10px;
+
+  --rd-color-warning: #d97706;
+  --rd-color-success: #059669;
+  --rd-color-danger: #e11d48;
+  --rd-color-danger-bg: rgba(225, 29, 72, 0.1);
+  --rd-text-on-accent: #ffffff;
+  --rd-text-on-teal: #ffffff;
+  --rd-sash-grip: rgba(255, 255, 255, 0.92);
+  --rd-backdrop-bg: rgba(15, 23, 42, 0.36);
+
+  --rd-shadow-group:
+    0 2px 8px rgba(15, 23, 42, 0.06),
+    0 1px 2px rgba(15, 23, 42, 0.04);
+  --rd-shadow-group-active:
+    0 4px 14px rgba(37, 99, 235, 0.12),
+    0 0 0 1px color-mix(in srgb, var(--rd-accent) 32%, transparent);
+  --rd-shadow-drawer:
+    0 18px 40px rgba(15, 23, 42, 0.18),
+    0 4px 12px rgba(15, 23, 42, 0.08);
+  --rd-shadow-floating:
+    0 20px 44px rgba(15, 23, 42, 0.2),
+    0 0 0 1px color-mix(in srgb, var(--rd-accent-teal) 38%, transparent);
+  --rd-shadow-floating-active:
+    0 24px 52px rgba(15, 23, 42, 0.26),
+    0 0 0 1.5px color-mix(in srgb, var(--rd-accent-teal) 72%, transparent);
+  --rd-shadow-popover:
+    0 14px 32px rgba(15, 23, 42, 0.16),
+    0 2px 8px rgba(15, 23, 42, 0.08);
+  --rd-shadow-modal: 0 24px 54px rgba(15, 23, 42, 0.24);
+  --rd-shadow-toast: 0 10px 24px rgba(15, 23, 42, 0.2);
 }
 
 [data-reddokia-theme="ws-classic-light"] {
-  --rd-shell-bg: #f2f2f2;
-  --rd-toolbar-bg: #f2f2f2;
-  --rd-stripe-bg: #f2f2f2;
-  --rd-group-header-bg: #e6e6e6;
+  --rd-shell-bg: #f1f5f9;
+  --rd-toolbar-bg: #f8fafc;
+  --rd-stripe-bg: #f8fafc;
+  --rd-group-header-bg: #e8edf4;
   --rd-editor-bg: #ffffff;
-  --rd-panel-bg: #f7f8fa;
-  --rd-border: #d1d1d1;
-  --rd-accent: #2675bf;
-  --rd-accent-teal: #008b94;
-  --rd-text-main: #1e1f22;
-  --rd-text-muted: #6e6e6e;
+  --rd-panel-bg: #f8fafc;
+  --rd-border: #cbd5e1;
+  --rd-accent: #1d4ed8;
+  --rd-accent-teal: #0e7490;
+  --rd-text-main: #0f172a;
+  --rd-text-muted: #64748b;
   --rd-tab-active-bg: #ffffff;
-  --rd-tab-inactive-bg: #e6e6e6;
+  --rd-tab-inactive-bg: #e8edf4;
   --rd-island-radius: 0px;
+
+  --rd-color-warning: #d97706;
+  --rd-color-success: #059669;
+  --rd-color-danger: #e11d48;
+  --rd-color-danger-bg: rgba(225, 29, 72, 0.1);
+  --rd-text-on-accent: #ffffff;
+  --rd-text-on-teal: #ffffff;
+  --rd-sash-grip: rgba(255, 255, 255, 0.92);
+  --rd-backdrop-bg: rgba(15, 23, 42, 0.36);
+
+  --rd-shadow-group: none;
+  --rd-shadow-group-active: 0 0 0 1px color-mix(in srgb, var(--rd-accent) 32%, transparent);
+  --rd-shadow-drawer:
+    0 18px 40px rgba(15, 23, 42, 0.18),
+    0 4px 12px rgba(15, 23, 42, 0.08);
+  --rd-shadow-floating:
+    0 20px 44px rgba(15, 23, 42, 0.2),
+    0 0 0 1px color-mix(in srgb, var(--rd-accent-teal) 38%, transparent);
+  --rd-shadow-floating-active:
+    0 24px 52px rgba(15, 23, 42, 0.26),
+    0 0 0 1.5px color-mix(in srgb, var(--rd-accent-teal) 72%, transparent);
+  --rd-shadow-popover:
+    0 14px 32px rgba(15, 23, 42, 0.16),
+    0 2px 8px rgba(15, 23, 42, 0.08);
+  --rd-shadow-modal: 0 24px 54px rgba(15, 23, 42, 0.24);
+  --rd-shadow-toast: 0 10px 24px rgba(15, 23, 42, 0.2);
 }
 
 /* ============================================================================
- * Semantic Surface & Component Classes (SPEC 24, SPEC 26, SPEC 27)
- * - @layer base / @layer components 계층에 배치하여 Tailwind v4 @layer utilities 클래스
- *   (px-*, py-*, bg-*, text-*, border-*, hover:* 등)가 항상 정상 우선순위로 적용되도록 보장합니다.
+ * Scoped Base Reset & Focus Accessibility (SPEC 27 & SPEC 71)
+ * - @layer base / :where() 대신 .reddokia-root 스코프를 직접 사용하여 외부 호스트 CSS의
+ *   전역 태그 스타일(button, input 등) 침투를 차단합니다.
  * ============================================================================ */
 
-@layer base {
-  .reddokia-root {
-    background-color: var(--rd-shell-bg);
-    color: var(--rd-text-main);
-    font-family: var(--rd-font-sans);
-    font-size: var(--rd-font-size-ui, 13px);
-    line-height: 1.5;
-    letter-spacing: -0.011em;
-    box-sizing: border-box;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
-
-  :where(.reddokia-root) *,
-  :where(.reddokia-root) *::before,
-  :where(.reddokia-root) *::after {
-    box-sizing: border-box;
-    border-width: 0;
-    border-style: solid;
-    border-color: var(--rd-border);
-  }
-
-  :where(.reddokia-root) button,
-  :where(.reddokia-root) input,
-  :where(.reddokia-root) select,
-  :where(.reddokia-root) textarea {
-    font: inherit;
-    color: inherit;
-    background-color: transparent;
-    margin: 0;
-    padding: 0;
-  }
-
-  :where(.reddokia-root) code,
-  :where(.reddokia-root) pre,
-  :where(.reddokia-root) kbd,
-  :where(.reddokia-root) samp {
-    font-family: var(--rd-font-mono);
-    letter-spacing: -0.01em;
-  }
-
-  :where(.reddokia-root) button:not(:disabled),
-  :where(.reddokia-root) [role="button"]:not(:disabled),
-  :where(.reddokia-root) select:not(:disabled),
-  :where(.reddokia-root) summary,
-  :where(.reddokia-root) a[href],
-  :where(.reddokia-root) input[type="range"]:not(:disabled),
-  :where(.reddokia-root) input[type="color"]:not(:disabled),
-  :where(.reddokia-root) input[type="checkbox"]:not(:disabled),
-  :where(.reddokia-root) input[type="radio"]:not(:disabled) {
-    cursor: pointer;
-  }
-
-  :where(.reddokia-root) button:disabled,
-  :where(.reddokia-root) [role="button"]:disabled,
-  :where(.reddokia-root) select:disabled,
-  :where(.reddokia-root) input:disabled {
-    cursor: not-allowed;
-  }
+.reddokia-root {
+  background-color: var(--rd-shell-bg);
+  color: var(--rd-text-main);
+  font-family: var(--rd-font-sans);
+  font-size: var(--rd-font-size-ui, 13px);
+  line-height: 1.5;
+  letter-spacing: -0.011em;
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-@layer components {
-  .reddokia-stage {
-    background-color: var(--rd-shell-bg);
-  }
-
-  .ws-themed-header {
-    background-color: var(--rd-toolbar-bg);
-    border-color: var(--rd-border);
-    color: var(--rd-text-main);
-  }
-
-  .ws-themed-stripe {
-    background-color: var(--rd-stripe-bg);
-    border-color: var(--rd-border);
-  }
-
-  .ws-themed-group {
-    background-color: var(--rd-panel-bg);
-    border-color: var(--rd-border);
-    border-radius: var(--rd-island-radius);
-  }
-
-  .ws-themed-tabbar {
-    background-color: var(--rd-group-header-bg);
-    border-color: var(--rd-border);
-  }
-
-  .ws-themed-editor {
-    background-color: var(--rd-editor-bg);
-    color: var(--rd-text-main);
-  }
-
-  .ws-themed-popover {
-    background-color: var(--rd-panel-bg);
-    border-color: var(--rd-border);
-    color: var(--rd-text-main);
-  }
-
-  .ws-themed-muted {
-    color: var(--rd-text-muted);
-  }
-
-  .reddokia-view-frame {
-    border-bottom-left-radius: var(--rd-island-radius);
-    border-bottom-right-radius: var(--rd-island-radius);
-  }
-
-  .rd-tab-badge {
-    background-color: color-mix(in srgb, var(--rd-accent) 16%, transparent);
-    color: var(--rd-accent-teal);
-    font-family: var(--rd-font-mono);
-    font-size: var(--rd-font-size-badge, 11px);
-  }
+.reddokia-root *,
+.reddokia-root *::before,
+.reddokia-root *::after {
+  box-sizing: border-box;
 }
 
-/* 탭(Tab) 활성/비활성 상태 순수 CSS 선택자 규칙 */
+.reddokia-root > header button,
+.reddokia-root > footer button,
+.reddokia-root .rd-workbench__body > aside button,
+.reddokia-root .rd-tabbar button,
+.reddokia-root .rd-popout__header button,
+.reddokia-root .rd-context-menu button,
+.reddokia-root .rd-palette button,
+.reddokia-root .rd-palette input,
+.reddokia-root .rd-tab__rename-input {
+  font-family: inherit;
+  color: inherit;
+  background-color: transparent;
+  border-width: 0;
+  border-style: solid;
+  border-color: var(--rd-border);
+  margin: 0;
+  padding: 0;
+}
+
+.reddokia-root code,
+.reddokia-root pre,
+.reddokia-root kbd,
+.reddokia-root samp {
+  font-family: var(--rd-font-mono);
+  letter-spacing: -0.01em;
+}
+
+.reddokia-root button:not(:disabled),
+.reddokia-root [role="button"]:not(:disabled),
+.reddokia-root [role="tab"],
+.reddokia-root select:not(:disabled),
+.reddokia-root summary,
+.reddokia-root a[href],
+.reddokia-root input[type="range"]:not(:disabled),
+.reddokia-root input[type="color"]:not(:disabled),
+.reddokia-root input[type="checkbox"]:not(:disabled),
+.reddokia-root input[type="radio"]:not(:disabled) {
+  cursor: pointer;
+}
+
+.reddokia-root button:disabled,
+.reddokia-root [role="button"]:disabled,
+.reddokia-root select:disabled,
+.reddokia-root input:disabled {
+  cursor: not-allowed;
+}
+
+/* SPEC 71: 전역 키보드 내비게이션 포커스 링 (:focus-visible) */
+.reddokia-root button:focus-visible,
+.reddokia-root [role="tab"]:focus-visible {
+  outline: 2px solid var(--rd-accent-teal);
+  outline-offset: -2px;
+}
+
+/* ============================================================================
+ * Semantic Surface & Tab State Classes (SPEC 24, SPEC 26, SPEC 71)
+ * ============================================================================ */
+
+.reddokia-stage {
+  background-color: var(--rd-shell-bg);
+}
+
+.ws-themed-header {
+  background-color: var(--rd-toolbar-bg);
+  border-color: var(--rd-border);
+  color: var(--rd-text-main);
+}
+
+.ws-themed-stripe {
+  background-color: var(--rd-stripe-bg);
+  border-color: var(--rd-border);
+}
+
+.ws-themed-group {
+  background-color: var(--rd-panel-bg);
+  border-color: var(--rd-border);
+  border-radius: var(--rd-island-radius);
+}
+
+.ws-themed-tabbar {
+  background-color: var(--rd-group-header-bg);
+  border-color: var(--rd-border);
+}
+
+.ws-themed-editor {
+  background-color: var(--rd-editor-bg);
+  color: var(--rd-text-main);
+}
+
+.ws-themed-popover {
+  background-color: var(--rd-panel-bg);
+  border-color: var(--rd-border);
+  color: var(--rd-text-main);
+}
+
+.ws-themed-muted {
+  color: var(--rd-text-muted);
+}
+
+.reddokia-view-frame {
+  border-bottom-left-radius: var(--rd-island-radius);
+  border-bottom-right-radius: var(--rd-island-radius);
+}
+
+/* 탭(Tab) 활성/비활성 상태 순수 CSS 선택자 규칙 (그리드, 플로팅, 팝아웃 공통) */
+.rd-tab,
 [data-reddokia-tab="true"] {
   background-color: transparent;
   color: var(--rd-text-muted);
@@ -216,11 +317,14 @@
   letter-spacing: -0.01em;
 }
 
+.rd-tab:hover:not(.rd-tab--active):not([aria-selected="true"]),
 [data-reddokia-tab="true"]:hover:not([aria-selected="true"]) {
-  background-color: color-mix(in srgb, var(--rd-tab-active-bg) 45%, transparent);
+  background-color: color-mix(in srgb, var(--rd-tab-active-bg) 52%, transparent);
   color: var(--rd-text-main);
 }
 
+.rd-tab.rd-tab--active,
+.rd-tab[aria-selected="true"],
 [data-reddokia-tab="true"][aria-selected="true"] {
   background-color: var(--rd-tab-active-bg);
   color: var(--rd-text-main);
@@ -245,15 +349,6 @@
 .rd-tablist-scroll[data-can-scroll-left="true"][data-can-scroll-right="true"] {
   -webkit-mask-image: linear-gradient(to right, transparent 0px, #000 20px, #000 calc(100% - 20px), transparent 100%);
   mask-image: linear-gradient(to right, transparent 0px, #000 20px, #000 calc(100% - 20px), transparent 100%);
-}
-
-.rd-drop-preview {
-  transition:
-    top 130ms cubic-bezier(0.22, 1, 0.36, 1),
-    left 130ms cubic-bezier(0.22, 1, 0.36, 1),
-    width 130ms cubic-bezier(0.22, 1, 0.36, 1),
-    height 130ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: top, left, width, height;
 }
 
 /* ============================================================================
@@ -281,4 +376,28 @@
   box-shadow: 0 0 12px color-mix(in srgb, var(--rd-accent-teal) 50%, transparent);
 }
 
+/* ============================================================================
+ * SPEC 71: Micro-Interaction Keyframes (Popover, Modal, Toast Entrance)
+ * ============================================================================ */
 
+@keyframes rd-popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes rd-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

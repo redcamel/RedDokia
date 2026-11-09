@@ -8,6 +8,7 @@ import {
   Layers,
   Maximize2,
   Minimize2,
+  Minus,
   Pin,
   Rows,
   X
@@ -239,6 +240,12 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                           e.preventDefault();
                           setRenamingViewId(null);
                         }
+                      }}
+                      style={{
+                        width: `${Math.max(
+                          88,
+                          Math.min(184, renameDraft.length * 7.5 + 22)
+                        )}px`
                       }}
                       className="rd-tab__rename-input"
                     />
@@ -638,7 +645,7 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
               className="rd-tabbar__icon-btn ws-themed-muted"
               title={localeStrings?.collapsePanelTooltip || '패널 접기'}
             >
-              <Minimize2 className="rd-icon-sm" />
+              <Minus className="rd-icon-sm" />
             </button>
           )}
         </div>
@@ -652,9 +659,15 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
             })
           ) : (
             <div className="ws-themed-popover rd-group__empty-card">
+              <div className="rd-group__empty-icon">
+                <Layers className="rd-icon-md" />
+              </div>
               <div className="rd-group__empty-title">
                 {localeStrings?.emptyCenterMessage ||
                   '모든 문서를 닫아도 중앙 컨텐츠 공간은 항상 유지됩니다'}
+              </div>
+              <div className="rd-group__empty-desc">
+                탭을 이 영역으로 드래그하여 도킹하거나 상단 메뉴에서 새 뷰를 열어보세요.
               </div>
             </div>
           )}

@@ -1,5 +1,5 @@
 /* ============================================================================
- * SPEC 39: RedDokia Shell & Bars Pure Scoped Stylesheet (rd-shell.css)
+ * SPEC 39 & SPEC 71: RedDokia Shell & Bars Pure Scoped Stylesheet (rd-shell.css)
  * - 대상: RedDokiaWorkbench, WorkbenchTopBar, WorkbenchEdgeBar, WorkbenchStatusBar, ViewIcon
  * - 외부 호스트 CSS와 충돌하지 않도록 모든 클래스를 .rd-* 고유 네임스페이스로 격리합니다.
  * ============================================================================ */
@@ -50,15 +50,15 @@
 }
 
 .rd-icon-amber {
-  color: #fbbf24;
+  color: var(--rd-color-warning);
 }
 
 .rd-icon-emerald {
-  color: #34d399;
+  color: var(--rd-color-success);
 }
 
 .rd-icon-danger {
-  color: #fb7185;
+  color: var(--rd-color-danger);
 }
 
 .rd-truncate {
@@ -70,12 +70,14 @@
 .rd-kbd {
   display: inline-flex;
   align-items: center;
-  padding: 2px 6px;
-  border-radius: 4px;
+  padding: 2.5px 6px;
+  border-radius: 5px;
   background-color: var(--rd-group-header-bg);
+  border: 1px solid color-mix(in srgb, var(--rd-border) 70%, transparent);
   color: var(--rd-text-muted);
   font-family: var(--rd-font-mono);
-  font-size: 10px;
+  font-size: 11px;
+  font-weight: 500;
   line-height: 1;
   flex-shrink: 0;
 }
@@ -88,13 +90,13 @@
 .rd-divider-v {
   display: inline-block;
   width: 1px;
-  height: 12px;
+  height: 13px;
   background-color: var(--rd-border);
   flex-shrink: 0;
 }
 
 .rd-divider-h {
-  margin: 4px 6px;
+  margin: 5px 6px;
   border-top: 1px solid var(--rd-border);
 }
 
@@ -140,19 +142,20 @@
 
 .rd-toast {
   position: fixed;
-  bottom: 36px;
-  right: 16px;
+  bottom: 40px;
+  right: 18px;
   z-index: 400;
-  padding: 8px 14px;
-  border-radius: 8px;
+  padding: 9px 15px;
+  border-radius: 9px;
   background-color: var(--rd-accent);
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 500;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38);
+  color: var(--rd-text-on-accent);
+  font-size: 12.5px;
+  font-weight: 600;
+  box-shadow: var(--rd-shadow-toast);
   display: flex;
   align-items: center;
   gap: 8px;
+  animation: rd-toast-in 150ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* --- Workbench TopBar --- */
@@ -189,13 +192,13 @@
   font-size: 11px;
   font-weight: 900;
   color: #ffffff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
   flex-shrink: 0;
 }
 
 .rd-topbar__title {
-  font-weight: 600;
-  font-size: 13px;
+  font-weight: 650;
+  font-size: 13.5px;
   letter-spacing: -0.02em;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -228,18 +231,19 @@
   display: flex;
   align-items: center;
   color: var(--rd-text-muted);
+  font-weight: 500;
   transition: background-color 150ms ease, color 150ms ease;
 }
 
 .rd-topbar__menu-btn:hover {
   color: var(--rd-text-main);
-  background-color: color-mix(in srgb, var(--rd-border) 40%, transparent);
+  background-color: color-mix(in srgb, var(--rd-border) 45%, transparent);
 }
 
 .rd-topbar__menu-btn--open {
   background-color: color-mix(in srgb, var(--rd-accent) 16%, transparent);
   color: var(--rd-accent);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .rd-topbar__dropdown {
@@ -247,20 +251,23 @@
   left: 0;
   top: 100%;
   margin-top: 6px;
-  min-width: 232px;
-  border-radius: 12px;
+  min-width: 244px;
+  max-height: min(380px, 72vh);
+  overflow-y: auto;
+  border-radius: 10px;
   border: 1px solid var(--rd-border);
   background-color: var(--rd-panel-bg);
   color: var(--rd-text-main);
-  box-shadow: 0 20px 38px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--rd-shadow-popover);
   padding: 6px;
   z-index: 300;
   font-size: 12.5px;
+  animation: rd-popover-in 120ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .rd-topbar__dropdown-item {
   width: 100%;
-  padding: 6px 10px;
+  padding: 7px 10px;
   border-radius: 6px;
   text-align: left;
   display: flex;
@@ -271,7 +278,7 @@
 }
 
 .rd-topbar__dropdown-item:hover:not(:disabled) {
-  background-color: color-mix(in srgb, var(--rd-accent) 15%, transparent);
+  background-color: color-mix(in srgb, var(--rd-accent) 14%, transparent);
 }
 
 .rd-topbar__dropdown-item:disabled {
@@ -279,13 +286,13 @@
 }
 
 .rd-topbar__dropdown-item--danger {
-  color: #fb7185;
+  color: var(--rd-color-danger);
   justify-content: flex-start;
   gap: 8px;
 }
 
 .rd-topbar__dropdown-item--danger:hover:not(:disabled) {
-  background-color: rgba(244, 63, 94, 0.15);
+  background-color: var(--rd-color-danger-bg);
 }
 
 .rd-topbar__dropdown-label {
@@ -311,13 +318,13 @@
   justify-content: space-between;
   gap: 12px;
   height: 28px;
-  width: 192px;
+  width: 196px;
   padding: 0 10px;
   border-radius: 6px;
   border: 1px solid var(--rd-border);
   background-color: var(--rd-editor-bg);
   color: var(--rd-text-muted);
-  font-size: 12px;
+  font-size: 12.5px;
   transition: border-color 150ms ease, color 150ms ease;
 }
 
@@ -329,7 +336,7 @@
 
 @media (min-width: 1024px) {
   .rd-topbar__search-btn {
-    width: 240px;
+    width: 244px;
   }
 }
 
@@ -373,8 +380,9 @@
 .rd-topbar__theme-btn--active,
 .rd-topbar__theme-btn--active:hover {
   background-color: var(--rd-accent);
-  color: #ffffff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  color: var(--rd-text-on-accent);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
 }
 
 .rd-topbar__history-group {
@@ -390,8 +398,8 @@
 }
 
 .rd-topbar__icon-btn {
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border-radius: 6px;
   border: 1px solid var(--rd-border);
   background-color: var(--rd-editor-bg);
@@ -477,7 +485,7 @@
 
 .rd-edgebar__btn:hover {
   color: var(--rd-text-main);
-  background-color: color-mix(in srgb, var(--rd-border) 40%, transparent);
+  background-color: color-mix(in srgb, var(--rd-border) 45%, transparent);
 }
 
 .rd-edgebar__btn--active,
@@ -490,7 +498,7 @@
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  width: 2.5px;
+  width: 3px;
   height: 16px;
   border-radius: 999px;
   background-color: var(--rd-accent);
@@ -506,7 +514,7 @@
 
 /* --- Workbench StatusBar --- */
 .rd-statusbar {
-  height: var(--rd-statusbar-height, 24px);
+  height: var(--rd-statusbar-height, 28px);
   border-top: 1px solid var(--rd-border);
   background-color: var(--rd-toolbar-bg);
   color: var(--rd-text-main);
@@ -514,7 +522,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 11.5px;
+  font-size: 12px;
   flex-shrink: 0;
   z-index: 30;
   user-select: none;
@@ -523,33 +531,33 @@
 .rd-statusbar__left {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
 }
 
 .rd-statusbar__bottom-btn {
-  height: 18px;
-  padding: 0 6px;
-  border-radius: 4px;
+  height: 21px;
+  padding: 0 8px;
+  border-radius: 5px;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   font-family: var(--rd-font-mono);
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--rd-text-muted);
   transition: background-color 150ms ease, color 150ms ease;
 }
 
 .rd-statusbar__bottom-btn:hover {
   color: var(--rd-text-main);
-  background-color: color-mix(in srgb, var(--rd-border) 40%, transparent);
+  background-color: color-mix(in srgb, var(--rd-border) 45%, transparent);
 }
 
 .rd-statusbar__bottom-btn--active,
 .rd-statusbar__bottom-btn--active:hover {
-  background-color: color-mix(in srgb, var(--rd-accent) 20%, transparent);
+  background-color: color-mix(in srgb, var(--rd-accent) 18%, transparent);
   color: var(--rd-accent);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .rd-statusbar__bottom-tabs {
@@ -559,13 +567,13 @@
 }
 
 .rd-statusbar__bottom-tab {
-  height: 18px;
-  padding: 0 6px;
-  border-radius: 4px;
+  height: 21px;
+  padding: 0 8px;
+  border-radius: 5px;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  font-size: 11px;
+  gap: 5px;
+  font-size: 11.5px;
   color: var(--rd-text-muted);
   transition: background-color 140ms ease, color 140ms ease;
 }
@@ -583,7 +591,7 @@
 }
 
 .rd-statusbar__bottom-tab-label {
-  max-width: 96px;
+  max-width: 112px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -596,24 +604,29 @@
 }
 
 .rd-statusbar__popout-btn {
-  height: 18px;
-  padding: 0 6px;
-  border-radius: 4px;
-  background-color: color-mix(in srgb, var(--rd-accent-teal) 16%, transparent);
-  border: 1px solid color-mix(in srgb, var(--rd-accent-teal) 40%, transparent);
+  height: 21px;
+  padding: 0 8px;
+  border-radius: 5px;
+  background-color: color-mix(in srgb, var(--rd-accent-teal) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--rd-accent-teal) 38%, transparent);
   color: var(--rd-accent-teal);
   font-family: var(--rd-font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
+  transition: background-color 140ms ease;
+}
+
+.rd-statusbar__popout-btn:hover {
+  background-color: color-mix(in srgb, var(--rd-accent-teal) 24%, transparent);
 }
 
 .rd-statusbar__active-info {
   display: none;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   color: var(--rd-text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -627,13 +640,14 @@
 }
 
 .rd-statusbar__active-label {
-  font-size: 11px;
-  opacity: 0.75;
+  font-size: 11.5px;
+  opacity: 0.8;
 }
 
 .rd-statusbar__active-title {
   color: var(--rd-text-main);
-  font-weight: 500;
+  font-weight: 600;
+  font-size: 12px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -643,8 +657,9 @@
   display: none;
   align-items: center;
   gap: 4px;
-  color: #10b981;
-  font-weight: 500;
+  color: var(--rd-color-success);
+  font-weight: 600;
+  font-size: 11.5px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -667,7 +682,7 @@
   gap: 10px;
   flex-shrink: 0;
   font-family: var(--rd-font-mono);
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--rd-text-muted);
   font-variant-numeric: tabular-nums;
 }

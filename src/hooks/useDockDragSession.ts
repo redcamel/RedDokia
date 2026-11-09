@@ -292,11 +292,19 @@ export function useDockDragSession({
           ) {
             previewEl.style.display = 'none';
           } else {
-            previewEl.style.display = 'flex';
+            const wasHidden = previewEl.style.display === 'none';
+            if (wasHidden) {
+              previewEl.style.transition = 'none';
+            }
             previewEl.style.top = `${hit.previewRect.top}px`;
             previewEl.style.left = `${hit.previewRect.left}px`;
             previewEl.style.width = `${hit.previewRect.width}px`;
             previewEl.style.height = `${hit.previewRect.height}px`;
+            previewEl.style.display = 'flex';
+            if (wasHidden) {
+              void previewEl.offsetWidth;
+              previewEl.style.transition = '';
+            }
 
             if (labelEl) {
               labelEl.style.display = 'inline-block';
