@@ -75,6 +75,7 @@ export interface TabContextMenuProps {
   onPromotePreviewView?: (viewId: string) => void;
   isFloatingGroup?: boolean;
   groupTabCount?: number;
+  groupViews?: string[];
   getTabContextMenuItems?: (
     props: RedDokiaTabContextMenuProps
   ) => RedDokiaTabContextMenuItem[];
@@ -98,11 +99,28 @@ export function TabContextMenu({
   onPromotePreviewView,
   isFloatingGroup,
   groupTabCount,
+  groupViews,
   getTabContextMenuItems
 }: TabContextMenuProps) {
   const isFloating = isFloatingGroup ?? menu.groupId.startsWith('float-');
-  const hasMultiTabs = (groupTabCount ?? 0) > 1;
+  const hasMultiTabs = (groupTabCount ?? groupViews?.length ?? 0) > 1;
   const viewSpec = views[menu.viewId];
+
+  const isClosableTab = (id: string) => {
+    const spec = views[id];
+    return !spec?.pinned && spec?.closable !== false;
+  };
+  const pivotIdx = groupViews ? groupViews.indexOf(menu.viewId) : -1;
+  const canCloseOthers = groupViews
+    ? groupViews.some(id => id !== menu.viewId && isClosableTab(id))
+    : hasMultiTabs;
+  const canCloseToRight = groupViews
+    ? pivotIdx >= 0 && groupViews.slice(pivotIdx + 1).some(isClosableTab)
+    : hasMultiTabs;
+  const canCloseSaved = groupViews
+    ? groupViews.some(id => !views[id]?.dirty && isClosableTab(id))
+    : true;
+  const canCloseAll = groupViews ? groupViews.some(isClosableTab) : true;
   const customItems = getTabContextMenuItems
     ? getTabContextMenuItems({
         viewId: menu.viewId,
@@ -255,7 +273,7 @@ export function TabContextMenu({
       )}
       <button
         type="button"
-        disabled={!hasMultiTabs}
+        disabled={!canCloseOthers}
         onClick={() => {
           closeOtherViewsInGroup(menu.groupId, menu.viewId);
           onCloseMenu();
@@ -270,7 +288,7 @@ export function TabContextMenu({
       {closeViewsToRightInGroup && (
         <button
           type="button"
-          disabled={!hasMultiTabs}
+          disabled={!canCloseToRight}
           onClick={() => {
             closeViewsToRightInGroup(menu.groupId, menu.viewId);
             onCloseMenu();
@@ -287,6 +305,7 @@ export function TabContextMenu({
       {closeSavedViewsInGroup && (
         <button
           type="button"
+          disabled={!canCloseSaved}
           onClick={() => {
             closeSavedViewsInGroup(menu.groupId);
             onCloseMenu();
@@ -303,6 +322,7 @@ export function TabContextMenu({
       {closeAllViewsInGroup && (
         <button
           type="button"
+          disabled={!canCloseAll}
           onClick={() => {
             closeAllViewsInGroup(menu.groupId);
             onCloseMenu();
@@ -437,7 +457,11 @@ export function TabContextMenu({
       <button
         type="button"
         onClick={() => {
-          toggleMaximizeGroup(menu.groupId);
+          if (isFloating) {
+            controller.toggleFloatingMaximize(menu.groupId);
+          } else {
+            toggleMaximizeGroup(menu.groupId);
+          }
           onCloseMenu();
         }}
         className="rd-context-menu__item"
@@ -446,7 +470,9 @@ export function TabContextMenu({
         <span>
           {localeStrings?.maximizeRestoreGroup || '그룹 최대화 / 복원'}
         </span>
-        <span className="rd-context-menu__shortcut">Shift+Esc</span>
+        {!isFloating && (
+          <span className="rd-context-menu__shortcut">Shift+Esc</span>
+        )}
       </button>
 
       {customItems && customItems.length > 0 && (

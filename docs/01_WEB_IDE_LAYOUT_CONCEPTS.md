@@ -30,7 +30,8 @@
 
 - 사용자는 어떤 탭이든 드래그하여 좌/우/하단 EdgeBar 슬롯 위에 드롭함으로써 즉시 도구 창(Tool Window)으로 전환할 수 있습니다.
 - 탭 드래그 세션 중에는 좌/우 EdgeBar 버킷(`.rd-edgebar__bucket--droppable`)과 하단 StatusBar의 `Bottom` 버튼(`.rd-statusbar__bottom-btn--droppable`)에 점선 드롭 슬롯 가이드라인이 자동 표시되며, 상/하단 버킷 중 한쪽이 비어 있을 때는 불필요한 중앙 구분선(`.rd-edgebar__sep`)을 숨겨 깔끔한 외관을 유지합니다 (`SPEC 72, 73`).
-- 각 Edge 슬롯은 그리드 고정 분할(Grid Push) 모드와 오버레이 서랍(Slide-Over Drawer) 모드로 즉시 전환할 수 있으며, Slide-Over Drawer는 활성화 시에도 고유의 Teal 시맨틱 보더(`--rd-accent-teal`)를 유지하고 배경 크롬(`z-28`)과 헤더/리사이즈 핸들(`z-30+`)이 분리되어 뷰 콘텐츠(`z-29`)에 가려지지 않습니다 (`SPEC 34, 72, 73`).
+- 각 Edge 슬롯은 그리드 고정 분할(Grid Push) 모드와 오버레이 서랍(Slide-Over Drawer) 모드로 즉시 전환할 수 있으며, Slide-Over Drawer는 활성화 시에도 고유의 Teal 시맨틱 보더(`--rd-accent-teal`)와 활성 탭 액센트를 유지하고 배경 크롬(`z-28`)과 헤더/리사이즈 핸들(`z-30+`)이 분리되어 뷰 콘텐츠(`z-29`)에 가려지지 않습니다 (`SPEC 34, 72, 73, 75`).
+- 좌/우 EdgeBar 버튼과 하단 StatusBar의 `Bottom` 버튼에는 해당 슬롯이 Slide-Over Drawer 모드일 때 Teal 인디케이터와 코너 도트(`.rd-edgebar__drawer-dot`, `.rd-statusbar__drawer-dot`)가 표시되며, 하단 탭 버튼(`.rd-statusbar__bottom-tab`)에는 각 뷰의 `badge` 및 `dirty` 도트가 함께 렌더링됩니다 (`SPEC 74, 75`).
 
 ---
 

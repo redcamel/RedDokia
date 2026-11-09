@@ -14,6 +14,7 @@ import { ViewIcon } from './ViewIcon';
 export interface WorkbenchStatusBarProps {
   showEdgeBars: boolean;
   bottomBarEnabled: boolean;
+  edgeDrawerSlots?: Partial<Record<EdgeSlot, boolean>>;
   edgeGroups: EdgeGroupsScanResult;
   edgeBucketDomRefs: React.MutableRefObject<Record<EdgeSlot, HTMLElement | null>>;
   views?: Record<string, RedDokiaViewSpec>;
@@ -41,6 +42,7 @@ export interface WorkbenchStatusBarProps {
 export function WorkbenchStatusBar({
   showEdgeBars,
   bottomBarEnabled,
+  edgeDrawerSlots,
   edgeGroups,
   edgeBucketDomRefs,
   views,
@@ -61,6 +63,7 @@ export function WorkbenchStatusBar({
 }: WorkbenchStatusBarProps) {
   const bottomGroup = edgeGroups.bottom;
   const isBottomOpen = Boolean(bottomGroup && !bottomGroup.collapsed);
+  const isBottomDrawer = Boolean(edgeDrawerSlots?.bottom);
   const bottomLabel = localeStrings?.statusBarBottom || 'Bottom';
   const activeLabel = localeStrings?.statusBarActive || 'Active';
   const panelsLabel = localeStrings?.statusBarPanels || 'Panels';
@@ -76,14 +79,24 @@ export function WorkbenchStatusBar({
               }}
               type="button"
               onClick={() => toggleEdgeSlot('bottom')}
+              title={`${bottomLabel}${isBottomDrawer ? ' (Drawer)' : ''}`}
               className={`rd-statusbar__bottom-btn ${
                 isBottomOpen ? 'rd-statusbar__bottom-btn--active' : 'ws-themed-muted'
-              } ${isDraggingTab ? 'rd-statusbar__bottom-btn--droppable' : ''}`}
+              } ${isBottomDrawer ? 'rd-statusbar__bottom-btn--drawer' : ''} ${
+                isDraggingTab ? 'rd-statusbar__bottom-btn--droppable' : ''
+              }`}
             >
-              <Terminal className="rd-icon-xs rd-icon-accent" />
+              <Terminal
+                className={`rd-icon-xs ${
+                  isBottomDrawer ? 'rd-icon-teal' : 'rd-icon-accent'
+                }`}
+              />
               <span>
                 {bottomLabel} ({bottomGroup ? bottomGroup.views.length : 0})
               </span>
+              {isBottomDrawer && !isBottomOpen && (
+                <span className="rd-statusbar__drawer-dot" />
+              )}
             </button>
             {bottomGroup && bottomGroup.views.length > 0 && (
               <div className="rd-statusbar__bottom-tabs" role="group" aria-label={bottomLabel}>
@@ -119,6 +132,14 @@ export function WorkbenchStatusBar({
                       <span className="rd-statusbar__bottom-tab-label">
                         {spec?.title || vId}
                       </span>
+                      {spec?.badge !== undefined && spec.badge !== '' && (
+                        <span className="rd-statusbar__bottom-tab-badge">
+                          {spec.badge}
+                        </span>
+                      )}
+                      {spec?.dirty && (
+                        <span className="rd-statusbar__bottom-tab-dirty" />
+                      )}
                     </button>
                   );
                 })}

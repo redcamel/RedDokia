@@ -38,6 +38,13 @@ export const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
   lockedGroupTooltip: '외부 탭 드롭 잠금 활성화됨 (Locked Group)',
   emptyCenterMessage:
     '모든 문서를 닫아도 중앙 컨텐츠 공간은 항상 유지됩니다',
+  emptyCenterSubMessage:
+    '탭을 이 영역으로 드래그하여 도킹하거나 상단 메뉴에서 새 뷰를 열어보세요.',
+  drawerResizeTooltip: '드래그하여 Slide-Over 드로어 크기 조절 (120fps Direct-DOM)',
+  sashResizeTooltip:
+    '드래그 또는 포커스 후 방향키(←/→/↑/↓)로 크기 조절 · 더블클릭/Enter로 균등 분할',
+  cornerSashResizeTooltip:
+    '드래그하여 가로·세로 동시 리사이즈 (2D Corner) · 더블클릭하여 십자 균등 분할',
 
   // Tab Context Menu
   keepOpenPreview: '정규 탭으로 유지 (Keep Open)',
@@ -62,6 +69,8 @@ export const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
   // Command Palette
   palettePlaceholder: '명령어, 뷰 이름, 테마 검색... (Enter 실행, Esc 닫기)',
   paletteEmpty: '일치하는 명령어가 없습니다.',
+  paletteClearTooltip: '검색어 지우기',
+  paletteFooterHint: '↑↓ 이동 · Enter 실행 · Esc 닫기',
 
   // Floating & Popout
   popoutButton: 'Pop-out',
@@ -71,6 +80,7 @@ export const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
   expandFloatingTooltip: '플로팅 창 펼치기 (Expand)',
   maximizeFloatingTooltip: '플로팅 창 최대화 (Maximize)',
   restoreFloatingTooltip: '플로팅 창 크기 복원 (Restore)',
+  floatingResizeTooltip: '드래그하여 플로팅 창 크기 조절 (8방향 지원)',
 
   // StatusBar
   statusBarActive: 'Active',
@@ -122,6 +132,13 @@ export const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
   lockedGroupTooltip: 'External tab drop locked (Locked Group)',
   emptyCenterMessage:
     'Center document area remains preserved even when all tabs are closed',
+  emptyCenterSubMessage:
+    'Drag a tab here to dock, or open a view from the top menu.',
+  drawerResizeTooltip: 'Drag to resize Slide-Over Drawer (120fps Direct-DOM)',
+  sashResizeTooltip:
+    'Drag or use Arrow keys (←/→/↑/↓) when focused to resize · Double-click/Enter to equalize',
+  cornerSashResizeTooltip:
+    'Drag to resize both axes simultaneously (2D Corner) · Double-click to equalize',
 
   // Tab Context Menu
   keepOpenPreview: 'Keep Open',
@@ -147,6 +164,8 @@ export const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
   palettePlaceholder:
     'Search commands, views, themes... (Enter to run, Esc to close)',
   paletteEmpty: 'No matching commands found.',
+  paletteClearTooltip: 'Clear search query',
+  paletteFooterHint: '↑↓ Navigate · Enter Run · Esc Close',
 
   // Floating & Popout
   popoutButton: 'Pop-out',
@@ -156,6 +175,7 @@ export const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
   expandFloatingTooltip: 'Expand Floating Window',
   maximizeFloatingTooltip: 'Maximize Floating Window',
   restoreFloatingTooltip: 'Restore Floating Window',
+  floatingResizeTooltip: 'Drag to resize Floating Window (8-way)',
 
   // StatusBar
   statusBarActive: 'Active',

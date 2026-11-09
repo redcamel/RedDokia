@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Command } from 'lucide-react';
+import { Command, X } from 'lucide-react';
 import type { RedDokiaCommandItem, RedDokiaLocaleStrings } from '../types';
 
 export interface CommandPaletteModalProps {
@@ -38,6 +38,9 @@ export function CommandPaletteModal({
       className="rd-modal-backdrop"
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Command Palette"
         onClick={e => e.stopPropagation()}
         className="ws-themed-popover rd-palette"
       >
@@ -51,7 +54,11 @@ export function CommandPaletteModal({
               setSelectedIdx(0);
             }}
             onKeyDown={e => {
-              if (e.key === 'ArrowDown') {
+              if (e.key === 'Escape') {
+                e.preventDefault();
+                e.stopPropagation();
+                onClose();
+              } else if (e.key === 'ArrowDown') {
                 e.preventDefault();
                 setSelectedIdx(i =>
                   filteredCommands.length > 0
@@ -77,9 +84,22 @@ export function CommandPaletteModal({
             }
             className="rd-palette__input"
           />
+          {query.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setQuery('');
+                setSelectedIdx(0);
+              }}
+              title={localeStrings?.paletteClearTooltip || '검색어 지우기'}
+              className="rd-palette__clear-btn ws-themed-muted"
+            >
+              <X className="rd-icon-xs" />
+            </button>
+          )}
           <kbd className="rd-kbd">ESC</kbd>
         </div>
-        <div ref={listRef} className="rd-palette__list">
+        <div ref={listRef} role="listbox" className="rd-palette__list">
           {filteredCommands.length === 0 ? (
             <div className="rd-palette__empty">
               {localeStrings?.paletteEmpty || '일치하는 명령어가 없습니다.'}
@@ -89,6 +109,8 @@ export function CommandPaletteModal({
               <button
                 key={cmd.id}
                 type="button"
+                role="option"
+                aria-selected={idx === selectedIdx}
                 data-palette-selected={idx === selectedIdx ? 'true' : undefined}
                 onMouseEnter={() => setSelectedIdx(idx)}
                 onClick={() => {
@@ -115,6 +137,13 @@ export function CommandPaletteModal({
               </button>
             ))
           )}
+        </div>
+        <div className="rd-palette__footer ws-themed-muted">
+          <span>
+            {localeStrings?.paletteFooterHint ||
+              '↑↓ 이동 · Enter 실행 · Esc 닫기'}
+          </span>
+          <span className="rd-palette__count">{filteredCommands.length}</span>
         </div>
       </div>
     </div>

@@ -90,6 +90,20 @@
 
   --rd-shadow-group: none;
   --rd-shadow-group-active: 0 0 0 1px color-mix(in srgb, var(--rd-accent) 32%, transparent);
+  --rd-shadow-drawer:
+    0 22px 48px rgba(0, 0, 0, 0.56),
+    0 0 0 1px rgba(0, 0, 0, 0.32);
+  --rd-shadow-floating:
+    0 24px 52px rgba(0, 0, 0, 0.58),
+    0 0 0 1px color-mix(in srgb, var(--rd-accent-teal) 32%, transparent);
+  --rd-shadow-floating-active:
+    0 28px 60px rgba(0, 0, 0, 0.66),
+    0 0 0 1.5px color-mix(in srgb, var(--rd-accent-teal) 68%, transparent);
+  --rd-shadow-popover:
+    0 18px 38px rgba(0, 0, 0, 0.48),
+    0 4px 12px rgba(0, 0, 0, 0.28);
+  --rd-shadow-modal: 0 28px 64px rgba(0, 0, 0, 0.62);
+  --rd-shadow-toast: 0 12px 28px rgba(0, 0, 0, 0.42);
 }
 
 [data-reddokia-theme="ws-light"] {
@@ -253,9 +267,10 @@
   cursor: not-allowed;
 }
 
-/* SPEC 71: 전역 키보드 내비게이션 포커스 링 (:focus-visible) */
+/* SPEC 71 & 75: 전역 키보드 내비게이션 포커스 링 (:focus-visible) */
 .reddokia-root button:focus-visible,
-.reddokia-root [role="tab"]:focus-visible {
+.reddokia-root [role="tab"]:focus-visible,
+.reddokia-root [role="menuitem"]:focus-visible {
   outline: 2px solid var(--rd-accent-teal);
   outline-offset: -2px;
 }
@@ -366,6 +381,16 @@
   color: var(--rd-text-main);
   border-top-color: var(--rd-accent);
   font-weight: 600;
+}
+
+/* SPEC 75: 오버레이/분리 표면(Floating, Slide-Over Drawer, Pop-out) 내부 활성 탭의 Teal 시맨틱 액센트 일관성 */
+.rd-group--floating .rd-tab.rd-tab--active,
+.rd-group--floating .rd-tab[aria-selected="true"],
+.rd-group--drawer .rd-tab.rd-tab--active,
+.rd-group--drawer .rd-tab[aria-selected="true"],
+.rd-popout__header .rd-tab.rd-tab--active,
+.rd-popout__header .rd-tab[aria-selected="true"] {
+  border-top-color: var(--rd-accent-teal);
 }
 
 /* ============================================================================

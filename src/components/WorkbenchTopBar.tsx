@@ -4,6 +4,7 @@ import {
   ChevronDown,
   Columns,
   Maximize2,
+  Palette,
   Redo2,
   RotateCcw,
   Rows,
@@ -70,6 +71,43 @@ export function WorkbenchTopBar({
   localeStrings,
   renderTopBarRight
 }: WorkbenchTopBarProps) {
+  const handleDropdownKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      setOpenMenu(null);
+      return;
+    }
+    const container = e.currentTarget;
+    const items = Array.from(
+      container.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')
+    );
+    if (items.length === 0) return;
+    const curIdx = items.indexOf(document.activeElement as HTMLButtonElement);
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      e.stopPropagation();
+      const next = curIdx >= 0 ? (curIdx + 1) % items.length : 0;
+      items[next]?.focus();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      e.stopPropagation();
+      const next =
+        curIdx >= 0
+          ? (curIdx - 1 + items.length) % items.length
+          : items.length - 1;
+      items[next]?.focus();
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      e.stopPropagation();
+      items[0]?.focus();
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      e.stopPropagation();
+      items[items.length - 1]?.focus();
+    }
+  };
+
   return (
     <header className="ws-themed-header rd-topbar">
       <div className="rd-topbar__left">
@@ -82,12 +120,24 @@ export function WorkbenchTopBar({
 
         <nav className="rd-topbar__nav">
           {(['View', 'Layout'] as const).map(menuKey => (
-            <div key={menuKey} className="rd-topbar__menu-wrap">
+            <div
+              key={menuKey}
+              onKeyDown={openMenu === menuKey ? handleDropdownKeyDown : undefined}
+              className="rd-topbar__menu-wrap"
+            >
               <button
                 type="button"
+                aria-haspopup="menu"
+                aria-expanded={openMenu === menuKey}
                 onClick={e => {
                   e.stopPropagation();
                   setOpenMenu(prev => (prev === menuKey ? null : menuKey));
+                }}
+                onKeyDown={e => {
+                  if (e.key === 'ArrowDown' && openMenu !== menuKey) {
+                    e.preventDefault();
+                    setOpenMenu(menuKey);
+                  }
                 }}
                 className={`rd-topbar__menu-btn ${
                   openMenu === menuKey
@@ -104,6 +154,7 @@ export function WorkbenchTopBar({
               </button>
               {openMenu === menuKey && (
                 <div
+                  role="menu"
                   onClick={e => e.stopPropagation()}
                   className="ws-themed-popover rd-topbar__dropdown"
                 >
@@ -227,6 +278,29 @@ export function WorkbenchTopBar({
                         </span>
                         <kbd className="rd-kbd">Shift+Esc</kbd>
                       </button>
+                      <div className="rd-divider-h" />
+                      {themeList.map(t => {
+                        const isSelected = wsTheme === t.id;
+                        return (
+                          <button
+                            key={t.id}
+                            type="button"
+                            onClick={() => {
+                              onSelectTheme(t.id);
+                              setOpenMenu(null);
+                            }}
+                            className="rd-topbar__dropdown-item"
+                          >
+                            <span className="rd-topbar__dropdown-label">
+                              <Palette className="rd-icon-sm rd-icon-teal" />
+                              <span>{t.label}</span>
+                            </span>
+                            {isSelected && (
+                              <Check className="rd-icon-xs rd-icon-teal" />
+                            )}
+                          </button>
+                        );
+                      })}
                       <div className="rd-divider-h" />
                       <button
                         type="button"

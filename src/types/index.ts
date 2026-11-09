@@ -737,6 +737,10 @@ export interface RedDokiaLocaleStrings {
   drawerInactiveTooltip: string;
   lockedGroupTooltip?: string;
   emptyCenterMessage: string;
+  emptyCenterSubMessage?: string;
+  drawerResizeTooltip?: string;
+  sashResizeTooltip?: string;
+  cornerSashResizeTooltip?: string;
 
   // Tab Context Menu
   keepOpenPreview: string;
@@ -761,6 +765,8 @@ export interface RedDokiaLocaleStrings {
   // Command Palette
   palettePlaceholder: string;
   paletteEmpty: string;
+  paletteClearTooltip?: string;
+  paletteFooterHint?: string;
 
   // Floating & Popout
   popoutButton: string;
@@ -770,6 +776,7 @@ export interface RedDokiaLocaleStrings {
   expandFloatingTooltip: string;
   maximizeFloatingTooltip: string;
   restoreFloatingTooltip: string;
+  floatingResizeTooltip?: string;
 
   // StatusBar
   statusBarActive: string;

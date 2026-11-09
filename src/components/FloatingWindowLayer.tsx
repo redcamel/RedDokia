@@ -389,7 +389,13 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                         e.stopPropagation();
                         onActivateFloatingTab(fg.id, vId);
                       }}
-                      title="드래그하여 그리드/플로팅 이동 · 휠클릭 닫기 · 우클릭 메뉴"
+                      title={
+                        isPreview
+                          ? localeStrings?.previewTabTooltip ||
+                            '프리뷰 탭 (더블클릭하여 정규 탭으로 유지 · 우클릭 메뉴)'
+                          : localeStrings?.tabDragTooltip ||
+                            '드래그하여 그리드/플로팅 이동 · 휠클릭 닫기 · 우클릭 메뉴'
+                      }
                       className={`rd-tab rd-tab--compact ${
                         active ? 'rd-tab--active' : ''
                       }`}
@@ -414,14 +420,68 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                 className="rd-tabbar__actions"
               >
                 {fg.views.length > 1 && setOpenOverflowGroupId && (
-                  <div className="rd-tabbar__overflow-wrap">
+                  <div
+                    onKeyDown={e => {
+                      if (openOverflowGroupId !== fg.id) return;
+                      if (e.key === 'Escape') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setOpenOverflowGroupId(null);
+                        return;
+                      }
+                      const items = Array.from(
+                        e.currentTarget.querySelectorAll<HTMLElement>(
+                          '[role="menuitem"]'
+                        )
+                      );
+                      if (items.length === 0) return;
+                      const curIdx = items.indexOf(
+                        document.activeElement as HTMLElement
+                      );
+                      if (e.key === 'ArrowDown') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        const next =
+                          curIdx >= 0 ? (curIdx + 1) % items.length : 0;
+                        items[next]?.focus();
+                      } else if (e.key === 'ArrowUp') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        const next =
+                          curIdx >= 0
+                            ? (curIdx - 1 + items.length) % items.length
+                            : items.length - 1;
+                        items[next]?.focus();
+                      } else if (e.key === 'Home') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        items[0]?.focus();
+                      } else if (e.key === 'End') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        items[items.length - 1]?.focus();
+                      }
+                    }}
+                    className="rd-tabbar__overflow-wrap"
+                  >
                     <button
                       type="button"
+                      aria-haspopup="menu"
+                      aria-expanded={openOverflowGroupId === fg.id}
                       onClick={e => {
                         e.stopPropagation();
                         setOpenOverflowGroupId(prev =>
                           prev === fg.id ? null : fg.id
                         );
+                      }}
+                      onKeyDown={e => {
+                        if (
+                          e.key === 'ArrowDown' &&
+                          openOverflowGroupId !== fg.id
+                        ) {
+                          e.preventDefault();
+                          setOpenOverflowGroupId(fg.id);
+                        }
                       }}
                       title={
                         localeStrings?.overflowTabsTooltip ||
@@ -435,6 +495,7 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
 
                     {openOverflowGroupId === fg.id && (
                       <div
+                        role="menu"
                         onClick={e => e.stopPropagation()}
                         className="ws-themed-popover rd-tabbar__overflow-menu"
                       >
@@ -444,9 +505,19 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                           return (
                             <div
                               key={vId}
+                              role="menuitem"
+                              tabIndex={0}
                               onClick={() => {
                                 onActivateFloatingTab(fg.id, vId);
                                 setOpenOverflowGroupId(null);
+                              }}
+                              onKeyDown={e => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                  e.preventDefault();
+                                  e.stopPropagation();
+                                  onActivateFloatingTab(fg.id, vId);
+                                  setOpenOverflowGroupId(null);
+                                }
                               }}
                               className={`rd-tabbar__overflow-item ${
                                 isAct ? 'rd-tabbar__overflow-item--active' : ''
@@ -636,7 +707,10 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                 <div
                   style={{ zIndex: headerAndResizerZ }}
                   onPointerDown={e => handleFloatingWindowResizeDown(e, fg, 'se')}
-                  title="드래그하여 플로팅 창 크기 조절 (8방향 지원)"
+                  title={
+                    localeStrings?.floatingResizeTooltip ||
+                    '드래그하여 플로팅 창 크기 조절 (8방향 지원)'
+                  }
                   className="rd-floating__resizer rd-floating__resizer--se"
                 >
                   <div className="rd-floating__se-corner" />

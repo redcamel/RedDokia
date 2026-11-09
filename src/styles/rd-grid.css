@@ -271,6 +271,12 @@
   color: var(--rd-accent);
 }
 
+.rd-group--floating .rd-tab--active .rd-tab__icon,
+.rd-group--drawer .rd-tab--active .rd-tab__icon,
+.rd-popout__header .rd-tab--active .rd-tab__icon {
+  color: var(--rd-accent-teal);
+}
+
 .rd-tab:hover .rd-tab__icon {
   opacity: 1;
 }
@@ -882,17 +888,8 @@
 }
 
 .rd-popout__badge {
-  padding: 3px 7px;
-  border-radius: 5px;
-  background-color: color-mix(in srgb, var(--rd-accent-teal) 16%, transparent);
-  border: 1px solid color-mix(in srgb, var(--rd-accent-teal) 36%, transparent);
-  color: var(--rd-accent-teal);
-  font-family: var(--rd-font-mono);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  line-height: 1;
-  flex-shrink: 0;
+  margin-bottom: 0;
+  margin-right: 0;
 }
 
 .rd-popout__badge--tabs {

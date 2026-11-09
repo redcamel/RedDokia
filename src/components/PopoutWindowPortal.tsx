@@ -8,6 +8,7 @@ import type {
   RedDokiaViewSpec
 } from '../types';
 import { syncTabListScrollIndicators } from '../core/tabScrollErgonomics';
+import { TAB_HEADER_HEIGHT } from '../core/geometrySolver';
 import { ViewIcon } from './ViewIcon';
 
 export interface PopoutWindowPortalProps {
@@ -64,7 +65,7 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
 
   const [size, setSize] = useState({
     width: popout.width,
-    height: Math.max(120, popout.height - 40)
+    height: Math.max(120, popout.height - TAB_HEADER_HEIGHT)
   });
 
   // 다중 탭 팝아웃 창 내에서 활성 탭(viewHostEl) 변경 시 이전 탭 호스트는 메인 프레임으로 복귀시키고 새 탭 호스트를 장착
@@ -181,7 +182,7 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
 
     const handleResize = () => {
       const w = Math.max(100, Math.floor(win.innerWidth));
-      const h = Math.max(80, Math.floor(win.innerHeight - 40));
+      const h = Math.max(80, Math.floor(win.innerHeight - TAB_HEADER_HEIGHT));
       setSize({ width: w, height: h });
       onPopoutResize(latestViewIdRef.current, w, h);
     };
@@ -258,7 +259,7 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
           }`}
         >
           <span
-            className={`rd-popout__badge ${
+            className={`rd-mode-pill rd-popout__badge ${
               hasMultipleTabs ? 'rd-popout__badge--tabs' : ''
             }`}
           >
@@ -272,10 +273,11 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
               aria-label={popout.id || popout.viewId}
               className="rd-tablist-scroll"
             >
-              {popout.views.map(vId => {
+              {popout.views.map((vId, idx) => {
                 const vSpec = views?.[vId];
                 const isAct = popout.viewId === vId;
                 const isPreview = Boolean(vSpec?.preview);
+                const tabCount = popout.views?.length || 0;
                 return (
                   <div
                     key={vId}
@@ -285,7 +287,45 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
                     data-reddokia-tab="true"
                     data-reddokia-tab-id={vId}
                     data-reddokia-preview={isPreview ? 'true' : undefined}
+                    onPointerDown={e => {
+                      if (e.button === 1 && onDockBackSingleTab) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        onDockBackSingleTab(vId);
+                      }
+                    }}
                     onClick={() => onActivateTab?.(popout.viewId, vId)}
+                    onKeyDown={e => {
+                      if (!popout.views || tabCount === 0) return;
+                      let nextIdx = -1;
+                      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                        nextIdx = (idx + 1) % tabCount;
+                      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                        nextIdx = (idx - 1 + tabCount) % tabCount;
+                      } else if (e.key === 'Home') {
+                        nextIdx = 0;
+                      } else if (e.key === 'End') {
+                        nextIdx = tabCount - 1;
+                      } else if (e.key === 'Delete' && onDockBackSingleTab) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        onDockBackSingleTab(vId);
+                        return;
+                      }
+                      if (nextIdx !== -1) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        const nextViewId = popout.views[nextIdx];
+                        if (nextViewId) {
+                          onActivateTab?.(popout.viewId, nextViewId);
+                          const listEl = e.currentTarget.parentElement;
+                          const nextEl = listEl?.querySelector(
+                            `[data-reddokia-tab-id="${nextViewId}"]`
+                          ) as HTMLElement | null;
+                          nextEl?.focus();
+                        }
+                      }
+                    }}
                     className={`rd-tab rd-tab--compact ${
                       isAct ? 'rd-tab--active' : ''
                     }`}

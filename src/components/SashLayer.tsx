@@ -1,5 +1,9 @@
 import React from 'react';
-import type { SashGeometry, SashIntersectionGeometry } from '../types';
+import type {
+  RedDokiaLocaleStrings,
+  SashGeometry,
+  SashIntersectionGeometry
+} from '../types';
 
 export interface SashLayerProps {
   /** 1차원 수평/수직 Sash 기하학 목록 */
@@ -10,6 +14,8 @@ export interface SashLayerProps {
   sashDomRefs: React.MutableRefObject<Record<string, HTMLElement | null>>;
   /** 2차원 Corner Sash DOM Ref 맵 */
   cornerSashDomRefs: React.MutableRefObject<Record<string, HTMLElement | null>>;
+  /** 다국어 문자열 사전 */
+  localeStrings?: RedDokiaLocaleStrings;
   /** 1차원 Sash 포인터 드래그 시작 핸들러 */
   onSashPointerDown: (
     e: React.PointerEvent<HTMLDivElement>,
@@ -39,6 +45,7 @@ export const SashLayer: React.FC<SashLayerProps> = ({
   intersections,
   sashDomRefs,
   cornerSashDomRefs,
+  localeStrings,
   onSashPointerDown,
   onSashKeyDown,
   onEqualizeSplit,
@@ -76,7 +83,10 @@ export const SashLayer: React.FC<SashLayerProps> = ({
             }}
             onKeyDown={e => onSashKeyDown(e, sash)}
             onDoubleClick={() => onEqualizeSplit(sash.splitId)}
-            title="드래그 또는 포커스 후 방향키(←/→/↑/↓)로 크기 조절 · 더블클릭/Enter로 균등 분할"
+            title={
+              localeStrings?.sashResizeTooltip ||
+              '드래그 또는 포커스 후 방향키(←/→/↑/↓)로 크기 조절 · 더블클릭/Enter로 균등 분할'
+            }
             style={{
               position: 'absolute',
               top: sash.rect.top,
@@ -104,7 +114,10 @@ export const SashLayer: React.FC<SashLayerProps> = ({
             onCornerSashPointerDown(e, corner);
           }}
           onDoubleClick={() => onEqualizeCorner(corner)}
-          title="드래그하여 가로·세로 동시 리사이즈 (2D Corner) · 더블클릭하여 십자 균등 분할"
+          title={
+            localeStrings?.cornerSashResizeTooltip ||
+            '드래그하여 가로·세로 동시 리사이즈 (2D Corner) · 더블클릭하여 십자 균등 분할'
+          }
           style={{
             position: 'absolute',
             top: corner.rect.top,

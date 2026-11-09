@@ -1637,11 +1637,15 @@ export const RedDokiaWorkbench = forwardRef<
       floatingGroups: undefined,
       runtimeViews: undefined
     }));
-    showToast('레이아웃이 기본 상태로 초기화되었습니다.');
+    showToast(
+      localeStrings.toastLayoutReset ||
+        '레이아웃이 기본 상태로 초기화되었습니다.'
+    );
   }, [
     defaultActiveGroupId,
     fallbackTreeFactory,
     initialEdgeDrawerSlots,
+    localeStrings.toastLayoutReset,
     setLayoutState,
     showToast
   ]);
@@ -2735,6 +2739,7 @@ export const RedDokiaWorkbench = forwardRef<
             intersections={geometry.intersections}
             sashDomRefs={sashDomRefs}
             cornerSashDomRefs={cornerSashDomRefs}
+            localeStrings={localeStrings}
             onSashPointerDown={handleSashPointerDown}
             onSashKeyDown={handleSashKeyDown}
             onEqualizeSplit={equalizeSplit}
@@ -2793,6 +2798,7 @@ export const RedDokiaWorkbench = forwardRef<
         <WorkbenchStatusBar
           showEdgeBars={showEdgeBars}
           bottomBarEnabled={layoutState.edgeBars.bottom}
+          edgeDrawerSlots={layoutState.edgeDrawerSlots}
           edgeGroups={edgeGroups}
           edgeBucketDomRefs={edgeBucketDomRefs}
           views={views}
@@ -2841,6 +2847,12 @@ export const RedDokiaWorkbench = forwardRef<
             )?.views.length ??
             geometry.groupRects[tabContextMenu.groupId]?.node.views.length ??
             1
+          }
+          groupViews={
+            layoutState.floatingGroups?.find(
+              fg => fg.id === tabContextMenu.groupId
+            )?.views ??
+            geometry.groupRects[tabContextMenu.groupId]?.node.views
           }
           getTabContextMenuItems={getTabContextMenuItems}
         />

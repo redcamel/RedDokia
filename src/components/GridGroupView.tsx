@@ -468,16 +468,69 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
           className="rd-tabbar__actions"
         >
           {group.views.length > 1 && (
-            <div className="rd-tabbar__overflow-wrap">
+            <div
+              onKeyDown={e => {
+                if (openOverflowGroupId !== group.id) return;
+                if (e.key === 'Escape') {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setOpenOverflowGroupId(null);
+                  return;
+                }
+                const items = Array.from(
+                  e.currentTarget.querySelectorAll<HTMLElement>(
+                    '[role="menuitem"]'
+                  )
+                );
+                if (items.length === 0) return;
+                const curIdx = items.indexOf(
+                  document.activeElement as HTMLElement
+                );
+                if (e.key === 'ArrowDown') {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  const next = curIdx >= 0 ? (curIdx + 1) % items.length : 0;
+                  items[next]?.focus();
+                } else if (e.key === 'ArrowUp') {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  const next =
+                    curIdx >= 0
+                      ? (curIdx - 1 + items.length) % items.length
+                      : items.length - 1;
+                  items[next]?.focus();
+                } else if (e.key === 'Home') {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  items[0]?.focus();
+                } else if (e.key === 'End') {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  items[items.length - 1]?.focus();
+                }
+              }}
+              className="rd-tabbar__overflow-wrap"
+            >
               <button
                 type="button"
+                aria-haspopup="menu"
+                aria-expanded={openOverflowGroupId === group.id}
                 onClick={e => {
                   e.stopPropagation();
                   setOpenOverflowGroupId(prev =>
                     prev === group.id ? null : group.id
                   );
                 }}
-                title="열려 있는 전체 탭 목록 보기"
+                onKeyDown={e => {
+                  if (e.key === 'ArrowDown' && openOverflowGroupId !== group.id) {
+                    e.preventDefault();
+                    setOpenOverflowGroupId(group.id);
+                  }
+                }}
+                title={
+                  localeStrings?.overflowTabsTooltip ||
+                  '열려 있는 전체 탭 목록 보기'
+                }
                 className="rd-tabbar__overflow-btn ws-themed-muted"
               >
                 <span>{group.views.length}</span>
@@ -486,6 +539,7 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
 
               {openOverflowGroupId === group.id && (
                 <div
+                  role="menu"
                   onClick={e => e.stopPropagation()}
                   className="ws-themed-popover rd-tabbar__overflow-menu"
                 >
@@ -495,9 +549,19 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                     return (
                       <div
                         key={vId}
+                        role="menuitem"
+                        tabIndex={0}
                         onClick={() => {
                           openViewInDocumentGroup(vId, group.id);
                           setOpenOverflowGroupId(null);
+                        }}
+                        onKeyDown={e => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            openViewInDocumentGroup(vId, group.id);
+                            setOpenOverflowGroupId(null);
+                          }
                         }}
                         className={`rd-tabbar__overflow-item ${
                           isAct ? 'rd-tabbar__overflow-item--active' : ''
@@ -709,7 +773,8 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                   '모든 문서를 닫아도 중앙 컨텐츠 공간은 항상 유지됩니다'}
               </div>
               <div className="rd-group__empty-desc">
-                탭을 이 영역으로 드래그하여 도킹하거나 상단 메뉴에서 새 뷰를 열어보세요.
+                {localeStrings?.emptyCenterSubMessage ||
+                  '탭을 이 영역으로 드래그하여 도킹하거나 상단 메뉴에서 새 뷰를 열어보세요.'}
               </div>
             </div>
           )}
@@ -732,7 +797,10 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
             window.addEventListener('pointercancel', clear);
             onDrawerResizePointerDown(e, groupRect);
           }}
-          title="드래그하여 Slide-Over 드로어 크기 조절 (120fps Direct-DOM)"
+          title={
+            localeStrings?.drawerResizeTooltip ||
+            '드래그하여 Slide-Over 드로어 크기 조절 (120fps Direct-DOM)'
+          }
           className={`rd-drawer-sash ${
             group.edgeSlot === 'left-top' || group.edgeSlot === 'left-bottom'
               ? 'rd-drawer-sash--right'
