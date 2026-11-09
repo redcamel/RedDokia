@@ -87,6 +87,9 @@
   --rd-text-on-teal: #041316;
   --rd-sash-grip: rgba(255, 255, 255, 0.78);
   --rd-backdrop-bg: rgba(5, 7, 12, 0.62);
+
+  --rd-shadow-group: none;
+  --rd-shadow-group-active: 0 0 0 1px color-mix(in srgb, var(--rd-accent) 32%, transparent);
 }
 
 [data-reddokia-theme="ws-light"] {
@@ -257,8 +260,32 @@
   outline-offset: -2px;
 }
 
+/* SPEC 72: 모던 슬림 스크롤바 (오버레이 팝오버, 커맨드 팔레트, 패널 내부 공통) */
+.reddokia-root * {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--rd-border) 85%, transparent) transparent;
+}
+
+.reddokia-root *::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.reddokia-root *::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.reddokia-root *::-webkit-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--rd-border) 85%, transparent);
+  border-radius: 999px;
+}
+
+.reddokia-root *::-webkit-scrollbar-thumb:hover {
+  background-color: var(--rd-text-muted);
+}
+
 /* ============================================================================
- * Semantic Surface & Tab State Classes (SPEC 24, SPEC 26, SPEC 71)
+ * Semantic Surface & Tab State Classes (SPEC 24, SPEC 26, SPEC 71, SPEC 72)
  * ============================================================================ */
 
 .reddokia-stage {
@@ -303,8 +330,17 @@
 }
 
 .reddokia-view-frame {
-  border-bottom-left-radius: var(--rd-island-radius);
-  border-bottom-right-radius: var(--rd-island-radius);
+  border-bottom-left-radius: max(0px, calc(var(--rd-island-radius) - 1px));
+  border-bottom-right-radius: max(0px, calc(var(--rd-island-radius) - 1px));
+}
+
+.reddokia-view-frame[data-reddokia-headerless="true"] {
+  border-top-left-radius: max(0px, calc(var(--rd-island-radius) - 1px));
+  border-top-right-radius: max(0px, calc(var(--rd-island-radius) - 1px));
+}
+
+.reddokia-view-frame[data-reddokia-maximized="true"] {
+  border-radius: 0 !important;
 }
 
 /* 탭(Tab) 활성/비활성 상태 순수 CSS 선택자 규칙 (그리드, 플로팅, 팝아웃 공통) */

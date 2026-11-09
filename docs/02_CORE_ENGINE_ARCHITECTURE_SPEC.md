@@ -50,7 +50,12 @@ const _scratchMaxSizes = new Float64Array(MAX_TREE_DEPTH * SCRATCH_STRIDE);
 
 ---
 
-## 2.4 Zero-Tailwind 순수 `.rd-*` 스코프 CSS & 테마 토큰 아키텍처 (`SPEC 18, 39, 71`)
+## 2.4 Zero-Tailwind 순수 `.rd-*` 스코프 CSS & 테마 토큰 아키텍처 (`SPEC 18, 39, 71, 72`)
 
 - `RedDokia` 코어 컴포넌트(`src/components/`)는 외부 유틸리티 CSS 프레임워크에 전혀 의존하지 않으며, 오직 `.rd-*`, `.reddokia-*`, `.ws-themed-*` 자체 클래스와 `--rd-*` CSS 변수만으로 스타일링됩니다.
 - `.reddokia-root` 고우선순위 스코프 리셋으로 호스트 앱의 전역 스타일 침투를 방어하며, 다크/라이트 테마별로 분리된 엘리베이션 그림자(`--rd-shadow-*`)와 시맨틱 상태 컬러(`--rd-color-warning`, `--rd-color-success`, `--rd-color-danger`), 그리고 `islandGap = 0` 테마에서도 가려지지 않는 포커스 링 오버레이(`z-index: 15`)를 제공합니다 (`SPEC 71`).
+- **특수 레이아웃 엣지 케이스 및 마이크로 UX 정밀 마감 (`SPEC 72`)**:
+  - **Headerless 4면 라운드 클리핑 & Maximized 직각 밀착**: `showHeader: false` 그룹의 뷰 프레임(`data-reddokia-headerless="true"`)은 상·하단 4면 모두 `--rd-island-radius` 곡률로 클리핑되며, 최대화된 플로팅 창(`data-reddokia-maximized="true"`)은 `border-radius: 0`으로 스테이지에 빈틈없이 밀착됩니다.
+  - **Floating 탭바 좌측 고정 슬롯 & Roll-up 캡슐 마감**: 플로팅 창의 `FLOAT` 배지는 `.rd-tabbar__left` 내부의 고정 슬롯에 배치되어 다중 탭 스크롤 시에도 잘리지 않으며, 창 접기(`rd-group--collapsed`) 시 하단 모서리 곡률이 자동 동기화됩니다.
+  - **Slide-Over Drawer 시맨틱 보더 보존 & 비활성 탭 오클릭 방지**: 드로어 그룹(`.rd-group--drawer`) 활성화 시 파란색 보더에 덮어써지지 않고 고유한 `--rd-accent-teal` 포커스 보더를 유지하며, 비활성 탭의 숨겨진 닫기 버튼(`.rd-tab__btn--close`)에는 `pointer-events: none`을 적용해 오클릭(Ghost Click)을 원천 차단합니다.
+  - **120fps Sash 드래그 하이라이트 유지 & Flat/Island 테마 그림자 분리**: 1D/2D Sash 및 Drawer Sash 드래그 중 `data-dragging="true"` 속성을 유지하여 고속 이동 시에도 액센트 라인 깜빡임을 방지하며, 0px Gap 클래식 테마(`ws-darcula`, `ws-classic-light`)는 도킹 그룹 그림자를 `none`으로 분리하여 경계면 그림자 중첩(Halo)을 제거합니다.

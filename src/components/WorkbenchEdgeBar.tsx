@@ -101,6 +101,11 @@ export function WorkbenchEdgeBar({
     </div>
   );
 
+  const showSeparator =
+    isDraggingTab ||
+    (Boolean(topGroup && topGroup.views.length > 0) &&
+      Boolean(bottomGroup && bottomGroup.views.length > 0));
+
   return (
     <aside
       className={`ws-themed-stripe rd-edgebar ${
@@ -108,7 +113,7 @@ export function WorkbenchEdgeBar({
       }`}
     >
       {renderBucket(topGroup, topSlot, false)}
-      <div className="rd-edgebar__sep" />
+      {showSeparator && <div className="rd-edgebar__sep" />}
       {renderBucket(bottomGroup, bottomSlot, true)}
     </aside>
   );

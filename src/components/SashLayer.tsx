@@ -45,6 +45,17 @@ export const SashLayer: React.FC<SashLayerProps> = ({
   onCornerSashPointerDown,
   onEqualizeCorner
 }) => {
+  const bindDragHighlight = (el: HTMLElement) => {
+    el.setAttribute('data-dragging', 'true');
+    const clear = () => {
+      el.removeAttribute('data-dragging');
+      window.removeEventListener('pointerup', clear);
+      window.removeEventListener('pointercancel', clear);
+    };
+    window.addEventListener('pointerup', clear);
+    window.addEventListener('pointercancel', clear);
+  };
+
   return (
     <>
       {sashes.map(sash => {
@@ -59,7 +70,10 @@ export const SashLayer: React.FC<SashLayerProps> = ({
             ref={el => {
               sashDomRefs.current[sash.id] = el;
             }}
-            onPointerDown={e => onSashPointerDown(e, sash)}
+            onPointerDown={e => {
+              bindDragHighlight(e.currentTarget);
+              onSashPointerDown(e, sash);
+            }}
             onKeyDown={e => onSashKeyDown(e, sash)}
             onDoubleClick={() => onEqualizeSplit(sash.splitId)}
             title="드래그 또는 포커스 후 방향키(←/→/↑/↓)로 크기 조절 · 더블클릭/Enter로 균등 분할"
@@ -85,7 +99,10 @@ export const SashLayer: React.FC<SashLayerProps> = ({
           ref={el => {
             cornerSashDomRefs.current[corner.id] = el;
           }}
-          onPointerDown={e => onCornerSashPointerDown(e, corner)}
+          onPointerDown={e => {
+            bindDragHighlight(e.currentTarget);
+            onCornerSashPointerDown(e, corner);
+          }}
           onDoubleClick={() => onEqualizeCorner(corner)}
           title="드래그하여 가로·세로 동시 리사이즈 (2D Corner) · 더블클릭하여 십자 균등 분할"
           style={{

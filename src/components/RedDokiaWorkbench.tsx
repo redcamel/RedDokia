@@ -2637,6 +2637,18 @@ export const RedDokiaWorkbench = forwardRef<
                 : vRect?.drawer
                   ? 29
                   : 10;
+              const isHeaderlessGroup = Boolean(
+                vRect &&
+                  !vRect.floating &&
+                  geometry.groupRects[vRect.groupId]?.node.showHeader === false
+              );
+              const isMaximizedFloating = Boolean(
+                vRect &&
+                  vRect.floating &&
+                  layoutState.floatingGroups.some(
+                    fg => fg.id === vRect.groupId && fg.maximized
+                  )
+              );
               const spec = views[viewId];
               const ViewComponent = spec?.component;
               const viewRenderProps = {
@@ -2677,6 +2689,8 @@ export const RedDokiaWorkbench = forwardRef<
                   role="tabpanel"
                   aria-labelledby={`reddokia-tab-${viewId}`}
                   aria-hidden={!isVisible}
+                  data-reddokia-headerless={isHeaderlessGroup ? 'true' : undefined}
+                  data-reddokia-maximized={isMaximizedFloating ? 'true' : undefined}
                   onPointerDown={() => {
                     if (vRect?.floating && vRect.groupId) {
                       promoteFloatingWindowFocus(vRect.groupId);

@@ -141,6 +141,8 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
             }}
             className={`ws-themed-group rd-group rd-group--floating ${
               isActiveGroup ? 'rd-group--active' : ''
+            } ${isCollapsed ? 'rd-group--collapsed' : ''} ${
+              isMaximized ? 'rd-group--maximized' : ''
             }`}
           >
             <div
@@ -163,20 +165,21 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
               }}
               className="ws-themed-tabbar rd-tabbar rd-tabbar--draggable"
             >
-              <div
-                ref={el => {
-                  if (tabListDomRefs) {
-                    tabListDomRefs.current[fg.id] = el;
-                  }
-                  syncTabListScrollIndicators(el);
-                }}
-                onScroll={e => syncTabListScrollIndicators(e.currentTarget)}
-                role="tablist"
-                aria-label={fg.id}
-                className="rd-tablist-scroll rd-tablist-scroll--padded"
-              >
+              <div className="rd-tabbar__left">
                 <span className="rd-mode-pill">FLOAT</span>
-                {fg.views.map((vId, idx) => {
+                <div
+                  ref={el => {
+                    if (tabListDomRefs) {
+                      tabListDomRefs.current[fg.id] = el;
+                    }
+                    syncTabListScrollIndicators(el);
+                  }}
+                  onScroll={e => syncTabListScrollIndicators(e.currentTarget)}
+                  role="tablist"
+                  aria-label={fg.id}
+                  className="rd-tablist-scroll"
+                >
+                  {fg.views.map((vId, idx) => {
                   const v = views[vId];
                   const active = fg.activeViewId === vId;
                   const isPreview = Boolean(v?.preview);
@@ -389,6 +392,7 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                     </div>
                   );
                 })}
+                </div>
               </div>
 
               <div

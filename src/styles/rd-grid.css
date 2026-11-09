@@ -35,6 +35,16 @@
   box-shadow: var(--rd-shadow-drawer);
 }
 
+/* SPEC 72: Slide-Over Drawer 활성화 시 파란색 보더 대신 고유 Teal 시맨틱 보더 및 포커스 링 유지 */
+.rd-group--drawer.rd-group--active {
+  border-color: var(--rd-accent-teal);
+  box-shadow: var(--rd-shadow-drawer);
+}
+
+.rd-group--drawer.rd-group--active::after {
+  border-color: color-mix(in srgb, var(--rd-accent-teal) 82%, var(--rd-border));
+}
+
 .rd-group--floating {
   display: flex;
   background-color: transparent;
@@ -65,6 +75,19 @@
   margin: 1px 1px 0 1px;
   border-top-left-radius: calc(max(0px, var(--rd-island-radius) - 1px));
   border-top-right-radius: calc(max(0px, var(--rd-island-radius) - 1px));
+}
+
+/* SPEC 72: Floating Roll-up (접기) 및 Maximize (최대화) 상태별 모서리 곡률 동기화 */
+.rd-group--floating.rd-group--collapsed > .rd-tabbar {
+  margin: 1px;
+  border-bottom-color: transparent;
+  border-bottom-left-radius: calc(max(0px, var(--rd-island-radius) - 1px));
+  border-bottom-right-radius: calc(max(0px, var(--rd-island-radius) - 1px));
+}
+
+.rd-group--floating.rd-group--maximized .rd-floating__chrome,
+.rd-group--floating.rd-group--maximized > .rd-tabbar {
+  border-radius: 0;
 }
 
 .rd-group--floating > .rd-floating__resizer {
@@ -281,16 +304,22 @@
   color: var(--rd-accent-teal);
 }
 
+/* SPEC 72: 비활성 탭에서 숨겨진 닫기 버튼의 오클릭(Ghost Click) 원천 차단 */
 .rd-tab__btn--close {
   opacity: 0;
+  pointer-events: none;
 }
 
-.rd-tab--active .rd-tab__btn--close {
+.rd-tab--active .rd-tab__btn--close,
+.rd-tab[data-active="true"] .rd-tab__btn--close {
   opacity: 0.78;
+  pointer-events: auto;
 }
 
-.rd-tab:hover .rd-tab__btn--close {
+.rd-tab:hover .rd-tab__btn--close,
+.rd-tab:focus-within .rd-tab__btn--close {
   opacity: 0.75;
+  pointer-events: auto;
 }
 
 .rd-tab__btn--close:hover {
@@ -583,7 +612,8 @@
   height: 4px;
 }
 
-.rd-drawer-sash:hover .rd-drawer-sash__pill {
+.rd-drawer-sash:hover .rd-drawer-sash__pill,
+.rd-drawer-sash[data-dragging="true"] .rd-drawer-sash__pill {
   background-color: var(--rd-accent-teal);
 }
 
@@ -623,9 +653,14 @@
   width: 100%;
 }
 
-.rd-sash:hover .rd-sash__line {
+.rd-sash:hover .rd-sash__line,
+.rd-sash[data-dragging="true"] .rd-sash__line {
   background-color: var(--rd-accent);
   transition-delay: 80ms;
+}
+
+.rd-sash[data-dragging="true"] .rd-sash__line {
+  transition-delay: 0ms;
 }
 
 .rd-sash:focus-visible .rd-sash__line {
@@ -648,9 +683,14 @@
   width: 24px;
 }
 
-.rd-sash:hover .rd-sash__grip {
+.rd-sash:hover .rd-sash__grip,
+.rd-sash[data-dragging="true"] .rd-sash__grip {
   background-color: var(--rd-sash-grip);
   transition-delay: 80ms;
+}
+
+.rd-sash[data-dragging="true"] .rd-sash__grip {
+  transition-delay: 0ms;
 }
 
 .rd-corner-sash {
@@ -668,10 +708,15 @@
   transition: background-color 150ms ease, box-shadow 150ms ease;
 }
 
-.rd-corner-sash:hover .rd-corner-sash__dot {
+.rd-corner-sash:hover .rd-corner-sash__dot,
+.rd-corner-sash[data-dragging="true"] .rd-corner-sash__dot {
   background-color: var(--rd-accent-teal);
   box-shadow: 0 0 8px var(--rd-accent-teal);
   transition-delay: 80ms;
+}
+
+.rd-corner-sash[data-dragging="true"] .rd-corner-sash__dot {
+  transition-delay: 0ms;
 }
 
 /* --- Floating Window 8-Way Resize Handles & Popout Chrome --- */

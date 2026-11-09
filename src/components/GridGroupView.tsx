@@ -678,7 +678,18 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
         <div
           role="separator"
           aria-label={`Resize drawer ${group.id}`}
-          onPointerDown={e => onDrawerResizePointerDown(e, groupRect)}
+          onPointerDown={e => {
+            const el = e.currentTarget;
+            el.setAttribute('data-dragging', 'true');
+            const clear = () => {
+              el.removeAttribute('data-dragging');
+              window.removeEventListener('pointerup', clear);
+              window.removeEventListener('pointercancel', clear);
+            };
+            window.addEventListener('pointerup', clear);
+            window.addEventListener('pointercancel', clear);
+            onDrawerResizePointerDown(e, groupRect);
+          }}
           title="드래그하여 Slide-Over 드로어 크기 조절 (120fps Direct-DOM)"
           className={`rd-drawer-sash ${
             group.edgeSlot === 'left-top' || group.edgeSlot === 'left-bottom'

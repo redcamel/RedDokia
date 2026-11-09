@@ -113,7 +113,7 @@ export function App() {
 
 ## 3.3 내장 키보드 단축키 및 드래그 제스처
 
-- **`Ctrl + K` (macOS: `Cmd + K`)**: 내장 커맨드 팔레트 열기 (모든 뷰 열기, 분할, 테마 변경, 프리셋 전환 검색)
+- **`Ctrl + K` (macOS: `Cmd + K`)**: 내장 커맨드 팔레트 열기 (모든 뷰 열기, 분할, 테마 변경, 프리셋 전환 검색 및 화살표 키 탐색 시 자동 스크롤 추적 `SPEC 72`)
 - **`Ctrl + B` (macOS: `Cmd + B`)**: 좌측 상단 사이드바(`left-top`) 토글
 - **`Ctrl + J` (macOS: `Cmd + J`)**: 하단 패널(`bottom`) 토글
 - **`Alt + ← / → / ↑ / ↓`**: 2D 기하학 기반 인접 그룹으로 포커스 점프 (`focusAdjacentGroup`, `SPEC 48`)

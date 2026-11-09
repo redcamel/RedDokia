@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Command } from 'lucide-react';
 import type { RedDokiaCommandItem, RedDokiaLocaleStrings } from '../types';
 
@@ -21,6 +21,17 @@ export function CommandPaletteModal({
   localeStrings,
   onClose
 }: CommandPaletteModalProps) {
+  const listRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const listEl = listRef.current;
+    if (!listEl) return;
+    const selectedEl = listEl.querySelector(
+      '[data-palette-selected="true"]'
+    ) as HTMLElement | null;
+    selectedEl?.scrollIntoView?.({ block: 'nearest' });
+  }, [selectedIdx]);
+
   return (
     <div
       onClick={onClose}
@@ -68,7 +79,7 @@ export function CommandPaletteModal({
           />
           <kbd className="rd-kbd">ESC</kbd>
         </div>
-        <div className="rd-palette__list">
+        <div ref={listRef} className="rd-palette__list">
           {filteredCommands.length === 0 ? (
             <div className="rd-palette__empty">
               {localeStrings?.paletteEmpty || '일치하는 명령어가 없습니다.'}
@@ -78,6 +89,7 @@ export function CommandPaletteModal({
               <button
                 key={cmd.id}
                 type="button"
+                data-palette-selected={idx === selectedIdx ? 'true' : undefined}
                 onMouseEnter={() => setSelectedIdx(idx)}
                 onClick={() => {
                   cmd.action();

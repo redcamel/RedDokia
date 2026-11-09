@@ -29,6 +29,8 @@
 | `'bottom'` | 중앙 하단 | 통합 터미널(xterm.js), 에셋 브라우저, 렌더 통계 콘솔 |
 
 - 사용자는 어떤 탭이든 드래그하여 좌/우/하단 EdgeBar 슬롯 위에 드롭함으로써 즉시 도구 창(Tool Window)으로 전환할 수 있습니다.
+- 탭 드래그 세션 중에는 각 EdgeBar 버킷(`.rd-edgebar__bucket--droppable`)에 점선 드롭 슬롯 가이드라인이 자동 표시되며, 상/하단 버킷 중 한쪽이 비어 있을 때는 불필요한 중앙 구분선(`.rd-edgebar__sep`)을 숨겨 깔끔한 외관을 유지합니다 (`SPEC 72`).
+- 각 Edge 슬롯은 그리드 고정 분할(Grid Push) 모드와 오버레이 서랍(Slide-Over Drawer) 모드로 즉시 전환할 수 있으며, Slide-Over Drawer는 활성화 시에도 고유의 Teal 시맨틱 보더(`--rd-accent-teal`)를 유지합니다 (`SPEC 34, 72`).
 
 ---
 
