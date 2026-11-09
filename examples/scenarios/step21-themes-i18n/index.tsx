@@ -1,15 +1,15 @@
 import React from 'react';
 import { RedDokiaWorkbench } from 'reddokia';
-import { step21Layout } from './layout';
-import { step21Views } from './views';
+import { step21LayoutSchema } from './layoutSchema';
+import { step21ViewsSchema } from './viewsSchema';
 
 export function Step21ThemesI18nExample() {
   return (
     <RedDokiaWorkbench
       title="RedDokia Theme & i18n Showcase"
       logoText="TH"
-      views={step21Views}
-      defaultLayout={step21Layout}
+      views={step21ViewsSchema}
+      defaultLayout={step21LayoutSchema}
     />
   );
 }

@@ -134,7 +134,7 @@ export function App() {
           <button
             type="button"
             onClick={() => setCodeDrawerOpen(v => !v)}
-            title="현재 시나리오의 layout.ts / views.ts / panels.tsx / index.tsx 소스 코드 열기/닫기"
+            title="현재 시나리오의 layoutSchema.ts / viewsSchema.ts / panels.tsx / index.tsx 소스 코드 열기/닫기"
             className={`pg-btn cursor-pointer ${
               codeDrawerOpen ? 'pg-btn-active' : ''
             }`}

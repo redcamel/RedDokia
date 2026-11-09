@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { RedDokiaWorkbench } from 'reddokia';
-import { step19Layout } from './layout';
-import { step19Views } from './views';
+import { step19LayoutSchema } from './layoutSchema';
+import { step19ViewsSchema } from './viewsSchema';
 
 export function Step19ResponsiveCollapseExample() {
   const [simWidthPx, setSimWidthPx] = useState<number | null>(null);
@@ -55,8 +55,8 @@ export function Step19ResponsiveCollapseExample() {
           style={{ width: simWidthPx ? `${simWidthPx}px` : '100%' }}
         >
           <RedDokiaWorkbench
-            views={step19Views}
-            defaultLayout={step19Layout}
+            views={step19ViewsSchema}
+            defaultLayout={step19LayoutSchema}
             responsiveCollapse
             showTopBar={false}
             showStatusBar={false}

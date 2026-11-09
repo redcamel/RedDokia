@@ -1,13 +1,13 @@
 import React from 'react';
 import { RedDokiaWorkbench } from 'reddokia';
-import { step15Layout } from './layout';
-import { step15Views } from './views';
+import { step15LayoutSchema } from './layoutSchema';
+import { step15ViewsSchema } from './viewsSchema';
 
 export function Step15DynamicViewsExample() {
   return (
     <RedDokiaWorkbench
-      views={step15Views}
-      defaultLayout={step15Layout}
+      views={step15ViewsSchema}
+      defaultLayout={step15LayoutSchema}
       showTopBar={false}
       showStatusBar={false}
       showLeftEdgeBar={false}

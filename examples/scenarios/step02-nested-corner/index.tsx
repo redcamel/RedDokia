@@ -1,13 +1,13 @@
 import React from 'react';
 import { RedDokiaWorkbench } from 'reddokia';
-import { step02Layout } from './layout';
-import { step02Views } from './views';
+import { step02LayoutSchema } from './layoutSchema';
+import { step02ViewsSchema } from './viewsSchema';
 
 export function Step02NestedCornerExample() {
   return (
     <RedDokiaWorkbench
-      views={step02Views}
-      defaultLayout={step02Layout}
+      views={step02ViewsSchema}
+      defaultLayout={step02LayoutSchema}
       showTopBar={false}
       showStatusBar={false}
       showLeftEdgeBar={false}

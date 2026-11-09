@@ -1,13 +1,13 @@
 import React from 'react';
 import { RedDokiaWorkbench } from 'reddokia';
-import { step17Layout } from './layout';
-import { step17Views } from './views';
+import { step17LayoutSchema } from './layoutSchema';
+import { step17ViewsSchema } from './viewsSchema';
 
 export function Step17PopoutPortalExample() {
   return (
     <RedDokiaWorkbench
-      views={step17Views}
-      defaultLayout={step17Layout}
+      views={step17ViewsSchema}
+      defaultLayout={step17LayoutSchema}
       showTopBar={false}
       showStatusBar={true}
       showLeftEdgeBar={false}

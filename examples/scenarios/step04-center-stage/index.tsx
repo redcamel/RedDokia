@@ -1,13 +1,13 @@
 import React from 'react';
 import { RedDokiaWorkbench } from 'reddokia';
-import { step04Layout } from './layout';
-import { step04Views } from './views';
+import { step04LayoutSchema } from './layoutSchema';
+import { step04ViewsSchema } from './viewsSchema';
 
 export function Step04CenterStageExample() {
   return (
     <RedDokiaWorkbench
-      views={step04Views}
-      defaultLayout={step04Layout}
+      views={step04ViewsSchema}
+      defaultLayout={step04LayoutSchema}
       showStatusBar={false}
       showLeftEdgeBar={false}
       showRightEdgeBar={false}

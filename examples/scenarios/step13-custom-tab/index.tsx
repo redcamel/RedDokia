@@ -1,13 +1,13 @@
 import React from 'react';
 import { RedDokiaWorkbench } from 'reddokia';
-import { step13Layout } from './layout';
-import { step13Views } from './views';
+import { step13LayoutSchema } from './layoutSchema';
+import { step13ViewsSchema } from './viewsSchema';
 
 export function Step13CustomTabExample() {
   return (
     <RedDokiaWorkbench
-      views={step13Views}
-      defaultLayout={step13Layout}
+      views={step13ViewsSchema}
+      defaultLayout={step13LayoutSchema}
       showTopBar={false}
       showStatusBar={false}
       showLeftEdgeBar={false}

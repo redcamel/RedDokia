@@ -1,13 +1,13 @@
 import React from 'react';
 import { RedDokiaWorkbench } from 'reddokia';
-import { step12Layout } from './layout';
-import { step12Views } from './views';
+import { step12LayoutSchema } from './layoutSchema';
+import { step12ViewsSchema } from './viewsSchema';
 
 export function Step12MruBulkCloseExample() {
   return (
     <RedDokiaWorkbench
-      views={step12Views}
-      defaultLayout={step12Layout}
+      views={step12ViewsSchema}
+      defaultLayout={step12LayoutSchema}
       showTopBar={false}
       showStatusBar={false}
       showLeftEdgeBar={false}

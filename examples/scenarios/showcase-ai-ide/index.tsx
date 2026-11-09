@@ -1,7 +1,7 @@
 import React from 'react';
 import { RedDokiaWorkbench } from 'reddokia';
-import { aiIdeLayout } from './layout';
-import { aiIdeViews } from './views';
+import { aiIdeLayoutSchema } from './layoutSchema';
+import { aiIdeViewsSchema } from './viewsSchema';
 
 export function ShowcaseAiIdeExample() {
   return (
@@ -11,8 +11,8 @@ export function ShowcaseAiIdeExample() {
       storageKey="reddokia-showcase-ai-ide-v1"
       responsiveCollapse
       edgeDrawerSlots={['right-top']}
-      views={aiIdeViews}
-      defaultLayout={aiIdeLayout}
+      views={aiIdeViewsSchema}
+      defaultLayout={aiIdeLayoutSchema}
       renderTab={({ group, isActive, defaultTab }) => (
         <div className="relative flex items-center h-full">
           {defaultTab}

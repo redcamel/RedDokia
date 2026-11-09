@@ -1,13 +1,13 @@
 import React from 'react';
 import { RedDokiaWorkbench } from 'reddokia';
-import { step03Layout } from './layout';
-import { step03Views } from './views';
+import { step03LayoutSchema } from './layoutSchema';
+import { step03ViewsSchema } from './viewsSchema';
 
 export function Step03ConstraintsSnapExample() {
   return (
     <RedDokiaWorkbench
-      views={step03Views}
-      defaultLayout={step03Layout}
+      views={step03ViewsSchema}
+      defaultLayout={step03LayoutSchema}
       showTopBar={false}
       showStatusBar={false}
     />

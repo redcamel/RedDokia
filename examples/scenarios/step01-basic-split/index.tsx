@@ -1,13 +1,13 @@
 import React from 'react';
 import { RedDokiaWorkbench } from 'reddokia';
-import { step01Layout } from './layout';
-import { step01Views } from './views';
+import { step01LayoutSchema } from './layoutSchema';
+import { step01ViewsSchema } from './viewsSchema';
 
 export function Step01BasicSplitExample() {
   return (
     <RedDokiaWorkbench
-      views={step01Views}
-      defaultLayout={step01Layout}
+      views={step01ViewsSchema}
+      defaultLayout={step01LayoutSchema}
       showTopBar={false}
       showStatusBar={false}
       showLeftEdgeBar={false}

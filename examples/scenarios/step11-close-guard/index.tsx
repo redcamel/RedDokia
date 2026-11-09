@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { RedDokiaWorkbench } from 'reddokia';
-import { step11Layout } from './layout';
-import { step11Views } from './views';
+import { step11LayoutSchema } from './layoutSchema';
+import { step11ViewsSchema } from './viewsSchema';
 
 export function Step11CloseGuardExample() {
   const [pendingClose, setPendingClose] = useState<{
@@ -13,8 +13,8 @@ export function Step11CloseGuardExample() {
   return (
     <div className="relative w-full h-full">
       <RedDokiaWorkbench
-        views={step11Views}
-        defaultLayout={step11Layout}
+        views={step11ViewsSchema}
+        defaultLayout={step11LayoutSchema}
         showTopBar={false}
         showStatusBar={false}
         showLeftEdgeBar={false}

@@ -1,13 +1,13 @@
 import React from 'react';
 import { RedDokiaWorkbench } from 'reddokia';
-import { step16Layout } from './layout';
-import { step16Views } from './views';
+import { step16LayoutSchema } from './layoutSchema';
+import { step16ViewsSchema } from './viewsSchema';
 
 export function Step16TearOffFloatExample() {
   return (
     <RedDokiaWorkbench
-      views={step16Views}
-      defaultLayout={step16Layout}
+      views={step16ViewsSchema}
+      defaultLayout={step16LayoutSchema}
       showTopBar={false}
       showStatusBar={false}
       showLeftEdgeBar={false}

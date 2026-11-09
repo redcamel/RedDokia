@@ -1,13 +1,13 @@
 import React from 'react';
 import { RedDokiaWorkbench } from 'reddokia';
-import { step18Layout } from './layout';
-import { step18Views } from './views';
+import { step18LayoutSchema } from './layoutSchema';
+import { step18ViewsSchema } from './viewsSchema';
 
 export function Step18SlideDrawerExample() {
   return (
     <RedDokiaWorkbench
-      views={step18Views}
-      defaultLayout={step18Layout}
+      views={step18ViewsSchema}
+      defaultLayout={step18LayoutSchema}
       edgeDrawerSlots={['right-top', 'right-bottom']}
       showTopBar={false}
       showStatusBar={false}

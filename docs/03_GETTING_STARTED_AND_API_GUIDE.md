@@ -4,16 +4,16 @@
 
 `RedDokia`는 레이아웃 구조와 뷰 메타데이터, 그리고 실제 UI 컴포넌트 구현이 뒤섞이지 않도록 **4-File 선언형 아키텍처 표준**을 권장합니다:
 
-1. **`layout.ts`**: 순수 `RedDokiaLayoutSchema` 트리 구조 정의 전용 (`0 JSX`)
-2. **`views.ts`**: 순수 `RedDokiaViewSchema[]` 메타데이터 레지스트리 및 `component` 참조 매핑 전용 (`.ts` 확장자로 인라인 JSX 작성 원천 금지)
+1. **`layoutSchema.ts`**: 순수 `RedDokiaLayoutSchema` 트리 구조 정의 전용 (`0 JSX`)
+2. **`viewsSchema.ts`**: 순수 `RedDokiaViewSchema[]` 메타데이터 레지스트리 및 `component` 참조 매핑 전용 (`.ts` 확장자로 인라인 JSX 작성 원천 금지)
 3. **`panels.tsx`**: 실제 개별 패널 UI(`React.FC<RedDokiaViewRenderProps>`) 구현 전용
 4. **`index.tsx`**: `<RedDokiaWorkbench />` 또는 `<RedDokiaGrid />` 조립 엔트리 전용
 
 ```ts
-// 1. layout.ts — 순수 레이아웃 스키마 정의
+// 1. layoutSchema.ts — 순수 레이아웃 스키마 정의
 import type { RedDokiaLayoutSchema } from 'reddokia';
 
-export const layout: RedDokiaLayoutSchema = {
+export const layoutSchema: RedDokiaLayoutSchema = {
   type: 'row',
   children: [
     { edgeSlot: 'left-top', size: 240, views: ['scene-tree'] },
@@ -38,7 +38,7 @@ export const layout: RedDokiaLayoutSchema = {
 ```
 
 ```ts
-// 2. views.ts — 순수 뷰 메타데이터 레지스트리 (.ts 확장자)
+// 2. viewsSchema.ts — 순수 뷰 메타데이터 스키마 레지스트리 (.ts 확장자)
 import type { RedDokiaViewSchema } from 'reddokia';
 import {
   SceneTreePanel,
@@ -47,7 +47,7 @@ import {
   AssetDrawerPanel
 } from './panels';
 
-export const views: RedDokiaViewSchema[] = [
+export const viewsSchema: RedDokiaViewSchema[] = [
   { id: 'scene-tree', title: '씬 계층구조', icon: 'ListTree', component: SceneTreePanel },
   { id: 'viewport-3d', title: '3D Viewport', icon: 'Frame', component: Viewport3DPanel },
   { id: 'shader-wgsl', title: 'PBRSurface.wgsl', icon: 'Code2', component: ShaderWgslPanel },
@@ -60,8 +60,8 @@ export const views: RedDokiaViewSchema[] = [
 import React, { useRef } from 'react';
 import { RedDokiaWorkbench, type RedDokiaController } from 'reddokia';
 import 'reddokia/style.css';
-import { layout } from './layout';
-import { views } from './views';
+import { layoutSchema } from './layoutSchema';
+import { viewsSchema } from './viewsSchema';
 
 export function App() {
   const controllerRef = useRef<RedDokiaController | null>(null);
@@ -72,8 +72,8 @@ export function App() {
       title="RedDokia Studio"
       logoText="RD"
       storageKey="my-studio-layout-v1"
-      views={views}
-      defaultLayout={layout}
+      views={viewsSchema}
+      defaultLayout={layoutSchema}
     />
   );
 }

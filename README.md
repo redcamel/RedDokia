@@ -15,10 +15,10 @@ npm run build      # 전체 빌드
 ## 기본 사용법
 
 ```ts
-// 1. layout.ts
+// 1. layoutSchema.ts
 import type { RedDokiaLayoutSchema } from 'reddokia';
 
-export const layout: RedDokiaLayoutSchema = {
+export const layoutSchema: RedDokiaLayoutSchema = {
   type: 'row',
   children: [
     { edgeSlot: 'left-top', size: 260, views: ['hierarchy'] },
@@ -29,11 +29,11 @@ export const layout: RedDokiaLayoutSchema = {
 ```
 
 ```ts
-// 2. views.ts
+// 2. viewsSchema.ts
 import type { RedDokiaViewSchema } from 'reddokia';
 import { HierarchyPanel, ViewportPanel, InspectorPanel } from './panels';
 
-export const views: RedDokiaViewSchema[] = [
+export const viewsSchema: RedDokiaViewSchema[] = [
   { id: 'hierarchy', title: 'Hierarchy', icon: 'ListTree', component: HierarchyPanel },
   { id: 'viewport', title: 'Viewport', icon: 'Frame', component: ViewportPanel },
   { id: 'inspector', title: 'Inspector', icon: 'Sliders', component: InspectorPanel }
@@ -55,15 +55,15 @@ export const InspectorPanel: React.FC<RedDokiaViewRenderProps> = () => <div>Insp
 import React from 'react';
 import { RedDokiaWorkbench } from 'reddokia';
 import 'reddokia/style.css';
-import { layout } from './layout';
-import { views } from './views';
+import { layoutSchema } from './layoutSchema';
+import { viewsSchema } from './viewsSchema';
 
 export function App() {
   return (
     <RedDokiaWorkbench
       title="RedDokia"
-      views={views}
-      defaultLayout={layout}
+      views={viewsSchema}
+      defaultLayout={layoutSchema}
     />
   );
 }

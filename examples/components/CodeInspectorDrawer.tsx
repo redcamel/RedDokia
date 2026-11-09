@@ -2,8 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { Check, Code2, Copy, Cpu, FileCode2, X } from 'lucide-react';
 
 export interface StepSourceFiles {
-  layoutTs: string;
-  viewsTs: string;
+  layoutSchemaTs: string;
+  viewsSchemaTs: string;
   panelsTsx?: string;
   indexTsx: string;
 }
@@ -17,7 +17,11 @@ export interface CodeInspectorDrawerProps {
   files: StepSourceFiles;
 }
 
-type FileTabKey = 'layout.ts' | 'views.ts' | 'panels.tsx' | 'index.tsx';
+type FileTabKey =
+  | 'layoutSchema.ts'
+  | 'viewsSchema.ts'
+  | 'panels.tsx'
+  | 'index.tsx';
 
 const TS_KEYWORD_SET = new Set([
   'import',
@@ -117,23 +121,23 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
   atomicFeature,
   files
 }) => {
-  const [activeTab, setActiveTab] = useState<FileTabKey>('layout.ts');
+  const [activeTab, setActiveTab] = useState<FileTabKey>('layoutSchema.ts');
   const [copied, setCopied] = useState(false);
 
   const availableTabs = useMemo<FileTabKey[]>(
     () =>
       files.panelsTsx
-        ? ['layout.ts', 'views.ts', 'panels.tsx', 'index.tsx']
-        : ['layout.ts', 'views.ts', 'index.tsx'],
+        ? ['layoutSchema.ts', 'viewsSchema.ts', 'panels.tsx', 'index.tsx']
+        : ['layoutSchema.ts', 'viewsSchema.ts', 'index.tsx'],
     [files.panelsTsx]
   );
 
   const currentCode = useMemo(() => {
     const raw =
-      activeTab === 'layout.ts'
-        ? files.layoutTs
-        : activeTab === 'views.ts'
-          ? files.viewsTs
+      activeTab === 'layoutSchema.ts'
+        ? files.layoutSchemaTs
+        : activeTab === 'viewsSchema.ts'
+          ? files.viewsSchemaTs
           : activeTab === 'panels.tsx'
             ? files.panelsTsx || ''
             : files.indexTsx;

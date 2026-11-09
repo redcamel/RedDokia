@@ -2,146 +2,146 @@ import React from 'react';
 import type { StepSourceFiles } from './components/CodeInspectorDrawer';
 
 import { ShowcaseWebGpuStudioExample } from './scenarios/showcase-webgpu-studio';
-import webgpuLayoutRaw from './scenarios/showcase-webgpu-studio/layout.ts?raw';
-import webgpuViewsRaw from './scenarios/showcase-webgpu-studio/views.ts?raw';
+import webgpuLayoutSchemaRaw from './scenarios/showcase-webgpu-studio/layoutSchema.ts?raw';
+import webgpuViewsSchemaRaw from './scenarios/showcase-webgpu-studio/viewsSchema.ts?raw';
 import webgpuPanelsRaw from './scenarios/showcase-webgpu-studio/panels.tsx?raw';
 import webgpuIndexRaw from './scenarios/showcase-webgpu-studio/index.tsx?raw';
 
 import { ShowcaseAiIdeExample } from './scenarios/showcase-ai-ide';
-import aiIdeLayoutRaw from './scenarios/showcase-ai-ide/layout.ts?raw';
-import aiIdeViewsRaw from './scenarios/showcase-ai-ide/views.ts?raw';
+import aiIdeLayoutSchemaRaw from './scenarios/showcase-ai-ide/layoutSchema.ts?raw';
+import aiIdeViewsSchemaRaw from './scenarios/showcase-ai-ide/viewsSchema.ts?raw';
 import aiIdePanelsRaw from './scenarios/showcase-ai-ide/panels.tsx?raw';
 import aiIdeIndexRaw from './scenarios/showcase-ai-ide/index.tsx?raw';
 
 import { Step01BasicSplitExample } from './scenarios/step01-basic-split';
-import s01LayoutRaw from './scenarios/step01-basic-split/layout.ts?raw';
-import s01ViewsRaw from './scenarios/step01-basic-split/views.ts?raw';
+import s01LayoutSchemaRaw from './scenarios/step01-basic-split/layoutSchema.ts?raw';
+import s01ViewsSchemaRaw from './scenarios/step01-basic-split/viewsSchema.ts?raw';
 import s01PanelsRaw from './scenarios/step01-basic-split/panels.tsx?raw';
 import s01IndexRaw from './scenarios/step01-basic-split/index.tsx?raw';
 
 import { Step02NestedCornerExample } from './scenarios/step02-nested-corner';
-import s02LayoutRaw from './scenarios/step02-nested-corner/layout.ts?raw';
-import s02ViewsRaw from './scenarios/step02-nested-corner/views.ts?raw';
+import s02LayoutSchemaRaw from './scenarios/step02-nested-corner/layoutSchema.ts?raw';
+import s02ViewsSchemaRaw from './scenarios/step02-nested-corner/viewsSchema.ts?raw';
 import s02PanelsRaw from './scenarios/step02-nested-corner/panels.tsx?raw';
 import s02IndexRaw from './scenarios/step02-nested-corner/index.tsx?raw';
 
 import { Step03ConstraintsSnapExample } from './scenarios/step03-constraints-snap';
-import s03LayoutRaw from './scenarios/step03-constraints-snap/layout.ts?raw';
-import s03ViewsRaw from './scenarios/step03-constraints-snap/views.ts?raw';
+import s03LayoutSchemaRaw from './scenarios/step03-constraints-snap/layoutSchema.ts?raw';
+import s03ViewsSchemaRaw from './scenarios/step03-constraints-snap/viewsSchema.ts?raw';
 import s03PanelsRaw from './scenarios/step03-constraints-snap/panels.tsx?raw';
 import s03IndexRaw from './scenarios/step03-constraints-snap/index.tsx?raw';
 
 import { Step04CenterStageExample } from './scenarios/step04-center-stage';
-import s04LayoutRaw from './scenarios/step04-center-stage/layout.ts?raw';
-import s04ViewsRaw from './scenarios/step04-center-stage/views.ts?raw';
+import s04LayoutSchemaRaw from './scenarios/step04-center-stage/layoutSchema.ts?raw';
+import s04ViewsSchemaRaw from './scenarios/step04-center-stage/viewsSchema.ts?raw';
 import s04PanelsRaw from './scenarios/step04-center-stage/panels.tsx?raw';
 import s04IndexRaw from './scenarios/step04-center-stage/index.tsx?raw';
 
 import { Step05EdgeSlotsExample } from './scenarios/step05-edge-slots';
-import s05LayoutRaw from './scenarios/step05-edge-slots/layout.ts?raw';
-import s05ViewsRaw from './scenarios/step05-edge-slots/views.ts?raw';
+import s05LayoutSchemaRaw from './scenarios/step05-edge-slots/layoutSchema.ts?raw';
+import s05ViewsSchemaRaw from './scenarios/step05-edge-slots/viewsSchema.ts?raw';
 import s05PanelsRaw from './scenarios/step05-edge-slots/panels.tsx?raw';
 import s05IndexRaw from './scenarios/step05-edge-slots/index.tsx?raw';
 
 import { Step06HeaderlessLockedExample } from './scenarios/step06-headerless-locked';
-import s06LayoutRaw from './scenarios/step06-headerless-locked/layout.ts?raw';
-import s06ViewsRaw from './scenarios/step06-headerless-locked/views.ts?raw';
+import s06LayoutSchemaRaw from './scenarios/step06-headerless-locked/layoutSchema.ts?raw';
+import s06ViewsSchemaRaw from './scenarios/step06-headerless-locked/viewsSchema.ts?raw';
 import s06PanelsRaw from './scenarios/step06-headerless-locked/panels.tsx?raw';
 import s06IndexRaw from './scenarios/step06-headerless-locked/index.tsx?raw';
 
 import { Step07CompassDockingExample } from './scenarios/step07-compass-docking';
-import s07LayoutRaw from './scenarios/step07-compass-docking/layout.ts?raw';
-import s07ViewsRaw from './scenarios/step07-compass-docking/views.ts?raw';
+import s07LayoutSchemaRaw from './scenarios/step07-compass-docking/layoutSchema.ts?raw';
+import s07ViewsSchemaRaw from './scenarios/step07-compass-docking/viewsSchema.ts?raw';
 import s07PanelsRaw from './scenarios/step07-compass-docking/panels.tsx?raw';
 import s07IndexRaw from './scenarios/step07-compass-docking/index.tsx?raw';
 
 import { Step08PreviewRenameExample } from './scenarios/step08-preview-rename';
-import s08LayoutRaw from './scenarios/step08-preview-rename/layout.ts?raw';
-import s08ViewsRaw from './scenarios/step08-preview-rename/views.ts?raw';
+import s08LayoutSchemaRaw from './scenarios/step08-preview-rename/layoutSchema.ts?raw';
+import s08ViewsSchemaRaw from './scenarios/step08-preview-rename/viewsSchema.ts?raw';
 import s08PanelsRaw from './scenarios/step08-preview-rename/panels.tsx?raw';
 import s08IndexRaw from './scenarios/step08-preview-rename/index.tsx?raw';
 
 import { Step09PinnedTabsExample } from './scenarios/step09-pinned-tabs';
-import s09LayoutRaw from './scenarios/step09-pinned-tabs/layout.ts?raw';
-import s09ViewsRaw from './scenarios/step09-pinned-tabs/views.ts?raw';
+import s09LayoutSchemaRaw from './scenarios/step09-pinned-tabs/layoutSchema.ts?raw';
+import s09ViewsSchemaRaw from './scenarios/step09-pinned-tabs/viewsSchema.ts?raw';
 import s09PanelsRaw from './scenarios/step09-pinned-tabs/panels.tsx?raw';
 import s09IndexRaw from './scenarios/step09-pinned-tabs/index.tsx?raw';
 
 import { Step10DirtyBadgeExample } from './scenarios/step10-dirty-badge';
-import s10LayoutRaw from './scenarios/step10-dirty-badge/layout.ts?raw';
-import s10ViewsRaw from './scenarios/step10-dirty-badge/views.ts?raw';
+import s10LayoutSchemaRaw from './scenarios/step10-dirty-badge/layoutSchema.ts?raw';
+import s10ViewsSchemaRaw from './scenarios/step10-dirty-badge/viewsSchema.ts?raw';
 import s10PanelsRaw from './scenarios/step10-dirty-badge/panels.tsx?raw';
 import s10IndexRaw from './scenarios/step10-dirty-badge/index.tsx?raw';
 
 import { Step11CloseGuardExample } from './scenarios/step11-close-guard';
-import s11LayoutRaw from './scenarios/step11-close-guard/layout.ts?raw';
-import s11ViewsRaw from './scenarios/step11-close-guard/views.ts?raw';
+import s11LayoutSchemaRaw from './scenarios/step11-close-guard/layoutSchema.ts?raw';
+import s11ViewsSchemaRaw from './scenarios/step11-close-guard/viewsSchema.ts?raw';
 import s11PanelsRaw from './scenarios/step11-close-guard/panels.tsx?raw';
 import s11IndexRaw from './scenarios/step11-close-guard/index.tsx?raw';
 
 import { Step12MruBulkCloseExample } from './scenarios/step12-mru-bulk-close';
-import s12LayoutRaw from './scenarios/step12-mru-bulk-close/layout.ts?raw';
-import s12ViewsRaw from './scenarios/step12-mru-bulk-close/views.ts?raw';
+import s12LayoutSchemaRaw from './scenarios/step12-mru-bulk-close/layoutSchema.ts?raw';
+import s12ViewsSchemaRaw from './scenarios/step12-mru-bulk-close/viewsSchema.ts?raw';
 import s12PanelsRaw from './scenarios/step12-mru-bulk-close/panels.tsx?raw';
 import s12IndexRaw from './scenarios/step12-mru-bulk-close/index.tsx?raw';
 
 import { Step13CustomTabExample } from './scenarios/step13-custom-tab';
-import s13LayoutRaw from './scenarios/step13-custom-tab/layout.ts?raw';
-import s13ViewsRaw from './scenarios/step13-custom-tab/views.ts?raw';
+import s13LayoutSchemaRaw from './scenarios/step13-custom-tab/layoutSchema.ts?raw';
+import s13ViewsSchemaRaw from './scenarios/step13-custom-tab/viewsSchema.ts?raw';
 import s13PanelsRaw from './scenarios/step13-custom-tab/panels.tsx?raw';
 import s13IndexRaw from './scenarios/step13-custom-tab/index.tsx?raw';
 
 import { Step14ZeroUnmountExample } from './scenarios/step14-zero-unmount';
-import s14LayoutRaw from './scenarios/step14-zero-unmount/layout.ts?raw';
-import s14ViewsRaw from './scenarios/step14-zero-unmount/views.ts?raw';
+import s14LayoutSchemaRaw from './scenarios/step14-zero-unmount/layoutSchema.ts?raw';
+import s14ViewsSchemaRaw from './scenarios/step14-zero-unmount/viewsSchema.ts?raw';
 import s14PanelsRaw from './scenarios/step14-zero-unmount/panels.tsx?raw';
 import s14IndexRaw from './scenarios/step14-zero-unmount/index.tsx?raw';
 
 import { Step15DynamicViewsExample } from './scenarios/step15-dynamic-views';
-import s15LayoutRaw from './scenarios/step15-dynamic-views/layout.ts?raw';
-import s15ViewsRaw from './scenarios/step15-dynamic-views/views.ts?raw';
+import s15LayoutSchemaRaw from './scenarios/step15-dynamic-views/layoutSchema.ts?raw';
+import s15ViewsSchemaRaw from './scenarios/step15-dynamic-views/viewsSchema.ts?raw';
 import s15PanelsRaw from './scenarios/step15-dynamic-views/panels.tsx?raw';
 import s15IndexRaw from './scenarios/step15-dynamic-views/index.tsx?raw';
 
 import { Step16TearOffFloatExample } from './scenarios/step16-tear-off-float';
-import s16LayoutRaw from './scenarios/step16-tear-off-float/layout.ts?raw';
-import s16ViewsRaw from './scenarios/step16-tear-off-float/views.ts?raw';
+import s16LayoutSchemaRaw from './scenarios/step16-tear-off-float/layoutSchema.ts?raw';
+import s16ViewsSchemaRaw from './scenarios/step16-tear-off-float/viewsSchema.ts?raw';
 import s16PanelsRaw from './scenarios/step16-tear-off-float/panels.tsx?raw';
 import s16IndexRaw from './scenarios/step16-tear-off-float/index.tsx?raw';
 
 import { Step17PopoutPortalExample } from './scenarios/step17-popout-portal';
-import s17LayoutRaw from './scenarios/step17-popout-portal/layout.ts?raw';
-import s17ViewsRaw from './scenarios/step17-popout-portal/views.ts?raw';
+import s17LayoutSchemaRaw from './scenarios/step17-popout-portal/layoutSchema.ts?raw';
+import s17ViewsSchemaRaw from './scenarios/step17-popout-portal/viewsSchema.ts?raw';
 import s17PanelsRaw from './scenarios/step17-popout-portal/panels.tsx?raw';
 import s17IndexRaw from './scenarios/step17-popout-portal/index.tsx?raw';
 
 import { Step18SlideDrawerExample } from './scenarios/step18-slide-drawer';
-import s18LayoutRaw from './scenarios/step18-slide-drawer/layout.ts?raw';
-import s18ViewsRaw from './scenarios/step18-slide-drawer/views.ts?raw';
+import s18LayoutSchemaRaw from './scenarios/step18-slide-drawer/layoutSchema.ts?raw';
+import s18ViewsSchemaRaw from './scenarios/step18-slide-drawer/viewsSchema.ts?raw';
 import s18PanelsRaw from './scenarios/step18-slide-drawer/panels.tsx?raw';
 import s18IndexRaw from './scenarios/step18-slide-drawer/index.tsx?raw';
 
 import { Step19ResponsiveCollapseExample } from './scenarios/step19-responsive-collapse';
-import s19LayoutRaw from './scenarios/step19-responsive-collapse/layout.ts?raw';
-import s19ViewsRaw from './scenarios/step19-responsive-collapse/views.ts?raw';
+import s19LayoutSchemaRaw from './scenarios/step19-responsive-collapse/layoutSchema.ts?raw';
+import s19ViewsSchemaRaw from './scenarios/step19-responsive-collapse/viewsSchema.ts?raw';
 import s19PanelsRaw from './scenarios/step19-responsive-collapse/panels.tsx?raw';
 import s19IndexRaw from './scenarios/step19-responsive-collapse/index.tsx?raw';
 
 import { Step20TimeMachineExample } from './scenarios/step20-time-machine';
-import s20LayoutRaw from './scenarios/step20-time-machine/layout.ts?raw';
-import s20ViewsRaw from './scenarios/step20-time-machine/views.ts?raw';
+import s20LayoutSchemaRaw from './scenarios/step20-time-machine/layoutSchema.ts?raw';
+import s20ViewsSchemaRaw from './scenarios/step20-time-machine/viewsSchema.ts?raw';
 import s20PanelsRaw from './scenarios/step20-time-machine/panels.tsx?raw';
 import s20IndexRaw from './scenarios/step20-time-machine/index.tsx?raw';
 
 import { Step21ThemesI18nExample } from './scenarios/step21-themes-i18n';
-import s21LayoutRaw from './scenarios/step21-themes-i18n/layout.ts?raw';
-import s21ViewsRaw from './scenarios/step21-themes-i18n/views.ts?raw';
+import s21LayoutSchemaRaw from './scenarios/step21-themes-i18n/layoutSchema.ts?raw';
+import s21ViewsSchemaRaw from './scenarios/step21-themes-i18n/viewsSchema.ts?raw';
 import s21PanelsRaw from './scenarios/step21-themes-i18n/panels.tsx?raw';
 import s21IndexRaw from './scenarios/step21-themes-i18n/index.tsx?raw';
 
 import { Step22ResizeSnapshotExample } from './scenarios/step22-resize-snapshot';
-import s22LayoutRaw from './scenarios/step22-resize-snapshot/layout.ts?raw';
-import s22ViewsRaw from './scenarios/step22-resize-snapshot/views.ts?raw';
+import s22LayoutSchemaRaw from './scenarios/step22-resize-snapshot/layoutSchema.ts?raw';
+import s22ViewsSchemaRaw from './scenarios/step22-resize-snapshot/viewsSchema.ts?raw';
 import s22PanelsRaw from './scenarios/step22-resize-snapshot/panels.tsx?raw';
 import s22IndexRaw from './scenarios/step22-resize-snapshot/index.tsx?raw';
 
@@ -206,8 +206,8 @@ export const CURRICULUM_STEPS: CurriculumStepItem[] = [
     keywords: ['showcase', 'webgpu', '3d', 'studio', 'shader', 'drawer', 'float'],
     Component: ShowcaseWebGpuStudioExample,
     files: {
-      layoutTs: webgpuLayoutRaw,
-      viewsTs: webgpuViewsRaw,
+      layoutSchemaTs: webgpuLayoutSchemaRaw,
+      viewsSchemaTs: webgpuViewsSchemaRaw,
       panelsTsx: webgpuPanelsRaw,
       indexTsx: webgpuIndexRaw
     }
@@ -223,8 +223,8 @@ export const CURRICULUM_STEPS: CurriculumStepItem[] = [
     keywords: ['showcase', 'ai', 'ide', 'preview', 'rename', 'f2', 'copilot', 'undo'],
     Component: ShowcaseAiIdeExample,
     files: {
-      layoutTs: aiIdeLayoutRaw,
-      viewsTs: aiIdeViewsRaw,
+      layoutSchemaTs: aiIdeLayoutSchemaRaw,
+      viewsSchemaTs: aiIdeViewsSchemaRaw,
       panelsTsx: aiIdePanelsRaw,
       indexTsx: aiIdeIndexRaw
     }
@@ -240,8 +240,8 @@ export const CURRICULUM_STEPS: CurriculumStepItem[] = [
     keywords: ['row', 'col', 'basic', 'split', 'equalize', '분할'],
     Component: Step01BasicSplitExample,
     files: {
-      layoutTs: s01LayoutRaw,
-      viewsTs: s01ViewsRaw,
+      layoutSchemaTs: s01LayoutSchemaRaw,
+      viewsSchemaTs: s01ViewsSchemaRaw,
       panelsTsx: s01PanelsRaw,
       indexTsx: s01IndexRaw
     }
@@ -257,8 +257,8 @@ export const CURRICULUM_STEPS: CurriculumStepItem[] = [
     keywords: ['nested', 'quad', 'corner', 'sash', '중첩', '코너'],
     Component: Step02NestedCornerExample,
     files: {
-      layoutTs: s02LayoutRaw,
-      viewsTs: s02ViewsRaw,
+      layoutSchemaTs: s02LayoutSchemaRaw,
+      viewsSchemaTs: s02ViewsSchemaRaw,
       panelsTsx: s02PanelsRaw,
       indexTsx: s02IndexRaw
     }
@@ -274,8 +274,8 @@ export const CURRICULUM_STEPS: CurriculumStepItem[] = [
     keywords: ['minsize', 'maxsize', 'snap', 'constraint', '제약', '스냅'],
     Component: Step03ConstraintsSnapExample,
     files: {
-      layoutTs: s03LayoutRaw,
-      viewsTs: s03ViewsRaw,
+      layoutSchemaTs: s03LayoutSchemaRaw,
+      viewsSchemaTs: s03ViewsSchemaRaw,
       panelsTsx: s03PanelsRaw,
       indexTsx: s03IndexRaw
     }
@@ -291,8 +291,8 @@ export const CURRICULUM_STEPS: CurriculumStepItem[] = [
     keywords: ['centerstage', 'prune', 'empty', '보호', '스테이지'],
     Component: Step04CenterStageExample,
     files: {
-      layoutTs: s04LayoutRaw,
-      viewsTs: s04ViewsRaw,
+      layoutSchemaTs: s04LayoutSchemaRaw,
+      viewsSchemaTs: s04ViewsSchemaRaw,
       panelsTsx: s04PanelsRaw,
       indexTsx: s04IndexRaw
     }
@@ -308,8 +308,8 @@ export const CURRICULUM_STEPS: CurriculumStepItem[] = [
     keywords: ['edgeslot', 'sidebar', 'bottom', '사이드바', '슬롯'],
     Component: Step05EdgeSlotsExample,
     files: {
-      layoutTs: s05LayoutRaw,
-      viewsTs: s05ViewsRaw,
+      layoutSchemaTs: s05LayoutSchemaRaw,
+      viewsSchemaTs: s05ViewsSchemaRaw,
       panelsTsx: s05PanelsRaw,
       indexTsx: s05IndexRaw
     }
@@ -325,8 +325,8 @@ export const CURRICULUM_STEPS: CurriculumStepItem[] = [
     keywords: ['showheader', 'headerless', 'locked', 'kiosk', '헤더리스', '잠금'],
     Component: Step06HeaderlessLockedExample,
     files: {
-      layoutTs: s06LayoutRaw,
-      viewsTs: s06ViewsRaw,
+      layoutSchemaTs: s06LayoutSchemaRaw,
+      viewsSchemaTs: s06ViewsSchemaRaw,
       panelsTsx: s06PanelsRaw,
       indexTsx: s06IndexRaw
     }
@@ -342,8 +342,8 @@ export const CURRICULUM_STEPS: CurriculumStepItem[] = [
     keywords: ['compass', 'hud', 'pin', 'swap', 'drag', '나침반', '스왑'],
     Component: Step07CompassDockingExample,
     files: {
-      layoutTs: s07LayoutRaw,
-      viewsTs: s07ViewsRaw,
+      layoutSchemaTs: s07LayoutSchemaRaw,
+      viewsSchemaTs: s07ViewsSchemaRaw,
       panelsTsx: s07PanelsRaw,
       indexTsx: s07IndexRaw
     }
@@ -359,8 +359,8 @@ export const CURRICULUM_STEPS: CurriculumStepItem[] = [
     keywords: ['preview', 'italic', 'promote', 'rename', 'f2', '프리뷰', '이름변경'],
     Component: Step08PreviewRenameExample,
     files: {
-      layoutTs: s08LayoutRaw,
-      viewsTs: s08ViewsRaw,
+      layoutSchemaTs: s08LayoutSchemaRaw,
+      viewsSchemaTs: s08ViewsSchemaRaw,
       panelsTsx: s08PanelsRaw,
       indexTsx: s08IndexRaw
     }
@@ -376,8 +376,8 @@ export const CURRICULUM_STEPS: CurriculumStepItem[] = [
     keywords: ['pinned', 'pin', 'closable', 'scroll', '고정'],
     Component: Step09PinnedTabsExample,
     files: {
-      layoutTs: s09LayoutRaw,
-      viewsTs: s09ViewsRaw,
+      layoutSchemaTs: s09LayoutSchemaRaw,
+      viewsSchemaTs: s09ViewsSchemaRaw,
       panelsTsx: s09PanelsRaw,
       indexTsx: s09IndexRaw
     }
@@ -393,8 +393,8 @@ export const CURRICULUM_STEPS: CurriculumStepItem[] = [
     keywords: ['dirty', 'badge', 'unsaved', 'updateview', '미저장', '배지'],
     Component: Step10DirtyBadgeExample,
     files: {
-      layoutTs: s10LayoutRaw,
-      viewsTs: s10ViewsRaw,
+      layoutSchemaTs: s10LayoutSchemaRaw,
+      viewsSchemaTs: s10ViewsSchemaRaw,
       panelsTsx: s10PanelsRaw,
       indexTsx: s10IndexRaw
     }
@@ -410,8 +410,8 @@ export const CURRICULUM_STEPS: CurriculumStepItem[] = [
     keywords: ['close', 'guard', 'promise', 'modal', '닫기', '가드'],
     Component: Step11CloseGuardExample,
     files: {
-      layoutTs: s11LayoutRaw,
-      viewsTs: s11ViewsRaw,
+      layoutSchemaTs: s11LayoutSchemaRaw,
+      viewsSchemaTs: s11ViewsSchemaRaw,
       panelsTsx: s11PanelsRaw,
       indexTsx: s11IndexRaw
     }
@@ -427,8 +427,8 @@ export const CURRICULUM_STEPS: CurriculumStepItem[] = [
     keywords: ['mru', 'bulk', 'closeotherviews', 'closesavedviews', '일괄닫기'],
     Component: Step12MruBulkCloseExample,
     files: {
-      layoutTs: s12LayoutRaw,
-      viewsTs: s12ViewsRaw,
+      layoutSchemaTs: s12LayoutSchemaRaw,
+      viewsSchemaTs: s12ViewsSchemaRaw,
       panelsTsx: s12PanelsRaw,
       indexTsx: s12IndexRaw
     }
@@ -444,8 +444,8 @@ export const CURRICULUM_STEPS: CurriculumStepItem[] = [
     keywords: ['rendertab', 'custom', 'header', 'contextmenu', '커스텀탭', '우클릭'],
     Component: Step13CustomTabExample,
     files: {
-      layoutTs: s13LayoutRaw,
-      viewsTs: s13ViewsRaw,
+      layoutSchemaTs: s13LayoutSchemaRaw,
+      viewsSchemaTs: s13ViewsSchemaRaw,
       panelsTsx: s13PanelsRaw,
       indexTsx: s13IndexRaw
     }
@@ -461,8 +461,8 @@ export const CURRICULUM_STEPS: CurriculumStepItem[] = [
     keywords: ['zero-unmount', 'portal', 'lazy', 'eagermount', 'keep-alive', '포털'],
     Component: Step14ZeroUnmountExample,
     files: {
-      layoutTs: s14LayoutRaw,
-      viewsTs: s14ViewsRaw,
+      layoutSchemaTs: s14LayoutSchemaRaw,
+      viewsSchemaTs: s14ViewsSchemaRaw,
       panelsTsx: s14PanelsRaw,
       indexTsx: s14IndexRaw
     }
@@ -478,8 +478,8 @@ export const CURRICULUM_STEPS: CurriculumStepItem[] = [
     keywords: ['dynamic', 'params', 'templateid', 'registerview', '동적'],
     Component: Step15DynamicViewsExample,
     files: {
-      layoutTs: s15LayoutRaw,
-      viewsTs: s15ViewsRaw,
+      layoutSchemaTs: s15LayoutSchemaRaw,
+      viewsSchemaTs: s15ViewsSchemaRaw,
       panelsTsx: s15PanelsRaw,
       indexTsx: s15IndexRaw
     }
@@ -495,8 +495,8 @@ export const CURRICULUM_STEPS: CurriculumStepItem[] = [
     keywords: ['tear-off', 'alt', 'float', 'floatgroup', 'floating', '플로팅'],
     Component: Step16TearOffFloatExample,
     files: {
-      layoutTs: s16LayoutRaw,
-      viewsTs: s16ViewsRaw,
+      layoutSchemaTs: s16LayoutSchemaRaw,
+      viewsSchemaTs: s16ViewsSchemaRaw,
       panelsTsx: s16PanelsRaw,
       indexTsx: s16IndexRaw
     }
@@ -512,8 +512,8 @@ export const CURRICULUM_STEPS: CurriculumStepItem[] = [
     keywords: ['popout', 'popoutgroup', 'window.open', 'multi-monitor', '팝아웃'],
     Component: Step17PopoutPortalExample,
     files: {
-      layoutTs: s17LayoutRaw,
-      viewsTs: s17ViewsRaw,
+      layoutSchemaTs: s17LayoutSchemaRaw,
+      viewsSchemaTs: s17ViewsSchemaRaw,
       panelsTsx: s17PanelsRaw,
       indexTsx: s17IndexRaw
     }
@@ -529,8 +529,8 @@ export const CURRICULUM_STEPS: CurriculumStepItem[] = [
     keywords: ['drawer', 'slide-over', 'overlay', '드로어', '오버레이'],
     Component: Step18SlideDrawerExample,
     files: {
-      layoutTs: s18LayoutRaw,
-      viewsTs: s18ViewsRaw,
+      layoutSchemaTs: s18LayoutSchemaRaw,
+      viewsSchemaTs: s18ViewsSchemaRaw,
       panelsTsx: s18PanelsRaw,
       indexTsx: s18IndexRaw
     }
@@ -546,8 +546,8 @@ export const CURRICULUM_STEPS: CurriculumStepItem[] = [
     keywords: ['responsive', 'collapse', 'hysteresis', '반응형', '자동축소'],
     Component: Step19ResponsiveCollapseExample,
     files: {
-      layoutTs: s19LayoutRaw,
-      viewsTs: s19ViewsRaw,
+      layoutSchemaTs: s19LayoutSchemaRaw,
+      viewsSchemaTs: s19ViewsSchemaRaw,
       panelsTsx: s19PanelsRaw,
       indexTsx: s19IndexRaw
     }
@@ -563,8 +563,8 @@ export const CURRICULUM_STEPS: CurriculumStepItem[] = [
     keywords: ['undo', 'redo', 'alt+z', 'history', '타임머신'],
     Component: Step20TimeMachineExample,
     files: {
-      layoutTs: s20LayoutRaw,
-      viewsTs: s20ViewsRaw,
+      layoutSchemaTs: s20LayoutSchemaRaw,
+      viewsSchemaTs: s20ViewsSchemaRaw,
       panelsTsx: s20PanelsRaw,
       indexTsx: s20IndexRaw
     }
@@ -580,8 +580,8 @@ export const CURRICULUM_STEPS: CurriculumStepItem[] = [
     keywords: ['theme', 'css', 'dark', 'light', 'locale', 'i18n', '테마', '다국어'],
     Component: Step21ThemesI18nExample,
     files: {
-      layoutTs: s21LayoutRaw,
-      viewsTs: s21ViewsRaw,
+      layoutSchemaTs: s21LayoutSchemaRaw,
+      viewsSchemaTs: s21ViewsSchemaRaw,
       panelsTsx: s21PanelsRaw,
       indexTsx: s21IndexRaw
     }
@@ -597,8 +597,8 @@ export const CURRICULUM_STEPS: CurriculumStepItem[] = [
     keywords: ['resize', 'a11y', 'keyboard', 'json', 'snapshot', '스냅샷', '직렬화'],
     Component: Step22ResizeSnapshotExample,
     files: {
-      layoutTs: s22LayoutRaw,
-      viewsTs: s22ViewsRaw,
+      layoutSchemaTs: s22LayoutSchemaRaw,
+      viewsSchemaTs: s22ViewsSchemaRaw,
       panelsTsx: s22PanelsRaw,
       indexTsx: s22IndexRaw
     }

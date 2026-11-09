@@ -1,7 +1,7 @@
 import React from 'react';
 import { RedDokiaWorkbench } from 'reddokia';
-import { webgpuStudioLayout } from './layout';
-import { webgpuStudioViews } from './views';
+import { webgpuStudioLayoutSchema } from './layoutSchema';
+import { webgpuStudioViewsSchema } from './viewsSchema';
 
 export function ShowcaseWebGpuStudioExample() {
   return (
@@ -11,8 +11,8 @@ export function ShowcaseWebGpuStudioExample() {
       storageKey="reddokia-showcase-webgpu-v2"
       responsiveCollapse
       edgeDrawerSlots={['bottom']}
-      views={webgpuStudioViews}
-      defaultLayout={webgpuStudioLayout}
+      views={webgpuStudioViewsSchema}
+      defaultLayout={webgpuStudioLayoutSchema}
       renderGroupHeaderActions={({ group, controller }) =>
         group.role === 'document' ? (
           <button

@@ -1,13 +1,13 @@
 import React from 'react';
 import { RedDokiaWorkbench } from 'reddokia';
-import { step08Layout } from './layout';
-import { step08Views } from './views';
+import { step08LayoutSchema } from './layoutSchema';
+import { step08ViewsSchema } from './viewsSchema';
 
 export function Step08PreviewRenameExample() {
   return (
     <RedDokiaWorkbench
-      views={step08Views}
-      defaultLayout={step08Layout}
+      views={step08ViewsSchema}
+      defaultLayout={step08LayoutSchema}
       showTopBar={false}
       showStatusBar={false}
       showLeftEdgeBar={false}
