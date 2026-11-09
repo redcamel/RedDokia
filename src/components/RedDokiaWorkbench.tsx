@@ -2483,8 +2483,6 @@ export const RedDokiaWorkbench = forwardRef<
     if (activeTheme.textMuted) vars['--rd-text-muted'] = activeTheme.textMuted;
     if (activeTheme.tabActiveBg)
       vars['--rd-tab-active-bg'] = activeTheme.tabActiveBg;
-    if (activeTheme.tabInactiveBg)
-      vars['--rd-tab-inactive-bg'] = activeTheme.tabInactiveBg;
     if (activeTheme.islandRadius)
       vars['--rd-island-radius'] = activeTheme.islandRadius;
     if (activeTheme.fontSans) vars['--rd-font-sans'] = activeTheme.fontSans;
@@ -2550,7 +2548,7 @@ export const RedDokiaWorkbench = forwardRef<
           openViewMap={allOpenViewMap}
           activeGroupId={layoutState.activeGroupId}
           isActiveGroupLocked={isActiveGroupLocked}
-          wsTheme={activeTheme.id}
+          activeThemeId={activeTheme.id}
           themeList={themeList}
           controller={controller}
           canUndoLayout={canUndoLayout}

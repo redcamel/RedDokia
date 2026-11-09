@@ -31,7 +31,6 @@
   --rd-text-main: #e2e8f0;
   --rd-text-muted: #8b93a1;
   --rd-tab-active-bg: #181a1f;
-  --rd-tab-inactive-bg: #23262d;
   --rd-island-radius: 10px;
 
   --rd-color-warning: #fbbf24;
@@ -76,7 +75,6 @@
   --rd-text-main: #1e293b;
   --rd-text-muted: #64748b;
   --rd-tab-active-bg: #ffffff;
-  --rd-tab-inactive-bg: #eef1f6;
   --rd-island-radius: 10px;
 
   --rd-color-warning: #d97706;
@@ -211,45 +209,6 @@
 
 .reddokia-root *::-webkit-scrollbar-thumb:hover {
   background-color: var(--rd-text-muted);
-}
-
-/* ============================================================================
- * Semantic Tab State & Overflow Gradient Rules (SPEC 24, SPEC 26, SPEC 71, SPEC 72)
- * ============================================================================ */
-
-/* 탭(Tab) 활성/비활성 상태 순수 CSS 선택자 규칙 (그리드, 플로팅, 팝아웃 공통) */
-.rd-tab,
-[data-reddokia-tab="true"] {
-  background-color: transparent;
-  color: var(--rd-text-muted);
-  border-top-color: transparent;
-  font-size: var(--rd-font-size-tab, 12.5px);
-  letter-spacing: -0.01em;
-}
-
-.rd-tab:hover:not(.rd-tab--active):not([aria-selected="true"]),
-[data-reddokia-tab="true"]:hover:not([aria-selected="true"]) {
-  background-color: color-mix(in srgb, var(--rd-tab-active-bg) 52%, transparent);
-  color: var(--rd-text-main);
-}
-
-.rd-tab.rd-tab--active,
-.rd-tab[aria-selected="true"],
-[data-reddokia-tab="true"][aria-selected="true"] {
-  background-color: var(--rd-tab-active-bg);
-  color: var(--rd-text-main);
-  border-top-color: var(--rd-accent);
-  font-weight: 600;
-}
-
-/* SPEC 75: 오버레이/분리 표면(Floating, Slide-Over Drawer, Pop-out) 내부 활성 탭의 Teal 시맨틱 액센트 일관성 */
-.rd-group--floating .rd-tab.rd-tab--active,
-.rd-group--floating .rd-tab[aria-selected="true"],
-.rd-group--drawer .rd-tab.rd-tab--active,
-.rd-group--drawer .rd-tab[aria-selected="true"],
-.rd-popout__header .rd-tab.rd-tab--active,
-.rd-popout__header .rd-tab[aria-selected="true"] {
-  border-top-color: var(--rd-accent-teal);
 }
 
 /* ============================================================================

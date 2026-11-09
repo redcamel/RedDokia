@@ -196,11 +196,4 @@ export class LayoutHistoryManager {
     this.past.length = 0;
     this.future.length = 0;
   }
-
-  public getCounts(): { undoCount: number; redoCount: number } {
-    return {
-      undoCount: this.past.length,
-      redoCount: this.future.length
-    };
-  }
 }

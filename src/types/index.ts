@@ -458,8 +458,6 @@ export interface RedDokiaTheme {
   textMuted?: string;
   /** (선택) 활성 탭 배경색 (`--rd-tab-active-bg` 오버라이드) */
   tabActiveBg?: string;
-  /** (선택) 비활성 탭 배경색 (`--rd-tab-inactive-bg` 오버라이드) */
-  tabInactiveBg?: string;
   /** (선택) 아일랜드 패널 모서리 곡률 (`--rd-island-radius` 오버라이드, 예: `'10px'`) */
   islandRadius?: string;
   /** (선택) UI 기본 산세리프 폰트 스택 (`--rd-font-sans` 오버라이드, SPEC 76) */

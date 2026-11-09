@@ -241,7 +241,7 @@
 }
 
 .rd-tab:hover:not(.rd-tab--active) {
-  background-color: var(--rd-tab-hover-bg);
+  background-color: color-mix(in srgb, var(--rd-tab-active-bg) 52%, transparent);
   color: var(--rd-text-main);
 }
 

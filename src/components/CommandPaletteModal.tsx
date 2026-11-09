@@ -127,12 +127,12 @@ export function CommandPaletteModal({
                     name={
                       cmd.icon ||
                       (cmd.category === 'Theme'
-                        ? 'sparkles'
+                        ? 'Sparkles'
                         : cmd.category === 'Panel'
-                          ? 'panel-left'
+                          ? 'PanelLeft'
                           : cmd.category === 'Preset'
-                            ? 'layers'
-                            : 'layout')
+                            ? 'Layers'
+                            : 'Layout')
                     }
                     className="rd-icon-sm rd-icon-teal rd-palette__item-icon"
                   />

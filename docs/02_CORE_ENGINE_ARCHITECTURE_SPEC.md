@@ -52,7 +52,7 @@ const _scratchMaxSizes = new Float64Array(MAX_TREE_DEPTH * SCRATCH_STRIDE);
 
 ## 2.4 Zero-Tailwind 순수 `.rd-*` 스코프 CSS & 테마 토큰 아키텍처 (`SPEC 18, 39, 71, 72, 73, 74, 75, 76, 77`)
 
-- `RedDokia` 코어 컴포넌트(`src/components/`)는 외부 유틸리티 CSS 프레임워크에 전혀 의존하지 않으며, 오직 `.rd-*`, `.reddokia-*`, `.ws-themed-*` 자체 클래스와 `--rd-*` CSS 변수만으로 스타일링됩니다.
+- `RedDokia` 코어 컴포넌트(`src/components/`)는 외부 유틸리티 CSS 프레임워크에 전혀 의존하지 않으며, 오직 `.rd-*`, `.reddokia-*` 자체 클래스와 `--rd-*` CSS 변수만으로 스타일링됩니다.
 - `.reddokia-root` 고우선순위 스코프 리셋으로 호스트 앱의 전역 스타일 침투를 방어하며, 다크/라이트 2종 기본 테마(`dark`, `light`)에 분리된 엘리베이션 그림자(`--rd-shadow-*`)와 시맨틱 상태 컬러(`--rd-color-warning`, `--rd-color-success`, `--rd-color-danger`), 플로팅·드로어·팝아웃 표면의 Teal 액센트 통일, 런타임 `customTheme`의 폰트/시맨틱 CSS 변수 확장 매핑, `islandGap = 0` 커스텀 설정에서도 가려지지 않는 포커스 링 오버레이(`z-index: 15`), 그리고 `@media (prefers-reduced-motion: reduce)` 모션 민감성 접근성(WCAG 2.1 AAA) 지원을 제공합니다 (`SPEC 71, 75, 76, 77`).
 - **특수 레이아웃 엣지 케이스, 스태킹 컨텍스트 및 마이크로 UX 정밀 마감 (`SPEC 72, 73, 74, 75, 76, 77`)**:
   - **Headerless 4면 라운드 클리핑 & Maximized 직각 밀착**: `showHeader: false` 그룹의 뷰 프레임(`data-reddokia-headerless="true"`)은 상·하단 4면 모두 `--rd-island-radius` 곡률로 클리핑되며, 최대화된 플로팅 창(`data-reddokia-maximized="true"`)은 `border-radius: 0`으로 스테이지에 빈틈없이 밀착됩니다.
@@ -61,4 +61,4 @@ const _scratchMaxSizes = new Float64Array(MAX_TREE_DEPTH * SCRATCH_STRIDE);
   - **Root-Edge 도킹 필 중앙 고정 스케일링 & 단일/다중 탭 Pop-out 메타데이터 동기화**: 최외곽 Root-Edge 도킹 필(`.rd-root-pill`) 활성 시 `translateX/Y(-50%) scale(1.12)`를 유지하며, 단일 및 다중 탭 팝아웃 헤더의 하단 보더 정렬·마우스 휠 가로 스크롤·`dirty`/`badge`/`pinned`(`.rd-popout__pin-badge`)/`preview` 메타데이터를 메인 창과 100% 동기화합니다 (`SPEC 73, 74, 77`).
   - **잠금 그룹(`locked: true`) 불변성 보호, 컨텍스트 메뉴 Lock/Unlock 토글 & 전 구간 다국어(`i18n`)**: 잠금 그룹에 `<Lock /> LOCKED` 배지를 표시하고 내부 탭 닫기/분할/분리/드래그 이탈 및 상단 `Layout` 메뉴 분할을 원천 보호하며, 우클릭 컨텍스트 메뉴에서 그룹 잠금을 즉시 토글할 수 있고 드래그 프리뷰 HUD·도킹/플로팅/팝아웃 토스트·빌트인 커맨드 팔레트 전 구간이 `localeStrings`(`ko`/`en`)와 100% 연동됩니다 (`SPEC 74, 75, 76, 77`).
   - **전역 팝오버/모달/2D 코너 Sash 키보드 접근성 & 워크벤치 스코프 토스트**: 상단 `WorkbenchTopBar` 메뉴(`role="menuitem"`, 그리드·플로팅·팝아웃 전체 오픈 뷰 체크마크 동기화, `< 640px` 반응형 메뉴 유지 포함), 탭 오버플로우 팝오버, 다중 탭 `PopoutWindowPortal`, `TabContextMenu`, `CommandPaletteModal`(아이콘 `<ViewIcon />` 렌더링, 검색어 지우기 버튼, 하단 푸터 포함), 그리고 1D/2D 코너 Sash(`Enter` 십자 균등 분할 포함) 전 구간에서 키보드 탐색 및 `:focus-visible` 배경 하이라이트를 지원하며, 토스트 알림(`.rd-toast`)은 워크벤치 컨테이너 내부(`position: absolute`)에 스코핑됩니다 (`SPEC 75, 76, 77`).
-  - **120fps Sash 드래그 하이라이트 유지 & Flat/Island 테마 그림자 분리**: 1D/2D Sash 및 Drawer Sash 드래그 중 `data-dragging="true"` 속성을 유지하여 고속 이동 시에도 액센트 라인 깜빡임을 방지하며, 0px Gap 클래식 테마(`ws-darcula`, `ws-classic-light`)는 도킹 그룹 그림자를 `none`으로 분리하고 오버레이 그림자 토큰(`--rd-shadow-*`)은 4종 전 테마에 완비하여 경계면 그림자 중첩(Halo)을 제거합니다 (`SPEC 72, 75`).
+  - **120fps Sash 드래그 하이라이트 유지 & 다크/라이트 테마 그림자 토큰 분리**: 1D/2D Sash 및 Drawer Sash 드래그 중 `data-dragging="true"` 속성을 유지하여 고속 이동 시에도 액센트 라인 깜빡임을 방지하며, 기본 2종 테마(`dark`, `light`) 전반에 정제된 엘리베이션 그림자 토큰(`--rd-shadow-*`)을 완비하여 도킹 그룹과 오버레이 표면(플로팅·드로어·팝오버·모달·토스트)의 깊이감 위계를 명확히 분리합니다 (`SPEC 72, 75, 78`).

@@ -27,7 +27,7 @@ function createBaseState(): RedDokiaLayoutState {
 
   return {
     version: '1',
-    wsTheme: 'ws-islands',
+    wsTheme: 'dark',
     edgeBars: { left: true, right: true, bottom: true },
     statusBarVisible: true,
     activeGroupId: 'group-editor-1',
@@ -79,8 +79,6 @@ describe('LayoutHistoryManager (SPEC 29: Layout Time-Machine)', () => {
     history.push({ ...base, maximizedGroupId: 'step-3' });
     history.push({ ...base, maximizedGroupId: 'step-4' });
 
-    expect(history.getCounts().undoCount).toBe(3);
-
     const prev = history.undo({ ...base, maximizedGroupId: 'step-5' });
     expect(prev?.maximizedGroupId).toBe('step-4');
     expect(history.canRedo()).toBe(true);
@@ -94,7 +92,7 @@ describe('LayoutHistoryManager (SPEC 29: Layout Time-Machine)', () => {
     const s1 = createBaseState();
     const sThemeOnly: RedDokiaLayoutState = {
       ...s1,
-      wsTheme: 'ws-light'
+      wsTheme: 'light'
     };
     const sMaximized: RedDokiaLayoutState = {
       ...s1,

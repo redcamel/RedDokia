@@ -74,7 +74,7 @@ export function useWorkbenchCommands({
         id: `open-view-${vId}`,
         label: `${openPrefix}: ${v?.title || vId}`,
         category: 'View',
-        icon: v?.icon || 'code',
+        icon: v?.icon || 'Code2',
         action: () => openViewInDocumentGroup(vId)
       });
     }
@@ -84,7 +84,7 @@ export function useWorkbenchCommands({
         label:
           localeStrings?.undoLayout || '레이아웃 실행 취소 (Undo Layout)',
         category: 'Layout',
-        icon: 'history',
+        icon: 'Undo2',
         shortcut: 'Alt+Z',
         action: () => {
           undoLayout();
@@ -95,7 +95,7 @@ export function useWorkbenchCommands({
         label:
           localeStrings?.redoLayout || '레이아웃 다시 실행 (Redo Layout)',
         category: 'Layout',
-        icon: 'history',
+        icon: 'Redo2',
         shortcut: 'Alt+Shift+Z',
         action: () => {
           redoLayout();
@@ -106,7 +106,7 @@ export function useWorkbenchCommands({
         label:
           localeStrings?.splitRight || '현재 그룹 우측 분할 (Split Right)',
         category: 'Layout',
-        icon: 'columns',
+        icon: 'Columns',
         action: () => quickSplitGroup(activeGroupId, 'horizontal')
       },
       {
@@ -114,7 +114,7 @@ export function useWorkbenchCommands({
         label:
           localeStrings?.splitDown || '현재 그룹 하단 분할 (Split Down)',
         category: 'Layout',
-        icon: 'rows',
+        icon: 'Rows',
         action: () => quickSplitGroup(activeGroupId, 'vertical')
       },
       {
@@ -123,7 +123,7 @@ export function useWorkbenchCommands({
           localeStrings?.cmdFocusLeftGroup ||
           '좌측 인접 그룹으로 포커스 이동 (Focus Left Group)',
         category: 'Navigation',
-        icon: 'layout',
+        icon: 'Layout',
         shortcut: 'Alt+←',
         action: () => {
           focusAdjacentGroup?.('left');
@@ -135,7 +135,7 @@ export function useWorkbenchCommands({
           localeStrings?.cmdFocusRightGroup ||
           '우측 인접 그룹으로 포커스 이동 (Focus Right Group)',
         category: 'Navigation',
-        icon: 'layout',
+        icon: 'Layout',
         shortcut: 'Alt+→',
         action: () => {
           focusAdjacentGroup?.('right');
@@ -147,7 +147,7 @@ export function useWorkbenchCommands({
           localeStrings?.cmdFocusUpGroup ||
           '상단 인접 그룹으로 포커스 이동 (Focus Above Group)',
         category: 'Navigation',
-        icon: 'layout',
+        icon: 'Layout',
         shortcut: 'Alt+↑',
         action: () => {
           focusAdjacentGroup?.('up');
@@ -159,7 +159,7 @@ export function useWorkbenchCommands({
           localeStrings?.cmdFocusDownGroup ||
           '하단 인접 그룹으로 포커스 이동 (Focus Below Group)',
         category: 'Navigation',
-        icon: 'layout',
+        icon: 'Layout',
         shortcut: 'Alt+↓',
         action: () => {
           focusAdjacentGroup?.('down');
@@ -173,7 +173,7 @@ export function useWorkbenchCommands({
           : localeStrings?.toggleZenMode ||
             '현재 그룹 최대화 / Zen 모드 (Maximize Group)',
         category: 'Layout',
-        icon: 'maximize',
+        icon: 'Maximize2',
         shortcut: 'Shift+Esc',
         action: () => toggleMaximizeGroup()
       },
@@ -183,7 +183,7 @@ export function useWorkbenchCommands({
           localeStrings?.cmdToggleLeftSidebar ||
           '좌측 사이드바 토글 (Toggle Left Sidebar)',
         category: 'Panel',
-        icon: 'panel-left',
+        icon: 'PanelLeft',
         shortcut: 'Ctrl+B',
         action: () => toggleEdgeSlot('left-top')
       },
@@ -193,7 +193,7 @@ export function useWorkbenchCommands({
           localeStrings?.cmdToggleBottomPanel ||
           '하단 패널 토글 (Toggle Bottom Panel)',
         category: 'Panel',
-        icon: 'terminal',
+        icon: 'Terminal',
         shortcut: 'Ctrl+J',
         action: () => toggleEdgeSlot('bottom')
       },
@@ -203,7 +203,7 @@ export function useWorkbenchCommands({
           localeStrings?.cmdToggleRightSidebar ||
           '우측 사이드바 토글 (Toggle Right Sidebar)',
         category: 'Panel',
-        icon: 'panel-right',
+        icon: 'PanelRight',
         action: () => toggleEdgeSlot('right-top')
       },
       {
@@ -212,7 +212,7 @@ export function useWorkbenchCommands({
           localeStrings?.cmdToggleLeftDrawer ||
           '좌측 사이드바 Slide-Over 드로어 모드 전환 (Toggle Left Drawer Mode)',
         category: 'Panel',
-        icon: 'layers',
+        icon: 'Layers',
         action: () => toggleEdgeSlotDrawer('left-top')
       },
       {
@@ -221,7 +221,7 @@ export function useWorkbenchCommands({
           localeStrings?.cmdToggleRightDrawer ||
           '우측 사이드바 Slide-Over 드로어 모드 전환 (Toggle Right Drawer Mode)',
         category: 'Panel',
-        icon: 'layers',
+        icon: 'Layers',
         action: () => toggleEdgeSlotDrawer('right-top')
       },
       {
@@ -230,7 +230,7 @@ export function useWorkbenchCommands({
           localeStrings?.cmdToggleBottomDrawer ||
           '하단 패널 Slide-Over 드로어 모드 전환 (Toggle Bottom Drawer Mode)',
         category: 'Panel',
-        icon: 'layers',
+        icon: 'Layers',
         action: () => toggleEdgeSlotDrawer('bottom')
       },
       {
@@ -239,7 +239,7 @@ export function useWorkbenchCommands({
           localeStrings?.resetLayout ||
           '기본 레이아웃으로 초기화 (Reset Layout)',
         category: 'Layout',
-        icon: 'refresh',
+        icon: 'RotateCcw',
         action: () => resetLayout()
       }
     );
@@ -251,7 +251,7 @@ export function useWorkbenchCommands({
         id: `cmd-theme-${t.id}`,
         label: `${themePrefix}: ${t.label}`,
         category: 'Theme',
-        icon: 'sparkles',
+        icon: 'Sparkles',
         action: () => setLayoutState(p => ({ ...p, wsTheme: t.id }))
       });
     }
@@ -264,7 +264,7 @@ export function useWorkbenchCommands({
           id: `cmd-preset-${preset.id}`,
           label: `${presetPrefix}: ${preset.label}`,
           category: 'Preset',
-          icon: 'layers',
+          icon: 'Layers',
           action: () => {
             const targetSchema =
               preset.layout ||

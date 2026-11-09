@@ -630,7 +630,7 @@ button:disabled,
    ========================================================================== */
 
 /* 모든 패널 컨테이너 기본 타이포그래피 및 스크롤 여백 */
-.rd-group-body {
+.rd-workbench__view-frame {
   font-family: var(--pg-font-sans);
   font-size: 13.5px;
   line-height: 1.6;
@@ -832,7 +832,7 @@ button:disabled,
 
 /* View 내부의 모든 버튼 크기·폰트·인터랙션 자동 현대화 */
 .lab-actions button,
-.rd-group-body button:not(.w-4) {
+.rd-workbench__view-frame button:not(.w-4) {
   min-height: 34px;
   padding: 0 13px;
   border-radius: 8px;
@@ -848,13 +848,13 @@ button:disabled,
 }
 
 .lab-actions button:hover:not(:disabled),
-.rd-group-body button:not(.w-4):hover:not(:disabled) {
+.rd-workbench__view-frame button:not(.w-4):hover:not(:disabled) {
   transform: translateY(-0.5px);
   filter: brightness(1.08);
 }
 
 .lab-actions button:active:not(:disabled),
-.rd-group-body button:not(.w-4):active:not(:disabled) {
+.rd-workbench__view-frame button:not(.w-4):active:not(:disabled) {
   transform: translateY(0);
 }
 

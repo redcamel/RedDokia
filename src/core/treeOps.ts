@@ -974,7 +974,7 @@ export function dockViewToEdgeSlotInTree(
 
   removeView(clone);
 
-  let targetGroupId = 'group-editor-1';
+  let targetGroupId = '';
 
   function attachToEdge(node: LayoutNode, parentSplit: SplitNode | null = null): boolean {
     if (node.type === 'group' && node.edgeSlot === slot) {
@@ -1035,7 +1035,13 @@ export function dockViewToEdgeSlotInTree(
       if (slot === 'left-top' || slot === 'left-bottom') {
         const existingLeftIdx = mainRow.children.findIndex(
           c =>
-            (c.type === 'split' && c.id === 'split-left-col') ||
+            (c.type === 'split' &&
+              c.orientation === 'vertical' &&
+              c.children.some(
+                ch =>
+                  ch.type === 'group' &&
+                  (ch.edgeSlot === 'left-top' || ch.edgeSlot === 'left-bottom')
+              )) ||
             (c.type === 'group' &&
               (c.edgeSlot === 'left-top' || c.edgeSlot === 'left-bottom'))
         );
@@ -1047,7 +1053,7 @@ export function dockViewToEdgeSlotInTree(
             existing.collapsed = false;
           } else {
             mainRow.children[existingLeftIdx] = {
-              id: 'split-left-col',
+              id: createUniqueTreeId('split'),
               type: 'split',
               orientation: 'vertical',
               size: existing.size || 240,
@@ -1066,7 +1072,13 @@ export function dockViewToEdgeSlotInTree(
       } else if (slot === 'right-top' || slot === 'right-bottom') {
         const existingRightIdx = mainRow.children.findIndex(
           c =>
-            (c.type === 'split' && c.id === 'split-right-col') ||
+            (c.type === 'split' &&
+              c.orientation === 'vertical' &&
+              c.children.some(
+                ch =>
+                  ch.type === 'group' &&
+                  (ch.edgeSlot === 'right-top' || ch.edgeSlot === 'right-bottom')
+              )) ||
             (c.type === 'group' &&
               (c.edgeSlot === 'right-top' || c.edgeSlot === 'right-bottom'))
         );
@@ -1078,7 +1090,7 @@ export function dockViewToEdgeSlotInTree(
             existing.collapsed = false;
           } else {
             mainRow.children[existingRightIdx] = {
-              id: 'split-right-col',
+              id: createUniqueTreeId('split'),
               type: 'split',
               orientation: 'vertical',
               size: existing.size || 270,
@@ -1096,7 +1108,18 @@ export function dockViewToEdgeSlotInTree(
         }
       } else if (slot === 'bottom') {
         const centerCol = mainRow.children.find(
-          c => c.type === 'split' && c.orientation === 'vertical' && c.id !== 'split-left-col' && c.id !== 'split-right-col'
+          c =>
+            c.type === 'split' &&
+            c.orientation === 'vertical' &&
+            (c.isCenterStage ||
+              !c.children.some(
+                ch =>
+                  ch.type === 'group' &&
+                  (ch.edgeSlot === 'left-top' ||
+                    ch.edgeSlot === 'left-bottom' ||
+                    ch.edgeSlot === 'right-top' ||
+                    ch.edgeSlot === 'right-bottom')
+              ))
         ) as SplitNode | undefined;
         if (centerCol) {
           centerCol.children.push(createdGroup);
@@ -1351,8 +1374,6 @@ export function scanEdgeGroups(root: SplitNode): EdgeGroupsScanResult {
 
   function scan(node: LayoutNode) {
     if (node.type === 'split') {
-      if (node.id === 'split-left-col') result.leftCol = node;
-      if (node.id === 'split-right-col') result.rightCol = node;
       for (let i = 0; i < node.children.length; i++) {
         const c = node.children[i];
         if (c.type === 'group') {

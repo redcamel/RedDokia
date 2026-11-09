@@ -88,7 +88,7 @@ export function App() {
 | 메서드 | 설명 |
 | :--- | :--- |
 | `openView(viewId, targetGroupOrOptions?)` | 지정한 뷰를 문서 그룹에 열거나 동적/프리뷰 탭 옵션(`RedDokiaOpenViewOptions`)으로 활성화합니다. |
-| `updateViewMetadata(viewId, patch)` | 런타임에 특정 뷰의 `title`, `dirty`, `badge`, `pinned`, `preview`, `closable` 메타데이터를 즉시 갱신합니다 (`SPEC 02, 33`). |
+| `updateView(viewId, patch)` | 런타임에 특정 뷰의 `title`, `dirty`, `badge`, `pinned`, `preview`, `closable` 메타데이터를 즉시 갱신합니다 (`SPEC 02, 33`). |
 | `setGroupOptions(groupId, options)` | 런타임에 특정 그룹의 탭 헤더 표시(`showHeader: boolean`) 및 외부 드롭 잠금(`locked: boolean`)을 전환합니다 (`SPEC 61, 63`). |
 | `closeView(viewId)` | 특정 뷰 탭을 닫고 MRU(Most Recently Used) 포커스 히스토리 스택에 따라 직전 활성 탭으로 복귀합니다 (`SPEC 41`). |
 | `closeOtherViews(groupId, keepViewId)` | 그룹 내에서 지정한 탭과 보호된(`pinned`/`closable: false`) 탭을 제외한 나머지 탭을 일괄 닫습니다 (`SPEC 41`). |

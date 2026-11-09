@@ -30,7 +30,7 @@ export interface WorkbenchTopBarProps {
   openViewMap?: Record<string, unknown>;
   activeGroupId: string;
   isActiveGroupLocked?: boolean;
-  wsTheme: string;
+  activeThemeId: string;
   themeList: RedDokiaTheme[];
   controller: RedDokiaController;
   canUndoLayout: boolean;
@@ -57,7 +57,7 @@ export function WorkbenchTopBar({
   openViewMap,
   activeGroupId,
   isActiveGroupLocked = false,
-  wsTheme,
+  activeThemeId,
   themeList,
   controller,
   canUndoLayout,
@@ -288,7 +288,7 @@ export function WorkbenchTopBar({
                       </button>
                       <div className="rd-divider-h" />
                       {themeList.map(t => {
-                        const isSelected = wsTheme === t.id;
+                        const isSelected = activeThemeId === t.id;
                         return (
                           <button
                             key={t.id}
@@ -365,7 +365,7 @@ export function WorkbenchTopBar({
 
         <div className="rd-topbar__theme-switcher">
           {themeList.map(t => {
-            const isSelected = wsTheme === t.id;
+            const isSelected = activeThemeId === t.id;
             return (
               <button
                 key={t.id}
