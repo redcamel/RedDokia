@@ -232,7 +232,7 @@ export function App() {
                   type="text"
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
-                  placeholder="예제 검색 (preview, drawer, float...)"
+                  placeholder="Search examples (preview, drawer, float...)"
                   className="pg-search-input"
                 />
                 {searchQuery && (
@@ -305,7 +305,7 @@ export function App() {
                       <span className="pg-section-path">examples/showcase/*</span>
                     </div>
                     <div className="pg-section-desc">
-                      실전 프로덕션 통합 데모 · WebGPU 3D 스튜디오 & AI IDE
+                      Production-grade full workspace demos
                     </div>
                   </div>
 
@@ -357,7 +357,7 @@ export function App() {
                       <span className="pg-section-path">examples/tutorial/*</span>
                     </div>
                     <div className="pg-section-desc">
-                      Step 01 ~ Step 22 단계별 원자 기능 학습 커리큘럼
+                      Step-by-step interactive feature curriculum
                     </div>
                   </div>
 
