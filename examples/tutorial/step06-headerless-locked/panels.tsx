@@ -9,7 +9,6 @@ export const HeaderlessLockedGuidePanel: React.FC<RedDokiaViewRenderProps> = ({
   <div className="lab-scroll-container">
     <StepMissionCard
       stepNumber="STEP 06"
-      specBadge="SPEC 59 · 63 · Headerless & Locked"
       title="헤더리스 크롬(showHeader: false) & 잠금 그룹(locked: true)"
       atomicFeature="showHeader: false · locked: true · setGroupOptions"
       description="그룹에 showHeader: false를 지정하면 상단 탭 헤더 바(36px)가 완전히 숨겨져 0px 크롬 대시보드 위젯이나 전체 캔버스 뷰포트를 만들 수 있습니다. locked: true를 함께 지정하면 드래그, 탭 닫기, 분할 및 외부 탭 드롭이 모두 차단됩니다."

@@ -26,7 +26,6 @@ export const StatefulKeepAliveLabPanel: React.FC<RedDokiaViewRenderProps> = ({
     <div className="lab-scroll-container">
       <StepMissionCard
         stepNumber="STEP 14"
-        specBadge="SPEC 12 · Zero-Unmount Portal"
         title="Zero-Unmount 포털 Keep-Alive & Smart Lazy Mount (eagerMount)"
         atomicFeature="Zero-Unmount Keep-Alive · eagerMount"
         description="모든 뷰는 영구 React Portal Host에서 단 한 번만 마운트되며, 탭을 다른 그룹으로 옮기거나 분할하거나 플로팅 창으로 떼어내도 DOM 언마운트가 0회 발생합니다."

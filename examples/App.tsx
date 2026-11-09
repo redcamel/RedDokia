@@ -4,7 +4,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Code2,
-  Cpu,
   GraduationCap,
   Layers,
   PanelLeftClose,
@@ -86,7 +85,6 @@ export function App() {
         s.fullTitle.toLowerCase().includes(q) ||
         s.atomicFeature.toLowerCase().includes(q) ||
         s.stepBadge.toLowerCase().includes(q) ||
-        s.specBadge.toLowerCase().includes(q) ||
         s.folderPath.toLowerCase().includes(q) ||
         s.keywords.some(k => k.toLowerCase().includes(q))
       );
@@ -154,10 +152,6 @@ export function App() {
               )}
             </span>
             <span className="pg-badge-step">{currentStep.stepBadge}</span>
-            <span className="pg-badge-spec hidden md:inline-flex">
-              <Cpu className="w-3.5 h-3.5" />
-              <span>{currentStep.specBadge}</span>
-            </span>
             <span className="pg-step-title">{currentStep.fullTitle}</span>
             <span className="pg-badge-feature">{currentStep.folderPath}</span>
           </div>
@@ -435,7 +429,6 @@ export function App() {
           open={codeDrawerOpen}
           onClose={() => setCodeDrawerOpen(false)}
           stepTitle={currentStep.shortTitle}
-          specBadge={currentStep.specBadge}
           atomicFeature={currentStep.folderPath}
           files={currentStep.files}
         />

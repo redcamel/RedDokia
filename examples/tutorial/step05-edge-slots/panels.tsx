@@ -16,7 +16,6 @@ export const EdgeGuideCenterPanel: React.FC<RedDokiaViewRenderProps> = ({
   <div className="lab-scroll-container">
     <StepMissionCard
       stepNumber="STEP 05"
-      specBadge="SPEC 05 · 5-Corner EdgeSlot"
       title="5-Corner EdgeSlot 사이드바 & 하단 독 자동 매핑"
       atomicFeature="edgeSlot: EdgeSlot"
       description="그룹에 edgeSlot('left-top' | 'left-bottom' | 'right-top' | 'right-bottom' | 'bottom') 속성만 부여하면 좌/우 외곽 EdgeBar 스트립 아이콘, 단축키(Alt+1, Alt+2, Alt+4), 우클릭 슬롯 이동 메뉴에 자동으로 연결됩니다."

@@ -8,7 +8,6 @@ export const ConstraintGuideCenterPanel: React.FC<RedDokiaViewRenderProps> = ({
   <div className="lab-scroll-container">
     <StepMissionCard
       stepNumber="STEP 03"
-      specBadge="SPEC 03 · 2-Pass Solver"
       title="2-Pass 크기 제약 (minSize / maxSize) & 스냅 폴딩 (snap)"
       atomicFeature="minSize · maxSize · snap: true"
       description="지오메트리 솔버는 2-Pass 클램핑으로 각 패널의 최소/최대 크기를 엄격히 보호합니다. snap: true가 설정된 패널은 최소 크기 절반 이하로 당기면 즉시 0px로 스냅되어 접힙니다."

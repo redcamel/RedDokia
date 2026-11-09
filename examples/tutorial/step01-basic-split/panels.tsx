@@ -8,7 +8,6 @@ export const BasicSplitGuidePanel: React.FC<RedDokiaViewRenderProps> = ({
   <div className="lab-scroll-container">
     <StepMissionCard
       stepNumber="STEP 01"
-      specBadge="SPEC 01 · 26"
       title="기초 2분할 (row / col) & Sash 더블클릭 균등 분할"
       atomicFeature="type: 'row' | 'col' · Equalize"
       description="가장 단순한 선언적 레이아웃 스키마입니다. type: 'row'(좌우 분할) 또는 'col'(상하 분할)과 자식 그룹의 weight(또는 size)만 선언하면 즉시 120fps Direct-DOM 분할 레이아웃이 구동됩니다."

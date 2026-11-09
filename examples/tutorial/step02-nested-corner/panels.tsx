@@ -8,7 +8,6 @@ export const QuadGuideTlPanel: React.FC<RedDokiaViewRenderProps> = ({
   <div className="lab-scroll-container">
     <StepMissionCard
       stepNumber="STEP 02"
-      specBadge="SPEC 02 · 2D Corner Sash"
       title="중첩 그리드 (2×2) & 2D 십자(+) 코너 동시 리사이즈"
       atomicFeature="Nested Grid · 2D Corner Sash (+)"
       description="row와 col을 중첩해 2×2 쿼드 뷰포트를 구성하면, 가로·세로 분할선이 만나는 중앙 교차점에 14×14px 크기의 2D 십자(+) 코너 리사이즈 핸들이 자동 생성되어 4개 뷰포트를 대각선으로 동시에 조절할 수 있습니다."

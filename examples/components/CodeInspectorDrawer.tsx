@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Check, Code2, Copy, Cpu, FileCode2, X } from 'lucide-react';
+import { Check, Code2, Copy, FileCode2, X } from 'lucide-react';
 
 export interface StepSourceFiles {
   layoutSchemaTs: string;
@@ -12,7 +12,6 @@ export interface CodeInspectorDrawerProps {
   open: boolean;
   onClose: () => void;
   stepTitle: string;
-  specBadge?: string;
   atomicFeature: string;
   files: StepSourceFiles;
 }
@@ -117,7 +116,6 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
   open,
   onClose,
   stepTitle,
-  specBadge,
   atomicFeature,
   files
 }) => {
@@ -166,12 +164,6 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
           <Code2 className="w-4 h-4 text-[#00CDD7] shrink-0" />
           <div className="truncate flex items-center gap-2">
             <span className="pg-code-title">{stepTitle}</span>
-            {specBadge && (
-              <span className="pg-badge-spec">
-                <Cpu className="w-3.5 h-3.5" />
-                <span>{specBadge}</span>
-              </span>
-            )}
             <span className="text-[12px] font-mono text-[#70A7FF] truncate">
               {atomicFeature}
             </span>

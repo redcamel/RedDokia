@@ -61,7 +61,6 @@ export const PreviewMainGuidePanel: React.FC<RedDokiaViewRenderProps> = ({
   <div className="lab-scroll-container">
     <StepMissionCard
       stepNumber="STEP 08"
-      specBadge="SPEC 33 · Preview & Rename"
       title="이탤릭 프리뷰 탭 (preview: true) & 인라인 탭 이름 변경 (F2)"
       atomicFeature="preview · promotePreviewView · renamable · renameView"
       description="탐색기에서 파일을 단일 클릭하면 이탤릭체 프리뷰 탭 하나만 교체 재사용되어 탭 범람을 막아줍니다. 더블클릭하거나 수정(dirty)되면 정식 탭으로 승격되며, F2 또는 더블클릭으로 탭 이름을 인라인 변경할 수 있습니다."

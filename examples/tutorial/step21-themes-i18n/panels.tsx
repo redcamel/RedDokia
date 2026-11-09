@@ -17,7 +17,6 @@ export const CssThemeGuidePanel: React.FC<RedDokiaViewRenderProps> = ({
     <div className="lab-scroll-container">
       <StepMissionCard
         stepNumber="STEP 21"
-        specBadge="SPEC 16 · 27 · 44 · Themes & i18n"
         title="Zero-Bleed CSS 테마 아키텍처 & 런타임 다국어(ko / en) 전환"
         atomicFeature="setTheme('dark' | 'light') · setLocale('ko' | 'en') · --rd-*"
         description="reddokia/style.css는 .reddokia-root 내부로 완전 격리(Zero-Bleed)되어 호스트 앱 스타일을 오염시키지 않으며, setTheme('dark' | 'light')로 기본 테마를, setLocale('ko' | 'en')로 내장 UI 언어(우클릭 메뉴, 커맨드 팔레트, 툴팁)를 실시간 전환합니다."

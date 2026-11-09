@@ -9,7 +9,6 @@ export const TmGuideMainPanel: React.FC<RedDokiaViewRenderProps> = ({
   <div className="lab-scroll-container">
     <StepMissionCard
       stepNumber="STEP 20"
-      specBadge="SPEC 29 · 67 · Layout Time-Machine"
       title="30단계 링 버퍼 레이아웃 타임머신 (Alt+Z Undo / Alt+Shift+Z Redo)"
       atomicFeature="undoLayout · redoLayout · canUndoLayout · canRedoLayout"
       description="사용자가 탭을 분할하거나 패널을 접거나 플로팅/팝아웃 창을 띄우는 모든 구조적 레이아웃 변경은 30단계 Ring Buffer에 자동 스냅샷으로 기록되어 Alt+Z(Undo) 및 Alt+Shift+Z(Redo)로 언제든 되돌릴 수 있습니다."

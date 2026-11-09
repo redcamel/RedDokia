@@ -8,7 +8,6 @@ export const GuardGuideTabPanel: React.FC<RedDokiaViewRenderProps> = ({
   <div className="lab-scroll-container">
     <StepMissionCard
       stepNumber="STEP 11"
-      specBadge="SPEC 11 · onBeforeCloseView"
       title="비동기 탭 닫기 인터셉터 (onBeforeCloseView Promise)"
       atomicFeature="onBeforeCloseView(viewId, viewSpec) -> Promise<boolean>"
       description="사용자가 탭의 × 버튼, 마우스 휠 클릭, 우클릭 닫기, 또는 controller.closeView()를 호출할 때 onBeforeCloseView 콜백이 실행됩니다. Promise<boolean>을 반환하여 비동기 저장 확인 모달 응답을 기다릴 수 있습니다."

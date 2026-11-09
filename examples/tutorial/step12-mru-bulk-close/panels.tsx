@@ -9,7 +9,6 @@ export const MruBulkGuidePanel: React.FC<RedDokiaViewRenderProps> = ({
   <div className="lab-scroll-container">
     <StepMissionCard
       stepNumber="STEP 12"
-      specBadge="SPEC 41 · MRU & Bulk Close"
       title="탭 일괄 닫기 (closeOtherViews / closeSavedViews) & MRU 포커스 복귀"
       atomicFeature="MRU Focus Stack · closeOtherViews · closeViewsToRight · closeSavedViews"
       description="탭을 닫을 때 단순히 옆 탭으로 이동하지 않고, 사용자가 직전에 보던 탭(MRU: Most Recently Used)으로 정확히 포커스를 복원합니다. 또한 우클릭 메뉴나 컨트롤러 API로 다른 탭 닫기, 우측 탭 닫기, 저장된 탭만 닫기를 즉시 실행할 수 있습니다."

@@ -1,9 +1,8 @@
 import React from 'react';
-import { Code2, Cpu, Sparkles } from 'lucide-react';
+import { Code2, Sparkles } from 'lucide-react';
 
 export interface StepMissionCardProps {
   stepNumber: string;
-  specBadge?: string;
   title: string;
   atomicFeature: string;
   description: string;
@@ -15,12 +14,11 @@ export interface StepMissionCardProps {
 }
 
 /**
- * 각 Step 시나리오 내부에서 핵심 아키텍처(SPEC), 실시간 엔진 텔레메트리,
+ * 각 Step 튜토리얼 내부에서 핵심 기능 요약, 실시간 엔진 텔레메트리,
  * 직접 체험할 수 있는 미션 체크리스트 및 원클릭 액션 컨트롤을 일관되게 보여주는 인터랙티브 랩 카드
  */
 export const StepMissionCard: React.FC<StepMissionCardProps> = ({
   stepNumber,
-  specBadge,
   title,
   atomicFeature,
   description,
@@ -40,12 +38,6 @@ export const StepMissionCard: React.FC<StepMissionCardProps> = ({
           >
             {stepNumber}
           </span>
-          {specBadge && (
-            <span className="lab-spec-pill">
-              <Cpu className="w-3.5 h-3.5 shrink-0" />
-              <span>{specBadge}</span>
-            </span>
-          )}
           <span className="lab-feature-label">
             <Sparkles className="w-3.5 h-3.5 shrink-0" />
             <span>{atomicFeature}</span>

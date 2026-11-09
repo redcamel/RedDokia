@@ -25,7 +25,6 @@ export const DrawerCenterLabPanel: React.FC<RedDokiaViewRenderProps> = ({
     <div ref={containerRef} className="lab-scroll-container">
       <StepMissionCard
         stepNumber="STEP 18"
-        specBadge="SPEC 34 · 37 · Slide-Over Drawer"
         title="Slide-Over 오버레이 드로어 (0px CenterStage 리사이즈 & 120fps 드로어 리사이즈)"
         atomicFeature="edgeDrawerSlots · toggleEdgeSlotDrawer · 120fps Drawer Resize"
         description="Slide-Over Drawer 모드로 지정된 엣지 슬롯은 메인 그리드 위로 슬라이드 오버되어 열리고 닫히거나 120fps로 드로어 크기를 조절해도 중앙 작업 영역(CenterStage)을 단 1px도 리사이즈시키지 않습니다."
@@ -97,7 +96,7 @@ export const DrawerSlotRbPanel: React.FC<RedDokiaViewRenderProps> = () => (
   <div className="lab-surface-card">
     <span className="lab-surface-badge">right-bottom Slide-Over Drawer</span>
     <p className="lab-surface-text">
-      상단/하단 드로어가 동시에 열리면 수직 공간을 자동 분할합니다(SPEC 37).
+      상단/하단 드로어가 동시에 열리면 수직 공간을 자동 분할합니다.
     </p>
   </div>
 );

@@ -11,7 +11,6 @@ export const DirtyBadgeGuidePanel: React.FC<RedDokiaViewRenderProps> = ({
     <div className="lab-scroll-container">
       <StepMissionCard
         stepNumber="STEP 10"
-        specBadge="SPEC 10 · Dirty & Badge"
         title="미저장 표시자 (dirty ●) · 알림 배지 (badge) & 런타임 패치"
         atomicFeature="dirty · badge · setViewDirty · updateView"
         description="setViewDirty(id, boolean)와 updateView(id, patch)를 통해 레이아웃 트리를 재컴파일하지 않고도 특정 탭의 미저장 도트(●), 카운트 배지, 제목을 실시간으로 갱신할 수 있습니다."

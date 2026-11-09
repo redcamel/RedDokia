@@ -9,7 +9,6 @@ export const TearoffGuidePanel: React.FC<RedDokiaViewRenderProps> = ({
   <div className="lab-scroll-container">
     <StepMissionCard
       stepNumber="STEP 16"
-      specBadge="SPEC 14 · 36 · 61 · Tear-Off & Multi-Tab Float"
       title="플로팅 윈도우 (단일 탭 floatView & 멀티탭 그룹 floatGroup · Alt 스냅 우회)"
       atomicFeature="floatView · floatGroup · Alt Snap-Bypass"
       description="탭을 드래그하던 중 Alt 키를 누르면 그리드 스냅을 우회해 즉시 플로팅 창으로 분리(Tear-Off)됩니다. 또한 단일 탭(floatView)뿐만 아니라 여러 탭이 담긴 그룹 전체(floatGroup)를 통째로 플로팅 윈도우로 띄울 수 있습니다."

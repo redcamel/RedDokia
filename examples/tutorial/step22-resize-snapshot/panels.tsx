@@ -27,7 +27,6 @@ export const ResizeSnapshotGuidePanel: React.FC<RedDokiaViewRenderProps> = ({
     <div className="lab-scroll-container">
       <StepMissionCard
         stepNumber="STEP 22"
-        specBadge="SPEC 22 · 23 · Resize & Snapshot"
         title="120fps onViewResize 스트림 · WAI-ARIA 키보드 접근성 · JSON 스냅샷"
         atomicFeature="onViewResize · Keyboard Sash A11y · exportLayoutJson"
         description="Sash 드래그 중 React 리렌더링 없이 120fps로 onViewResize 콜백을 브로드캐스트합니다. 또한 분할선은 WAI-ARIA separator 표준 키보드 조작을 지원하며, exportLayoutJson / importLayoutJson으로 전체 레이아웃을 직렬화 및 복원할 수 있습니다."

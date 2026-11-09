@@ -9,7 +9,6 @@ export const CompassMainGuidePanel: React.FC<RedDokiaViewRenderProps> = ({
   <div className="lab-scroll-container">
     <StepMissionCard
       stepNumber="STEP 07"
-      specBadge="SPEC 07 · 08 · 32 · 43"
       title="Visual 5-Zone 도킹 나침반 HUD · 탭 삽입 핀 · 그룹 1:1 스왑"
       atomicFeature="DockCompassOverlay · Tab Pin · swapGroups · Escape Cancel"
       description="탭을 드래그하면 타깃 그룹 정중앙에 5-Zone 도킹 나침반(상/하/좌/우 분할 및 중앙 병합)과 화면 최외곽 4방향 Root Edge 독 버튼이 나타납니다. 탭바 위로 드래그할 때는 전용 수직 삽입 핀(#3574F0)이 정확한 삽입 인덱스를 표시하며, Escape 키로 드래그를 즉시 취소할 수 있습니다."

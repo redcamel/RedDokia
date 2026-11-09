@@ -11,7 +11,6 @@ export const DynamicSpawnerGuidePanel: React.FC<RedDokiaViewRenderProps> = ({
   <div className="lab-scroll-container">
     <StepMissionCard
       stepNumber="STEP 15"
-      specBadge="SPEC 13 · Dynamic View & params"
       title="런타임 무제한 동적 뷰 생성 (templateId · registerView · params)"
       atomicFeature="openView(id, { templateId, params })"
       description="단일 뷰 템플릿(templateId)이나 registerView() 호출만으로 런타임에 서로 다른 params 페이로드를 주입한 탭 인스턴스를 무제한 생성할 수 있습니다."

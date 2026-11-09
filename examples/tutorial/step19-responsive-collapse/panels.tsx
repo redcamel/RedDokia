@@ -6,7 +6,6 @@ export const RespGuideCenterPanel: React.FC<RedDokiaViewRenderProps> = () => (
   <div className="lab-scroll-container">
     <StepMissionCard
       stepNumber="STEP 19"
-      specBadge="SPEC 28 · Responsive Auto-Collapse"
       title="반응형 자동 축소 엔진 (right < 920px → left < 680px → bottom < 480px)"
       atomicFeature="responsiveCollapse · +32px Hysteresis"
       description="뷰포트 크기가 줄어들 때 중앙 작업 영역(CenterStage)을 보호하기 위해 우측 사이드바(<920px) → 좌측 사이드바(<680px) → 하단 독(<480px) 순서로 자동 접힘이 작동하며, 화면이 다시 넓어지면 +32px 히스테리시스 버퍼를 거쳐 자동 복원됩니다."

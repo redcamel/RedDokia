@@ -9,7 +9,6 @@ export const PopoutGuideMainPanel: React.FC<RedDokiaViewRenderProps> = ({
   <div className="lab-scroll-container">
     <StepMissionCard
       stepNumber="STEP 17"
-      specBadge="SPEC 15 · 63 · 65 · OS Pop-out Portal"
       title="멀티 모니터 OS 브라우저 창 팝아웃 (popoutView & 멀티탭 popoutGroup)"
       atomicFeature="popoutView · popoutGroup · Per-Tab Recall"
       description="브라우저 네이티브 window.open 창으로 단일 탭(popoutView) 또는 멀티탭 그룹 전체(popoutGroup)를 분리하고 스타일시트와 테마를 실시간 동기화합니다. 멀티탭 팝아웃 창에서 개별 탭의 × 버튼을 누르면 해당 탭만 본체로 복귀합니다."

@@ -9,7 +9,6 @@ export const StageDocMainPanel: React.FC<RedDokiaViewRenderProps> = ({
   <div className="lab-scroll-container">
     <StepMissionCard
       stepNumber="STEP 04"
-      specBadge="SPEC 04 · CenterStage"
       title="보호된 메인 작업 영역 (centerStage: true 불변성 & Auto-Prune)"
       atomicFeature="centerStage: true vs Auto-Prune"
       description="일반 그룹은 마지막 탭이 닫히면 트리에서 즉시 자동 정리(Auto-Prune)되지만, centerStage: true가 선언된 메인 스테이지는 모든 탭을 닫아도 그룹 노드가 절대 파괴되지 않습니다."

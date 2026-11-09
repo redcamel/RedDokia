@@ -9,10 +9,9 @@ export const PinnedHomeTabPanel: React.FC<RedDokiaViewRenderProps> = ({
   <div className="lab-scroll-container">
     <StepMissionCard
       stepNumber="STEP 09"
-      specBadge="SPEC 09 · 26 · 42 · Pinned & Scroll"
       title="고정 탭 (pinned: true) 좌측 격리 & 탭 오버플로우 스크롤"
       atomicFeature="pinned · closable · togglePinView · Wheel Scroll"
-      description="pinned: true로 지정된 탭은 항상 그룹의 좌측 고정 구역에 모아지며 닫기(×) 버튼이 숨겨집니다. 또한 탭 개수가 많아져 탭바 폭을 넘어가면 좌/우 그라데이션 페이드 마스크, 마우스 휠 가로 스크롤(SPEC 26), 오버플로우 드롭다운(SPEC 42)이 자동 활성화됩니다."
+      description="pinned: true로 지정된 탭은 항상 그룹의 좌측 고정 구역에 모아지며 닫기(×) 버튼이 숨겨집니다. 또한 탭 개수가 많아져 탭바 폭을 넘어가면 좌/우 그라데이션 페이드 마스크, 마우스 휠 가로 스크롤, 오버플로우 드롭다운이 자동 활성화됩니다."
       apiTags={['pinned: true', 'closable: false', 'togglePinView(id)']}
       missions={[
         '상단 탭바에서 핀(📌) 아이콘이 표시된 고정 탭들이 좌측에 정렬되어 있는지 확인해 보세요.',
