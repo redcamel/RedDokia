@@ -1172,6 +1172,13 @@ export interface RedDokiaViewSpec<TParams = Record<string, any>> {
    * @ko `component` 대신 인라인 함수 형태로 뷰 본문을 렌더링할 콜백.
    */
   render?: (props: RedDokiaViewRenderProps<TParams>) => React.ReactNode;
+
+  /**
+   * Framework-agnostic DOM mount callback invoked once into the view's persistent `HTMLElement` host container.
+   * Can be used in Vanilla JS/TS, Vue, Svelte, Angular, Web Components, or Canvas/WebGPU views.
+   * @ko 프레임워크 중립적인 영구 `HTMLElement` 호스트 컨테이너에 최초 1회 호출되는 DOM 마운트 콜백입니다 (Vanilla JS/TS, Vue, Svelte, Angular, Web Components, Canvas/WebGPU 뷰 지원).
+   */
+  mount?: RedDokiaViewMountHandler<TParams>;
 }
 
 /**
@@ -1293,6 +1300,12 @@ export interface RedDokiaOpenViewOptions<TParams = Record<string, any>> {
    * @ko 동적으로 열리는 뷰에 연결할 런타임 렌더 함수.
    */
   render?: (props: RedDokiaViewRenderProps<TParams>) => React.ReactNode;
+
+  /**
+   * Runtime DOM mount callback for dynamically registered views in Vanilla or multi-framework hosts.
+   * @ko 동적으로 열리는 뷰에 연결할 런타임 Vanilla/멀티 프레임워크 DOM 마운트 콜백.
+   */
+  mount?: RedDokiaViewMountHandler<TParams>;
 }
 
 /**
@@ -1551,7 +1564,13 @@ export interface RedDokiaCommandItem {
    * Callback invoked when the user triggers the command.
    * @ko 명령어 선택 실행 시 호출되는 액션 콜백.
    */
-  action: () => void;
+  action?: () => void;
+
+  /**
+   * Optional controller-aware callback invoked when the user triggers the command.
+   * @ko 명령어 실행 시 컨트롤러 인스턴스와 함께 호출되는 선택적 콜백.
+   */
+  run?: (controller: RedDokiaController) => void;
 }
 
 /**
@@ -1576,6 +1595,18 @@ export interface RedDokiaLayoutPreset {
    * @ko 프리셋 구성을 설명하는 선택적 보조 설명 문구.
    */
   description?: string;
+
+  /**
+   * Optional leading icon for the preset menu item.
+   * @ko 프리셋 메뉴 항목에 표시할 선택적 아이콘.
+   */
+  icon?: string | React.ReactNode | React.ComponentType<{ className?: string }>;
+
+  /**
+   * Optional theme ID automatically applied when this preset is selected.
+   * @ko 프리셋 선택 시 함께 적용할 선택적 테마 ID.
+   */
+  themeId?: string;
 
   /**
    * Static declarative layout schema applied when this preset is selected.
@@ -2029,10 +2060,70 @@ export interface RedDokiaController {
   canUndoLayout: () => boolean;
 
   /**
+   * Alias of `canUndoLayout()`.
+   * @ko `canUndoLayout()`의 단축 별칭입니다.
+   */
+  canUndo: () => boolean;
+
+  /**
    * Returns `true` if at least one layout redo step is available.
    * @ko 다시 실행(Redo) 가능한 레이아웃 히스토리가 존재하는지 여부를 반환합니다.
    */
   canRedoLayout: () => boolean;
+
+  /**
+   * Alias of `canRedoLayout()`.
+   * @ko `canRedoLayout()`의 단축 별칭입니다.
+   */
+  canRedo: () => boolean;
+
+  /**
+   * Splits the currently active group along `direction` (`'horizontal'` or `'vertical'`).
+   * @ko 현재 포커스된 활성 그룹을 지정한 방향(`'horizontal'` 또는 `'vertical'`)으로 분할합니다.
+   */
+  splitActiveGroup: (direction: LayoutOrientation, newViewId?: string) => void;
+
+  /**
+   * Toggles the drop/close lock flag on `groupId` (defaults to the active group).
+   * @ko 지정한 그룹(생략 시 활성 그룹)의 잠금(`locked`) 상태를 토글합니다.
+   */
+  toggleGroupLock: (groupId?: string) => void;
+
+  /**
+   * Re-docks a single view from a floating window back into the main grid.
+   * @ko 플로팅 창 내의 특정 뷰 하나를 메인 그리드로 다시 도킹합니다.
+   */
+  redockFloatingView: (viewId: string, preferredGroupId?: string) => void;
+
+  /**
+   * Alias of `toggleFloatingCollapse`.
+   * @ko `toggleFloatingCollapse`의 별칭입니다.
+   */
+  toggleFloatingMinimize: (floatingId: string) => void;
+
+  /**
+   * Alias of `closeAllViews`.
+   * @ko `closeAllViews`의 별칭입니다.
+   */
+  closeAllViewsInGroup: (groupId?: string) => void;
+
+  /**
+   * Cycles keyboard focus to the next (or previous when `reverse` is `true`) visible docked group.
+   * @ko 다음(또는 `reverse: true`일 때 이전) 가시 도킹 그룹으로 포커스를 순환 이동합니다.
+   */
+  focusNextGroup: (reverse?: boolean) => void;
+
+  /**
+   * Focuses the most recently used (MRU) view tab.
+   * @ko 최근 사용한(MRU) 이전 뷰 탭으로 포커스를 전환합니다.
+   */
+  focusLastRecentView: () => void;
+
+  /**
+   * Alias of `getLayoutState()`.
+   * @ko `getLayoutState()`의 단축 별칭입니다.
+   */
+  getState: () => RedDokiaLayoutState;
 }
 
 /**
@@ -2069,6 +2160,12 @@ export interface RedDokiaViewRenderProps<TParams = Record<string, any>> {
    * @ko 호스트 그룹 내에서 현재 활성 선택되어 화면에 보이는 탭인지 여부.
    */
   isActive: boolean;
+
+  /**
+   * Whether this view is currently visible in a docked, drawer, floating, or pop-out host.
+   * @ko 현재 이 뷰가 도킹, 드로어, 플로팅 또는 팝아웃 영역에서 화면에 표시 중인지 여부.
+   */
+  visible?: boolean;
 
   /**
    * Current content viewport width in pixels.
@@ -2191,6 +2288,12 @@ export interface RedDokiaTabContextMenuProps {
  */
 export interface RedDokiaGroupHeaderRenderProps {
   /**
+   * ID of the group being rendered.
+   * @ko 현재 렌더링되는 그룹의 ID.
+   */
+  groupId?: string;
+
+  /**
    * Normalized `GroupNode` of the group header being rendered.
    * @ko 현재 헤더가 렌더링되는 대상 `GroupNode` 객체.
    */
@@ -2209,11 +2312,29 @@ export interface RedDokiaGroupHeaderRenderProps {
   activeViewSpec?: RedDokiaViewSpec;
 
   /**
+   * Whether this group currently has focus.
+   * @ko 이 그룹이 현재 포커스된 상태인지 여부.
+   */
+  focused?: boolean;
+
+  /**
+   * Whether this group is currently maximized (Zen Mode).
+   * @ko 이 그룹이 현재 최대화(Zen Mode)된 상태인지 여부.
+   */
+  maximized?: boolean;
+
+  /**
    * Imperative workbench controller instance.
    * @ko 워크벤치 명령형 컨트롤러 인스턴스.
    */
   controller: RedDokiaController;
 }
+
+/**
+ * Alias for {@link RedDokiaGroupHeaderRenderProps}.
+ * @ko {@link RedDokiaGroupHeaderRenderProps}의 별칭 타입입니다.
+ */
+export type RedDokiaGroupHeaderActionsProps = RedDokiaGroupHeaderRenderProps;
 
 /**
  * Context passed to `renderTab` for wrapping or replacing individual tab pills inside group headers.
@@ -2233,6 +2354,12 @@ export interface RedDokiaTabRenderProps {
   viewSpec?: RedDokiaViewSpec;
 
   /**
+   * Alias of `viewSpec` for convenience.
+   * @ko `viewSpec`의 편의 별칭.
+   */
+  view?: RedDokiaViewSpec;
+
+  /**
    * Host docked `GroupNode` when rendered in the main grid (`undefined` in floating headers).
    * @ko 도킹 그리드 그룹 헤더에서 렌더링될 때의 호스트 `GroupNode` 객체.
    */
@@ -2249,6 +2376,18 @@ export interface RedDokiaTabRenderProps {
    * @ko 그룹 내에서 현재 선택된 활성 탭인지 여부.
    */
   isActive: boolean;
+
+  /**
+   * Alias of `isActive`.
+   * @ko `isActive`의 별칭.
+   */
+  active?: boolean;
+
+  /**
+   * Whether the group hosting this tab is focused.
+   * @ko 이 탭이 속한 그룹이 포커스된 상태인지 여부.
+   */
+  focused?: boolean;
 
   /**
    * Whether this tab is currently in transient italic preview mode.
@@ -2273,6 +2412,12 @@ export interface RedDokiaTabRenderProps {
    * @ko 이 탭의 인라인 이름 변경 모드를 시작하는 헬퍼 함수.
    */
   startRename: () => void;
+
+  /**
+   * Activates this tab in its group.
+   * @ko 이 탭을 활성화하는 헬퍼 함수.
+   */
+  activate?: () => void;
 
   /**
    * Requests closing this tab (honoring `onBeforeCloseView`).
@@ -2341,10 +2486,22 @@ export interface RedDokiaProps {
   views: RedDokiaViewSpec[] | Record<string, RedDokiaViewSpec>;
 
   /**
-   * Initial declarative layout tree schema used on first mount and when `resetLayout()` is invoked.
+   *Initial declarative layout tree schema used on first mount and when `resetLayout()` is invoked.
    * @ko 최초 마운트 시점 및 `resetLayout()` 초기화 시 기준이 되는 기본 레이아웃 트리 스키마.
    */
-  defaultLayout: RedDokiaLayoutSchema;
+  defaultLayout?: RedDokiaLayoutSchema;
+
+  /**
+   * Optional CSS class name appended to `.reddokia-root`.
+   * @ko 루트 `.reddokia-root` 컨테이너에 추가할 선택적 CSS 클래스 이름.
+   */
+  className?: string;
+
+  /**
+   * Optional inline style object applied to `.reddokia-root`.
+   * @ko 루트 `.reddokia-root` 컨테이너에 적용할 선택적 인라인 스타일 객체.
+   */
+  style?: React.CSSProperties;
 
   /**
    * Invoked once the workbench mounts with the imperative {@link RedDokiaController} handle.
@@ -2412,10 +2569,10 @@ export interface RedDokiaProps {
   ) => boolean | void | Promise<boolean>;
 
   /**
-   * Additional or replacement theme dictionary merged with `REDDOKIA_THEMES`.
-   * @ko 기본 `REDDOKIA_THEMES`와 병합할 커스텀 테마 레지스트리 맵.
+   * Additional or replacement theme dictionary or array merged with `REDDOKIA_THEMES`.
+   * @ko 기본 `REDDOKIA_THEMES`와 병합할 커스텀 테마 레지스트리 맵 또는 배열.
    */
-  themes?: Record<string, RedDokiaTheme>;
+  themes?: Record<string, RedDokiaTheme> | RedDokiaTheme[];
 
   /**
    * Design-token overrides applied on top of whichever theme is currently active.
@@ -2559,3 +2716,189 @@ export interface RedDokiaProps {
     direction: LayoutOrientation
   ) => string | RedDokiaViewSpec | null | undefined;
 }
+
+/**
+ * Union of supported icon inputs across React and Vanilla RedDokia engines.
+ * @ko React 및 Vanilla RedDokia 엔진에서 지원하는 아이콘 입력 값 유니온 타입입니다.
+ */
+export type RedDokiaIconValue =
+  | string
+  | Node
+  | ((className: string) => Node | null)
+  | React.ReactNode
+  | React.ComponentType<{ className?: string }>;
+
+/**
+ * Lifecycle object optionally returned by a Vanilla view `mount(container, ctx)` callback.
+ * @ko Vanilla 뷰의 `mount(container, ctx)` 콜백이 선택적으로 반환할 수 있는 생명주기 핸들 객체입니다.
+ */
+export interface RedDokiaVanillaViewLifecycle<TParams = Record<string, any>> {
+  /**
+   * Invoked whenever the view's render props (`width`, `height`, `visible`, `groupId`, `params`, etc.) change.
+   * @ko 뷰의 렌더 컨텍스트(`width`, `height`, `visible`, `groupId`, `params` 등)가 변경될 때 호출됩니다.
+   */
+  update?: (ctx: RedDokiaViewRenderProps<TParams>) => void;
+
+  /**
+   * Invoked when the view or workbench instance is permanently destroyed.
+   * @ko 뷰 또는 워크벤치 인스턴스가 완전히 파괴될 때 호출되는 정리(cleanup) 콜백입니다.
+   */
+  unmount?: () => void;
+}
+
+/**
+ * Function signature for mounting a framework-agnostic view into its persistent `HTMLElement` host container.
+ * @ko 영구 `HTMLElement` 호스트 컨테이너에 프레임워크 중립 뷰를 마운트하는 함수 시그니처입니다.
+ */
+export type RedDokiaViewMountHandler<TParams = Record<string, any>> = (
+  container: HTMLElement,
+  context: RedDokiaViewRenderProps<TParams>
+) => void | (() => void) | RedDokiaVanillaViewLifecycle<TParams>;
+
+/**
+ * Framework-agnostic view specification for `createRedDokia` (`reddokia/vanilla`).
+ * @ko `createRedDokia` (`reddokia/vanilla`)에서 사용하는 프레임워크 중립 뷰 명세 인터페이스입니다.
+ */
+export type RedDokiaVanillaViewSpec<TParams = Record<string, any>> =
+  RedDokiaViewSpec<TParams>;
+
+/**
+ * Lifecycle returned by custom DOM slot mount callbacks (`mountTopBarRight`, `mountStatusBarRight`, etc.).
+ * @ko 커스텀 DOM 슬롯 마운트 콜백(`mountTopBarRight`, `mountStatusBarRight` 등)이 반환할 수 있는 생명주기 핸들입니다.
+ */
+export interface RedDokiaDomSlotLifecycle<TContext = RedDokiaController> {
+  /**
+   * Called when slot context updates.
+   * @ko 슬롯 컨텍스트가 갱신될 때 호출됩니다.
+   */
+  update?: (ctx: TContext) => void;
+
+  /**
+   * Called when the slot DOM is torn down.
+   * @ko 슬롯 DOM이 해제될 때 호출됩니다.
+   */
+  unmount?: () => void;
+}
+
+/**
+ * Options accepted by `createRedDokia(container, options)` in `reddokia/vanilla`.
+ * Supports all workbench features with zero React or external dependencies.
+ * @ko `reddokia/vanilla`의 `createRedDokia(container, options)` 팩토리 함수에 전달되는 설정 옵션 인터페이스입니다.
+ */
+export interface RedDokiaVanillaOptions
+  extends Omit<
+    RedDokiaProps,
+    | 'renderTab'
+    | 'renderGroupHeaderActions'
+    | 'renderTopBarRight'
+    | 'renderStatusBarRight'
+    | 'renderEmptyCenter'
+  > {
+  /**
+   * Optional DOM slot mounter for custom controls on the right side of the top bar.
+   * @ko 상단 툴바(TopBar) 우측 영역에 커스텀 DOM 요소를 마운트하는 콜백.
+   */
+  mountTopBarRight?: (
+    container: HTMLElement,
+    controller: RedDokiaController
+  ) => void | (() => void) | RedDokiaDomSlotLifecycle<RedDokiaController>;
+
+  /**
+   * Optional DOM slot mounter for custom indicators on the right side of the status bar.
+   * @ko 하단 상태 표시줄(StatusBar) 우측 영역에 커스텀 DOM 요소를 마운트하는 콜백.
+   */
+  mountStatusBarRight?: (
+    container: HTMLElement,
+    controller: RedDokiaController
+  ) => void | (() => void) | RedDokiaDomSlotLifecycle<RedDokiaController>;
+
+  /**
+   * Optional DOM slot mounter for the empty center document stage.
+   * @ko 중앙 문서 영역이 비어 있을 때 커스텀 빈 화면 DOM을 마운트하는 콜백.
+   */
+  mountEmptyCenter?: (
+    container: HTMLElement,
+    controller: RedDokiaController
+  ) => void | (() => void) | RedDokiaDomSlotLifecycle<RedDokiaController>;
+
+  /**
+   * Optional DOM slot mounter for custom action buttons in each group's header bar.
+   * @ko 각 탭 그룹 헤더 우측 액션 영역에 커스텀 DOM 버튼을 마운트하는 콜백.
+   */
+  mountGroupHeaderActions?: (
+    container: HTMLElement,
+    props: RedDokiaGroupHeaderActionsProps
+  ) => void | (() => void) | RedDokiaDomSlotLifecycle<RedDokiaGroupHeaderActionsProps>;
+
+  /**
+   * Optional DOM slot mounter for customizing individual tab header elements.
+   * @ko 개별 탭 헤더 내부 DOM을 커스터마이징하는 마운트 콜백.
+   */
+  mountTab?: (
+    container: HTMLElement,
+    props: Omit<RedDokiaTabRenderProps, 'defaultTab'>
+  ) => void | (() => void) | RedDokiaDomSlotLifecycle<Omit<RedDokiaTabRenderProps, 'defaultTab'>>;
+}
+
+/**
+ * Options accepted by `createRedDokiaGrid(container, options)` in `reddokia/vanilla`.
+ * Configures a pure dockable split-grid container with outer workbench chrome hidden by default.
+ * @ko `reddokia/vanilla`의 `createRedDokiaGrid(container, options)` 팩토리 함수에 전달되는 순수 그리드 전용 설정 옵션입니다.
+ */
+export type RedDokiaVanillaGridOptions = Omit<
+  RedDokiaVanillaOptions,
+  'showTopBar' | 'showEdgeBars' | 'showStatusBar'
+> & {
+  /**
+   * Whether to show the top bar (`false` by default in `createRedDokiaGrid`).
+   * @ko 상단 툴바 표시 여부 (`createRedDokiaGrid`에서는 기본값 `false`).
+   */
+  showTopBar?: boolean;
+  /**
+   * Whether to show the edge bars (`false` by default in `createRedDokiaGrid`).
+   * @ko 좌·우 엣지 바 표시 여부 (`createRedDokiaGrid`에서는 기본값 `false`).
+   */
+  showEdgeBars?: boolean;
+  /**
+   * Whether to show the status bar (`false` by default in `createRedDokiaGrid`).
+   * @ko 하단 상태 표시줄 표시 여부 (`createRedDokiaGrid`에서는 기본값 `false`).
+   */
+  showStatusBar?: boolean;
+};
+
+/**
+ * Active Vanilla RedDokia workbench instance returned by `createRedDokia` and `createRedDokiaGrid`.
+ * @ko `createRedDokia` 및 `createRedDokiaGrid` 호출 시 반환되는 활성 워크벤치 인스턴스 핸들입니다.
+ */
+export interface RedDokiaInstance {
+  /**
+   * Imperative controller API for inspecting and mutating the workbench state.
+   * @ko 워크벤치 상태를 조회하고 제어하는 명령형 컨트롤러 API.
+   */
+  readonly controller: RedDokiaController;
+
+  /**
+   * Root `.reddokia-root` DOM element created inside the host container.
+   * @ko 호스트 컨테이너 내부에 생성된 루트 `.reddokia-root` DOM 엘리먼트.
+   */
+  readonly rootElement: HTMLElement;
+
+  /**
+   * Updates workbench options dynamically without destroying or remounting views.
+   * @ko 뷰 언마운트 없이 워크벤치 설정 옵션을 동적으로 갱신합니다.
+   */
+  setOptions: (nextOptions: Partial<RedDokiaVanillaOptions>) => void;
+
+  /**
+   * Returns the persistent `HTMLElement` host container for a mounted view ID, or `null` if not yet mounted.
+   * @ko 마운트된 특정 뷰 ID의 영구 `HTMLElement` 호스트 컨테이너를 반환합니다 (미마운트 시 `null`).
+   */
+  getViewHostElement: (viewId: string) => HTMLElement | null;
+
+  /**
+   * Tears down all event listeners, ResizeObservers, pop-out windows, and DOM nodes created by this instance.
+   * @ko 인스턴스가 생성한 모든 이벤트 리스너, ResizeObserver, 팝아웃 창 및 DOM 노드를 정리하고 파괴합니다.
+   */
+  destroy: () => void;
+}
+

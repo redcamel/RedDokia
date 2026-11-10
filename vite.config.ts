@@ -1,8 +1,9 @@
 /// <reference types="vitest/config" />
-import { build, defineConfig, type ViteDevServer } from 'vite';
+import { defineConfig, type ViteDevServer } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'node:path';
 import fs from 'node:fs';
+import { execFile } from 'node:child_process';
 
 const MIME_MAP: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -74,7 +75,10 @@ function reddokiaDocsServePlugin() {
 /** Watches `src/` changes during dev, rebuilds `dist/`, and triggers a full browser reload. */
 function reddokiaLibWatchPlugin() {
   const srcDir = path.resolve(import.meta.dirname, 'src');
-  const libConfigPath = path.resolve(import.meta.dirname, 'vite.lib.config.ts');
+  const buildScriptPath = path.resolve(
+    import.meta.dirname,
+    'scripts/build-lib.mjs'
+  );
   let isBuilding = false;
   let pendingRebuild = false;
   let debounceTimer: ReturnType<typeof setTimeout> | null = null;
@@ -91,9 +95,16 @@ function reddokiaLibWatchPlugin() {
       { timestamp: true }
     );
     try {
-      await build({
-        configFile: libConfigPath,
-        logLevel: 'warn'
+      await new Promise<void>((resolve, reject) => {
+        execFile(
+          process.execPath,
+          [buildScriptPath],
+          { cwd: import.meta.dirname },
+          (err) => {
+            if (err) reject(err);
+            else resolve();
+          }
+        );
       });
       server.moduleGraph.invalidateAll();
       server.ws.send({ type: 'full-reload', path: '*' });
@@ -144,6 +155,14 @@ export default defineConfig({
   },
   resolve: {
     alias: [
+      {
+        find: 'reddokia/vanilla',
+        replacement: path.resolve(import.meta.dirname, 'dist/vanilla.js')
+      },
+      {
+        find: 'reddokia/core',
+        replacement: path.resolve(import.meta.dirname, 'dist/core.js')
+      },
       {
         find: 'reddokia',
         replacement: path.resolve(import.meta.dirname, 'dist/reddokia.js')

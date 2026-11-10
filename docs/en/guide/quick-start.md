@@ -6,7 +6,11 @@ Install `RedDokia`, render a minimal two-panel layout, and structure larger work
 
 ## Requirements & Installation
 
-`RedDokia` requires **React `18.0+` or `19.0+`** and ships with built-in TypeScript declarations.
+`RedDokia` ships a **Zero-Dependency Vanilla DOM Engine (`reddokia/vanilla`)** alongside its **React (`18.0+` / `19.0+`) Adapter (`reddokia`)**, with built-in TypeScript declarations.
+
+- **`reddokia`**: React 18+ / 19+ components (`<RedDokia />`, `<RedDokiaGrid />`)
+- **`reddokia/vanilla`**: Zero-dependency Vanilla TypeScript/DOM engine (`createRedDokia`, `createRedDokiaGrid` — works identically in Vanilla JS/TS, Vue 3, Svelte 5, Angular, Solid, and Web Components)
+- **`reddokia/core`**: Pure headless layout algorithms and geometry solver (`solveLayoutGeometry`, `compileLayoutSchema`)
 
 ```bash
 npm install reddokia
@@ -175,7 +179,63 @@ export function StudioWorkspace() {
 
 ---
 
+## Vanilla JS / TS & Multi-Framework Usage (`reddokia/vanilla`)
+
+In Vanilla TypeScript/JavaScript, Vue 3, Svelte 5, Angular, or Web Components without React, import `createRedDokia(container, options)` from `reddokia/vanilla`. All workbench chrome, 120fps sash resizing, drag-and-drop docking, floating/pop-out windows, and keyboard shortcuts work 100% identically.
+
+```ts
+import { createRedDokia } from 'reddokia/vanilla';
+
+const container = document.getElementById('app')!;
+
+const instance = createRedDokia(container, {
+  title: 'Vanilla Studio',
+  views: [
+    {
+      id: 'viewport',
+      title: '3D Viewport',
+      icon: 'Box',
+      mount: (hostEl, ctx) => {
+        const label = document.createElement('div');
+        label.style.padding = '16px';
+        label.textContent = `Viewport: ${Math.round(ctx.width)} × ${Math.round(ctx.height)} px`;
+        hostEl.appendChild(label);
+
+        return {
+          update: (nextCtx) => {
+            label.textContent = `Viewport: ${Math.round(nextCtx.width)} × ${Math.round(nextCtx.height)} px`;
+          },
+          unmount: () => {
+            hostEl.innerHTML = '';
+          },
+        };
+      },
+    },
+    {
+      id: 'inspector',
+      title: 'Inspector',
+      icon: 'Sliders',
+      mount: (hostEl) => {
+        hostEl.innerHTML = '<div style="padding:16px">Property Inspector</div>';
+      },
+    },
+  ],
+  defaultLayout: {
+    type: 'row',
+    children: [
+      { centerStage: true, size: 720, views: ['viewport'] },
+      { edgeSlot: 'right-top', size: 280, views: ['inspector'] },
+    ],
+  },
+});
+
+// Imperative control: instance.controller.openView('inspector')
+// Cleanup: instance.destroy()
+```
+
+---
+
 ## See Also
 
 - **Live Example**: <a href="../../../examples/#step01-quickstart" target="_blank" rel="noopener">Step 01 · Minimal Quickstart ↗</a>
-- **API Reference**: [`RedDokiaProps`](../api/interfaces/RedDokiaProps) · [`RedDokiaGridProps`](../api/type-aliases/RedDokiaGridProps)
+- **API Reference**: [`RedDokiaProps`](../api/interfaces/RedDokiaProps) · [`RedDokiaGridProps`](../api/type-aliases/RedDokiaGridProps) · [`createRedDokia`](../api/functions/createRedDokia)

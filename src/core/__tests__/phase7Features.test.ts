@@ -17,7 +17,7 @@ import {
   parseAndReconcileSnapshot
 } from '../snapshotSerializer';
 import { isValidViewIconValue, ViewIcon } from '../../components/ViewIcon';
-import { normalizeFloatingZOrders } from '../../hooks/useFloatingWindowHandlers';
+import { normalizeFloatingZOrders } from '../../engine/interactions/floatingUtils';
 import type {
   GroupNode,
   RedDokiaFloatingGroup,

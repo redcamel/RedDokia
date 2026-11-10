@@ -1,18 +1,14 @@
-import React from 'react';
-import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { reconcilePopoutWindowsWithLayout } from '../../hooks/useFloatingAndPopoutActions';
+import { reconcilePopoutWindowsWithLayout } from '../../engine/interactions/floatingUtils';
 import { compileLayoutSchema, openViewInDocumentGroupInTree } from '../treeOps';
 import { LayoutHistoryManager } from '../layoutHistory';
-import { WorkbenchStatusBar } from '../../components/WorkbenchStatusBar';
-import { REDDOKIA_THEMES } from '../../themes';
+import { formatPopoutStatusLabel } from '../../engine/dom/StatusBarDom';
 import type {
-  EdgeSlot,
-  RedDokiaController,
   RedDokiaFloatingGroup,
   RedDokiaLayoutSchema,
   RedDokiaLayoutState,
-  RedDokiaPopoutWindow
+  RedDokiaPopoutWindow,
+  RedDokiaViewSpec
 } from '../../types';
 
 describe('Phase 11: Popout-Layout Reconciliation, Atomic Multi-Tab Dock-Back & Status Bar Badge', () => {
@@ -119,55 +115,23 @@ describe('Phase 11: Popout-Layout Reconciliation, Atomic Multi-Tab Dock-Back & S
     expect(history.canUndo()).toBe(false);
   });
 
-  it('displays (+N) multi-tab badge in WorkbenchStatusBar for multi-tab popout windows', () => {
-    const html = renderToString(
-      React.createElement(WorkbenchStatusBar, {
-        showEdgeBars: true,
-        bottomBarEnabled: true,
-        edgeGroups: {
-          leftCol: null,
-          leftTop: null,
-          leftBottom: null,
-          rightCol: null,
-          rightTop: null,
-          rightBottom: null,
-          bottom: null,
-          leftVisible: false,
-          rightVisible: false
-        },
-        edgeBucketDomRefs: {
-          current: {
-            'left-top': null,
-            'left-bottom': null,
-            'right-top': null,
-            'right-bottom': null,
-            bottom: null
-          } as Record<EdgeSlot, HTMLElement | null>
-        },
-        views: {
-          v1: { id: 'v1', title: 'Shader Editor' },
-          v2: { id: 'v2', title: 'Uniform Inspector' },
-          v3: { id: 'v3', title: 'Frame Profiler' }
-        },
-        popoutWindows: [
-          {
-            id: 'pop-multi-1',
-            viewId: 'v1',
-            views: ['v1', 'v2', 'v3'],
-            width: 720,
-            height: 520
-          }
-        ],
-        activeGroupId: 'g_main',
-        activeViewTitle: 'Main Scene',
-        visibleGroupCount: 2,
-        activeTheme: REDDOKIA_THEMES.dark,
-        containerSize: { width: 1200, height: 800 },
-        controller: {} as RedDokiaController,
-        toggleEdgeSlot: () => {}
-      })
+  it('displays (+N) multi-tab badge in StatusBarDom for multi-tab popout windows', () => {
+    const viewsMap = new Map<string, RedDokiaViewSpec>([
+      ['v1', { id: 'v1', title: 'Shader Editor' }],
+      ['v2', { id: 'v2', title: 'Uniform Inspector' }],
+      ['v3', { id: 'v3', title: 'Frame Profiler' }]
+    ]);
+    const label = formatPopoutStatusLabel(
+      {
+        id: 'pop-multi-1',
+        viewId: 'v1',
+        views: ['v1', 'v2', 'v3'],
+        width: 720,
+        height: 520
+      },
+      viewsMap
     );
 
-    expect(html).toContain('Shader Editor (+2)');
+    expect(label).toBe('Shader Editor (+2)');
   });
 });

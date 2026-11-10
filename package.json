@@ -19,6 +19,15 @@
       "import": "./dist/reddokia.js",
       "require": "./dist/reddokia.umd.cjs"
     },
+    "./vanilla": {
+      "types": "./dist/vanilla/index.d.ts",
+      "import": "./dist/vanilla.js",
+      "require": "./dist/vanilla.umd.cjs"
+    },
+    "./core": {
+      "types": "./dist/core/index.d.ts",
+      "import": "./dist/core.js"
+    },
     "./style.css": "./dist/style.css"
   },
   "files": [
@@ -27,7 +36,7 @@
   "scripts": {
     "dev": "npm run build:lib && npm run build:docs && vite",
     "build": "npm run build:lib && npm run build:docs && vite build --outDir dist-example",
-    "build:lib": "vite build --config vite.lib.config.ts && tsc -p tsconfig.lib.json && node scripts/clean-dts-comments.mjs",
+    "build:lib": "node scripts/build-lib.mjs && tsc -p tsconfig.lib.json && node scripts/clean-dts-comments.mjs",
     "build:docs": "node scripts/build-docs.mjs",
     "build:pages": "node scripts/build-pages.mjs",
     "preview:pages": "vite preview --outDir dist-pages --base /RedDokia/",
@@ -37,15 +46,22 @@
     "react": "^18.0.0 || ^19.0.0",
     "react-dom": "^18.0.0 || ^19.0.0"
   },
-  "dependencies": {
-    "lucide-react": "^1.70.0",
-    "react": "^18.0.0 || ^19.0.0",
-    "react-dom": "^18.0.0 || ^19.0.0"
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
   },
+  "dependencies": {},
   "devDependencies": {
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.2.1",
+    "lucide-react": "^1.70.0",
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0",
     "typedoc": "^0.28.20",
     "typedoc-plugin-markdown": "^4.14.1",
     "typescript": "^6.0.3",

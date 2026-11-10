@@ -1,12 +1,10 @@
-import React from 'react';
-import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { removeViewFromPopoutWindows } from '../../hooks/useFloatingAndPopoutActions';
+import { removeViewFromPopoutWindows } from '../../engine/interactions/floatingUtils';
 import { pruneClosedDynamicViews } from '../snapshotSerializer';
 import { compileLayoutSchema } from '../treeOps';
-import { TabContextMenu } from '../../components/TabContextMenu';
+import { buildTabContextMenuItems } from '../../engine/dom/TabContextMenuDom';
+import { RedDokiaStore } from '../../engine/RedDokiaStore';
 import type {
-  RedDokiaController,
   RedDokiaLayoutSchema,
   RedDokiaPopoutWindow
 } from '../../types';
@@ -83,70 +81,62 @@ describe('Phase 10: Multi-Tab Popout Lifecycle, Dynamic View GC Protection & Flo
   });
 
   it('renders accurate floating vs grid actions in TabContextMenu regardless of custom groupId naming', () => {
-    const noop = () => {};
-    const mockController = {
-      openView: noop,
-      floatView: noop,
-      floatGroup: noop,
-      redockFloatingGroup: noop,
-      popoutView: noop,
-      popoutGroup: noop
-    } as unknown as RedDokiaController;
+    const store = new RedDokiaStore({
+      views: [
+        { id: 'v1', title: 'View 1' },
+        { id: 'v2', title: 'View 2' },
+        { id: 'v3', title: 'View 3' },
+        { id: 'v4', title: 'View 4' }
+      ],
+      defaultLayout: {
+        type: 'row',
+        children: [
+          {
+            type: 'group',
+            id: 'grid_editor_1',
+            size: 1000,
+            views: ['v1', 'v2'],
+            activeViewId: 'v1'
+          }
+        ]
+      }
+    });
 
-    const floatingMenuHtml = renderToString(
-      React.createElement(TabContextMenu, {
-        menu: {
-          x: 100,
-          y: 100,
-          viewId: 'v1',
-          groupId: 'custom_detached_inspector'
-        },
-        views: {
-          v1: { id: 'v1', title: 'View 1' },
-          v2: { id: 'v2', title: 'View 2' }
-        },
-        controller: mockController,
-        onCloseMenu: noop,
-        togglePinView: noop,
-        closeViewById: noop,
-        closeOtherViewsInGroup: noop,
-        quickSplitGroup: noop,
-        toggleMaximizeGroup: noop,
-        isFloatingGroup: true,
-        groupTabCount: 2
-      })
+    store.setLayoutState(
+      prev => ({
+        ...prev,
+        floatingGroups: [
+          {
+            id: 'custom_detached_inspector',
+            top: 40,
+            left: 40,
+            width: 360,
+            height: 260,
+            views: ['v3', 'v4'],
+            activeViewId: 'v3',
+            zOrder: 1
+          }
+        ]
+      }),
+      { recordHistory: false }
     );
 
-    expect(floatingMenuHtml).toContain('Re-dock');
-    expect(floatingMenuHtml).toContain('Re-dock All');
-    expect(floatingMenuHtml).toContain('Pop-out Group');
-    expect(floatingMenuHtml).toContain('그룹 최대화 / 복원');
-
-    const gridMenuHtml = renderToString(
-      React.createElement(TabContextMenu, {
-        menu: {
-          x: 100,
-          y: 100,
-          viewId: 'v1',
-          groupId: 'grid_editor_1'
-        },
-        views: {
-          v1: { id: 'v1', title: 'View 1' },
-          v2: { id: 'v2', title: 'View 2' }
-        },
-        controller: mockController,
-        onCloseMenu: noop,
-        togglePinView: noop,
-        closeViewById: noop,
-        closeOtherViewsInGroup: noop,
-        quickSplitGroup: noop,
-        toggleMaximizeGroup: noop,
-        isFloatingGroup: false,
-        groupTabCount: 2
-      })
+    const floatingItems = buildTabContextMenuItems(
+      store,
+      'v3',
+      'custom_detached_inspector'
     );
+    const floatingLabels = floatingItems.map(i => i.label).join(' | ');
 
-    expect(gridMenuHtml).toContain('Float Group');
-    expect(gridMenuHtml).toContain('Pop-out Group');
+    expect(floatingLabels).toContain('Re-dock');
+    expect(floatingLabels).toContain('Re-dock All');
+    expect(floatingLabels).toContain('Pop-out Group');
+
+    const gridItems = buildTabContextMenuItems(store, 'v1', 'grid_editor_1');
+    const gridLabels = gridItems.map(i => i.label).join(' | ');
+
+    expect(gridLabels).toContain('Float Group');
+    expect(gridLabels).toContain('Pop-out Group');
+    expect(gridLabels).toContain('그룹 최대화 / 복원');
   });
 });

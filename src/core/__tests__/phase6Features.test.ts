@@ -9,7 +9,7 @@ import {
 } from '../sashResizeController';
 import { solveLayoutGeometry } from '../geometrySolver';
 import { createSerializedSnapshotJson } from '../snapshotSerializer';
-import { clampContextMenuPosition } from '../../components/TabContextMenu';
+import { clampContextMenuPosition } from '../../engine/dom/TabContextMenuDom';
 import type {
   GroupNode,
   RedDokiaLayoutSchema,

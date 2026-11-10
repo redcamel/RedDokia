@@ -19,7 +19,9 @@
     "jsx": "react-jsx",
     "strict": false,
     "paths": {
-      "reddokia": ["./dist/index.d.ts"]
+      "reddokia": ["./src/index.ts"],
+      "reddokia/vanilla": ["./src/vanilla/index.ts"],
+      "reddokia/core": ["./src/core/index.ts"]
     }
   },
   "include": [

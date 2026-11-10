@@ -6,7 +6,7 @@ import {
 } from '../treeOps';
 import { solveLayoutGeometry, TAB_HEADER_HEIGHT } from '../geometrySolver';
 import { hitTestDockTarget } from '../hitTester';
-import { computeMagneticFloatingSnap } from '../../hooks/useFloatingWindowHandlers';
+import { computeMagneticFloatingSnap } from '../../engine/interactions/floatingUtils';
 import type { RedDokiaFloatingGroup, RedDokiaLayoutSchema } from '../../types';
 
 describe('Phase 5 Deep-Tech Features', () => {

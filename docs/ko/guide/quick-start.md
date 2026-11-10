@@ -6,7 +6,11 @@
 
 ## 요구 사항 및 설치
 
-`RedDokia`는 **React `18.0` 이상 또는 `19.0` 이상** 환경을 지원하며 TypeScript 타입 정의를 기본 포함합니다.
+`RedDokia`는 외부 런타임 의존성이 전혀 없는 **Zero-Dependency Vanilla DOM 엔진(`reddokia/vanilla`)**과 **React(`18.0+` / `19.0+`) 어댑터(`reddokia`)**를 함께 제공하며 TypeScript 타입 정의를 기본 포함합니다.
+
+- **`reddokia`**: React 18+ / 19+ 컴포넌트(`<RedDokia />`, `<RedDokiaGrid />`)
+- **`reddokia/vanilla`**: 프레임워크 무관 순수 TypeScript/DOM 엔진(`createRedDokia`, `createRedDokiaGrid` — Vanilla JS/TS, Vue 3, Svelte 5, Angular, Solid, Web Components 지원)
+- **`reddokia/core`**: 순수 알고리즘 및 지오메트리 솔버(`solveLayoutGeometry`, `compileLayoutSchema`)
 
 ```bash
 npm install reddokia
@@ -175,7 +179,63 @@ export function StudioWorkspace() {
 
 ---
 
+## Vanilla JS / TS 및 타 프레임워크에서 실행하기 (`reddokia/vanilla`)
+
+React 없이 순수 TypeScript/JavaScript, Vue 3, Svelte 5, Angular, Web Components 환경에서는 `reddokia/vanilla` 엔트리의 `createRedDokia(container, options)`를 사용합니다. 모든 워크벤치 크롬, 120fps 새시 리사이즈, 드래그 앤 드롭, 플로팅/팝아웃, 단축키가 React 환경과 100% 동일하게 동작합니다.
+
+```ts
+import { createRedDokia } from 'reddokia/vanilla';
+
+const container = document.getElementById('app')!;
+
+const instance = createRedDokia(container, {
+  title: 'Vanilla Studio',
+  views: [
+    {
+      id: 'viewport',
+      title: '3D 뷰포트',
+      icon: 'Box',
+      mount: (hostEl, ctx) => {
+        const label = document.createElement('div');
+        label.style.padding = '16px';
+        label.textContent = `해상도: ${Math.round(ctx.width)} × ${Math.round(ctx.height)} px`;
+        hostEl.appendChild(label);
+
+        return {
+          update: (nextCtx) => {
+            label.textContent = `해상도: ${Math.round(nextCtx.width)} × ${Math.round(nextCtx.height)} px`;
+          },
+          unmount: () => {
+            hostEl.innerHTML = '';
+          },
+        };
+      },
+    },
+    {
+      id: 'inspector',
+      title: '인스펙터',
+      icon: 'Sliders',
+      mount: (hostEl) => {
+        hostEl.innerHTML = '<div style="padding:16px">속성 편집기</div>';
+      },
+    },
+  ],
+  defaultLayout: {
+    type: 'row',
+    children: [
+      { centerStage: true, size: 720, views: ['viewport'] },
+      { edgeSlot: 'right-top', size: 280, views: ['inspector'] },
+    ],
+  },
+});
+
+// 프로그래밍 방식 제어: instance.controller.openView('inspector')
+// 정리 시: instance.destroy()
+```
+
+---
+
 ## 관련 자료
 
 - **라이브 예제**: <a href="../../../examples/#step01-quickstart" target="_blank" rel="noopener">Step 01 · 최소 구성 입문 실행해보기 ↗</a>
-- **API 명세**: [`RedDokiaProps`](../api/interfaces/RedDokiaProps) · [`RedDokiaGridProps`](../api/type-aliases/RedDokiaGridProps)
+- **API 명세**: [`RedDokiaProps`](../api/interfaces/RedDokiaProps) · [`RedDokiaGridProps`](../api/type-aliases/RedDokiaGridProps) · [`createRedDokia`](../api/functions/createRedDokia)
