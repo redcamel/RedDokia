@@ -306,6 +306,11 @@ export function App() {
     [filteredSteps]
   );
 
+  const currentTrack = useMemo(
+    () => CURRICULUM_TRACKS.find(t => t.id === currentStep.trackId),
+    [currentStep.trackId]
+  );
+
   const ActiveComponent = currentStep.Component;
 
   return (
@@ -383,16 +388,16 @@ export function App() {
             <span className="pg-breadcrumb-sep" aria-hidden="true">
               /
             </span>
-            <span
-              className={`pg-step-index ${
-                currentStep.category === 'showcase'
-                  ? 'pg-step-index-showcase'
-                  : ''
-              }`}
-            >
-              {getStepBadgeIndex(currentStep)}
-            </span>
-            <span className="pg-step-title">{currentStep.shortTitle}</span>
+            {currentStep.category === 'showcase' ? (
+              <>
+                <span className="pg-step-index pg-step-index-showcase">
+                  {getStepBadgeIndex(currentStep)}
+                </span>
+                <span className="pg-step-title">{currentStep.shortTitle}</span>
+              </>
+            ) : (
+              <span className="pg-breadcrumb-track">{currentTrack?.title}</span>
+            )}
           </nav>
 
           <div className="pg-header-center-actions">

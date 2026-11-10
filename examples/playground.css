@@ -240,6 +240,16 @@ button:disabled,
   text-overflow: ellipsis;
 }
 
+.pg-breadcrumb-track {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #BAC3D4;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .pg-stepper {
   height: 34px;
   display: inline-flex;
@@ -862,28 +872,29 @@ button:disabled,
 
 /* ==========================================================================
    6. External Tutorial Guide & Interactive Quest Banner (.pg-guide-*)
-   Subtle Frosted Dark Glassmorphism HUD + #fdb48d Key Accent
+   Decluttered 2-Column Editorial Frosted Glass HUD (SPEC 93)
    ========================================================================== */
 
 .pg-guide-banner {
+  container-type: inline-size;
   position: relative;
   margin-bottom: 14px;
   border-radius: 12px;
   background: linear-gradient(
     135deg,
-    rgba(44, 50, 66, 0.56) 0%,
-    rgba(26, 30, 41, 0.46) 52%,
-    rgba(35, 40, 54, 0.54) 100%
+    rgba(44, 50, 66, 0.54) 0%,
+    rgba(25, 29, 40, 0.44) 52%,
+    rgba(34, 39, 53, 0.52) 100%
   );
   backdrop-filter: blur(18px) saturate(145%);
   -webkit-backdrop-filter: blur(18px) saturate(145%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-top-color: rgba(255, 255, 255, 0.24);
-  border-bottom-color: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-top-color: rgba(255, 255, 255, 0.23);
+  border-bottom-color: rgba(255, 255, 255, 0.08);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    inset 0 0 28px rgba(255, 255, 255, 0.025),
-    0 14px 34px -8px rgba(0, 0, 0, 0.58);
+    inset 0 1px 0 rgba(255, 255, 255, 0.13),
+    inset 0 0 28px rgba(255, 255, 255, 0.02),
+    0 14px 32px -10px rgba(0, 0, 0, 0.55);
   flex-shrink: 0;
   overflow: hidden;
 }
@@ -898,50 +909,88 @@ button:disabled,
   background: linear-gradient(
     90deg,
     transparent 6%,
-    rgba(255, 255, 255, 0.28) 36%,
-    rgba(253, 180, 141, 0.26) 64%,
+    rgba(255, 255, 255, 0.26) 36%,
+    rgba(253, 180, 141, 0.24) 64%,
     transparent 94%
   );
   pointer-events: none;
 }
 
-.pg-guide-top {
-  min-height: 48px;
-  padding: 9px 16px;
+/* Collapsed 1-Line Slim Glass Bar */
+.pg-guide-compact-bar {
+  min-height: 44px;
+  padding: 6px 14px 6px 18px;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.05) 0%,
-    rgba(255, 255, 255, 0.015) 100%
-  );
-  border-bottom: 1px solid rgba(255, 255, 255, 0.085);
 }
 
-.pg-guide-top-left {
+.pg-guide-compact-left {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   gap: 10px;
   min-width: 0;
 }
 
-.pg-guide-step-pill {
-  height: 26px;
-  padding: 0 10px;
-  border-radius: 6px;
-  background-color: rgba(253, 180, 141, 0.14);
-  border: 1px solid rgba(253, 180, 141, 0.32);
-  color: #fdb48d;
+.pg-guide-compact-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.pg-guide-progress-inline {
   font-family: var(--pg-font-mono);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.03em;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #B8C2D4;
   display: inline-flex;
   align-items: center;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pg-guide-progress-inline-done {
+  color: #6EE7B7;
+}
+
+/* Expanded 2-Column Editorial Glass Grid */
+.pg-guide-grid {
+  padding: 14px 16px 14px 18px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@container (min-width: 760px) {
+  .pg-guide-grid {
+    grid-template-columns: minmax(0, 1.24fr) minmax(290px, 1fr);
+    gap: 22px;
+    align-items: center;
+  }
+}
+
+.pg-guide-col-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pg-guide-heading-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.pg-guide-eyebrow {
+  font-family: var(--pg-font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #fdb48d;
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
 }
@@ -949,129 +998,175 @@ button:disabled,
 .pg-guide-title {
   font-size: 16px;
   font-weight: 700;
-  color: #F4F6FA;
+  color: #F6F8FC;
   letter-spacing: -0.015em;
+  line-height: 1.35;
 }
 
-.pg-guide-api-list {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-
-.pg-guide-api-chip {
-  height: 25px;
-  padding: 0 9px;
-  border-radius: 6px;
-  background-color: rgba(255, 255, 255, 0.055);
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  color: #DCE3EE;
-  font-family: var(--pg-font-mono);
-  font-size: 12px;
-  font-weight: 500;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.pg-guide-top-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-.pg-guide-quest-counter {
-  height: 28px;
-  padding: 0 11px;
-  border-radius: 999px;
-  background-color: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  color: #DCE3EE;
-  font-family: var(--pg-font-mono);
-  font-size: 12px;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-variant-numeric: tabular-nums;
-}
-
-.pg-guide-quest-counter-done {
-  background-color: rgba(16, 185, 129, 0.16);
-  border-color: rgba(52, 211, 153, 0.42);
-  color: #6EE7B7;
-}
-
-.pg-guide-mini-btn {
-  height: 28px;
-  padding: 0 10px;
-  border-radius: 7px;
-  font-size: 12.5px;
-  font-weight: 500;
-  color: #D4DCE8;
-  background-color: rgba(255, 255, 255, 0.055);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  transition: all 0.14s ease;
-}
-
-.pg-guide-mini-btn:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.22);
-  color: #FFFFFF;
-}
-
-.pg-guide-mini-btn-active {
-  background-color: rgba(253, 180, 141, 0.16);
-  border-color: rgba(253, 180, 141, 0.46);
-  color: #fdb48d;
-}
-
-.pg-guide-body {
-  padding: 13px 16px 15px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.pg-guide-summary-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+.pg-guide-title-compact {
+  font-size: 14.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .pg-guide-summary {
-  flex: 1 1 420px;
-  font-size: 14px;
-  line-height: 1.6;
-  color: #C7D0DF;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #BFC8D8;
 }
 
-.pg-guide-actions {
+.pg-guide-api-inline {
+  margin-top: 2px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  gap: 6px;
+  font-family: var(--pg-font-mono);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.pg-guide-api-label {
+  font-weight: 700;
+  color: #7D879C;
+  letter-spacing: 0.04em;
+  margin-right: 2px;
+}
+
+.pg-guide-api-token {
+  color: #DCE3F0;
+  font-weight: 500;
+}
+
+.pg-guide-api-dot {
+  color: #555E72;
+}
+
+/* Right Interactive Column (Borderless Quests + Action Triggers) */
+.pg-guide-col-interactive {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.075);
+}
+
+@container (min-width: 760px) {
+  .pg-guide-col-interactive {
+    padding-top: 0;
+    border-top: none;
+    padding-left: 20px;
+    border-left: 1px solid rgba(255, 255, 255, 0.085);
+  }
+}
+
+.pg-guide-interactive-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 8px;
 }
 
-.pg-guide-action-btn {
-  height: 32px;
-  padding: 0 13px;
-  border-radius: 7px;
+.pg-guide-mission-label {
+  font-family: var(--pg-font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #8C96AC;
+  font-variant-numeric: tabular-nums;
+}
+
+.pg-guide-mission-label-done {
+  color: #6EE7B7;
+}
+
+.pg-guide-util-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.pg-guide-ghost-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  color: #939DB2;
+  background: transparent;
+  border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.14s ease;
+}
+
+.pg-guide-ghost-btn:hover {
+  color: #F4F7FC;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.pg-guide-ghost-btn-active {
+  color: #fdb48d;
+  background-color: rgba(253, 180, 141, 0.14);
+  border-color: rgba(253, 180, 141, 0.32);
+}
+
+.pg-guide-quest-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pg-guide-quest-row {
+  padding: 4px 6px;
+  margin: 0 -6px;
+  border-radius: 6px;
+  background: transparent;
+  border: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  text-align: left;
+  transition: background-color 0.14s ease;
+}
+
+.pg-guide-quest-row:hover {
+  background-color: rgba(255, 255, 255, 0.055);
+}
+
+.pg-guide-quest-row svg {
+  margin-top: 2px;
+}
+
+.pg-guide-quest-text {
   font-size: 13px;
+  line-height: 1.45;
+  color: #DCE3EE;
+}
+
+.pg-guide-quest-row-done .pg-guide-quest-text {
+  color: #A7F3D0;
+}
+
+.pg-guide-actions {
+  margin-top: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.pg-guide-action-btn {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 7px;
+  font-size: 12.5px;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   transition: all 0.14s ease;
 }
 
@@ -1083,7 +1178,7 @@ button:disabled,
   background-color: #fdb48d;
   border: 1px solid #fdb48d;
   color: #161210;
-  box-shadow: 0 2px 10px rgba(253, 180, 141, 0.22);
+  box-shadow: 0 2px 10px rgba(253, 180, 141, 0.2);
 }
 
 .pg-guide-action-primary:hover:not(:disabled) {
@@ -1096,79 +1191,23 @@ button:disabled,
 .pg-guide-action-amber,
 .pg-guide-action-neutral {
   background-color: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
-  color: #EEF2F8;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  color: #EAEEF6;
 }
 
 .pg-guide-action-teal:hover:not(:disabled),
 .pg-guide-action-amber:hover:not(:disabled),
 .pg-guide-action-neutral:hover:not(:disabled) {
   background-color: rgba(255, 255, 255, 0.11);
-  border-color: rgba(253, 180, 141, 0.48);
+  border-color: rgba(253, 180, 141, 0.45);
   color: #FFFFFF;
 }
 
-.pg-guide-quests {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 8px;
-}
-
-.pg-guide-quest-item {
-  padding: 9px 13px;
-  border-radius: 8px;
-  background-color: rgba(12, 15, 22, 0.36);
-  border: 1px solid rgba(255, 255, 255, 0.095);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  text-align: left;
-  transition: all 0.15s ease;
-}
-
-.pg-guide-quest-item:hover {
-  background-color: rgba(18, 22, 32, 0.5);
-  border-color: rgba(253, 180, 141, 0.38);
-}
-
-.pg-guide-quest-item-done {
-  background-color: rgba(16, 185, 129, 0.1);
-  border-color: rgba(52, 211, 153, 0.34);
-}
-
-.pg-guide-quest-item-done:hover {
-  background-color: rgba(16, 185, 129, 0.15);
-  border-color: rgba(52, 211, 153, 0.5);
-}
-
-.pg-guide-quest-num {
-  font-family: var(--pg-font-mono);
-  font-size: 12px;
-  font-weight: 700;
-  color: #fdb48d;
-  flex-shrink: 0;
-}
-
-.pg-guide-quest-item-done .pg-guide-quest-num {
-  color: #6EE7B7;
-}
-
-.pg-guide-quest-text {
-  font-size: 13.5px;
-  line-height: 1.45;
-  color: #E6ECF5;
-}
-
-.pg-guide-quest-item-done .pg-guide-quest-text {
-  color: #D1FAE5;
-}
-
 .pg-guide-telemetry {
-  padding: 8px 16px;
-  background-color: rgba(10, 13, 19, 0.42);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 8px 18px;
+  background-color: rgba(10, 13, 19, 0.38);
+  border-top: 1px solid rgba(255, 255, 255, 0.075);
   display: flex;
   flex-wrap: wrap;
   align-items: center;

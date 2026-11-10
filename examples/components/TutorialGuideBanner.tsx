@@ -5,7 +5,6 @@ import {
   ChevronDown,
   ChevronUp,
   Circle,
-  Code2,
   Play
 } from 'lucide-react';
 import type { RedDokiaController, RedDokiaLayoutState } from 'reddokia';
@@ -114,88 +113,148 @@ export const TutorialGuideBanner: React.FC<TutorialGuideBannerProps> = ({
   const canUndo = controller ? controller.canUndoLayout() : false;
   const canRedo = controller ? controller.canRedoLayout() : false;
 
+  const utilityControls = (
+    <div className="pg-guide-util-btns">
+      <button
+        type="button"
+        onClick={onToggleTelemetry}
+        title={
+          lang === 'ko'
+            ? '실시간 엔진 상태 및 120fps 리사이즈 텔레메트리 열기/닫기'
+            : 'Toggle live engine state & 120fps resize telemetry'
+        }
+        aria-label="Toggle telemetry"
+        className={`pg-guide-ghost-btn cursor-pointer ${
+          telemetryOpen ? 'pg-guide-ghost-btn-active' : ''
+        }`}
+      >
+        <Activity className="w-3.5 h-3.5" />
+      </button>
+
+      <button
+        type="button"
+        onClick={onToggleCollapsed}
+        title={
+          collapsed
+            ? lang === 'ko'
+              ? '튜토리얼 가이드 펼치기'
+              : 'Expand tutorial guide'
+            : lang === 'ko'
+              ? '튜토리얼 가이드 접기'
+              : 'Collapse tutorial guide'
+        }
+        aria-label={collapsed ? 'Expand guide' : 'Collapse guide'}
+        className="pg-guide-ghost-btn cursor-pointer"
+      >
+        {collapsed ? (
+          <ChevronDown className="w-4 h-4" />
+        ) : (
+          <ChevronUp className="w-4 h-4" />
+        )}
+      </button>
+    </div>
+  );
+
   return (
     <section className="pg-guide-banner" aria-label="Tutorial Interactive Guide">
-      {/* Top Row: Step Badge + Title + API Chips + Quest Progress + Controls */}
-      <div className="pg-guide-top">
-        <div className="pg-guide-top-left">
-          <span className="pg-guide-step-pill">STEP {stepIndexBadge}</span>
-          <h1 className="pg-guide-title">{title[lang]}</h1>
-          <div className="pg-guide-api-list">
-            {apiTags.map(tag => (
-              <span key={tag} className="pg-guide-api-chip">
-                <Code2 className="w-3.5 h-3.5 shrink-0 pg-key-icon" />
-                <span>{tag}</span>
+      {collapsed ? (
+        /* Slim 1-Line Compact Bar */
+        <div className="pg-guide-compact-bar">
+          <div className="pg-guide-compact-left">
+            <span className="pg-guide-eyebrow">STEP {stepIndexBadge}</span>
+            <h1 className="pg-guide-title pg-guide-title-compact">
+              {title[lang]}
+            </h1>
+          </div>
+
+          <div className="pg-guide-compact-right">
+            {quests.length > 0 && (
+              <span
+                className={`pg-guide-progress-inline ${
+                  allDone ? 'pg-guide-progress-inline-done' : ''
+                }`}
+              >
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                <span>
+                  {doneCount}/{quests.length}
+                </span>
               </span>
-            ))}
+            )}
+            {utilityControls}
           </div>
         </div>
+      ) : (
+        /* Decluttered 2-Column Editorial Glass HUD (Left: Concept & API | Right: Quests & Actions) */
+        <div className="pg-guide-grid">
+          <div className="pg-guide-col-info">
+            <div className="pg-guide-heading-row">
+              <span className="pg-guide-eyebrow">STEP {stepIndexBadge}</span>
+              <h1 className="pg-guide-title">{title[lang]}</h1>
+            </div>
 
-        <div className="pg-guide-top-right">
-          {quests.length > 0 && (
-            <span
-              className={`pg-guide-quest-counter ${
-                allDone ? 'pg-guide-quest-counter-done' : ''
-              }`}
-            >
-              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-              <span>
-                {doneCount}/{quests.length}{' '}
-                {lang === 'ko' ? '미션 달성' : 'Quests'}
-              </span>
-            </span>
-          )}
-
-          <button
-            type="button"
-            onClick={onToggleTelemetry}
-            title={
-              lang === 'ko'
-                ? '실시간 엔진 상태 및 120fps 리사이즈 텔레메트리 열기/닫기'
-                : 'Toggle live engine state & 120fps resize telemetry'
-            }
-            className={`pg-guide-mini-btn cursor-pointer ${
-              telemetryOpen ? 'pg-guide-mini-btn-active' : ''
-            }`}
-          >
-            <Activity className="w-3.5 h-3.5 shrink-0" />
-            <span>Telemetry</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onToggleCollapsed}
-            title={
-              collapsed
-                ? lang === 'ko'
-                  ? '튜토리얼 가이드 펼치기'
-                  : 'Expand tutorial guide'
-                : lang === 'ko'
-                  ? '튜토리얼 가이드 접기'
-                  : 'Collapse tutorial guide'
-            }
-            className="pg-guide-mini-btn cursor-pointer"
-          >
-            {collapsed ? (
-              <>
-                <ChevronDown className="w-3.5 h-3.5 shrink-0" />
-                <span>{lang === 'ko' ? '펼치기' : 'Expand'}</span>
-              </>
-            ) : (
-              <>
-                <ChevronUp className="w-3.5 h-3.5 shrink-0" />
-                <span>{lang === 'ko' ? '접기' : 'Compact'}</span>
-              </>
-            )}
-          </button>
-        </div>
-      </div>
-
-      {/* Expanded Body: Summary + External Quick Actions + Auto-Verified Quests */}
-      {!collapsed && (
-        <div className="pg-guide-body">
-          <div className="pg-guide-summary-row">
             <p className="pg-guide-summary">{summary[lang]}</p>
+
+            {apiTags.length > 0 && (
+              <div className="pg-guide-api-inline">
+                <span className="pg-guide-api-label">API</span>
+                {apiTags.map((tag, idx) => (
+                  <React.Fragment key={tag}>
+                    {idx > 0 && (
+                      <span className="pg-guide-api-dot" aria-hidden="true">
+                        ·
+                      </span>
+                    )}
+                    <code className="pg-guide-api-token">{tag}</code>
+                  </React.Fragment>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="pg-guide-col-interactive">
+            <div className="pg-guide-interactive-head">
+              <span
+                className={`pg-guide-mission-label ${
+                  allDone ? 'pg-guide-mission-label-done' : ''
+                }`}
+              >
+                {lang === 'ko' ? '실습 미션' : 'TRY IT'}{' '}
+                {quests.length > 0 ? `${doneCount}/${quests.length}` : ''}
+              </span>
+              {utilityControls}
+            </div>
+
+            {quests.length > 0 && (
+              <div className="pg-guide-quest-list">
+                {quests.map(quest => {
+                  const isDone = completedQuestIds.has(quest.id);
+                  return (
+                    <button
+                      key={quest.id}
+                      type="button"
+                      onClick={() => onToggleQuestManual(quest.id)}
+                      title={
+                        lang === 'ko'
+                          ? '워크벤치를 직접 조작하면 자동으로 달성되며, 클릭하여 직접 체크할 수도 있습니다.'
+                          : 'Automatically verified when performed on the workbench, or click to toggle.'
+                      }
+                      className={`pg-guide-quest-row cursor-pointer ${
+                        isDone ? 'pg-guide-quest-row-done' : ''
+                      }`}
+                    >
+                      {isDone ? (
+                        <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
+                      ) : (
+                        <Circle className="w-3.5 h-3.5 shrink-0 text-[#7C869B]" />
+                      )}
+                      <span className="pg-guide-quest-text">
+                        {quest.text[lang]}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             {quickActions.length > 0 && (
               <div className="pg-guide-actions">
@@ -209,46 +268,13 @@ export const TutorialGuideBanner: React.FC<TutorialGuideBannerProps> = ({
                       action.tone || 'primary'
                     } cursor-pointer`}
                   >
-                    <Play className="w-3.5 h-3.5 shrink-0" />
+                    <Play className="w-3 h-3 shrink-0" />
                     <span>{action.label[lang]}</span>
                   </button>
                 ))}
               </div>
             )}
           </div>
-
-          {quests.length > 0 && (
-            <div className="pg-guide-quests">
-              {quests.map((quest, idx) => {
-                const isDone = completedQuestIds.has(quest.id);
-                return (
-                  <button
-                    key={quest.id}
-                    type="button"
-                    onClick={() => onToggleQuestManual(quest.id)}
-                    title={
-                      lang === 'ko'
-                        ? '워크벤치를 직접 조작하면 자동으로 달성되며, 클릭하여 직접 체크할 수도 있습니다.'
-                        : 'Automatically verified when performed on the workbench, or click to toggle.'
-                    }
-                    className={`pg-guide-quest-item cursor-pointer ${
-                      isDone ? 'pg-guide-quest-item-done' : ''
-                    }`}
-                  >
-                    {isDone ? (
-                      <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
-                    ) : (
-                      <Circle className="w-4 h-4 shrink-0 text-[#7C8599]" />
-                    )}
-                    <span className="pg-guide-quest-num">Q{idx + 1}</span>
-                    <span className="pg-guide-quest-text">
-                      {quest.text[lang]}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
         </div>
       )}
 
