@@ -437,7 +437,7 @@ export function App() {
 
             <div className="pg-brand">
               <Sparkles size={16} className="pg-key-icon" />
-              <span>REDDOKIA</span>
+              <span>RedDokia</span>
             </div>
           </div>
 
