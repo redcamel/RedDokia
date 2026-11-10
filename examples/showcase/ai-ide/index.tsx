@@ -1,5 +1,6 @@
 import React from 'react';
 import { RedDokiaWorkbench } from 'reddokia';
+import 'reddokia/style.css';
 import { aiIdeLayoutSchema } from './layoutSchema';
 import { aiIdeViewsSchema } from './viewsSchema';
 

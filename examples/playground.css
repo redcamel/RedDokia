@@ -234,6 +234,38 @@ button:disabled,
   letter-spacing: -0.02em;
 }
 
+.pg-lang-switch {
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 8px;
+  background-color: #161A24;
+  border: 1px solid #282E3E;
+  flex-shrink: 0;
+}
+
+.pg-lang-btn {
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-family: var(--pg-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: #8E97AB;
+  transition: all 0.14s ease;
+}
+
+.pg-lang-btn:hover {
+  color: #F0F3FA;
+}
+
+.pg-lang-btn-active {
+  background-color: rgba(0, 205, 215, 0.18);
+  color: #5CEBF2;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
 .pg-btn {
   height: 32px;
   padding: 0 11px;
@@ -609,7 +641,7 @@ button:disabled,
 
 .pg-code-header {
   height: 46px;
-  padding: 0 12px;
+  padding: 0 10px 0 12px;
   background-color: #141821;
   border-bottom: 1px solid #242936;
   display: flex;
@@ -617,6 +649,68 @@ button:disabled,
   justify-content: space-between;
   gap: 8px;
   flex-shrink: 0;
+}
+
+.pg-code-header-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.pg-code-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.pg-code-lines-badge {
+  font-family: var(--pg-font-mono);
+  font-size: 11px;
+  color: #8A93A6;
+  font-variant-numeric: tabular-nums;
+  padding: 0 2px;
+}
+
+.pg-code-copy-btn {
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background-color: #181C26;
+  border: 1px solid #2B3142;
+  color: #DFE4EE;
+  transition: all 0.14s ease;
+  flex-shrink: 0;
+}
+
+.pg-code-copy-btn:hover {
+  background-color: #242A3A;
+  border-color: #3B445B;
+  color: #FFFFFF;
+}
+
+.pg-code-copy-all-btn {
+  background-color: rgba(0, 205, 215, 0.11);
+  border-color: rgba(0, 205, 215, 0.32);
+  color: #5CEBF2;
+}
+
+.pg-code-copy-all-btn:hover {
+  background-color: rgba(0, 205, 215, 0.22);
+  border-color: rgba(0, 205, 215, 0.5);
+  color: #FFFFFF;
+}
+
+.pg-code-copy-btn-copied {
+  background-color: rgba(16, 185, 129, 0.2) !important;
+  border-color: rgba(16, 185, 129, 0.55) !important;
+  color: #6EE7B7 !important;
 }
 
 .pg-code-title {
@@ -699,6 +793,16 @@ button:disabled,
   user-select: text;
 }
 
+.pg-code-row:hover {
+  background-color: #151821;
+}
+
+.pg-code-cell {
+  padding-right: 12px;
+  white-space: pre;
+  color: #E5E9F2;
+}
+
 .pg-code-lineno {
   width: 40px;
   padding-right: 14px;
@@ -711,201 +815,315 @@ button:disabled,
   font-variant-numeric: tabular-nums;
 }
 
-
 /* ==========================================================================
-   6. Example View Interior Design System (.lab-*)
+   6. External Tutorial Guide & Interactive Quest Banner (.pg-guide-*)
    ========================================================================== */
 
-/* 모든 패널 컨테이너 기본 타이포그래피 및 스크롤 여백 */
+.pg-guide-banner {
+  margin-bottom: 12px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #151925 0%, #111520 100%);
+  border: 1px solid #283044;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.38);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.pg-guide-top {
+  min-height: 42px;
+  padding: 7px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid rgba(40, 48, 68, 0.7);
+}
+
+.pg-guide-top-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pg-guide-step-pill {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background-color: #3574F0;
+  color: #FFFFFF;
+  font-family: var(--pg-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  display: inline-flex;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.pg-guide-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #F6F8FC;
+  letter-spacing: -0.015em;
+}
+
+.pg-guide-api-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.pg-guide-api-chip {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background-color: #1A2030;
+  border: 1px solid #2B344A;
+  color: #DCE3F2;
+  font-family: var(--pg-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pg-guide-top-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.pg-guide-quest-counter {
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background-color: rgba(148, 163, 184, 0.12);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: #CBD5E1;
+  font-family: var(--pg-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pg-guide-quest-counter-done {
+  background-color: rgba(16, 185, 129, 0.18);
+  border-color: rgba(16, 185, 129, 0.48);
+  color: #6EE7B7;
+}
+
+.pg-guide-mini-btn {
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #B6C0D4;
+  background-color: #1A1F2D;
+  border: 1px solid #2A3246;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.14s ease;
+}
+
+.pg-guide-mini-btn:hover {
+  background-color: #242B3E;
+  color: #FFFFFF;
+}
+
+.pg-guide-mini-btn-active {
+  background-color: rgba(0, 205, 215, 0.16);
+  border-color: rgba(0, 205, 215, 0.45);
+  color: #5CEBF2;
+}
+
+.pg-guide-body {
+  padding: 10px 14px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.pg-guide-summary-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pg-guide-summary {
+  flex: 1 1 380px;
+  font-size: 12.75px;
+  line-height: 1.55;
+  color: #BAC3D6;
+}
+
+.pg-guide-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.pg-guide-action-btn {
+  height: 27px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.14s ease;
+}
+
+.pg-guide-action-btn:disabled {
+  opacity: 0.45;
+}
+
+.pg-guide-action-primary {
+  background-color: rgba(53, 116, 240, 0.22);
+  border: 1px solid rgba(53, 116, 240, 0.5);
+  color: #9EC3FF;
+}
+
+.pg-guide-action-primary:hover:not(:disabled) {
+  background-color: #3574F0;
+  color: #FFFFFF;
+}
+
+.pg-guide-action-teal {
+  background-color: rgba(0, 205, 215, 0.14);
+  border: 1px solid rgba(0, 205, 215, 0.4);
+  color: #5CEBF2;
+}
+
+.pg-guide-action-teal:hover:not(:disabled) {
+  background-color: rgba(0, 205, 215, 0.28);
+  color: #FFFFFF;
+}
+
+.pg-guide-action-amber {
+  background-color: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #FCD34D;
+}
+
+.pg-guide-action-amber:hover:not(:disabled) {
+  background-color: rgba(245, 158, 11, 0.3);
+  color: #FFFFFF;
+}
+
+.pg-guide-action-neutral {
+  background-color: #1C2230;
+  border: 1px solid #2E364B;
+  color: #DCE3F2;
+}
+
+.pg-guide-action-neutral:hover:not(:disabled) {
+  background-color: #262E40;
+  color: #FFFFFF;
+}
+
+.pg-guide-quests {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 6px;
+}
+
+.pg-guide-quest-item {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background-color: rgba(12, 15, 23, 0.65);
+  border: 1px solid #242B3D;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  text-align: left;
+  transition: all 0.15s ease;
+}
+
+.pg-guide-quest-item:hover {
+  border-color: #38435E;
+  background-color: rgba(24, 30, 44, 0.8);
+}
+
+.pg-guide-quest-item-done {
+  background-color: rgba(16, 185, 129, 0.1);
+  border-color: rgba(16, 185, 129, 0.42);
+}
+
+.pg-guide-quest-num {
+  font-family: var(--pg-font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #5CEBF2;
+  flex-shrink: 0;
+}
+
+.pg-guide-quest-item-done .pg-guide-quest-num {
+  color: #6EE7B7;
+}
+
+.pg-guide-quest-text {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #E2E8F4;
+}
+
+.pg-guide-quest-item-done .pg-guide-quest-text {
+  color: #A7F3D0;
+}
+
+.pg-guide-telemetry {
+  padding: 6px 14px;
+  background-color: #0B0E15;
+  border-top: 1px solid #22293A;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--pg-font-mono);
+  font-size: 11px;
+  color: #9BA5BA;
+}
+
+.pg-telemetry-item b {
+  color: #68758E;
+  font-weight: 600;
+}
+
+.pg-telemetry-resize {
+  color: #34D399;
+}
+
+/* ==========================================================================
+   7. Showcase Interior Surface Helpers (.lab-surface-*)
+   ========================================================================== */
+
 .rd-workbench__view-frame {
   font-family: var(--pg-font-sans);
   font-size: 13.5px;
   line-height: 1.6;
 }
 
-.lab-scroll-container {
-  container-type: inline-size;
-  height: 100%;
-  overflow: auto;
-  padding: clamp(12px, 4cqw, 20px);
-}
-
-/* StepMissionCard 모던 컨테이너 */
-.lab-card {
-  border-radius: 12px;
-  border: 1px solid color-mix(in oklab, var(--rd-border, #282E3D) 90%, rgba(255, 255, 255, 0.06));
-  background: linear-gradient(
-    180deg,
-    color-mix(in oklab, var(--rd-group-header-bg, #161A24) 75%, transparent) 0%,
-    color-mix(in oklab, var(--rd-group-header-bg, #12151E) 40%, transparent) 100%
-  );
-  padding: clamp(14px, 4.5cqw, 22px);
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
-}
-
-.lab-card-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.lab-badge-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-
-.lab-step-pill {
-  min-height: 24px;
-  padding: 3px 9px;
-  border-radius: 6px;
-  font-family: var(--pg-font-mono);
-  font-size: 11.5px;
-  font-weight: 700;
-  line-height: 1.3;
-  color: #FFFFFF;
-  display: inline-flex;
-  align-items: center;
-  letter-spacing: 0.02em;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  box-shadow: 0 2px 8px rgba(53, 116, 240, 0.35);
-}
-
-.lab-feature-label {
-  font-family: var(--pg-font-mono);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.4;
-  color: #70A7FF;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  word-break: break-word;
-}
-
-.lab-api-tags {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-
-.lab-api-chip {
-  min-height: 24px;
-  padding: 3px 9px;
-  border-radius: 6px;
-  background-color: color-mix(in oklab, var(--rd-group-header-bg, #181C26) 90%, #000000);
-  border: 1px solid var(--rd-border, #2A3040);
-  color: var(--rd-text-main, #E4E8F0);
-  font-family: var(--pg-font-mono);
-  font-size: 11.5px;
-  font-weight: 500;
-  line-height: 1.35;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.lab-heading-group {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.lab-title {
-  font-size: clamp(15px, 4.5cqw, 18px);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.35;
-  color: var(--rd-text-main, #F3F5FA);
-}
-
-.lab-desc {
-  font-size: 13.5px;
-  line-height: 1.65;
-  color: var(--rd-text-muted, #A4ADBE);
-}
-
-.lab-telemetry-box {
-  border-radius: 10px;
-  background-color: rgba(11, 14, 20, 0.78);
-  border: 1px solid var(--rd-border, #293040);
-  padding: 12px 16px;
-  font-size: 13px;
-}
-
-.lab-mission-box {
-  border-radius: 11px;
-  background-color: color-mix(in oklab, var(--rd-group-header-bg, #171B26) 65%, transparent);
-  border: 1px solid var(--rd-border, #282F3E);
-  padding: 15px 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.lab-mission-header {
-  font-family: var(--pg-font-mono);
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--rd-accent-teal, #00CDD7);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.lab-mission-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.lab-mission-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  font-size: 13.5px;
-  line-height: 1.6;
-  color: var(--rd-text-main, #E5E9F2);
-}
-
-.lab-mission-num {
-  width: 20px;
-  height: 20px;
-  margin-top: 2px;
-  border-radius: 6px;
-  background-color: rgba(16, 185, 129, 0.16);
-  border: 1px solid rgba(16, 185, 129, 0.4);
-  color: #34D399;
-  font-family: var(--pg-font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.lab-actions {
-  padding-top: 4px;
-}
-
-/* View 내부의 모든 버튼 크기·폰트·인터랙션 자동 현대화 */
-.lab-actions button,
 .rd-workbench__view-frame button:not(.w-4) {
-  min-height: 34px;
-  padding: 0 13px;
-  border-radius: 8px;
-  font-size: 13px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 7px;
+  font-size: 12.5px;
   font-weight: 500;
   line-height: 1;
   display: inline-flex;
@@ -914,31 +1132,6 @@ button:disabled,
   gap: 6px;
   transition: all 0.15s ease;
   cursor: pointer;
-}
-
-.lab-actions button:hover:not(:disabled),
-.rd-workbench__view-frame button:not(.w-4):hover:not(:disabled) {
-  transform: translateY(-0.5px);
-  filter: brightness(1.08);
-}
-
-.lab-actions button:active:not(:disabled),
-.rd-workbench__view-frame button:not(.w-4):active:not(:disabled) {
-  transform: translateY(0);
-}
-
-/* 보조 패널(Secondary / Target / Slot View)을 위한 모던 서피스 카드 */
-.lab-surface-center {
-  container-type: inline-size;
-  padding: clamp(14px, 5cqw, 24px);
-  height: 100%;
-  overflow: auto;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  gap: 10px;
 }
 
 .lab-surface-card {
@@ -951,22 +1144,6 @@ button:disabled,
   gap: 12px;
   font-size: 13.5px;
   line-height: 1.65;
-}
-
-.lab-surface-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background-color: rgba(0, 205, 215, 0.12);
-  border: 1px solid rgba(0, 205, 215, 0.3);
-  color: #00CDD7;
-  font-family: var(--pg-font-mono);
-  font-size: 11.5px;
-  font-weight: 600;
-  line-height: 1.35;
 }
 
 .lab-surface-title {
@@ -984,14 +1161,14 @@ button:disabled,
 }
 
 /* ==========================================================================
-   Center Workbench Stage Frame (예제 Shell UI와 실제 RedDokia 렌더링 영역 분리)
+   8. Center Workbench Stage Frame
    ========================================================================== */
 
 .pg-stage {
   flex: 1 1 0%;
   min-width: 0;
   min-height: 0;
-  padding: 20px;
+  padding: 14px 16px 16px;
   display: flex;
   flex-direction: column;
   overflow: hidden;

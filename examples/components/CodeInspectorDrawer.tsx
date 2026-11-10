@@ -1,5 +1,7 @@
-import React, { useMemo, useState } from 'react';
-import { Check, Code2, Copy, FileCode2, X } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Check, Code2, Copy, FileCode2, Files, X } from 'lucide-react';
+
+export type PlaygroundLang = 'ko' | 'en';
 
 export interface StepSourceFiles {
   layoutSchemaTs: string;
@@ -12,6 +14,7 @@ export interface CodeInspectorDrawerProps {
   open: boolean;
   onClose: () => void;
   stepTitle: string;
+  lang: PlaygroundLang;
   files: StepSourceFiles;
 }
 
@@ -40,7 +43,8 @@ const TS_KEYWORD_SET = new Set([
   'undefined',
   'async',
   'await',
-  'new'
+  'new',
+  'default'
 ]);
 
 const TOKEN_REGEX =
@@ -49,8 +53,12 @@ const TOKEN_REGEX =
 function renderHighlightedLine(line: string): React.ReactNode {
   if (!line) return ' ';
   const trimmed = line.trimStart();
-  if (trimmed.startsWith('//') || trimmed.startsWith('/*') || trimmed.startsWith('*')) {
-    return <span className="text-[#6C7689] italic">{line}</span>;
+  if (
+    trimmed.startsWith('//') ||
+    trimmed.startsWith('/*') ||
+    trimmed.startsWith('*')
+  ) {
+    return <span style={{ color: '#6C7689', fontStyle: 'italic' }}>{line}</span>;
   }
 
   const parts: React.ReactNode[] = [];
@@ -66,7 +74,7 @@ function renderHighlightedLine(line: string): React.ReactNode {
     const token = match[0];
     if (token.startsWith('//')) {
       parts.push(
-        <span key={idx} className="text-[#6C7689] italic">
+        <span key={idx} style={{ color: '#6C7689', fontStyle: 'italic' }}>
           {token}
         </span>
       );
@@ -76,25 +84,25 @@ function renderHighlightedLine(line: string): React.ReactNode {
       token.startsWith('`')
     ) {
       parts.push(
-        <span key={idx} className="text-[#6EE7B7]">
+        <span key={idx} style={{ color: '#6EE7B7' }}>
           {token}
         </span>
       );
     } else if (/^\d/.test(token)) {
       parts.push(
-        <span key={idx} className="text-[#FBBF24]">
+        <span key={idx} style={{ color: '#FBBF24' }}>
           {token}
         </span>
       );
     } else if (TS_KEYWORD_SET.has(token)) {
       parts.push(
-        <span key={idx} className="text-[#82B1FF] font-medium">
+        <span key={idx} style={{ color: '#82B1FF', fontWeight: 500 }}>
           {token}
         </span>
       );
     } else if (/^[A-Z]/.test(token)) {
       parts.push(
-        <span key={idx} className="text-[#5CEBF2]">
+        <span key={idx} style={{ color: '#5CEBF2' }}>
           {token}
         </span>
       );
@@ -115,10 +123,11 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
   open,
   onClose,
   stepTitle,
+  lang,
   files
 }) => {
   const [activeTab, setActiveTab] = useState<FileTabKey>('layoutSchema.ts');
-  const [copied, setCopied] = useState(false);
+  const [copiedMode, setCopiedMode] = useState<'single' | 'all' | null>(null);
 
   const availableTabs = useMemo<FileTabKey[]>(
     () =>
@@ -127,6 +136,12 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
         : ['layoutSchema.ts', 'viewsSchema.ts', 'index.tsx'],
     [files.panelsTsx]
   );
+
+  useEffect(() => {
+    if (!availableTabs.includes(activeTab)) {
+      setActiveTab('layoutSchema.ts');
+    }
+  }, [availableTabs, activeTab]);
 
   const currentCode = useMemo(() => {
     const raw =
@@ -140,15 +155,32 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
     return raw.trim();
   }, [activeTab, files]);
 
+  const allFilesBundle = useMemo(() => {
+    const sections: Array<[string, string]> = [
+      ['layoutSchema.ts', files.layoutSchemaTs.trim()],
+      ['viewsSchema.ts', files.viewsSchemaTs.trim()]
+    ];
+    if (files.panelsTsx) {
+      sections.push(['panels.tsx', files.panelsTsx.trim()]);
+    }
+    sections.push(['index.tsx', files.indexTsx.trim()]);
+    return sections
+      .map(
+        ([name, content]) =>
+          `// ============================================================================\n// File: ${name}\n// ============================================================================\n${content}`
+      )
+      .join('\n\n');
+  }, [files]);
+
   const lines = useMemo(() => currentCode.split('\n'), [currentCode]);
 
   if (!open) return null;
 
-  const handleCopy = async () => {
+  const copyText = async (text: string, mode: 'single' | 'all') => {
     try {
-      await navigator.clipboard.writeText(currentCode);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1600);
+      await navigator.clipboard.writeText(text);
+      setCopiedMode(mode);
+      window.setTimeout(() => setCopiedMode(null), 1600);
     } catch {
       // ignore clipboard errors
     }
@@ -156,27 +188,28 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
 
   return (
     <div className="pg-code-drawer">
-      {/* Header: Title on Left, Line Count + Copy + Close on Right */}
+      {/* Header: Title on Left, Line Count + Copy + Copy All + Close on Right */}
       <div className="pg-code-header">
-        <div className="flex items-center gap-2 min-w-0">
+        <div className="pg-code-header-left">
           <Code2 className="w-4 h-4 text-[#00CDD7] shrink-0" />
           <span className="pg-code-title">{stepTitle}</span>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <span className="text-[11.5px] font-mono tabular-nums text-[#8A93A6]">
-            {lines.length}L
-          </span>
+        <div className="pg-code-header-actions">
+          <span className="pg-code-lines-badge">{lines.length}L</span>
           <button
             type="button"
-            onClick={handleCopy}
-            className={`h-7 px-2.5 rounded-[6px] text-[12px] font-medium flex items-center gap-1.5 border transition-all cursor-pointer shrink-0 ${
-              copied
-                ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300'
-                : 'bg-[#181B22] hover:bg-[#232731] border-[#2B2E37] text-[#DFE1E5]'
+            onClick={() => copyText(currentCode, 'single')}
+            title={
+              lang === 'ko'
+                ? `현재 파일(${activeTab}) 코드 복사`
+                : `Copy active file (${activeTab})`
+            }
+            className={`pg-code-copy-btn cursor-pointer ${
+              copiedMode === 'single' ? 'pg-code-copy-btn-copied' : ''
             }`}
           >
-            {copied ? (
+            {copiedMode === 'single' ? (
               <>
                 <Check className="w-3.5 h-3.5 shrink-0" />
                 <span>Copied</span>
@@ -188,10 +221,36 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
               </>
             )}
           </button>
+
+          <button
+            type="button"
+            onClick={() => copyText(allFilesBundle, 'all')}
+            title={
+              lang === 'ko'
+                ? '4개 파일 전체 번들 한 번에 복사 (Standalone Ready)'
+                : 'Copy all 4 files as a standalone bundle'
+            }
+            className={`pg-code-copy-btn pg-code-copy-all-btn cursor-pointer ${
+              copiedMode === 'all' ? 'pg-code-copy-btn-copied' : ''
+            }`}
+          >
+            {copiedMode === 'all' ? (
+              <>
+                <Check className="w-3.5 h-3.5 shrink-0" />
+                <span>All Copied</span>
+              </>
+            ) : (
+              <>
+                <Files className="w-3.5 h-3.5 shrink-0" />
+                <span>Copy All</span>
+              </>
+            )}
+          </button>
+
           <button
             type="button"
             onClick={onClose}
-            title="코드 인스펙터 닫기"
+            title={lang === 'ko' ? '코드 인스펙터 닫기' : 'Close code inspector'}
             className="pg-icon-btn cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -199,7 +258,7 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
         </div>
       </div>
 
-      {/* Full-Width File Tabs */}
+      {/* Full-Width 4-File Tabs */}
       <div className="pg-code-toolbar">
         <div className="pg-code-tabs">
           {availableTabs.map(tab => {
@@ -226,11 +285,9 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
         <table className="w-full border-collapse">
           <tbody>
             {lines.map((line, idx) => (
-              <tr key={idx} className="hover:bg-[#151821]">
+              <tr key={idx} className="pg-code-row">
                 <td className="pg-code-lineno">{idx + 1}</td>
-                <td className="pr-3 whitespace-pre text-[#E5E9F2]">
-                  {renderHighlightedLine(line)}
-                </td>
+                <td className="pg-code-cell">{renderHighlightedLine(line)}</td>
               </tr>
             ))}
           </tbody>

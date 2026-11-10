@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
   ChevronLeft,
@@ -13,7 +13,20 @@ import {
   Sparkles,
   X
 } from 'lucide-react';
-import { CodeInspectorDrawer } from './components/CodeInspectorDrawer';
+import type {
+  RedDokiaController,
+  RedDokiaLayoutState,
+  RedDokiaResizeEvent
+} from 'reddokia';
+import {
+  CodeInspectorDrawer,
+  type PlaygroundLang
+} from './components/CodeInspectorDrawer';
+import {
+  TutorialGuideBanner,
+  type CurriculumQuickAction,
+  type QuestEvalContext
+} from './components/TutorialGuideBanner';
 import {
   CURRICULUM_STEPS,
   CURRICULUM_TRACKS,
@@ -22,6 +35,19 @@ import {
 } from './curriculumRegistry';
 
 type CategoryFilter = 'all' | ExampleCategory;
+
+const PG_LANG_STORAGE_KEY = 'reddokia-pg-lang';
+
+function getInitialLang(): PlaygroundLang {
+  if (typeof window === 'undefined') return 'ko';
+  try {
+    const saved = window.localStorage.getItem(PG_LANG_STORAGE_KEY);
+    if (saved === 'en' || saved === 'ko') return saved;
+  } catch {
+    // ignore storage errors
+  }
+  return 'ko';
+}
 
 function getStepIdFromHash(): string {
   if (typeof window === 'undefined') return 'showcase-webgpu-studio';
@@ -37,15 +63,57 @@ function getStepBadgeIndex(step: CurriculumStepItem): string {
   return step.stepBadge.replace(/^STEP\s+/i, '');
 }
 
+function serializeTreeTopologySig(node: any): string {
+  if (!node) return '';
+  if (node.type === 'group') {
+    const views = Array.isArray(node.views) ? node.views.join(',') : '';
+    return `G(${node.id}:${node.collapsed ? 1 : 0}:${views})`;
+  }
+  const ch = Array.isArray(node.children)
+    ? node.children.map(serializeTreeTopologySig).join('|')
+    : '';
+  return `S(${node.id}:${node.orientation}:[${ch}])`;
+}
+
 export function App() {
   const [activeStepId, setActiveStepId] = useState<string>(getStepIdFromHash);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [codeDrawerOpen, setCodeDrawerOpen] = useState(true);
+  const [guideCollapsed, setGuideCollapsed] = useState(false);
+  const [telemetryOpen, setTelemetryOpen] = useState(false);
+  const [pgLang, setPgLang] = useState<PlaygroundLang>(getInitialLang);
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
   const [resetNonce, setResetNonce] = useState(0);
 
-  // URL #hash 양방향 동기화
+  // Live Workbench Bridge State for External Controls & Auto-Verified Quests
+  const [liveController, setLiveController] =
+    useState<RedDokiaController | null>(null);
+  const [liveLayoutState, setLiveLayoutState] =
+    useState<RedDokiaLayoutState | null>(null);
+  const [completedQuestIds, setCompletedQuestIds] = useState<Set<string>>(
+    () => new Set()
+  );
+
+  // Mutable Zero-Allocation Refs for high-frequency events & evaluation context
+  const controllerRef = useRef<RedDokiaController | null>(null);
+  const layoutStateRef = useRef<RedDokiaLayoutState | null>(null);
+  const initialSigRef = useRef<string | null>(null);
+  const layoutChangeCountRef = useRef<number>(0);
+  const resizeCountRef = useRef<number>(0);
+  const triggeredActionsRef = useRef<Set<string>>(new Set());
+  const completedQuestIdsRef = useRef<Set<string>>(new Set());
+  const resizeDomRef = useRef<HTMLSpanElement | null>(null);
+
+  const changeLang = (next: PlaygroundLang) => {
+    setPgLang(next);
+    try {
+      window.localStorage.setItem(PG_LANG_STORAGE_KEY, next);
+    } catch {
+      // ignore storage errors
+    }
+  };
+
   useEffect(() => {
     const onHashChange = () => {
       setActiveStepId(getStepIdFromHash());
@@ -54,20 +122,139 @@ export function App() {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
-  const selectStep = (id: string) => {
-    setActiveStepId(id);
-    if (typeof window !== 'undefined') {
-      window.history.replaceState(null, '', `#${id}`);
-    }
-  };
-
   const currentIdx = Math.max(
     0,
     CURRICULUM_STEPS.findIndex(s => s.id === activeStepId)
   );
   const currentStep: CurriculumStepItem =
     CURRICULUM_STEPS[currentIdx] || CURRICULUM_STEPS[0];
-  const ActiveComponent = currentStep.Component;
+  const currentStepRef = useRef<CurriculumStepItem>(currentStep);
+  currentStepRef.current = currentStep;
+
+  // Reset bridge tracking whenever step or resetNonce changes
+  useEffect(() => {
+    controllerRef.current = null;
+    layoutStateRef.current = null;
+    initialSigRef.current = null;
+    layoutChangeCountRef.current = 0;
+    resizeCountRef.current = 0;
+    triggeredActionsRef.current = new Set();
+    completedQuestIdsRef.current = new Set();
+    setLiveController(null);
+    setLiveLayoutState(null);
+    setCompletedQuestIds(new Set());
+    if (resizeDomRef.current) {
+      resizeDomRef.current.textContent =
+        pgLang === 'ko' ? '대기 중 (Sash 드래그)' : 'Idle (Drag Sash)';
+    }
+  }, [currentStep.id, resetNonce]);
+
+  const evaluateQuests = useCallback(() => {
+    const step = currentStepRef.current;
+    if (!step.quests.length) return;
+
+    const st = layoutStateRef.current;
+    const currentSig = st ? serializeTreeTopologySig(st.rootGrid) : null;
+    const ctx: QuestEvalContext = {
+      controller: controllerRef.current,
+      layoutState: st,
+      initialLayoutSig: initialSigRef.current,
+      currentLayoutSig: currentSig,
+      layoutChangeCount: layoutChangeCountRef.current,
+      resizeCount: resizeCountRef.current,
+      quickActionIdsTriggered: triggeredActionsRef.current
+    };
+
+    let changed = false;
+    const nextSet = new Set(completedQuestIdsRef.current);
+    for (let i = 0; i < step.quests.length; i++) {
+      const q = step.quests[i];
+      if (!nextSet.has(q.id) && q.check && q.check(ctx)) {
+        nextSet.add(q.id);
+        changed = true;
+      }
+    }
+
+    if (changed) {
+      completedQuestIdsRef.current = nextSet;
+      setCompletedQuestIds(nextSet);
+    }
+  }, []);
+
+  const handleBridgeReady = useCallback(
+    (ctrl: RedDokiaController) => {
+      controllerRef.current = ctrl;
+      const st = ctrl.getLayoutState();
+      layoutStateRef.current = st;
+      if (initialSigRef.current === null) {
+        initialSigRef.current = serializeTreeTopologySig(st.rootGrid);
+      }
+      setLiveController(ctrl);
+      setLiveLayoutState(st);
+    },
+    []
+  );
+
+  const handleBridgeLayoutChange = useCallback(
+    (state: RedDokiaLayoutState) => {
+      if (initialSigRef.current === null) {
+        initialSigRef.current = serializeTreeTopologySig(state.rootGrid);
+      } else {
+        layoutChangeCountRef.current += 1;
+      }
+      layoutStateRef.current = state;
+      setLiveLayoutState(state);
+      evaluateQuests();
+    },
+    [evaluateQuests]
+  );
+
+  // Zero-Allocation 120fps resize handler: Direct-DOM write, no per-frame React state updates!
+  const handleBridgeViewResize = useCallback(
+    (event: RedDokiaResizeEvent) => {
+      resizeCountRef.current += 1;
+      const span = resizeDomRef.current;
+      if (span) {
+        span.textContent = `${event.viewId} → ${Math.round(event.width)}×${Math.round(event.height)}px (#${resizeCountRef.current})`;
+      }
+      if (resizeCountRef.current === 1 || resizeCountRef.current === 3) {
+        evaluateQuests();
+      }
+    },
+    [evaluateQuests]
+  );
+
+  const handleTriggerQuickAction = useCallback(
+    (action: CurriculumQuickAction) => {
+      const ctrl = controllerRef.current;
+      if (!ctrl) return;
+      triggeredActionsRef.current.add(action.id);
+      action.run(ctrl);
+      const nextSt = ctrl.getLayoutState();
+      layoutStateRef.current = nextSt;
+      setLiveLayoutState(nextSt);
+      evaluateQuests();
+    },
+    [evaluateQuests]
+  );
+
+  const handleToggleQuestManual = useCallback((questId: string) => {
+    const nextSet = new Set(completedQuestIdsRef.current);
+    if (nextSet.has(questId)) {
+      nextSet.delete(questId);
+    } else {
+      nextSet.add(questId);
+    }
+    completedQuestIdsRef.current = nextSet;
+    setCompletedQuestIds(nextSet);
+  }, []);
+
+  const selectStep = (id: string) => {
+    setActiveStepId(id);
+    if (typeof window !== 'undefined') {
+      window.history.replaceState(null, '', `#${id}`);
+    }
+  };
 
   const goPrev = () => {
     const prevIdx =
@@ -80,6 +267,12 @@ export function App() {
     selectStep(CURRICULUM_STEPS[nextIdx].id);
   };
 
+  const showcaseTotalCount = useMemo(
+    () => CURRICULUM_STEPS.filter(s => s.category === 'showcase').length,
+    []
+  );
+  const tutorialTotalCount = CURRICULUM_STEPS.length - showcaseTotalCount;
+
   const filteredSteps = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return CURRICULUM_STEPS.filter(s => {
@@ -89,10 +282,11 @@ export function App() {
       if (!q) return true;
       return (
         s.shortTitle.toLowerCase().includes(q) ||
-        s.fullTitle.toLowerCase().includes(q) ||
-        s.atomicFeature.toLowerCase().includes(q) ||
+        s.title.ko.toLowerCase().includes(q) ||
+        s.title.en.toLowerCase().includes(q) ||
         s.stepBadge.toLowerCase().includes(q) ||
         s.folderPath.toLowerCase().includes(q) ||
+        s.apiTags.some(t => t.toLowerCase().includes(q)) ||
         s.keywords.some(k => k.toLowerCase().includes(q))
       );
     });
@@ -113,6 +307,8 @@ export function App() {
     [filteredSteps]
   );
 
+  const ActiveComponent = currentStep.Component;
+
   return (
     <div className="pg-shell">
       {/* Top Action Header */}
@@ -121,7 +317,15 @@ export function App() {
           <button
             type="button"
             onClick={() => setSidebarOpen(v => !v)}
-            title={sidebarOpen ? '커리큘럼 사이드바 접기' : '커리큘럼 사이드바 펼치기'}
+            title={
+              pgLang === 'ko'
+                ? sidebarOpen
+                  ? '커리큘럼 사이드바 접기'
+                  : '커리큘럼 사이드바 펼치기'
+                : sidebarOpen
+                  ? 'Collapse curriculum sidebar'
+                  : 'Expand curriculum sidebar'
+            }
             className="pg-icon-btn cursor-pointer"
           >
             {sidebarOpen ? (
@@ -170,7 +374,7 @@ export function App() {
             <button
               type="button"
               onClick={goPrev}
-              title="이전 예제"
+              title={pgLang === 'ko' ? '이전 예제' : 'Previous example'}
               className="pg-stepper-btn cursor-pointer"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
@@ -181,10 +385,36 @@ export function App() {
             <button
               type="button"
               onClick={goNext}
-              title="다음 예제"
+              title={pgLang === 'ko' ? '다음 예제' : 'Next example'}
               className="pg-stepper-btn cursor-pointer"
             >
               <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          {/* Bilingual KO | EN Segmented Toggle */}
+          <div
+            className="pg-lang-switch"
+            role="group"
+            aria-label="Playground language"
+          >
+            <button
+              type="button"
+              onClick={() => changeLang('ko')}
+              className={`pg-lang-btn cursor-pointer ${
+                pgLang === 'ko' ? 'pg-lang-btn-active' : ''
+              }`}
+            >
+              KO
+            </button>
+            <button
+              type="button"
+              onClick={() => changeLang('en')}
+              className={`pg-lang-btn cursor-pointer ${
+                pgLang === 'en' ? 'pg-lang-btn-active' : ''
+              }`}
+            >
+              EN
             </button>
           </div>
 
@@ -194,7 +424,11 @@ export function App() {
           <button
             type="button"
             onClick={() => setResetNonce(n => n + 1)}
-            title="현재 예제 인스턴스를 초기 상태로 즉시 리셋"
+            title={
+              pgLang === 'ko'
+                ? '현재 예제 인스턴스와 미션 상태를 초기 상태로 리셋'
+                : 'Reset current example instance and quest state'
+            }
             className="pg-btn cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5 text-[#E5A00D]" />
@@ -205,7 +439,11 @@ export function App() {
           <button
             type="button"
             onClick={() => setCodeDrawerOpen(v => !v)}
-            title="현재 예제의 layoutSchema.ts / viewsSchema.ts / panels.tsx / index.tsx 소스 코드 열기/닫기"
+            title={
+              pgLang === 'ko'
+                ? '100% 단독 실행 가능한 4-File 소스 코드 인스펙터 열기/닫기'
+                : 'Toggle standalone 4-File source code inspector'
+            }
             className={`pg-btn cursor-pointer ${
               codeDrawerOpen ? 'pg-btn-active' : ''
             }`}
@@ -226,12 +464,10 @@ export function App() {
         </div>
       </header>
 
-      {/* Main Playground Body: Left Curriculum Sidebar + Center Workbench + Right Source Code Drawer */}
+      {/* Main Playground Body: Left Curriculum Sidebar + Center Stage + Right Source Code Drawer */}
       <div className="flex-1 min-h-0 flex overflow-hidden">
-        {/* Left Categorized Curriculum Sidebar */}
         {sidebarOpen && (
           <aside className="pg-sidebar">
-            {/* Search Input & Category Filter Tabs */}
             <div className="pg-search-box">
               <div className="pg-search-input-wrap">
                 <Search className="w-4 h-4 pg-search-icon" />
@@ -239,14 +475,18 @@ export function App() {
                   type="text"
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
-                  placeholder="Search examples (preview, drawer, float...)"
+                  placeholder={
+                    pgLang === 'ko'
+                      ? '검색 (preset, fixed, drawer, popout...)'
+                      : 'Search (preset, fixed, drawer, popout...)'
+                  }
                   className="pg-search-input"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
-                    title="검색어 지우기"
+                    title={pgLang === 'ko' ? '검색어 지우기' : 'Clear search'}
                     className="pg-search-clear cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
@@ -254,8 +494,11 @@ export function App() {
                 )}
               </div>
 
-              {/* Category Filter Segmented Control: All / Showcase / Tutorial */}
-              <div className="pg-category-tabs" role="tablist" aria-label="예제 카테고리 필터">
+              <div
+                className="pg-category-tabs"
+                role="tablist"
+                aria-label="Example category filter"
+              >
                 <button
                   type="button"
                   role="tab"
@@ -267,7 +510,9 @@ export function App() {
                 >
                   <Layers className="w-3 h-3 shrink-0" />
                   <span>All</span>
-                  <span className="pg-category-count">24</span>
+                  <span className="pg-category-count">
+                    {CURRICULUM_STEPS.length}
+                  </span>
                 </button>
                 <button
                   type="button"
@@ -280,7 +525,7 @@ export function App() {
                 >
                   <Sparkles className="w-3 h-3 shrink-0" />
                   <span>Showcase</span>
-                  <span className="pg-category-count">2</span>
+                  <span className="pg-category-count">{showcaseTotalCount}</span>
                 </button>
                 <button
                   type="button"
@@ -293,12 +538,11 @@ export function App() {
                 >
                   <GraduationCap className="w-3 h-3 shrink-0" />
                   <span>Tutorial</span>
-                  <span className="pg-category-count">22</span>
+                  <span className="pg-category-count">{tutorialTotalCount}</span>
                 </button>
               </div>
             </div>
 
-            {/* Categorized Showcase & Tutorial List */}
             <div className="pg-sidebar-scroll">
               {/* SECTION 1: SHOWCASE */}
               {showcaseSteps.length > 0 && (
@@ -333,12 +577,11 @@ export function App() {
                 </section>
               )}
 
-              {/* Visual Divider between Showcase and Tutorial */}
               {showcaseSteps.length > 0 && hasTutorialResults && (
                 <div className="pg-section-divider" aria-hidden="true" />
               )}
 
-              {/* SECTION 2: TUTORIAL */}
+              {/* SECTION 2: 6-TRACK TUTORIAL CURRICULUM */}
               {hasTutorialResults && (
                 <section className="pg-nav-section">
                   <div className="pg-nav-section-header pg-nav-section-header-tutorial">
@@ -391,10 +634,42 @@ export function App() {
           </aside>
         )}
 
-        {/* Center Workbench Stage */}
+        {/* Center Workbench Stage (External Guide Banner + Pure Zero-Pollution Sandbox) */}
         <main className="pg-stage">
+          {currentStep.category === 'tutorial' && (
+            <TutorialGuideBanner
+              stepIndexBadge={getStepBadgeIndex(currentStep)}
+              title={currentStep.title}
+              summary={currentStep.summary}
+              apiTags={currentStep.apiTags}
+              quests={currentStep.quests}
+              quickActions={currentStep.quickActions}
+              completedQuestIds={completedQuestIds}
+              onToggleQuestManual={handleToggleQuestManual}
+              onTriggerQuickAction={handleTriggerQuickAction}
+              controllerReady={Boolean(liveController)}
+              layoutState={liveLayoutState}
+              controller={liveController}
+              collapsed={guideCollapsed}
+              onToggleCollapsed={() => setGuideCollapsed(v => !v)}
+              telemetryOpen={telemetryOpen}
+              onToggleTelemetry={() => setTelemetryOpen(v => !v)}
+              resizeDomRef={resizeDomRef}
+              lang={pgLang}
+            />
+          )}
+
           <div className="pg-stage-viewport">
-            <ActiveComponent key={`${currentStep.id}-${resetNonce}`} />
+            {currentStep.category === 'tutorial' ? (
+              <ActiveComponent
+                key={`${currentStep.id}-${resetNonce}`}
+                onReady={handleBridgeReady}
+                onLayoutChange={handleBridgeLayoutChange}
+                onViewResize={handleBridgeViewResize}
+              />
+            ) : (
+              <ActiveComponent key={`${currentStep.id}-${resetNonce}`} />
+            )}
           </div>
         </main>
 
@@ -403,6 +678,7 @@ export function App() {
           open={codeDrawerOpen}
           onClose={() => setCodeDrawerOpen(false)}
           stepTitle={currentStep.shortTitle}
+          lang={pgLang}
           files={currentStep.files}
         />
       </div>
