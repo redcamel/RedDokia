@@ -625,10 +625,10 @@ button:disabled,
   color: #FFFFFF;
 }
 
-/* 5. 우측 코드 인스펙터 드로어 (Modern 500px Code Inspector) */
+/* 5. 우측 코드 인스펙터 드로어 (Modern 516px Code Inspector) */
 .pg-code-drawer {
-  width: 500px;
-  max-width: 42vw;
+  width: 516px;
+  max-width: 44vw;
   height: 100%;
   background-color: #0E1117;
   border-left: 1px solid #242936;
