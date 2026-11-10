@@ -1,4 +1,3 @@
-import 'reddokia/style.css';
 import React from 'react';
 import { RedDokiaWorkbench, type RedDokiaWorkbenchProps } from 'reddokia';
 import { step06LayoutSchema } from './layoutSchema';

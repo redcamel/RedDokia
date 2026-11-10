@@ -30,6 +30,7 @@ import type {
 } from '../types';
 import { DEFAULT_THEME_ID, REDDOKIA_THEMES } from '../themes';
 import { resolveRedDokiaLocale } from '../locales';
+import { ensureRedDokiaStyles } from '../styles/ensureRedDokiaStyles';
 import {
   activateOrToggleEdgeViewInTree,
   cloneLayoutTree,
@@ -164,6 +165,14 @@ export const RedDokiaWorkbench = forwardRef<
   },
   ref
 ) {
+  // SPEC 94: SSR 하이드레이션 또는 테스트 환경에서 head 초기화 이후 마운트 시에도 코어 스타일 보장
+  useEffect(() => {
+    ensureRedDokiaStyles();
+  }, []);
+  if (typeof document !== 'undefined') {
+    ensureRedDokiaStyles();
+  }
+
   const [activeLocale, setActiveLocale] = useState<RedDokiaLocale>(localeProp);
   useEffect(() => {
     setActiveLocale(localeProp);

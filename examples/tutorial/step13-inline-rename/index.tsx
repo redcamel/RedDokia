@@ -1,4 +1,3 @@
-import 'reddokia/style.css';
 import React from 'react';
 import { RedDokiaWorkbench } from 'reddokia';
 import type { RedDokiaWorkbenchProps } from 'reddokia';

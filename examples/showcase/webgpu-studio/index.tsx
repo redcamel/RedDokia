@@ -1,6 +1,5 @@
 import React from 'react';
 import { RedDokiaWorkbench } from 'reddokia';
-import 'reddokia/style.css';
 import { webgpuStudioLayoutSchema } from './layoutSchema';
 import { webgpuStudioViewsSchema } from './viewsSchema';
 

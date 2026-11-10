@@ -388,17 +388,17 @@ export const CURRICULUM_STEPS: CurriculumStepItem[] = [
     folderPath: 'examples/tutorial/step01-quickstart',
     trackId: 'track1',
     stepBadge: 'STEP 01',
-    shortTitle: 'Quickstart (style.css & 2-Panel)',
+    shortTitle: 'Quickstart (Zero-Config 2-Panel)',
     title: {
-      ko: '최소 구성 입문 — style.css 임포트 & 2-패널 구동',
-      en: 'Minimal Quickstart — style.css Import & 2-Panel Setup'
+      ko: '최소 구성 입문 — Zero-Config 자동 스타일 & 2-패널 구동',
+      en: 'Minimal Quickstart — Zero-Config Styles & 2-Panel Setup'
     },
     summary: {
-      ko: "import 'reddokia/style.css' 한 줄과 선언적 views + defaultLayout 주입만으로 120fps 도킹 그리드가 즉시 구동됩니다. 우측 Copy All 버튼으로 새 프로젝트에 바로 붙여넣어 실행할 수 있습니다.",
-      en: "Import 'reddokia/style.css' and pass declarative views + defaultLayout to boot a 120fps docking grid in seconds. Every tutorial is 100% copy-paste runnable."
+      ko: '별도 CSS 파일 import 없이 RedDokiaWorkbench와 선언적 views + defaultLayout 주입만으로 코어 스타일이 자동 장착되며 120fps 도킹 그리드가 즉시 구동됩니다.',
+      en: 'No manual CSS import needed — RedDokiaWorkbench auto-injects its scoped styles and boots a 120fps docking grid from views + defaultLayout.'
     },
-    apiTags: ["import 'reddokia/style.css'", 'views', 'defaultLayout'],
-    keywords: ['quickstart', 'hello', 'install', 'style.css', '입문', '설치'],
+    apiTags: ['RedDokiaWorkbench', 'views', 'defaultLayout'],
+    keywords: ['quickstart', 'hello', 'install', 'zero-config', '입문', '설치'],
     quests: [
       {
         id: 'q1-resize',

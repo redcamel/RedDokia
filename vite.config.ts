@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { build, defineConfig, type ViteDevServer } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'node:path';
@@ -146,5 +147,8 @@ export default defineConfig({
       }
     ]
   },
-  server: { port: 5173, open: true }
+  server: { port: 5173, open: true },
+  test: {
+    css: true
+  }
 });

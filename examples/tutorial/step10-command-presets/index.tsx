@@ -1,4 +1,3 @@
-import 'reddokia/style.css';
 import React, { useMemo, useRef, useState } from 'react';
 import {
   RedDokiaWorkbench,

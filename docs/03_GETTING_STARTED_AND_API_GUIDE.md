@@ -56,10 +56,9 @@ export const viewsSchema: RedDokiaViewSchema[] = [
 ```
 
 ```tsx
-// 3. index.tsx — 워크벤치 조립 엔트리
+// 3. index.tsx — 워크벤치 조립 엔트리 (코어 .rd-* 스타일시트 자동 내장·주입)
 import React, { useRef } from 'react';
 import { RedDokiaWorkbench, type RedDokiaController } from 'reddokia';
-import 'reddokia/style.css';
 import { layoutSchema } from './layoutSchema';
 import { viewsSchema } from './viewsSchema';
 

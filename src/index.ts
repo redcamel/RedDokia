@@ -1,5 +1,13 @@
 import './styles/reddokia-lib.css';
+import { ensureRedDokiaStyles } from './styles/ensureRedDokiaStyles';
 
+// SPEC 94: 브라우저 환경에서 패키지 import 즉시 코어 .rd-* 스타일시트 자동 주입 (SSR 안전·중복 방지)
+ensureRedDokiaStyles();
+
+export {
+  REDDOKIA_STYLE_ELEMENT_ID,
+  ensureRedDokiaStyles
+} from './styles/ensureRedDokiaStyles';
 export * from './types';
 export * from './themes';
 export * from './locales';
