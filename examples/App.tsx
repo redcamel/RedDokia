@@ -310,37 +310,66 @@ export function App() {
 
   return (
     <div className="pg-shell">
-      {/* Top Action Header */}
+      {/* Top Action Header (Aligned 1:1 with 296px Left Sidebar Grid Line) */}
       <header className="pg-header">
-        <div className="pg-header-left">
-          <button
-            type="button"
-            onClick={() => setSidebarOpen(v => !v)}
-            title={
-              pgLang === 'ko'
-                ? sidebarOpen
-                  ? '커리큘럼 사이드바 접기'
-                  : '커리큘럼 사이드바 펼치기'
-                : sidebarOpen
-                  ? 'Collapse curriculum sidebar'
-                  : 'Expand curriculum sidebar'
-            }
-            className="pg-icon-btn cursor-pointer"
-          >
-            {sidebarOpen ? (
-              <PanelLeftClose className="w-4 h-4 pg-key-icon" />
-            ) : (
-              <PanelLeftOpen className="w-4 h-4 pg-key-icon" />
-            )}
-          </button>
+        <div
+          className={`pg-header-rail ${
+            sidebarOpen ? '' : 'pg-header-rail-collapsed'
+          }`}
+        >
+          <div className="pg-header-brand-wrap">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(v => !v)}
+              title={
+                pgLang === 'ko'
+                  ? sidebarOpen
+                    ? '커리큘럼 사이드바 접기'
+                    : '커리큘럼 사이드바 펼치기'
+                  : sidebarOpen
+                    ? 'Collapse curriculum sidebar'
+                    : 'Expand curriculum sidebar'
+              }
+              className="pg-icon-btn cursor-pointer"
+            >
+              {sidebarOpen ? (
+                <PanelLeftClose className="w-4 h-4 pg-key-icon" />
+              ) : (
+                <PanelLeftOpen className="w-4 h-4 pg-key-icon" />
+              )}
+            </button>
 
-          <div className="pg-brand">
-            <Sparkles className="w-4 h-4 pg-key-icon" />
-            <span>REDDOKIA</span>
+            <div className="pg-brand">
+              <Sparkles className="w-4 h-4 pg-key-icon" />
+              <span>REDDOKIA</span>
+            </div>
           </div>
 
-          <span className="pg-divider" aria-hidden="true" />
+          {/* Unified Prev / Next Stepper Capsule (Flush with Search Box Right Edge) */}
+          <div className="pg-stepper">
+            <button
+              type="button"
+              onClick={goPrev}
+              title={pgLang === 'ko' ? '이전 예제' : 'Previous example'}
+              className="pg-stepper-btn cursor-pointer"
+            >
+              <ChevronLeft className="w-3.5 h-3.5" />
+            </button>
+            <span className="pg-stepper-count">
+              {currentIdx + 1}/{CURRICULUM_STEPS.length}
+            </span>
+            <button
+              type="button"
+              onClick={goNext}
+              title={pgLang === 'ko' ? '다음 예제' : 'Next example'}
+              className="pg-stepper-btn cursor-pointer"
+            >
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
 
+        <div className="pg-header-main">
           <nav className="pg-breadcrumb" aria-label="Current example breadcrumb">
             <span
               className={`pg-breadcrumb-cat ${
@@ -365,32 +394,8 @@ export function App() {
             </span>
             <span className="pg-step-title">{currentStep.shortTitle}</span>
           </nav>
-        </div>
 
-        <div className="pg-header-right">
-          {/* Unified Prev / Next Stepper Capsule */}
-          <div className="pg-stepper">
-            <button
-              type="button"
-              onClick={goPrev}
-              title={pgLang === 'ko' ? '이전 예제' : 'Previous example'}
-              className="pg-stepper-btn cursor-pointer"
-            >
-              <ChevronLeft className="w-3.5 h-3.5" />
-            </button>
-            <span className="pg-stepper-count">
-              {currentIdx + 1} / {CURRICULUM_STEPS.length}
-            </span>
-            <button
-              type="button"
-              onClick={goNext}
-              title={pgLang === 'ko' ? '다음 예제' : 'Next example'}
-              className="pg-stepper-btn cursor-pointer"
-            >
-              <ChevronRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
-
+          <div className="pg-header-right">
           {/* Bilingual KO | EN Segmented Toggle */}
           <div
             className="pg-lang-switch"
@@ -460,6 +465,7 @@ export function App() {
             <BookOpen className="w-3.5 h-3.5" />
             <span className="hidden md:inline">Docs</span>
           </a>
+          </div>
         </div>
       </header>
 

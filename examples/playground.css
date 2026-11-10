@@ -88,26 +88,51 @@ button:disabled,
   -webkit-font-smoothing: antialiased;
 }
 
-/* 3. 상단 헤더 바 (Modern 52px Command Header) */
+/* 3. 상단 헤더 바 (Modern 52px Command Header — 296px Sidebar Grid-Aligned) */
 .pg-header {
   height: 52px;
-  padding: 0 16px;
+  padding: 0;
   background: linear-gradient(180deg, #151821 0%, #11141C 100%);
-  border-bottom: 1px solid #252A36;
+  border-bottom: 1px solid #232834;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  align-items: stretch;
   flex-shrink: 0;
   z-index: 40;
 }
 
-.pg-header-left {
+.pg-header-rail {
+  width: 296px;
+  padding: 0 12px;
+  border-right: 1px solid #232834;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.pg-header-rail-collapsed {
+  width: auto;
+  padding: 0 14px 0 12px;
   gap: 12px;
+}
+
+.pg-header-brand-wrap {
+  display: flex;
+  align-items: center;
+  gap: 9px;
   min-width: 0;
+}
+
+.pg-header-main {
   flex: 1;
+  min-width: 0;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 }
 
 .pg-header-right {
@@ -215,7 +240,7 @@ button:disabled,
 }
 
 .pg-stepper-btn {
-  width: 28px;
+  width: 26px;
   height: 28px;
   border-radius: 6px;
   display: inline-flex;
@@ -231,11 +256,13 @@ button:disabled,
 }
 
 .pg-stepper-count {
+  min-width: 50px;
+  text-align: center;
   font-family: var(--pg-font-mono);
   font-size: 12.5px;
   font-weight: 600;
   color: #DCE4F2;
-  padding: 0 10px;
+  padding: 0 5px;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
 }
