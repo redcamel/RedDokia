@@ -24,7 +24,7 @@ import type {
   RedDokiaResizeEvent,
   RedDokiaViewMetadataPatch,
   RedDokiaViewSpec,
-  RedDokiaWorkbenchProps,
+  RedDokiaProps,
   SolvedGeometry,
   SplitNode
 } from '../types';
@@ -132,10 +132,10 @@ function resolveInitialActiveGroupId(
  * @ko @remarks
  * 상태형 뷰 인스턴스를 영구 호스트 DOM 엘리먼트에 포털 마운트하여 분할·도킹·플로팅·팝아웃 전환 시에도 뷰 언마운트가 발생하지 않습니다.
  */
-export const RedDokiaWorkbench = forwardRef<
+export const RedDokia = forwardRef<
   RedDokiaController,
-  RedDokiaWorkbenchProps
->(function RedDokiaWorkbench(
+  RedDokiaProps
+>(function RedDokia(
   {
     views: viewsInput,
     defaultLayout,
@@ -153,7 +153,7 @@ export const RedDokiaWorkbench = forwardRef<
     customTheme,
     defaultThemeId = DEFAULT_THEME_ID,
     defaultActiveGroupId,
-    title = 'RedDokia Workbench',
+    title = 'RedDokia',
     logoText = 'RD',
     showTopBar = true,
     showEdgeBars = true,

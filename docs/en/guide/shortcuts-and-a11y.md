@@ -6,7 +6,7 @@ Reference for built-in keyboard shortcuts, pointer drag gestures, and WAI-ARIA a
 
 ## Built-in Keyboard Shortcuts
 
-Active when `enableShortcuts={true}` (default) on `<RedDokiaWorkbench />`. Pass `enableShortcuts={false}` if your host application manages all global keybindings itself.
+Active when `enableShortcuts={true}` (default) on `<RedDokia />`. Pass `enableShortcuts={false}` if your host application manages all global keybindings itself.
 
 | Shortcut (Windows / Linux · macOS) | Action |
 | :--- | :--- |

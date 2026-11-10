@@ -20,7 +20,7 @@ npm install reddokia
 
 ## 최소 구성으로 실행하기
 
-가장 먼저 확인할 점은 **상위 컨테이너의 크기**입니다. `<RedDokiaWorkbench />`와 `<RedDokiaGrid />`는 부모 요소의 `width: 100%`, `height: 100%`를 채우므로 감싸는 컨테이너에 명시적인 높이가 지정되어 있어야 합니다.
+가장 먼저 확인할 점은 **상위 컨테이너의 크기**입니다. `<RedDokia />`와 `<RedDokiaGrid />`는 부모 요소의 `width: 100%`, `height: 100%`를 채우므로 감싸는 컨테이너에 명시적인 높이가 지정되어 있어야 합니다.
 
 ::: warning 상위 컨테이너 높이 지정 필수
 부모 요소의 높이가 `0px`이면 레이아웃이 화면에 보이지 않습니다. 전체 화면 앱이라면 `height: '100vh'`, Flex 레이아웃 내부라면 `flex: 1`과 `minHeight: 0`을 함께 지정하세요.
@@ -28,7 +28,7 @@ npm install reddokia
 
 ```tsx
 import {
-  RedDokiaWorkbench,
+  RedDokia,
   type RedDokiaLayoutSchema,
   type RedDokiaViewSchema
 } from 'reddokia';
@@ -63,7 +63,7 @@ const defaultLayout: RedDokiaLayoutSchema = {
 export default function App() {
   return (
     <div style={{ width: '100vw', height: '100vh' }}>
-      <RedDokiaWorkbench
+      <RedDokia
         title="My Workspace"
         views={views}
         defaultLayout={defaultLayout}
@@ -153,14 +153,14 @@ export const InspectorPanel: React.FC<RedDokiaViewRenderProps> = () => (
 ```
 
 ```tsx [index.tsx]
-import { RedDokiaWorkbench } from 'reddokia';
+import { RedDokia } from 'reddokia';
 import { layoutSchema } from './layoutSchema';
 import { viewsSchema } from './viewsSchema';
 
 export function StudioWorkspace() {
   return (
     <div style={{ width: '100vw', height: '100vh' }}>
-      <RedDokiaWorkbench
+      <RedDokia
         title="Studio"
         storageKey="studio-layout-v1"
         views={viewsSchema}
@@ -178,4 +178,4 @@ export function StudioWorkspace() {
 ## 관련 자료
 
 - **라이브 예제**: <a href="../../../examples/#step01-quickstart" target="_blank" rel="noopener">Step 01 · 최소 구성 입문 실행해보기 ↗</a>
-- **API 명세**: [`RedDokiaWorkbenchProps`](../api/interfaces/RedDokiaWorkbenchProps) · [`RedDokiaGridProps`](../api/type-aliases/RedDokiaGridProps)
+- **API 명세**: [`RedDokiaProps`](../api/interfaces/RedDokiaProps) · [`RedDokiaGridProps`](../api/type-aliases/RedDokiaGridProps)

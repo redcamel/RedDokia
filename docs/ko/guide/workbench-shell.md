@@ -6,10 +6,10 @@
 
 ## 상단 바 · 사이드 레일 · 상태바 구성
 
-`<RedDokiaWorkbench />`는 기본적으로 상단 바, 좌·우 사이드 레일, 하단 상태바를 함께 표시합니다. 각 영역은 개별 prop으로 숨기거나 우측 슬롯에 커스텀 UI를 주입할 수 있습니다.
+`<RedDokia />`는 기본적으로 상단 바, 좌·우 사이드 레일, 하단 상태바를 함께 표시합니다. 각 영역은 개별 prop으로 숨기거나 우측 슬롯에 커스텀 UI를 주입할 수 있습니다.
 
 ```tsx
-<RedDokiaWorkbench
+<RedDokia
   title="Shader Studio"
   logoText="SS"
   showTopBar={true}
@@ -42,7 +42,7 @@
 | `onDuplicateView` | 탭이 하나뿐인 그룹을 분할할 때 새 영역에 복제 뷰 인스턴스를 생성해 반환하는 팩토리 콜백입니다. |
 
 ```tsx
-<RedDokiaWorkbench
+<RedDokia
   views={views}
   defaultLayout={defaultLayout}
   renderGroupHeaderActions={({ group, controller }) =>

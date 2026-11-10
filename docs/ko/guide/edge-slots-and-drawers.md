@@ -6,7 +6,7 @@
 
 ## 5방향 외곽 도구 슬롯 (`edgeSlot`)
 
-`<RedDokiaWorkbench />`는 좌측 상·하단, 우측 상·하단, 중앙 하단까지 총 5개의 도구 슬롯을 제공합니다. 레이아웃 스키마의 그룹에 `edgeSlot` 속성을 지정하면 외곽 사이드 레일(EdgeBar) 및 하단 상태바의 토글 버튼과 자동으로 연결됩니다.
+`<RedDokia />`는 좌측 상·하단, 우측 상·하단, 중앙 하단까지 총 5개의 도구 슬롯을 제공합니다. 레이아웃 스키마의 그룹에 `edgeSlot` 속성을 지정하면 외곽 사이드 레일(EdgeBar) 및 하단 상태바의 토글 버튼과 자동으로 연결됩니다.
 
 ```text
 ┌────────┬──────────────────────────────┬────────┐
@@ -39,7 +39,7 @@
 2. **오버레이 드로어 모드 (Slide-Over Drawer)**: 패널이 중앙 작업 영역 위로 겹쳐서 슬라이드 오픈됩니다. 중앙 3D 뷰포트나 코드 에디터의 픽셀 크기를 바꾸지 않고 보조 도구를 잠시 열 때 유용합니다.
 
 ```tsx
-<RedDokiaWorkbench
+<RedDokia
   views={views}
   defaultLayout={defaultLayout}
   // 초기부터 오버레이 드로어로 열릴 슬롯 지정
@@ -56,7 +56,7 @@
 브라우저 창 폭이나 높이가 좁아질 때 주변 사이드바와 하단 패널을 순차적으로 접어 중앙 작업 영역을 확보할 수 있습니다. 창을 다시 넓히면 경계선 깜빡임을 막기 위해 여유 폭(`hysteresisPx`, 기본 `32px`)을 지나면 원래 상태로 자동 복원됩니다.
 
 ```tsx
-<RedDokiaWorkbench
+<RedDokia
   views={views}
   defaultLayout={defaultLayout}
   responsiveCollapse={{

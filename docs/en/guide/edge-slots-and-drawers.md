@@ -6,7 +6,7 @@ Bind peripheral tool panels to the five outer workbench slots (`edgeSlot`), swit
 
 ## Five Peripheral Tool Slots (`edgeSlot`)
 
-`<RedDokiaWorkbench />` provides five named tool-window slots around the central workspace. Assigning `edgeSlot` to a group in `defaultLayout` binds it to the corresponding left/right rail or bottom status bar toggle.
+`<RedDokia />` provides five named tool-window slots around the central workspace. Assigning `edgeSlot` to a group in `defaultLayout` binds it to the corresponding left/right rail or bottom status bar toggle.
 
 ```text
 ┌────────┬──────────────────────────────┬────────┐
@@ -39,7 +39,7 @@ Each `edgeSlot` can operate in one of two presentation modes:
 2. **Slide-Over Drawer Mode**: Expanding the slot opens an overlay drawer above the workspace without changing the pixel width or height of `centerStage`.
 
 ```tsx
-<RedDokiaWorkbench
+<RedDokia
   views={views}
   defaultLayout={defaultLayout}
   edgeDrawerSlots={['right-top', 'bottom']}
@@ -55,7 +55,7 @@ At runtime, users can click the drawer pin toggle in the group header or you can
 Automatically fold outer panels in priority order as the viewport narrows, and restore them once the container grows past a dead-band margin (`hysteresisPx`, `32px` by default) to prevent layout flicker.
 
 ```tsx
-<RedDokiaWorkbench
+<RedDokia
   views={views}
   defaultLayout={defaultLayout}
   responsiveCollapse={{

@@ -1,10 +1,10 @@
-import { RedDokiaWorkbench, type RedDokiaWorkbenchProps } from 'reddokia';
+import { RedDokia, type RedDokiaProps } from 'reddokia';
 import { step15LayoutSchema } from './layoutSchema';
 import { step15ViewsSchema } from './viewsSchema';
 
-export function Step15DirtyBadgeExample(props: Partial<RedDokiaWorkbenchProps> = {}) {
+export function Step15DirtyBadgeExample(props: Partial<RedDokiaProps> = {}) {
   return (
-    <RedDokiaWorkbench
+    <RedDokia
       views={step15ViewsSchema}
       defaultLayout={step15LayoutSchema}
       showTopBar={false}

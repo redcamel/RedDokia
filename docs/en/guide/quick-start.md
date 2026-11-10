@@ -20,7 +20,7 @@ Importing from `reddokia` automatically registers its scoped `.reddokia-root` st
 
 ## Minimal Setup
 
-`<RedDokiaWorkbench />` and `<RedDokiaGrid />` fill `100%` of their parent element's width and height. Make sure the wrapping container has a non-zero height.
+`<RedDokia />` and `<RedDokiaGrid />` fill `100%` of their parent element's width and height. Make sure the wrapping container has a non-zero height.
 
 ::: warning Explicit Container Height Required
 If the parent container has `height: 0`, the workspace will not be visible. Use `height: '100vh'` for full-screen apps, or `flex: 1` paired with `minHeight: 0` inside flex layouts.
@@ -28,7 +28,7 @@ If the parent container has `height: 0`, the workspace will not be visible. Use 
 
 ```tsx
 import {
-  RedDokiaWorkbench,
+  RedDokia,
   type RedDokiaLayoutSchema,
   type RedDokiaViewSchema
 } from 'reddokia';
@@ -63,7 +63,7 @@ const defaultLayout: RedDokiaLayoutSchema = {
 export default function App() {
   return (
     <div style={{ width: '100vw', height: '100vh' }}>
-      <RedDokiaWorkbench
+      <RedDokia
         title="My Workspace"
         views={views}
         defaultLayout={defaultLayout}
@@ -153,14 +153,14 @@ export const InspectorPanel: React.FC<RedDokiaViewRenderProps> = () => (
 ```
 
 ```tsx [index.tsx]
-import { RedDokiaWorkbench } from 'reddokia';
+import { RedDokia } from 'reddokia';
 import { layoutSchema } from './layoutSchema';
 import { viewsSchema } from './viewsSchema';
 
 export function StudioWorkspace() {
   return (
     <div style={{ width: '100vw', height: '100vh' }}>
-      <RedDokiaWorkbench
+      <RedDokia
         title="Studio"
         storageKey="studio-layout-v1"
         views={viewsSchema}
@@ -178,4 +178,4 @@ export function StudioWorkspace() {
 ## See Also
 
 - **Live Example**: <a href="../../../examples/#step01-quickstart" target="_blank" rel="noopener">Step 01 · Minimal Quickstart ↗</a>
-- **API Reference**: [`RedDokiaWorkbenchProps`](../api/interfaces/RedDokiaWorkbenchProps) · [`RedDokiaGridProps`](../api/type-aliases/RedDokiaGridProps)
+- **API Reference**: [`RedDokiaProps`](../api/interfaces/RedDokiaProps) · [`RedDokiaGridProps`](../api/type-aliases/RedDokiaGridProps)

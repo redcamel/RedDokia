@@ -1,8 +1,8 @@
 import React from 'react';
 import {
-  RedDokiaWorkbench,
+  RedDokia,
   type EdgeSlot,
-  type RedDokiaWorkbenchProps
+  type RedDokiaProps
 } from 'reddokia';
 import { webgpuStudioLayoutSchema } from './layoutSchema';
 import { webgpuStudioViewsSchema } from './viewsSchema';
@@ -28,10 +28,10 @@ const ADD_SHADER_BTN_STYLE: React.CSSProperties = {
 };
 
 export function ShowcaseWebGpuStudioExample(
-  props: Partial<RedDokiaWorkbenchProps> = {}
+  props: Partial<RedDokiaProps> = {}
 ) {
   return (
-    <RedDokiaWorkbench
+    <RedDokia
       title="RedDokia WebGPU 3D & Shader Studio"
       logoText="3D"
       storageKey="reddokia-showcase-webgpu-v2"

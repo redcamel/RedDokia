@@ -1,7 +1,7 @@
 import React from 'react';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { RedDokiaWorkbench } from '../../components/RedDokiaWorkbench';
+import { RedDokia } from '../../components/RedDokia';
 import { cloneLayoutTree, compileLayoutSchema } from '../treeOps';
 import { solveLayoutGeometry, TAB_HEADER_HEIGHT } from '../geometrySolver';
 import {
@@ -365,7 +365,7 @@ describe('Phase 7 Critical Architecture & Zero-Defect Audit Fixes', () => {
         (props, ref) => React.createElement('svg', { ...props, ref })
       );
       const html = renderToString(
-        React.createElement(RedDokiaWorkbench, {
+        React.createElement(RedDokia, {
           views: [
             {
               id: 'left_view',

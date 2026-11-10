@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { RedDokiaWorkbench, type RedDokiaWorkbenchProps } from 'reddokia';
+import { RedDokia, type RedDokiaProps } from 'reddokia';
 import { step25LayoutSchema } from './layoutSchema';
 import { step25ViewsSchema } from './viewsSchema';
 
@@ -55,7 +55,7 @@ const STAGE_WRAP_STYLE: React.CSSProperties = {
   minHeight: 0,
 };
 
-export function Step25AutoPersistenceExample(props: Partial<RedDokiaWorkbenchProps> = {}) {
+export function Step25AutoPersistenceExample(props: Partial<RedDokiaProps> = {}) {
   const [schemaVer, setSchemaVer] = useState<'v1' | 'v2'>('v1');
   const [mountSeq, setMountSeq] = useState(1);
   const [themeId, setThemeId] = useState<string>(props.defaultThemeId ?? 'dark');
@@ -92,7 +92,7 @@ export function Step25AutoPersistenceExample(props: Partial<RedDokiaWorkbenchPro
         </button>
       </div>
       <div style={STAGE_WRAP_STYLE}>
-        <RedDokiaWorkbench
+        <RedDokia
           key={`${schemaVer}-${mountSeq}`}
           views={step25ViewsSchema}
           defaultLayout={step25LayoutSchema}

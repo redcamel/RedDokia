@@ -69,7 +69,7 @@ export const views: RedDokiaViewSchema<ShaderParams>[] = [
 저장하지 않은 문서를 닫으려 할 때 사용자에게 확인 모달을 띄우려면 `onBeforeCloseView`에서 `boolean` 또는 `Promise<boolean>`을 반환하세요. `false`를 반환하면 탭 닫기가 취소됩니다.
 
 ```tsx
-<RedDokiaWorkbench
+<RedDokia
   views={views}
   defaultLayout={defaultLayout}
   onBeforeCloseView={async (viewId, spec) => {

@@ -1,10 +1,10 @@
-import { RedDokiaWorkbench, type RedDokiaWorkbenchProps } from 'reddokia';
+import { RedDokia, type RedDokiaProps } from 'reddokia';
 import { step11LayoutSchema } from './layoutSchema';
 import { step11ViewsSchema } from './viewsSchema';
 
-export function Step11CompassDockingExample(props: Partial<RedDokiaWorkbenchProps> = {}) {
+export function Step11CompassDockingExample(props: Partial<RedDokiaProps> = {}) {
   return (
-    <RedDokiaWorkbench
+    <RedDokia
       views={step11ViewsSchema}
       defaultLayout={step11LayoutSchema}
       showTopBar={false}

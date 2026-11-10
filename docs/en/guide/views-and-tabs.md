@@ -68,7 +68,7 @@ Configure tab behavior declaratively on the view schema or update it at runtime 
 Prompt users before closing unsaved tabs by returning `boolean` or `Promise<boolean>` from `onBeforeCloseView`. Returning `false` cancels the close action.
 
 ```tsx
-<RedDokiaWorkbench
+<RedDokia
   views={views}
   defaultLayout={defaultLayout}
   onBeforeCloseView={async (viewId, spec) => {

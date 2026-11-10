@@ -1,10 +1,10 @@
-import { RedDokiaWorkbench, type RedDokiaWorkbenchProps } from 'reddokia';
+import { RedDokia, type RedDokiaProps } from 'reddokia';
 import { step22LayoutSchema } from './layoutSchema';
 import { step22ViewsSchema } from './viewsSchema';
 
-export function Step22ZeroUnmountExample(props: Partial<RedDokiaWorkbenchProps> = {}) {
+export function Step22ZeroUnmountExample(props: Partial<RedDokiaProps> = {}) {
   return (
-    <RedDokiaWorkbench
+    <RedDokia
       views={step22ViewsSchema}
       defaultLayout={step22LayoutSchema}
       showTopBar={false}

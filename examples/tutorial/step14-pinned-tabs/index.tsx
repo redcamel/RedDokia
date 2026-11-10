@@ -1,10 +1,10 @@
-import { RedDokiaWorkbench, type RedDokiaWorkbenchProps } from 'reddokia';
+import { RedDokia, type RedDokiaProps } from 'reddokia';
 import { step14LayoutSchema } from './layoutSchema';
 import { step14ViewsSchema } from './viewsSchema';
 
-export function Step14PinnedTabsExample(props: Partial<RedDokiaWorkbenchProps> = {}) {
+export function Step14PinnedTabsExample(props: Partial<RedDokiaProps> = {}) {
   return (
-    <RedDokiaWorkbench
+    <RedDokia
       views={step14ViewsSchema}
       defaultLayout={step14LayoutSchema}
       showTopBar={false}

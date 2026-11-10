@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { RedDokiaWorkbench, type RedDokiaWorkbenchProps } from 'reddokia';
+import { RedDokia, type RedDokiaProps } from 'reddokia';
 import { step09LayoutSchema } from './layoutSchema';
 import { step09ViewsSchema } from './viewsSchema';
 
@@ -49,11 +49,11 @@ const STATUS_BADGE_STYLE: React.CSSProperties = {
   border: '1px solid var(--rd-border)',
 };
 
-export function Step09ShellChromeExample(props: Partial<RedDokiaWorkbenchProps> = {}) {
+export function Step09ShellChromeExample(props: Partial<RedDokiaProps> = {}) {
   const [deploys, setDeploys] = useState(1);
 
   return (
-    <RedDokiaWorkbench
+    <RedDokia
       views={step09ViewsSchema}
       defaultLayout={step09LayoutSchema}
       showTopBar={true}

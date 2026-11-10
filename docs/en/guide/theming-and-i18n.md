@@ -20,7 +20,7 @@ All `RedDokia` rules are scoped inside `.reddokia-root` and use zero-specificity
 Pass `customTheme` to override specific tokens on top of the active theme, or pass `themes` to register additional named themes.
 
 ```tsx
-<RedDokiaWorkbench
+<RedDokia
   defaultThemeId="dark"
   customTheme={{
     islandGap: 4,
@@ -64,7 +64,7 @@ Built-in menus, tab context menus, the Command Palette, status bar labels, and d
 - Override individual labels without replacing the entire dictionary via `localeStrings`.
 
 ```tsx
-<RedDokiaWorkbench
+<RedDokia
   locale="en"
   localeStrings={{
     emptyCenterMessage: 'Select a file from the Explorer to start editing.',

@@ -6,7 +6,7 @@
 
 ## 내장 키보드 단축키
 
-`<RedDokiaWorkbench />`에서 `enableShortcuts={true}`(기본값)일 때 동작하는 단축키 목록입니다. 호스트 앱 자체 단축키 체계만 사용하려면 `enableShortcuts={false}`로 비활성화할 수 있습니다.
+`<RedDokia />`에서 `enableShortcuts={true}`(기본값)일 때 동작하는 단축키 목록입니다. 호스트 앱 자체 단축키 체계만 사용하려면 `enableShortcuts={false}`로 비활성화할 수 있습니다.
 
 | 단축키 (Windows / Linux · macOS) | 동작 |
 | :--- | :--- |

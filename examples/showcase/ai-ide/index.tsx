@@ -1,8 +1,8 @@
 import React from 'react';
 import {
-  RedDokiaWorkbench,
+  RedDokia,
   type EdgeSlot,
-  type RedDokiaWorkbenchProps
+  type RedDokiaProps
 } from 'reddokia';
 import { aiIdeLayoutSchema } from './layoutSchema';
 import { aiIdeViewsSchema } from './viewsSchema';
@@ -21,10 +21,10 @@ const ACTIVE_DOC_TAB_UNDERLINE_STYLE: React.CSSProperties = {
 };
 
 export function ShowcaseAiIdeExample(
-  props: Partial<RedDokiaWorkbenchProps> = {}
+  props: Partial<RedDokiaProps> = {}
 ) {
   return (
-    <RedDokiaWorkbench
+    <RedDokia
       title="RedDokia Next-Gen AI Code IDE"
       logoText="AI"
       storageKey="reddokia-showcase-ai-ide-v1"

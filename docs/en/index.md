@@ -17,7 +17,7 @@
 
 Choose between the two top-level components based on your layout needs. Both accept the same `views`, `defaultLayout`, and `RedDokiaController` API.
 
-| Aspect | `<RedDokiaWorkbench />` | `<RedDokiaGrid />` |
+| Aspect | `<RedDokia />` | `<RedDokiaGrid />` |
 | :--- | :--- | :--- |
 | **Best for** | Full-screen web IDEs, 3D studios, and standalone desktop-style tools | Embedding a docking split grid inside an existing application header or page |
 | **Top Bar (`showTopBar`)** | Enabled by default (`View` / `Layout` menus, Undo/Redo, search trigger) | Disabled by default (`false`) |

@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import {
-  RedDokiaWorkbench,
+  RedDokia,
   type RedDokiaController,
-  type RedDokiaWorkbenchProps,
+  type RedDokiaProps,
 } from 'reddokia';
 import { step20LayoutSchema } from './layoutSchema';
 import { step20ViewsSchema } from './viewsSchema';
@@ -88,7 +88,7 @@ const STAGE_WRAP_STYLE: React.CSSProperties = {
   minHeight: 0,
 };
 
-export function Step20ExternalControllerExample(props: Partial<RedDokiaWorkbenchProps> = {}) {
+export function Step20ExternalControllerExample(props: Partial<RedDokiaProps> = {}) {
   const [controller, setController] = useState<RedDokiaController | null>(null);
   const [activeGroupId, setActiveGroupId] = useState<string>('ext-center');
   const [isZen, setIsZen] = useState<boolean>(false);
@@ -145,7 +145,7 @@ export function Step20ExternalControllerExample(props: Partial<RedDokiaWorkbench
       </div>
 
       <div style={STAGE_WRAP_STYLE}>
-        <RedDokiaWorkbench
+        <RedDokia
           views={step20ViewsSchema}
           defaultLayout={step20LayoutSchema}
           showTopBar={false}

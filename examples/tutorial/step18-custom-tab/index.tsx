@@ -1,5 +1,5 @@
 import React from 'react';
-import { RedDokiaWorkbench, type RedDokiaWorkbenchProps } from 'reddokia';
+import { RedDokia, type RedDokiaProps } from 'reddokia';
 import { step18LayoutSchema } from './layoutSchema';
 import { step18ViewsSchema } from './viewsSchema';
 
@@ -55,9 +55,9 @@ function getStatusDotStyle(status?: string): React.CSSProperties {
   return DOT_SUCCESS_STYLE;
 }
 
-export function Step18CustomTabExample(props: Partial<RedDokiaWorkbenchProps> = {}) {
+export function Step18CustomTabExample(props: Partial<RedDokiaProps> = {}) {
   return (
-    <RedDokiaWorkbench
+    <RedDokia
       views={step18ViewsSchema}
       defaultLayout={step18LayoutSchema}
       showTopBar={false}

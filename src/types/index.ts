@@ -1598,8 +1598,8 @@ export type RedDokiaLocale = 'ko' | 'en';
 
 /**
  * Complete dictionary of localizable UI labels, tooltips, menu items, command palette hints, and toast messages used across RedDokia.
- * Pass a `Partial<RedDokiaLocaleStrings>` via `localeStrings` on `RedDokiaWorkbench` to customize individual strings.
- * @ko RedDokia 전반의 메뉴, 툴팁, 컨텍스트 메뉴, 커맨드 팔레트, 상태바 및 토스트 알림에 사용되는 다국어 UI 문자열 사전 인터페이스입니다. `RedDokiaWorkbench`의 `localeStrings` prop에 부분 객체를 전달하여 원하는 문구만 개별 커스터마이징할 수 있습니다.
+ * Pass a `Partial<RedDokiaLocaleStrings>` via `localeStrings` on `RedDokia` to customize individual strings.
+ * @ko RedDokia 전반의 메뉴, 툴팁, 컨텍스트 메뉴, 커맨드 팔레트, 상태바 및 토스트 알림에 사용되는 다국어 UI 문자열 사전 인터페이스입니다. `RedDokia`의 `localeStrings` prop에 부분 객체를 전달하여 원하는 문구만 개별 커스터마이징할 수 있습니다.
  */
 export interface RedDokiaLocaleStrings {
   // TopBar
@@ -2330,10 +2330,10 @@ export interface ResponsiveCollapsePolicy {
 }
 
 /**
- * Props accepted by the top-level `<RedDokiaWorkbench />` component.
- * @ko 최상위 `<RedDokiaWorkbench />` 올인원 워크벤치 컴포넌트에 전달하는 Props 인터페이스입니다.
+ * Props accepted by the top-level `<RedDokia />` component.
+ * @ko 최상위 `<RedDokia />` 올인원 워크벤치 컴포넌트에 전달하는 Props 인터페이스입니다.
  */
-export interface RedDokiaWorkbenchProps {
+export interface RedDokiaProps {
   /**
    * Collection of view specifications available in the workbench (array or ID-keyed record).
    * @ko 워크벤치에 등록할 뷰 명세 목록 (배열 또는 뷰 ID를 키로 하는 레코드 객체).

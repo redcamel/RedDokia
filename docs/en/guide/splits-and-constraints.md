@@ -65,7 +65,7 @@ Attach pixel constraints to any split (`RedDokiaSplitSchema`), group (`RedDokiaG
 Standard tab groups are removed from the tree when their last tab closes. Add `centerStage: true` to your primary document or canvas group so it stays in place even when empty and renders `renderEmptyCenter`.
 
 ```tsx
-<RedDokiaWorkbench
+<RedDokia
   views={views}
   defaultLayout={{
     type: 'row',

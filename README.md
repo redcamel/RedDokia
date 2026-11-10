@@ -60,13 +60,13 @@ export const InspectorPanel: React.FC<RedDokiaViewRenderProps> = () => <div>Insp
 
 ```tsx
 // 4. index.tsx (코어 .rd-* 스타일 자동 내장 — 별도 CSS import 불필요)
-import { RedDokiaWorkbench } from 'reddokia';
+import { RedDokia } from 'reddokia';
 import { layoutSchema } from './layoutSchema';
 import { viewsSchema } from './viewsSchema';
 
 export function App() {
   return (
-    <RedDokiaWorkbench
+    <RedDokia
       title="RedDokia"
       views={viewsSchema}
       defaultLayout={layoutSchema}

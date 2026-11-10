@@ -6,10 +6,10 @@ Customize the top bar, status bar, group headers, and tab context menus, and reg
 
 ## Top Bar, Side Rails & Status Bar
 
-`<RedDokiaWorkbench />` renders the top menu bar, left/right side rails, and bottom status bar by default. Toggle each bar individually or inject custom UI on the right side of the top and bottom bars.
+`<RedDokia />` renders the top menu bar, left/right side rails, and bottom status bar by default. Toggle each bar individually or inject custom UI on the right side of the top and bottom bars.
 
 ```tsx
-<RedDokiaWorkbench
+<RedDokia
   title="Shader Studio"
   logoText="SS"
   showTopBar={true}
@@ -42,7 +42,7 @@ Wrap default tabs with domain status indicators, add per-group toolbar buttons, 
 | `onDuplicateView` | Factory invoked when splitting a single-tab group so you can spawn a cloned view instance in the new pane. |
 
 ```tsx
-<RedDokiaWorkbench
+<RedDokia
   views={views}
   defaultLayout={defaultLayout}
   renderGroupHeaderActions={({ group, controller }) =>

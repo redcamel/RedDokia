@@ -1,10 +1,10 @@
-import { RedDokiaWorkbench, type RedDokiaWorkbenchProps } from 'reddokia';
+import { RedDokia, type RedDokiaProps } from 'reddokia';
 import { step24LayoutSchema } from './layoutSchema';
 import { step24ViewsSchema } from './viewsSchema';
 
-export function Step24PopoutPortalExample(props: Partial<RedDokiaWorkbenchProps> = {}) {
+export function Step24PopoutPortalExample(props: Partial<RedDokiaProps> = {}) {
   return (
-    <RedDokiaWorkbench
+    <RedDokia
       views={step24ViewsSchema}
       defaultLayout={step24LayoutSchema}
       showTopBar={false}

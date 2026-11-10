@@ -74,9 +74,9 @@ function buildSidebar(prefix: '/en' | '/ko', isKo: boolean): DefaultTheme.Sideba
       text: isKo ? 'API: 컴포넌트 & 컨트롤러' : 'API: Components & Controller',
       collapsed: true,
       items: [
-        { text: 'RedDokiaWorkbench', link: `${p}/api/variables/RedDokiaWorkbench` },
+        { text: 'RedDokia', link: `${p}/api/variables/RedDokia` },
         { text: 'RedDokiaGrid', link: `${p}/api/variables/RedDokiaGrid` },
-        { text: 'RedDokiaWorkbenchProps', link: `${p}/api/interfaces/RedDokiaWorkbenchProps` },
+        { text: 'RedDokiaProps', link: `${p}/api/interfaces/RedDokiaProps` },
         { text: 'RedDokiaController', link: `${p}/api/interfaces/RedDokiaController` },
         { text: 'RedDokiaViewSpec', link: `${p}/api/interfaces/RedDokiaViewSpec` },
         { text: 'RedDokiaViewRenderProps', link: `${p}/api/interfaces/RedDokiaViewRenderProps` },

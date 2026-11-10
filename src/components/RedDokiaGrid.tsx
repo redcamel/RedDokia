@@ -1,13 +1,13 @@
 import { forwardRef } from 'react';
-import { RedDokiaController, RedDokiaWorkbenchProps } from '../types';
-import { RedDokiaWorkbench } from './RedDokiaWorkbench';
+import { RedDokiaController, RedDokiaProps } from '../types';
+import { RedDokia } from './RedDokia';
 
 /**
- * Props for the {@link RedDokiaGrid} component, identical to {@link RedDokiaWorkbenchProps} except outer shell chrome defaults to `false`.
+ * Props for the {@link RedDokiaGrid} component, identical to {@link RedDokiaProps} except outer shell chrome defaults to `false`.
  * @ko 상·하단 바 및 좌·우 사이드 레일 표시 여부의 기본값만 `false`로 설정된 {@link RedDokiaGrid} 전용 속성 타입입니다.
  */
 export type RedDokiaGridProps = Omit<
-  RedDokiaWorkbenchProps,
+  RedDokiaProps,
   'showTopBar' | 'showEdgeBars' | 'showStatusBar'
 > & {
   showTopBar?: boolean;
@@ -35,7 +35,7 @@ export const RedDokiaGrid = forwardRef<RedDokiaController, RedDokiaGridProps>(
     ref
   ) {
     return (
-      <RedDokiaWorkbench
+      <RedDokia
         ref={ref}
         showTopBar={showTopBar}
         showEdgeBars={showEdgeBars}

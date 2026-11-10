@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { RedDokiaWorkbench, type RedDokiaWorkbenchProps } from 'reddokia';
+import { RedDokia, type RedDokiaProps } from 'reddokia';
 import { step19LayoutSchema } from './layoutSchema';
 import { step19ViewsSchema } from './viewsSchema';
 
@@ -20,11 +20,11 @@ const NEW_TAB_BTN_STYLE: React.CSSProperties = {
   cursor: 'pointer',
 };
 
-export function Step19HeaderContextMenuExample(props: Partial<RedDokiaWorkbenchProps> = {}) {
+export function Step19HeaderContextMenuExample(props: Partial<RedDokiaProps> = {}) {
   const seqRef = useRef(2);
 
   return (
-    <RedDokiaWorkbench
+    <RedDokia
       views={step19ViewsSchema}
       defaultLayout={step19LayoutSchema}
       showTopBar={false}

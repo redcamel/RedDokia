@@ -1,5 +1,5 @@
 import React from 'react';
-import type { RedDokiaWorkbenchProps } from 'reddokia';
+import type { RedDokiaProps } from 'reddokia';
 import type { StepSourceFiles } from './components/CodeInspectorDrawer';
 import type {
   CurriculumQuest,
@@ -8,7 +8,7 @@ import type {
 } from './components/TutorialGuideBanner';
 
 const componentLoaders = import.meta.glob<{
-  default: React.ComponentType<Partial<RedDokiaWorkbenchProps>>;
+  default: React.ComponentType<Partial<RedDokiaProps>>;
 }>(['../showcase/*/index.tsx', '../tutorial/*/index.tsx']);
 
 const rawSourceLoaders = import.meta.glob<string>(
@@ -45,7 +45,7 @@ export interface CurriculumStepItem {
   quests: CurriculumQuest[];
   quickActions: CurriculumQuickAction[];
   Component: React.LazyExoticComponent<
-    React.ComponentType<Partial<RedDokiaWorkbenchProps>>
+    React.ComponentType<Partial<RedDokiaProps>>
   >;
   loadFiles: () => Promise<StepSourceFiles>;
 }
@@ -64,7 +64,7 @@ export interface CurriculumTrackMeta {
 const lazyComponentCache = new Map<
   string,
   React.LazyExoticComponent<
-    React.ComponentType<Partial<RedDokiaWorkbenchProps>>
+    React.ComponentType<Partial<RedDokiaProps>>
   >
 >();
 const sourceFilesCache = new Map<string, StepSourceFiles>();
@@ -363,9 +363,9 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     },
     summary: {
       ko: '별도의 CSS 파일 import 없이 views와 defaultLayout만 전달하면 기본 스타일이 자동 적용되어 바로 동작합니다.',
-      en: 'No manual CSS import needed — RedDokiaWorkbench auto-injects its scoped styles and renders from views + defaultLayout.'
+      en: 'No manual CSS import needed — RedDokia auto-injects its scoped styles and renders from views + defaultLayout.'
     },
-    apiTags: ['RedDokiaWorkbench', 'views', 'defaultLayout'],
+    apiTags: ['RedDokia', 'views', 'defaultLayout'],
     keywords: ['quickstart', 'hello', 'install', 'zero-config', '입문', '설치'],
     quests: [
       {

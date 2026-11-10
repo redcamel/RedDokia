@@ -65,7 +65,7 @@ export const defaultLayout: RedDokiaLayoutSchema = {
 일반 탭 그룹은 마지막 탭을 닫으면 빈 영역이 남지 않도록 트리에서 자동 정리됩니다. 반면 코드 에디터나 메인 3D 캔버스 영역처럼 **탭이 모두 닫혀도 자리가 유지되어야 하는 중심 그룹**에는 `centerStage: true`를 지정하세요.
 
 ```tsx
-<RedDokiaWorkbench
+<RedDokia
   views={views}
   defaultLayout={{
     type: 'row',

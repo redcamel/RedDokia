@@ -1,10 +1,10 @@
-import { RedDokiaWorkbench, type RedDokiaWorkbenchProps } from 'reddokia';
+import { RedDokia, type RedDokiaProps } from 'reddokia';
 import { step06LayoutSchema } from './layoutSchema';
 import { step06ViewsSchema } from './viewsSchema';
 
-export function Step06EdgeSlotsExample(props: Partial<RedDokiaWorkbenchProps> = {}) {
+export function Step06EdgeSlotsExample(props: Partial<RedDokiaProps> = {}) {
   return (
-    <RedDokiaWorkbench
+    <RedDokia
       views={step06ViewsSchema}
       defaultLayout={step06LayoutSchema}
       showTopBar={false}

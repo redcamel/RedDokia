@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { RedDokiaWorkbench, type RedDokiaWorkbenchProps } from 'reddokia';
+import { RedDokia, type RedDokiaProps } from 'reddokia';
 import { step04LayoutSchema } from './layoutSchema';
 import { step04ViewsSchema } from './viewsSchema';
 
@@ -94,7 +94,7 @@ const STAGE_STYLE_BY_WIDTH: Record<WidthOption, React.CSSProperties> = {
   },
 };
 
-export function Step04ConstraintsFixedExample(props: Partial<RedDokiaWorkbenchProps> = {}) {
+export function Step04ConstraintsFixedExample(props: Partial<RedDokiaProps> = {}) {
   const [containerWidth, setContainerWidth] = useState<WidthOption>('100%');
   const [themeId, setThemeId] = useState<string>(props.defaultThemeId ?? 'dark');
 
@@ -122,7 +122,7 @@ export function Step04ConstraintsFixedExample(props: Partial<RedDokiaWorkbenchPr
         </div>
       </div>
       <div style={STAGE_STYLE_BY_WIDTH[containerWidth]}>
-        <RedDokiaWorkbench
+        <RedDokia
           views={step04ViewsSchema}
           defaultLayout={step04LayoutSchema}
           showTopBar={false}

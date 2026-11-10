@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { RedDokiaWorkbench, type RedDokiaWorkbenchProps } from 'reddokia';
+import { RedDokia, type RedDokiaProps } from 'reddokia';
 import { step13LayoutSchema } from './layoutSchema';
 import { step13ViewsSchema } from './viewsSchema';
 
@@ -44,7 +44,7 @@ const STAGE_WRAP_STYLE: React.CSSProperties = {
   minHeight: 0,
 };
 
-export function Step13InlineRenameExample(props: Partial<RedDokiaWorkbenchProps> = {}) {
+export function Step13InlineRenameExample(props: Partial<RedDokiaProps> = {}) {
   const [lastRenamed, setLastRenamed] = useState<string>(
     'None yet — double-click a shader tab or press F2'
   );
@@ -61,7 +61,7 @@ export function Step13InlineRenameExample(props: Partial<RedDokiaWorkbenchProps>
         <span style={HOST_VALUE_STYLE}>{lastRenamed}</span>
       </div>
       <div style={STAGE_WRAP_STYLE}>
-        <RedDokiaWorkbench
+        <RedDokia
           views={step13ViewsSchema}
           defaultLayout={step13LayoutSchema}
           showTopBar={false}

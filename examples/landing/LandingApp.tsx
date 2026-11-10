@@ -336,13 +336,13 @@ export const ViewportPanel: React.FC<RedDokiaViewRenderProps> = ({ width, height
 export const ShaderPanel: React.FC<RedDokiaViewRenderProps> = () => <div>WGSL Editor</div>;
 export const InspectorPanel: React.FC<RedDokiaViewRenderProps> = () => <div>Inspector</div>;`,
   'index.tsx': `// Core .rd-* styles are auto-injected on import — zero CSS boilerplate required.
-import { RedDokiaWorkbench } from 'reddokia';
+import { RedDokia } from 'reddokia';
 import { layoutSchema } from './layoutSchema';
 import { viewsSchema } from './viewsSchema';
 
 export function StudioApp() {
   return (
-    <RedDokiaWorkbench
+    <RedDokia
       title="RedDokia Studio"
       storageKey="studio-layout-v1"
       views={viewsSchema}

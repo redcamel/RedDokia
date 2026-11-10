@@ -17,7 +17,7 @@
 
 프로젝트 성격에 따라 두 가지 최상위 컴포넌트 중 하나를 선택하세요. 두 컴포넌트 모두 동일한 `views`, `defaultLayout`, `RedDokiaController` API를 공유합니다.
 
-| 구분 | `<RedDokiaWorkbench />` | `<RedDokiaGrid />` |
+| 구분 | `<RedDokia />` | `<RedDokiaGrid />` |
 | :--- | :--- | :--- |
 | **추천 용도** | 독립형 웹 IDE, 3D 스튜디오, 데이터 분석 도구 등 **전체 작업 공간** 구축 | 이미 자체 헤더·네비게이션이 있는 앱 내부에 **분할 도킹 영역만 삽입** |
 | **상단 바 (`showTopBar`)** | 기본 표시 (`View` / `Layout` 메뉴, 실행 취소, 검색 바 포함) | 기본 숨김 (`false`) |

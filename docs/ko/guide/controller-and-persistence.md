@@ -10,13 +10,13 @@
 
 ```tsx
 import { useRef } from 'react';
-import { RedDokiaWorkbench, type RedDokiaController } from 'reddokia';
+import { RedDokia, type RedDokiaController } from 'reddokia';
 
 export function App() {
   const ctrlRef = useRef<RedDokiaController | null>(null);
 
   return (
-    <RedDokiaWorkbench
+    <RedDokia
       ref={ctrlRef}
       onReady={ctrl => console.log('현재 활성 테마:', ctrl.getLayoutState().themeId)}
       views={views}
@@ -46,7 +46,7 @@ export function App() {
 `storageKey`만 지정하면 분할 비율, 열린 탭, 드로어 설정, 플로팅 창 위치가 브라우저 `localStorage`에 자동 저장되고 새로고침 시 복원됩니다. 앱 업데이트로 기본 레이아웃 구조가 크게 바뀐 경우에는 `storageVersion` 값을 올려 이전 캐시를 안전하게 초기화하세요.
 
 ```tsx
-<RedDokiaWorkbench
+<RedDokia
   storageKey="my-ide-layout"
   storageVersion="2026-v2" // 값이 바뀌면 이전 캐시 대신 새 defaultLayout 적용
   views={views}
@@ -81,7 +81,7 @@ const ok = controller.importLayoutJson(savedJson);
 ```tsx
 const canvasMap = new Map<string, HTMLCanvasElement>();
 
-<RedDokiaWorkbench
+<RedDokia
   views={views}
   defaultLayout={defaultLayout}
   onViewResize={({ viewId, width, height }) => {

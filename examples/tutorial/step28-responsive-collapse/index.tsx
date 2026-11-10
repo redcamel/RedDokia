@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { RedDokiaWorkbench, type RedDokiaWorkbenchProps } from 'reddokia';
+import { RedDokia, type RedDokiaProps } from 'reddokia';
 import { step28LayoutSchema } from './layoutSchema';
 import { step28ViewsSchema } from './viewsSchema';
 
@@ -79,7 +79,7 @@ const STAGE_FULL_STYLE: React.CSSProperties = {
   height: '100%',
 };
 
-export function Step28ResponsiveCollapseExample(props: Partial<RedDokiaWorkbenchProps> = {}) {
+export function Step28ResponsiveCollapseExample(props: Partial<RedDokiaProps> = {}) {
   const [simWidth, setSimWidth] = useState<number | null>(null);
   const [themeId, setThemeId] = useState<string>(props.defaultThemeId ?? 'dark');
 
@@ -136,7 +136,7 @@ export function Step28ResponsiveCollapseExample(props: Partial<RedDokiaWorkbench
       </div>
       <div style={VIEWPORT_SCROLL_STYLE}>
         <div style={stageStyle}>
-          <RedDokiaWorkbench
+          <RedDokia
             views={step28ViewsSchema}
             defaultLayout={step28LayoutSchema}
             responsiveCollapse

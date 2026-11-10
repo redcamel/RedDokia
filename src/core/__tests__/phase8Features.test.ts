@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { RedDokiaWorkbench } from '../../components/RedDokiaWorkbench';
+import { RedDokia } from '../../components/RedDokia';
 import { compileLayoutSchema } from '../treeOps';
 import { solveLayoutGeometry, TAB_HEADER_HEIGHT } from '../geometrySolver';
 import {
@@ -13,7 +13,7 @@ import type { RedDokiaFloatingGroup, RedDokiaLayoutSchema } from '../../types';
 describe('Phase 8: Edge-Case Hardening, Fiber Isolation, Headerless & Locked Groups', () => {
   it('isolates stateful spec.render(props) callbacks inside independent React Fibers (<ViewRenderHost />)', () => {
     const html = renderToString(
-      React.createElement(RedDokiaWorkbench, {
+      React.createElement(RedDokia, {
         views: [
           {
             id: 'hook_view_1',

@@ -1,5 +1,5 @@
 import React from 'react';
-import { RedDokiaWorkbench, type RedDokiaWorkbenchProps } from 'reddokia';
+import { RedDokia, type RedDokiaProps } from 'reddokia';
 import { step05LayoutSchema } from './layoutSchema';
 import { step05ViewsSchema } from './viewsSchema';
 
@@ -83,9 +83,9 @@ const SECONDARY_BTN_STYLE: React.CSSProperties = {
   border: '1px solid var(--rd-border)',
 };
 
-export function Step05CenterStageExample(props: Partial<RedDokiaWorkbenchProps> = {}) {
+export function Step05CenterStageExample(props: Partial<RedDokiaProps> = {}) {
   return (
-    <RedDokiaWorkbench
+    <RedDokia
       views={step05ViewsSchema}
       defaultLayout={step05LayoutSchema}
       showTopBar={false}

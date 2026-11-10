@@ -1,10 +1,10 @@
-import { RedDokiaWorkbench, type RedDokiaWorkbenchProps } from 'reddokia';
+import { RedDokia, type RedDokiaProps } from 'reddokia';
 import { step17LayoutSchema } from './layoutSchema';
 import { step17ViewsSchema } from './viewsSchema';
 
-export function Step17BulkCloseMruExample(props: Partial<RedDokiaWorkbenchProps> = {}) {
+export function Step17BulkCloseMruExample(props: Partial<RedDokiaProps> = {}) {
   return (
-    <RedDokiaWorkbench
+    <RedDokia
       views={step17ViewsSchema}
       defaultLayout={step17LayoutSchema}
       showTopBar={false}

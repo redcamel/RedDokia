@@ -1,10 +1,10 @@
-import { RedDokiaWorkbench, type RedDokiaWorkbenchProps } from 'reddokia';
+import { RedDokia, type RedDokiaProps } from 'reddokia';
 import { step23LayoutSchema } from './layoutSchema';
 import { step23ViewsSchema } from './viewsSchema';
 
-export function Step23FloatingWindowsExample(props: Partial<RedDokiaWorkbenchProps> = {}) {
+export function Step23FloatingWindowsExample(props: Partial<RedDokiaProps> = {}) {
   return (
-    <RedDokiaWorkbench
+    <RedDokia
       views={step23ViewsSchema}
       defaultLayout={step23LayoutSchema}
       showTopBar={false}

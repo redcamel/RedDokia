@@ -1,9 +1,9 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
-  RedDokiaWorkbench,
+  RedDokia,
   type RedDokiaCommandItem,
   type RedDokiaController,
-  type RedDokiaWorkbenchProps,
+  type RedDokiaProps,
 } from 'reddokia';
 import { step10LayoutSchema, step10Presets } from './layoutSchema';
 import { step10ViewsSchema } from './viewsSchema';
@@ -21,7 +21,7 @@ const STATUS_BADGE_STYLE: React.CSSProperties = {
   border: '1px solid var(--rd-border)',
 };
 
-export function Step10CommandPresetsExample(props: Partial<RedDokiaWorkbenchProps> = {}) {
+export function Step10CommandPresetsExample(props: Partial<RedDokiaProps> = {}) {
   const controllerRef = useRef<RedDokiaController | null>(null);
   const [lastCmd, setLastCmd] = useState<string>('Ready');
 
@@ -53,7 +53,7 @@ export function Step10CommandPresetsExample(props: Partial<RedDokiaWorkbenchProp
   );
 
   return (
-    <RedDokiaWorkbench
+    <RedDokia
       views={step10ViewsSchema}
       defaultLayout={step10LayoutSchema}
       presets={step10Presets}

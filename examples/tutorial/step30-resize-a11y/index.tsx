@@ -1,11 +1,11 @@
-import { RedDokiaWorkbench, type RedDokiaWorkbenchProps } from 'reddokia';
+import { RedDokia, type RedDokiaProps } from 'reddokia';
 import { step30LayoutSchema } from './layoutSchema';
 import { step30ViewsSchema } from './viewsSchema';
 import { writeResizeStreamDom } from './panels';
 
-export function Step30ResizeA11yExample(props: Partial<RedDokiaWorkbenchProps> = {}) {
+export function Step30ResizeA11yExample(props: Partial<RedDokiaProps> = {}) {
   return (
-    <RedDokiaWorkbench
+    <RedDokia
       views={step30ViewsSchema}
       defaultLayout={step30LayoutSchema}
       showTopBar={false}

@@ -20,7 +20,7 @@
 브랜드 색상에 맞게 일부 토큰만 덮어쓰려면 `customTheme`을 전달하고, 아예 새로운 테마 프리셋을 추가하려면 `themes` 맵을 전달하세요.
 
 ```tsx
-<RedDokiaWorkbench
+<RedDokia
   defaultThemeId="dark"
   customTheme={{
     islandGap: 4,
@@ -64,7 +64,7 @@
 - 특정 메뉴 이름이나 안내 문구만 앱 용어에 맞게 바꾸려면 `localeStrings`에 원하는 키만 부분 전달하세요.
 
 ```tsx
-<RedDokiaWorkbench
+<RedDokia
   locale="ko"
   localeStrings={{
     emptyCenterMessage: '좌측 파일 목록에서 편집할 문서를 선택하세요.',

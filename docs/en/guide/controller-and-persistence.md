@@ -10,13 +10,13 @@ Access the controller via a component `ref`, the `onReady` callback, or the `con
 
 ```tsx
 import { useRef } from 'react';
-import { RedDokiaWorkbench, type RedDokiaController } from 'reddokia';
+import { RedDokia, type RedDokiaController } from 'reddokia';
 
 export function App() {
   const ctrlRef = useRef<RedDokiaController | null>(null);
 
   return (
-    <RedDokiaWorkbench
+    <RedDokia
       ref={ctrlRef}
       onReady={ctrl => console.log('Active theme:', ctrl.getLayoutState().themeId)}
       views={views}
@@ -46,7 +46,7 @@ See [`RedDokiaController`](../api/interfaces/RedDokiaController) for full method
 Set `storageKey` to automatically save and restore split ratios, open tabs, drawer modes, and floating window positions across reloads. When an application update changes your base layout structure, increment `storageVersion` to discard outdated cached snapshots cleanly.
 
 ```tsx
-<RedDokiaWorkbench
+<RedDokia
   storageKey="my-ide-layout"
   storageVersion="2026-v2" // Mismatched stored versions fall back to defaultLayout
   views={views}
@@ -79,7 +79,7 @@ While dragging a sash, `RedDokia` updates DOM coordinates directly without re-re
 ```tsx
 const canvasMap = new Map<string, HTMLCanvasElement>();
 
-<RedDokiaWorkbench
+<RedDokia
   views={views}
   defaultLayout={defaultLayout}
   onViewResize={({ viewId, width, height }) => {

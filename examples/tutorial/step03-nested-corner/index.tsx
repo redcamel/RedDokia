@@ -1,10 +1,10 @@
-import { RedDokiaWorkbench, type RedDokiaWorkbenchProps } from 'reddokia';
+import { RedDokia, type RedDokiaProps } from 'reddokia';
 import { step03LayoutSchema } from './layoutSchema';
 import { step03ViewsSchema } from './viewsSchema';
 
-export function Step03NestedCornerExample(props: Partial<RedDokiaWorkbenchProps> = {}) {
+export function Step03NestedCornerExample(props: Partial<RedDokiaProps> = {}) {
   return (
-    <RedDokiaWorkbench
+    <RedDokia
       views={step03ViewsSchema}
       defaultLayout={step03LayoutSchema}
       showTopBar={false}

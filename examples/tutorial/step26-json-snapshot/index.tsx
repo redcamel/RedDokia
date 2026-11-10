@@ -1,10 +1,10 @@
-import { RedDokiaWorkbench, type RedDokiaWorkbenchProps } from 'reddokia';
+import { RedDokia, type RedDokiaProps } from 'reddokia';
 import { step26LayoutSchema } from './layoutSchema';
 import { step26ViewsSchema } from './viewsSchema';
 
-export function Step26JsonSnapshotExample(props: Partial<RedDokiaWorkbenchProps> = {}) {
+export function Step26JsonSnapshotExample(props: Partial<RedDokiaProps> = {}) {
   return (
-    <RedDokiaWorkbench
+    <RedDokia
       views={step26ViewsSchema}
       defaultLayout={step26LayoutSchema}
       showTopBar={false}

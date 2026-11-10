@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { RedDokiaWorkbench, type RedDokiaWorkbenchProps } from 'reddokia';
+import { RedDokia, type RedDokiaProps } from 'reddokia';
 import { step16LayoutSchema } from './layoutSchema';
 import { step16ViewsSchema } from './viewsSchema';
 
@@ -83,7 +83,7 @@ const DISCARD_BTN_STYLE: React.CSSProperties = {
   cursor: 'pointer',
 };
 
-export function Step16CloseGuardExample(props: Partial<RedDokiaWorkbenchProps> = {}) {
+export function Step16CloseGuardExample(props: Partial<RedDokiaProps> = {}) {
   const [pending, setPending] = useState<PendingCloseRequest | null>(null);
   const [themeId, setThemeId] = useState<string>(props.defaultThemeId ?? 'dark');
 
@@ -100,7 +100,7 @@ export function Step16CloseGuardExample(props: Partial<RedDokiaWorkbenchProps> =
 
   return (
     <div data-reddokia-theme={themeId} style={SHELL_STYLE}>
-      <RedDokiaWorkbench
+      <RedDokia
         views={step16ViewsSchema}
         defaultLayout={step16LayoutSchema}
         showTopBar={false}
