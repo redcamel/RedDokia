@@ -11,23 +11,6 @@ function buildSidebar(prefix: '/en' | '/ko', isKo: boolean): DefaultTheme.Sideba
   const p = prefix;
   return [
     {
-      text: isKo ? '핵심 아키텍처 & 가이드' : 'Architecture & Guides',
-      items: [
-        {
-          text: isKo ? '1. 웹 IDE 레이아웃 핵심 개념' : '1. Web IDE Layout Concepts',
-          link: `${p}/01_WEB_IDE_LAYOUT_CONCEPTS`
-        },
-        {
-          text: isKo ? '2. 코어 엔진 아키텍처 명세' : '2. Core Engine Architecture',
-          link: `${p}/02_CORE_ENGINE_ARCHITECTURE_SPEC`
-        },
-        {
-          text: isKo ? '3. 시작하기 및 API 가이드' : '3. Getting Started & API Guide',
-          link: `${p}/03_GETTING_STARTED_AND_API_GUIDE`
-        }
-      ]
-    },
-    {
       text: isKo ? 'API: 컴포넌트 & 컨트롤러' : 'API: Components & Controller',
       collapsed: false,
       items: [
@@ -119,8 +102,6 @@ export default defineConfig({
       themeConfig: {
         nav: [
           { text: 'Docs Home', link: '/en/' },
-          { text: 'Architecture', link: '/en/01_WEB_IDE_LAYOUT_CONCEPTS' },
-          { text: 'Getting Started', link: '/en/03_GETTING_STARTED_AND_API_GUIDE' },
           { text: 'API Reference', link: '/en/api/' },
           { text: 'Live Examples', link: `${rootBase}examples/`, target: '_self' },
           { text: 'Main Home', link: rootBase, target: '_self' }
@@ -144,8 +125,6 @@ export default defineConfig({
       themeConfig: {
         nav: [
           { text: '문서 홈', link: '/ko/' },
-          { text: '가이드 & 아키텍처', link: '/ko/01_WEB_IDE_LAYOUT_CONCEPTS' },
-          { text: '시작하기', link: '/ko/03_GETTING_STARTED_AND_API_GUIDE' },
           { text: 'API 레퍼런스', link: '/ko/api/' },
           { text: '라이브 예제', link: `${rootBase}examples/`, target: '_self' },
           { text: '메인 홈', link: rootBase, target: '_self' }

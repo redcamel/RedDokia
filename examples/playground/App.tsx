@@ -433,7 +433,7 @@ export function App() {
               href={import.meta.env.BASE_URL}
               title={
                 pgLang === 'ko'
-                  ? 'RedDokia 공식 메인 홈으로 이동'
+                  ? 'RedDokia 홈으로 이동'
                   : 'Back to RedDokia Home'
               }
               className="pg-brand"
@@ -546,8 +546,8 @@ export function App() {
             onClick={() => setCodeDrawerOpen(v => !v)}
             title={
               pgLang === 'ko'
-                ? '100% 단독 실행 가능한 4-File 소스 코드 인스펙터 열기/닫기'
-                : 'Toggle standalone 4-File source code inspector'
+                ? '예제 소스 코드 열기/닫기'
+                : 'Toggle example source code'
             }
             className={`pg-btn ${codeDrawerOpen ? 'pg-btn-active' : ''}`}
           >

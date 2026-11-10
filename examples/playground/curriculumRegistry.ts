@@ -179,8 +179,8 @@ export const CURRICULUM_TRACKS: CurriculumTrackMeta[] = [
     id: 'showcase',
     category: 'showcase',
     title: {
-      ko: '플래그십 프로덕션 쇼케이스',
-      en: 'Production Showcases'
+      ko: '실전 워크스페이스 쇼케이스',
+      en: 'Workspace Showcases'
     }
   },
   {
@@ -227,8 +227,8 @@ export const CURRICULUM_TRACKS: CurriculumTrackMeta[] = [
     id: 'track6',
     category: 'tutorial',
     title: {
-      ko: 'Track 6 · 영속성 · 타임머신 & 텔레메트리',
-      en: 'Track 6 · Persistence, History & Telemetry'
+      ko: 'Track 6 · 상태 저장 · 히스토리 & 리사이즈',
+      en: 'Track 6 · Persistence, History & Resize'
     }
   }
 ];
@@ -243,12 +243,12 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     stepBadge: 'STUDIO 3D',
     shortTitle: 'WebGPU 3D & Shader Studio',
     title: {
-      ko: 'WebGPU 3D 엔진 & WGSL 셰이더 스튜디오',
-      en: 'WebGPU 3D Engine & WGSL Shader Studio'
+      ko: 'WebGPU 3D & 셰이더 스튜디오',
+      en: 'WebGPU 3D & Shader Studio'
     },
     summary: {
-      ko: '60fps 실시간 3D 뷰포트, Zero-Unmount 포털, Slide-Over 하단 드로어, 동적 WGSL 탭 스포닝을 통합한 프로덕션 3D 툴 쇼케이스입니다.',
-      en: 'Production 3D studio combining a 60fps viewport, Zero-Unmount portals, Slide-Over bottom drawer, and dynamic WGSL tab spawning.'
+      ko: '실시간 3D 뷰포트의 상태를 유지한 채 플로팅 창으로 분리하고, 하단 에셋 드로어와 동적 셰이더 탭을 함께 구성한 3D 스튜디오 예제입니다.',
+      en: 'A 3D creative studio combining a persistent live viewport, slide-over asset drawer, and dynamic WGSL shader tabs.'
     },
     apiTags: ['Zero-Unmount', 'edgeDrawerSlots', 'renderGroupHeaderActions'],
     keywords: ['showcase', 'webgpu', '3d', 'studio', 'shader', 'drawer', 'float'],
@@ -300,14 +300,14 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     folderPath: 'examples/showcase/ai-ide',
     trackId: 'showcase',
     stepBadge: 'AI IDE',
-    shortTitle: 'Next-Gen AI Code IDE',
+    shortTitle: 'AI Code Editor Workbench',
     title: {
-      ko: '차세대 AI 코드 IDE 워크벤치',
-      en: 'Next-Gen AI Code IDE Workbench'
+      ko: 'AI 코드 에디터 워크벤치',
+      en: 'AI Code Editor Workbench'
     },
     summary: {
-      ko: '파일 트리 이탤릭 프리뷰 탭, F2 인라인 이름 변경, 우측 AI Copilot 오버레이 드로어, 시맨틱 멀티 테마 호환을 결합한 AI IDE 쇼케이스입니다.',
-      en: 'AI IDE showcase integrating Explorer italic preview tabs, F2 inline rename, right AI Copilot slide-over drawer, and multi-theme harmony.'
+      ko: '탐색기 프리뷰 탭, F2 탭 이름 변경, 슬라이드형 AI 어시스턴트 드로어, 라이트·다크 테마 전환을 결합한 코드 에디터 예제입니다.',
+      en: 'A modern code editor integrating preview tabs, inline rename, a slide-over AI assistant drawer, and seamless light/dark themes.'
     },
     apiTags: ['preview', 'renamable', 'renderTab', 'edgeDrawerSlots'],
     keywords: ['showcase', 'ai', 'ide', 'preview', 'rename', 'f2', 'copilot'],
@@ -315,8 +315,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       {
         id: 'scai-theme',
         text: {
-          ko: '상단 바 테마 메뉴나 버튼을 눌러 Light / Dark 테마 호환성을 확인해 보세요.',
-          en: 'Switch between Light and Dark themes to inspect full semantic panel theming.'
+          ko: '상단 바 테마 메뉴나 버튼을 눌러 Light / Dark 테마 전환을 확인해 보세요.',
+          en: 'Switch between Light and Dark themes to inspect semantic panel theming.'
         },
         check: ctx =>
           ctx.layoutState?.themeId === 'light' ||
@@ -325,8 +325,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       {
         id: 'scai-preview',
         text: {
-          ko: '좌측 탐색기에서 파일을 클릭해 이탤릭 프리뷰 탭으로 열고 더블클릭으로 정식 승격해 보세요.',
-          en: 'Single-click a file in Explorer to open an italic preview tab, or double-click to promote.'
+          ko: '좌측 탐색기에서 파일을 클릭해 프리뷰 탭으로 열고, 더블클릭해 일반 탭으로 고정해 보세요.',
+          en: 'Single-click a file in Explorer to open a preview tab, or double-click to keep it open.'
         },
         check: ctx => ctx.layoutChangeCount > 0
       }
@@ -362,8 +362,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Minimal Quickstart — Zero-Config Styles & 2-Panel Setup'
     },
     summary: {
-      ko: '별도 CSS 파일 import 없이 RedDokiaWorkbench와 선언적 views + defaultLayout 주입만으로 코어 스타일이 자동 장착되며 120fps 도킹 그리드가 즉시 구동됩니다.',
-      en: 'No manual CSS import needed — RedDokiaWorkbench auto-injects its scoped styles and boots a 120fps docking grid from views + defaultLayout.'
+      ko: '별도의 CSS 파일 import 없이 views와 defaultLayout만 전달하면 기본 스타일이 자동 적용되어 바로 동작합니다.',
+      en: 'No manual CSS import needed — RedDokiaWorkbench auto-injects its scoped styles and renders from views + defaultLayout.'
     },
     apiTags: ['RedDokiaWorkbench', 'views', 'defaultLayout'],
     keywords: ['quickstart', 'hello', 'install', 'zero-config', '입문', '설치'],
@@ -568,11 +568,11 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     stepBadge: 'STEP 05',
     shortTitle: 'CenterStage & renderEmptyCenter',
     title: {
-      ko: '보호된 CenterStage 불변성 · Auto-Prune · 빈 스테이지 웰컴 화면',
+      ko: '중앙 작업 영역(CenterStage) 유지 · 빈 그룹 자동 정리 · 웰컴 화면',
       en: 'Protected CenterStage, Auto-Prune & renderEmptyCenter Welcome'
     },
     summary: {
-      ko: '일반 그룹은 마지막 탭이 닫히면 트리에서 즉시 제거(Auto-Prune)되지만, centerStage: true 그룹은 모든 탭을 닫아도 영역이 유지되며 renderEmptyCenter 커스텀 웰컴 UI를 표시합니다.',
+      ko: '일반 그룹은 마지막 탭이 닫히면 트리에서 자동 정리(Auto-Prune)되지만, centerStage: true 그룹은 모든 탭을 닫아도 영역이 유지되며 renderEmptyCenter 웰컴 화면을 표시합니다.',
       en: 'Normal groups auto-prune when empty, whereas centerStage: true stays alive and renders your custom renderEmptyCenter welcome screen.'
     },
     apiTags: ['centerStage: true', 'renderEmptyCenter', 'Auto-Prune'],
@@ -581,7 +581,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       {
         id: 'q5-prune',
         text: {
-          ko: '좌측 일반 그룹의 탭 2개를 모두 닫아 그룹이 자동 소멸(Auto-Prune)되는지 확인해 보세요.',
+          ko: '좌측 일반 그룹의 탭 2개를 모두 닫아 그룹이 자동 정리(Auto-Prune)되는지 확인해 보세요.',
           en: 'Close both tabs in the left group to watch it auto-prune from the tree.'
         },
         check: ctx =>
@@ -694,8 +694,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Slide-Over Overlay Drawer (0px CenterStage Layout Shift)'
     },
     summary: {
-      ko: 'edgeDrawerSlots로 지정된 슬롯은 그리드를 밀어내지 않고 부드러운 오버레이 드로어로 열려, 중앙 3D 캔버스/에디터의 픽셀 너비가 단 1px도 흔들리지 않습니다.',
-      en: 'Slots in edgeDrawerSlots open as floating slide-over drawers on top of the stage, causing 0px resize reflow on CenterStage.'
+      ko: 'edgeDrawerSlots로 지정된 슬롯은 그리드를 밀어내지 않고 오버레이 드로어로 열려, 중앙 캔버스나 에디터의 레이아웃 크기에 영향을 주지 않고 자연스럽게 열립니다.',
+      en: 'Slots in edgeDrawerSlots open as slide-over drawers above the stage without shifting or resizing CenterStage.'
     },
     apiTags: ['edgeDrawerSlots', 'toggleEdgeSlotDrawer(slot)', 'isEdgeSlotDrawer'],
     keywords: ['drawer', 'slide-over', 'overlay', '드로어', '오버레이'],
@@ -968,7 +968,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Italic Preview Tab Replacement & Permanent Promotion'
     },
     summary: {
-      ko: '파일 트리를 탐색할 때 탭이 무한 증식하지 않도록 preview: true 탭은 기존 프리뷰 슬롯을 대체하며, 탭 더블클릭이나 promotePreviewView() 호출 시 정규 영구 탭으로 승격됩니다.',
+      ko: '파일 트리를 탐색할 때 불필요한 탭이 계속 쌓이지 않도록 preview: true 탭은 기존 프리뷰 슬롯을 대체하며, 탭 더블클릭이나 promotePreviewView() 호출 시 일반 탭으로 고정됩니다.',
       en: 'preview: true tabs reuse the existing italic preview slot to prevent tab clutter, promoting to a permanent tab on double-click or promotePreviewView().'
     },
     apiTags: ['preview: true', 'openView(id, { preview: true })', 'promotePreviewView'],
@@ -1357,12 +1357,12 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     stepBadge: 'STEP 21',
     shortTitle: 'Dynamic Views & Params',
     title: {
-      ko: '런타임 무제한 동적 탭 생성 (templateId · params · registerView)',
-      en: 'Unlimited Runtime Dynamic Views (templateId, params & registerView)'
+      ko: '런타임 동적 탭 생성 (templateId · params · registerView)',
+      en: 'Runtime Dynamic Views (templateId, params & registerView)'
     },
     summary: {
-      ko: '사전 등록된 단일 뷰 템플릿(templateId)에 서로 다른 params 페이로드를 주입하거나 registerView()를 호출하여 런타임에 파일·노드·엔티티별 동적 탭을 무제한 생성합니다.',
-      en: 'Spawn unlimited parameterized tab instances at runtime from a reusable templateId or register brand-new views dynamically via registerView().'
+      ko: '사전 등록된 뷰 템플릿(templateId)에 서로 다른 params 데이터를 전달하거나 registerView()를 호출하여 런타임에 파일·노드·엔티티별 탭을 동적으로 생성합니다.',
+      en: 'Create parameterized tab instances at runtime from a reusable templateId or register new views dynamically via registerView().'
     },
     apiTags: ['openView(id, { templateId, params })', 'registerView(spec)'],
     keywords: ['dynamic', 'templateid', 'params', 'registerview', 'spawn', '동적'],
@@ -1370,8 +1370,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       {
         id: 'q21-spawn',
         text: {
-          ko: '동적 스포너 버튼을 클릭해 새로운 파라미터 탭 인스턴스를 2개 이상 생성해 보세요.',
-          en: 'Spawn 2 or more parameterized dynamic tab instances.'
+          ko: '탭 생성 버튼을 클릭해 새로운 파라미터 탭 인스턴스를 2개 이상 만들어 보세요.',
+          en: 'Create 2 or more parameterized dynamic tab instances.'
         },
         check: ctx =>
           Boolean(
@@ -1411,8 +1411,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Zero-Unmount Portal Keep-Alive & Lazy vs Eager Mounting'
     },
     summary: {
-      ko: '모든 뷰는 영구 React Portal Host에서 단 1회만 마운트되므로 탭을 다른 그룹으로 옮기거나 플로팅 창으로 떼어내도 WebGPU 컨텍스트·타이머·입력 상태가 언마운트 0회로 보존됩니다.',
-      en: 'Views mount once inside a persistent React Portal Host: dragging across splits or tearing off to floating windows triggers 0 DOM unmounts.'
+      ko: '모든 뷰는 영구 React Portal 호스트에 마운트되므로 탭을 다른 그룹으로 옮기거나 플로팅 창으로 분리해도 WebGPU 컨텍스트·타이머·입력 상태가 언마운트 없이 그대로 유지됩니다.',
+      en: 'Views mount once inside a persistent React Portal Host: moving across splits or detaching into floating windows keeps DOM nodes intact.'
     },
     apiTags: ['DOM Unmount = 0', 'Lazy Mount (Default)', 'eagerMount: true'],
     keywords: ['zero-unmount', 'portal', 'keep-alive', 'lazy', 'eagermount', '포털'],
@@ -1640,14 +1640,14 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     folderPath: 'examples/tutorial/step27-time-machine',
     trackId: 'track6',
     stepBadge: 'STEP 27',
-    shortTitle: 'Layout Time-Machine (Alt+Z)',
+    shortTitle: 'Layout History (Alt+Z)',
     title: {
-      ko: '30단계 링 버퍼 레이아웃 타임머신 (Alt+Z Undo / Alt+Shift+Z Redo)',
-      en: '30-Step Ring-Buffer Layout Time-Machine (Alt+Z Undo / Redo)'
+      ko: '레이아웃 실행 취소 및 다시 실행 (Alt+Z Undo / Redo)',
+      en: 'Layout History Stack (Alt+Z Undo / Redo)'
     },
     summary: {
-      ko: '분할, 도킹, 패널 접기, 플로팅 등 모든 구조적 변경이 30단계 고정 크기 Ring Buffer에 자동 기록되어 Alt+Z / Alt+Shift+Z 단축키로 즉시 되돌리거나 재실행할 수 있습니다.',
-      en: 'Every structural layout mutation is recorded in a 30-step Ring Buffer, enabling instant Alt+Z Undo and Alt+Shift+Z Redo time-travel.'
+      ko: '분할, 도킹, 패널 접기, 플로팅 등 모든 구조적 변경이 30단계 히스토리 버퍼에 자동 기록되어 Alt+Z / Alt+Shift+Z 단축키로 즉시 되돌리거나 다시 실행할 수 있습니다.',
+      en: 'Structural layout changes are recorded in a 30-step ring buffer for instant Alt+Z Undo and Alt+Shift+Z Redo.'
     },
     apiTags: ['undoLayout() / Alt+Z', 'redoLayout()', 'canUndoLayout', 'canRedoLayout'],
     keywords: ['undo', 'redo', 'history', 'alt+z', 'timemachine', '타임머신', '히스토리'],
@@ -1732,7 +1732,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Zero-Bleed CSS Themes (--rd-*) & Runtime i18n (ko / en)'
     },
     summary: {
-      ko: '모든 스타일은 .reddokia-root 스코프 내부로 격리되어 호스트 앱을 오염시키지 않으며, setTheme으로 다크/라이트 테마를, setLocale로 컨텍스트 메뉴·팔레트·툴팁 언어를 실시간 전환합니다.',
+      ko: '모든 스타일은 .reddokia-root 스코프 내부로 격리되어 호스트 앱 스타일에 영향을 주지 않으며, setTheme으로 다크/라이트 테마를, setLocale로 컨텍스트 메뉴·팔레트·툴팁 언어를 실시간 전환합니다.',
       en: 'Styles are strictly scoped to .reddokia-root with zero global bleed; switch Dark/Light themes via setTheme and built-in UI language via setLocale.'
     },
     apiTags: ["setTheme('dark' | 'light')", "setLocale('ko' | 'en')", 'customTheme'],
@@ -1788,7 +1788,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: '120fps Zero-Allocation onViewResize Stream & WAI-ARIA Sash A11y'
     },
     summary: {
-      ko: 'Sash 드래그 중 React 리렌더링 없이 120fps로 onViewResize 이벤트를 브로드캐스트하여 WebGPU/WebGL 뷰포트 해상도를 즉시 동기화하며, 분할선 포커스 후 화살표/Home/End/Enter 키보드 리사이즈를 완벽 지원합니다.',
+      ko: 'Sash 드래그 중 React 리렌더링 없이 120fps로 onViewResize 이벤트를 전달하여 WebGPU/WebGL 뷰포트 해상도를 즉시 동기화하며, 분할선 포커스 후 화살표/Home/End/Enter 키보드 리사이징을 지원합니다.',
       en: 'Broadcasts 120fps onViewResize events during sash drags with zero React re-renders, alongside full WAI-ARIA keyboard sash navigation.'
     },
     apiTags: ['onViewResize(event)', 'Zero-Allocation', 'WAI-ARIA separator'],

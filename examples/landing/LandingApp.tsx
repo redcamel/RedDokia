@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -25,6 +25,8 @@ import {
 
 type LandingLang = 'ko' | 'en';
 type QuickStartTabId = 'layoutSchema.ts' | 'viewsSchema.ts' | 'panels.tsx' | 'index.tsx';
+
+const LandingLangContext = createContext<LandingLang>('ko');
 
 const PG_LANG_STORAGE_KEY = 'reddokia-pg-lang';
 
@@ -124,32 +126,40 @@ const SceneTreePreviewPanel: React.FC<RedDokiaViewRenderProps> = ({
   width,
   height,
   controller
-}) => (
-  <div style={DEMO_TOOL_ROOT_STYLE}>
-    <span style={DEMO_PILL_STYLE}>
-      {Math.round(width)} × {Math.round(height)} px
-    </span>
-    <h3 style={DEMO_TITLE_STYLE}>Scene Hierarchy</h3>
-    <p style={DEMO_BODY_STYLE}>
-      Drag any tab header across panels to trigger the 5-Zone Dock Compass, or drag a Sash to test 120fps Direct-DOM resizing.
-    </p>
-    <div style={DEMO_BTN_ROW_STYLE}>
-      <button
-        type="button"
-        style={DEMO_ACTION_BTN_STYLE}
-        onClick={() => controller.openView('shader-preview')}
-      >
-        Focus WGSL Tab
-      </button>
+}) => {
+  const lang = useContext(LandingLangContext);
+  return (
+    <div style={DEMO_TOOL_ROOT_STYLE}>
+      <span style={DEMO_PILL_STYLE}>
+        {Math.round(width)} × {Math.round(height)} px
+      </span>
+      <h3 style={DEMO_TITLE_STYLE}>
+        {lang === 'ko' ? '씬 계층 구조' : 'Scene Hierarchy'}
+      </h3>
+      <p style={DEMO_BODY_STYLE}>
+        {lang === 'ko'
+          ? '탭을 다른 패널 위로 드래그하면 5방향 도킹 가이드가 나타납니다.'
+          : 'Drag any tab onto another panel to preview 5-zone docking targets.'}
+      </p>
+      <div style={DEMO_BTN_ROW_STYLE}>
+        <button
+          type="button"
+          style={DEMO_ACTION_BTN_STYLE}
+          onClick={() => controller.openView('shader-preview')}
+        >
+          {lang === 'ko' ? '셰이더 탭 열기' : 'Focus Shader Tab'}
+        </button>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 const ViewportKeepAlivePanel: React.FC<RedDokiaViewRenderProps> = ({
   width,
   height,
   controller
 }) => {
+  const lang = useContext(LandingLangContext);
   const mountIdRef = useRef<number>(0);
   const [ticks, setTicks] = useState(1);
 
@@ -161,17 +171,25 @@ const ViewportKeepAlivePanel: React.FC<RedDokiaViewRenderProps> = ({
     return () => window.clearInterval(timer);
   }, []);
 
+  const mountCount = mountIdRef.current || 1;
+
   return (
     <div style={DEMO_PANEL_ROOT_STYLE}>
       <div style={DEMO_CARD_STYLE}>
         <span style={DEMO_PILL_STYLE}>
-          ZERO-UNMOUNT PORTAL · MOUNT #{mountIdRef.current || 1}
+          {lang === 'ko'
+            ? `상태 유지 확인 · 마운트 #${mountCount}`
+            : `KEEP-ALIVE · MOUNT #${mountCount}`}
         </span>
         <div style={DEMO_METRIC_STYLE}>
-          {Math.round(width)} × {Math.round(height)} px · Uptime {ticks}s
+          {lang === 'ko'
+            ? `${Math.round(width)} × ${Math.round(height)} px · 실행 시간 ${ticks}s`
+            : `${Math.round(width)} × ${Math.round(height)} px · Uptime ${ticks}s`}
         </div>
         <p style={DEMO_BODY_STYLE}>
-          Split, dock, or detach this viewport into a floating window — React state and DOM node identity stay 100% mounted without remounting.
+          {lang === 'ko'
+            ? '이 뷰포트를 분할하거나 플로팅 창으로 띄워도 타이머와 DOM 인스턴스는 초기화되지 않습니다.'
+            : 'Split or detach this panel into a floating window—its state and DOM node stay intact.'}
         </p>
       </div>
       <div style={DEMO_BTN_ROW_STYLE}>
@@ -180,44 +198,58 @@ const ViewportKeepAlivePanel: React.FC<RedDokiaViewRenderProps> = ({
           style={DEMO_ACTION_BTN_STYLE}
           onClick={() => controller.floatView('viewport-main')}
         >
-          Float Viewport Window
+          {lang === 'ko' ? '플로팅 창으로 띄우기' : 'Float Viewport'}
         </button>
         <button
           type="button"
           style={DEMO_ACTION_BTN_STYLE}
           onClick={() => controller.toggleEdgeSlot('right-top')}
         >
-          Toggle Right Inspector
+          {lang === 'ko' ? '우측 인스펙터 토글' : 'Toggle Inspector'}
         </button>
       </div>
     </div>
   );
 };
 
-const ShaderPreviewPanel: React.FC<RedDokiaViewRenderProps> = () => (
-  <div style={DEMO_PANEL_ROOT_STYLE}>
-    <span style={DEMO_PILL_STYLE}>WGSL SHADER BUFFER</span>
-    <h3 style={DEMO_TITLE_STYLE}>PBRSurface.wgsl</h3>
-    <p style={DEMO_BODY_STYLE}>
-      Right-click any tab header for Split Right / Split Down, Pinning, Inline Rename, and Floating / Pop-out actions.
-    </p>
-  </div>
-);
+const ShaderPreviewPanel: React.FC<RedDokiaViewRenderProps> = () => {
+  const lang = useContext(LandingLangContext);
+  return (
+    <div style={DEMO_PANEL_ROOT_STYLE}>
+      <span style={DEMO_PILL_STYLE}>
+        {lang === 'ko' ? 'WGSL 셰이더' : 'WGSL SHADER'}
+      </span>
+      <h3 style={DEMO_TITLE_STYLE}>PBRSurface.wgsl</h3>
+      <p style={DEMO_BODY_STYLE}>
+        {lang === 'ko'
+          ? '탭을 우클릭하면 화면 분할, 탭 고정, 이름 변경, 외부 창 분리 메뉴를 바로 사용할 수 있습니다.'
+          : 'Right-click any tab for instant split, pin, inline rename, and window detach actions.'}
+      </p>
+    </div>
+  );
+};
 
 const InspectorPreviewPanel: React.FC<RedDokiaViewRenderProps> = ({
   width,
   height
-}) => (
-  <div style={DEMO_TOOL_ROOT_STYLE}>
-    <span style={DEMO_PILL_STYLE}>
-      INSPECTOR · {Math.round(width)} × {Math.round(height)} px
-    </span>
-    <h3 style={DEMO_TITLE_STYLE}>Material Properties</h3>
-    <p style={DEMO_BODY_STYLE}>
-      Protected CenterStage guarantees the central document workspace never collapses even when surrounding tool panels resize or close.
-    </p>
-  </div>
-);
+}) => {
+  const lang = useContext(LandingLangContext);
+  return (
+    <div style={DEMO_TOOL_ROOT_STYLE}>
+      <span style={DEMO_PILL_STYLE}>
+        INSPECTOR · {Math.round(width)} × {Math.round(height)} px
+      </span>
+      <h3 style={DEMO_TITLE_STYLE}>
+        {lang === 'ko' ? '머티리얼 속성' : 'Material Properties'}
+      </h3>
+      <p style={DEMO_BODY_STYLE}>
+        {lang === 'ko'
+          ? '주변 도구 패널을 모두 접거나 닫아도 중앙 작업 영역의 레이아웃은 안정적으로 유지됩니다.'
+          : 'Surrounding tool panels can fold or resize freely while the central workspace stays anchored.'}
+      </p>
+    </div>
+  );
+};
 
 const LANDING_DEMO_LAYOUT: RedDokiaLayoutSchema = {
   type: 'row',
@@ -430,7 +462,11 @@ export function LandingApp() {
           <div className="ld-container" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
             <div className="ld-eyebrow">
               <Sparkles size={13} />
-              <span>ZERO-UNMOUNT · 120FPS DIRECT-DOM · ZERO-CONFIG CSS</span>
+              <span>
+                {lang === 'ko'
+                  ? 'React 도킹 레이아웃 엔진'
+                  : 'React Docking Layout Engine'}
+              </span>
             </div>
 
             <h1 className="ld-hero-title">
@@ -441,16 +477,16 @@ export function LandingApp() {
 
             <p className="ld-hero-lead">
               {lang === 'ko'
-                ? '분할·도킹·플로팅·멀티 모니터 팝아웃 전환 중에도 캔버스와 에디터 인스턴스를 언마운트하지 않으며, 정적 버퍼 기반 120fps 리사이징과 외부 스타일 오염 없는 순수 스코프 CSS를 기본 내장합니다.'
-                : 'Preserve stateful WebGPU canvases and editors across splits, floating windows, and multi-monitor pop-outs with Zero-Unmount portals, 120fps Direct-DOM geometry solving, and zero-config scoped CSS.'}
+                ? '패널을 분할하고 플로팅 창이나 외부 모니터로 분리해도 작업 중인 화면과 상태는 그대로 유지됩니다. 별도의 스타일 설정 없이도 120fps로 부드럽게 반응하는 웹 워크스페이스를 구축하세요.'
+                : 'Split, float, or move panels to another monitor without ever losing canvas or editor state. Build fluid 120fps web workspaces in React with zero CSS setup.'}
             </p>
 
             <div className="ld-cta-row">
               <a href={examplesUrl} className="ld-btn-primary">
                 <span>
                   {lang === 'ko'
-                    ? '라이브 예제 플레이그라운드 (32종)'
-                    : 'Explore 32 Live Examples'}
+                    ? '라이브 예제 둘러보기'
+                    : 'Explore Live Examples'}
                 </span>
                 <ArrowRight size={16} />
               </a>
@@ -458,8 +494,8 @@ export function LandingApp() {
                 <BookOpen size={16} />
                 <span>
                   {lang === 'ko'
-                    ? '아키텍처 가이드 & API 문서'
-                    : 'Documentation & API'}
+                    ? '문서 및 API'
+                    : 'Documentation'}
                 </span>
               </a>
             </div>
@@ -474,13 +510,13 @@ export function LandingApp() {
                   <span className="ld-live-dot" aria-hidden="true" />
                   <span className="ld-preview-caption">
                     {lang === 'ko'
-                      ? '실시간 인터랙티브 워크벤치 프리뷰'
-                      : 'Live Interactive Workbench Sandbox'}
+                      ? '인터랙티브 프리뷰'
+                      : 'Interactive Preview'}
                   </span>
                   <span className="ld-preview-hint">
                     {lang === 'ko'
-                      ? '— 지금 바로 탭을 드래그하거나 경계선(Sash) 크기를 조절해 보세요'
-                      : '— Drag tabs or resize sashes directly below'}
+                      ? '— 탭을 드래그해 분할하거나 경계선을 움직여 크기를 조절해 보세요'
+                      : '— Drag any tab to dock, or resize panels directly below'}
                   </span>
                 </div>
 
@@ -503,7 +539,7 @@ export function LandingApp() {
                   </button>
                   <a href={examplesUrl} className="ld-mini-btn ld-mini-btn-accent">
                     <span>
-                      {lang === 'ko' ? '전체 플레이그라운드 열기' : 'Full Playground'}
+                      {lang === 'ko' ? '전체 예제 열기' : 'Open Playground'}
                     </span>
                     <ArrowRight size={13} />
                   </a>
@@ -511,13 +547,15 @@ export function LandingApp() {
               </div>
 
               <div className="ld-preview-canvas">
-                <RedDokiaGrid
-                  ref={demoCtrlRef}
-                  locale={lang}
-                  defaultThemeId={demoTheme}
-                  views={LANDING_DEMO_VIEWS}
-                  defaultLayout={LANDING_DEMO_LAYOUT}
-                />
+                <LandingLangContext.Provider value={lang}>
+                  <RedDokiaGrid
+                    ref={demoCtrlRef}
+                    locale={lang}
+                    defaultThemeId={demoTheme}
+                    views={LANDING_DEMO_VIEWS}
+                    defaultLayout={LANDING_DEMO_LAYOUT}
+                  />
+                </LandingLangContext.Provider>
               </div>
             </div>
           </div>
@@ -528,13 +566,13 @@ export function LandingApp() {
             <div className="ld-section-head">
               <h2 className="ld-section-title">
                 {lang === 'ko'
-                  ? '플래그십 쇼케이스 & 30단계 인터랙티브 커리큘럼'
-                  : 'Flagship Showcases & 30-Step Interactive Curriculum'}
+                  ? '실전 쇼케이스 & 30단계 가이드'
+                  : 'Interactive Showcases & 30-Step Guide'}
               </h2>
               <p className="ld-section-desc">
                 {lang === 'ko'
-                  ? '실전 프로덕션 워크벤치 데모와 기능별 단독 실행 가능한 4-File 소스 코드를 브라우저에서 즉시 검증할 수 있습니다.'
-                  : 'Inspect standalone 4-File source code alongside live quests and real-time layout telemetry.'}
+                  ? '실제 애플리케이션 구성을 담은 쇼케이스부터 개별 기능 예제까지, 동작하는 화면과 전체 소스 코드를 나란히 살펴보세요.'
+                  : 'Explore complete workspace demos and focused feature examples with live controls and full source code.'}
               </p>
             </div>
 
@@ -549,13 +587,13 @@ export function LandingApp() {
                 </div>
                 <h3 className="ld-card-title">
                   {lang === 'ko'
-                    ? 'WebGPU 3D 엔진 & WGSL 셰이더 스튜디오'
-                    : 'WebGPU 3D Engine & WGSL Studio'}
+                    ? 'WebGPU 3D & 셰이더 스튜디오'
+                    : 'WebGPU 3D & Shader Studio'}
                 </h3>
                 <p className="ld-card-body">
                   {lang === 'ko'
-                    ? '60fps 실시간 3D 뷰포트, Zero-Unmount 플로팅 분리, Slide-Over 하단 에셋 드로어, 동적 WGSL 탭 생성을 통합한 스튜디오 데모입니다.'
-                    : 'Production 3D tool layout featuring a live 60fps canvas, Zero-Unmount floating detach, Slide-Over asset drawer, and dynamic WGSL tabs.'}
+                    ? '실시간 3D 뷰포트를 끊김 없이 플로팅 창으로 분리하고, 오버레이 에셋 드로어와 동적 셰이더 탭을 조합한 그래픽스 툴 예제입니다.'
+                    : 'A 3D creative workspace with a persistent live viewport, slide-over asset drawer, and dynamic shader tabs.'}
                 </p>
                 <span className="ld-card-cta">
                   <span>{lang === 'ko' ? '데모 실행하기' : 'Launch Showcase'}</span>
@@ -573,13 +611,13 @@ export function LandingApp() {
                 </div>
                 <h3 className="ld-card-title">
                   {lang === 'ko'
-                    ? '차세대 AI 코드 IDE 워크벤치'
-                    : 'Next-Gen AI Code IDE Workbench'}
+                    ? 'AI 코드 에디터 워크벤치'
+                    : 'AI Code Editor Workbench'}
                 </h3>
                 <p className="ld-card-body">
                   {lang === 'ko'
-                    ? '이탤릭 프리뷰 탭 자동 승격, 미저장 Dirty 상태 추적, 우측 AI 코파일럿 드로어, 30단계 타임머신 Undo/Redo를 시연합니다.'
-                    : 'Full IDE workflow with italic preview tab promotion, dirty state tracking, Slide-Over AI Copilot drawer, and 30-step layout Undo/Redo.'}
+                    ? '프리뷰 탭 자동 전환, 미저장 표시, 슬라이드형 AI 어시스턴트 드로어, 레이아웃 실행 취소(Undo/Redo)를 갖춘 에디터 예제입니다.'
+                    : 'A modern code editor layout with preview tabs, unsaved indicators, an overlay AI assistant, and layout Undo/Redo.'}
                 </p>
                 <span className="ld-card-cta">
                   <span>{lang === 'ko' ? '데모 실행하기' : 'Launch Showcase'}</span>
@@ -597,13 +635,13 @@ export function LandingApp() {
                 </div>
                 <h3 className="ld-card-title">
                   {lang === 'ko'
-                    ? '단계별 마이크로 기능 튜토리얼'
-                    : 'Step-by-Step Micro Tutorials'}
+                    ? '단계별 핵심 기능 가이드'
+                    : 'Step-by-Step Feature Guide'}
                 </h3>
                 <p className="ld-card-body">
                   {lang === 'ko'
-                    ? '기초 분할부터 2D 코너 리사이즈, 탭 닫기 가드, OS 브라우저 팝아웃 포털, JSON 직렬화까지 한 번에 하나씩 학습합니다.'
-                    : 'Master every API from basic splits and 2D corner sashes to close guards, native OS pop-out windows, and JSON snapshots.'}
+                    ? '화면 분할과 크기 제약부터 탭 생명주기, 멀티 모니터 팝아웃, 레이아웃 저장까지 30개 예제로 차근차근 익힐 수 있습니다.'
+                    : 'Learn each capability one step at a time—from basic splits and constraints to multi-monitor pop-outs and JSON persistence.'}
                 </p>
                 <span className="ld-card-cta">
                   <span>{lang === 'ko' ? 'Step 01부터 시작' : 'Start Step 01'}</span>
@@ -618,12 +656,12 @@ export function LandingApp() {
           <div className="ld-container">
             <div className="ld-section-head">
               <h2 className="ld-section-title">
-                {lang === 'ko' ? '핵심 엔진 아키텍처' : 'Core Engine Architecture'}
+                {lang === 'ko' ? '핵심 설계 원칙' : 'Core Architecture'}
               </h2>
               <p className="ld-section-desc">
                 {lang === 'ko'
-                  ? '무거운 그래픽스 뷰포트와 대규모 도구 패널을 다루기 위해 밑바닥부터 설계된 4가지 불변 원칙입니다.'
-                  : 'Engineered from the ground up for stateful graphics viewports and dense developer toolchains.'}
+                  ? '복잡한 화면 전환에서도 상태 유지와 매끄러운 반응성을 보장하는 네 가지 기반 기술입니다.'
+                  : 'Four foundational design choices built for stateful canvases and dense multi-panel tools.'}
               </p>
             </div>
 
@@ -632,11 +670,15 @@ export function LandingApp() {
                 <div className="ld-icon-box">
                   <Layers size={18} />
                 </div>
-                <h3 className="ld-card-title">Zero-Unmount Portals</h3>
+                <h3 className="ld-card-title">
+                  {lang === 'ko'
+                    ? '끊김 없는 뷰 상태 유지'
+                    : 'Zero-Unmount View Portals'}
+                </h3>
                 <p className="ld-card-body">
                   {lang === 'ko'
-                    ? '트리 깊이가 바뀌거나 플로팅·팝아웃 창으로 이동해도 영구 호스트 DOM과 React 인스턴스가 절대 언마운트되지 않습니다.'
-                    : 'Persistent host DOM nodes keep WebGPU, WebGL, Iframe, and terminal instances alive across any tree mutation or pop-out.'}
+                    ? '패널 구조가 바뀌거나 플로팅·외부 창으로 이동해도 DOM 호스트와 React 인스턴스를 그대로 유지해 캔버스와 터미널 컨텍스트를 보존합니다.'
+                    : 'Persistent DOM hosts keep WebGPU canvases, iframes, and terminals alive across splits, floating windows, and pop-outs.'}
                 </p>
               </div>
 
@@ -644,11 +686,15 @@ export function LandingApp() {
                 <div className="ld-icon-box">
                   <Cpu size={18} />
                 </div>
-                <h3 className="ld-card-title">120fps Zero-Allocation</h3>
+                <h3 className="ld-card-title">
+                  {lang === 'ko'
+                    ? '120fps 저지연 리사이징'
+                    : '120fps Direct-DOM Resizing'}
+                </h3>
                 <p className="ld-card-body">
                   {lang === 'ko'
-                    ? '드래그 및 리사이즈 핫 패스에서 임시 객체 생성을 배제하고 재사용 버퍼와 Direct-DOM 스타일 갱신으로 GC 끊김을 차단합니다.'
-                    : 'Reusable TypedArray and geometry scratch buffers eliminate per-frame heap allocations during high-frequency sash resizing.'}
+                    ? '드래그 구간에서 불필요한 메모리 할당과 React 리렌더링을 배제하고, 재사용 버퍼와 직접 DOM 갱신으로 매끄러운 리사이징을 구현합니다.'
+                    : 'Pre-allocated geometry buffers and direct DOM updates eliminate React re-renders and GC pauses while dragging sashes.'}
                 </p>
               </div>
 
@@ -656,11 +702,15 @@ export function LandingApp() {
                 <div className="ld-icon-box">
                   <ShieldCheck size={18} />
                 </div>
-                <h3 className="ld-card-title">Protected CenterStage</h3>
+                <h3 className="ld-card-title">
+                  {lang === 'ko'
+                    ? '흔들리지 않는 중앙 작업 영역'
+                    : 'Protected Center Workspace'}
+                </h3>
                 <p className="ld-card-body">
                   {lang === 'ko'
-                    ? '모든 문서 탭을 닫거나 외곽 패널을 접어도 중앙 메인 스테이지는 붕괴되지 않으며 5-Slot Slide-Over 드로어를 지원합니다.'
-                    : 'Central document workspaces remain structurally protected while 5 peripheral EdgeSlots toggle between docked and overlay drawers.'}
+                    ? '문서 탭을 모두 닫거나 사이드바를 여닫아도 중심 작업 공간이 사라지지 않으며, 5개 외곽 슬롯을 도킹 모드와 오버레이 드로어로 유연하게 전환합니다.'
+                    : 'Your primary canvas or editor stays structurally anchored while 5 peripheral slots switch seamlessly between docked panels and slide-over drawers.'}
                 </p>
               </div>
 
@@ -668,11 +718,15 @@ export function LandingApp() {
                 <div className="ld-icon-box">
                   <LayoutGrid size={18} />
                 </div>
-                <h3 className="ld-card-title">Zero-Config Scoped CSS</h3>
+                <h3 className="ld-card-title">
+                  {lang === 'ko'
+                    ? '별도 설정 없는 스코프 스타일'
+                    : 'Zero-Config Scoped CSS'}
+                </h3>
                 <p className="ld-card-body">
                   {lang === 'ko'
-                    ? 'Tailwind 등 외부 프레임워크 의존성 없이 패키지 import 즉시 격리된 .rd-* 스타일과 CSS 변수 테마 토큰이 자동 주입됩니다.'
-                    : 'Pure scoped .rd-* stylesheets auto-inject at the top of document.head with zero host CSS pollution and full CSS variable theming.'}
+                    ? '외부 CSS 프레임워크 없이 컴포넌트만 불러오면 격리된 스타일과 테마 변수가 자동 적용되어 기존 앱 스타일과 충돌하지 않습니다.'
+                    : 'Scoped styles and CSS theme tokens inject automatically on import—no extra stylesheet setup and no style bleed into your app.'}
                 </p>
               </div>
             </div>
@@ -684,13 +738,13 @@ export function LandingApp() {
             <div className="ld-section-head">
               <h2 className="ld-section-title">
                 {lang === 'ko'
-                  ? '선언형 4-File 아키텍처 빠른 시작'
-                  : 'Declarative 4-File Quick Start'}
+                  ? '선언형 스키마로 빠르게 시작하기'
+                  : 'Quick Start with Declarative Schemas'}
               </h2>
               <p className="ld-section-desc">
                 {lang === 'ko'
-                  ? '레이아웃 토폴로지, 뷰 메타데이터, 패널 UI, 워크벤치 조립을 명확히 분리하여 유지보수성을 극대화합니다.'
-                  : 'Clean separation between pure layout topology, view metadata registries, panel components, and workbench assembly.'}
+                  ? '레이아웃 구조, 뷰 등록, 패널 UI, 워크벤치 조립을 네 개의 파일로 깔끔하게 나누어 규모가 커져도 코드를 명확하게 관리할 수 있습니다.'
+                  : 'Separate layout structure, view metadata, panel components, and workbench setup cleanly from day one.'}
               </p>
             </div>
 

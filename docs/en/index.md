@@ -4,27 +4,25 @@ layout: home
 hero:
   name: "RedDokia"
   text: "Modern Docking Layout Engine for Web Workspaces"
-  tagline: "Protected CenterStage · IntelliJ 4-Corner EdgeBar · 120fps Direct-DOM · Zero-Unmount View Layer"
+  tagline: "Stateful view portals, 120fps resizing, and multi-window docking for modern React workspaces."
   actions:
     - theme: brand
-      text: "Getting Started →"
-      link: /en/03_GETTING_STARTED_AND_API_GUIDE
-    - theme: alt
-      text: "Core Architecture"
-      link: /en/02_CORE_ENGINE_ARCHITECTURE_SPEC
-    - theme: alt
-      text: "API Reference (TypeDoc)"
+      text: "API Reference (TypeDoc) →"
       link: /en/api/
+    - theme: alt
+      text: "Live Examples"
+      link: ../../examples/
+      target: _self
 
 features:
-  - title: "Protected CenterStage & 5-Zone EdgeBar"
-    details: "Your main editor or 3D viewport never collapses. Instantly switch all 5 Edge slots (L-TOP, L-BTM, R-TOP, R-BTM, Bottom) between Grid Push and Slide-Over Drawer modes."
-  - title: "Zero-Unmount Flattened View Layer"
-    details: "Preserve heavy stateful views—WebGPU 3D viewports, iframes, and Xterm.js terminals—with zero React unmounts across splits, docking, floating windows, drawers, and OS pop-outs."
-  - title: "120fps Direct-DOM & Axis-Aware Constraints"
-    details: "Static TypedArray scratch buffers and per-view/group minWidth, maxWidth, minHeight, and maxHeight constraint solvers guarantee GC-free 120fps Sash resizing."
-  - title: "Tactile UX & Zero-Config Scoped CSS"
-    details: "Ships with a 5-Zone Dock Compass, Alt tear-off, Escape drag cancel, MRU tab focus, bulk tab close, 30-step layout Undo/Redo, and built-in EN/KO locales—with auto-injected CSS."
+  - title: "Protected Center Workspace & 5 Edge Slots"
+    details: "Keep your main editor or 3D viewport anchored at all times while switching 5 peripheral tool slots between docked splits and slide-over drawers."
+  - title: "Zero-Unmount View Portals"
+    details: "Move WebGPU canvases, iframes, and terminals across splits, floating windows, drawers, and OS pop-outs without triggering React unmounts."
+  - title: "120fps Resizing & Precision Constraints"
+    details: "Zero-allocation geometry solving and direct DOM updates deliver smooth 120fps sash dragging with per-panel min/max and fixed-size constraints."
+  - title: "Polished Docking UX & Scoped CSS"
+    details: "Built-in 5-zone dock compass, preview and pinned tabs, layout Undo/Redo, and EN/KO localization—styled automatically with isolated CSS variables."
 ---
 
 ## Quick Start
