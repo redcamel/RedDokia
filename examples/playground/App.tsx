@@ -40,6 +40,7 @@ import {
   type CurriculumStepItem,
   type ExampleCategory
 } from './curriculumRegistry';
+import { RedDokiaLogo } from '../common/RedDokiaLogo';
 
 type CategoryFilter = 'all' | ExampleCategory;
 
@@ -431,6 +432,7 @@ export function App() {
 
             <a
               href={import.meta.env.BASE_URL}
+              aria-label="RedDokia"
               title={
                 pgLang === 'ko'
                   ? 'RedDokia 홈으로 이동'
@@ -438,8 +440,7 @@ export function App() {
               }
               className="pg-brand"
             >
-              <Sparkles size={16} className="pg-key-icon" />
-              <span>RedDokia</span>
+              <RedDokiaLogo height={20} />
             </a>
           </div>
 

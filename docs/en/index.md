@@ -5,6 +5,9 @@ hero:
   name: "RedDokia"
   text: "Modern Docking Layout Engine for Web Workspaces"
   tagline: "Stateful view portals, 120fps resizing, and multi-window docking for modern React workspaces."
+  image:
+    src: /logo-mark.svg
+    alt: RedDokia
   actions:
     - theme: brand
       text: "API Reference (TypeDoc) →"

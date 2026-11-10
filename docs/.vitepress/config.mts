@@ -86,6 +86,12 @@ export default defineConfig({
     ['link', { rel: 'icon', type: 'image/svg+xml', href: `${rootBase}favicon.svg` }]
   ],
   themeConfig: {
+    siteTitle: false,
+    logo: {
+      dark: '/logo-dark.svg',
+      light: '/logo-light.svg',
+      alt: 'RedDokia'
+    },
     search: {
       provider: 'local'
     },

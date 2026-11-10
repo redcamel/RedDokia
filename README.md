@@ -1,4 +1,4 @@
-# RedDokia
+# <picture><source media="(prefers-color-scheme: dark)" srcset="./public/logo-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./public/logo-light.svg"><img alt="RedDokia" src="./public/logo-dark.svg" height="36"></picture>
 
 전문가용 웹 워크스페이스를 위한 React 도킹 레이아웃 엔진입니다.
 패널을 분할하거나 플로팅·외부 창으로 분리해도 화면 상태를 그대로 유지하며, 별도 스타일 설정 없이 바로 사용할 수 있습니다.

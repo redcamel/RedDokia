@@ -22,6 +22,7 @@ import {
   type RedDokiaViewRenderProps,
   type RedDokiaViewSchema
 } from 'reddokia';
+import { RedDokiaLogo } from '../common/RedDokiaLogo';
 
 type LandingLang = 'ko' | 'en';
 type QuickStartTabId = 'layoutSchema.ts' | 'viewsSchema.ts' | 'panels.tsx' | 'index.tsx';
@@ -397,13 +398,13 @@ export function LandingApp() {
 
   return (
     <div className="ld-page">
+      <div className="ld-backdrop" aria-hidden="true" />
 
       <header className="ld-header">
         <div className="ld-container ld-header-inner">
           <div className="ld-brand-group">
-            <a href={baseUrl} className="ld-brand">
-              <Sparkles size={18} className="ld-key-icon" />
-              <span>RedDokia</span>
+            <a href={baseUrl} className="ld-brand" aria-label="RedDokia">
+              <RedDokiaLogo height={24} />
             </a>
             <span className="ld-version-pill">v1.0</span>
           </div>
@@ -504,58 +505,60 @@ export function LandingApp() {
 
         <section className="ld-preview-section">
           <div className="ld-container">
-            <div className="ld-preview-shell">
-              <div className="ld-preview-toolbar">
-                <div className="ld-preview-toolbar-left">
-                  <span className="ld-live-dot" aria-hidden="true" />
-                  <span className="ld-preview-caption">
-                    {lang === 'ko'
-                      ? '인터랙티브 프리뷰'
-                      : 'Interactive Preview'}
-                  </span>
-                  <span className="ld-preview-hint">
-                    {lang === 'ko'
-                      ? '— 탭을 드래그해 분할하거나 경계선을 움직여 크기를 조절해 보세요'
-                      : '— Drag any tab to dock, or resize panels directly below'}
-                  </span>
-                </div>
-
-                <div className="ld-preview-toolbar-right">
-                  <button
-                    type="button"
-                    onClick={toggleDemoTheme}
-                    className="ld-mini-btn"
-                  >
-                    <SunMoon size={13} />
-                    <span>{demoTheme === 'dark' ? 'Light' : 'Dark'}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => demoCtrlRef.current?.resetLayout()}
-                    className="ld-mini-btn"
-                  >
-                    <RotateCcw size={13} />
-                    <span>Reset</span>
-                  </button>
-                  <a href={examplesUrl} className="ld-mini-btn ld-mini-btn-accent">
-                    <span>
-                      {lang === 'ko' ? '전체 예제 열기' : 'Open Playground'}
+            <div className="ld-preview-stage">
+              <div className="ld-preview-shell">
+                <div className="ld-preview-toolbar">
+                  <div className="ld-preview-toolbar-left">
+                    <span className="ld-live-dot" aria-hidden="true" />
+                    <span className="ld-preview-caption">
+                      {lang === 'ko'
+                        ? '인터랙티브 프리뷰'
+                        : 'Interactive Preview'}
                     </span>
-                    <ArrowRight size={13} />
-                  </a>
-                </div>
-              </div>
+                    <span className="ld-preview-hint">
+                      {lang === 'ko'
+                        ? '— 탭을 드래그해 분할하거나 경계선을 움직여 크기를 조절해 보세요'
+                        : '— Drag any tab to dock, or resize panels directly below'}
+                    </span>
+                  </div>
 
-              <div className="ld-preview-canvas">
-                <LandingLangContext.Provider value={lang}>
-                  <RedDokiaGrid
-                    ref={demoCtrlRef}
-                    locale={lang}
-                    defaultThemeId={demoTheme}
-                    views={LANDING_DEMO_VIEWS}
-                    defaultLayout={LANDING_DEMO_LAYOUT}
-                  />
-                </LandingLangContext.Provider>
+                  <div className="ld-preview-toolbar-right">
+                    <button
+                      type="button"
+                      onClick={toggleDemoTheme}
+                      className="ld-mini-btn"
+                    >
+                      <SunMoon size={13} />
+                      <span>{demoTheme === 'dark' ? 'Light' : 'Dark'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => demoCtrlRef.current?.resetLayout()}
+                      className="ld-mini-btn"
+                    >
+                      <RotateCcw size={13} />
+                      <span>Reset</span>
+                    </button>
+                    <a href={examplesUrl} className="ld-mini-btn ld-mini-btn-accent">
+                      <span>
+                        {lang === 'ko' ? '전체 예제 열기' : 'Open Playground'}
+                      </span>
+                      <ArrowRight size={13} />
+                    </a>
+                  </div>
+                </div>
+
+                <div className="ld-preview-canvas">
+                  <LandingLangContext.Provider value={lang}>
+                    <RedDokiaGrid
+                      ref={demoCtrlRef}
+                      locale={lang}
+                      defaultThemeId={demoTheme}
+                      views={LANDING_DEMO_VIEWS}
+                      defaultLayout={LANDING_DEMO_LAYOUT}
+                    />
+                  </LandingLangContext.Provider>
+                </div>
               </div>
             </div>
           </div>

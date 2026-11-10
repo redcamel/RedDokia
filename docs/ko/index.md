@@ -5,6 +5,9 @@ hero:
   name: "RedDokia"
   text: "전문가용 웹 워크스페이스를 위한 도킹 레이아웃 엔진"
   tagline: "화면 분할·플로팅·멀티 모니터 전환에도 상태를 그대로 유지하는 고성능 React 레이아웃 엔진"
+  image:
+    src: /logo-mark.svg
+    alt: RedDokia
   actions:
     - theme: brand
       text: "API 레퍼런스 (TypeDoc) →"

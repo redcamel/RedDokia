@@ -1,7 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="14" fill="#12151E"/>
-  <rect x="2" y="2" width="60" height="60" rx="12" stroke="#283044" stroke-width="2"/>
-  <rect x="10" y="10" width="15" height="44" rx="4" fill="#1E2434" stroke="#fdb48d" stroke-width="2"/>
-  <rect x="29" y="10" width="25" height="26" rx="4" fill="#1A2236" stroke="#4C86F7" stroke-width="2"/>
-  <rect x="29" y="40" width="25" height="14" rx="4" fill="#181D29" stroke="#3B455E" stroke-width="2"/>
+  <defs>
+    <linearGradient id="rd-dock" x1="10" y1="13" x2="53" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38496B"/>
+      <stop offset="100%" stop-color="#232F47"/>
+    </linearGradient>
+    <linearGradient id="rd-portal" x1="27" y1="9" x2="55" y2="37" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF4D4D"/>
+      <stop offset="100%" stop-color="#FD9A6C"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="#111622"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="13.5" stroke="#2B3752" stroke-width="3"/>
+  <path d="M10 19C10 15.6863 12.6863 13 16 13H32V31C32 32.6569 33.3431 34 35 34H53V48C53 51.3137 50.3137 54 47 54H16C12.6863 54 10 51.3137 10 48V19Z" fill="url(#rd-dock)" stroke="#4D628C" stroke-width="2"/>
+  <path d="M18 38V45H25" stroke="#94A3B8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="25" y="11" width="29" height="29" rx="8" fill="#0B0E17" fill-opacity="0.45"/>
+  <rect x="27" y="9" width="28" height="28" rx="7.5" fill="url(#rd-portal)"/>
+  <rect x="27.75" y="9.75" width="26.5" height="26.5" rx="6.75" stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="1.5"/>
+  <rect x="33" y="15" width="12" height="4" rx="2" fill="#FFFFFF" fill-opacity="0.94"/>
 </svg>

@@ -3,15 +3,22 @@
 :root {
   --ld-font-sans: "Pretendard Variable", Pretendard, "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --ld-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --ld-bg: #0B0D12;
-  --ld-surface: #121620;
-  --ld-surface-elevated: #171C28;
+  --ld-bg: #080A10;
+  --ld-surface: #111622;
+  --ld-surface-elevated: #171D2C;
   --ld-border: rgba(255, 255, 255, 0.09);
   --ld-border-strong: rgba(255, 255, 255, 0.17);
   --ld-text-main: #F4F7FC;
   --ld-text-body: #CAD3E3;
   --ld-text-muted: #98A3B8;
   --ld-key: #fdb48d;
+  --in-oklab: ;
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --in-oklab: in oklab;
+  }
 }
 
 *,
@@ -65,21 +72,86 @@ kbd {
 }
 
 .ld-page {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   background-color: var(--ld-bg);
   background-image:
-    radial-gradient(rgba(255, 255, 255, 0.065) 1px, transparent 1px),
     radial-gradient(
-      ellipse 68% 360px at 50% 0%,
-      rgba(255, 255, 255, 0.065) 0%,
-      rgba(253, 180, 141, 0.05) 38%,
-      rgba(53, 116, 240, 0.03) 70%,
-      transparent 100%
+      ellipse 72% 460px at 50% 66% var(--in-oklab),
+      rgba(53, 116, 240, 0.075) 0%,
+      rgba(253, 180, 141, 0.035) 45%,
+      transparent 78%
+    ),
+    linear-gradient(
+      180deg var(--in-oklab),
+      #06080E 0%,
+      #0A0D16 42%,
+      #080A11 100%
     );
-  background-size: 20px 20px, 100% 100%;
-  background-repeat: repeat, no-repeat;
+}
+
+/* Layered volumetric aurora & radial-masked dot matrix */
+.ld-backdrop {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: min(1320px, 100%);
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(
+      ellipse 80% 580px at 50% -8% var(--in-oklab),
+      rgba(56, 118, 246, 0.25) 0%,
+      rgba(39, 76, 178, 0.12) 44%,
+      transparent 76%
+    ),
+    radial-gradient(
+      ellipse 46% 430px at 24% 10% var(--in-oklab),
+      rgba(253, 180, 141, 0.16) 0%,
+      rgba(253, 180, 141, 0.045) 48%,
+      transparent 74%
+    ),
+    radial-gradient(
+      ellipse 48% 450px at 78% 15% var(--in-oklab),
+      rgba(45, 212, 191, 0.13) 0%,
+      rgba(56, 189, 248, 0.04) 50%,
+      transparent 76%
+    );
+}
+
+.ld-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.13) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(
+    ellipse 68% 540px at 50% 18%,
+    #000 16%,
+    rgba(0, 0, 0, 0.42) 56%,
+    transparent 88%
+  );
+  mask-image: radial-gradient(
+    ellipse 68% 540px at 50% 18%,
+    #000 16%,
+    rgba(0, 0, 0, 0.42) 56%,
+    transparent 88%
+  );
+}
+
+.ld-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 320px;
+  background-image: radial-gradient(
+    ellipse 40% 210px at 50% 0% var(--in-oklab),
+    rgba(255, 255, 255, 0.09) 0%,
+    transparent 78%
+  );
 }
 
 .ld-container {
@@ -317,16 +389,62 @@ kbd {
 
 /* Live Preview */
 .ld-preview-section {
-  padding: 12px 0 56px;
+  padding: 12px 0 60px;
+}
+
+.ld-preview-stage {
+  position: relative;
+  isolation: isolate;
+}
+
+.ld-preview-stage::before {
+  content: "";
+  position: absolute;
+  inset: -32px -20px -38px;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 32px;
+  background-image:
+    radial-gradient(
+      ellipse 56% 68% at 28% 36% var(--in-oklab),
+      rgba(253, 180, 141, 0.16) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 60% 72% at 72% 48% var(--in-oklab),
+      rgba(56, 118, 246, 0.2) 0%,
+      rgba(45, 212, 191, 0.08) 46%,
+      transparent 74%
+    );
+  filter: blur(36px);
+}
+
+.ld-preview-stage::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 1px;
+  z-index: 2;
+  pointer-events: none;
+  background-image: linear-gradient(
+    90deg var(--in-oklab),
+    transparent 0%,
+    rgba(253, 180, 141, 0.68) 35%,
+    rgba(96, 165, 250, 0.62) 68%,
+    transparent 100%
+  );
 }
 
 .ld-preview-shell {
   border-radius: 14px;
   background-color: var(--ld-surface);
-  border: 1px solid var(--ld-border-strong);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 28px 64px -16px rgba(0, 0, 0, 0.78);
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 12px 28px -8px rgba(0, 0, 0, 0.55),
+    0 34px 80px -18px rgba(2, 5, 14, 0.88);
   overflow: hidden;
 }
 
@@ -422,8 +540,25 @@ kbd {
 
 /* Feature Grid & Cards */
 .ld-section {
-  padding: 44px 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  position: relative;
+  padding: 46px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.ld-section::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 16%;
+  right: 16%;
+  height: 1px;
+  pointer-events: none;
+  background-image: linear-gradient(
+    90deg var(--in-oklab),
+    transparent 0%,
+    rgba(255, 255, 255, 0.16) 50%,
+    transparent 100%
+  );
 }
 
 .ld-section-head {
@@ -479,16 +614,28 @@ kbd {
   padding: 20px;
   border-radius: 12px;
   background-color: var(--ld-surface);
+  background-image: linear-gradient(
+    180deg var(--in-oklab),
+    rgba(25, 32, 48, 0.78) 0%,
+    rgba(15, 19, 30, 0.88) 100%
+  );
   border: 1px solid var(--ld-border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 14px 34px -18px rgba(0, 0, 0, 0.65);
   display: flex;
   flex-direction: column;
   gap: 10px;
-  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
 }
 
 .ld-card-link:hover {
   background-color: var(--ld-surface-elevated);
   border-color: rgba(253, 180, 141, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 18px 40px -16px rgba(0, 0, 0, 0.78),
+    0 0 28px -10px rgba(253, 180, 141, 0.18);
   transform: translateY(-2px);
 }
 
