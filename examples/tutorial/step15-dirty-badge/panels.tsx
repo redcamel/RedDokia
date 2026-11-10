@@ -1,28 +1,21 @@
 import React from 'react';
 import type { RedDokiaViewRenderProps } from 'reddokia';
+import { panelStyles } from '../../components/panelStyles';
 
-const rootStyle: React.CSSProperties = {
-  height: '100%',
-  boxSizing: 'border-box',
-  padding: 20,
-  background: 'var(--rd-editor-bg)',
-  color: 'var(--rd-text-main)',
-  display: 'flex',
-  flexDirection: 'column',
-  gap: 16,
-  overflow: 'auto'
+const pillDirtyStyle: React.CSSProperties = {
+  ...panelStyles.pill,
+  color: 'var(--rd-accent-teal)'
 };
 
-const btnStyle: React.CSSProperties = {
-  minHeight: 34,
-  padding: '8px 14px',
-  borderRadius: 8,
-  border: '1px solid var(--rd-border)',
-  background: 'var(--rd-group-header-bg)',
-  color: 'var(--rd-text-main)',
-  fontSize: 13,
-  fontWeight: 600,
-  cursor: 'pointer'
+const pillSavedStyle: React.CSSProperties = {
+  ...panelStyles.pill,
+  color: 'var(--rd-text-muted)'
+};
+
+const saveCleanBtnStyle: React.CSSProperties = {
+  ...panelStyles.btn,
+  borderColor: 'var(--rd-border)',
+  color: 'var(--rd-text-muted)'
 };
 
 export const DirtyDocPanel: React.FC<RedDokiaViewRenderProps> = ({ viewSpec, controller }) => {
@@ -30,46 +23,18 @@ export const DirtyDocPanel: React.FC<RedDokiaViewRenderProps> = ({ viewSpec, con
   const isDirty = Boolean(viewSpec?.dirty);
 
   return (
-    <div style={rootStyle}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-          <span
-            style={{
-              fontSize: 18,
-              fontWeight: 700,
-              letterSpacing: '-0.015em',
-              lineHeight: 1.35
-            }}
-          >
-            AppConfig.json
-          </span>
-          <span
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              minHeight: 26,
-              boxSizing: 'border-box',
-              padding: '4px 10px',
-              borderRadius: 999,
-              border: '1px solid var(--rd-border)',
-              fontFamily: 'var(--rd-font-mono)',
-              fontSize: 12,
-              fontWeight: 600,
-              color: isDirty ? 'var(--rd-accent-teal)' : 'var(--rd-text-muted)'
-            }}
-          >
+    <div style={panelStyles.root}>
+      <div style={panelStyles.rowBetween}>
+        <div style={panelStyles.row}>
+          <span style={panelStyles.title}>AppConfig.json</span>
+          <span style={isDirty ? pillDirtyStyle : pillSavedStyle}>
             {isDirty ? '● Unsaved' : '✓ Saved'}
           </span>
         </div>
         <button
           type="button"
           onClick={() => controller.setViewDirty('dirty-doc', false)}
-          style={{
-            ...btnStyle,
-            borderColor: isDirty ? 'var(--rd-accent)' : 'var(--rd-border)',
-            background: isDirty ? 'var(--rd-accent)' : 'var(--rd-group-header-bg)',
-            color: isDirty ? '#ffffff' : 'var(--rd-text-muted)'
-          }}
+          style={isDirty ? panelStyles.btnPrimary : saveCleanBtnStyle}
         >
           Save Changes
         </button>
@@ -81,19 +46,7 @@ export const DirtyDocPanel: React.FC<RedDokiaViewRenderProps> = ({ viewSpec, con
           setContent(e.target.value);
           controller.setViewDirty('dirty-doc', true);
         }}
-        style={{
-          flex: 1,
-          minHeight: 110,
-          padding: '14px 16px',
-          borderRadius: 10,
-          border: '1px solid var(--rd-border)',
-          background: 'var(--rd-panel-bg)',
-          color: 'var(--rd-text-main)',
-          fontFamily: 'var(--rd-font-mono)',
-          fontSize: 13,
-          lineHeight: 1.65,
-          resize: 'none'
-        }}
+        style={panelStyles.textarea}
       />
     </div>
   );
@@ -102,29 +55,31 @@ export const DirtyDocPanel: React.FC<RedDokiaViewRenderProps> = ({ viewSpec, con
 export const DiagnosticsBadgePanel: React.FC<RedDokiaViewRenderProps> = ({ viewSpec, controller }) => {
   const count = typeof viewSpec?.badge === 'number' ? viewSpec.badge : Number(viewSpec?.badge || 0);
   return (
-    <div style={rootStyle}>
-      <div
-        style={{
-          fontSize: 18,
-          fontWeight: 700,
-          letterSpacing: '-0.015em',
-          lineHeight: 1.35,
-          fontVariantNumeric: 'tabular-nums'
-        }}
-      >
-        Live Tab Badge Count: {count}
-      </div>
-      <div style={{ fontSize: 14, color: 'var(--rd-text-muted)', lineHeight: 1.6 }}>
+    <div style={panelStyles.root}>
+      <div style={panelStyles.title}>Live Tab Badge Count: {count}</div>
+      <div style={panelStyles.body}>
         Update tab notification badges dynamically via controller.updateView(&apos;dirty-problems&apos;, &#123; badge &#125;).
       </div>
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-        <button type="button" onClick={() => controller.updateView('dirty-problems', { badge: count + 1 })} style={btnStyle}>
+      <div style={panelStyles.row}>
+        <button
+          type="button"
+          onClick={() => controller.updateView('dirty-problems', { badge: count + 1 })}
+          style={panelStyles.btn}
+        >
           +1 Diagnostic
         </button>
-        <button type="button" onClick={() => controller.updateView('dirty-problems', { badge: count + 5 })} style={btnStyle}>
+        <button
+          type="button"
+          onClick={() => controller.updateView('dirty-problems', { badge: count + 5 })}
+          style={panelStyles.btn}
+        >
           +5 Warnings
         </button>
-        <button type="button" onClick={() => controller.updateView('dirty-problems', { badge: '' })} style={btnStyle}>
+        <button
+          type="button"
+          onClick={() => controller.updateView('dirty-problems', { badge: '' })}
+          style={panelStyles.btn}
+        >
           Clear Badge
         </button>
       </div>

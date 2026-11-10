@@ -1,29 +1,20 @@
 import React from 'react';
 import type { RedDokiaViewRenderProps } from 'reddokia';
+import { panelStyles } from '../../components/panelStyles';
 
-const rootStyle: React.CSSProperties = {
-  height: '100%',
-  boxSizing: 'border-box',
-  padding: 20,
-  background: 'var(--rd-editor-bg)',
-  color: 'var(--rd-text-main)',
-  display: 'flex',
-  flexDirection: 'column',
-  gap: 16,
-  overflow: 'auto'
+const pillPinnedStyle: React.CSSProperties = {
+  ...panelStyles.pill,
+  color: 'var(--rd-accent-teal)'
 };
 
-const badgeBaseStyle: React.CSSProperties = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  minHeight: 26,
-  boxSizing: 'border-box',
-  padding: '4px 10px',
-  borderRadius: 999,
-  border: '1px solid var(--rd-border)',
-  fontFamily: 'var(--rd-font-mono)',
-  fontSize: 12,
-  fontWeight: 600
+const pillMutedStyle: React.CSSProperties = {
+  ...panelStyles.pill,
+  color: 'var(--rd-text-muted)'
+};
+
+const unpinBtnStyle: React.CSSProperties = {
+  ...panelStyles.btn,
+  borderColor: 'var(--rd-accent)'
 };
 
 export const PinnedTabsPanel: React.FC<RedDokiaViewRenderProps> = ({
@@ -35,75 +26,30 @@ export const PinnedTabsPanel: React.FC<RedDokiaViewRenderProps> = ({
   const isClosable = viewSpec?.closable !== false;
 
   return (
-    <div style={rootStyle}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
-        <span
-          style={{
-            fontSize: 18,
-            fontWeight: 700,
-            letterSpacing: '-0.015em',
-            lineHeight: 1.35
-          }}
-        >
-          {viewSpec?.title ?? viewId}
-        </span>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <span
-            style={{
-              ...badgeBaseStyle,
-              color: isPinned ? 'var(--rd-accent-teal)' : 'var(--rd-text-muted)'
-            }}
-          >
+    <div style={panelStyles.root}>
+      <div style={panelStyles.rowBetween}>
+        <span style={panelStyles.title}>{viewSpec?.title ?? viewId}</span>
+        <div style={panelStyles.row}>
+          <span style={isPinned ? pillPinnedStyle : pillMutedStyle}>
             pinned: {String(isPinned)}
           </span>
-          <span
-            style={{
-              ...badgeBaseStyle,
-              color: 'var(--rd-text-muted)'
-            }}
-          >
-            closable: {String(isClosable)}
-          </span>
+          <span style={pillMutedStyle}>closable: {String(isClosable)}</span>
         </div>
       </div>
 
-      <div style={{ fontSize: 14, color: 'var(--rd-text-muted)', lineHeight: 1.6 }}>
+      <div style={panelStyles.body}>
         Pinned tabs anchor to the left side of the tab bar and resist bulk-close operations. Hover the tab strip and roll your mouse wheel to scroll horizontally across overflowing tabs.
       </div>
 
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+      <div style={panelStyles.row}>
         <button
           type="button"
           onClick={() => controller.togglePinView(viewId)}
-          style={{
-            minHeight: 34,
-            padding: '8px 14px',
-            borderRadius: 8,
-            border: '1px solid var(--rd-accent)',
-            background: isPinned ? 'var(--rd-group-header-bg)' : 'var(--rd-accent)',
-            color: isPinned ? 'var(--rd-text-main)' : '#ffffff',
-            fontSize: 13,
-            fontWeight: 600,
-            cursor: 'pointer'
-          }}
+          style={isPinned ? unpinBtnStyle : panelStyles.btnPrimary}
         >
           {isPinned ? 'Unpin Current Tab' : 'Pin Current Tab'}
         </button>
-        <button
-          type="button"
-          onClick={() => controller.resetLayout()}
-          style={{
-            minHeight: 34,
-            padding: '8px 14px',
-            borderRadius: 8,
-            border: '1px solid var(--rd-border)',
-            background: 'var(--rd-panel-bg)',
-            color: 'var(--rd-text-main)',
-            fontSize: 13,
-            fontWeight: 600,
-            cursor: 'pointer'
-          }}
-        >
+        <button type="button" onClick={() => controller.resetLayout()} style={panelStyles.btn}>
           Reset All 8 Tabs
         </button>
       </div>

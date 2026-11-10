@@ -1,56 +1,24 @@
 import React, { useState } from 'react';
 import type { RedDokiaViewRenderProps } from 'reddokia';
+import { panelStyles } from '../../components/panelStyles';
 
-const wrapStyle: React.CSSProperties = {
-  height: '100%',
-  boxSizing: 'border-box',
-  padding: 18,
-  background: 'var(--rd-editor-bg)',
-  color: 'var(--rd-text-main)',
-  display: 'flex',
-  flexDirection: 'column',
-  gap: 14,
-  overflow: 'auto',
-  fontSize: 14,
-  lineHeight: 1.6
+const snapshotTextareaStyle: React.CSSProperties = {
+  ...panelStyles.textarea,
+  minHeight: 160
 };
 
-const titleStyle: React.CSSProperties = {
-  fontSize: 18,
-  fontWeight: 700,
-  letterSpacing: '-0.015em',
-  lineHeight: 1.35,
-  color: 'var(--rd-accent-teal)'
+const startBtnStyle: React.CSSProperties = {
+  ...panelStyles.btn,
+  alignSelf: 'flex-start'
 };
 
-const subHeadingStyle: React.CSSProperties = {
-  fontSize: 16,
-  fontWeight: 600,
-  lineHeight: 1.4,
+const mutedMonoCardStyle: React.CSSProperties = {
+  ...panelStyles.monoCard,
+  color: 'var(--rd-text-muted)'
+};
+
+const mainTextStyle: React.CSSProperties = {
   color: 'var(--rd-text-main)'
-};
-
-const cardStyle: React.CSSProperties = {
-  padding: '14px 16px',
-  borderRadius: 10,
-  background: 'var(--rd-panel-bg)',
-  border: '1px solid var(--rd-border)',
-  fontFamily: 'var(--rd-font-mono)',
-  fontSize: 13,
-  lineHeight: 1.65,
-  fontVariantNumeric: 'tabular-nums'
-};
-
-const btnStyle: React.CSSProperties = {
-  minHeight: 35,
-  padding: '8px 14px',
-  borderRadius: 8,
-  border: '1px solid var(--rd-border)',
-  background: 'var(--rd-group-header-bg)',
-  color: 'var(--rd-text-main)',
-  cursor: 'pointer',
-  fontSize: 13,
-  fontWeight: 600
 };
 
 export const SnapSerializerPanel: React.FC<RedDokiaViewRenderProps> = ({ controller }) => {
@@ -73,63 +41,42 @@ export const SnapSerializerPanel: React.FC<RedDokiaViewRenderProps> = ({ control
   };
 
   return (
-    <div style={wrapStyle}>
-      <div style={titleStyle}>Step 26 · Lossless JSON Snapshot</div>
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+    <div style={panelStyles.root}>
+      <div style={panelStyles.titleTeal}>Step 26 · Lossless JSON Snapshot</div>
+      <div style={panelStyles.row}>
         <button
           type="button"
-          style={{ ...btnStyle, background: 'var(--rd-accent)', borderColor: 'var(--rd-accent)', color: '#ffffff' }}
+          style={panelStyles.btnPrimary}
           onClick={handleExport}
         >
           Export JSON
         </button>
-        <button type="button" style={btnStyle} onClick={handleImport}>
+        <button type="button" style={panelStyles.btn} onClick={handleImport}>
           Import JSON
         </button>
-        <button type="button" style={btnStyle} onClick={() => controller.resetLayout()}>
+        <button type="button" style={panelStyles.btn} onClick={() => controller.resetLayout()}>
           Reset Default
         </button>
       </div>
-      <div
-        style={{
-          fontSize: 13,
-          lineHeight: 1.65,
-          color: 'var(--rd-text-muted)',
-          fontFamily: 'var(--rd-font-mono)',
-          fontVariantNumeric: 'tabular-nums'
-        }}
-      >
+      <div style={panelStyles.monoMeta}>
         {status}
       </div>
       <textarea
         value={jsonText}
         onChange={e => setJsonText(e.target.value)}
         placeholder="{ &quot;__reddokiaSnapshot&quot;: true, ... }"
-        style={{
-          flex: 1,
-          minHeight: 160,
-          resize: 'none',
-          padding: '14px 16px',
-          borderRadius: 10,
-          background: 'var(--rd-panel-bg)',
-          border: '1px solid var(--rd-border)',
-          color: 'var(--rd-text-main)',
-          fontFamily: 'var(--rd-font-mono)',
-          fontSize: 13,
-          lineHeight: 1.65,
-          outline: 'none'
-        }}
+        style={snapshotTextareaStyle}
       />
     </div>
   );
 };
 
 export const SnapSandboxAPanel: React.FC<RedDokiaViewRenderProps> = ({ controller }) => (
-  <div style={wrapStyle}>
-    <strong style={subHeadingStyle}>Sandbox A</strong>
+  <div style={panelStyles.root}>
+    <strong style={panelStyles.subHeading}>Sandbox A</strong>
     <button
       type="button"
-      style={{ ...btnStyle, alignSelf: 'flex-start' }}
+      style={startBtnStyle}
       onClick={() => controller.splitGroup('snap-right', 'vertical')}
     >
       Split Vertical
@@ -138,10 +85,10 @@ export const SnapSandboxAPanel: React.FC<RedDokiaViewRenderProps> = ({ controlle
 );
 
 export const SnapSandboxBPanel: React.FC<RedDokiaViewRenderProps> = ({ width, height }) => (
-  <div style={wrapStyle}>
-    <strong style={subHeadingStyle}>Sandbox B</strong>
-    <div style={{ ...cardStyle, color: 'var(--rd-text-muted)' }}>
-      Bounds: <strong style={{ color: 'var(--rd-text-main)' }}>{Math.round(width)} × {Math.round(height)} px</strong>
+  <div style={panelStyles.root}>
+    <strong style={panelStyles.subHeading}>Sandbox B</strong>
+    <div style={mutedMonoCardStyle}>
+      Bounds: <strong style={mainTextStyle}>{Math.round(width)} × {Math.round(height)} px</strong>
     </div>
   </div>
 );
