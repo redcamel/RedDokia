@@ -862,19 +862,47 @@ button:disabled,
 
 /* ==========================================================================
    6. External Tutorial Guide & Interactive Quest Banner (.pg-guide-*)
-   Linear / Claude Minimalist Neutral Graphite Elevation + #fdb48d Key Accent
+   Subtle Frosted Dark Glassmorphism HUD + #fdb48d Key Accent
    ========================================================================== */
 
 .pg-guide-banner {
+  position: relative;
   margin-bottom: 14px;
   border-radius: 12px;
-  background-color: #181A20;
-  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: linear-gradient(
+    135deg,
+    rgba(44, 50, 66, 0.56) 0%,
+    rgba(26, 30, 41, 0.46) 52%,
+    rgba(35, 40, 54, 0.54) 100%
+  );
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-top-color: rgba(255, 255, 255, 0.24);
+  border-bottom-color: rgba(255, 255, 255, 0.09);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 10px 28px rgba(0, 0, 0, 0.42);
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 0 28px rgba(255, 255, 255, 0.025),
+    0 14px 34px -8px rgba(0, 0, 0, 0.58);
   flex-shrink: 0;
   overflow: hidden;
+}
+
+.pg-guide-banner::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 6%,
+    rgba(255, 255, 255, 0.28) 36%,
+    rgba(253, 180, 141, 0.26) 64%,
+    transparent 94%
+  );
+  pointer-events: none;
 }
 
 .pg-guide-top {
@@ -885,8 +913,12 @@ button:disabled,
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  background-color: rgba(255, 255, 255, 0.02);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.05) 0%,
+    rgba(255, 255, 255, 0.015) 100%
+  );
+  border-bottom: 1px solid rgba(255, 255, 255, 0.085);
 }
 
 .pg-guide-top-left {
@@ -932,9 +964,10 @@ button:disabled,
   height: 25px;
   padding: 0 9px;
   border-radius: 6px;
-  background-color: rgba(255, 255, 255, 0.045);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #D0D7E3;
+  background-color: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  color: #DCE3EE;
   font-family: var(--pg-font-mono);
   font-size: 12px;
   font-weight: 500;
@@ -954,9 +987,10 @@ button:disabled,
   height: 28px;
   padding: 0 11px;
   border-radius: 999px;
-  background-color: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #D4DBE7;
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  color: #DCE3EE;
   font-family: var(--pg-font-mono);
   font-size: 12px;
   font-weight: 600;
@@ -967,8 +1001,8 @@ button:disabled,
 }
 
 .pg-guide-quest-counter-done {
-  background-color: rgba(16, 185, 129, 0.14);
-  border-color: rgba(52, 211, 153, 0.4);
+  background-color: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.42);
   color: #6EE7B7;
 }
 
@@ -978,9 +1012,10 @@ button:disabled,
   border-radius: 7px;
   font-size: 12.5px;
   font-weight: 500;
-  color: #C4CCD9;
-  background-color: #21242D;
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: #D4DCE8;
+  background-color: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -988,14 +1023,14 @@ button:disabled,
 }
 
 .pg-guide-mini-btn:hover {
-  background-color: #2A2E39;
-  border-color: rgba(255, 255, 255, 0.18);
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.22);
   color: #FFFFFF;
 }
 
 .pg-guide-mini-btn-active {
-  background-color: rgba(253, 180, 141, 0.15);
-  border-color: rgba(253, 180, 141, 0.45);
+  background-color: rgba(253, 180, 141, 0.16);
+  border-color: rgba(253, 180, 141, 0.46);
   color: #fdb48d;
 }
 
@@ -1018,7 +1053,7 @@ button:disabled,
   flex: 1 1 420px;
   font-size: 14px;
   line-height: 1.6;
-  color: #B8C1D1;
+  color: #C7D0DF;
 }
 
 .pg-guide-actions {
@@ -1048,6 +1083,7 @@ button:disabled,
   background-color: #fdb48d;
   border: 1px solid #fdb48d;
   color: #161210;
+  box-shadow: 0 2px 10px rgba(253, 180, 141, 0.22);
 }
 
 .pg-guide-action-primary:hover:not(:disabled) {
@@ -1059,15 +1095,16 @@ button:disabled,
 .pg-guide-action-teal,
 .pg-guide-action-amber,
 .pg-guide-action-neutral {
-  background-color: #22252E;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #E5E9F2;
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  color: #EEF2F8;
 }
 
 .pg-guide-action-teal:hover:not(:disabled),
 .pg-guide-action-amber:hover:not(:disabled),
 .pg-guide-action-neutral:hover:not(:disabled) {
-  background-color: #2B2F3B;
+  background-color: rgba(255, 255, 255, 0.11);
   border-color: rgba(253, 180, 141, 0.48);
   color: #FFFFFF;
 }
@@ -1081,8 +1118,9 @@ button:disabled,
 .pg-guide-quest-item {
   padding: 9px 13px;
   border-radius: 8px;
-  background-color: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.075);
+  background-color: rgba(12, 15, 22, 0.36);
+  border: 1px solid rgba(255, 255, 255, 0.095);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
   display: flex;
   align-items: center;
   gap: 9px;
@@ -1091,18 +1129,18 @@ button:disabled,
 }
 
 .pg-guide-quest-item:hover {
-  background-color: rgba(255, 255, 255, 0.055);
-  border-color: rgba(253, 180, 141, 0.36);
+  background-color: rgba(18, 22, 32, 0.5);
+  border-color: rgba(253, 180, 141, 0.38);
 }
 
 .pg-guide-quest-item-done {
-  background-color: rgba(16, 185, 129, 0.08);
-  border-color: rgba(52, 211, 153, 0.32);
+  background-color: rgba(16, 185, 129, 0.1);
+  border-color: rgba(52, 211, 153, 0.34);
 }
 
 .pg-guide-quest-item-done:hover {
-  background-color: rgba(16, 185, 129, 0.13);
-  border-color: rgba(52, 211, 153, 0.48);
+  background-color: rgba(16, 185, 129, 0.15);
+  border-color: rgba(52, 211, 153, 0.5);
 }
 
 .pg-guide-quest-num {
@@ -1120,7 +1158,7 @@ button:disabled,
 .pg-guide-quest-text {
   font-size: 13.5px;
   line-height: 1.45;
-  color: #E2E7F0;
+  color: #E6ECF5;
 }
 
 .pg-guide-quest-item-done .pg-guide-quest-text {
@@ -1129,15 +1167,15 @@ button:disabled,
 
 .pg-guide-telemetry {
   padding: 8px 16px;
-  background-color: #12141A;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  background-color: rgba(10, 13, 19, 0.42);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 16px;
   font-family: var(--pg-font-mono);
   font-size: 12.5px;
-  color: #9BA5B8;
+  color: #A3AEBF;
 }
 
 .pg-telemetry-item b {
@@ -1213,8 +1251,17 @@ button:disabled,
   flex-direction: column;
   overflow: hidden;
   background-color: #0B0D11;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
-  background-size: 18px 18px;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+    radial-gradient(
+      ellipse 72% 210px at 50% 0%,
+      rgba(255, 255, 255, 0.06) 0%,
+      rgba(253, 180, 141, 0.042) 38%,
+      rgba(130, 177, 255, 0.024) 68%,
+      transparent 100%
+    );
+  background-size: 18px 18px, 100% 100%;
+  background-repeat: repeat, no-repeat;
 }
 
 .pg-stage-viewport {
