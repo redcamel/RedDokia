@@ -9,13 +9,6 @@ import { aiIdeViewsSchema } from './viewsSchema';
 
 const AI_IDE_EDGE_DRAWER_SLOTS: EdgeSlot[] = ['right-top'];
 
-const TAB_WRAPPER_STYLE: React.CSSProperties = {
-  position: 'relative',
-  display: 'flex',
-  alignItems: 'center',
-  height: '100%'
-};
-
 const ACTIVE_DOC_TAB_UNDERLINE_STYLE: React.CSSProperties = {
   pointerEvents: 'none',
   position: 'absolute',
@@ -40,12 +33,12 @@ export function ShowcaseAiIdeExample(
       views={aiIdeViewsSchema}
       defaultLayout={aiIdeLayoutSchema}
       renderTab={({ group, isActive, defaultTab }) => (
-        <div style={TAB_WRAPPER_STYLE}>
+        <>
           {defaultTab}
           {isActive && group?.role === 'document' && (
             <span style={ACTIVE_DOC_TAB_UNDERLINE_STYLE} />
           )}
-        </div>
+        </>
       )}
       {...props}
     />

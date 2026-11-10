@@ -190,7 +190,7 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                   const isRenaming = renamingViewId === vId;
 
                   const defaultTabNode = (
-                    <>
+                    <span className="rd-tab__content">
                       <ViewIcon
                         name={v?.icon}
                         className="rd-tab__icon"
@@ -297,7 +297,7 @@ export const FloatingWindowLayer: React.FC<FloatingWindowLayerProps> = ({
                           </button>
                         )
                       )}
-                    </>
+                    </span>
                   );
 
                   const tabRenderProps: RedDokiaTabRenderProps = {

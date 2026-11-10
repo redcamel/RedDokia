@@ -238,7 +238,7 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
               const isRenaming = renamingViewId === vId;
 
               const defaultTabNode = (
-                <>
+                <span className="rd-tab__content">
                   <ViewIcon
                     name={v?.icon}
                     className="rd-tab__icon"
@@ -346,7 +346,7 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
                       </button>
                     )
                   )}
-                </>
+                </span>
               );
 
               const tabRenderProps: RedDokiaTabRenderProps = {

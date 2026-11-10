@@ -258,6 +258,17 @@
   gap: 6px;
 }
 
+.rd-tab__content {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.rd-tab--compact .rd-tab__content {
+  gap: 6px;
+}
+
 .rd-tab--active {
   background-color: var(--rd-tab-active-bg);
   color: var(--rd-text-main);
@@ -325,6 +336,7 @@
 .rd-tab__title--preview {
   font-style: italic;
   opacity: 0.9;
+  padding-right: 2px;
 }
 
 .rd-tab-badge {
