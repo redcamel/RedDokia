@@ -395,50 +395,55 @@ export function App() {
             <span className="pg-step-title">{currentStep.shortTitle}</span>
           </nav>
 
-          <div className="pg-header-right">
-          {/* Bilingual KO | EN Segmented Toggle */}
-          <div
-            className="pg-lang-switch"
-            role="group"
-            aria-label="Playground language"
-          >
+          <div className="pg-header-center-actions">
+            {/* Bilingual KO | EN Segmented Toggle */}
+            <div
+              className="pg-lang-switch"
+              role="group"
+              aria-label="Playground language"
+            >
+              <button
+                type="button"
+                onClick={() => changeLang('ko')}
+                className={`pg-lang-btn cursor-pointer ${
+                  pgLang === 'ko' ? 'pg-lang-btn-active' : ''
+                }`}
+              >
+                KO
+              </button>
+              <button
+                type="button"
+                onClick={() => changeLang('en')}
+                className={`pg-lang-btn cursor-pointer ${
+                  pgLang === 'en' ? 'pg-lang-btn-active' : ''
+                }`}
+              >
+                EN
+              </button>
+            </div>
+
+            {/* Reset Current Step */}
             <button
               type="button"
-              onClick={() => changeLang('ko')}
-              className={`pg-lang-btn cursor-pointer ${
-                pgLang === 'ko' ? 'pg-lang-btn-active' : ''
-              }`}
+              onClick={() => setResetNonce(n => n + 1)}
+              title={
+                pgLang === 'ko'
+                  ? '현재 예제 인스턴스와 미션 상태를 초기 상태로 리셋'
+                  : 'Reset current example instance and quest state'
+              }
+              className="pg-btn cursor-pointer"
             >
-              KO
-            </button>
-            <button
-              type="button"
-              onClick={() => changeLang('en')}
-              className={`pg-lang-btn cursor-pointer ${
-                pgLang === 'en' ? 'pg-lang-btn-active' : ''
-              }`}
-            >
-              EN
+              <RotateCcw className="w-3.5 h-3.5 pg-key-icon" />
+              <span className="hidden sm:inline">Reset</span>
             </button>
           </div>
+        </div>
 
-          <span className="pg-divider" aria-hidden="true" />
-
-          {/* Reset Current Step */}
-          <button
-            type="button"
-            onClick={() => setResetNonce(n => n + 1)}
-            title={
-              pgLang === 'ko'
-                ? '현재 예제 인스턴스와 미션 상태를 초기 상태로 리셋'
-                : 'Reset current example instance and quest state'
-            }
-            className="pg-btn cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5 text-[#E5A00D]" />
-            <span className="hidden sm:inline">Reset</span>
-          </button>
-
+        <div
+          className={`pg-header-drawer-rail ${
+            codeDrawerOpen ? '' : 'pg-header-drawer-rail-collapsed'
+          }`}
+        >
           {/* Toggle Source Code Inspector Drawer */}
           <button
             type="button"
@@ -465,7 +470,6 @@ export function App() {
             <BookOpen className="w-3.5 h-3.5" />
             <span className="hidden md:inline">Docs</span>
           </a>
-          </div>
         </div>
       </header>
 

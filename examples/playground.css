@@ -88,7 +88,7 @@ button:disabled,
   -webkit-font-smoothing: antialiased;
 }
 
-/* 3. 상단 헤더 바 (Modern 52px Command Header — 296px Sidebar Grid-Aligned) */
+/* 3. 상단 헤더 바 (Modern 52px 3-Column Swiss Grid Header — 296px | Flex | 516px) */
 .pg-header {
   height: 52px;
   padding: 0;
@@ -132,14 +132,33 @@ button:disabled,
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
 }
 
-.pg-header-right {
+.pg-header-center-actions {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
+}
+
+.pg-header-drawer-rail {
+  width: 516px;
+  max-width: 44vw;
+  padding: 0 10px 0 12px;
+  border-left: 1px solid #242936;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.pg-header-drawer-rail-collapsed {
+  width: auto;
+  max-width: none;
+  padding: 0 12px;
 }
 
 .pg-icon-btn {
@@ -178,13 +197,6 @@ button:disabled,
   font-weight: 800;
   letter-spacing: 0.04em;
   color: #F4F6FA;
-  flex-shrink: 0;
-}
-
-.pg-divider {
-  width: 1px;
-  height: 18px;
-  background-color: #282E3D;
   flex-shrink: 0;
 }
 
