@@ -352,7 +352,7 @@
 }
 
 .rd-tab__btn:hover {
-  background-color: color-mix(in srgb, var(--rd-text-main) 14%, transparent);
+  background-color: color-mix(in srgb, var(--rd-text-main) 16%, transparent);
   color: var(--rd-text-main);
 }
 
@@ -433,7 +433,7 @@
 }
 
 .rd-tabbar__overflow-btn:hover {
-  background-color: color-mix(in srgb, var(--rd-text-main) 14%, transparent);
+  background-color: color-mix(in srgb, var(--rd-text-main) 16%, transparent);
   color: var(--rd-text-main);
 }
 
@@ -534,14 +534,14 @@
 }
 
 .rd-tabbar__icon-btn:hover {
-  background-color: color-mix(in srgb, var(--rd-text-main) 14%, transparent);
-  border-color: color-mix(in srgb, var(--rd-text-main) 18%, transparent);
+  background-color: color-mix(in srgb, var(--rd-text-main) 16%, transparent);
+  border-color: color-mix(in srgb, var(--rd-text-main) 20%, transparent);
   color: var(--rd-text-main);
 }
 
 .rd-tabbar__icon-btn:active {
   transform: scale(0.94);
-  background-color: color-mix(in srgb, var(--rd-text-main) 20%, transparent);
+  background-color: color-mix(in srgb, var(--rd-text-main) 22%, transparent);
 }
 
 .rd-tabbar__icon-btn--drawer-active {

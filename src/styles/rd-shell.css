@@ -419,8 +419,9 @@
   white-space: nowrap;
 }
 
-.rd-topbar__theme-btn:hover {
+.rd-topbar__theme-btn:hover:not(.rd-topbar__theme-btn--active) {
   color: var(--rd-text-main);
+  background-color: color-mix(in srgb, var(--rd-text-main) 10%, transparent);
 }
 
 .rd-topbar__theme-btn--active,
@@ -547,7 +548,7 @@
 
 .rd-edgebar__btn:hover {
   color: var(--rd-text-main);
-  background-color: color-mix(in srgb, var(--rd-text-main) 12%, transparent);
+  background-color: color-mix(in srgb, var(--rd-text-main) 14%, transparent);
 }
 
 .rd-edgebar__btn--active,
