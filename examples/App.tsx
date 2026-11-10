@@ -5,7 +5,6 @@ import {
   ChevronRight,
   Code2,
   GraduationCap,
-  Layers,
   PanelLeftClose,
   PanelLeftOpen,
   RotateCcw,
@@ -508,7 +507,6 @@ export function App() {
                     categoryFilter === 'all' ? 'pg-category-tab-active' : ''
                   }`}
                 >
-                  <Layers className="w-3 h-3 shrink-0" />
                   <span>All</span>
                   <span className="pg-category-count">
                     {CURRICULUM_STEPS.length}
@@ -523,7 +521,6 @@ export function App() {
                     categoryFilter === 'showcase' ? 'pg-category-tab-active' : ''
                   }`}
                 >
-                  <Sparkles className="w-3 h-3 shrink-0" />
                   <span>Showcase</span>
                   <span className="pg-category-count">{showcaseTotalCount}</span>
                 </button>
@@ -536,7 +533,6 @@ export function App() {
                     categoryFilter === 'tutorial' ? 'pg-category-tab-active' : ''
                   }`}
                 >
-                  <GraduationCap className="w-3 h-3 shrink-0" />
                   <span>Tutorial</span>
                   <span className="pg-category-count">{tutorialTotalCount}</span>
                 </button>

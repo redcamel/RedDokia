@@ -76,40 +76,49 @@ export function Step16CloseGuardExample(
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            padding: 16
+            padding: 20
           }}
         >
           <div
             style={{
               width: '100%',
-              maxWidth: 360,
-              padding: 18,
+              maxWidth: 400,
+              padding: 20,
               borderRadius: 10,
               background: 'var(--rd-panel-bg)',
               border: '1px solid var(--rd-border)',
               color: 'var(--rd-text-main)',
               display: 'flex',
               flexDirection: 'column',
-              gap: 12
+              gap: 14
             }}
           >
-            <div style={{ fontSize: 14, fontWeight: 700 }}>
+            <div
+              style={{
+                fontSize: 17,
+                fontWeight: 700,
+                letterSpacing: '-0.015em',
+                lineHeight: 1.35
+              }}
+            >
               Unsaved Changes in &ldquo;{pending.title}&rdquo;
             </div>
-            <div style={{ fontSize: 12.5, color: 'var(--rd-text-muted)', lineHeight: 1.5 }}>
+            <div style={{ fontSize: 14, color: 'var(--rd-text-muted)', lineHeight: 1.6 }}>
               Closing this tab will discard unsaved edits. Do you want to proceed?
             </div>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
               <button
                 type="button"
                 onClick={() => resolveModal(false)}
                 style={{
-                  padding: '6px 12px',
-                  borderRadius: 6,
+                  minHeight: 34,
+                  padding: '8px 14px',
+                  borderRadius: 8,
                   border: '1px solid var(--rd-border)',
                   background: 'var(--rd-group-header-bg)',
                   color: 'var(--rd-text-main)',
-                  fontSize: 12,
+                  fontSize: 13,
+                  fontWeight: 600,
                   cursor: 'pointer'
                 }}
               >
@@ -119,12 +128,13 @@ export function Step16CloseGuardExample(
                 type="button"
                 onClick={() => resolveModal(true)}
                 style={{
-                  padding: '6px 12px',
-                  borderRadius: 6,
+                  minHeight: 34,
+                  padding: '8px 14px',
+                  borderRadius: 8,
                   border: '1px solid var(--rd-accent)',
                   background: 'var(--rd-accent)',
                   color: '#ffffff',
-                  fontSize: 12,
+                  fontSize: 13,
                   fontWeight: 600,
                   cursor: 'pointer'
                 }}

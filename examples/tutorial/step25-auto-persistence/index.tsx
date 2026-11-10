@@ -10,30 +10,32 @@ const rootStyle: React.CSSProperties = {
   minHeight: 420,
   display: 'flex',
   flexDirection: 'column',
-  background: 'var(--rd-shell-bg, #111317)'
+  background: 'var(--rd-editor-bg)'
 };
 
 const barStyle: React.CSSProperties = {
   display: 'flex',
   alignItems: 'center',
-  gap: 8,
-  padding: '6px 10px',
-  background: 'var(--rd-toolbar-bg, #1a1c21)',
-  borderBottom: '1px solid var(--rd-border, #333741)',
-  color: 'var(--rd-text-main, #e2e8f0)',
-  fontSize: 12,
+  gap: 10,
+  padding: '8px 14px',
+  background: 'var(--rd-group-header-bg)',
+  borderBottom: '1px solid var(--rd-border)',
+  color: 'var(--rd-text-main)',
+  fontSize: 13,
   flexWrap: 'wrap'
 };
 
 const chipBtn = (active: boolean): React.CSSProperties => ({
-  padding: '4px 9px',
-  borderRadius: 5,
-  border: `1px solid ${active ? 'var(--rd-accent, #3b82f6)' : 'var(--rd-border, #333741)'}`,
-  background: active ? 'var(--rd-accent, #3b82f6)' : 'var(--rd-group-header-bg, #23262d)',
-  color: active ? '#ffffff' : 'var(--rd-text-main, #e2e8f0)',
+  minHeight: 30,
+  padding: '5px 12px',
+  borderRadius: 8,
+  border: `1px solid ${active ? 'var(--rd-accent)' : 'var(--rd-border)'}`,
+  background: active ? 'var(--rd-accent)' : 'var(--rd-panel-bg)',
+  color: active ? '#ffffff' : 'var(--rd-text-main)',
   cursor: 'pointer',
-  fontSize: 12,
-  fontWeight: 600
+  fontSize: 13,
+  fontWeight: 600,
+  fontVariantNumeric: 'tabular-nums'
 });
 
 export function Step25AutoPersistenceExample(props: Partial<RedDokiaWorkbenchProps> = {}) {
@@ -44,7 +46,7 @@ export function Step25AutoPersistenceExample(props: Partial<RedDokiaWorkbenchPro
   return (
     <div style={rootStyle}>
       <div style={barStyle}>
-        <strong style={{ fontFamily: 'var(--rd-font-mono, monospace)' }}>storageVersion:</strong>
+        <strong style={{ fontFamily: 'var(--rd-font-mono)', fontSize: 13 }}>storageVersion:</strong>
         <button type="button" style={chipBtn(schemaVer === 'v1')} onClick={() => setSchemaVer('v1')}>
           v1
         </button>

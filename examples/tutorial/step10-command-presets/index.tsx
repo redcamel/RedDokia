@@ -9,6 +9,19 @@ import {
 import { step10LayoutSchema, step10Presets } from './layoutSchema';
 import { step10ViewsSchema } from './viewsSchema';
 
+const STATUS_BADGE_STYLE: React.CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  padding: '2px 10px',
+  borderRadius: 6,
+  fontSize: 12,
+  fontWeight: 600,
+  fontFamily: 'var(--rd-font-mono)',
+  color: 'var(--rd-accent-teal)',
+  background: 'var(--rd-group-header-bg)',
+  border: '1px solid var(--rd-border)',
+};
+
 export function Step10CommandPresetsExample(props: Partial<RedDokiaWorkbenchProps> = {}) {
   const controllerRef = useRef<RedDokiaController | null>(null);
   const [lastCmd, setLastCmd] = useState<string>('Ready');
@@ -52,7 +65,7 @@ export function Step10CommandPresetsExample(props: Partial<RedDokiaWorkbenchProp
         controllerRef.current = ctrl;
       }}
       renderStatusBarRight={() => (
-        <span style={{ fontSize: 11, fontFamily: 'var(--rd-font-mono)', color: 'var(--rd-accent-teal)' }}>
+        <span style={STATUS_BADGE_STYLE}>
           Last Action: {lastCmd}
         </span>
       )}

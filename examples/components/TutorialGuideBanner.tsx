@@ -124,7 +124,7 @@ export const TutorialGuideBanner: React.FC<TutorialGuideBannerProps> = ({
           <div className="pg-guide-api-list">
             {apiTags.map(tag => (
               <span key={tag} className="pg-guide-api-chip">
-                <Code2 className="w-3 h-3 shrink-0 text-[#00CDD7]" />
+                <Code2 className="w-3.5 h-3.5 shrink-0 text-[#00CDD7]" />
                 <span>{tag}</span>
               </span>
             ))}
@@ -209,7 +209,7 @@ export const TutorialGuideBanner: React.FC<TutorialGuideBannerProps> = ({
                       action.tone || 'primary'
                     } cursor-pointer`}
                   >
-                    <Play className="w-3 h-3 shrink-0" />
+                    <Play className="w-3.5 h-3.5 shrink-0" />
                     <span>{action.label[lang]}</span>
                   </button>
                 ))}

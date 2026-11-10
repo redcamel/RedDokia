@@ -34,8 +34,8 @@ export function Step18CustomTabExample(
               <>
                 <span
                   style={{
-                    width: 7,
-                    height: 7,
+                    width: 8,
+                    height: 8,
                     borderRadius: '50%',
                     background: dotColor,
                     flexShrink: 0
@@ -45,13 +45,16 @@ export function Step18CustomTabExample(
                 {latency && (
                   <span
                     style={{
-                      padding: '1px 5px',
-                      borderRadius: 4,
+                      padding: '1px 6px',
+                      borderRadius: 5,
                       border: '1px solid var(--rd-border)',
                       background: 'var(--rd-panel-bg)',
                       color: 'var(--rd-text-muted)',
                       fontFamily: 'var(--rd-font-mono)',
-                      fontSize: 10
+                      fontVariantNumeric: 'tabular-nums',
+                      fontSize: 12,
+                      fontWeight: 600,
+                      lineHeight: 1.3
                     }}
                   >
                     {latency}

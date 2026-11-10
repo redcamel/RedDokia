@@ -4,45 +4,95 @@ import type { RedDokiaViewRenderProps } from 'reddokia';
 const rootStyle: React.CSSProperties = {
   height: '100%',
   boxSizing: 'border-box',
-  padding: 14,
+  padding: 18,
   background: 'var(--rd-editor-bg)',
   color: 'var(--rd-text-main)',
   display: 'flex',
   flexDirection: 'column',
-  gap: 10,
+  gap: 14,
   overflow: 'auto',
-  fontSize: 13
+  fontSize: 14,
+  lineHeight: 1.6
+};
+
+const titleStyle: React.CSSProperties = {
+  fontSize: 18,
+  fontWeight: 700,
+  letterSpacing: '-0.015em',
+  lineHeight: 1.35,
+  color: 'var(--rd-accent-teal)'
+};
+
+const subHeadingStyle: React.CSSProperties = {
+  fontSize: 16,
+  fontWeight: 600,
+  lineHeight: 1.4,
+  color: 'var(--rd-text-main)'
+};
+
+const bodyStyle: React.CSSProperties = {
+  color: 'var(--rd-text-muted)',
+  fontSize: 14,
+  lineHeight: 1.6
+};
+
+const inlineCodeStyle: React.CSSProperties = {
+  fontFamily: 'var(--rd-font-mono)',
+  fontSize: 13,
+  padding: '2px 6px',
+  borderRadius: 5,
+  background: 'var(--rd-panel-bg)',
+  border: '1px solid var(--rd-border)',
+  color: 'var(--rd-text-main)'
 };
 
 const cardStyle: React.CSSProperties = {
-  padding: 10,
-  borderRadius: 6,
+  padding: '14px 16px',
+  borderRadius: 10,
   background: 'var(--rd-panel-bg)',
   border: '1px solid var(--rd-border)'
 };
 
-const btnPrimary: React.CSSProperties = {
-  padding: '7px 10px',
+const badgeChipStyle: React.CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  minHeight: 26,
+  padding: '4px 10px',
   borderRadius: 6,
+  background: 'var(--rd-panel-bg)',
+  border: '1px solid var(--rd-border)',
+  color: 'var(--rd-text-muted)',
+  fontFamily: 'var(--rd-font-mono)',
+  fontSize: 12,
+  fontWeight: 600
+};
+
+const btnPrimary: React.CSSProperties = {
+  minHeight: 35,
+  padding: '8px 14px',
+  borderRadius: 8,
   border: '1px solid var(--rd-accent)',
   background: 'var(--rd-accent)',
   color: '#ffffff',
   cursor: 'pointer',
   fontWeight: 600,
-  fontSize: 12,
-  textAlign: 'left'
+  fontSize: 13.5,
+  textAlign: 'left',
+  fontVariantNumeric: 'tabular-nums'
 };
 
 const btnSecondary: React.CSSProperties = {
-  padding: '7px 10px',
-  borderRadius: 6,
+  minHeight: 35,
+  padding: '8px 14px',
+  borderRadius: 8,
   border: '1px solid var(--rd-border)',
   background: 'var(--rd-group-header-bg)',
   color: 'var(--rd-text-main)',
   cursor: 'pointer',
   fontWeight: 600,
-  fontSize: 12,
-  textAlign: 'left'
+  fontSize: 13.5,
+  textAlign: 'left',
+  fontVariantNumeric: 'tabular-nums'
 };
 
 export const DynSpawnerPanel: React.FC<RedDokiaViewRenderProps> = ({ controller, layoutState }) => {
@@ -80,9 +130,9 @@ export const DynSpawnerPanel: React.FC<RedDokiaViewRenderProps> = ({ controller,
 
   return (
     <div style={rootStyle}>
-      <div style={{ fontWeight: 700, color: 'var(--rd-accent-teal)' }}>Step 21 · Dynamic Views</div>
-      <div style={{ color: 'var(--rd-text-muted)', lineHeight: 1.45, fontSize: 12 }}>
-        Spawn parameterized tabs from <code>templateId</code> or register runtime view schemas.
+      <div style={titleStyle}>Step 21 · Dynamic Views</div>
+      <div style={bodyStyle}>
+        Spawn parameterized tabs from <code style={inlineCodeStyle}>templateId</code> or register runtime view schemas.
       </div>
       <button type="button" style={btnPrimary} onClick={spawnTemplateInstance}>
         + openView(dyn-inst-{seq}, templateId)
@@ -90,7 +140,15 @@ export const DynSpawnerPanel: React.FC<RedDokiaViewRenderProps> = ({ controller,
       <button type="button" style={btnSecondary} onClick={registerDynamicSchema}>
         + registerView(dyn-reg-{seq})
       </button>
-      <div style={{ ...cardStyle, fontFamily: 'var(--rd-font-mono)', fontSize: 11 }}>
+      <div
+        style={{
+          ...cardStyle,
+          fontFamily: 'var(--rd-font-mono)',
+          fontSize: 13,
+          lineHeight: 1.65,
+          fontVariantNumeric: 'tabular-nums'
+        }}
+      >
         runtimeViews: <strong>{runtimeCount}</strong>
       </div>
     </div>
@@ -104,12 +162,10 @@ export const DynTemplatePanel: React.FC<RedDokiaViewRenderProps> = ({
   controller
 }) => (
   <div style={rootStyle}>
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-      <div>
-        <strong style={{ fontSize: 14 }}>{viewSpec?.title ?? viewId}</strong>
-        <span style={{ marginLeft: 8, color: 'var(--rd-text-muted)', fontFamily: 'var(--rd-font-mono)', fontSize: 12 }}>
-          ({viewId})
-        </span>
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+        <strong style={subHeadingStyle}>{viewSpec?.title ?? viewId}</strong>
+        <span style={badgeChipStyle}>{viewId}</span>
       </div>
       <button
         type="button"
@@ -124,7 +180,9 @@ export const DynTemplatePanel: React.FC<RedDokiaViewRenderProps> = ({
         ...cardStyle,
         margin: 0,
         fontFamily: 'var(--rd-font-mono)',
-        fontSize: 12,
+        fontSize: 13,
+        lineHeight: 1.65,
+        fontVariantNumeric: 'tabular-nums',
         overflow: 'auto'
       }}
     >

@@ -30,7 +30,7 @@ export function ShowcaseWebGpuStudioExample() {
               });
             }}
             title="현재 에디터 그룹에 새 WGSL 셰이더 탭 동적 생성"
-            className="h-6 px-2 rounded-[5px] bg-[#3574F0]/20 hover:bg-[#3574F0] text-[11px] font-mono font-medium text-[#70A7FF] hover:text-white transition-colors"
+            className="h-6 px-2.5 rounded-[6px] bg-[#3574F0]/20 hover:bg-[#3574F0] text-[12px] font-mono font-medium text-[#70A7FF] hover:text-white transition-colors"
           >
             + WGSL
           </button>

@@ -3,32 +3,72 @@ import type { RedDokiaViewRenderProps } from 'reddokia';
 
 const WRAP_STYLE: React.CSSProperties = {
   height: '100%',
-  padding: 16,
+  padding: 18,
   display: 'flex',
   flexDirection: 'column',
   justifyContent: 'space-between',
-  gap: 12,
+  gap: 14,
   background: 'var(--rd-editor-bg)',
   color: 'var(--rd-text-main)',
   overflow: 'auto',
 };
 
 const CHIP_STYLE: React.CSSProperties = {
-  display: 'inline-block',
-  padding: '2px 8px',
+  display: 'inline-flex',
+  alignItems: 'center',
+  minHeight: 26,
+  padding: '4px 10px',
   borderRadius: 6,
-  fontSize: 11,
+  fontSize: 12,
+  fontWeight: 600,
   fontFamily: 'var(--rd-font-mono)',
   background: 'var(--rd-group-header-bg)',
   border: '1px solid var(--rd-border)',
   color: 'var(--rd-accent-teal)',
 };
 
+const BODY_STYLE: React.CSSProperties = {
+  margin: '8px 0 0',
+  fontSize: 14,
+  lineHeight: 1.6,
+  fontVariantNumeric: 'tabular-nums',
+  color: 'var(--rd-text-muted)',
+};
+
+const HERO_FIXED_STYLE: React.CSSProperties = {
+  marginTop: 12,
+  fontSize: 22,
+  fontWeight: 700,
+  fontFamily: 'var(--rd-font-mono)',
+  fontVariantNumeric: 'tabular-nums',
+  color: 'var(--rd-color-warning)',
+};
+
+const HERO_STAGE_STYLE: React.CSSProperties = {
+  marginTop: 12,
+  fontSize: 24,
+  fontWeight: 700,
+  fontFamily: 'var(--rd-font-mono)',
+  fontVariantNumeric: 'tabular-nums',
+  color: 'var(--rd-accent)',
+};
+
+const HERO_SNAP_STYLE: React.CSSProperties = {
+  marginTop: 12,
+  fontSize: 22,
+  fontWeight: 700,
+  fontFamily: 'var(--rd-font-mono)',
+  fontVariantNumeric: 'tabular-nums',
+  color: 'var(--rd-accent-teal)',
+};
+
 const BTN_STYLE: React.CSSProperties = {
-  padding: '5px 10px',
-  borderRadius: 6,
-  fontSize: 11.5,
+  minHeight: 34,
+  padding: '8px 14px',
+  borderRadius: 8,
+  fontSize: 13,
   fontWeight: 600,
+  cursor: 'pointer',
   background: 'var(--rd-group-header-bg)',
   color: 'var(--rd-text-main)',
   border: '1px solid var(--rd-border)',
@@ -38,10 +78,10 @@ export const ConstFixedNavPanel: React.FC<RedDokiaViewRenderProps> = ({ width, h
   <div style={WRAP_STYLE}>
     <div>
       <span style={CHIP_STYLE}>fixed: true · 170–320px</span>
-      <div style={{ marginTop: 10, fontSize: 20, fontWeight: 700, fontFamily: 'var(--rd-font-mono)', color: 'var(--rd-color-warning)' }}>
+      <div style={HERO_FIXED_STYLE}>
         {Math.round(width)}px
       </div>
-      <p style={{ margin: '6px 0 0', fontSize: 12, color: 'var(--rd-text-muted)' }}>
+      <p style={BODY_STYLE}>
         Holds pixel width when outer container resizes. Height: {Math.round(height)}px.
       </p>
     </div>
@@ -52,10 +92,10 @@ export const ConstFlexStagePanel: React.FC<RedDokiaViewRenderProps> = ({ width, 
   <div style={WRAP_STYLE}>
     <div>
       <span style={CHIP_STYLE}>centerStage · minSize: 260px</span>
-      <div style={{ marginTop: 10, fontSize: 22, fontWeight: 700, fontFamily: 'var(--rd-font-mono)', color: 'var(--rd-accent)' }}>
+      <div style={HERO_STAGE_STYLE}>
         {Math.round(width)} × {Math.round(height)}px
       </div>
-      <p style={{ margin: '6px 0 0', fontSize: 12.5, color: 'var(--rd-text-muted)' }}>
+      <p style={BODY_STYLE}>
         Switch container width presets above to watch Fixed Nav lock at 220px while this stage absorbs the delta.
       </p>
     </div>
@@ -71,10 +111,10 @@ export const ConstSnapInspectorPanel: React.FC<RedDokiaViewRenderProps> = ({ wid
   <div style={WRAP_STYLE}>
     <div>
       <span style={CHIP_STYLE}>snap: true · min: 180px</span>
-      <div style={{ marginTop: 10, fontSize: 20, fontWeight: 700, fontFamily: 'var(--rd-font-mono)', color: 'var(--rd-accent-teal)' }}>
+      <div style={HERO_SNAP_STYLE}>
         {Math.round(width)}px
       </div>
-      <p style={{ margin: '6px 0 0', fontSize: 12, color: 'var(--rd-text-muted)' }}>
+      <p style={BODY_STYLE}>
         Drag sash right past 180px threshold to auto-snap collapse into the right EdgeBar.
       </p>
     </div>

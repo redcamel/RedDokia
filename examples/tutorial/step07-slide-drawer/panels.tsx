@@ -7,17 +7,51 @@ const PANEL_STYLE: React.CSSProperties = {
   display: 'flex',
   flexDirection: 'column',
   justifyContent: 'space-between',
-  gap: 12,
+  gap: 14,
   background: 'var(--rd-editor-bg)',
   color: 'var(--rd-text-main)',
   overflow: 'auto',
 };
 
-const BTN_STYLE: React.CSSProperties = {
-  padding: '6px 12px',
+const BADGE_STYLE: React.CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  minHeight: 26,
+  padding: '4px 10px',
   borderRadius: 6,
   fontSize: 12,
   fontWeight: 600,
+  fontFamily: 'var(--rd-font-mono)',
+  fontVariantNumeric: 'tabular-nums',
+  color: 'var(--rd-accent-teal)',
+  background: 'var(--rd-group-header-bg)',
+  border: '1px solid var(--rd-border)',
+};
+
+const HERO_WIDTH_STYLE: React.CSSProperties = {
+  marginTop: 12,
+  fontSize: 24,
+  fontWeight: 800,
+  fontFamily: 'var(--rd-font-mono)',
+  fontVariantNumeric: 'tabular-nums',
+  color: 'var(--rd-accent)',
+};
+
+const BODY_STYLE: React.CSSProperties = {
+  margin: '10px 0 0',
+  fontSize: 14,
+  lineHeight: 1.6,
+  fontVariantNumeric: 'tabular-nums',
+  color: 'var(--rd-text-muted)',
+};
+
+const BTN_STYLE: React.CSSProperties = {
+  minHeight: 34,
+  padding: '8px 14px',
+  borderRadius: 8,
+  fontSize: 13,
+  fontWeight: 600,
+  cursor: 'pointer',
   background: 'var(--rd-group-header-bg)',
   color: 'var(--rd-text-main)',
   border: '1px solid var(--rd-border)',
@@ -26,13 +60,13 @@ const BTN_STYLE: React.CSSProperties = {
 export const DrawerViewportPanel: React.FC<RedDokiaViewRenderProps> = ({ width, height, controller }) => (
   <div style={PANEL_STYLE}>
     <div>
-      <div style={{ fontSize: 11, fontFamily: 'var(--rd-font-mono)', color: 'var(--rd-accent-teal)' }}>
-        ZERO LAYOUT-SHIFT OVERLAY DRAWERS
+      <div>
+        <span style={BADGE_STYLE}>ZERO LAYOUT-SHIFT OVERLAY DRAWERS</span>
       </div>
-      <div style={{ marginTop: 10, fontSize: 24, fontWeight: 800, fontFamily: 'var(--rd-font-mono)', color: 'var(--rd-accent)' }}>
+      <div style={HERO_WIDTH_STYLE}>
         CenterStage Width: {Math.round(width)}px
       </div>
-      <p style={{ margin: '6px 0 0', fontSize: 12.5, color: 'var(--rd-text-muted)' }}>
+      <p style={BODY_STYLE}>
         Open either Slide-Over Drawer below or from the EdgeBar — CenterStage stays at {Math.round(width)} × {Math.round(height)}px with 0px reflow!
       </p>
     </div>
@@ -50,31 +84,35 @@ export const DrawerViewportPanel: React.FC<RedDokiaViewRenderProps> = ({ width, 
 export const DrawerAssetsPanel: React.FC<RedDokiaViewRenderProps> = ({ width, controller }) => (
   <div style={PANEL_STYLE}>
     <div>
-      <div style={{ fontSize: 11, fontFamily: 'var(--rd-font-mono)', color: 'var(--rd-accent-teal)' }}>
-        SLIDE-OVER · left-top ({Math.round(width)}px)
+      <div>
+        <span style={BADGE_STYLE}>SLIDE-OVER · left-top ({Math.round(width)}px)</span>
       </div>
-      <p style={{ marginTop: 8, fontSize: 12.5, color: 'var(--rd-text-muted)' }}>
+      <p style={BODY_STYLE}>
         Floats above CenterStage without resizing WebGPU/Canvas viewports underneath.
       </p>
     </div>
-    <button type="button" style={BTN_STYLE} onClick={() => controller.toggleEdgeSlotDrawer('left-top')}>
-      Switch Dock / Drawer Mode
-    </button>
+    <div>
+      <button type="button" style={BTN_STYLE} onClick={() => controller.toggleEdgeSlotDrawer('left-top')}>
+        Switch Dock / Drawer Mode
+      </button>
+    </div>
   </div>
 );
 
 export const DrawerCopilotPanel: React.FC<RedDokiaViewRenderProps> = ({ width, controller }) => (
   <div style={PANEL_STYLE}>
     <div>
-      <div style={{ fontSize: 11, fontFamily: 'var(--rd-font-mono)', color: 'var(--rd-accent-teal)' }}>
-        SLIDE-OVER · right-top ({Math.round(width)}px)
+      <div>
+        <span style={BADGE_STYLE}>SLIDE-OVER · right-top ({Math.round(width)}px)</span>
       </div>
-      <p style={{ marginTop: 8, fontSize: 12.5, color: 'var(--rd-text-muted)' }}>
+      <p style={BODY_STYLE}>
         Drag the inner drawer edge to resize width, or click outside to dismiss.
       </p>
     </div>
-    <button type="button" style={BTN_STYLE} onClick={() => controller.toggleEdgeSlotDrawer('right-top')}>
-      Switch Dock / Drawer Mode
-    </button>
+    <div>
+      <button type="button" style={BTN_STYLE} onClick={() => controller.toggleEdgeSlotDrawer('right-top')}>
+        Switch Dock / Drawer Mode
+      </button>
+    </div>
   </div>
 );

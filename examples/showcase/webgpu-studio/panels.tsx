@@ -150,7 +150,7 @@ export const WebGpuViewportPanel: React.FC<RedDokiaViewRenderProps> = ({
           <button
             type="button"
             onClick={() => controller.toggleEdgeSlotDrawer('bottom')}
-            className={`px-2.5 rounded-[6px] text-[12px] font-mono border transition-colors cursor-pointer ${
+            className={`px-3 rounded-[6px] text-[12.5px] font-mono border transition-colors cursor-pointer ${
               isBottomDrawer
                 ? 'bg-[#00CDD7]/20 border-[#00CDD7]/50 text-[#00CDD7]'
                 : 'bg-[#1B1F2A] border-[#2E3442] text-[#C8CDD8]'
@@ -168,7 +168,7 @@ export const WebGpuViewportPanel: React.FC<RedDokiaViewRenderProps> = ({
                 height: 360
               })
             }
-            className="px-2.5 rounded-[6px] text-[12px] font-mono bg-[#3574F0]/20 hover:bg-[#3574F0] border border-[#3574F0]/40 text-[#70A7FF] hover:text-white transition-colors flex items-center gap-1.5 cursor-pointer"
+            className="px-3 rounded-[6px] text-[12.5px] font-mono bg-[#3574F0]/20 hover:bg-[#3574F0] border border-[#3574F0]/40 text-[#70A7FF] hover:text-white transition-colors flex items-center gap-1.5 cursor-pointer"
           >
             <Maximize2 className="w-3.5 h-3.5" />
             <span>Float 3D</span>
@@ -179,10 +179,10 @@ export const WebGpuViewportPanel: React.FC<RedDokiaViewRenderProps> = ({
       <div className="flex-1 min-h-0 relative">
         <canvas ref={canvasRef} className="w-full h-full block" />
         <div className="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-          <div className="px-3 py-2 rounded-lg bg-[#10131C]/90 border border-[#282E3D] text-[12.5px] text-[#C5CCD9]">
-            💡 탭을 드래그하며 <kbd className="px-1.5 py-0.5 rounded bg-[#232836] text-[#00CDD7] font-mono">Alt</kbd> 키를 누르면 즉시 플로팅 창으로 분리(Tear-Off)됩니다.
+          <div className="px-3.5 py-2 rounded-lg bg-[#10131C]/90 border border-[#282E3D] text-[13.5px] text-[#D4DAE6]">
+            💡 탭을 드래그하며 <kbd className="px-1.5 py-0.5 rounded bg-[#232836] text-[#00CDD7] font-mono text-[12.5px]">Alt</kbd> 키를 누르면 즉시 플로팅 창으로 분리(Tear-Off)됩니다.
           </div>
-          <div className="px-3 py-2 rounded-lg bg-[#10131C]/90 border border-[#282E3D] text-[12px] font-mono text-[#00CDD7]">
+          <div className="px-3.5 py-2 rounded-lg bg-[#10131C]/90 border border-[#282E3D] text-[12.5px] font-mono text-[#00CDD7]">
             Undo: Alt+Z · Redo: Alt+Shift+Z
           </div>
         </div>
@@ -198,7 +198,7 @@ export const ShaderPbrMainPanel: React.FC<RedDokiaViewRenderProps> = ({
 }) => {
   const entry = (params?.entryPoint as string) || 'fs_main';
   return (
-    <div className="p-5 h-full overflow-auto font-mono text-[13px] bg-[#0E1017] text-[#D7DCE8] space-y-3.5">
+    <div className="p-5 h-full overflow-auto font-mono text-[13.5px] bg-[#0E1017] text-[#D7DCE8] space-y-3.5">
       <div className="flex items-center justify-between border-b border-[var(--rd-border)] pb-3">
         <span className="text-[#00CDD7] font-semibold">
           // WGSL Shader Module · Entry: {entry} (F2로 탭 이름 변경 가능)
@@ -206,7 +206,7 @@ export const ShaderPbrMainPanel: React.FC<RedDokiaViewRenderProps> = ({
         <button
           type="button"
           onClick={() => controller.setViewDirty(viewId, true)}
-          className="px-3 rounded-[6px] bg-[#E5A00D]/20 border border-[#E5A00D]/40 text-[#E5A00D] text-[12px] cursor-pointer"
+          className="px-3.5 rounded-[7px] bg-[#E5A00D]/20 border border-[#E5A00D]/40 text-[#E5A00D] text-[13px] cursor-pointer"
         >
           Simulate Edit (dirty ●)
         </button>
@@ -228,7 +228,7 @@ export const SceneHierarchyPanel: React.FC<RedDokiaViewRenderProps> = ({
   controller
 }) => (
   <div className="lab-surface-card">
-    <div className="text-[11.5px] font-mono uppercase tracking-[0.04em] text-[var(--rd-text-muted)] font-semibold">
+    <div className="text-[12px] font-mono uppercase tracking-[0.04em] text-[var(--rd-text-muted)] font-semibold">
       Active Scene Entities
     </div>
     <div className="space-y-2">
@@ -241,10 +241,10 @@ export const SceneHierarchyPanel: React.FC<RedDokiaViewRenderProps> = ({
         <div
           key={item.name}
           onClick={() => controller.activateView('material-inspector')}
-          className="px-3 py-2 rounded-[8px] bg-[var(--rd-group-header-bg)]/70 hover:bg-[#3574F0]/20 border border-[var(--rd-border)] flex items-center justify-between cursor-pointer transition-colors"
+          className="px-3.5 py-2.5 rounded-[8px] bg-[var(--rd-group-header-bg)]/70 hover:bg-[#3574F0]/20 border border-[var(--rd-border)] flex items-center justify-between cursor-pointer transition-colors"
         >
-          <span className="truncate font-medium text-[13px]">{item.name}</span>
-          <span className="text-[11.5px] font-mono text-[#00CDD7]">{item.type}</span>
+          <span className="truncate font-medium text-[13.5px]">{item.name}</span>
+          <span className="text-[12px] font-mono text-[#00CDD7]">{item.type}</span>
         </div>
       ))}
     </div>
@@ -261,14 +261,14 @@ export const EntityPrefabsPanel: React.FC<RedDokiaViewRenderProps> = () => (
 );
 
 export const RenderGraphPanel: React.FC<RedDokiaViewRenderProps> = () => (
-  <div className="lab-surface-card font-mono text-[12.5px]">
-    <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300">
+  <div className="lab-surface-card font-mono text-[13px]">
+    <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300">
       1. ShadowMapPass (2048×2048) · 0.42ms
     </div>
-    <div className="p-2.5 rounded-lg bg-[#3574F0]/15 border border-[#3574F0]/35 text-[#70A7FF]">
+    <div className="p-3 rounded-lg bg-[#3574F0]/15 border border-[#3574F0]/35 text-[#70A7FF]">
       2. OpaqueForwardPass (MSAA 4x) · 1.18ms
     </div>
-    <div className="p-2.5 rounded-lg bg-purple-500/15 border border-purple-500/35 text-purple-300">
+    <div className="p-3 rounded-lg bg-purple-500/15 border border-purple-500/35 text-purple-300">
       3. ACES_TonemapPass · 0.21ms
     </div>
   </div>
@@ -285,14 +285,14 @@ export const AssetDrawerPanel: React.FC<RedDokiaViewRenderProps> = ({
           <div className="lab-surface-title">
             하단 에셋 브라우저 ({isDrawer ? 'Slide-Over Drawer 모드' : 'Pinned Grid 모드'})
           </div>
-          <p className="text-[13px] text-[var(--rd-text-muted)]">
+          <p className="text-[13.5px] text-[var(--rd-text-muted)]">
             Slide-Over Drawer 모드에서는 이 패널의 상단 테두리를 드래그해 리사이즈해도 3D 뷰포트가 0px도 리사이즈되지 않습니다.
           </p>
         </div>
         <button
           type="button"
           onClick={() => controller.toggleEdgeSlotDrawer('bottom')}
-          className="px-3.5 rounded-[8px] text-[12.5px] font-mono bg-[#00CDD7]/15 hover:bg-[#00CDD7]/30 border border-[#00CDD7]/40 text-[#00CDD7] cursor-pointer"
+          className="px-3.5 rounded-[8px] text-[13px] font-mono bg-[#00CDD7]/15 hover:bg-[#00CDD7]/30 border border-[#00CDD7]/40 text-[#00CDD7] cursor-pointer"
         >
           {isDrawer ? 'Pinned 모드로 전환' : 'Slide-Over 드로어로 전환'}
         </button>

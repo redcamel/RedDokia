@@ -6,37 +6,55 @@ import { step04ViewsSchema } from './viewsSchema';
 
 const WIDTH_OPTIONS = ['100%', '860px', '720px'] as const;
 
+const SHELL_STYLE: React.CSSProperties = {
+  width: '100%',
+  height: '100%',
+  display: 'flex',
+  flexDirection: 'column',
+  background: 'var(--rd-shell-bg)',
+  color: 'var(--rd-text-main)',
+  overflow: 'hidden',
+};
+
+const SIM_BAR_STYLE: React.CSSProperties = {
+  minHeight: 42,
+  padding: '6px 14px',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: 12,
+  background: 'var(--rd-toolbar-bg)',
+  borderBottom: '1px solid var(--rd-border)',
+  fontSize: 13,
+  flexShrink: 0,
+};
+
+const SIM_LABEL_STYLE: React.CSSProperties = {
+  fontSize: 13,
+  color: 'var(--rd-text-muted)',
+  fontFamily: 'var(--rd-font-mono)',
+  fontVariantNumeric: 'tabular-nums',
+};
+
+const SIM_BTN_BASE_STYLE: React.CSSProperties = {
+  minHeight: 30,
+  padding: '5px 12px',
+  borderRadius: 7,
+  fontSize: 13,
+  fontWeight: 600,
+  fontFamily: 'var(--rd-font-mono)',
+  cursor: 'pointer',
+  whiteSpace: 'nowrap',
+};
+
 export function Step04ConstraintsFixedExample(props: Partial<RedDokiaWorkbenchProps> = {}) {
   const [containerWidth, setContainerWidth] = useState<string>('100%');
   const activeTheme = props.defaultThemeId ?? 'dark';
 
   return (
-    <div
-      data-reddokia-theme={activeTheme}
-      style={{
-        width: '100%',
-        height: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        background: 'var(--rd-shell-bg)',
-        color: 'var(--rd-text-main)',
-        overflow: 'hidden',
-      }}
-    >
-      <div
-        style={{
-          height: 36,
-          padding: '0 12px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          background: 'var(--rd-toolbar-bg)',
-          borderBottom: '1px solid var(--rd-border)',
-          fontSize: 12,
-          flexShrink: 0,
-        }}
-      >
-        <span style={{ color: 'var(--rd-text-muted)', fontFamily: 'var(--rd-font-mono)' }}>
+    <div data-reddokia-theme={activeTheme} style={SHELL_STYLE}>
+      <div style={SIM_BAR_STYLE}>
+        <span style={SIM_LABEL_STYLE}>
           Outer Container Width: <strong style={{ color: 'var(--rd-text-main)' }}>{containerWidth}</strong>
         </span>
         <div style={{ display: 'flex', gap: 6 }}>
@@ -48,12 +66,8 @@ export function Step04ConstraintsFixedExample(props: Partial<RedDokiaWorkbenchPr
                 type="button"
                 onClick={() => setContainerWidth(w)}
                 style={{
-                  padding: '3px 10px',
-                  borderRadius: 5,
-                  fontSize: 11.5,
-                  fontFamily: 'var(--rd-font-mono)',
-                  cursor: 'pointer',
-                  border: '1px solid var(--rd-border)',
+                  ...SIM_BTN_BASE_STYLE,
+                  border: active ? '1px solid var(--rd-accent)' : '1px solid var(--rd-border)',
                   background: active ? 'var(--rd-accent)' : 'var(--rd-group-header-bg)',
                   color: active ? 'var(--rd-text-on-accent)' : 'var(--rd-text-main)',
                 }}

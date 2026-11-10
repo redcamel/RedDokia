@@ -10,31 +10,47 @@ const outerStyle: React.CSSProperties = {
   minHeight: 420,
   display: 'flex',
   flexDirection: 'column',
-  background: 'var(--rd-shell-bg, #111317)'
+  background: 'var(--rd-editor-bg)'
 };
 
 const barStyle: React.CSSProperties = {
   display: 'flex',
   alignItems: 'center',
-  gap: 8,
-  padding: '6px 10px',
-  background: 'var(--rd-toolbar-bg, #1a1c21)',
-  borderBottom: '1px solid var(--rd-border, #333741)',
-  color: 'var(--rd-text-main, #e2e8f0)',
-  fontSize: 12,
+  gap: 10,
+  padding: '8px 14px',
+  background: 'var(--rd-group-header-bg)',
+  borderBottom: '1px solid var(--rd-border)',
+  color: 'var(--rd-text-main)',
+  fontSize: 13,
   flexWrap: 'wrap'
 };
 
 const chipBtn = (active: boolean): React.CSSProperties => ({
-  padding: '4px 8px',
-  borderRadius: 5,
-  border: `1px solid ${active ? 'var(--rd-accent, #3b82f6)' : 'var(--rd-border, #333741)'}`,
-  background: active ? 'var(--rd-accent, #3b82f6)' : 'var(--rd-group-header-bg, #23262d)',
-  color: active ? '#ffffff' : 'var(--rd-text-main, #e2e8f0)',
+  minHeight: 30,
+  padding: '5px 12px',
+  borderRadius: 8,
+  border: `1px solid ${active ? 'var(--rd-accent)' : 'var(--rd-border)'}`,
+  background: active ? 'var(--rd-accent)' : 'var(--rd-panel-bg)',
+  color: active ? '#ffffff' : 'var(--rd-text-main)',
   cursor: 'pointer',
-  fontSize: 11,
-  fontWeight: 600
+  fontSize: 13,
+  fontWeight: 600,
+  fontVariantNumeric: 'tabular-nums'
 });
+
+const readoutBadgeStyle: React.CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  minHeight: 26,
+  padding: '4px 10px',
+  borderRadius: 6,
+  background: 'var(--rd-panel-bg)',
+  border: '1px solid var(--rd-border)',
+  fontFamily: 'var(--rd-font-mono)',
+  fontSize: 12.5,
+  fontWeight: 600,
+  fontVariantNumeric: 'tabular-nums'
+};
 
 export function Step28ResponsiveCollapseExample(props: Partial<RedDokiaWorkbenchProps> = {}) {
   const [simWidth, setSimWidth] = useState<number | null>(null);
@@ -57,9 +73,9 @@ export function Step28ResponsiveCollapseExample(props: Partial<RedDokiaWorkbench
           max={1200}
           value={simWidth ?? 1040}
           onChange={e => setSimWidth(Number(e.target.value))}
-          style={{ width: 120 }}
+          style={{ width: 140, cursor: 'pointer' }}
         />
-        <span style={{ fontFamily: 'var(--rd-font-mono, monospace)', fontSize: 11 }}>
+        <span style={readoutBadgeStyle}>
           {simWidth === null ? '100%' : `${simWidth}px`}
         </span>
       </div>
@@ -69,8 +85,8 @@ export function Step28ResponsiveCollapseExample(props: Partial<RedDokiaWorkbench
             width: simWidth === null ? '100%' : simWidth,
             maxWidth: '100%',
             height: '100%',
-            borderLeft: simWidth ? '1px dashed var(--rd-border, #333741)' : undefined,
-            borderRight: simWidth ? '1px dashed var(--rd-border, #333741)' : undefined
+            borderLeft: simWidth ? '1px dashed var(--rd-border)' : undefined,
+            borderRight: simWidth ? '1px dashed var(--rd-border)' : undefined
           }}
         >
           <RedDokiaWorkbench

@@ -6,12 +6,14 @@ import { step20LayoutSchema } from './layoutSchema';
 import { step20ViewsSchema } from './viewsSchema';
 
 const toolbarBtnStyle: React.CSSProperties = {
-  padding: '4px 10px',
-  borderRadius: 6,
+  minHeight: 32,
+  padding: '6px 12px',
+  borderRadius: 8,
   border: '1px solid var(--rd-border)',
   background: 'var(--rd-panel-bg)',
   color: 'var(--rd-text-main)',
-  fontSize: 11.5,
+  fontSize: 13,
+  fontWeight: 600,
   fontFamily: 'var(--rd-font-mono)',
   cursor: 'pointer'
 };
@@ -41,21 +43,37 @@ export function Step20ExternalControllerExample(
     >
       <div
         style={{
-          minHeight: 38,
-          padding: '4px 12px',
+          minHeight: 44,
+          padding: '6px 16px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           flexWrap: 'wrap',
-          gap: 8,
+          gap: 10,
           background: 'var(--rd-group-header-bg)',
           borderBottom: '1px solid var(--rd-border)',
           color: 'var(--rd-text-main)',
           flexShrink: 0
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-          <span style={{ fontSize: 11, fontFamily: 'var(--rd-font-mono)', color: 'var(--rd-accent-teal)', fontWeight: 700, marginRight: 4 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              minHeight: 26,
+              boxSizing: 'border-box',
+              padding: '4px 10px',
+              borderRadius: 999,
+              border: '1px solid var(--rd-border)',
+              background: 'var(--rd-panel-bg)',
+              fontSize: 12,
+              fontFamily: 'var(--rd-font-mono)',
+              color: 'var(--rd-accent-teal)',
+              fontWeight: 700,
+              marginRight: 2
+            }}
+          >
             HOST TOOLBAR
           </span>
           <button type="button" onClick={() => controller?.focusAdjacentGroup('left')} style={toolbarBtnStyle}>
@@ -83,8 +101,8 @@ export function Step20ExternalControllerExample(
             Reset
           </button>
         </div>
-        <span style={{ fontSize: 11, fontFamily: 'var(--rd-font-mono)', color: 'var(--rd-text-muted)' }}>
-          activeGroup: {activeGroupId}
+        <span style={{ fontSize: 13, fontWeight: 600, fontFamily: 'var(--rd-font-mono)', color: 'var(--rd-text-muted)' }}>
+          activeGroup: <span style={{ color: 'var(--rd-accent-teal)' }}>{activeGroupId}</span>
         </span>
       </div>
 

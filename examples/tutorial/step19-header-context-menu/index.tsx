@@ -39,13 +39,16 @@ export function Step19HeaderContextMenuExample(
                 });
               }}
               style={{
-                padding: '2px 7px',
-                borderRadius: 5,
+                height: 26,
+                padding: '0 10px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                borderRadius: 6,
                 border: '1px solid var(--rd-border)',
                 background: 'var(--rd-panel-bg)',
                 color: 'var(--rd-accent-teal)',
                 fontFamily: 'var(--rd-font-mono)',
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: 600,
                 cursor: 'pointer'
               }}

@@ -8,7 +8,9 @@ import { step13ViewsSchema } from './viewsSchema';
 export function Step13InlineRenameExample(
   props: Partial<RedDokiaWorkbenchProps> = {}
 ) {
-  const [lastRenamed, setLastRenamed] = React.useState<string>('None yet — double-click a shader tab or press F2');
+  const [lastRenamed, setLastRenamed] = React.useState<string>(
+    'None yet — double-click a shader tab or press F2'
+  );
   const [themeId, setThemeId] = React.useState<string>(props.defaultThemeId ?? 'dark');
 
   React.useEffect(() => {
@@ -28,21 +30,27 @@ export function Step13InlineRenameExample(
     >
       <div
         style={{
-          height: 30,
-          padding: '0 12px',
+          minHeight: 38,
+          padding: '6px 16px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
+          gap: 12,
+          flexWrap: 'wrap',
           background: 'var(--rd-group-header-bg)',
           borderBottom: '1px solid var(--rd-border)',
           color: 'var(--rd-text-main)',
           fontFamily: 'var(--rd-font-mono)',
-          fontSize: 11.5,
+          fontSize: 13,
           flexShrink: 0
         }}
       >
-        <span style={{ color: 'var(--rd-text-muted)' }}>onRenameView payload:</span>
-        <span style={{ color: 'var(--rd-accent-teal)', fontWeight: 600 }}>{lastRenamed}</span>
+        <span style={{ color: 'var(--rd-text-muted)', fontSize: 12.5, fontWeight: 600 }}>
+          onRenameView payload:
+        </span>
+        <span style={{ color: 'var(--rd-accent-teal)', fontSize: 13, fontWeight: 600 }}>
+          {lastRenamed}
+        </span>
       </div>
       <div style={{ flex: 1, minHeight: 0 }}>
         <RedDokiaWorkbench
