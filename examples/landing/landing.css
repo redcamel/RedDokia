@@ -322,10 +322,11 @@ kbd {
   max-width: 880px;
   font-size: clamp(30px, 4.6vw, 48px);
   font-weight: 800;
-  line-height: 1.18;
+  line-height: 1.22;
   letter-spacing: -0.03em;
   color: #FFFFFF;
   margin-bottom: 18px;
+  word-break: keep-all;
 }
 
 .ld-hero-lead {
@@ -334,6 +335,8 @@ kbd {
   line-height: 1.68;
   color: var(--ld-text-body);
   margin-bottom: 28px;
+  word-break: keep-all;
+  text-wrap: pretty;
 }
 
 .ld-cta-row {

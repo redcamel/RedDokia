@@ -336,6 +336,7 @@ export const ViewportPanel: React.FC<RedDokiaViewRenderProps> = ({ width, height
 export const ShaderPanel: React.FC<RedDokiaViewRenderProps> = () => <div>WGSL Editor</div>;
 export const InspectorPanel: React.FC<RedDokiaViewRenderProps> = () => <div>Inspector</div>;`,
   'index.tsx': `// Core .rd-* styles are auto-injected on import — zero CSS boilerplate required.
+// Uses the exact same layoutSchema & viewsSchema in React (<RedDokia />) or Vanilla (createRedDokia).
 import { RedDokia } from 'reddokia';
 import { layoutSchema } from './layoutSchema';
 import { viewsSchema } from './viewsSchema';
@@ -465,21 +466,31 @@ export function LandingApp() {
               <Sparkles size={13} />
               <span>
                 {lang === 'ko'
-                  ? 'React 도킹 레이아웃 엔진'
-                  : 'React Docking Layout Engine'}
+                  ? '프레임워크 중립 도킹 레이아웃 엔진 · React & Vanilla TS'
+                  : 'Universal Docking Layout Engine · React & Vanilla TS'}
               </span>
             </div>
 
             <h1 className="ld-hero-title">
-              {lang === 'ko'
-                ? '전문가용 웹 워크스페이스를 위한 도킹 레이아웃 엔진'
-                : 'Modern Docking Layout Engine for Web Workspaces'}
+              {lang === 'ko' ? (
+                <>
+                  전문가용 웹 워크스페이스를 위한
+                  <br />
+                  도킹 레이아웃 엔진
+                </>
+              ) : (
+                <>
+                  Modern Docking Layout Engine
+                  <br />
+                  for Web Workspaces
+                </>
+              )}
             </h1>
 
             <p className="ld-hero-lead">
               {lang === 'ko'
-                ? '패널을 분할하고 플로팅 창이나 외부 모니터로 분리해도 작업 중인 화면과 상태는 그대로 유지됩니다. 별도의 스타일 설정 없이도 120fps로 부드럽게 반응하는 웹 워크스페이스를 구축하세요.'
-                : 'Split, float, or move panels to another monitor without ever losing canvas or editor state. Build fluid 120fps web workspaces in React with zero CSS setup.'}
+                ? '패널을 분할하고 플로팅 창이나 외부 모니터로 분리해도 작업 중인 캔버스와 에디터 상태는 그대로 유지됩니다. 외부 의존성 없는 순수 코어와 단일 인터페이스로 React, Vanilla 등 어떤 웹 환경에서도 120fps 워크스페이스를 구축하세요.'
+                : 'Split, float, or detach panels to another monitor without ever losing canvas or editor state. Powered by a zero-dependency core and a unified API across React, Vanilla TS, and modern web frameworks.'}
             </p>
 
             <div className="ld-cta-row">
@@ -663,8 +674,8 @@ export function LandingApp() {
               </h2>
               <p className="ld-section-desc">
                 {lang === 'ko'
-                  ? '복잡한 화면 전환에서도 상태 유지와 매끄러운 반응성을 보장하는 네 가지 기반 기술입니다.'
-                  : 'Four foundational design choices built for stateful canvases and dense multi-panel tools.'}
+                  ? '순수 코어(Core), React, Vanilla 3계층 아키텍처 위에서 상태 유지와 120fps 반응성을 보장하는 네 가지 기반 기술입니다.'
+                  : 'Built on a clean Core, React, and Vanilla 3-tier architecture for stateful canvases and dense multi-panel tools.'}
               </p>
             </div>
 
@@ -676,12 +687,12 @@ export function LandingApp() {
                 <h3 className="ld-card-title">
                   {lang === 'ko'
                     ? '끊김 없는 뷰 상태 유지'
-                    : 'Zero-Unmount View Portals'}
+                    : 'Zero-Unmount View Hosting'}
                 </h3>
                 <p className="ld-card-body">
                   {lang === 'ko'
-                    ? '패널 구조가 바뀌거나 플로팅·외부 창으로 이동해도 DOM 호스트와 React 인스턴스를 그대로 유지해 캔버스와 터미널 컨텍스트를 보존합니다.'
-                    : 'Persistent DOM hosts keep WebGPU canvases, iframes, and terminals alive across splits, floating windows, and pop-outs.'}
+                    ? '패널 구조가 바뀌거나 플로팅·외부 창으로 이동해도 영구 DOM 호스트와 컴포넌트 인스턴스를 그대로 유지해 3D 캔버스와 에디터 컨텍스트를 보존합니다.'
+                    : 'Persistent DOM hosts keep WebGPU canvases, iframes, and editors alive across splits, floating windows, and pop-outs.'}
                 </p>
               </div>
 
@@ -696,8 +707,8 @@ export function LandingApp() {
                 </h3>
                 <p className="ld-card-body">
                   {lang === 'ko'
-                    ? '드래그 구간에서 불필요한 메모리 할당과 React 리렌더링을 배제하고, 재사용 버퍼와 직접 DOM 갱신으로 매끄러운 리사이징을 구현합니다.'
-                    : 'Pre-allocated geometry buffers and direct DOM updates eliminate React re-renders and GC pauses while dragging sashes.'}
+                    ? '고빈도 드래그 구간에서 임시 객체 생성과 불필요한 리렌더링을 배제하고, 사전 할당 버퍼와 직접 DOM 갱신으로 매끄러운 리사이징을 구현합니다.'
+                    : 'Pre-allocated geometry buffers and direct DOM updates eliminate frame drops and GC pauses while dragging sashes.'}
                 </p>
               </div>
 
@@ -712,7 +723,7 @@ export function LandingApp() {
                 </h3>
                 <p className="ld-card-body">
                   {lang === 'ko'
-                    ? '문서 탭을 모두 닫거나 사이드바를 여닫아도 중심 작업 공간이 사라지지 않으며, 5개 외곽 슬롯을 도킹 모드와 오버레이 드로어로 유연하게 전환합니다.'
+                    ? '문서 탭을 모두 닫거나 사이드바를 여닫아도 중심 작업 공간이 무너지지 않으며, 5개 외곽 슬롯을 고정 도킹과 슬라이드 오버 드로어로 유연하게 전환합니다.'
                     : 'Your primary canvas or editor stays structurally anchored while 5 peripheral slots switch seamlessly between docked panels and slide-over drawers.'}
                 </p>
               </div>
@@ -723,13 +734,13 @@ export function LandingApp() {
                 </div>
                 <h3 className="ld-card-title">
                   {lang === 'ko'
-                    ? '별도 설정 없는 스코프 스타일'
-                    : 'Zero-Config Scoped CSS'}
+                    ? '단일 인터페이스 & 자동 스코프 CSS'
+                    : 'Universal API & Scoped CSS'}
                 </h3>
                 <p className="ld-card-body">
                   {lang === 'ko'
-                    ? '외부 CSS 프레임워크 없이 컴포넌트만 불러오면 격리된 스타일과 테마 변수가 자동 적용되어 기존 앱 스타일과 충돌하지 않습니다.'
-                    : 'Scoped styles and CSS theme tokens inject automatically on import—no extra stylesheet setup and no style bleed into your app.'}
+                    ? 'React와 Vanilla 어디서든 동일한 레이아웃·뷰 스키마와 컨트롤러 인터페이스를 공유하며, 격리된 스타일이 자동 주입되어 즉시 동작합니다.'
+                    : 'Share the exact same layout schemas, view specs, and controller API across environments with auto-injected scoped styles.'}
                 </p>
               </div>
             </div>
@@ -741,13 +752,13 @@ export function LandingApp() {
             <div className="ld-section-head">
               <h2 className="ld-section-title">
                 {lang === 'ko'
-                  ? '선언형 스키마로 빠르게 시작하기'
-                  : 'Quick Start with Declarative Schemas'}
+                  ? '단일 스키마 인터페이스로 빠르게 시작하기'
+                  : 'Quick Start with Unified Schemas'}
               </h2>
               <p className="ld-section-desc">
                 {lang === 'ko'
-                  ? '레이아웃 구조, 뷰 등록, 패널 UI, 워크벤치 조립을 네 개의 파일로 깔끔하게 나누어 규모가 커져도 코드를 명확하게 관리할 수 있습니다.'
-                  : 'Separate layout structure, view metadata, panel components, and workbench setup cleanly from day one.'}
+                  ? '레이아웃 정의(layoutSchema.ts), 뷰 명세(viewsSchema.ts), 개별 패널 UI, 워크벤치 조립을 4개 역할로 분리해 어떤 환경에서도 일관되게 관리할 수 있습니다.'
+                  : 'Organize layout structure, view metadata, panel UI, and workbench mounting into a clean, portable 4-file pattern.'}
               </p>
             </div>
 
