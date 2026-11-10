@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import type { RedDokiaViewRenderProps } from 'reddokia';
-import { panelStyles } from '../../components/panelStyles';
+import { panelStyles } from '../panelStyles';
 
 const leftBtnPrimary: React.CSSProperties = {
   ...panelStyles.btnPrimary,

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import type { RedDokiaViewRenderProps } from 'reddokia';
-import { panelStyles } from '../../components/panelStyles';
+import { panelStyles } from '../panelStyles';
 
 let canvasMounts = 0;
 let canvasUnmounts = 0;

@@ -1,6 +1,6 @@
 import React from 'react';
 import type { RedDokiaViewRenderProps } from 'reddokia';
-import { panelStyles } from '../../components/panelStyles';
+import { panelStyles } from '../panelStyles';
 
 const CONSOLE_OK_STYLE: React.CSSProperties = {
   color: 'var(--rd-color-success)',

@@ -1,6 +1,6 @@
 import React from 'react';
 import type { RedDokiaViewRenderProps } from 'reddokia';
-import { panelStyles } from '../../components/panelStyles';
+import { panelStyles } from '../panelStyles';
 
 const KIOSK_PANEL_STYLE: React.CSSProperties = {
   ...panelStyles.rootBetween,

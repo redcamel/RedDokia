@@ -1,6 +1,6 @@
 import React from 'react';
 import type { EdgeSlot, RedDokiaViewRenderProps } from 'reddokia';
-import { panelStyles } from '../../components/panelStyles';
+import { panelStyles } from '../panelStyles';
 
 const SLOT_BOUNDS_STYLE: React.CSSProperties = {
   ...panelStyles.title,
