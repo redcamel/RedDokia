@@ -384,8 +384,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       {
         id: 'q1-split',
         text: {
-          ko: '우측 탭을 드래그하거나 상단 우측 분할 아이콘을 눌러 3분할을 만들어 보세요.',
-          en: 'Drag a tab or click the group split action to create 3 groups.'
+          ko: '탭을 드래그하거나 탭 우클릭 메뉴(또는 실행 버튼)로 3분할을 만들어 보세요.',
+          en: 'Drag a tab, use the tab right-click menu, or click Split Right Group to create 3 groups.'
         },
         check: ctx =>
           Boolean(ctx.layoutState && countAllGroups(ctx.layoutState.rootGrid) >= 3)

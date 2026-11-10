@@ -67,6 +67,8 @@ export const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
   maximizeRestoreGroup: '그룹 최대화 / 복원',
   lockGroup: '그룹 잠금 (Lock Group)',
   unlockGroup: '그룹 잠금 해제 (Unlock Group)',
+  switchToDrawerMode: 'Slide-Over 드로어 모드로 전환',
+  switchToDockedMode: '그리드 고정 도킹 모드로 전환',
 
   // Command Palette
   palettePlaceholder: '명령어, 뷰 이름, 테마 검색... (Enter 실행, Esc 닫기)',
@@ -191,6 +193,8 @@ export const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
   maximizeRestoreGroup: 'Maximize / Restore Group',
   lockGroup: 'Lock Group',
   unlockGroup: 'Unlock Group',
+  switchToDrawerMode: 'Switch to Slide-Over Drawer Mode',
+  switchToDockedMode: 'Switch to Pinned Grid Dock Mode',
 
   // Command Palette
   palettePlaceholder:

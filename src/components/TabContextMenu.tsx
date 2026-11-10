@@ -19,6 +19,7 @@ import {
   XCircle
 } from 'lucide-react';
 import type {
+  EdgeSlot,
   LayoutOrientation,
   RedDokiaController,
   RedDokiaLocaleStrings,
@@ -77,6 +78,7 @@ export interface TabContextMenuProps {
   onPromotePreviewView?: (viewId: string) => void;
   isFloatingGroup?: boolean;
   isGroupLocked?: boolean;
+  groupEdgeSlot?: EdgeSlot;
   groupTabCount?: number;
   groupViews?: string[];
   getTabContextMenuItems?: (
@@ -102,6 +104,7 @@ export function TabContextMenu({
   onPromotePreviewView,
   isFloatingGroup,
   isGroupLocked = false,
+  groupEdgeSlot,
   groupTabCount,
   groupViews,
   getTabContextMenuItems
@@ -462,6 +465,25 @@ export function TabContextMenu({
           <span>
             {localeStrings?.popoutGroupWindow ||
               '이 그룹 전체 팝아웃 창으로 분리 (Pop-out Group)'}
+          </span>
+        </button>
+      )}
+      {!isFloating && groupEdgeSlot && (
+        <button
+          type="button"
+          onClick={() => {
+            controller.toggleEdgeSlotDrawer(groupEdgeSlot);
+            onCloseMenu();
+          }}
+          className="rd-context-menu__item"
+        >
+          <Layers className="rd-icon-sm rd-icon-teal" />
+          <span>
+            {controller.isEdgeSlotDrawer(groupEdgeSlot)
+              ? localeStrings?.switchToDockedMode ||
+                '그리드 고정 도킹 모드로 전환'
+              : localeStrings?.switchToDrawerMode ||
+                'Slide-Over 드로어 모드로 전환'}
           </span>
         </button>
       )}

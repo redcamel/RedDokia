@@ -769,6 +769,8 @@ export interface RedDokiaLocaleStrings {
   maximizeRestoreGroup: string;
   lockGroup?: string;
   unlockGroup?: string;
+  switchToDrawerMode?: string;
+  switchToDockedMode?: string;
 
   // Command Palette
   palettePlaceholder: string;
@@ -1154,7 +1156,7 @@ export interface RedDokiaWorkbenchProps {
   responsiveCollapse?: boolean | ResponsiveCollapsePolicy;
   /** 초기에 Slide-Over 오버레이 드로어(Drawer) 모드로 동작할 EdgeSlot 목록 또는 맵 (SPEC 34) */
   edgeDrawerSlots?: EdgeSlot[] | Partial<Record<EdgeSlot, boolean>>;
-  /** 그룹 헤더 우측에 기본 인라인 액션 버튼(우측 분할, 최대화/복원)을 표시할지 여부 (기본값: `true`, SPEC 41) */
+  /** 그룹 헤더 우측에 기본 인라인 액션 버튼(우측/하단 분할, 플로팅 분리, 최대화)을 표시할지 여부 (기본값: `false` — 탭 드래그 및 탭 우클릭 컨텍스트 메뉴로 기본 제공, SPEC 41) */
   showGroupHeaderActions?: boolean;
   /** 내장 크롬 UI 언어 설정 (`'ko'` 기본값 | `'en'`, SPEC 44) */
   locale?: RedDokiaLocale;

@@ -112,7 +112,7 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
   onActivateGroup,
   onActivateTab,
   quickSplitGroup,
-  showGroupHeaderActions = true,
+  showGroupHeaderActions = false,
   localeStrings,
   toggleMaximizeGroup,
   toggleGroupCollapse,
@@ -707,7 +707,7 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
               </button>
             )}
 
-          {showGroupHeaderActions && group.views.length > 0 && (
+          {(showGroupHeaderActions || isMaximized) && group.views.length > 0 && (
             <button
               type="button"
               onClick={e => {
@@ -731,7 +731,7 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
             </button>
           )}
 
-          {group.edgeSlot && !isMaximized && (
+          {showGroupHeaderActions && group.edgeSlot && !isMaximized && (
             <button
               type="button"
               onClick={e => {

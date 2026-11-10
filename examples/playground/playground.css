@@ -42,18 +42,15 @@ pre {
   margin: 0;
 }
 
-a {
+:where(a) {
   color: inherit;
   text-decoration: none;
 }
 
-button,
-input,
-select,
-textarea {
+:where(button, input, select, textarea) {
   font: inherit;
   color: inherit;
-  background: transparent;
+  background-color: transparent;
   border: none;
   margin: 0;
   padding: 0;
@@ -114,37 +111,31 @@ pre {
     display: inline;
   }
 }
-/* 0. 모던 다크 슬림 스크롤바 (흰색 기본 윈도우 스크롤바 제거) */
-.pg-shell *,
-.reddokia-root * {
+/* 0. 모던 다크 슬림 스크롤바 (탭바·상태바 숨김 스크롤바 영역 침범 방지) */
+:where(.pg-shell, .reddokia-root) :where(*:not(.rd-tablist-scroll, .rd-statusbar__bottom-tabs)) {
   scrollbar-width: thin;
   scrollbar-color: rgba(148, 163, 184, 0.26) transparent;
 }
 
-.pg-shell *::-webkit-scrollbar,
-.reddokia-root *::-webkit-scrollbar {
+:where(.pg-shell, .reddokia-root) *:not(.rd-tablist-scroll, .rd-statusbar__bottom-tabs)::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
-.pg-shell *::-webkit-scrollbar-track,
-.reddokia-root *::-webkit-scrollbar-track {
+:where(.pg-shell, .reddokia-root) *:not(.rd-tablist-scroll, .rd-statusbar__bottom-tabs)::-webkit-scrollbar-track {
   background: transparent;
 }
 
-.pg-shell *::-webkit-scrollbar-thumb,
-.reddokia-root *::-webkit-scrollbar-thumb {
+:where(.pg-shell, .reddokia-root) *:not(.rd-tablist-scroll, .rd-statusbar__bottom-tabs)::-webkit-scrollbar-thumb {
   background-color: rgba(148, 163, 184, 0.24);
   border-radius: 999px;
 }
 
-.pg-shell *::-webkit-scrollbar-thumb:hover,
-.reddokia-root *::-webkit-scrollbar-thumb:hover {
+:where(.pg-shell, .reddokia-root) *:not(.rd-tablist-scroll, .rd-statusbar__bottom-tabs)::-webkit-scrollbar-thumb:hover {
   background-color: rgba(148, 163, 184, 0.42);
 }
 
-.pg-shell *::-webkit-scrollbar-corner,
-.reddokia-root *::-webkit-scrollbar-corner {
+:where(.pg-shell, .reddokia-root) *:not(.rd-tablist-scroll, .rd-statusbar__bottom-tabs)::-webkit-scrollbar-corner {
   background: transparent;
 }
 
@@ -1187,25 +1178,41 @@ button:disabled,
 .pg-guide-ghost-btn {
   width: 28px;
   height: 28px;
-  border-radius: 6px;
-  color: #A0AABF;
-  background: transparent;
-  border: 1px solid transparent;
+  border-radius: 7px;
+  color: #A4B0C6;
+  background-color: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.07);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.14s ease;
+  cursor: pointer;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease,
+    transform 0.1s ease;
 }
 
 .pg-guide-ghost-btn:hover {
-  color: #F4F7FC;
-  background-color: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+  background-color: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.pg-guide-ghost-btn:active {
+  transform: scale(0.94);
 }
 
 .pg-guide-ghost-btn-active {
   color: #fdb48d;
-  background-color: rgba(253, 180, 141, 0.14);
-  border-color: rgba(253, 180, 141, 0.32);
+  background-color: rgba(253, 180, 141, 0.16);
+  border-color: rgba(253, 180, 141, 0.42);
+}
+
+.pg-guide-ghost-btn-active:hover {
+  color: #ffe0cc;
+  background-color: rgba(253, 180, 141, 0.26);
+  border-color: rgba(253, 180, 141, 0.6);
 }
 
 .pg-guide-quest-list {

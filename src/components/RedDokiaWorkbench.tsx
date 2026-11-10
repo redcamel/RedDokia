@@ -158,7 +158,7 @@ export const RedDokiaWorkbench = forwardRef<
     onViewResize,
     responsiveCollapse,
     edgeDrawerSlots: edgeDrawerSlotsInput,
-    showGroupHeaderActions = true,
+    showGroupHeaderActions = false,
     locale: localeProp = 'ko',
     localeStrings: localeStringsProp,
     onDuplicateView
@@ -2941,6 +2941,9 @@ export const RedDokiaWorkbench = forwardRef<
           isGroupLocked={Boolean(
             geometry.groupRects[tabContextMenu.groupId]?.node.locked
           )}
+          groupEdgeSlot={
+            geometry.groupRects[tabContextMenu.groupId]?.node.edgeSlot
+          }
           groupTabCount={
             layoutState.floatingGroups?.find(
               fg => fg.id === tabContextMenu.groupId

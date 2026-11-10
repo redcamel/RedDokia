@@ -206,12 +206,15 @@
   gap: 2px;
   min-width: 0;
   overflow-x: auto;
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+  overflow-y: hidden;
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
 }
 
 .rd-tablist-scroll::-webkit-scrollbar {
-  display: none;
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
 }
 
 /* --- Individual Tab --- */
@@ -349,7 +352,7 @@
 }
 
 .rd-tab__btn:hover {
-  background-color: color-mix(in srgb, var(--rd-border) 65%, transparent);
+  background-color: color-mix(in srgb, var(--rd-text-main) 14%, transparent);
   color: var(--rd-text-main);
 }
 
@@ -430,7 +433,7 @@
 }
 
 .rd-tabbar__overflow-btn:hover {
-  background-color: color-mix(in srgb, var(--rd-border) 60%, transparent);
+  background-color: color-mix(in srgb, var(--rd-text-main) 14%, transparent);
   color: var(--rd-text-main);
 }
 
@@ -517,16 +520,28 @@
   width: 26px;
   height: 26px;
   border-radius: 6px;
+  border: 1px solid transparent;
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--rd-text-muted);
-  transition: background-color 140ms ease, color 140ms ease;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease,
+    transform 100ms ease;
 }
 
 .rd-tabbar__icon-btn:hover {
-  background-color: color-mix(in srgb, var(--rd-border) 58%, transparent);
+  background-color: color-mix(in srgb, var(--rd-text-main) 14%, transparent);
+  border-color: color-mix(in srgb, var(--rd-text-main) 18%, transparent);
   color: var(--rd-text-main);
+}
+
+.rd-tabbar__icon-btn:active {
+  transform: scale(0.94);
+  background-color: color-mix(in srgb, var(--rd-text-main) 20%, transparent);
 }
 
 .rd-tabbar__icon-btn--drawer-active {
