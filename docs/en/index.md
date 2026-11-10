@@ -1,42 +1,37 @@
----
-layout: home
+# Overview
 
-hero:
-  name: "RedDokia"
-  text: "Modern Docking Layout Engine for Web Workspaces"
-  tagline: "Stateful view portals, 120fps resizing, and multi-window docking for modern React workspaces."
-  image:
-    src: /logo-mark.svg
-    alt: RedDokia
-  actions:
-    - theme: brand
-      text: "API Reference (TypeDoc) →"
-      link: /en/api/
-    - theme: alt
-      text: "Live Examples"
-      link: ../../examples/
-      target: _self
+`RedDokia` (`reddokia`) is a React (`18` / `19`) layout library for building multi-panel workspaces with split views, tab groups, slide-over drawers, floating panels, and popout browser windows. Moving panels across splits or windows preserves mounted React instances and DOM state, keeping 3D canvases, code editors, terminals, and iframes intact.
 
-features:
-  - title: "Protected Center Workspace & 5 Edge Slots"
-    details: "Keep your main editor or 3D viewport anchored at all times while switching 5 peripheral tool slots between docked splits and slide-over drawers."
-  - title: "Zero-Unmount View Portals"
-    details: "Move WebGPU canvases, iframes, and terminals across splits, floating windows, drawers, and OS pop-outs without triggering React unmounts."
-  - title: "120fps Resizing & Precision Constraints"
-    details: "Zero-allocation geometry solving and direct DOM updates deliver smooth 120fps sash dragging with per-panel min/max and fixed-size constraints."
-  - title: "Polished Docking UX & Scoped CSS"
-    details: "Built-in 5-zone dock compass, preview and pinned tabs, layout Undo/Redo, and EN/KO localization—styled automatically with isolated CSS variables."
 ---
 
-## Quick Start
+## Core Capabilities
 
-```bash
-# Install dependencies
-npm install
+- **Persistent View Portals (Zero-Unmount)**: Views mount into persistent host DOM elements so splitting, docking, floating, and browser popouts do not unmount or reset active components.
+- **Persistent Center Workspace (`centerStage`)**: Standard tab groups clean up automatically when their last tab closes, whereas a group marked `centerStage: true` stays in place and renders an empty state (`renderEmptyCenter`).
+- **Low-Latency Resizing & Constraints**: Sash dragging updates DOM coordinates directly without React re-renders during pointer movement, enforcing `minWidth`, `maxWidth`, `minHeight`, `maxHeight`, `fixed`, and `snap` rules.
+- **Isolated Scoped Styles**: Core styles and `--rd-*` CSS custom properties inject automatically under `.reddokia-root` on import with no extra stylesheet setup or global style conflicts.
 
-# Start unified dev server (library + docs auto-build + live src/ watch)
-npm run dev
+---
 
-# Build everything for production (dist/ + docs + dist-example/)
-npm run build
-```
+## Choosing a Component
+
+Choose between the two top-level components based on your layout needs. Both accept the same `views`, `defaultLayout`, and `RedDokiaController` API.
+
+| Aspect | `<RedDokiaWorkbench />` | `<RedDokiaGrid />` |
+| :--- | :--- | :--- |
+| **Best for** | Full-screen web IDEs, 3D studios, and standalone desktop-style tools | Embedding a docking split grid inside an existing application header or page |
+| **Top Bar (`showTopBar`)** | Enabled by default (`View` / `Layout` menus, Undo/Redo, search trigger) | Disabled by default (`false`) |
+| **Side Rails (`showEdgeBars`)** | Enabled by default (`left-top`, `left-bottom`, `right-top`, `right-bottom` toggles) | Disabled by default (`false`) |
+| **Status Bar (`showStatusBar`)** | Enabled by default (`bottom` slot toggle and active group summary) | Disabled by default (`false`) |
+| **Floating, Popouts & Command Palette** | Supported | Supported |
+
+---
+
+## Where to Next
+
+Start with **[Quick Start](./guide/quick-start)** to render your first layout, or jump directly to a specific guide:
+
+- **Layout & Panels**: [Splits & Constraints](./guide/splits-and-constraints) · [Views & Tabs](./guide/views-and-tabs) · [Edge Slots & Drawers](./guide/edge-slots-and-drawers) · [Floating & Popout](./guide/floating-and-popout)
+- **Control & Customization**: [Workbench Shell & Commands](./guide/workbench-shell) · [Controller & Persistence](./guide/controller-and-persistence) · [Theming & Localization](./guide/theming-and-i18n) · [Shortcuts & Accessibility](./guide/shortcuts-and-a11y)
+- **Deep Dive & Reference**: [Architecture](./guide/architecture) · [API Reference (TypeDoc)](./api/)
+- **Interactive Demos**: Try all 32 runnable examples with side-by-side source code in the <a href="../../examples/" target="_blank" rel="noopener">Live Playground ↗</a>.

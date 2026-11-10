@@ -1,42 +1,37 @@
----
-layout: home
+# 개요 (Overview)
 
-hero:
-  name: "RedDokia"
-  text: "전문가용 웹 워크스페이스를 위한 도킹 레이아웃 엔진"
-  tagline: "화면 분할·플로팅·멀티 모니터 전환에도 상태를 그대로 유지하는 고성능 React 레이아웃 엔진"
-  image:
-    src: /logo-mark.svg
-    alt: RedDokia
-  actions:
-    - theme: brand
-      text: "API 레퍼런스 (TypeDoc) →"
-      link: /ko/api/
-    - theme: alt
-      text: "라이브 예제"
-      link: ../../examples/
-      target: _self
+`RedDokia`(`reddokia`)는 분할 뷰, 탭 그룹, 사이드 드로어, 플로팅 창, 외부 브라우저 팝아웃 창을 지원하는 React(`18` / `19`) 레이아웃 라이브러리입니다. 패널을 분할하거나 다른 창으로 옮겨도 뷰 컴포넌트가 다시 마운트되지 않으므로 3D 캔버스, 코드 에디터, 터미널, Iframe 상태를 그대로 유지한 채 멀티 패널 작업 공간을 구성할 수 있습니다.
 
-features:
-  - title: "중심 작업 영역 보호 & 5방향 사이드 슬롯"
-    details: "모든 탭을 닫거나 사이드바를 접어도 중앙 작업 공간이 안정적으로 유지됩니다. 좌·우 상하단 및 하단의 5개 도구 슬롯을 고정 분할 또는 오버레이 드로어로 자유롭게 전환할 수 있습니다."
-  - title: "언마운트 없는 뷰 상태 보존 (Zero-Unmount)"
-    details: "패널을 분할하고 플로팅 창이나 별도 브라우저 창으로 분리해도 WebGPU 캔버스, Iframe, 터미널 인스턴스가 재마운트 없이 그대로 유지됩니다."
-  - title: "120fps 리사이징 & 정밀한 크기 제약"
-    details: "재사용 버퍼 기반 픽셀 솔버와 직접 DOM 갱신으로 드래그 중 리렌더링 부하를 없애고, 패널별 최소·최대 크기 및 고정 폭 제약을 정확하게 처리합니다."
-  - title: "완성도 높은 도킹 UX & 자동 스코프 스타일"
-    details: "5방향 도킹 가이드, 프리뷰·고정 탭, 레이아웃 실행 취소(Undo/Redo), 한·영 다국어 UI와 테마 토큰을 별도 CSS 설정 없이 바로 사용할 수 있습니다."
 ---
 
-## 빠른 설치 및 실행
+## 주요 특징
 
-```bash
-# 의존성 설치
-npm install
+- **마운트 상태 유지 (Zero-Unmount Portals)**: 모든 뷰는 단일 포털 호스트 계층에 마운트됩니다. 그룹 분할, 드래그 이동, 플로팅 분리, 브라우저 팝아웃 전환 중에도 DOM 노드와 React 상태가 초기화되지 않습니다.
+- **중앙 작업 영역 보호 (`centerStage`)**: 일반 탭 그룹은 마지막 탭이 닫히면 자동으로 정리되지만, `centerStage: true`로 지정된 중심 영역은 탭이 모두 닫혀도 레이아웃을 유지하고 빈 화면 UI(`renderEmptyCenter`)를 표시합니다.
+- **저지연 리사이징 & 정밀 제약**: 드래그 중 React 리렌더링을 건너뛰고 DOM 좌표를 직접 갱신하며, 축별 최소·최대 크기(`minWidth`, `maxWidth`, `minHeight`, `maxHeight`), 고정 폭(`fixed`), 스냅 접기(`snap`)를 지원합니다.
+- **격리된 스코프 스타일**: 컴포넌트 import 시 `.reddokia-root` 내부로만 적용되는 스타일과 CSS 변수(`--rd-*`)가 자동 주입되므로 별도의 CSS 설정이 필요하지 않고 호스트 앱 스타일과 충돌하지 않습니다.
 
-# 통합 개발 서버 실행 (라이브러리 + 문서 자동 빌드 + src/ 실시간 Watch)
-npm run dev
+---
 
-# 프로덕션 전체 빌드 (dist/ + docs + dist-example/)
-npm run build
-```
+## 어떤 컴포넌트를 사용해야 하나요?
+
+프로젝트 성격에 따라 두 가지 최상위 컴포넌트 중 하나를 선택하세요. 두 컴포넌트 모두 동일한 `views`, `defaultLayout`, `RedDokiaController` API를 공유합니다.
+
+| 구분 | `<RedDokiaWorkbench />` | `<RedDokiaGrid />` |
+| :--- | :--- | :--- |
+| **추천 용도** | 독립형 웹 IDE, 3D 스튜디오, 데이터 분석 도구 등 **전체 작업 공간** 구축 | 이미 자체 헤더·네비게이션이 있는 앱 내부에 **분할 도킹 영역만 삽입** |
+| **상단 바 (`showTopBar`)** | 기본 표시 (`View` / `Layout` 메뉴, 실행 취소, 검색 바 포함) | 기본 숨김 (`false`) |
+| **좌·우 사이드 레일 (`showEdgeBars`)** | 기본 표시 (`left-top`, `left-bottom`, `right-top`, `right-bottom` 토글 레일) | 기본 숨김 (`false`) |
+| **하단 상태바 (`showStatusBar`)** | 기본 표시 (`bottom` 슬롯 토글 및 활성 패널 정보 포함) | 기본 숨김 (`false`) |
+| **플로팅 · 팝아웃 · 커맨드 팔레트** | 지원 | 지원 |
+
+---
+
+## 문서 길잡이
+
+처음 도입한다면 **[설치 및 빠른 시작](./guide/quick-start)**부터 순서대로 살펴보세요. 특정 기능을 찾고 있다면 아래 주제로 바로 이동할 수 있습니다.
+
+- **레이아웃 구성**: [분할 그리드 & 크기 제약](./guide/splits-and-constraints) · [패널 뷰 & 탭 제어](./guide/views-and-tabs) · [사이드 슬롯 & 드로어](./guide/edge-slots-and-drawers) · [플로팅 & 멀티 모니터 팝아웃](./guide/floating-and-popout)
+- **확장 및 상태 제어**: [워크벤치 쉘 & 커맨드](./guide/workbench-shell) · [컨트롤러 · 저장 · 리사이즈](./guide/controller-and-persistence) · [테마 & 다국어](./guide/theming-and-i18n) · [단축키 & 접근성](./guide/shortcuts-and-a11y)
+- **심화 및 명세**: [엔진 아키텍처](./guide/architecture) · [API 레퍼런스 (TypeDoc)](./api/)
+- **동작 예제**: 브라우저에서 32개 예제의 실제 동작과 소스 코드를 함께 확인하려면 <a href="../../examples/" target="_blank" rel="noopener">라이브 예제 플레이그라운드 ↗</a>를 열어보세요.

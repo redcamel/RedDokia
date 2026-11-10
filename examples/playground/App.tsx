@@ -440,7 +440,7 @@ export function App() {
               }
               className="pg-brand"
             >
-              <RedDokiaLogo height={20} />
+              <RedDokiaLogo height={22} />
             </a>
           </div>
 

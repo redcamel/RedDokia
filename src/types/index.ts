@@ -946,38 +946,38 @@ export interface RedDokiaTheme {
   islandGap: number;
 
   /**
-   * Outer workbench shell background color (`--rd-bg-shell`).
-   * @ko 워크벤치 최외곽 셸 배경색 (`--rd-bg-shell`).
+   * Outer workbench shell background color (`--rd-shell-bg`).
+   * @ko 워크벤치 최외곽 셸 배경색 (`--rd-shell-bg`).
    */
   shellBg?: string;
 
   /**
-   * Top toolbar background color (`--rd-bg-toolbar`).
-   * @ko 상단 툴바 배경색 (`--rd-bg-toolbar`).
+   * Top toolbar background color (`--rd-toolbar-bg`).
+   * @ko 상단 툴바 배경색 (`--rd-toolbar-bg`).
    */
   toolbarBg?: string;
 
   /**
-   * Peripheral edge stripe bar background color (`--rd-bg-stripe`).
-   * @ko 좌·우 외곽 엣지 스트라이프 바 배경색 (`--rd-bg-stripe`).
+   * Peripheral edge stripe bar background color (`--rd-stripe-bg`).
+   * @ko 좌·우 외곽 사이드 레일 배경색 (`--rd-stripe-bg`).
    */
   stripeBg?: string;
 
   /**
-   * Tab group header bar background color (`--rd-bg-group-header`).
-   * @ko 탭 그룹 상단 헤더 바 배경색 (`--rd-bg-group-header`).
+   * Tab group header bar background color (`--rd-group-header-bg`).
+   * @ko 탭 그룹 상단 헤더 바 배경색 (`--rd-group-header-bg`).
    */
   groupHeaderBg?: string;
 
   /**
-   * Center document/editor group content background color (`--rd-bg-editor`).
-   * @ko 중앙 문서/에디터 그룹 컨텐츠 영역 배경색 (`--rd-bg-editor`).
+   * Center document/editor group content background color (`--rd-editor-bg`).
+   * @ko 중앙 문서/에디터 그룹 컨텐츠 영역 배경색 (`--rd-editor-bg`).
    */
   editorBg?: string;
 
   /**
-   * Tool panel content background color (`--rd-bg-panel`).
-   * @ko 도구 패널 컨텐츠 영역 배경색 (`--rd-bg-panel`).
+   * Tool panel content background color (`--rd-panel-bg`).
+   * @ko 도구 패널 컨텐츠 영역 배경색 (`--rd-panel-bg`).
    */
   panelBg?: string;
 
@@ -1018,8 +1018,8 @@ export interface RedDokiaTheme {
   tabActiveBg?: string;
 
   /**
-   * Border radius CSS value for island panel groups (e.g. `'8px'`).
-   * @ko 아일랜드 패널 그룹 모서리 곡률 CSS 값 (예: `'8px'`).
+   * Border radius CSS value for island panel groups (`--rd-island-radius`, e.g. `'10px'`).
+   * @ko 아일랜드 패널 그룹 모서리 곡률 CSS 값 (`--rd-island-radius`, 예: `'10px'`).
    */
   islandRadius?: string;
 
@@ -1036,20 +1036,20 @@ export interface RedDokiaTheme {
   fontMono?: string;
 
   /**
-   * Semantic warning indicator color (`--rd-warning`).
-   * @ko 경고 상태 시맨틱 색상 (`--rd-warning`).
+   * Semantic warning indicator color (`--rd-color-warning`).
+   * @ko 경고 상태 시맨틱 색상 (`--rd-color-warning`).
    */
   colorWarning?: string;
 
   /**
-   * Semantic success indicator color (`--rd-success`).
-   * @ko 성공/정상 상태 시맨틱 색상 (`--rd-success`).
+   * Semantic success indicator color (`--rd-color-success`).
+   * @ko 성공/정상 상태 시맨틱 색상 (`--rd-color-success`).
    */
   colorSuccess?: string;
 
   /**
-   * Semantic danger/destructive action color (`--rd-danger`).
-   * @ko 위험/삭제 액션 시맨틱 색상 (`--rd-danger`).
+   * Semantic danger/destructive action color (`--rd-color-danger`).
+   * @ko 위험/삭제 액션 시맨틱 색상 (`--rd-color-danger`).
    */
   colorDanger?: string;
 }
@@ -2532,8 +2532,8 @@ export interface RedDokiaWorkbenchProps {
   edgeDrawerSlots?: EdgeSlot[] | Partial<Record<EdgeSlot, boolean>>;
 
   /**
-   * Shows or hides built-in quick-split, float, and maximize buttons on group headers (`true` by default).
-   * @ko 그룹 탭 헤더 우측의 기본 분할·플로팅·최대화 빠른 액션 버튼 표시 여부 (기본값 `true`).
+   * Shows or hides built-in quick-split, float, and maximize buttons on group headers (`false` by default).
+   * @ko 그룹 탭 헤더 우측의 기본 분할·플로팅·최대화 빠른 액션 버튼 표시 여부 (기본값 `false`).
    */
   showGroupHeaderActions?: boolean;
 

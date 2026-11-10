@@ -1,7 +1,7 @@
 /**
- * Main entry point for RedDokia (`reddokia`).
- * Automatically ensures core styles are injected and exports all public components, hooks, headless core utilities, themes, locales, and TypeScript definitions.
- * @ko RedDokia의 메인 패키지 엔트리 포인트(`reddokia`)입니다. 코어 스타일시트 자동 주입을 보장하며 모든 공개 UI 컴포넌트, 훅, 헤드리스 코어 유틸리티, 테마, 로케일 및 TypeScript 타입 정의를 내보냅니다.
+ * Main package entry point for RedDokia (`reddokia`).
+ * Automatically injects core scoped styles and exports React workspace components, controller types, themes, locales, and layout utilities.
+ * @ko RedDokia(`reddokia`) 메인 패키지 엔트리 포인트입니다. 코어 스코프 스타일을 자동 적용하며 React 워크스페이스 컴포넌트, 컨트롤러 타입, 테마, 다국어 사전 및 레이아웃 유틸리티를 내보냅니다.
  *
  * @packageDocumentation
  */
