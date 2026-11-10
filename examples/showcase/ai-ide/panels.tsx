@@ -8,14 +8,14 @@ import {
 } from 'lucide-react';
 import type { RedDokiaViewRenderProps } from 'reddokia';
 
-export interface RepoFileItem {
+interface RepoFileItem {
   id: string;
   name: string;
   gitStatus: 'M' | 'U' | 'A';
   snippet: string;
 }
 
-export const REPO_FILES: RepoFileItem[] = [
+const REPO_FILES: RepoFileItem[] = [
   {
     id: 'file-index-ts',
     name: 'RedDokiaEngine.ts',
@@ -26,7 +26,7 @@ export const REPO_FILES: RepoFileItem[] = [
     id: 'file-compass-tsx',
     name: 'DockCompassOverlay.tsx',
     gitStatus: 'A',
-    snippet: `export function DockCompassOverlay() {\n  // Visual 5-Zone Dock Compass HUD & Dedicated Tab Insertion Pin\n  return <div className="rd-compass-hud" />;\n}`
+    snippet: `export function DockCompassOverlay() {\n  // Visual 5-Zone Dock Compass HUD & Dedicated Tab Insertion Pin\n  return <div className="rd-dock-compass" />;\n}`
   },
   {
     id: 'file-drawer-ts',

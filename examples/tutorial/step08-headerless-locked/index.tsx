@@ -1,4 +1,3 @@
-import React from 'react';
 import { RedDokiaWorkbench, type RedDokiaWorkbenchProps } from 'reddokia';
 import { step08LayoutSchema } from './layoutSchema';
 import { step08ViewsSchema } from './viewsSchema';

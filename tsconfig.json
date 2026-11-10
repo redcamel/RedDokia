@@ -15,11 +15,11 @@
     "isolatedModules": true,
     "noEmit": true,
     "noUncheckedSideEffectImports": false,
+    "noUnusedLocals": true,
     "jsx": "react-jsx",
     "strict": false,
     "paths": {
-      "reddokia": ["./dist/index.d.ts"],
-      "reddokia/style.css": ["./dist/style.css"]
+      "reddokia": ["./dist/index.d.ts"]
     }
   },
   "include": [

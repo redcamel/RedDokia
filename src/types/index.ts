@@ -527,11 +527,6 @@ export interface RedDokiaViewSpec<TParams = Record<string, any>> {
 export type RedDokiaViewSchema<TParams = Record<string, any>> =
   RedDokiaViewSpec<TParams>;
 
-export type RedDokiaThemeId =
-  | 'dark'
-  | 'light'
-  | (string & {});
-
 /**
  * `controller.openView(viewId, options)` 호출 시 전달할 수 있는 동적 뷰 생성 및 배치 옵션.
  */
@@ -810,9 +805,7 @@ export interface RedDokiaLocaleStrings {
   hudSwapGroups?: string;
   hudHoldAltTearOff?: string;
   toastLayoutReset: string;
-  toastNoSplitTab: string;
   toastGroupSwapped: string;
-  toastDragCancelled: string;
   toastPresetApplied?: string;
   toastGroupMovedRootEdge?: string;
   toastGroupMovedSplit?: string;

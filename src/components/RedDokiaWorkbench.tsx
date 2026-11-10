@@ -57,7 +57,7 @@ import {
   parseAndReconcileSnapshot,
   pruneClosedDynamicViews
 } from '../core/snapshotSerializer';
-import { solveLayoutGeometry, TAB_HEADER_HEIGHT } from '../core/geometrySolver';
+import { solveLayoutGeometry } from '../core/geometrySolver';
 import { syncTabListScrollIndicators } from '../core/tabScrollErgonomics';
 import {
   isStructuralLayoutChange,
@@ -261,7 +261,6 @@ export const RedDokiaWorkbench = forwardRef<
       let hostEl = viewHostElementsRef.current[vId];
       if (!hostEl) {
         hostEl = document.createElement('div');
-        hostEl.className = 'rd-view-host';
         hostEl.style.width = '100%';
         hostEl.style.height = '100%';
         viewHostElementsRef.current[vId] = hostEl;

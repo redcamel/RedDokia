@@ -11,14 +11,7 @@ export {
 export * from './types';
 export * from './themes';
 export * from './locales';
-export * from './core/treeOps';
-export * from './core/snapshotSerializer';
-export * from './core/geometrySolver';
-export * from './core/hitTester';
-export * from './core/sashResizeController';
-export * from './core/layoutHistory';
-export * from './core/responsiveCollapse';
-export * from './core/tabScrollErgonomics';
+export * from './core';
 export * from './hooks/useWorkbenchShortcuts';
 export * from './hooks/useWorkbenchCommands';
 export * from './hooks/useSashResizeHandlers';

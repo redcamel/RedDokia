@@ -23,7 +23,7 @@ export const step10LayoutSchema: RedDokiaLayoutSchema = {
   ],
 };
 
-export const step10DebugPresetLayout: RedDokiaLayoutSchema = {
+const step10DebugPresetLayout: RedDokiaLayoutSchema = {
   id: 'p10-debug-root',
   type: 'row',
   children: [
@@ -41,7 +41,7 @@ export const step10DebugPresetLayout: RedDokiaLayoutSchema = {
   ],
 };
 
-export const step10FocusPresetLayout: RedDokiaLayoutSchema = {
+const step10FocusPresetLayout: RedDokiaLayoutSchema = {
   id: 'p10-focus-root',
   type: 'row',
   children: [

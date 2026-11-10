@@ -1,4 +1,4 @@
-import React, { forwardRef } from 'react';
+import { forwardRef } from 'react';
 import { RedDokiaController, RedDokiaWorkbenchProps } from '../types';
 import { RedDokiaWorkbench } from './RedDokiaWorkbench';
 

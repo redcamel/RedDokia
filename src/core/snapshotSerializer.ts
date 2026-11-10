@@ -248,7 +248,6 @@ export function parseAndReconcileSnapshot(
         version: targetVersion,
         themeId:
           parsed.themeId ||
-          parsed.wsTheme ||
           existingState?.themeId ||
           defaultThemeId,
         edgeBars: parsed.edgeBars ||

@@ -308,17 +308,5 @@ export const panelStyles = Object.freeze({
     lineHeight: 1.65,
     resize: 'none',
     outline: 'none'
-  } satisfies React.CSSProperties,
-
-  /** 외부 호스트 컨트롤 바(`index.tsx` 상단 데모 툴바 등) */
-  hostToolbar: {
-    padding: '8px 12px',
-    background: 'var(--rd-group-header-bg)',
-    borderBottom: '1px solid var(--rd-border)',
-    display: 'flex',
-    alignItems: 'center',
-    gap: 8,
-    flexWrap: 'wrap',
-    flexShrink: 0
   } satisfies React.CSSProperties
 });

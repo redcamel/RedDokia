@@ -138,10 +138,6 @@ export default defineConfig({
   resolve: {
     alias: [
       {
-        find: 'reddokia/style.css',
-        replacement: path.resolve(import.meta.dirname, 'dist/style.css')
-      },
-      {
         find: 'reddokia',
         replacement: path.resolve(import.meta.dirname, 'dist/reddokia.js')
       }
