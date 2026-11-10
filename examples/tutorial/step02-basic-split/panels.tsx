@@ -1,58 +1,6 @@
 import React from 'react';
 import type { RedDokiaViewRenderProps } from 'reddokia';
-
-const ROOT_STYLE: React.CSSProperties = {
-  height: '100%',
-  padding: 18,
-  display: 'flex',
-  flexDirection: 'column',
-  justifyContent: 'space-between',
-  gap: 14,
-  background: 'var(--rd-editor-bg)',
-  color: 'var(--rd-text-main)',
-  overflow: 'auto',
-};
-
-const TAG_STYLE: React.CSSProperties = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  minHeight: 26,
-  padding: '4px 10px',
-  borderRadius: 6,
-  fontSize: 12,
-  fontWeight: 600,
-  fontFamily: 'var(--rd-font-mono)',
-  color: 'var(--rd-accent-teal)',
-  background: 'var(--rd-group-header-bg)',
-  border: '1px solid var(--rd-border)',
-};
-
-const BOUNDS_STYLE: React.CSSProperties = {
-  marginTop: 10,
-  fontSize: 22,
-  fontWeight: 700,
-  fontFamily: 'var(--rd-font-mono)',
-  fontVariantNumeric: 'tabular-nums',
-  color: 'var(--rd-accent)',
-};
-
-const ACTION_ROW_STYLE: React.CSSProperties = {
-  display: 'flex',
-  gap: 8,
-  flexWrap: 'wrap',
-};
-
-const BTN_STYLE: React.CSSProperties = {
-  minHeight: 34,
-  padding: '8px 14px',
-  borderRadius: 8,
-  fontSize: 13,
-  fontWeight: 600,
-  cursor: 'pointer',
-  background: 'var(--rd-group-header-bg)',
-  color: 'var(--rd-text-main)',
-  border: '1px solid var(--rd-border)',
-};
+import { panelStyles } from '../../components/panelStyles';
 
 interface SplitCardProps extends RedDokiaViewRenderProps {
   axisLabel: string;
@@ -70,17 +18,17 @@ const SplitInfoCard: React.FC<SplitCardProps> = ({
   height,
   controller,
 }) => (
-  <div style={ROOT_STYLE}>
+  <div style={panelStyles.rootBetween}>
     <div>
       <div>
-        <span style={TAG_STYLE}>{axisLabel} · {weightLabel}</span>
+        <span style={panelStyles.badgeTeal}>{axisLabel} · {weightLabel}</span>
       </div>
-      <div style={BOUNDS_STYLE}>
+      <div style={panelStyles.heroBounds}>
         {Math.round(width)} × {Math.round(height)}px
       </div>
     </div>
-    <div style={ACTION_ROW_STYLE}>
-      <button type="button" style={BTN_STYLE} onClick={() => controller.equalizeSplit(splitId)}>
+    <div style={panelStyles.row}>
+      <button type="button" style={panelStyles.btn} onClick={() => controller.equalizeSplit(splitId)}>
         {buttonLabel}
       </button>
     </div>

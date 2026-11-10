@@ -7,197 +7,197 @@ import type {
   LocalizedText
 } from './components/TutorialGuideBanner';
 
-import { ShowcaseWebGpuStudioExample } from './showcase/webgpu-studio';
-import webgpuLayoutSchemaRaw from './showcase/webgpu-studio/layoutSchema.ts?raw';
-import webgpuViewsSchemaRaw from './showcase/webgpu-studio/viewsSchema.ts?raw';
-import webgpuPanelsRaw from './showcase/webgpu-studio/panels.tsx?raw';
-import webgpuIndexRaw from './showcase/webgpu-studio/index.tsx?raw';
+import { ShowcaseWebGpuStudioExample } from '../showcase/webgpu-studio';
+import webgpuLayoutSchemaRaw from '../showcase/webgpu-studio/layoutSchema.ts?raw';
+import webgpuViewsSchemaRaw from '../showcase/webgpu-studio/viewsSchema.ts?raw';
+import webgpuPanelsRaw from '../showcase/webgpu-studio/panels.tsx?raw';
+import webgpuIndexRaw from '../showcase/webgpu-studio/index.tsx?raw';
 
-import { ShowcaseAiIdeExample } from './showcase/ai-ide';
-import aiIdeLayoutSchemaRaw from './showcase/ai-ide/layoutSchema.ts?raw';
-import aiIdeViewsSchemaRaw from './showcase/ai-ide/viewsSchema.ts?raw';
-import aiIdePanelsRaw from './showcase/ai-ide/panels.tsx?raw';
-import aiIdeIndexRaw from './showcase/ai-ide/index.tsx?raw';
+import { ShowcaseAiIdeExample } from '../showcase/ai-ide';
+import aiIdeLayoutSchemaRaw from '../showcase/ai-ide/layoutSchema.ts?raw';
+import aiIdeViewsSchemaRaw from '../showcase/ai-ide/viewsSchema.ts?raw';
+import aiIdePanelsRaw from '../showcase/ai-ide/panels.tsx?raw';
+import aiIdeIndexRaw from '../showcase/ai-ide/index.tsx?raw';
 
-import { Step01QuickstartExample } from './tutorial/step01-quickstart';
-import s01LayoutRaw from './tutorial/step01-quickstart/layoutSchema.ts?raw';
-import s01ViewsRaw from './tutorial/step01-quickstart/viewsSchema.ts?raw';
-import s01PanelsRaw from './tutorial/step01-quickstart/panels.tsx?raw';
-import s01IndexRaw from './tutorial/step01-quickstart/index.tsx?raw';
+import { Step01QuickstartExample } from '../tutorial/step01-quickstart';
+import s01LayoutRaw from '../tutorial/step01-quickstart/layoutSchema.ts?raw';
+import s01ViewsRaw from '../tutorial/step01-quickstart/viewsSchema.ts?raw';
+import s01PanelsRaw from '../tutorial/step01-quickstart/panels.tsx?raw';
+import s01IndexRaw from '../tutorial/step01-quickstart/index.tsx?raw';
 
-import { Step02BasicSplitExample } from './tutorial/step02-basic-split';
-import s02LayoutRaw from './tutorial/step02-basic-split/layoutSchema.ts?raw';
-import s02ViewsRaw from './tutorial/step02-basic-split/viewsSchema.ts?raw';
-import s02PanelsRaw from './tutorial/step02-basic-split/panels.tsx?raw';
-import s02IndexRaw from './tutorial/step02-basic-split/index.tsx?raw';
+import { Step02BasicSplitExample } from '../tutorial/step02-basic-split';
+import s02LayoutRaw from '../tutorial/step02-basic-split/layoutSchema.ts?raw';
+import s02ViewsRaw from '../tutorial/step02-basic-split/viewsSchema.ts?raw';
+import s02PanelsRaw from '../tutorial/step02-basic-split/panels.tsx?raw';
+import s02IndexRaw from '../tutorial/step02-basic-split/index.tsx?raw';
 
-import { Step03NestedCornerExample } from './tutorial/step03-nested-corner';
-import s03LayoutRaw from './tutorial/step03-nested-corner/layoutSchema.ts?raw';
-import s03ViewsRaw from './tutorial/step03-nested-corner/viewsSchema.ts?raw';
-import s03PanelsRaw from './tutorial/step03-nested-corner/panels.tsx?raw';
-import s03IndexRaw from './tutorial/step03-nested-corner/index.tsx?raw';
+import { Step03NestedCornerExample } from '../tutorial/step03-nested-corner';
+import s03LayoutRaw from '../tutorial/step03-nested-corner/layoutSchema.ts?raw';
+import s03ViewsRaw from '../tutorial/step03-nested-corner/viewsSchema.ts?raw';
+import s03PanelsRaw from '../tutorial/step03-nested-corner/panels.tsx?raw';
+import s03IndexRaw from '../tutorial/step03-nested-corner/index.tsx?raw';
 
-import { Step04ConstraintsFixedExample } from './tutorial/step04-constraints-fixed';
-import s04LayoutRaw from './tutorial/step04-constraints-fixed/layoutSchema.ts?raw';
-import s04ViewsRaw from './tutorial/step04-constraints-fixed/viewsSchema.ts?raw';
-import s04PanelsRaw from './tutorial/step04-constraints-fixed/panels.tsx?raw';
-import s04IndexRaw from './tutorial/step04-constraints-fixed/index.tsx?raw';
+import { Step04ConstraintsFixedExample } from '../tutorial/step04-constraints-fixed';
+import s04LayoutRaw from '../tutorial/step04-constraints-fixed/layoutSchema.ts?raw';
+import s04ViewsRaw from '../tutorial/step04-constraints-fixed/viewsSchema.ts?raw';
+import s04PanelsRaw from '../tutorial/step04-constraints-fixed/panels.tsx?raw';
+import s04IndexRaw from '../tutorial/step04-constraints-fixed/index.tsx?raw';
 
-import { Step05CenterStageExample } from './tutorial/step05-center-stage';
-import s05LayoutRaw from './tutorial/step05-center-stage/layoutSchema.ts?raw';
-import s05ViewsRaw from './tutorial/step05-center-stage/viewsSchema.ts?raw';
-import s05PanelsRaw from './tutorial/step05-center-stage/panels.tsx?raw';
-import s05IndexRaw from './tutorial/step05-center-stage/index.tsx?raw';
+import { Step05CenterStageExample } from '../tutorial/step05-center-stage';
+import s05LayoutRaw from '../tutorial/step05-center-stage/layoutSchema.ts?raw';
+import s05ViewsRaw from '../tutorial/step05-center-stage/viewsSchema.ts?raw';
+import s05PanelsRaw from '../tutorial/step05-center-stage/panels.tsx?raw';
+import s05IndexRaw from '../tutorial/step05-center-stage/index.tsx?raw';
 
-import { Step06EdgeSlotsExample } from './tutorial/step06-edge-slots';
-import s06LayoutRaw from './tutorial/step06-edge-slots/layoutSchema.ts?raw';
-import s06ViewsRaw from './tutorial/step06-edge-slots/viewsSchema.ts?raw';
-import s06PanelsRaw from './tutorial/step06-edge-slots/panels.tsx?raw';
-import s06IndexRaw from './tutorial/step06-edge-slots/index.tsx?raw';
+import { Step06EdgeSlotsExample } from '../tutorial/step06-edge-slots';
+import s06LayoutRaw from '../tutorial/step06-edge-slots/layoutSchema.ts?raw';
+import s06ViewsRaw from '../tutorial/step06-edge-slots/viewsSchema.ts?raw';
+import s06PanelsRaw from '../tutorial/step06-edge-slots/panels.tsx?raw';
+import s06IndexRaw from '../tutorial/step06-edge-slots/index.tsx?raw';
 
-import { Step07SlideDrawerExample } from './tutorial/step07-slide-drawer';
-import s07LayoutRaw from './tutorial/step07-slide-drawer/layoutSchema.ts?raw';
-import s07ViewsRaw from './tutorial/step07-slide-drawer/viewsSchema.ts?raw';
-import s07PanelsRaw from './tutorial/step07-slide-drawer/panels.tsx?raw';
-import s07IndexRaw from './tutorial/step07-slide-drawer/index.tsx?raw';
+import { Step07SlideDrawerExample } from '../tutorial/step07-slide-drawer';
+import s07LayoutRaw from '../tutorial/step07-slide-drawer/layoutSchema.ts?raw';
+import s07ViewsRaw from '../tutorial/step07-slide-drawer/viewsSchema.ts?raw';
+import s07PanelsRaw from '../tutorial/step07-slide-drawer/panels.tsx?raw';
+import s07IndexRaw from '../tutorial/step07-slide-drawer/index.tsx?raw';
 
-import { Step08HeaderlessLockedExample } from './tutorial/step08-headerless-locked';
-import s08LayoutRaw from './tutorial/step08-headerless-locked/layoutSchema.ts?raw';
-import s08ViewsRaw from './tutorial/step08-headerless-locked/viewsSchema.ts?raw';
-import s08PanelsRaw from './tutorial/step08-headerless-locked/panels.tsx?raw';
-import s08IndexRaw from './tutorial/step08-headerless-locked/index.tsx?raw';
+import { Step08HeaderlessLockedExample } from '../tutorial/step08-headerless-locked';
+import s08LayoutRaw from '../tutorial/step08-headerless-locked/layoutSchema.ts?raw';
+import s08ViewsRaw from '../tutorial/step08-headerless-locked/viewsSchema.ts?raw';
+import s08PanelsRaw from '../tutorial/step08-headerless-locked/panels.tsx?raw';
+import s08IndexRaw from '../tutorial/step08-headerless-locked/index.tsx?raw';
 
-import { Step09ShellChromeExample } from './tutorial/step09-shell-chrome';
-import s09LayoutRaw from './tutorial/step09-shell-chrome/layoutSchema.ts?raw';
-import s09ViewsRaw from './tutorial/step09-shell-chrome/viewsSchema.ts?raw';
-import s09PanelsRaw from './tutorial/step09-shell-chrome/panels.tsx?raw';
-import s09IndexRaw from './tutorial/step09-shell-chrome/index.tsx?raw';
+import { Step09ShellChromeExample } from '../tutorial/step09-shell-chrome';
+import s09LayoutRaw from '../tutorial/step09-shell-chrome/layoutSchema.ts?raw';
+import s09ViewsRaw from '../tutorial/step09-shell-chrome/viewsSchema.ts?raw';
+import s09PanelsRaw from '../tutorial/step09-shell-chrome/panels.tsx?raw';
+import s09IndexRaw from '../tutorial/step09-shell-chrome/index.tsx?raw';
 
-import { Step10CommandPresetsExample } from './tutorial/step10-command-presets';
-import s10LayoutRaw from './tutorial/step10-command-presets/layoutSchema.ts?raw';
-import s10ViewsRaw from './tutorial/step10-command-presets/viewsSchema.ts?raw';
-import s10PanelsRaw from './tutorial/step10-command-presets/panels.tsx?raw';
-import s10IndexRaw from './tutorial/step10-command-presets/index.tsx?raw';
+import { Step10CommandPresetsExample } from '../tutorial/step10-command-presets';
+import s10LayoutRaw from '../tutorial/step10-command-presets/layoutSchema.ts?raw';
+import s10ViewsRaw from '../tutorial/step10-command-presets/viewsSchema.ts?raw';
+import s10PanelsRaw from '../tutorial/step10-command-presets/panels.tsx?raw';
+import s10IndexRaw from '../tutorial/step10-command-presets/index.tsx?raw';
 
-import { Step11CompassDockingExample } from './tutorial/step11-compass-docking';
-import s11LayoutRaw from './tutorial/step11-compass-docking/layoutSchema.ts?raw';
-import s11ViewsRaw from './tutorial/step11-compass-docking/viewsSchema.ts?raw';
-import s11PanelsRaw from './tutorial/step11-compass-docking/panels.tsx?raw';
-import s11IndexRaw from './tutorial/step11-compass-docking/index.tsx?raw';
+import { Step11CompassDockingExample } from '../tutorial/step11-compass-docking';
+import s11LayoutRaw from '../tutorial/step11-compass-docking/layoutSchema.ts?raw';
+import s11ViewsRaw from '../tutorial/step11-compass-docking/viewsSchema.ts?raw';
+import s11PanelsRaw from '../tutorial/step11-compass-docking/panels.tsx?raw';
+import s11IndexRaw from '../tutorial/step11-compass-docking/index.tsx?raw';
 
-import { Step12PreviewTabExample } from './tutorial/step12-preview-tab';
-import s12LayoutRaw from './tutorial/step12-preview-tab/layoutSchema.ts?raw';
-import s12ViewsRaw from './tutorial/step12-preview-tab/viewsSchema.ts?raw';
-import s12PanelsRaw from './tutorial/step12-preview-tab/panels.tsx?raw';
-import s12IndexRaw from './tutorial/step12-preview-tab/index.tsx?raw';
+import { Step12PreviewTabExample } from '../tutorial/step12-preview-tab';
+import s12LayoutRaw from '../tutorial/step12-preview-tab/layoutSchema.ts?raw';
+import s12ViewsRaw from '../tutorial/step12-preview-tab/viewsSchema.ts?raw';
+import s12PanelsRaw from '../tutorial/step12-preview-tab/panels.tsx?raw';
+import s12IndexRaw from '../tutorial/step12-preview-tab/index.tsx?raw';
 
-import { Step13InlineRenameExample } from './tutorial/step13-inline-rename';
-import s13LayoutRaw from './tutorial/step13-inline-rename/layoutSchema.ts?raw';
-import s13ViewsRaw from './tutorial/step13-inline-rename/viewsSchema.ts?raw';
-import s13PanelsRaw from './tutorial/step13-inline-rename/panels.tsx?raw';
-import s13IndexRaw from './tutorial/step13-inline-rename/index.tsx?raw';
+import { Step13InlineRenameExample } from '../tutorial/step13-inline-rename';
+import s13LayoutRaw from '../tutorial/step13-inline-rename/layoutSchema.ts?raw';
+import s13ViewsRaw from '../tutorial/step13-inline-rename/viewsSchema.ts?raw';
+import s13PanelsRaw from '../tutorial/step13-inline-rename/panels.tsx?raw';
+import s13IndexRaw from '../tutorial/step13-inline-rename/index.tsx?raw';
 
-import { Step14PinnedTabsExample } from './tutorial/step14-pinned-tabs';
-import s14LayoutRaw from './tutorial/step14-pinned-tabs/layoutSchema.ts?raw';
-import s14ViewsRaw from './tutorial/step14-pinned-tabs/viewsSchema.ts?raw';
-import s14PanelsRaw from './tutorial/step14-pinned-tabs/panels.tsx?raw';
-import s14IndexRaw from './tutorial/step14-pinned-tabs/index.tsx?raw';
+import { Step14PinnedTabsExample } from '../tutorial/step14-pinned-tabs';
+import s14LayoutRaw from '../tutorial/step14-pinned-tabs/layoutSchema.ts?raw';
+import s14ViewsRaw from '../tutorial/step14-pinned-tabs/viewsSchema.ts?raw';
+import s14PanelsRaw from '../tutorial/step14-pinned-tabs/panels.tsx?raw';
+import s14IndexRaw from '../tutorial/step14-pinned-tabs/index.tsx?raw';
 
-import { Step15DirtyBadgeExample } from './tutorial/step15-dirty-badge';
-import s15LayoutRaw from './tutorial/step15-dirty-badge/layoutSchema.ts?raw';
-import s15ViewsRaw from './tutorial/step15-dirty-badge/viewsSchema.ts?raw';
-import s15PanelsRaw from './tutorial/step15-dirty-badge/panels.tsx?raw';
-import s15IndexRaw from './tutorial/step15-dirty-badge/index.tsx?raw';
+import { Step15DirtyBadgeExample } from '../tutorial/step15-dirty-badge';
+import s15LayoutRaw from '../tutorial/step15-dirty-badge/layoutSchema.ts?raw';
+import s15ViewsRaw from '../tutorial/step15-dirty-badge/viewsSchema.ts?raw';
+import s15PanelsRaw from '../tutorial/step15-dirty-badge/panels.tsx?raw';
+import s15IndexRaw from '../tutorial/step15-dirty-badge/index.tsx?raw';
 
-import { Step16CloseGuardExample } from './tutorial/step16-close-guard';
-import s16LayoutRaw from './tutorial/step16-close-guard/layoutSchema.ts?raw';
-import s16ViewsRaw from './tutorial/step16-close-guard/viewsSchema.ts?raw';
-import s16PanelsRaw from './tutorial/step16-close-guard/panels.tsx?raw';
-import s16IndexRaw from './tutorial/step16-close-guard/index.tsx?raw';
+import { Step16CloseGuardExample } from '../tutorial/step16-close-guard';
+import s16LayoutRaw from '../tutorial/step16-close-guard/layoutSchema.ts?raw';
+import s16ViewsRaw from '../tutorial/step16-close-guard/viewsSchema.ts?raw';
+import s16PanelsRaw from '../tutorial/step16-close-guard/panels.tsx?raw';
+import s16IndexRaw from '../tutorial/step16-close-guard/index.tsx?raw';
 
-import { Step17BulkCloseMruExample } from './tutorial/step17-bulk-close-mru';
-import s17LayoutRaw from './tutorial/step17-bulk-close-mru/layoutSchema.ts?raw';
-import s17ViewsRaw from './tutorial/step17-bulk-close-mru/viewsSchema.ts?raw';
-import s17PanelsRaw from './tutorial/step17-bulk-close-mru/panels.tsx?raw';
-import s17IndexRaw from './tutorial/step17-bulk-close-mru/index.tsx?raw';
+import { Step17BulkCloseMruExample } from '../tutorial/step17-bulk-close-mru';
+import s17LayoutRaw from '../tutorial/step17-bulk-close-mru/layoutSchema.ts?raw';
+import s17ViewsRaw from '../tutorial/step17-bulk-close-mru/viewsSchema.ts?raw';
+import s17PanelsRaw from '../tutorial/step17-bulk-close-mru/panels.tsx?raw';
+import s17IndexRaw from '../tutorial/step17-bulk-close-mru/index.tsx?raw';
 
-import { Step18CustomTabExample } from './tutorial/step18-custom-tab';
-import s18LayoutRaw from './tutorial/step18-custom-tab/layoutSchema.ts?raw';
-import s18ViewsRaw from './tutorial/step18-custom-tab/viewsSchema.ts?raw';
-import s18PanelsRaw from './tutorial/step18-custom-tab/panels.tsx?raw';
-import s18IndexRaw from './tutorial/step18-custom-tab/index.tsx?raw';
+import { Step18CustomTabExample } from '../tutorial/step18-custom-tab';
+import s18LayoutRaw from '../tutorial/step18-custom-tab/layoutSchema.ts?raw';
+import s18ViewsRaw from '../tutorial/step18-custom-tab/viewsSchema.ts?raw';
+import s18PanelsRaw from '../tutorial/step18-custom-tab/panels.tsx?raw';
+import s18IndexRaw from '../tutorial/step18-custom-tab/index.tsx?raw';
 
-import { Step19HeaderContextMenuExample } from './tutorial/step19-header-context-menu';
-import s19LayoutRaw from './tutorial/step19-header-context-menu/layoutSchema.ts?raw';
-import s19ViewsRaw from './tutorial/step19-header-context-menu/viewsSchema.ts?raw';
-import s19PanelsRaw from './tutorial/step19-header-context-menu/panels.tsx?raw';
-import s19IndexRaw from './tutorial/step19-header-context-menu/index.tsx?raw';
+import { Step19HeaderContextMenuExample } from '../tutorial/step19-header-context-menu';
+import s19LayoutRaw from '../tutorial/step19-header-context-menu/layoutSchema.ts?raw';
+import s19ViewsRaw from '../tutorial/step19-header-context-menu/viewsSchema.ts?raw';
+import s19PanelsRaw from '../tutorial/step19-header-context-menu/panels.tsx?raw';
+import s19IndexRaw from '../tutorial/step19-header-context-menu/index.tsx?raw';
 
-import { Step20ExternalControllerExample } from './tutorial/step20-external-controller';
-import s20LayoutRaw from './tutorial/step20-external-controller/layoutSchema.ts?raw';
-import s20ViewsRaw from './tutorial/step20-external-controller/viewsSchema.ts?raw';
-import s20PanelsRaw from './tutorial/step20-external-controller/panels.tsx?raw';
-import s20IndexRaw from './tutorial/step20-external-controller/index.tsx?raw';
+import { Step20ExternalControllerExample } from '../tutorial/step20-external-controller';
+import s20LayoutRaw from '../tutorial/step20-external-controller/layoutSchema.ts?raw';
+import s20ViewsRaw from '../tutorial/step20-external-controller/viewsSchema.ts?raw';
+import s20PanelsRaw from '../tutorial/step20-external-controller/panels.tsx?raw';
+import s20IndexRaw from '../tutorial/step20-external-controller/index.tsx?raw';
 
-import { Step21DynamicViewsExample } from './tutorial/step21-dynamic-views';
-import s21LayoutRaw from './tutorial/step21-dynamic-views/layoutSchema.ts?raw';
-import s21ViewsRaw from './tutorial/step21-dynamic-views/viewsSchema.ts?raw';
-import s21PanelsRaw from './tutorial/step21-dynamic-views/panels.tsx?raw';
-import s21IndexRaw from './tutorial/step21-dynamic-views/index.tsx?raw';
+import { Step21DynamicViewsExample } from '../tutorial/step21-dynamic-views';
+import s21LayoutRaw from '../tutorial/step21-dynamic-views/layoutSchema.ts?raw';
+import s21ViewsRaw from '../tutorial/step21-dynamic-views/viewsSchema.ts?raw';
+import s21PanelsRaw from '../tutorial/step21-dynamic-views/panels.tsx?raw';
+import s21IndexRaw from '../tutorial/step21-dynamic-views/index.tsx?raw';
 
-import { Step22ZeroUnmountExample } from './tutorial/step22-zero-unmount';
-import s22LayoutRaw from './tutorial/step22-zero-unmount/layoutSchema.ts?raw';
-import s22ViewsRaw from './tutorial/step22-zero-unmount/viewsSchema.ts?raw';
-import s22PanelsRaw from './tutorial/step22-zero-unmount/panels.tsx?raw';
-import s22IndexRaw from './tutorial/step22-zero-unmount/index.tsx?raw';
+import { Step22ZeroUnmountExample } from '../tutorial/step22-zero-unmount';
+import s22LayoutRaw from '../tutorial/step22-zero-unmount/layoutSchema.ts?raw';
+import s22ViewsRaw from '../tutorial/step22-zero-unmount/viewsSchema.ts?raw';
+import s22PanelsRaw from '../tutorial/step22-zero-unmount/panels.tsx?raw';
+import s22IndexRaw from '../tutorial/step22-zero-unmount/index.tsx?raw';
 
-import { Step23FloatingWindowsExample } from './tutorial/step23-floating-windows';
-import s23LayoutRaw from './tutorial/step23-floating-windows/layoutSchema.ts?raw';
-import s23ViewsRaw from './tutorial/step23-floating-windows/viewsSchema.ts?raw';
-import s23PanelsRaw from './tutorial/step23-floating-windows/panels.tsx?raw';
-import s23IndexRaw from './tutorial/step23-floating-windows/index.tsx?raw';
+import { Step23FloatingWindowsExample } from '../tutorial/step23-floating-windows';
+import s23LayoutRaw from '../tutorial/step23-floating-windows/layoutSchema.ts?raw';
+import s23ViewsRaw from '../tutorial/step23-floating-windows/viewsSchema.ts?raw';
+import s23PanelsRaw from '../tutorial/step23-floating-windows/panels.tsx?raw';
+import s23IndexRaw from '../tutorial/step23-floating-windows/index.tsx?raw';
 
-import { Step24PopoutPortalExample } from './tutorial/step24-popout-portal';
-import s24LayoutRaw from './tutorial/step24-popout-portal/layoutSchema.ts?raw';
-import s24ViewsRaw from './tutorial/step24-popout-portal/viewsSchema.ts?raw';
-import s24PanelsRaw from './tutorial/step24-popout-portal/panels.tsx?raw';
-import s24IndexRaw from './tutorial/step24-popout-portal/index.tsx?raw';
+import { Step24PopoutPortalExample } from '../tutorial/step24-popout-portal';
+import s24LayoutRaw from '../tutorial/step24-popout-portal/layoutSchema.ts?raw';
+import s24ViewsRaw from '../tutorial/step24-popout-portal/viewsSchema.ts?raw';
+import s24PanelsRaw from '../tutorial/step24-popout-portal/panels.tsx?raw';
+import s24IndexRaw from '../tutorial/step24-popout-portal/index.tsx?raw';
 
-import { Step25AutoPersistenceExample } from './tutorial/step25-auto-persistence';
-import s25LayoutRaw from './tutorial/step25-auto-persistence/layoutSchema.ts?raw';
-import s25ViewsRaw from './tutorial/step25-auto-persistence/viewsSchema.ts?raw';
-import s25PanelsRaw from './tutorial/step25-auto-persistence/panels.tsx?raw';
-import s25IndexRaw from './tutorial/step25-auto-persistence/index.tsx?raw';
+import { Step25AutoPersistenceExample } from '../tutorial/step25-auto-persistence';
+import s25LayoutRaw from '../tutorial/step25-auto-persistence/layoutSchema.ts?raw';
+import s25ViewsRaw from '../tutorial/step25-auto-persistence/viewsSchema.ts?raw';
+import s25PanelsRaw from '../tutorial/step25-auto-persistence/panels.tsx?raw';
+import s25IndexRaw from '../tutorial/step25-auto-persistence/index.tsx?raw';
 
-import { Step26JsonSnapshotExample } from './tutorial/step26-json-snapshot';
-import s26LayoutRaw from './tutorial/step26-json-snapshot/layoutSchema.ts?raw';
-import s26ViewsRaw from './tutorial/step26-json-snapshot/viewsSchema.ts?raw';
-import s26PanelsRaw from './tutorial/step26-json-snapshot/panels.tsx?raw';
-import s26IndexRaw from './tutorial/step26-json-snapshot/index.tsx?raw';
+import { Step26JsonSnapshotExample } from '../tutorial/step26-json-snapshot';
+import s26LayoutRaw from '../tutorial/step26-json-snapshot/layoutSchema.ts?raw';
+import s26ViewsRaw from '../tutorial/step26-json-snapshot/viewsSchema.ts?raw';
+import s26PanelsRaw from '../tutorial/step26-json-snapshot/panels.tsx?raw';
+import s26IndexRaw from '../tutorial/step26-json-snapshot/index.tsx?raw';
 
-import { Step27TimeMachineExample } from './tutorial/step27-time-machine';
-import s27LayoutRaw from './tutorial/step27-time-machine/layoutSchema.ts?raw';
-import s27ViewsRaw from './tutorial/step27-time-machine/viewsSchema.ts?raw';
-import s27PanelsRaw from './tutorial/step27-time-machine/panels.tsx?raw';
-import s27IndexRaw from './tutorial/step27-time-machine/index.tsx?raw';
+import { Step27TimeMachineExample } from '../tutorial/step27-time-machine';
+import s27LayoutRaw from '../tutorial/step27-time-machine/layoutSchema.ts?raw';
+import s27ViewsRaw from '../tutorial/step27-time-machine/viewsSchema.ts?raw';
+import s27PanelsRaw from '../tutorial/step27-time-machine/panels.tsx?raw';
+import s27IndexRaw from '../tutorial/step27-time-machine/index.tsx?raw';
 
-import { Step28ResponsiveCollapseExample } from './tutorial/step28-responsive-collapse';
-import s28LayoutRaw from './tutorial/step28-responsive-collapse/layoutSchema.ts?raw';
-import s28ViewsRaw from './tutorial/step28-responsive-collapse/viewsSchema.ts?raw';
-import s28PanelsRaw from './tutorial/step28-responsive-collapse/panels.tsx?raw';
-import s28IndexRaw from './tutorial/step28-responsive-collapse/index.tsx?raw';
+import { Step28ResponsiveCollapseExample } from '../tutorial/step28-responsive-collapse';
+import s28LayoutRaw from '../tutorial/step28-responsive-collapse/layoutSchema.ts?raw';
+import s28ViewsRaw from '../tutorial/step28-responsive-collapse/viewsSchema.ts?raw';
+import s28PanelsRaw from '../tutorial/step28-responsive-collapse/panels.tsx?raw';
+import s28IndexRaw from '../tutorial/step28-responsive-collapse/index.tsx?raw';
 
-import { Step29ThemesI18nExample } from './tutorial/step29-themes-i18n';
-import s29LayoutRaw from './tutorial/step29-themes-i18n/layoutSchema.ts?raw';
-import s29ViewsRaw from './tutorial/step29-themes-i18n/viewsSchema.ts?raw';
-import s29PanelsRaw from './tutorial/step29-themes-i18n/panels.tsx?raw';
-import s29IndexRaw from './tutorial/step29-themes-i18n/index.tsx?raw';
+import { Step29ThemesI18nExample } from '../tutorial/step29-themes-i18n';
+import s29LayoutRaw from '../tutorial/step29-themes-i18n/layoutSchema.ts?raw';
+import s29ViewsRaw from '../tutorial/step29-themes-i18n/viewsSchema.ts?raw';
+import s29PanelsRaw from '../tutorial/step29-themes-i18n/panels.tsx?raw';
+import s29IndexRaw from '../tutorial/step29-themes-i18n/index.tsx?raw';
 
-import { Step30ResizeA11yExample } from './tutorial/step30-resize-a11y';
-import s30LayoutRaw from './tutorial/step30-resize-a11y/layoutSchema.ts?raw';
-import s30ViewsRaw from './tutorial/step30-resize-a11y/viewsSchema.ts?raw';
-import s30PanelsRaw from './tutorial/step30-resize-a11y/panels.tsx?raw';
-import s30IndexRaw from './tutorial/step30-resize-a11y/index.tsx?raw';
+import { Step30ResizeA11yExample } from '../tutorial/step30-resize-a11y';
+import s30LayoutRaw from '../tutorial/step30-resize-a11y/layoutSchema.ts?raw';
+import s30ViewsRaw from '../tutorial/step30-resize-a11y/viewsSchema.ts?raw';
+import s30PanelsRaw from '../tutorial/step30-resize-a11y/panels.tsx?raw';
+import s30IndexRaw from '../tutorial/step30-resize-a11y/index.tsx?raw';
 
 export type TrackId =
   | 'showcase'
