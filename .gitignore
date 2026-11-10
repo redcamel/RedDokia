@@ -8,6 +8,7 @@ V0.0.1/
 # Build outputs
 dist/
 dist-example/
+dist-pages/
 docs/api/
 docs/.vitepress/dist/
 docs/.vitepress/cache/

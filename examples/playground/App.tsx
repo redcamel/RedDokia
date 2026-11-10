@@ -435,10 +435,18 @@ export function App() {
               )}
             </button>
 
-            <div className="pg-brand">
+            <a
+              href={import.meta.env.BASE_URL}
+              title={
+                pgLang === 'ko'
+                  ? 'RedDokia 공식 메인 홈으로 이동'
+                  : 'Back to RedDokia Home'
+              }
+              className="pg-brand"
+            >
               <Sparkles size={16} className="pg-key-icon" />
               <span>RedDokia</span>
-            </div>
+            </a>
           </div>
 
           <div className="pg-stepper">
@@ -555,7 +563,7 @@ export function App() {
           </button>
 
           <a
-            href="/docs/index.html"
+            href={`${import.meta.env.BASE_URL}docs/index.html`}
             target="_blank"
             rel="noopener noreferrer"
             className="pg-btn pg-btn-docs"

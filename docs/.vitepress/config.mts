@@ -1,17 +1,32 @@
+import path from 'node:path';
 import { defineConfig } from 'vitepress';
 
+const rootBase = (process.env.REDDOKIA_BASE || '/').replace(/\/?$/, '/');
+const customOutDir = process.env.REDDOKIA_DOCS_OUTDIR
+  ? path.resolve(import.meta.dirname, '../..', process.env.REDDOKIA_DOCS_OUTDIR)
+  : undefined;
+
 export default defineConfig({
-  base: '/docs/',
+  base: `${rootBase}docs/`,
+  outDir: customOutDir,
   lang: 'ko-KR',
   title: 'RedDokia',
   description: 'High-Performance Web IDE & 3D Studio Docking Layout Framework',
+  head: [
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: `${rootBase}favicon.svg` }]
+  ],
   themeConfig: {
     logo: undefined,
     nav: [
-      { text: '홈', link: '/' },
+      { text: '문서 홈', link: '/' },
       { text: '가이드 & 아키텍처', link: '/01_WEB_IDE_LAYOUT_CONCEPTS' },
       { text: '시작하기', link: '/03_GETTING_STARTED_AND_API_GUIDE' },
-      { text: 'API 레퍼런스', link: '/api/' }
+      { text: 'API 레퍼런스', link: '/api/' },
+      { text: '라이브 예제', link: `${rootBase}examples/`, target: '_self' },
+      { text: '메인 홈', link: rootBase, target: '_self' }
+    ],
+    socialLinks: [
+      { icon: 'github', link: 'https://github.com/redcamel/RedDokia' }
     ],
     sidebar: [
       {
@@ -57,7 +72,7 @@ export default defineConfig({
           { text: 'NodeConstraints', link: '/api/interfaces/NodeConstraints' },
           { text: 'RedDokiaTheme', link: '/api/interfaces/RedDokiaTheme' },
           { text: 'RedDokiaCommandItem', link: '/api/interfaces/RedDokiaCommandItem' },
-          { text: 'REDDOKIA_BUILT_IN_THEMES', link: '/api/variables/REDDOKIA_BUILT_IN_THEMES' }
+          { text: 'REDDOKIA_THEMES', link: '/api/variables/REDDOKIA_THEMES' }
         ]
       },
       {

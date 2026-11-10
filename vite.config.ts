@@ -29,12 +29,22 @@ function reddokiaDocsServePlugin() {
     configureServer(server: ViteDevServer) {
       server.middlewares.use((req, res, next) => {
         if (!req.url) return next();
-        const urlPath = req.url.split('?')[0].split('#')[0];
-        if (urlPath !== '/docs' && !urlPath.startsWith('/docs/')) {
+        const [urlPath, rawQuery] = req.url.split('?');
+        const cleanPath = urlPath.split('#')[0];
+
+        if (cleanPath === '/examples' || cleanPath === '/docs') {
+          const suffix = rawQuery ? `?${rawQuery}` : '';
+          res.statusCode = 302;
+          res.setHeader('Location', `${cleanPath}/${suffix}`);
+          res.end();
+          return;
+        }
+
+        if (!cleanPath.startsWith('/docs/')) {
           return next();
         }
 
-        let relPath = urlPath.replace(/^\/docs\/?/, '');
+        let relPath = cleanPath.replace(/^\/docs\/?/, '');
         if (!relPath || relPath.endsWith('/')) {
           relPath += 'index.html';
         }
@@ -130,7 +140,10 @@ function reddokiaLibWatchPlugin() {
   };
 }
 
+const resolvedBase = (process.env.REDDOKIA_BASE || '/').replace(/\/?$/, '/');
+
 export default defineConfig({
+  base: resolvedBase,
   plugins: [react(), reddokiaDocsServePlugin(), reddokiaLibWatchPlugin()],
   optimizeDeps: {
     exclude: ['reddokia']
@@ -142,6 +155,14 @@ export default defineConfig({
         replacement: path.resolve(import.meta.dirname, 'dist/reddokia.js')
       }
     ]
+  },
+  build: {
+    rollupOptions: {
+      input: {
+        main: path.resolve(import.meta.dirname, 'index.html'),
+        examples: path.resolve(import.meta.dirname, 'examples/index.html')
+      }
+    }
   },
   server: { port: 5173, open: true },
   test: {

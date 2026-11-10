@@ -273,13 +273,21 @@ button:disabled,
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 0 2px;
+  padding: 4px 6px;
+  margin-left: -4px;
+  border-radius: 7px;
   font-family: var(--pg-font-sans);
   font-size: 15px;
   font-weight: 700;
   letter-spacing: -0.02em;
   color: #F4F6FA;
   flex-shrink: 0;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.pg-brand:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #FFFFFF;
 }
 
 .pg-breadcrumb {
