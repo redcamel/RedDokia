@@ -140,6 +140,11 @@ export class GridGroupDom {
     if (!entry) {
       const sectionEl = document.createElement('section');
       sectionEl.setAttribute('data-group-id', groupId);
+      sectionEl.style.position = 'absolute';
+      sectionEl.style.display = 'flex';
+      sectionEl.style.flexDirection = 'column';
+      sectionEl.style.overflow = 'hidden';
+      sectionEl.style.boxSizing = 'border-box';
       sectionEl.addEventListener('pointerdown', () => {
         if (this.store.layoutState.activeGroupId !== groupId) {
           this.store.setLayoutState(
@@ -154,9 +159,17 @@ export class GridGroupDom {
 
       const headerEl = document.createElement('div');
       headerEl.className = 'rd-group-header';
+      headerEl.style.display = 'flex';
+      headerEl.style.alignItems = 'center';
+      headerEl.style.flexShrink = '0';
 
       const tabListEl = document.createElement('div');
       tabListEl.className = 'rd-tab-list';
+      tabListEl.style.display = 'flex';
+      tabListEl.style.alignItems = 'center';
+      tabListEl.style.flex = '1 1 0%';
+      tabListEl.style.minWidth = '0';
+      tabListEl.style.overflowX = 'auto';
       tabListEl.setAttribute('role', 'tablist');
       tabListEl.setAttribute('data-tab-list-group', groupId);
       tabListEl.addEventListener(
@@ -172,10 +185,20 @@ export class GridGroupDom {
 
       const actionsWrapEl = document.createElement('div');
       actionsWrapEl.className = 'rd-group-actions';
+      actionsWrapEl.style.display = 'flex';
+      actionsWrapEl.style.alignItems = 'center';
+      actionsWrapEl.style.flexShrink = '0';
       headerEl.appendChild(actionsWrapEl);
 
       const bodyEl = document.createElement('div');
       bodyEl.className = 'rd-group-body';
+      bodyEl.style.flex = '1 1 0%';
+      bodyEl.style.minWidth = '0';
+      bodyEl.style.minHeight = '0';
+      bodyEl.style.position = 'relative';
+      bodyEl.style.overflow = 'hidden';
+      bodyEl.style.display = 'flex';
+      bodyEl.style.flexDirection = 'column';
 
       sectionEl.appendChild(headerEl);
       sectionEl.appendChild(bodyEl);

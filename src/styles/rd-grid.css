@@ -1023,3 +1023,90 @@ body[data-reddokia-dragging='true'] .rd-workbench__view-frame iframe,
 body[data-reddokia-dragging='true'] .rd-workbench__view-frame canvas {
   pointer-events: none !important;
 }
+
+/* Vanilla Engine (reddokia/vanilla) Grid & Floating Aliases */
+.rd-group-header {
+  height: var(--rd-group-header-height, 36px);
+  border-bottom: 1px solid var(--rd-border);
+  background-color: var(--rd-group-header-bg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px;
+  flex-shrink: 0;
+  user-select: none;
+  border-top-left-radius: calc(max(0px, var(--rd-island-radius) - 1px));
+  border-top-right-radius: calc(max(0px, var(--rd-island-radius) - 1px));
+}
+
+.rd-tab-list {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  min-width: 0;
+  flex: 1 1 0%;
+  scrollbar-width: none;
+}
+
+.rd-tab-list::-webkit-scrollbar {
+  display: none;
+}
+
+.rd-group-body {
+  flex: 1 1 0%;
+  position: relative;
+  overflow: hidden;
+  background-color: var(--rd-editor-bg);
+  min-width: 0;
+  min-height: 0;
+  border-bottom-left-radius: calc(max(0px, var(--rd-island-radius) - 1px));
+  border-bottom-right-radius: calc(max(0px, var(--rd-island-radius) - 1px));
+}
+
+.rd-view-host {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  box-sizing: border-box;
+}
+
+.rd-floating-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 30;
+}
+
+.rd-floating-window {
+  position: absolute;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--rd-island-radius);
+  border: 1px solid var(--rd-border);
+  background-color: var(--rd-editor-bg);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+
+.rd-floating-header {
+  height: 36px;
+  border-bottom: 1px solid var(--rd-border);
+  background-color: var(--rd-group-header-bg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px;
+  cursor: move;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.rd-floating-body {
+  flex: 1 1 0%;
+  position: relative;
+  overflow: hidden;
+  background-color: var(--rd-editor-bg);
+  min-height: 0;
+}

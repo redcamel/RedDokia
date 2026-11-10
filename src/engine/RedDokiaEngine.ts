@@ -111,6 +111,15 @@ export class RedDokiaEngine implements RedDokiaInstance {
     this.rootElement.className = `reddokia-root${
       options.className ? ` ${options.className}` : ''
     }`;
+    this.rootElement.style.width = '100%';
+    this.rootElement.style.height = '100%';
+    this.rootElement.style.flex = '1 1 0%';
+    this.rootElement.style.minWidth = '0';
+    this.rootElement.style.minHeight = '0';
+    this.rootElement.style.display = 'flex';
+    this.rootElement.style.flexDirection = 'column';
+    this.rootElement.style.position = 'relative';
+    this.rootElement.style.overflow = 'hidden';
     this.rootElement.addEventListener('pointerdown', () => {
       let changed = false;
       if (this.store.contextMenu) {
@@ -129,9 +138,20 @@ export class RedDokiaEngine implements RedDokiaInstance {
 
     this.mainAreaElement = document.createElement('div');
     this.mainAreaElement.className = 'rd-main-area';
+    this.mainAreaElement.style.flex = '1 1 0%';
+    this.mainAreaElement.style.minWidth = '0';
+    this.mainAreaElement.style.minHeight = '0';
+    this.mainAreaElement.style.display = 'flex';
+    this.mainAreaElement.style.position = 'relative';
+    this.mainAreaElement.style.overflow = 'hidden';
 
     this.gridElement = document.createElement('main');
     this.gridElement.className = 'rd-grid-container';
+    this.gridElement.style.flex = '1 1 0%';
+    this.gridElement.style.minWidth = '0';
+    this.gridElement.style.minHeight = '0';
+    this.gridElement.style.position = 'relative';
+    this.gridElement.style.overflow = 'hidden';
     this.gridElement.setAttribute('aria-label', 'Workspace docking grid');
 
     this.parkingFrameElement = document.createElement('div');
@@ -239,6 +259,22 @@ export class RedDokiaEngine implements RedDokiaInstance {
       () => this.rootElement,
       () => this.commandPaletteDom.focusInput()
     );
+
+    // Sync TopBar, Left & Right EdgeBars, and StatusBar BEFORE measuring gridElement
+    // so that gridElement.getBoundingClientRect() measures the exact remaining flex stage!
+    const initTheme = this.store.getActiveTheme();
+    applyThemeCssVars(
+      this.rootElement,
+      initTheme,
+      this.store.options.style as Record<string, unknown> | undefined
+    );
+    this.topBarDom.sync(
+      Boolean(this.bridge?.hasRenderTopBarRight?.()),
+      () => this.commandPaletteDom.focusInput()
+    );
+    this.leftEdgeBarDom.sync(this.gridElement);
+    this.rightEdgeBarDom.sync(null);
+    this.statusBarDom.sync(Boolean(this.bridge?.hasRenderStatusBarRight?.()));
 
     // Measure initial grid size & observe resizes
     this.setupResizeObserver();
