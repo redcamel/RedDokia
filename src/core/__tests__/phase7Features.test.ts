@@ -1,7 +1,7 @@
 import React from 'react';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { RedDokia } from '../../components/RedDokia';
+import { RedDokia } from '../../react/components/RedDokia';
 import { cloneLayoutTree, compileLayoutSchema } from '../treeOps';
 import { solveLayoutGeometry, TAB_HEADER_HEIGHT } from '../geometrySolver';
 import {
@@ -16,14 +16,14 @@ import {
   createSerializedSnapshotJson,
   parseAndReconcileSnapshot
 } from '../snapshotSerializer';
-import { isValidViewIconValue, ViewIcon } from '../../components/ViewIcon';
-import { normalizeFloatingZOrders } from '../../engine/interactions/floatingUtils';
+import { isValidViewIconValue, ViewIcon } from '../../react/components/ViewIcon';
+import { normalizeFloatingZOrders } from '../../vanilla/interactions/floatingUtils';
 import type {
   GroupNode,
   RedDokiaFloatingGroup,
   RedDokiaLayoutSchema,
   RedDokiaLayoutState
-} from '../../types';
+} from '../types';
 
 const createPhase7TestTree = () => {
   const schema: RedDokiaLayoutSchema = {

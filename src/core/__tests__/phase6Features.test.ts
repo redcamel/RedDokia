@@ -9,12 +9,12 @@ import {
 } from '../sashResizeController';
 import { solveLayoutGeometry } from '../geometrySolver';
 import { createSerializedSnapshotJson } from '../snapshotSerializer';
-import { clampContextMenuPosition } from '../../engine/dom/TabContextMenuDom';
+import { clampContextMenuPosition } from '../../vanilla/dom/TabContextMenuDom';
 import type {
   GroupNode,
   RedDokiaLayoutSchema,
   RedDokiaLayoutState
-} from '../../types';
+} from '../types';
 
 const createTestIdeTree = () => {
   const schema: RedDokiaLayoutSchema = {

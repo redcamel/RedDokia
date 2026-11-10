@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { reconcilePopoutWindowsWithLayout } from '../../engine/interactions/floatingUtils';
+import { reconcilePopoutWindowsWithLayout } from '../../vanilla/interactions/floatingUtils';
 import { compileLayoutSchema, openViewInDocumentGroupInTree } from '../treeOps';
 import { LayoutHistoryManager } from '../layoutHistory';
-import { formatPopoutStatusLabel } from '../../engine/dom/StatusBarDom';
+import { formatPopoutStatusLabel } from '../../vanilla/dom/StatusBarDom';
 import type {
   RedDokiaFloatingGroup,
   RedDokiaLayoutSchema,
   RedDokiaLayoutState,
   RedDokiaPopoutWindow,
   RedDokiaViewSpec
-} from '../../types';
+} from '../types';
 
 describe('Phase 11: Popout-Layout Reconciliation, Atomic Multi-Tab Dock-Back & Status Bar Badge', () => {
   it('reconciles popoutWindows against rootGrid and floatingGroups when Undo/Import/Preset restores views to main layout', () => {

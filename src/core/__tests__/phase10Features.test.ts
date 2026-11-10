@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { removeViewFromPopoutWindows } from '../../engine/interactions/floatingUtils';
+import { removeViewFromPopoutWindows } from '../../vanilla/interactions/floatingUtils';
 import { pruneClosedDynamicViews } from '../snapshotSerializer';
 import { compileLayoutSchema } from '../treeOps';
-import { buildTabContextMenuItems } from '../../engine/dom/TabContextMenuDom';
-import { RedDokiaStore } from '../../engine/RedDokiaStore';
+import { buildTabContextMenuItems } from '../../vanilla/dom/TabContextMenuDom';
+import { RedDokiaStore } from '../../vanilla/RedDokiaStore';
 import type {
   RedDokiaLayoutSchema,
   RedDokiaPopoutWindow
-} from '../../types';
+} from '../types';
 
 describe('Phase 10: Multi-Tab Popout Lifecycle, Dynamic View GC Protection & Floating Context Menu', () => {
   it('removes only the target tab from a multi-tab popout window while preserving sibling tabs and window id', () => {

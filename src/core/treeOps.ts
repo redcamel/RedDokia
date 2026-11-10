@@ -13,7 +13,7 @@ import type {
   RedDokiaSplitSchema,
   RedDokiaViewSpec,
   SplitNode
-} from '../types';
+} from './types';
 
 let _treeNodeUidCounter = 0;
 

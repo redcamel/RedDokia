@@ -6,7 +6,7 @@ import type {
   RedDokiaViewMetadataPatch,
   RedDokiaViewSpec,
   SplitNode
-} from '../types';
+} from './types';
 import {
   deserializeLayoutTree,
   openViewInDocumentGroupInTree,

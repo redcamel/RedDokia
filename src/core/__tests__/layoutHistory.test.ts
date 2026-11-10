@@ -4,7 +4,7 @@ import {
   LayoutHistoryManager
 } from '../layoutHistory';
 import { compileLayoutSchema, toggleNodeCollapseInTree } from '../treeOps';
-import type { RedDokiaLayoutState } from '../../types';
+import type { RedDokiaLayoutState } from '../types';
 
 function createBaseState(): RedDokiaLayoutState {
   const rootGrid = compileLayoutSchema({

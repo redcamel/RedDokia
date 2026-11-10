@@ -3,7 +3,7 @@ import type {
   LayoutNode,
   ResponsiveCollapsePolicy,
   SplitNode
-} from '../types';
+} from './types';
 import { cloneLayoutTree, scanEdgeGroups } from './treeOps';
 
 /**

@@ -5,7 +5,7 @@ import {
   TAB_HEADER_HEIGHT
 } from '../geometrySolver';
 import { compileLayoutSchema } from '../treeOps';
-import type { RedDokiaLayoutSchema } from '../../types';
+import type { RedDokiaLayoutSchema } from '../types';
 
 describe('geometrySolver', () => {
   it('enforces minSize and maxSize across all active children including lastActiveIdx', () => {

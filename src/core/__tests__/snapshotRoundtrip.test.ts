@@ -9,7 +9,7 @@ import type {
   RedDokiaLayoutSchema,
   RedDokiaLayoutState,
   RedDokiaViewSpec
-} from '../../types';
+} from '../types';
 
 const baseViews: Record<string, RedDokiaViewSpec> = {
   explorer: { id: 'explorer', title: 'Explorer' },

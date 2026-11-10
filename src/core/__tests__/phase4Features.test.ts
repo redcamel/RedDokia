@@ -15,8 +15,8 @@ import {
   prepareSashAxisSession
 } from '../sashResizeController';
 import { hitTestDockTarget } from '../hitTester';
-import { resolveRedDokiaLocale } from '../../locales';
-import type { RedDokiaViewSpec } from '../../types';
+import { resolveRedDokiaLocale } from '../locales';
+import type { RedDokiaViewSpec } from '../types';
 
 describe('Phase 4 Roadmap Features', () => {
   describe('MRU Tab Focus History & Bulk Close Actions', () => {

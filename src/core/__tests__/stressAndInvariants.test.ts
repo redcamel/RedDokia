@@ -18,7 +18,7 @@ import type {
   RedDokiaLayoutNodeSchema,
   RedDokiaLayoutSchema,
   SplitNode
-} from '../../types';
+} from '../types';
 
 function collectAllGroups(node: LayoutNode, out: GroupNode[] = []): GroupNode[] {
   if (node.type === 'group') {

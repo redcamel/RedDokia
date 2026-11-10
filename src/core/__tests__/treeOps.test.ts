@@ -7,7 +7,7 @@ import {
   reorderGroupViewInTree,
   swapGroupsInTree
 } from '../treeOps';
-import type { RedDokiaLayoutSchema } from '../../types';
+import type { RedDokiaLayoutSchema } from '../types';
 
 const createDefaultTree = () => {
   const schema: RedDokiaLayoutSchema = {

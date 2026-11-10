@@ -7,17 +7,17 @@
  * @packageDocumentation
  */
 
-import '../styles/reddokia-lib.css';
+import '../core/styles/reddokia-lib.css';
 import {
   REDDOKIA_STYLE_ELEMENT_ID,
   ensureRedDokiaStyles,
-} from '../styles/ensureRedDokiaStyles';
-import { RedDokiaEngine } from '../engine/RedDokiaEngine';
+} from '../core/styles/ensureRedDokiaStyles';
+import { RedDokiaEngine } from './RedDokiaEngine';
 import type {
   RedDokiaInstance,
   RedDokiaVanillaGridOptions,
   RedDokiaVanillaOptions,
-} from '../types';
+} from '../core/types';
 
 ensureRedDokiaStyles();
 
@@ -68,14 +68,14 @@ export const RedDokiaVanilla = {
 } as const;
 
 export { REDDOKIA_STYLE_ELEMENT_ID, ensureRedDokiaStyles };
-export { RedDokiaEngine } from '../engine/RedDokiaEngine';
-export type { RedDokiaAdapterBridge } from '../engine/RedDokiaEngine';
+export { RedDokiaEngine } from './RedDokiaEngine';
+export type { RedDokiaAdapterBridge } from './RedDokiaEngine';
 export {
   RedDokiaStore,
   normalizeEdgeDrawerSlots,
   resolveInitialLayoutTree,
   type RedDokiaStoreListener,
-} from '../engine/RedDokiaStore';
+} from './RedDokiaStore';
 export {
   computeMagneticFloatingSnap,
   normalizeFloatingZOrders,
@@ -83,26 +83,16 @@ export {
   reconcilePopoutWindowsWithLayout,
   type MagneticSnapInput,
   type MagneticSnapResult,
-} from '../engine/interactions/floatingUtils';
+} from './interactions/floatingUtils';
 export {
   clampContextMenuPosition,
   buildTabContextMenuItems,
   type ContextMenuActionItem,
-} from '../engine/dom/TabContextMenuDom';
-export { formatPopoutStatusLabel } from '../engine/dom/StatusBarDom';
+} from './dom/TabContextMenuDom';
+export { formatPopoutStatusLabel } from './dom/StatusBarDom';
 export type {
   CustomGroupHeaderSlotRegistration,
   CustomTabSlotRegistration,
-} from '../engine/dom/GridGroupDom';
-export type { CustomIconBridge } from '../engine/dom/domUtils';
-export {
-  REDDOKIA_SVG_ICONS,
-  REDDOKIA_VIEW_ICON_NAMES,
-  createSvgIconElement,
-  isValidViewIconValue,
-  type RedDokiaSvgChildNode,
-} from '../icons/svgRegistry';
-export * from '../themes';
-export * from '../locales';
+} from './dom/GridGroupDom';
+export type { CustomIconBridge } from './dom/domUtils';
 export * from '../core';
-export * from '../types';

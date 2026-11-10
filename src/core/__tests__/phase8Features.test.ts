@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { RedDokia } from '../../components/RedDokia';
+import { RedDokia } from '../../react/components/RedDokia';
 import { compileLayoutSchema } from '../treeOps';
 import { solveLayoutGeometry, TAB_HEADER_HEIGHT } from '../geometrySolver';
 import {
   createDockHitTargetBuffer,
   hitTestDockTarget
 } from '../hitTester';
-import type { RedDokiaFloatingGroup, RedDokiaLayoutSchema } from '../../types';
+import type { RedDokiaFloatingGroup, RedDokiaLayoutSchema } from '../types';
 
 describe('Phase 8: Edge-Case Hardening, Fiber Isolation, Headerless & Locked Groups', () => {
   it('isolates stateful spec.render(props) callbacks inside independent React Fibers (<ViewRenderHost />)', () => {

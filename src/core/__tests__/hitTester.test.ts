@@ -5,7 +5,7 @@ import {
 } from '../hitTester';
 import { solveLayoutGeometry } from '../geometrySolver';
 import { compileLayoutSchema } from '../treeOps';
-import type { RedDokiaFloatingGroup, RedDokiaLayoutSchema } from '../../types';
+import type { RedDokiaFloatingGroup, RedDokiaLayoutSchema } from '../types';
 
 describe('hitTester (5-Zone, Root-Zone, Floating-Group, and Tab-Bar Hit Testing)', () => {
   const schema: RedDokiaLayoutSchema = {

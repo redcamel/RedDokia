@@ -2,7 +2,7 @@ import type {
   LayoutNode,
   RedDokiaFloatingGroup,
   RedDokiaLayoutState
-} from '../types';
+} from './types';
 import { cloneLayoutTree } from './treeOps';
 
 const DEFAULT_MAX_HISTORY = 30;

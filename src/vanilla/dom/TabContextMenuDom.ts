@@ -1,0 +1,476 @@
+import { createSvgIconElement } from '../../core/icons/svgRegistry';
+import type { RedDokiaStore } from '../RedDokiaStore';
+import { type CustomIconBridge, renderIconIntoDom } from './domUtils';
+
+/**
+ * Clamps context menu `(x, y)` coordinates so the popup remains within the browser viewport.
+ *
+ * @param x - Requested client X coordinate
+ * @param y - Requested client Y coordinate
+ * @param menuWidth - Estimated menu width in pixels
+ * @param menuHeight - Estimated menu height in pixels
+ * @returns Viewport-clamped `{ x, y }` coordinates
+ * @ko 컨텍스트 메뉴가 브라우저 뷰포트 바깥으로 잘리지 않도록 `(x, y)` 좌표를 보정합니다.
+ */
+export function clampContextMenuPosition(
+  x: number,
+  y: number,
+  menuWidth = 228,
+  menuHeight = 460,
+  viewportWidth?: number,
+  viewportHeight?: number,
+  margin = 8
+): { x: number; y: number } {
+  const vw =
+    viewportWidth ??
+    (typeof window !== 'undefined' && window.innerWidth > 0
+      ? window.innerWidth
+      : 1280);
+  const vh =
+    viewportHeight ??
+    (typeof window !== 'undefined' && window.innerHeight > 0
+      ? window.innerHeight
+      : 800);
+  const clampedX = Math.max(margin, Math.min(x, vw - menuWidth - margin));
+  const clampedY = Math.max(margin, Math.min(y, vh - menuHeight - margin));
+  return { x: clampedX, y: clampedY };
+}
+
+export interface ContextMenuActionItem {
+  id: string;
+  label: string;
+  shortcut?: string;
+  icon?: unknown;
+  danger?: boolean;
+  disabled?: boolean;
+  dividerBefore?: boolean;
+  onClick: () => void;
+}
+
+/**
+ * Builds the ordered list of context menu actions for a given `(viewId, groupId)` in `RedDokiaStore`.
+ *
+ * @ko 지정된 `(viewId, groupId)`에 대해 표시할 탭 컨텍스트 메뉴 항목 배열을 생성합니다.
+ */
+export function buildTabContextMenuItems(
+  store: RedDokiaStore,
+  viewId: string,
+  groupId: string
+): ContextMenuActionItem[] {
+  const localeStrings = store.getLocaleStrings();
+  const viewsMap = store.getViewsMap();
+  const targetViewSpec = viewsMap.get(viewId);
+  const floatingHost =
+    (store.layoutState.floatingGroups || []).find(
+      (fg) => fg.id === groupId || fg.views.includes(viewId)
+    ) || null;
+  const isFloatingContext = Boolean(floatingHost);
+
+  const allGroups = store.getAllGroups();
+  const gridGroup = allGroups.find((g) => g.id === groupId) || null;
+  const isGroupLocked = Boolean(gridGroup?.locked);
+  const groupViewsCount = floatingHost
+    ? floatingHost.views.length
+    : gridGroup
+      ? gridGroup.views.length
+      : 1;
+  const isClosable =
+    targetViewSpec?.closable !== false && !targetViewSpec?.pinned;
+  const edgeSlot = gridGroup?.edgeSlot;
+  const isDrawerMode = edgeSlot
+    ? Boolean(store.layoutState.edgeDrawerSlots?.[edgeSlot])
+    : false;
+
+  const closeMenu = () => {
+    store.contextMenu = null;
+  };
+
+  const items: ContextMenuActionItem[] = [];
+
+  if (targetViewSpec?.preview) {
+    items.push({
+      id: 'keep-open-preview',
+      label: localeStrings.keepOpenPreview,
+      shortcut: 'DblClick',
+      icon: 'CheckCircle2',
+      onClick: () => {
+        store.controller.promotePreviewView(viewId);
+        closeMenu();
+      },
+    });
+  }
+
+  if (targetViewSpec?.renamable !== false) {
+    items.push({
+      id: 'rename-tab',
+      label: localeStrings.renameTab,
+      icon: 'Pencil',
+      onClick: () => {
+        store.renamingTab = {
+          groupId,
+          viewId,
+          value: targetViewSpec?.title || viewId,
+        };
+        closeMenu();
+        store.notify();
+      },
+    });
+  }
+
+  items.push({
+    id: 'toggle-pin',
+    label: targetViewSpec?.pinned
+      ? localeStrings.unpinTab
+      : localeStrings.pinTab,
+    icon: targetViewSpec?.pinned ? 'PinOff' : 'Pin',
+    onClick: () => {
+      store.controller.togglePinView(viewId);
+      closeMenu();
+    },
+  });
+
+  if (isClosable) {
+    items.push({
+      id: 'close-tab',
+      label: localeStrings.closeTab,
+      shortcut: 'Del',
+      icon: 'X',
+      danger: true,
+      onClick: () => {
+        store.requestCloseView(viewId, groupId);
+        closeMenu();
+      },
+    });
+  }
+
+  if (!isFloatingContext) {
+    items.push(
+      {
+        id: 'close-others',
+        label: localeStrings.closeOtherTabs,
+        icon: 'XCircle',
+        dividerBefore: true,
+        onClick: () => {
+          store.controller.closeOtherViews(viewId, groupId);
+          closeMenu();
+        },
+      },
+      {
+        id: 'close-right',
+        label: localeStrings.closeTabsToRight,
+        icon: 'ArrowRightToLine',
+        onClick: () => {
+          store.controller.closeViewsToRight(viewId, groupId);
+          closeMenu();
+        },
+      },
+      {
+        id: 'close-saved',
+        label: localeStrings.closeSavedTabs,
+        icon: 'CheckCircle2',
+        onClick: () => {
+          store.controller.closeSavedViews(groupId);
+          closeMenu();
+        },
+      },
+      {
+        id: 'close-all',
+        label: localeStrings.closeAllTabs,
+        icon: 'Trash2',
+        danger: true,
+        onClick: () => {
+          store.controller.closeAllViewsInGroup(groupId);
+          closeMenu();
+        },
+      }
+    );
+  }
+
+  if (!isFloatingContext && !isGroupLocked) {
+    items.push(
+      {
+        id: 'split-right',
+        label: localeStrings.splitRightMove,
+        icon: 'Columns',
+        dividerBefore: true,
+        onClick: () => {
+          store.splitGroupWithOptionalDuplicate(groupId, viewId, 'right');
+          closeMenu();
+        },
+      },
+      {
+        id: 'split-down',
+        label: localeStrings.splitDownMove,
+        icon: 'Rows',
+        onClick: () => {
+          store.splitGroupWithOptionalDuplicate(groupId, viewId, 'bottom');
+          closeMenu();
+        },
+      }
+    );
+  }
+
+  if (isFloatingContext) {
+    items.push({
+      id: 'redock-view',
+      label: localeStrings.redockToGrid,
+      shortcut: 'Dock',
+      icon: 'Layout',
+      dividerBefore: true,
+      onClick: () => {
+        store.redockFloatingView(viewId);
+        closeMenu();
+      },
+    });
+    if (groupViewsCount > 1 && floatingHost) {
+      items.push({
+        id: 'redock-group',
+        label:
+          localeStrings.redockGroupToGrid || '그룹 전체 그리드로 복귀 (Re-dock All)',
+        shortcut: 'Dock All',
+        icon: 'Layers',
+        onClick: () => {
+          store.redockFloatingGroup(floatingHost.id);
+          closeMenu();
+        },
+      });
+    }
+  } else {
+    items.push({
+      id: 'float-view',
+      label: localeStrings.floatWindow,
+      shortcut: 'Alt+Drag',
+      icon: 'AppWindow',
+      dividerBefore: true,
+      onClick: () => {
+        store.floatView(viewId);
+        closeMenu();
+      },
+    });
+    if (!isGroupLocked && groupViewsCount > 1) {
+      items.push({
+        id: 'float-group',
+        label:
+          localeStrings.floatGroupWindow ||
+          '그룹 전체 플로팅 분리 (Float Group)',
+        shortcut: 'Group',
+        icon: 'Layers',
+        onClick: () => {
+          store.floatGroup(groupId);
+          closeMenu();
+        },
+      });
+    }
+  }
+
+  items.push({
+    id: 'popout-view',
+    label: localeStrings.popoutWindow,
+    shortcut: 'Pop-out',
+    icon: 'ExternalLink',
+    onClick: () => {
+      store.popoutView(viewId);
+      closeMenu();
+    },
+  });
+
+  if ((!isGroupLocked || isFloatingContext) && groupViewsCount > 1) {
+    items.push({
+      id: 'popout-group',
+      label:
+        localeStrings.popoutGroupWindow || '그룹 전체 새 창 분리 (Pop-out Group)',
+      shortcut: 'Pop-out All',
+      icon: 'ExternalLink',
+      onClick: () => {
+        store.popoutGroup(floatingHost ? floatingHost.id : groupId);
+        closeMenu();
+      },
+    });
+  }
+
+  if (!isFloatingContext) {
+    items.push(
+      {
+        id: 'maximize-group',
+        label: localeStrings.maximizeRestoreGroup,
+        icon: 'Maximize2',
+        dividerBefore: true,
+        onClick: () => {
+          store.toggleMaximizeGroup(groupId);
+          closeMenu();
+        },
+      },
+      {
+        id: 'lock-group',
+        label: isGroupLocked
+          ? localeStrings.unlockGroup || '그룹 잠금 해제'
+          : localeStrings.lockGroup || '그룹 레이아웃 잠금',
+        icon: isGroupLocked ? 'Unlock' : 'Lock',
+        onClick: () => {
+          store.controller.toggleGroupLock(groupId);
+          closeMenu();
+        },
+      }
+    );
+
+    if (edgeSlot) {
+      items.push({
+        id: 'toggle-drawer-mode',
+        label: isDrawerMode
+          ? localeStrings.switchToDockedMode || '고정 그리드 모드로 전환'
+          : localeStrings.switchToDrawerMode ||
+            '슬라이드 오버 드로어 모드로 전환',
+        icon: 'Layers',
+        onClick: () => {
+          store.toggleEdgeSlotDrawerMode(edgeSlot);
+          closeMenu();
+        },
+      });
+    }
+  }
+
+  const extraItems =
+    (targetViewSpec &&
+      store.options.getTabContextMenuItems?.({
+        viewId,
+        viewSpec: targetViewSpec,
+        groupId,
+        controller: store.controller,
+      })) ||
+    [];
+  for (let i = 0; i < extraItems.length; i++) {
+    const item = extraItems[i];
+    items.push({
+      id: `custom:${item.id}`,
+      label: item.label,
+      icon: item.icon,
+      danger: item.danger,
+      dividerBefore: i === 0 || item.dividerBefore,
+      onClick: () => {
+        item.action();
+        closeMenu();
+      },
+    });
+  }
+
+  return items;
+}
+
+/**
+ * Vanilla DOM renderer for the right-click Tab Context Menu (`.rd-context-menu`).
+ *
+ * @ko 탭 우클릭 컨텍스트 메뉴(`.rd-context-menu`)를 렌더링하는 Vanilla DOM 컨트롤러입니다.
+ */
+export class TabContextMenuDom {
+  private store: RedDokiaStore;
+  private rootEl: HTMLElement;
+  private customIconBridge?: CustomIconBridge;
+  private menuEl: HTMLDivElement | null = null;
+  private iconCleanups: Array<() => void> = [];
+
+  constructor(
+    store: RedDokiaStore,
+    rootEl: HTMLElement,
+    customIconBridge?: CustomIconBridge
+  ) {
+    this.store = store;
+    this.rootEl = rootEl;
+    this.customIconBridge = customIconBridge;
+  }
+
+  public sync(): void {
+    this.clearIconCleanups();
+    const ctx = this.store.contextMenu;
+    if (!ctx) {
+      if (this.menuEl) {
+        this.menuEl.remove();
+        this.menuEl = null;
+      }
+      return;
+    }
+
+    if (!this.menuEl) {
+      this.menuEl = document.createElement('div');
+      this.menuEl.className = 'rd-context-menu';
+      this.menuEl.setAttribute('role', 'menu');
+      this.menuEl.addEventListener('pointerdown', (e) => e.stopPropagation());
+      this.rootEl.appendChild(this.menuEl);
+    }
+
+    const pos = clampContextMenuPosition(ctx.x, ctx.y);
+    this.menuEl.style.left = `${pos.x}px`;
+    this.menuEl.style.top = `${pos.y}px`;
+    this.menuEl.innerHTML = '';
+
+    const items = buildTabContextMenuItems(
+      this.store,
+      ctx.viewId,
+      ctx.groupId
+    );
+
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+      if (item.dividerBefore && i > 0) {
+        const div = document.createElement('div');
+        div.className = 'rd-context-divider';
+        this.menuEl.appendChild(div);
+      }
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `rd-context-item${item.danger ? ' danger' : ''}`;
+      if (item.disabled) {
+        btn.disabled = true;
+      }
+
+      const labelWrap = document.createElement('span');
+      labelWrap.className = 'rd-context-item-label';
+      if (item.icon) {
+        if (typeof item.icon === 'string') {
+          const svg = createSvgIconElement(item.icon, 'rd-context-svg-icon');
+          if (svg) labelWrap.appendChild(svg);
+        } else {
+          const cleanup = renderIconIntoDom(
+            labelWrap,
+            item.icon,
+            'rd-context-svg-icon',
+            this.customIconBridge
+          );
+          if (cleanup) this.iconCleanups.push(cleanup);
+        }
+      }
+      const textNode = document.createElement('span');
+      textNode.textContent = item.label;
+      labelWrap.appendChild(textNode);
+      btn.appendChild(labelWrap);
+
+      if (item.shortcut) {
+        const kbd = document.createElement('span');
+        kbd.className = 'rd-kbd';
+        kbd.textContent = item.shortcut;
+        btn.appendChild(kbd);
+      }
+
+      btn.addEventListener('click', () => {
+        item.onClick();
+      });
+
+      this.menuEl.appendChild(btn);
+    }
+  }
+
+  private clearIconCleanups(): void {
+    for (let i = 0; i < this.iconCleanups.length; i++) {
+      this.iconCleanups[i]();
+    }
+    this.iconCleanups.length = 0;
+  }
+
+  public destroy(): void {
+    this.clearIconCleanups();
+    if (this.menuEl) {
+      this.menuEl.remove();
+      this.menuEl = null;
+    }
+  }
+}

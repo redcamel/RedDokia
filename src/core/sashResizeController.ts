@@ -5,7 +5,7 @@ import type {
   RedDokiaViewSpec,
   SashGeometry,
   SplitNode
-} from '../types';
+} from './types';
 import {
   getEffectiveMaxSize,
   getEffectiveMinSize,

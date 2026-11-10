@@ -8,7 +8,7 @@ import {
   createSerializedSnapshotJson,
   parseAndReconcileSnapshot
 } from '../snapshotSerializer';
-import type { RedDokiaLayoutSchema, RedDokiaLayoutState } from '../../types';
+import type { RedDokiaLayoutSchema, RedDokiaLayoutState } from '../types';
 
 const TEST_SCHEMA: RedDokiaLayoutSchema = {
   type: 'row',

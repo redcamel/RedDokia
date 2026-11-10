@@ -5,7 +5,7 @@ import type {
   GroupGeometry,
   Rect,
   RedDokiaFloatingGroup
-} from '../types';
+} from './types';
 import { TAB_HEADER_HEIGHT } from './geometrySolver';
 
 /**

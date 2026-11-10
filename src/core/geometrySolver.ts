@@ -9,7 +9,7 @@ import type {
   SashIntersectionGeometry,
   SolvedGeometry,
   ViewGeometry
-} from '../types';
+} from './types';
 import {
   getEffectiveMaxSize,
   getEffectiveMinSize,

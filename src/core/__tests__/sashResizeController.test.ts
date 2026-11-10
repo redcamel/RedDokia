@@ -5,7 +5,7 @@ import {
 } from '../sashResizeController';
 import { solveLayoutGeometry } from '../geometrySolver';
 import { compileLayoutSchema } from '../treeOps';
-import type { RedDokiaLayoutSchema } from '../../types';
+import type { RedDokiaLayoutSchema } from '../types';
 
 describe('sashResizeController (1D & 2D Cascade Push Sash Resize)', () => {
   it('propagates delta across multiple siblings via Cascade Push when a sibling hits minSize', () => {

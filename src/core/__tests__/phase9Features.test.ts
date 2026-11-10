@@ -12,7 +12,7 @@ import {
   prepareSashAxisSession,
   LayoutHistoryManager
 } from '../index';
-import type { GroupNode, RedDokiaLayoutSchema, RedDokiaLayoutState } from '../../types';
+import type { GroupNode, RedDokiaLayoutSchema, RedDokiaLayoutState } from '../types';
 
 describe('Phase 9: Drawer Headerless Parity, Undo/Redo Group Options, Auto-Scroll, Multi-Tab Popout & Headless Core', () => {
   it('allocates full 100% drawer height to the active view when a Slide-Over Drawer group has showHeader: false', () => {
