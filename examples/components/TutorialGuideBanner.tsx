@@ -124,7 +124,7 @@ export const TutorialGuideBanner: React.FC<TutorialGuideBannerProps> = ({
           <div className="pg-guide-api-list">
             {apiTags.map(tag => (
               <span key={tag} className="pg-guide-api-chip">
-                <Code2 className="w-3.5 h-3.5 shrink-0 text-[#00CDD7]" />
+                <Code2 className="w-3.5 h-3.5 shrink-0 pg-key-icon" />
                 <span>{tag}</span>
               </span>
             ))}
@@ -238,7 +238,7 @@ export const TutorialGuideBanner: React.FC<TutorialGuideBannerProps> = ({
                     {isDone ? (
                       <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
                     ) : (
-                      <Circle className="w-4 h-4 shrink-0 text-[#68738A]" />
+                      <Circle className="w-4 h-4 shrink-0 text-[#7C8599]" />
                     )}
                     <span className="pg-guide-quest-num">Q{idx + 1}</span>
                     <span className="pg-guide-quest-text">

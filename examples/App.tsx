@@ -328,14 +328,14 @@ export function App() {
             className="pg-icon-btn cursor-pointer"
           >
             {sidebarOpen ? (
-              <PanelLeftClose className="w-4 h-4 text-[#00CDD7]" />
+              <PanelLeftClose className="w-4 h-4 pg-key-icon" />
             ) : (
-              <PanelLeftOpen className="w-4 h-4 text-[#00CDD7]" />
+              <PanelLeftOpen className="w-4 h-4 pg-key-icon" />
             )}
           </button>
 
           <div className="pg-brand">
-            <Sparkles className="w-4 h-4 text-[#00CDD7]" />
+            <Sparkles className="w-4 h-4 pg-key-icon" />
             <span>REDDOKIA</span>
           </div>
 

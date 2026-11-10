@@ -102,7 +102,7 @@ function renderHighlightedLine(line: string): React.ReactNode {
       );
     } else if (/^[A-Z]/.test(token)) {
       parts.push(
-        <span key={idx} style={{ color: '#5CEBF2' }}>
+        <span key={idx} style={{ color: '#fdb48d' }}>
           {token}
         </span>
       );
@@ -191,7 +191,7 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
       {/* Header: Title on Left, Line Count + Copy + Copy All + Close on Right */}
       <div className="pg-code-header">
         <div className="pg-code-header-left">
-          <Code2 className="w-4 h-4 text-[#00CDD7] shrink-0" />
+          <Code2 className="w-4 h-4 pg-key-icon shrink-0" />
           <span className="pg-code-title">{stepTitle}</span>
         </div>
 
