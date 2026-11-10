@@ -25,7 +25,41 @@ import {
 import { RedDokiaLogo } from '../common/RedDokiaLogo';
 
 type LandingLang = 'ko' | 'en';
-type QuickStartTabId = 'layoutSchema.ts' | 'viewsSchema.ts' | 'panels.tsx' | 'index.tsx';
+type TargetFramework = 'react' | 'vanilla';
+type QuickStartTabId = 'index' | 'layoutSchema.ts' | 'viewsSchema.ts' | 'panels';
+
+const ReactBrandIcon: React.FC<{ size?: number }> = ({ size = 16 }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="-11.5 -10.23174 23 20.46348"
+    fill="none"
+    aria-hidden="true"
+  >
+    <circle cx="0" cy="0" r="2.05" fill="#61DAFB" />
+    <g stroke="#61DAFB" strokeWidth="1.2" fill="none">
+      <ellipse rx="11" ry="4.2" />
+      <ellipse rx="11" ry="4.2" transform="rotate(60)" />
+      <ellipse rx="11" ry="4.2" transform="rotate(120)" />
+    </g>
+  </svg>
+);
+
+const VanillaBrandIcon: React.FC<{ size?: number }> = ({ size = 16 }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    aria-hidden="true"
+  >
+    <rect x="2" y="2" width="20" height="20" rx="4" fill="#F7DF1E" />
+    <path
+      d="M12.6 17.2c0 1.4-.8 2.1-2.1 2.1-.9 0-1.6-.4-2-.9l1.1-.7c.2.4.5.6.9.6.5 0 .8-.2.8-.9v-4.9h1.3v4.7zm4.7 2.1c-1.3 0-2.1-.6-2.5-1.5l1.1-.6c.3.5.7.9 1.4.9.6 0 1-.3 1-.7 0-.5-.4-.7-1.1-1l-.4-.2c-1.1-.5-1.8-1.1-1.8-2.3 0-1.1.9-2 2.2-2 1 0 1.7.3 2.2 1.2l-1.1.7c-.2-.4-.6-.7-1.1-.7-.5 0-.8.3-.8.7 0 .5.3.7 1 .9l.4.2c1.3.6 2 1.1 2 2.4 0 1.3-1 2-2.5 2z"
+      fill="#111318"
+    />
+  </svg>
+);
 
 const LandingLangContext = createContext<LandingLang>('ko');
 
@@ -306,37 +340,9 @@ const LANDING_DEMO_VIEWS: RedDokiaViewSchema[] = [
   }
 ];
 
-const QUICKSTART_FILES: Record<QuickStartTabId, string> = {
-  'layoutSchema.ts': `import type { RedDokiaLayoutSchema } from 'reddokia';
-
-export const layoutSchema: RedDokiaLayoutSchema = {
-  type: 'row',
-  children: [
-    { edgeSlot: 'left-top', size: 250, views: ['hierarchy'] },
-    { centerStage: true, size: 700, views: ['viewport', 'shader'] },
-    { edgeSlot: 'right-top', size: 280, views: ['inspector'] }
-  ]
-};`,
-  'viewsSchema.ts': `import type { RedDokiaViewSchema } from 'reddokia';
-import { HierarchyPanel, ViewportPanel, ShaderPanel, InspectorPanel } from './panels';
-
-export const viewsSchema: RedDokiaViewSchema[] = [
-  { id: 'hierarchy', title: 'Hierarchy', icon: 'ListTree', component: HierarchyPanel },
-  { id: 'viewport', title: '3D Viewport', icon: 'Frame', component: ViewportPanel },
-  { id: 'shader', title: 'Surface.wgsl', icon: 'Code2', component: ShaderPanel },
-  { id: 'inspector', title: 'Inspector', icon: 'Sliders', component: InspectorPanel }
-];`,
-  'panels.tsx': `import type React from 'react';
-import type { RedDokiaViewRenderProps } from 'reddokia';
-
-export const HierarchyPanel: React.FC<RedDokiaViewRenderProps> = () => <div>Hierarchy</div>;
-export const ViewportPanel: React.FC<RedDokiaViewRenderProps> = ({ width, height }) => (
-  <div>Viewport ({Math.round(width)} × {Math.round(height)} px)</div>
-);
-export const ShaderPanel: React.FC<RedDokiaViewRenderProps> = () => <div>WGSL Editor</div>;
-export const InspectorPanel: React.FC<RedDokiaViewRenderProps> = () => <div>Inspector</div>;`,
-  'index.tsx': `// Core .rd-* styles are auto-injected on import — zero CSS boilerplate required.
-// Uses the exact same layoutSchema & viewsSchema in React (<RedDokia />) or Vanilla (createRedDokia).
+const QUICKSTART_FILES: Record<TargetFramework, Record<QuickStartTabId, string>> = {
+  react: {
+    index: `// index.tsx (React) — Core .rd-* styles auto-inject on import
 import { RedDokia } from 'reddokia';
 import { layoutSchema } from './layoutSchema';
 import { viewsSchema } from './viewsSchema';
@@ -350,21 +356,108 @@ export function StudioApp() {
       defaultLayout={layoutSchema}
     />
   );
-}`
+}`,
+    'layoutSchema.ts': `// layoutSchema.ts — 100% identical across React & Vanilla
+import type { RedDokiaLayoutSchema } from 'reddokia';
+
+export const layoutSchema: RedDokiaLayoutSchema = {
+  type: 'row',
+  children: [
+    { edgeSlot: 'left-top', size: 250, views: ['hierarchy'] },
+    { centerStage: true, size: 700, views: ['viewport', 'shader'] },
+    { edgeSlot: 'right-top', size: 280, views: ['inspector'] }
+  ]
+};`,
+    'viewsSchema.ts': `// viewsSchema.ts — 100% identical structure across React & Vanilla
+import type { RedDokiaViewSchema } from 'reddokia';
+import { HierarchyPanel, ViewportPanel, ShaderPanel, InspectorPanel } from './panels';
+
+export const viewsSchema: RedDokiaViewSchema[] = [
+  { id: 'hierarchy', title: 'Hierarchy', icon: 'ListTree', component: HierarchyPanel },
+  { id: 'viewport', title: '3D Viewport', icon: 'Frame', component: ViewportPanel },
+  { id: 'shader', title: 'Surface.wgsl', icon: 'Code2', component: ShaderPanel },
+  { id: 'inspector', title: 'Inspector', icon: 'Sliders', component: InspectorPanel }
+];`,
+    panels: `// panels.tsx (React Components)
+import type React from 'react';
+import type { RedDokiaViewRenderProps } from 'reddokia';
+
+export const HierarchyPanel: React.FC<RedDokiaViewRenderProps> = () => <div>Hierarchy</div>;
+export const ViewportPanel: React.FC<RedDokiaViewRenderProps> = ({ width, height }) => (
+  <div>Viewport ({Math.round(width)} × {Math.round(height)} px)</div>
+);
+export const ShaderPanel: React.FC<RedDokiaViewRenderProps> = () => <div>WGSL Editor</div>;
+export const InspectorPanel: React.FC<RedDokiaViewRenderProps> = () => <div>Inspector</div>;`
+  },
+  vanilla: {
+    index: `// index.ts (Vanilla TS/JS) — Zero external dependencies
+import { createRedDokia } from 'reddokia/vanilla';
+import { layoutSchema } from './layoutSchema';
+import { viewsSchema } from './viewsSchema';
+
+const container = document.getElementById('app')!;
+
+const instance = createRedDokia(container, {
+  title: 'RedDokia Studio',
+  storageKey: 'studio-layout-v1',
+  views: viewsSchema,
+  defaultLayout: layoutSchema
+});`,
+    'layoutSchema.ts': `// layoutSchema.ts — 100% identical across React & Vanilla
+import type { RedDokiaLayoutSchema } from 'reddokia/core';
+
+export const layoutSchema: RedDokiaLayoutSchema = {
+  type: 'row',
+  children: [
+    { edgeSlot: 'left-top', size: 250, views: ['hierarchy'] },
+    { centerStage: true, size: 700, views: ['viewport', 'shader'] },
+    { edgeSlot: 'right-top', size: 280, views: ['inspector'] }
+  ]
+};`,
+    'viewsSchema.ts': `// viewsSchema.ts — 100% identical structure across React & Vanilla
+import type { RedDokiaViewSchema } from 'reddokia/core';
+import { HierarchyPanel, ViewportPanel, ShaderPanel, InspectorPanel } from './panels';
+
+export const viewsSchema: RedDokiaViewSchema[] = [
+  { id: 'hierarchy', title: 'Hierarchy', icon: 'ListTree', component: HierarchyPanel },
+  { id: 'viewport', title: '3D Viewport', icon: 'Frame', component: ViewportPanel },
+  { id: 'shader', title: 'Surface.wgsl', icon: 'Code2', component: ShaderPanel },
+  { id: 'inspector', title: 'Inspector', icon: 'Sliders', component: InspectorPanel }
+];`,
+    panels: `// panels.ts (Pure DOM Mount Functions)
+import type { RedDokiaViewMountHandler } from 'reddokia/core';
+
+export const HierarchyPanel: RedDokiaViewMountHandler = (el) => { el.textContent = 'Hierarchy'; };
+export const ViewportPanel: RedDokiaViewMountHandler = (el, { width, height }) => {
+  el.textContent = \`Viewport (\${Math.round(width)} × \${Math.round(height)} px)\`;
+  return {
+    update: (next) => { el.textContent = \`Viewport (\${Math.round(next.width)} × \${Math.round(next.height)} px)\`; }
+  };
+};
+export const ShaderPanel: RedDokiaViewMountHandler = (el) => { el.textContent = 'WGSL Editor'; };
+export const InspectorPanel: RedDokiaViewMountHandler = (el) => { el.textContent = 'Inspector'; };`
+  }
 };
 
 const QUICKSTART_TAB_IDS: QuickStartTabId[] = [
+  'index',
   'layoutSchema.ts',
   'viewsSchema.ts',
-  'panels.tsx',
-  'index.tsx'
+  'panels'
 ];
+
+function getTabLabel(tabId: QuickStartTabId, fw: TargetFramework): string {
+  if (tabId === 'index') return fw === 'react' ? 'index.tsx' : 'index.ts';
+  if (tabId === 'panels') return fw === 'react' ? 'panels.tsx' : 'panels.ts';
+  return tabId;
+}
 
 export function LandingApp() {
   const [lang, setLang] = useState<LandingLang>(getInitialLang);
   const [demoTheme, setDemoTheme] = useState<'dark' | 'light'>('dark');
+  const [activeFw, setActiveFw] = useState<TargetFramework>('react');
   const [activeCodeTab, setActiveCodeTab] =
-    useState<QuickStartTabId>('layoutSchema.ts');
+    useState<QuickStartTabId>('index');
   const [copied, setCopied] = useState(false);
   const demoCtrlRef = useRef<RedDokiaController | null>(null);
 
@@ -390,7 +483,7 @@ export function LandingApp() {
   };
 
   const handleCopyCode = () => {
-    const code = QUICKSTART_FILES[activeCodeTab];
+    const code = QUICKSTART_FILES[activeFw][activeCodeTab];
     navigator.clipboard?.writeText(code).then(() => {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1600);
@@ -577,6 +670,115 @@ export function LandingApp() {
 
         <section className="ld-section">
           <div className="ld-container">
+            <div className="ld-init-head">
+              <div>
+                <h2 className="ld-section-title">
+                  {lang === 'ko'
+                    ? '환경별 초기화 코드 & 단일 스키마'
+                    : 'Environment Setup & Unified Schemas'}
+                </h2>
+                <p className="ld-section-desc">
+                  {lang === 'ko'
+                    ? 'React와 Vanilla TS/JS 어디서든 동일한 layoutSchema.ts와 viewsSchema.ts를 그대로 사용합니다.'
+                    : 'Use the exact same layoutSchema.ts and viewsSchema.ts in both React and Vanilla TS/JS.'}
+                </p>
+              </div>
+
+              <div
+                className="ld-fw-switcher"
+                role="tablist"
+                aria-label="Select target environment"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeFw === 'react'}
+                  onClick={() => setActiveFw('react')}
+                  className={`ld-fw-btn ${
+                    activeFw === 'react' ? 'ld-fw-btn-active' : ''
+                  }`}
+                >
+                  <ReactBrandIcon size={17} />
+                  <span>React</span>
+                  <span className="ld-fw-pkg">reddokia</span>
+                </button>
+
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeFw === 'vanilla'}
+                  onClick={() => setActiveFw('vanilla')}
+                  className={`ld-fw-btn ${
+                    activeFw === 'vanilla' ? 'ld-fw-btn-active' : ''
+                  }`}
+                >
+                  <VanillaBrandIcon size={17} />
+                  <span>Vanilla TS / JS</span>
+                  <span className="ld-fw-pkg">reddokia/vanilla</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="ld-code-card">
+              <div className="ld-code-header">
+                <div
+                  className="ld-code-tabs"
+                  role="tablist"
+                  aria-label="Quick start files"
+                >
+                  {QUICKSTART_TAB_IDS.map(tabId => {
+                    const label = getTabLabel(tabId, activeFw);
+                    const isShared =
+                      tabId === 'layoutSchema.ts' ||
+                      tabId === 'viewsSchema.ts';
+                    return (
+                      <button
+                        key={tabId}
+                        type="button"
+                        role="tab"
+                        aria-selected={activeCodeTab === tabId}
+                        onClick={() => setActiveCodeTab(tabId)}
+                        className={`ld-code-tab ${
+                          activeCodeTab === tabId ? 'ld-code-tab-active' : ''
+                        }`}
+                      >
+                        <span>{label}</span>
+                        {isShared && (
+                          <span className="ld-code-tab-badge">SHARED</span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleCopyCode}
+                  className="ld-mini-btn"
+                >
+                  {copied ? (
+                    <>
+                      <Check size={13} />
+                      <span>Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy size={13} />
+                      <span>Copy</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              <pre className="ld-code-pre">
+                <code>{QUICKSTART_FILES[activeFw][activeCodeTab]}</code>
+              </pre>
+            </div>
+          </div>
+        </section>
+
+        <section className="ld-section">
+          <div className="ld-container">
             <div className="ld-section-head">
               <h2 className="ld-section-title">
                 {lang === 'ko'
@@ -743,66 +945,6 @@ export function LandingApp() {
                     : 'Share the exact same layout schemas, view specs, and controller API across environments with auto-injected scoped styles.'}
                 </p>
               </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="ld-section">
-          <div className="ld-container">
-            <div className="ld-section-head">
-              <h2 className="ld-section-title">
-                {lang === 'ko'
-                  ? '단일 스키마 인터페이스로 빠르게 시작하기'
-                  : 'Quick Start with Unified Schemas'}
-              </h2>
-              <p className="ld-section-desc">
-                {lang === 'ko'
-                  ? '레이아웃 정의(layoutSchema.ts), 뷰 명세(viewsSchema.ts), 개별 패널 UI, 워크벤치 조립을 4개 역할로 분리해 어떤 환경에서도 일관되게 관리할 수 있습니다.'
-                  : 'Organize layout structure, view metadata, panel UI, and workbench mounting into a clean, portable 4-file pattern.'}
-              </p>
-            </div>
-
-            <div className="ld-code-card">
-              <div className="ld-code-header">
-                <div className="ld-code-tabs" role="tablist" aria-label="Quick start files">
-                  {QUICKSTART_TAB_IDS.map(tabId => (
-                    <button
-                      key={tabId}
-                      type="button"
-                      role="tab"
-                      aria-selected={activeCodeTab === tabId}
-                      onClick={() => setActiveCodeTab(tabId)}
-                      className={`ld-code-tab ${
-                        activeCodeTab === tabId ? 'ld-code-tab-active' : ''
-                      }`}
-                    >
-                      {tabId}
-                    </button>
-                  ))}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handleCopyCode}
-                  className="ld-mini-btn"
-                >
-                  {copied ? (
-                    <>
-                      <Check size={13} />
-                      <span>Copied</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy size={13} />
-                      <span>Copy</span>
-                    </>
-                  )}
-                </button>
-              </div>
-
-              <pre className="ld-code-pre">
-                <code>{QUICKSTART_FILES[activeCodeTab]}</code>
-              </pre>
             </div>
           </div>
         </section>
