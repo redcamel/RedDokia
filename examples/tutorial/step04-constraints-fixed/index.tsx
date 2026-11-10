@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { RedDokiaWorkbench, type RedDokiaWorkbenchProps } from 'reddokia';
 import { step04LayoutSchema } from './layoutSchema';
 import { step04ViewsSchema } from './viewsSchema';
 
 const WIDTH_OPTIONS = ['100%', '860px', '720px'] as const;
+type WidthOption = (typeof WIDTH_OPTIONS)[number];
 
 const SHELL_STYLE: React.CSSProperties = {
   width: '100%',
@@ -16,7 +17,7 @@ const SHELL_STYLE: React.CSSProperties = {
 };
 
 const SIM_BAR_STYLE: React.CSSProperties = {
-  minHeight: 42,
+  minHeight: 40,
   padding: '6px 14px',
   display: 'flex',
   alignItems: 'center',
@@ -35,7 +36,16 @@ const SIM_LABEL_STYLE: React.CSSProperties = {
   fontVariantNumeric: 'tabular-nums',
 };
 
-const SIM_BTN_BASE_STYLE: React.CSSProperties = {
+const SIM_STRONG_STYLE: React.CSSProperties = {
+  color: 'var(--rd-text-main)',
+};
+
+const SIM_BTN_GROUP_STYLE: React.CSSProperties = {
+  display: 'flex',
+  gap: 6,
+};
+
+const SIM_BTN_STYLE: React.CSSProperties = {
   minHeight: 30,
   padding: '5px 12px',
   borderRadius: 7,
@@ -44,58 +54,84 @@ const SIM_BTN_BASE_STYLE: React.CSSProperties = {
   fontFamily: 'var(--rd-font-mono)',
   cursor: 'pointer',
   whiteSpace: 'nowrap',
+  border: '1px solid var(--rd-border)',
+  background: 'var(--rd-group-header-bg)',
+  color: 'var(--rd-text-main)',
+};
+
+const SIM_BTN_ACTIVE_STYLE: React.CSSProperties = {
+  ...SIM_BTN_STYLE,
+  border: '1px solid var(--rd-accent)',
+  background: 'var(--rd-accent)',
+  color: 'var(--rd-text-on-accent, #ffffff)',
+};
+
+const STAGE_BASE_STYLE: React.CSSProperties = {
+  flex: 1,
+  minHeight: 0,
+  maxWidth: '100%',
+  margin: '0 auto',
+  display: 'flex',
+  transition: 'width 180ms ease',
+};
+
+const STAGE_STYLE_BY_WIDTH: Record<WidthOption, React.CSSProperties> = {
+  '100%': {
+    ...STAGE_BASE_STYLE,
+    width: '100%',
+  },
+  '860px': {
+    ...STAGE_BASE_STYLE,
+    width: '860px',
+    borderLeft: '1px dashed var(--rd-border)',
+    borderRight: '1px dashed var(--rd-border)',
+  },
+  '720px': {
+    ...STAGE_BASE_STYLE,
+    width: '720px',
+    borderLeft: '1px dashed var(--rd-border)',
+    borderRight: '1px dashed var(--rd-border)',
+  },
 };
 
 export function Step04ConstraintsFixedExample(props: Partial<RedDokiaWorkbenchProps> = {}) {
-  const [containerWidth, setContainerWidth] = useState<string>('100%');
-  const activeTheme = props.defaultThemeId ?? 'dark';
+  const [containerWidth, setContainerWidth] = useState<WidthOption>('100%');
+  const [themeId, setThemeId] = useState<string>(props.defaultThemeId ?? 'dark');
+
+  useEffect(() => {
+    if (props.defaultThemeId) setThemeId(props.defaultThemeId);
+  }, [props.defaultThemeId]);
 
   return (
-    <div data-reddokia-theme={activeTheme} style={SHELL_STYLE}>
+    <div data-reddokia-theme={themeId} style={SHELL_STYLE}>
       <div style={SIM_BAR_STYLE}>
         <span style={SIM_LABEL_STYLE}>
-          Outer Container Width: <strong style={{ color: 'var(--rd-text-main)' }}>{containerWidth}</strong>
+          Outer Container Width: <strong style={SIM_STRONG_STYLE}>{containerWidth}</strong>
         </span>
-        <div style={{ display: 'flex', gap: 6 }}>
-          {WIDTH_OPTIONS.map((w) => {
-            const active = containerWidth === w;
-            return (
-              <button
-                key={w}
-                type="button"
-                onClick={() => setContainerWidth(w)}
-                style={{
-                  ...SIM_BTN_BASE_STYLE,
-                  border: active ? '1px solid var(--rd-accent)' : '1px solid var(--rd-border)',
-                  background: active ? 'var(--rd-accent)' : 'var(--rd-group-header-bg)',
-                  color: active ? 'var(--rd-text-on-accent)' : 'var(--rd-text-main)',
-                }}
-              >
-                {w}
-              </button>
-            );
-          })}
+        <div style={SIM_BTN_GROUP_STYLE}>
+          {WIDTH_OPTIONS.map(w => (
+            <button
+              key={w}
+              type="button"
+              onClick={() => setContainerWidth(w)}
+              style={containerWidth === w ? SIM_BTN_ACTIVE_STYLE : SIM_BTN_STYLE}
+            >
+              {w}
+            </button>
+          ))}
         </div>
       </div>
-      <div
-        style={{
-          flex: 1,
-          minHeight: 0,
-          width: containerWidth,
-          maxWidth: '100%',
-          margin: '0 auto',
-          display: 'flex',
-          borderLeft: containerWidth !== '100%' ? '1px dashed var(--rd-border)' : 'none',
-          borderRight: containerWidth !== '100%' ? '1px dashed var(--rd-border)' : 'none',
-          transition: 'width 180ms ease',
-        }}
-      >
+      <div style={STAGE_STYLE_BY_WIDTH[containerWidth]}>
         <RedDokiaWorkbench
           views={step04ViewsSchema}
           defaultLayout={step04LayoutSchema}
           showTopBar={false}
           showStatusBar={false}
           {...props}
+          onLayoutChange={state => {
+            setThemeId(state.themeId);
+            props.onLayoutChange?.(state);
+          }}
         />
       </div>
     </div>

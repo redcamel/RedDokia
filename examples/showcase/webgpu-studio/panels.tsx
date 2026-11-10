@@ -14,6 +14,514 @@ const CUBE_EDGES = new Uint8Array([
 ]);
 const PROJ_BUFFER = new Float32Array(16);
 
+const WIRE_COLORS = ['#fdb48d', '#3574F0', '#00CDD7', '#10B981'] as const;
+type WireColor = (typeof WIRE_COLORS)[number];
+
+const SCENE_ENTITIES = [
+  { name: 'DirectionalLight_Sun', type: 'Light' },
+  { name: 'CyberRotatingCube_Mesh', type: 'Mesh' },
+  { name: 'PostProcess_BloomVolume', type: 'Volume' },
+  { name: 'MainPerspectiveCamera', type: 'Camera' }
+] as const;
+
+const MATERIAL_PROPERTIES: ReadonlyArray<{
+  label: string;
+  value: string;
+  fillStyle: React.CSSProperties;
+}> = [
+  {
+    label: 'Metallic',
+    value: '0.85',
+    fillStyle: {
+      height: '100%',
+      width: '85%',
+      borderRadius: 999,
+      backgroundColor: 'var(--rd-accent)'
+    }
+  },
+  {
+    label: 'Roughness',
+    value: '0.18',
+    fillStyle: {
+      height: '100%',
+      width: '18%',
+      borderRadius: 999,
+      backgroundColor: 'var(--rd-accent)'
+    }
+  },
+  {
+    label: 'Emissive Intensity',
+    value: '2.40',
+    fillStyle: {
+      height: '100%',
+      width: '76%',
+      borderRadius: 999,
+      backgroundColor: 'var(--rd-accent)'
+    }
+  }
+];
+
+const FLOAT_VIEWPORT_RECT = {
+  left: 160,
+  top: 96,
+  width: 520,
+  height: 360
+};
+
+// ============================================================================
+// Static Module-Level Styles (Zero-Allocation per Render)
+// ============================================================================
+
+// 3D Stage Viewport (Intentionally dark #0B0D13 canvas & dark translucent HUD)
+const VIEWPORT_ROOT_STYLE: React.CSSProperties = {
+  position: 'relative',
+  width: '100%',
+  height: '100%',
+  display: 'flex',
+  flexDirection: 'column',
+  backgroundColor: '#0B0D13',
+  overflow: 'hidden',
+  userSelect: 'none'
+};
+
+const VIEWPORT_TOP_HUD_STYLE: React.CSSProperties = {
+  minHeight: 46,
+  padding: '6px 14px',
+  backgroundColor: 'rgba(18, 21, 30, 0.92)',
+  borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: 10,
+  zIndex: 10
+};
+
+const VIEWPORT_BADGE_ROW_STYLE: React.CSSProperties = {
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  gap: 8,
+  fontFamily: 'var(--rd-font-mono)',
+  fontSize: 12.5
+};
+
+const MOUNT_BADGE_STYLE: React.CSSProperties = {
+  padding: '4px 10px',
+  borderRadius: 6,
+  backgroundColor: 'rgba(16, 185, 129, 0.16)',
+  border: '1px solid rgba(16, 185, 129, 0.42)',
+  color: '#6EE7B7',
+  fontSize: 12.5,
+  fontWeight: 600
+};
+
+const FRAME_BADGE_STYLE: React.CSSProperties = {
+  padding: '4px 10px',
+  borderRadius: 6,
+  backgroundColor: 'rgba(53, 116, 240, 0.16)',
+  border: '1px solid rgba(53, 116, 240, 0.4)',
+  color: '#70A7FF',
+  fontSize: 12.5,
+  fontVariantNumeric: 'tabular-nums'
+};
+
+const FPS_BADGE_STYLE: React.CSSProperties = {
+  padding: '4px 10px',
+  borderRadius: 6,
+  backgroundColor: 'rgba(27, 31, 42, 0.92)',
+  border: '1px solid rgba(255, 255, 255, 0.12)',
+  color: '#9DA3B4',
+  fontSize: 12.5,
+  fontVariantNumeric: 'tabular-nums'
+};
+
+const VIEWPORT_CONTROLS_ROW_STYLE: React.CSSProperties = {
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  gap: 6
+};
+
+const SWATCH_BTN_STYLE: React.CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  minWidth: 32,
+  minHeight: 32,
+  padding: 6,
+  borderRadius: 6,
+  border: '1px solid transparent',
+  backgroundColor: 'transparent',
+  cursor: 'pointer'
+};
+
+const SWATCH_BTN_ACTIVE_STYLE: React.CSSProperties = {
+  ...SWATCH_BTN_STYLE,
+  border: '1px solid rgba(255, 255, 255, 0.35)',
+  backgroundColor: 'rgba(255, 255, 255, 0.08)'
+};
+
+const SWATCH_DOT_STYLES: Record<WireColor, React.CSSProperties> = {
+  '#fdb48d': {
+    width: 16,
+    height: 16,
+    borderRadius: 999,
+    backgroundColor: '#fdb48d',
+    boxShadow: '0 0 0 1px rgba(255, 255, 255, 0.35)'
+  },
+  '#3574F0': {
+    width: 16,
+    height: 16,
+    borderRadius: 999,
+    backgroundColor: '#3574F0',
+    boxShadow: '0 0 0 1px rgba(255, 255, 255, 0.35)'
+  },
+  '#00CDD7': {
+    width: 16,
+    height: 16,
+    borderRadius: 999,
+    backgroundColor: '#00CDD7',
+    boxShadow: '0 0 0 1px rgba(255, 255, 255, 0.35)'
+  },
+  '#10B981': {
+    width: 16,
+    height: 16,
+    borderRadius: 999,
+    backgroundColor: '#10B981',
+    boxShadow: '0 0 0 1px rgba(255, 255, 255, 0.35)'
+  }
+};
+
+const HUD_DIVIDER_STYLE: React.CSSProperties = {
+  width: 1,
+  height: 18,
+  backgroundColor: 'rgba(255, 255, 255, 0.14)',
+  margin: '0 4px'
+};
+
+const HUD_DRAWER_ACTIVE_BTN_STYLE: React.CSSProperties = {
+  minHeight: 32,
+  padding: '6px 12px',
+  borderRadius: 6,
+  fontSize: 13,
+  fontFamily: 'var(--rd-font-mono)',
+  backgroundColor: 'rgba(0, 205, 215, 0.18)',
+  border: '1px solid rgba(0, 205, 215, 0.5)',
+  color: '#00CDD7',
+  cursor: 'pointer'
+};
+
+const HUD_DRAWER_DOCKED_BTN_STYLE: React.CSSProperties = {
+  minHeight: 32,
+  padding: '6px 12px',
+  borderRadius: 6,
+  fontSize: 13,
+  fontFamily: 'var(--rd-font-mono)',
+  backgroundColor: 'rgba(27, 31, 42, 0.92)',
+  border: '1px solid rgba(255, 255, 255, 0.16)',
+  color: '#D4DAE6',
+  cursor: 'pointer'
+};
+
+const HUD_FLOAT_BTN_STYLE: React.CSSProperties = {
+  minHeight: 32,
+  padding: '6px 12px',
+  borderRadius: 6,
+  fontSize: 13,
+  fontFamily: 'var(--rd-font-mono)',
+  backgroundColor: 'rgba(53, 116, 240, 0.22)',
+  border: '1px solid rgba(53, 116, 240, 0.48)',
+  color: '#70A7FF',
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 6,
+  cursor: 'pointer'
+};
+
+const CANVAS_STAGE_STYLE: React.CSSProperties = {
+  flex: 1,
+  minHeight: 0,
+  position: 'relative'
+};
+
+const CANVAS_STYLE: React.CSSProperties = {
+  width: '100%',
+  height: '100%',
+  display: 'block'
+};
+
+const VIEWPORT_BOTTOM_HUD_ROW_STYLE: React.CSSProperties = {
+  position: 'absolute',
+  bottom: 12,
+  left: 12,
+  right: 12,
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: 8,
+  pointerEvents: 'none'
+};
+
+const VIEWPORT_TIP_PILL_STYLE: React.CSSProperties = {
+  padding: '8px 14px',
+  borderRadius: 8,
+  backgroundColor: 'rgba(18, 21, 30, 0.92)',
+  border: '1px solid rgba(255, 255, 255, 0.12)',
+  fontSize: 13.5,
+  lineHeight: 1.45,
+  color: '#D4DAE6'
+};
+
+const VIEWPORT_KBD_STYLE: React.CSSProperties = {
+  padding: '2px 6px',
+  borderRadius: 4,
+  backgroundColor: '#232836',
+  color: '#00CDD7',
+  fontFamily: 'var(--rd-font-mono)',
+  fontSize: 12.5
+};
+
+const VIEWPORT_SHORTCUT_PILL_STYLE: React.CSSProperties = {
+  padding: '8px 14px',
+  borderRadius: 8,
+  backgroundColor: 'rgba(18, 21, 30, 0.92)',
+  border: '1px solid rgba(255, 255, 255, 0.12)',
+  fontFamily: 'var(--rd-font-mono)',
+  fontSize: 12.5,
+  lineHeight: 1.45,
+  color: '#00CDD7'
+};
+
+// Theme-Adaptive Workbench Panel Surfaces (--rd-*)
+const SHADER_EDITOR_SURFACE_STYLE: React.CSSProperties = {
+  padding: 20,
+  height: '100%',
+  overflow: 'auto',
+  fontFamily: 'var(--rd-font-mono)',
+  fontSize: 13.5,
+  backgroundColor: 'var(--rd-editor-bg)',
+  color: 'var(--rd-text-main)',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 14
+};
+
+const SHADER_HEADER_ROW_STYLE: React.CSSProperties = {
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: 10,
+  borderBottom: '1px solid var(--rd-border)',
+  paddingBottom: 12
+};
+
+const SHADER_HEADER_COMMENT_STYLE: React.CSSProperties = {
+  color: 'var(--rd-accent-teal)',
+  fontWeight: 600,
+  fontSize: 13.5
+};
+
+const SIMULATE_DIRTY_BTN_STYLE: React.CSSProperties = {
+  minHeight: 32,
+  padding: '6px 12px',
+  borderRadius: 7,
+  backgroundColor: 'color-mix(in srgb, var(--rd-color-warning) 16%, transparent)',
+  border: '1px solid color-mix(in srgb, var(--rd-color-warning) 42%, transparent)',
+  color: 'var(--rd-color-warning)',
+  fontFamily: 'var(--rd-font-mono)',
+  fontSize: 13,
+  fontWeight: 600,
+  cursor: 'pointer'
+};
+
+const SHADER_CODE_PRE_STYLE: React.CSSProperties = {
+  margin: 0,
+  lineHeight: 1.75,
+  fontSize: 13.5,
+  fontFamily: 'var(--rd-font-mono)',
+  color: 'var(--rd-text-main)',
+  userSelect: 'text',
+  whiteSpace: 'pre-wrap'
+};
+
+const PANEL_SURFACE_STYLE: React.CSSProperties = {
+  height: '100%',
+  overflow: 'auto',
+  padding: 16,
+  backgroundColor: 'var(--rd-panel-bg)',
+  color: 'var(--rd-text-main)',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 12
+};
+
+const PANEL_TITLE_STYLE: React.CSSProperties = {
+  margin: 0,
+  fontSize: 16,
+  fontWeight: 600,
+  lineHeight: 1.35,
+  color: 'var(--rd-text-main)'
+};
+
+const PANEL_BODY_TEXT_STYLE: React.CSSProperties = {
+  margin: 0,
+  fontSize: 14,
+  lineHeight: 1.6,
+  color: 'var(--rd-text-muted)'
+};
+
+const SECTION_EYEBROW_STYLE: React.CSSProperties = {
+  fontSize: 12,
+  fontFamily: 'var(--rd-font-mono)',
+  textTransform: 'uppercase',
+  letterSpacing: '0.04em',
+  color: 'var(--rd-text-muted)',
+  fontWeight: 600
+};
+
+const VERTICAL_LIST_STYLE: React.CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 8
+};
+
+const ENTITY_ITEM_BTN_STYLE: React.CSSProperties = {
+  width: '100%',
+  minHeight: 36,
+  padding: '8px 14px',
+  borderRadius: 8,
+  backgroundColor: 'var(--rd-group-header-bg)',
+  border: '1px solid var(--rd-border)',
+  color: 'var(--rd-text-main)',
+  fontFamily: 'var(--rd-font-sans)',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: 10,
+  cursor: 'pointer',
+  textAlign: 'left'
+};
+
+const ENTITY_NAME_STYLE: React.CSSProperties = {
+  fontSize: 14,
+  fontWeight: 500,
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap'
+};
+
+const ENTITY_TYPE_BADGE_STYLE: React.CSSProperties = {
+  fontSize: 12,
+  fontFamily: 'var(--rd-font-mono)',
+  fontWeight: 600,
+  color: 'var(--rd-accent-teal)',
+  flexShrink: 0
+};
+
+const RENDER_GRAPH_SURFACE_STYLE: React.CSSProperties = {
+  ...PANEL_SURFACE_STYLE,
+  fontFamily: 'var(--rd-font-mono)',
+  fontSize: 13
+};
+
+const PASS_SHADOW_STYLE: React.CSSProperties = {
+  padding: '10px 14px',
+  borderRadius: 8,
+  backgroundColor: 'color-mix(in srgb, var(--rd-color-success) 14%, transparent)',
+  border: '1px solid color-mix(in srgb, var(--rd-color-success) 38%, transparent)',
+  color: 'var(--rd-color-success)',
+  fontSize: 13
+};
+
+const PASS_FORWARD_STYLE: React.CSSProperties = {
+  padding: '10px 14px',
+  borderRadius: 8,
+  backgroundColor: 'color-mix(in srgb, var(--rd-accent) 14%, transparent)',
+  border: '1px solid color-mix(in srgb, var(--rd-accent) 38%, transparent)',
+  color: 'var(--rd-accent)',
+  fontSize: 13
+};
+
+const PASS_TONEMAP_STYLE: React.CSSProperties = {
+  padding: '10px 14px',
+  borderRadius: 8,
+  backgroundColor: 'color-mix(in srgb, var(--rd-accent-teal) 14%, transparent)',
+  border: '1px solid color-mix(in srgb, var(--rd-accent-teal) 38%, transparent)',
+  color: 'var(--rd-accent-teal)',
+  fontSize: 13
+};
+
+const DRAWER_HEADER_WRAP_STYLE: React.CSSProperties = {
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: 12
+};
+
+const DRAWER_COPY_GROUP_STYLE: React.CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 6,
+  flex: '1 1 320px'
+};
+
+const DRAWER_TOGGLE_BTN_STYLE: React.CSSProperties = {
+  minHeight: 34,
+  padding: '8px 14px',
+  borderRadius: 8,
+  fontSize: 13,
+  fontFamily: 'var(--rd-font-mono)',
+  fontWeight: 600,
+  backgroundColor: 'color-mix(in srgb, var(--rd-accent-teal) 16%, transparent)',
+  border: '1px solid color-mix(in srgb, var(--rd-accent-teal) 42%, transparent)',
+  color: 'var(--rd-accent-teal)',
+  cursor: 'pointer'
+};
+
+const PROFILER_SURFACE_STYLE: React.CSSProperties = {
+  ...PANEL_SURFACE_STYLE,
+  fontFamily: 'var(--rd-font-mono)',
+  fontSize: 13,
+  color: 'var(--rd-text-muted)'
+};
+
+const INSPECTOR_LIST_STYLE: React.CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 14
+};
+
+const INSPECTOR_ITEM_STYLE: React.CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 6
+};
+
+const INSPECTOR_LABEL_ROW_STYLE: React.CSSProperties = {
+  display: 'flex',
+  justifyContent: 'space-between',
+  fontSize: 12.5,
+  fontFamily: 'var(--rd-font-mono)',
+  color: 'var(--rd-text-muted)'
+};
+
+const INSPECTOR_VALUE_STYLE: React.CSSProperties = {
+  color: 'var(--rd-accent-teal)',
+  fontWeight: 600
+};
+
+const INSPECTOR_TRACK_STYLE: React.CSSProperties = {
+  height: 8,
+  borderRadius: 999,
+  backgroundColor: 'var(--rd-group-header-bg)',
+  border: '1px solid var(--rd-border)',
+  overflow: 'hidden'
+};
+
 let studioViewportMountSeq = 0;
 
 export const WebGpuViewportPanel: React.FC<RedDokiaViewRenderProps> = ({
@@ -22,7 +530,7 @@ export const WebGpuViewportPanel: React.FC<RedDokiaViewRenderProps> = ({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const frameBadgeRef = useRef<HTMLSpanElement | null>(null);
   const [mountId] = useState(() => ++studioViewportMountSeq);
-  const [wireColor, setWireColor] = useState('#00CDD7');
+  const [wireColor, setWireColor] = useState<WireColor>('#fdb48d');
   const wireColorRef = useRef(wireColor);
   wireColorRef.current = wireColor;
 
@@ -115,74 +623,61 @@ export const WebGpuViewportPanel: React.FC<RedDokiaViewRenderProps> = ({
   const isBottomDrawer = controller.isEdgeSlotDrawer('bottom');
 
   return (
-    <div className="relative w-full h-full flex flex-col bg-[#0B0D13] overflow-hidden select-none">
+    <div style={VIEWPORT_ROOT_STYLE}>
       {/* Top Viewport Overlay HUD */}
-      <div className="h-11 px-4 bg-[#12151E]/95 border-b border-[var(--rd-border)] flex items-center justify-between gap-3 z-10">
-        <div className="flex items-center gap-2 text-[12px] font-mono">
-          <span className="px-2.5 py-1 rounded-[6px] bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-semibold">
-            Zero-Unmount Mount #{mountId}
-          </span>
-          <span
-            ref={frameBadgeRef}
-            className="px-2.5 py-1 rounded-[6px] bg-[#3574F0]/15 border border-[#3574F0]/35 text-[#70A7FF] tabular-nums"
-          >
+      <div style={VIEWPORT_TOP_HUD_STYLE}>
+        <div style={VIEWPORT_BADGE_ROW_STYLE}>
+          <span style={MOUNT_BADGE_STYLE}>Zero-Unmount Mount #{mountId}</span>
+          <span ref={frameBadgeRef} style={FRAME_BADGE_STYLE}>
             Frame #0
           </span>
-          <span className="hidden sm:inline-block px-2.5 py-1 rounded-[6px] bg-[#1B1F2A] border border-[#2C3140] text-[#9DA3B4] tabular-nums">
-            60fps Canvas
-          </span>
+          <span style={FPS_BADGE_STYLE}>60fps Canvas</span>
         </div>
 
-        <div className="flex items-center gap-2">
-          {(['#00CDD7', '#3574F0', '#E5A00D', '#10B981'] as const).map(c => (
+        <div style={VIEWPORT_CONTROLS_ROW_STYLE}>
+          {WIRE_COLORS.map(c => (
             <button
               key={c}
               type="button"
               onClick={() => setWireColor(c)}
-              className={`w-4 h-4 rounded-full border cursor-pointer ${
-                wireColor === c ? 'border-white scale-110' : 'border-transparent opacity-70'
-              }`}
-              style={{ backgroundColor: c }}
+              style={wireColor === c ? SWATCH_BTN_ACTIVE_STYLE : SWATCH_BTN_STYLE}
               title={`와이어프레임 컬러 변경 (${c})`}
-            />
+            >
+              <span style={SWATCH_DOT_STYLES[c]} />
+            </button>
           ))}
-          <span className="h-4 w-px bg-[var(--rd-border)] mx-1" />
+          <span style={HUD_DIVIDER_STYLE} />
           <button
             type="button"
             onClick={() => controller.toggleEdgeSlotDrawer('bottom')}
-            className={`px-3 rounded-[6px] text-[12.5px] font-mono border transition-colors cursor-pointer ${
+            style={
               isBottomDrawer
-                ? 'bg-[#00CDD7]/20 border-[#00CDD7]/50 text-[#00CDD7]'
-                : 'bg-[#1B1F2A] border-[#2E3442] text-[#C8CDD8]'
-            }`}
+                ? HUD_DRAWER_ACTIVE_BTN_STYLE
+                : HUD_DRAWER_DOCKED_BTN_STYLE
+            }
           >
             {isBottomDrawer ? 'Bottom: Slide-Over Drawer' : 'Bottom: Docked Push'}
           </button>
           <button
             type="button"
             onClick={() =>
-              controller.floatView('viewport-webgpu', {
-                left: 160,
-                top: 96,
-                width: 520,
-                height: 360
-              })
+              controller.floatView('viewport-webgpu', FLOAT_VIEWPORT_RECT)
             }
-            className="px-3 rounded-[6px] text-[12.5px] font-mono bg-[#3574F0]/20 hover:bg-[#3574F0] border border-[#3574F0]/40 text-[#70A7FF] hover:text-white transition-colors flex items-center gap-1.5 cursor-pointer"
+            style={HUD_FLOAT_BTN_STYLE}
           >
-            <Maximize2 className="w-3.5 h-3.5" />
+            <Maximize2 size={14} />
             <span>Float 3D</span>
           </button>
         </div>
       </div>
 
-      <div className="flex-1 min-h-0 relative">
-        <canvas ref={canvasRef} className="w-full h-full block" />
-        <div className="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-          <div className="px-3.5 py-2 rounded-lg bg-[#10131C]/90 border border-[#282E3D] text-[13.5px] text-[#D4DAE6]">
-            💡 탭을 드래그하며 <kbd className="px-1.5 py-0.5 rounded bg-[#232836] text-[#00CDD7] font-mono text-[12.5px]">Alt</kbd> 키를 누르면 즉시 플로팅 창으로 분리(Tear-Off)됩니다.
+      <div style={CANVAS_STAGE_STYLE}>
+        <canvas ref={canvasRef} style={CANVAS_STYLE} />
+        <div style={VIEWPORT_BOTTOM_HUD_ROW_STYLE}>
+          <div style={VIEWPORT_TIP_PILL_STYLE}>
+            💡 탭을 드래그하며 <kbd style={VIEWPORT_KBD_STYLE}>Alt</kbd> 키를 누르면 즉시 플로팅 창으로 분리(Tear-Off)됩니다.
           </div>
-          <div className="px-3.5 py-2 rounded-lg bg-[#10131C]/90 border border-[#282E3D] text-[12.5px] font-mono text-[#00CDD7]">
+          <div style={VIEWPORT_SHORTCUT_PILL_STYLE}>
             Undo: Alt+Z · Redo: Alt+Shift+Z
           </div>
         </div>
@@ -198,20 +693,20 @@ export const ShaderPbrMainPanel: React.FC<RedDokiaViewRenderProps> = ({
 }) => {
   const entry = (params?.entryPoint as string) || 'fs_main';
   return (
-    <div className="p-5 h-full overflow-auto font-mono text-[13.5px] bg-[#0E1017] text-[#D7DCE8] space-y-3.5">
-      <div className="flex items-center justify-between border-b border-[var(--rd-border)] pb-3">
-        <span className="text-[#00CDD7] font-semibold">
+    <div style={SHADER_EDITOR_SURFACE_STYLE}>
+      <div style={SHADER_HEADER_ROW_STYLE}>
+        <span style={SHADER_HEADER_COMMENT_STYLE}>
           // WGSL Shader Module · Entry: {entry} (F2로 탭 이름 변경 가능)
         </span>
         <button
           type="button"
           onClick={() => controller.setViewDirty(viewId, true)}
-          className="px-3.5 rounded-[7px] bg-[#E5A00D]/20 border border-[#E5A00D]/40 text-[#E5A00D] text-[13px] cursor-pointer"
+          style={SIMULATE_DIRTY_BTN_STYLE}
         >
           Simulate Edit (dirty ●)
         </button>
       </div>
-      <pre className="leading-[1.75] text-[#B8C4D4] select-text">{`@group(0) @binding(0) var<uniform> uCamera : CameraUniforms;
+      <pre style={SHADER_CODE_PRE_STYLE}>{`@group(0) @binding(0) var<uniform> uCamera : CameraUniforms;
 
 @fragment
 fn ${entry}(@location(0) worldNormal : vec3<f32>) -> @location(0) vec4<f32> {
@@ -227,48 +722,42 @@ fn ${entry}(@location(0) worldNormal : vec3<f32>) -> @location(0) vec4<f32> {
 export const SceneHierarchyPanel: React.FC<RedDokiaViewRenderProps> = ({
   controller
 }) => (
-  <div className="lab-surface-card">
-    <div className="text-[12px] font-mono uppercase tracking-[0.04em] text-[var(--rd-text-muted)] font-semibold">
-      Active Scene Entities
-    </div>
-    <div className="space-y-2">
-      {[
-        { name: 'DirectionalLight_Sun', type: 'Light' },
-        { name: 'CyberRotatingCube_Mesh', type: 'Mesh' },
-        { name: 'PostProcess_BloomVolume', type: 'Volume' },
-        { name: 'MainPerspectiveCamera', type: 'Camera' }
-      ].map(item => (
-        <div
+  <div style={PANEL_SURFACE_STYLE}>
+    <div style={SECTION_EYEBROW_STYLE}>Active Scene Entities</div>
+    <div style={VERTICAL_LIST_STYLE}>
+      {SCENE_ENTITIES.map(item => (
+        <button
           key={item.name}
+          type="button"
           onClick={() => controller.activateView('material-inspector')}
-          className="px-3.5 py-2.5 rounded-[8px] bg-[var(--rd-group-header-bg)]/70 hover:bg-[#3574F0]/20 border border-[var(--rd-border)] flex items-center justify-between cursor-pointer transition-colors"
+          style={ENTITY_ITEM_BTN_STYLE}
         >
-          <span className="truncate font-medium text-[13.5px]">{item.name}</span>
-          <span className="text-[12px] font-mono text-[#00CDD7]">{item.type}</span>
-        </div>
+          <span style={ENTITY_NAME_STYLE}>{item.name}</span>
+          <span style={ENTITY_TYPE_BADGE_STYLE}>{item.type}</span>
+        </button>
       ))}
     </div>
   </div>
 );
 
 export const EntityPrefabsPanel: React.FC<RedDokiaViewRenderProps> = () => (
-  <div className="lab-surface-card">
-    <div className="lab-surface-title">3D Prefab Library</div>
-    <p className="lab-surface-text">
+  <div style={PANEL_SURFACE_STYLE}>
+    <div style={PANEL_TITLE_STYLE}>3D Prefab Library</div>
+    <p style={PANEL_BODY_TEXT_STYLE}>
       재사용 가능한 3D 프리팹 및 인스턴스 컬렉션 패널입니다.
     </p>
   </div>
 );
 
 export const RenderGraphPanel: React.FC<RedDokiaViewRenderProps> = () => (
-  <div className="lab-surface-card font-mono text-[13px]">
-    <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300">
+  <div style={RENDER_GRAPH_SURFACE_STYLE}>
+    <div style={PASS_SHADOW_STYLE}>
       1. ShadowMapPass (2048×2048) · 0.42ms
     </div>
-    <div className="p-3 rounded-lg bg-[#3574F0]/15 border border-[#3574F0]/35 text-[#70A7FF]">
+    <div style={PASS_FORWARD_STYLE}>
       2. OpaqueForwardPass (MSAA 4x) · 1.18ms
     </div>
-    <div className="p-3 rounded-lg bg-purple-500/15 border border-purple-500/35 text-purple-300">
+    <div style={PASS_TONEMAP_STYLE}>
       3. ACES_TonemapPass · 0.21ms
     </div>
   </div>
@@ -279,20 +768,20 @@ export const AssetDrawerPanel: React.FC<RedDokiaViewRenderProps> = ({
 }) => {
   const isDrawer = controller.isEdgeSlotDrawer('bottom');
   return (
-    <div className="lab-surface-card">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="space-y-1">
-          <div className="lab-surface-title">
+    <div style={PANEL_SURFACE_STYLE}>
+      <div style={DRAWER_HEADER_WRAP_STYLE}>
+        <div style={DRAWER_COPY_GROUP_STYLE}>
+          <div style={PANEL_TITLE_STYLE}>
             하단 에셋 브라우저 ({isDrawer ? 'Slide-Over Drawer 모드' : 'Pinned Grid 모드'})
           </div>
-          <p className="text-[13.5px] text-[var(--rd-text-muted)]">
+          <p style={PANEL_BODY_TEXT_STYLE}>
             Slide-Over Drawer 모드에서는 이 패널의 상단 테두리를 드래그해 리사이즈해도 3D 뷰포트가 0px도 리사이즈되지 않습니다.
           </p>
         </div>
         <button
           type="button"
           onClick={() => controller.toggleEdgeSlotDrawer('bottom')}
-          className="px-3.5 rounded-[8px] text-[13px] font-mono bg-[#00CDD7]/15 hover:bg-[#00CDD7]/30 border border-[#00CDD7]/40 text-[#00CDD7] cursor-pointer"
+          style={DRAWER_TOGGLE_BTN_STYLE}
         >
           {isDrawer ? 'Pinned 모드로 전환' : 'Slide-Over 드로어로 전환'}
         </button>
@@ -302,27 +791,23 @@ export const AssetDrawerPanel: React.FC<RedDokiaViewRenderProps> = ({
 };
 
 export const GpuProfilerPanel: React.FC<RedDokiaViewRenderProps> = () => (
-  <div className="lab-surface-card font-mono text-[13px] text-[var(--rd-text-muted)]">
+  <div style={PROFILER_SURFACE_STYLE}>
     VRAM Allocation: 148.4 MB · Draw Calls: 12 · Zero-Allocation Frame Loop Active
   </div>
 );
 
 export const MaterialInspectorPanel: React.FC<RedDokiaViewRenderProps> = () => (
-  <div className="lab-surface-card">
-    <div className="lab-surface-title">PBR Metallic-Roughness</div>
-    <div className="space-y-3">
-      {[
-        { label: 'Metallic', value: '0.85' },
-        { label: 'Roughness', value: '0.18' },
-        { label: 'Emissive Intensity', value: '2.40' }
-      ].map(prop => (
-        <div key={prop.label} className="space-y-1.5">
-          <div className="flex justify-between text-[12.5px] font-mono text-[var(--rd-text-muted)]">
+  <div style={PANEL_SURFACE_STYLE}>
+    <div style={PANEL_TITLE_STYLE}>PBR Metallic-Roughness</div>
+    <div style={INSPECTOR_LIST_STYLE}>
+      {MATERIAL_PROPERTIES.map(prop => (
+        <div key={prop.label} style={INSPECTOR_ITEM_STYLE}>
+          <div style={INSPECTOR_LABEL_ROW_STYLE}>
             <span>{prop.label}</span>
-            <span className="text-[#00CDD7]">{prop.value}</span>
+            <span style={INSPECTOR_VALUE_STYLE}>{prop.value}</span>
           </div>
-          <div className="h-2 rounded-full bg-[var(--rd-border)] overflow-hidden">
-            <div className="h-full w-3/4 bg-[#3574F0]" />
+          <div style={INSPECTOR_TRACK_STYLE}>
+            <div style={prop.fillStyle} />
           </div>
         </div>
       ))}
@@ -331,9 +816,9 @@ export const MaterialInspectorPanel: React.FC<RedDokiaViewRenderProps> = () => (
 );
 
 export const LightingEnvPanel: React.FC<RedDokiaViewRenderProps> = () => (
-  <div className="lab-surface-card">
-    <div className="lab-surface-title">HDRI &amp; Environment</div>
-    <p className="lab-surface-text">
+  <div style={PANEL_SURFACE_STYLE}>
+    <div style={PANEL_TITLE_STYLE}>HDRI &amp; Environment</div>
+    <p style={PANEL_BODY_TEXT_STYLE}>
       HDRI Skybox &amp; Volumetric Fog 설정 패널입니다.
     </p>
   </div>

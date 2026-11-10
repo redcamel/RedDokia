@@ -1,32 +1,18 @@
 import React from 'react';
-import { RedDokiaWorkbench } from 'reddokia';
-import type { RedDokiaWorkbenchProps } from 'reddokia';
+import { RedDokiaWorkbench, type RedDokiaWorkbenchProps } from 'reddokia';
 import { step15LayoutSchema } from './layoutSchema';
 import { step15ViewsSchema } from './viewsSchema';
 
-export function Step15DirtyBadgeExample(
-  props: Partial<RedDokiaWorkbenchProps> = {}
-) {
+export function Step15DirtyBadgeExample(props: Partial<RedDokiaWorkbenchProps> = {}) {
   return (
-    <div style={{ width: '100%', height: '100%' }}>
-      <RedDokiaWorkbench
-        showTopBar={false}
-        showStatusBar={false}
-        showEdgeBars={false}
-        {...props}
-        views={props.views ?? step15ViewsSchema}
-        defaultLayout={props.defaultLayout ?? step15LayoutSchema}
-        onReady={ctrl => {
-          props.onReady?.(ctrl);
-        }}
-        onLayoutChange={state => {
-          props.onLayoutChange?.(state);
-        }}
-        onViewResize={event => {
-          props.onViewResize?.(event);
-        }}
-      />
-    </div>
+    <RedDokiaWorkbench
+      views={step15ViewsSchema}
+      defaultLayout={step15LayoutSchema}
+      showTopBar={false}
+      showStatusBar={false}
+      showEdgeBars={false}
+      {...props}
+    />
   );
 }
 

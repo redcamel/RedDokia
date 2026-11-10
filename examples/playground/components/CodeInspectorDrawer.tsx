@@ -8,6 +8,7 @@ export interface StepSourceFiles {
   viewsSchemaTs: string;
   panelsTsx?: string;
   indexTsx: string;
+  panelStylesTs?: string;
 }
 
 export interface CodeInspectorDrawerProps {
@@ -15,14 +16,15 @@ export interface CodeInspectorDrawerProps {
   onClose: () => void;
   stepTitle: string;
   lang: PlaygroundLang;
-  files: StepSourceFiles;
+  files: StepSourceFiles | null;
 }
 
 type FileTabKey =
   | 'layoutSchema.ts'
   | 'viewsSchema.ts'
   | 'panels.tsx'
-  | 'index.tsx';
+  | 'index.tsx'
+  | 'panelStyles.ts';
 
 const TS_KEYWORD_SET = new Set([
   'import',
@@ -44,7 +46,8 @@ const TS_KEYWORD_SET = new Set([
   'async',
   'await',
   'new',
-  'default'
+  'default',
+  'satisfies'
 ]);
 
 const TOKEN_REGEX =
@@ -129,13 +132,17 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
   const [activeTab, setActiveTab] = useState<FileTabKey>('layoutSchema.ts');
   const [copied, setCopied] = useState(false);
 
-  const availableTabs = useMemo<FileTabKey[]>(
-    () =>
-      files.panelsTsx
-        ? ['layoutSchema.ts', 'viewsSchema.ts', 'panels.tsx', 'index.tsx']
-        : ['layoutSchema.ts', 'viewsSchema.ts', 'index.tsx'],
-    [files.panelsTsx]
-  );
+  const availableTabs = useMemo<FileTabKey[]>(() => {
+    const tabs: FileTabKey[] = ['layoutSchema.ts', 'viewsSchema.ts'];
+    if (files?.panelsTsx) {
+      tabs.push('panels.tsx');
+    }
+    tabs.push('index.tsx');
+    if (files?.panelStylesTs) {
+      tabs.push('panelStyles.ts');
+    }
+    return tabs;
+  }, [files?.panelsTsx, files?.panelStylesTs]);
 
   useEffect(() => {
     if (!availableTabs.includes(activeTab)) {
@@ -144,6 +151,7 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
   }, [availableTabs, activeTab]);
 
   const currentCode = useMemo(() => {
+    if (!files) return '';
     const raw =
       activeTab === 'layoutSchema.ts'
         ? files.layoutSchemaTs
@@ -151,15 +159,21 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
           ? files.viewsSchemaTs
           : activeTab === 'panels.tsx'
             ? files.panelsTsx || ''
-            : files.indexTsx;
+            : activeTab === 'panelStyles.ts'
+              ? files.panelStylesTs || ''
+              : files.indexTsx;
     return raw.trim();
   }, [activeTab, files]);
 
-  const lines = useMemo(() => currentCode.split('\n'), [currentCode]);
+  const lines = useMemo(
+    () => (currentCode ? currentCode.split('\n') : []),
+    [currentCode]
+  );
 
   if (!open) return null;
 
   const handleCopyCurrent = async () => {
+    if (!currentCode) return;
     try {
       await navigator.clipboard.writeText(currentCode);
       setCopied(true);
@@ -169,12 +183,14 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
     }
   };
 
+  const showTabIcons = availableTabs.length <= 4;
+
   return (
     <div className="pg-code-drawer">
       {/* Header: Title on Left, Line Count + Copy + Close on Right */}
       <div className="pg-code-header">
         <div className="pg-code-header-left">
-          <Code2 className="w-4 h-4 pg-key-icon shrink-0" />
+          <Code2 size={16} className="pg-key-icon pg-shrink-0" />
           <span className="pg-code-title">{stepTitle}</span>
         </div>
 
@@ -182,24 +198,25 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
           <span className="pg-code-lines-badge">{lines.length}L</span>
           <button
             type="button"
+            disabled={!currentCode}
             onClick={handleCopyCurrent}
             title={
               lang === 'ko'
                 ? `현재 파일(${activeTab}) 코드 복사`
                 : `Copy active file (${activeTab})`
             }
-            className={`pg-code-copy-btn cursor-pointer ${
+            className={`pg-code-copy-btn ${
               copied ? 'pg-code-copy-btn-copied' : ''
             }`}
           >
             {copied ? (
               <>
-                <Check className="w-3.5 h-3.5 shrink-0" />
+                <Check size={14} className="pg-shrink-0" />
                 <span>Copied</span>
               </>
             ) : (
               <>
-                <Copy className="w-3.5 h-3.5 shrink-0" />
+                <Copy size={14} className="pg-shrink-0" />
                 <span>Copy</span>
               </>
             )}
@@ -209,14 +226,14 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
             type="button"
             onClick={onClose}
             title={lang === 'ko' ? '코드 인스펙터 닫기' : 'Close code inspector'}
-            className="pg-icon-btn cursor-pointer"
+            className="pg-icon-btn"
           >
-            <X className="w-4 h-4" />
+            <X size={16} />
           </button>
         </div>
       </div>
 
-      {/* Full-Width 4-File Tabs */}
+      {/* File Tabs (4-File Architecture + Shared panelStyles.ts Reference) */}
       <div className="pg-code-toolbar">
         <div className="pg-code-tabs">
           {availableTabs.map(tab => {
@@ -226,11 +243,13 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
                 key={tab}
                 type="button"
                 onClick={() => setActiveTab(tab)}
-                className={`pg-code-tab cursor-pointer ${
+                className={`pg-code-tab ${
                   isTabActive ? 'pg-code-tab-active' : ''
                 }`}
               >
-                <FileCode2 className="w-3.5 h-3.5 shrink-0" />
+                {showTabIcons && (
+                  <FileCode2 size={14} className="pg-shrink-0" />
+                )}
                 <span>{tab}</span>
               </button>
             );
@@ -238,18 +257,24 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
         </div>
       </div>
 
-      {/* Source Code Content with Line Numbers */}
+      {/* Highlighted Code Body */}
       <div className="pg-code-body">
-        <table className="w-full border-collapse">
-          <tbody>
-            {lines.map((line, idx) => (
-              <tr key={idx} className="pg-code-row">
-                <td className="pg-code-lineno">{idx + 1}</td>
-                <td className="pg-code-cell">{renderHighlightedLine(line)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        {!files ? (
+          <div className="pg-code-loading">
+            {lang === 'ko' ? '소스 코드 불러오는 중...' : 'Loading source files...'}
+          </div>
+        ) : (
+          <table className="pg-code-table">
+            <tbody>
+              {lines.map((line, idx) => (
+                <tr key={idx}>
+                  <td className="pg-code-ln">{idx + 1}</td>
+                  <td className="pg-code-line">{renderHighlightedLine(line)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </div>
     </div>
   );

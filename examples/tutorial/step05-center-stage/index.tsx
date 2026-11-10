@@ -52,6 +52,13 @@ const INLINE_CODE_STYLE: React.CSSProperties = {
   color: 'var(--rd-text-main)',
 };
 
+const EMPTY_ACTIONS_STYLE: React.CSSProperties = {
+  display: 'flex',
+  gap: 8,
+  flexWrap: 'wrap',
+  justifyContent: 'center',
+};
+
 const PRIMARY_BTN_STYLE: React.CSSProperties = {
   minHeight: 34,
   padding: '8px 14px',
@@ -60,7 +67,7 @@ const PRIMARY_BTN_STYLE: React.CSSProperties = {
   fontWeight: 600,
   cursor: 'pointer',
   background: 'var(--rd-accent)',
-  color: 'var(--rd-text-on-accent)',
+  color: 'var(--rd-text-on-accent, #ffffff)',
   border: '1px solid var(--rd-accent)',
 };
 
@@ -91,7 +98,7 @@ export function Step05CenterStageExample(props: Partial<RedDokiaWorkbenchProps> 
           <p style={EMPTY_BODY_STYLE}>
             Even with zero tabs, <code style={INLINE_CODE_STYLE}>centerStage: true</code> preserves the workspace frame.
           </p>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
+          <div style={EMPTY_ACTIONS_STYLE}>
             <button
               type="button"
               onClick={() => controller.openView('cs-doc-1', 'cs-main-stage')}

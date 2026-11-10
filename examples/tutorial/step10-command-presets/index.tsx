@@ -60,15 +60,16 @@ export function Step10CommandPresetsExample(props: Partial<RedDokiaWorkbenchProp
       commands={customCommands}
       showTopBar={true}
       showStatusBar={true}
-      onReady={(ctrl) => {
-        controllerRef.current = ctrl;
-      }}
       renderStatusBarRight={() => (
         <span style={STATUS_BADGE_STYLE}>
           Last Action: {lastCmd}
         </span>
       )}
       {...props}
+      onReady={ctrl => {
+        controllerRef.current = ctrl;
+        props.onReady?.(ctrl);
+      }}
     />
   );
 }

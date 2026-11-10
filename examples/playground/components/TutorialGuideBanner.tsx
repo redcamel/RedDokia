@@ -39,6 +39,7 @@ export interface CurriculumQuickAction {
 }
 
 export interface TutorialGuideBannerProps {
+  category?: 'tutorial' | 'showcase';
   stepIndexBadge: string;
   title: LocalizedText;
   summary: LocalizedText;
@@ -80,6 +81,7 @@ function countTreeGroups(node: any): { groups: number; views: number } {
 }
 
 export const TutorialGuideBanner: React.FC<TutorialGuideBannerProps> = ({
+  category = 'tutorial',
   stepIndexBadge,
   title,
   summary,
@@ -124,11 +126,11 @@ export const TutorialGuideBanner: React.FC<TutorialGuideBannerProps> = ({
             : 'Toggle live engine state & 120fps resize telemetry'
         }
         aria-label="Toggle telemetry"
-        className={`pg-guide-ghost-btn cursor-pointer ${
+        className={`pg-guide-ghost-btn ${
           telemetryOpen ? 'pg-guide-ghost-btn-active' : ''
         }`}
       >
-        <Activity className="w-3.5 h-3.5" />
+        <Activity size={14} />
       </button>
 
       <button
@@ -144,24 +146,31 @@ export const TutorialGuideBanner: React.FC<TutorialGuideBannerProps> = ({
               : 'Collapse tutorial guide'
         }
         aria-label={collapsed ? 'Expand guide' : 'Collapse guide'}
-        className="pg-guide-ghost-btn cursor-pointer"
+        className="pg-guide-ghost-btn"
       >
-        {collapsed ? (
-          <ChevronDown className="w-4 h-4" />
-        ) : (
-          <ChevronUp className="w-4 h-4" />
-        )}
+        {collapsed ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
       </button>
     </div>
   );
 
+  const eyebrowLabel =
+    category === 'showcase' ? stepIndexBadge : `STEP ${stepIndexBadge}`;
+  const missionHeading =
+    category === 'showcase'
+      ? lang === 'ko'
+        ? '핵심 기능 체험'
+        : 'HIGHLIGHTS'
+      : lang === 'ko'
+        ? '실습 미션'
+        : 'TRY IT';
+
   return (
-    <section className="pg-guide-banner" aria-label="Tutorial Interactive Guide">
+    <section className="pg-guide-banner" aria-label="Interactive Example Guide">
       {collapsed ? (
         /* Slim 1-Line Compact Bar */
         <div className="pg-guide-compact-bar">
           <div className="pg-guide-compact-left">
-            <span className="pg-guide-eyebrow">STEP {stepIndexBadge}</span>
+            <span className="pg-guide-eyebrow">{eyebrowLabel}</span>
             <h1 className="pg-guide-title pg-guide-title-compact">
               {title[lang]}
             </h1>
@@ -174,7 +183,7 @@ export const TutorialGuideBanner: React.FC<TutorialGuideBannerProps> = ({
                   allDone ? 'pg-guide-progress-inline-done' : ''
                 }`}
               >
-                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                <CheckCircle2 size={14} className="pg-shrink-0" />
                 <span>
                   {doneCount}/{quests.length}
                 </span>
@@ -188,7 +197,7 @@ export const TutorialGuideBanner: React.FC<TutorialGuideBannerProps> = ({
         <div className="pg-guide-grid">
           <div className="pg-guide-col-info">
             <div className="pg-guide-heading-row">
-              <span className="pg-guide-eyebrow">STEP {stepIndexBadge}</span>
+              <span className="pg-guide-eyebrow">{eyebrowLabel}</span>
               <h1 className="pg-guide-title">{title[lang]}</h1>
             </div>
 
@@ -218,7 +227,7 @@ export const TutorialGuideBanner: React.FC<TutorialGuideBannerProps> = ({
                   allDone ? 'pg-guide-mission-label-done' : ''
                 }`}
               >
-                {lang === 'ko' ? '실습 미션' : 'TRY IT'}{' '}
+                {missionHeading}{' '}
                 {quests.length > 0 ? `${doneCount}/${quests.length}` : ''}
               </span>
               {utilityControls}
@@ -238,14 +247,14 @@ export const TutorialGuideBanner: React.FC<TutorialGuideBannerProps> = ({
                           ? '워크벤치를 직접 조작하면 자동으로 달성되며, 클릭하여 직접 체크할 수도 있습니다.'
                           : 'Automatically verified when performed on the workbench, or click to toggle.'
                       }
-                      className={`pg-guide-quest-row cursor-pointer ${
+                      className={`pg-guide-quest-row ${
                         isDone ? 'pg-guide-quest-row-done' : ''
                       }`}
                     >
                       {isDone ? (
-                        <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
+                        <CheckCircle2 size={16} className="pg-quest-icon-done" />
                       ) : (
-                        <Circle className="w-3.5 h-3.5 shrink-0 text-[#7C869B]" />
+                        <Circle size={14} className="pg-quest-icon-idle" />
                       )}
                       <span className="pg-guide-quest-text">
                         {quest.text[lang]}
@@ -266,9 +275,9 @@ export const TutorialGuideBanner: React.FC<TutorialGuideBannerProps> = ({
                     onClick={() => onTriggerQuickAction(action)}
                     className={`pg-guide-action-btn pg-guide-action-${
                       action.tone || 'primary'
-                    } cursor-pointer`}
+                    }`}
                   >
-                    <Play className="w-3 h-3 shrink-0" />
+                    <Play size={12} className="pg-shrink-0" />
                     <span>{action.label[lang]}</span>
                   </button>
                 ))}

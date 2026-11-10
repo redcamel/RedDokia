@@ -1,16 +1,42 @@
 import React from 'react';
-import { RedDokiaWorkbench } from 'reddokia';
+import {
+  RedDokiaWorkbench,
+  type EdgeSlot,
+  type RedDokiaWorkbenchProps
+} from 'reddokia';
 import { webgpuStudioLayoutSchema } from './layoutSchema';
 import { webgpuStudioViewsSchema } from './viewsSchema';
 
-export function ShowcaseWebGpuStudioExample() {
+const WEBGPU_EDGE_DRAWER_SLOTS: EdgeSlot[] = ['bottom'];
+
+const ADD_SHADER_BTN_STYLE: React.CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  minHeight: 32,
+  padding: '6px 12px',
+  borderRadius: 6,
+  border: '1px solid color-mix(in srgb, var(--rd-accent) 42%, transparent)',
+  backgroundColor: 'color-mix(in srgb, var(--rd-accent) 16%, transparent)',
+  color: 'var(--rd-accent)',
+  fontFamily: 'var(--rd-font-mono)',
+  fontSize: 13,
+  fontWeight: 600,
+  lineHeight: 1,
+  cursor: 'pointer',
+  whiteSpace: 'nowrap'
+};
+
+export function ShowcaseWebGpuStudioExample(
+  props: Partial<RedDokiaWorkbenchProps> = {}
+) {
   return (
     <RedDokiaWorkbench
       title="RedDokia WebGPU 3D & Shader Studio"
       logoText="3D"
       storageKey="reddokia-showcase-webgpu-v2"
       responsiveCollapse
-      edgeDrawerSlots={['bottom']}
+      edgeDrawerSlots={WEBGPU_EDGE_DRAWER_SLOTS}
       views={webgpuStudioViewsSchema}
       defaultLayout={webgpuStudioLayoutSchema}
       renderGroupHeaderActions={({ group, controller }) =>
@@ -29,7 +55,7 @@ export function ShowcaseWebGpuStudioExample() {
               });
             }}
             title="현재 에디터 그룹에 새 WGSL 셰이더 탭 동적 생성"
-            className="h-6 px-2.5 rounded-[6px] bg-[#3574F0]/20 hover:bg-[#3574F0] text-[12px] font-mono font-medium text-[#70A7FF] hover:text-white transition-colors"
+            style={ADD_SHADER_BTN_STYLE}
           >
             + WGSL
           </button>
@@ -45,6 +71,7 @@ export function ShowcaseWebGpuStudioExample() {
           action: () => controller.setViewDirty(viewId, !viewSpec?.dirty)
         }
       ]}
+      {...props}
     />
   );
 }

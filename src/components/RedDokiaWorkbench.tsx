@@ -2748,7 +2748,7 @@ export const RedDokiaWorkbench = forwardRef<
               const isMaximizedFloating = Boolean(
                 vRect &&
                   vRect.floating &&
-                  layoutState.floatingGroups.some(
+                  layoutState.floatingGroups?.some(
                     fg => fg.id === vRect.groupId && fg.maximized
                   )
               );

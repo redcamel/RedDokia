@@ -1,118 +1,157 @@
-import React from 'react';
-import { RedDokiaWorkbench } from 'reddokia';
-import type { RedDokiaController, RedDokiaWorkbenchProps } from 'reddokia';
+import React, { useEffect, useState } from 'react';
+import {
+  RedDokiaWorkbench,
+  type RedDokiaController,
+  type RedDokiaWorkbenchProps,
+} from 'reddokia';
 import { step20LayoutSchema } from './layoutSchema';
 import { step20ViewsSchema } from './viewsSchema';
 
-const toolbarBtnStyle: React.CSSProperties = {
-  minHeight: 32,
-  padding: '6px 12px',
-  borderRadius: 8,
+const SHELL_STYLE: React.CSSProperties = {
+  width: '100%',
+  height: '100%',
+  display: 'flex',
+  flexDirection: 'column',
+  background: 'var(--rd-shell-bg)',
+};
+
+const HOST_BAR_STYLE: React.CSSProperties = {
+  minHeight: 40,
+  padding: '4px 14px',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  flexWrap: 'wrap',
+  gap: 8,
+  background: 'var(--rd-group-header-bg)',
+  borderBottom: '1px solid var(--rd-border)',
+  color: 'var(--rd-text-main)',
+  flexShrink: 0,
+};
+
+const HOST_CONTROLS_STYLE: React.CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: 6,
+  flexWrap: 'wrap',
+};
+
+const HOST_BADGE_STYLE: React.CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  minHeight: 24,
+  boxSizing: 'border-box',
+  padding: '3px 9px',
+  borderRadius: 999,
+  border: '1px solid var(--rd-border)',
+  background: 'var(--rd-panel-bg)',
+  fontSize: 12,
+  fontFamily: 'var(--rd-font-mono)',
+  color: 'var(--rd-accent-teal)',
+  fontWeight: 700,
+  marginRight: 2,
+};
+
+const TOOLBAR_BTN_STYLE: React.CSSProperties = {
+  minHeight: 28,
+  padding: '4px 10px',
+  borderRadius: 7,
   border: '1px solid var(--rd-border)',
   background: 'var(--rd-panel-bg)',
   color: 'var(--rd-text-main)',
-  fontSize: 13,
+  fontSize: 12.5,
   fontWeight: 600,
   fontFamily: 'var(--rd-font-mono)',
-  cursor: 'pointer'
+  cursor: 'pointer',
 };
 
-export function Step20ExternalControllerExample(
-  props: Partial<RedDokiaWorkbenchProps> = {}
-) {
-  const [controller, setController] = React.useState<RedDokiaController | null>(null);
-  const [activeGroupId, setActiveGroupId] = React.useState<string>('ext-center');
-  const [isZen, setIsZen] = React.useState<boolean>(false);
-  const [themeId, setThemeId] = React.useState<string>(props.defaultThemeId ?? 'dark');
+const ZEN_ACTIVE_BTN_STYLE: React.CSSProperties = {
+  ...TOOLBAR_BTN_STYLE,
+  border: '1px solid var(--rd-accent)',
+  background: 'var(--rd-accent)',
+  color: 'var(--rd-text-on-accent, #ffffff)',
+};
 
-  React.useEffect(() => {
+const READOUT_STYLE: React.CSSProperties = {
+  fontSize: 12.5,
+  fontWeight: 600,
+  fontFamily: 'var(--rd-font-mono)',
+  color: 'var(--rd-text-muted)',
+};
+
+const READOUT_VALUE_STYLE: React.CSSProperties = {
+  color: 'var(--rd-accent-teal)',
+};
+
+const STAGE_WRAP_STYLE: React.CSSProperties = {
+  flex: 1,
+  minHeight: 0,
+};
+
+export function Step20ExternalControllerExample(props: Partial<RedDokiaWorkbenchProps> = {}) {
+  const [controller, setController] = useState<RedDokiaController | null>(null);
+  const [activeGroupId, setActiveGroupId] = useState<string>('ext-center');
+  const [isZen, setIsZen] = useState<boolean>(false);
+  const [themeId, setThemeId] = useState<string>(props.defaultThemeId ?? 'dark');
+
+  useEffect(() => {
     if (props.defaultThemeId) setThemeId(props.defaultThemeId);
   }, [props.defaultThemeId]);
 
   return (
-    <div
-      data-reddokia-theme={themeId}
-      style={{
-        width: '100%',
-        height: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        background: 'var(--rd-shell-bg)'
-      }}
-    >
-      <div
-        style={{
-          minHeight: 44,
-          padding: '6px 16px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: 10,
-          background: 'var(--rd-group-header-bg)',
-          borderBottom: '1px solid var(--rd-border)',
-          color: 'var(--rd-text-main)',
-          flexShrink: 0
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <span
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              minHeight: 26,
-              boxSizing: 'border-box',
-              padding: '4px 10px',
-              borderRadius: 999,
-              border: '1px solid var(--rd-border)',
-              background: 'var(--rd-panel-bg)',
-              fontSize: 12,
-              fontFamily: 'var(--rd-font-mono)',
-              color: 'var(--rd-accent-teal)',
-              fontWeight: 700,
-              marginRight: 2
-            }}
+    <div data-reddokia-theme={themeId} style={SHELL_STYLE}>
+      <div style={HOST_BAR_STYLE}>
+        <div style={HOST_CONTROLS_STYLE}>
+          <span style={HOST_BADGE_STYLE}>HOST APP BAR</span>
+          <button
+            type="button"
+            onClick={() => controller?.focusAdjacentGroup('left')}
+            style={TOOLBAR_BTN_STYLE}
           >
-            HOST TOOLBAR
-          </span>
-          <button type="button" onClick={() => controller?.focusAdjacentGroup('left')} style={toolbarBtnStyle}>
             ← Focus Left
           </button>
-          <button type="button" onClick={() => controller?.focusAdjacentGroup('right')} style={toolbarBtnStyle}>
+          <button
+            type="button"
+            onClick={() => controller?.focusAdjacentGroup('right')}
+            style={TOOLBAR_BTN_STYLE}
+          >
             Focus Right →
           </button>
-          <button type="button" onClick={() => controller?.moveActiveViewToAdjacentGroup('right')} style={toolbarBtnStyle}>
+          <button
+            type="button"
+            onClick={() => controller?.moveActiveViewToAdjacentGroup('right')}
+            style={TOOLBAR_BTN_STYLE}
+          >
             Move Tab Right ⇥
           </button>
           <button
             type="button"
             onClick={() => controller?.toggleMaximizeGroup()}
-            style={{
-              ...toolbarBtnStyle,
-              borderColor: isZen ? 'var(--rd-accent)' : 'var(--rd-border)',
-              background: isZen ? 'var(--rd-accent)' : 'var(--rd-panel-bg)',
-              color: isZen ? '#ffffff' : 'var(--rd-text-main)'
-            }}
+            style={isZen ? ZEN_ACTIVE_BTN_STYLE : TOOLBAR_BTN_STYLE}
           >
             {isZen ? 'Exit Zen Mode' : 'Zen Mode'}
           </button>
-          <button type="button" onClick={() => controller?.resetLayout()} style={toolbarBtnStyle}>
+          <button
+            type="button"
+            onClick={() => controller?.resetLayout()}
+            style={TOOLBAR_BTN_STYLE}
+          >
             Reset
           </button>
         </div>
-        <span style={{ fontSize: 13, fontWeight: 600, fontFamily: 'var(--rd-font-mono)', color: 'var(--rd-text-muted)' }}>
-          activeGroup: <span style={{ color: 'var(--rd-accent-teal)' }}>{activeGroupId}</span>
+        <span style={READOUT_STYLE}>
+          activeGroup: <span style={READOUT_VALUE_STYLE}>{activeGroupId}</span>
         </span>
       </div>
 
-      <div style={{ flex: 1, minHeight: 0 }}>
+      <div style={STAGE_WRAP_STYLE}>
         <RedDokiaWorkbench
+          views={step20ViewsSchema}
+          defaultLayout={step20LayoutSchema}
           showTopBar={false}
           showStatusBar={false}
           showEdgeBars={false}
           {...props}
-          views={props.views ?? step20ViewsSchema}
-          defaultLayout={props.defaultLayout ?? step20LayoutSchema}
           onReady={ctrl => {
             setController(ctrl);
             props.onReady?.(ctrl);
@@ -122,9 +161,6 @@ export function Step20ExternalControllerExample(
             setIsZen(Boolean(state.maximizedGroupId));
             setThemeId(state.themeId);
             props.onLayoutChange?.(state);
-          }}
-          onViewResize={event => {
-            props.onViewResize?.(event);
           }}
         />
       </div>
