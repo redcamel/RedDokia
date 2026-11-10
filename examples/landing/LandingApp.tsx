@@ -5,13 +5,9 @@ import {
   Check,
   Code2,
   Copy,
-  Cpu,
   ExternalLink,
-  Layers,
-  LayoutGrid,
   Play,
   RotateCcw,
-  ShieldCheck,
   Sparkles,
   SunMoon
 } from 'lucide-react';
@@ -777,173 +773,568 @@ export function LandingApp() {
           </div>
         </section>
 
+        {/* Section: Production Showcases & 6-Track Curriculum */}
         <section className="ld-section">
           <div className="ld-container">
-            <div className="ld-section-head">
-              <h2 className="ld-section-title">
-                {lang === 'ko'
-                  ? '실전 쇼케이스 & 30단계 가이드'
-                  : 'Interactive Showcases & 30-Step Guide'}
-              </h2>
-              <p className="ld-section-desc">
-                {lang === 'ko'
-                  ? '실제 애플리케이션 구성을 담은 쇼케이스부터 개별 기능 예제까지, 동작하는 화면과 전체 소스 코드를 나란히 살펴보세요.'
-                  : 'Explore complete workspace demos and focused feature examples with live controls and full source code.'}
-              </p>
+            <div className="ld-section-head ld-section-head-split">
+              <div>
+                <h2 className="ld-section-title">
+                  {lang === 'ko'
+                    ? '실전 워크스페이스 쇼케이스'
+                    : 'Production Workspace Showcases'}
+                </h2>
+                <p className="ld-section-desc">
+                  {lang === 'ko'
+                    ? '실제 프로덕션 환경을 그대로 구현한 완성형 워크벤치 데모를 브라우저에서 즉시 실행하고 전체 4-File 소스를 확인하세요.'
+                    : 'Launch complete production-grade workspaces with live controls, floating windows, and full 4-File source code.'}
+                </p>
+              </div>
+              <a href={examplesUrl} className="ld-section-link">
+                <span>
+                  {lang === 'ko'
+                    ? '전체 플레이그라운드 열기'
+                    : 'Open Full Playground'}
+                </span>
+                <ArrowRight size={14} />
+              </a>
             </div>
 
-            <div className="ld-grid-3">
+            <div className="ld-showcase-grid">
+              {/* Showcase 1: WebGPU 3D & Shader Studio */}
               <a
                 href={`${examplesUrl}#showcase-webgpu-studio`}
-                className="ld-card ld-card-link"
+                className="ld-showcase-card"
               >
-                <div className="ld-card-top">
-                  <span className="ld-card-badge">SHOWCASE · 3D</span>
-                  <ArrowRight size={16} className="ld-key-icon" />
+                <div className="ld-showcase-content">
+                  <div className="ld-card-top">
+                    <span className="ld-card-badge">SHOWCASE 01 · 3D STUDIO</span>
+                    <ArrowRight size={16} className="ld-key-icon" />
+                  </div>
+                  <h3 className="ld-showcase-title">
+                    {lang === 'ko'
+                      ? 'WebGPU 3D & 셰이더 스튜디오'
+                      : 'WebGPU 3D & Shader Studio'}
+                  </h3>
+                  <p className="ld-card-body">
+                    {lang === 'ko'
+                      ? '실시간 3D 캔버스 컨텍스트를 잃지 않고 플로팅 창과 분할 뷰로 자유롭게 이동하며, 슬라이드 오버 에셋 브라우저와 동적 셰이더 탭을 조합한 그래픽스 툴입니다.'
+                      : 'A 3D creative studio featuring a persistent live viewport across splits and floating windows, an overlay asset drawer, and dynamic shader tabs.'}
+                  </p>
+                  <div className="ld-tag-row">
+                    <span className="ld-feature-pill">Zero-Unmount Viewport</span>
+                    <span className="ld-feature-pill">Floating Window</span>
+                    <span className="ld-feature-pill">Slide-Over Asset Drawer</span>
+                    <span className="ld-feature-pill">Dynamic Tabs</span>
+                  </div>
+                  <span className="ld-card-cta">
+                    <span>
+                      {lang === 'ko'
+                        ? 'WebGPU 스튜디오 실행하기'
+                        : 'Launch WebGPU Studio'}
+                    </span>
+                    <ArrowRight size={14} />
+                  </span>
                 </div>
-                <h3 className="ld-card-title">
-                  {lang === 'ko'
-                    ? 'WebGPU 3D & 셰이더 스튜디오'
-                    : 'WebGPU 3D & Shader Studio'}
-                </h3>
-                <p className="ld-card-body">
-                  {lang === 'ko'
-                    ? '실시간 3D 뷰포트를 끊김 없이 플로팅 창으로 분리하고, 오버레이 에셋 드로어와 동적 셰이더 탭을 조합한 그래픽스 툴 예제입니다.'
-                    : 'A 3D creative workspace with a persistent live viewport, slide-over asset drawer, and dynamic shader tabs.'}
-                </p>
-                <span className="ld-card-cta">
-                  <span>{lang === 'ko' ? '데모 실행하기' : 'Launch Showcase'}</span>
-                  <ArrowRight size={14} />
-                </span>
+
+                <div className="ld-showcase-visual" aria-hidden="true">
+                  <div className="ld-mini-wb">
+                    <div className="ld-mini-wb-top">
+                      <span className="ld-mini-dots" />
+                      <span className="ld-mini-label">webgpu-studio</span>
+                    </div>
+                    <div className="ld-mini-wb-body">
+                      <div className="ld-mini-slot-left">
+                        <div className="ld-mini-bar" />
+                        <div className="ld-mini-bar short" />
+                        <div className="ld-mini-bar" />
+                      </div>
+                      <div className="ld-mini-center-3d">
+                        <div className="ld-mini-3d-wire">
+                          <span className="ld-mini-cube-ring" />
+                          <span className="ld-mini-badge-accent">60 FPS LIVE</span>
+                        </div>
+                        <div className="ld-mini-drawer-bottom">
+                          <span>Asset Browser (Slide-Over Drawer)</span>
+                        </div>
+                      </div>
+                      <div className="ld-mini-slot-right">
+                        <div className="ld-mini-bar" />
+                        <div className="ld-mini-bar short" />
+                      </div>
+                      <div className="ld-mini-float-win">
+                        <div className="ld-mini-float-head">Shader Graph (Floating)</div>
+                        <div className="ld-mini-float-body">
+                          <span className="ld-mini-node" />
+                          <span className="ld-mini-node" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </a>
 
+              {/* Showcase 2: AI Code Editor Workbench */}
               <a
                 href={`${examplesUrl}#showcase-ai-ide`}
-                className="ld-card ld-card-link"
+                className="ld-showcase-card"
               >
-                <div className="ld-card-top">
-                  <span className="ld-card-badge">SHOWCASE · IDE</span>
-                  <ArrowRight size={16} className="ld-key-icon" />
+                <div className="ld-showcase-content">
+                  <div className="ld-card-top">
+                    <span className="ld-card-badge">SHOWCASE 02 · AI IDE</span>
+                    <ArrowRight size={16} className="ld-key-icon" />
+                  </div>
+                  <h3 className="ld-showcase-title">
+                    {lang === 'ko'
+                      ? 'AI 코드 에디터 워크벤치'
+                      : 'AI Code Editor Workbench'}
+                  </h3>
+                  <p className="ld-card-body">
+                    {lang === 'ko'
+                      ? '프리뷰 탭 자동 승격, 미저장 파일 닫기 보호(Close Guard), 우측 오버레이 AI 코파일럿 드로어, 50단계 레이아웃 타임머신(Undo/Redo)을 갖춘 IDE 데모입니다.'
+                      : 'A full-featured IDE layout with preview tab promotion, dirty close guards, an overlay AI Copilot drawer, and 50-step layout Undo/Redo.'}
+                  </p>
+                  <div className="ld-tag-row">
+                    <span className="ld-feature-pill">Preview Tab</span>
+                    <span className="ld-feature-pill">Dirty Close Guard</span>
+                    <span className="ld-feature-pill">Overlay AI Drawer</span>
+                    <span className="ld-feature-pill">Layout Undo / Redo</span>
+                  </div>
+                  <span className="ld-card-cta">
+                    <span>
+                      {lang === 'ko'
+                        ? 'AI 에디터 데모 실행하기'
+                        : 'Launch AI Code IDE'}
+                    </span>
+                    <ArrowRight size={14} />
+                  </span>
                 </div>
-                <h3 className="ld-card-title">
-                  {lang === 'ko'
-                    ? 'AI 코드 에디터 워크벤치'
-                    : 'AI Code Editor Workbench'}
-                </h3>
-                <p className="ld-card-body">
-                  {lang === 'ko'
-                    ? '프리뷰 탭 자동 전환, 미저장 표시, 슬라이드형 AI 어시스턴트 드로어, 레이아웃 실행 취소(Undo/Redo)를 갖춘 에디터 예제입니다.'
-                    : 'A modern code editor layout with preview tabs, unsaved indicators, an overlay AI assistant, and layout Undo/Redo.'}
-                </p>
-                <span className="ld-card-cta">
-                  <span>{lang === 'ko' ? '데모 실행하기' : 'Launch Showcase'}</span>
-                  <ArrowRight size={14} />
-                </span>
-              </a>
 
-              <a
-                href={`${examplesUrl}#step01-quickstart`}
-                className="ld-card ld-card-link"
-              >
-                <div className="ld-card-top">
-                  <span className="ld-card-badge">6 TRACKS · 30 STEPS</span>
-                  <ArrowRight size={16} className="ld-key-icon" />
+                <div className="ld-showcase-visual" aria-hidden="true">
+                  <div className="ld-mini-wb">
+                    <div className="ld-mini-wb-top">
+                      <span className="ld-mini-dots" />
+                      <span className="ld-mini-label">ai-code-ide</span>
+                    </div>
+                    <div className="ld-mini-wb-body">
+                      <div className="ld-mini-slot-left">
+                        <div className="ld-mini-bar" />
+                        <div className="ld-mini-bar" />
+                        <div className="ld-mini-bar short" />
+                      </div>
+                      <div className="ld-mini-center-ide">
+                        <div className="ld-mini-ide-tabs">
+                          <span className="ld-mini-tab active">App.tsx ●</span>
+                          <span className="ld-mini-tab italic">preview.ts</span>
+                        </div>
+                        <div className="ld-mini-ide-split">
+                          <div className="ld-mini-code-pane">
+                            <div className="ld-mini-bar accent" />
+                            <div className="ld-mini-bar" />
+                            <div className="ld-mini-bar short" />
+                          </div>
+                          <div className="ld-mini-term-pane">
+                            <span className="ld-mini-term-text">$ npm test ✓ 79 passed</span>
+                          </div>
+                        </div>
+                        <div className="ld-mini-drawer-right">
+                          <span className="ld-mini-badge-teal">AI Copilot</span>
+                          <div className="ld-mini-bar" />
+                          <div className="ld-mini-bar short" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <h3 className="ld-card-title">
-                  {lang === 'ko'
-                    ? '단계별 핵심 기능 가이드'
-                    : 'Step-by-Step Feature Guide'}
-                </h3>
-                <p className="ld-card-body">
-                  {lang === 'ko'
-                    ? '화면 분할과 크기 제약부터 탭 생명주기, 멀티 모니터 팝아웃, 레이아웃 저장까지 30개 예제로 차근차근 익힐 수 있습니다.'
-                    : 'Learn each capability one step at a time—from basic splits and constraints to multi-monitor pop-outs and JSON persistence.'}
-                </p>
-                <span className="ld-card-cta">
-                  <span>{lang === 'ko' ? 'Step 01부터 시작' : 'Start Step 01'}</span>
-                  <ArrowRight size={14} />
-                </span>
               </a>
+            </div>
+
+            {/* 6-Track 30-Step Curriculum Map */}
+            <div className="ld-curriculum-block">
+              <div className="ld-curriculum-head">
+                <div>
+                  <span className="ld-sub-eyebrow">6 TRACKS · 30 INTERACTIVE STEPS</span>
+                  <h3 className="ld-curriculum-title">
+                    {lang === 'ko'
+                      ? '30단계 인터랙티브 기능 커리큘럼'
+                      : '30-Step Interactive Feature Curriculum'}
+                  </h3>
+                </div>
+                <p className="ld-curriculum-desc">
+                  {lang === 'ko'
+                    ? '기초 화면 분할부터 멀티 모니터 팝아웃과 JSON 타임머신까지, 원하는 트랙을 클릭하면 해당 단계의 라이브 예제와 4-File 소스로 즉시 이동합니다.'
+                    : 'Jump straight into any track—each step runs live in your browser with interactive quests and complete 4-File source inspection.'}
+                </p>
+              </div>
+
+              <div className="ld-curriculum-grid">
+                <a
+                  href={`${examplesUrl}#step01-quickstart`}
+                  className="ld-track-card"
+                >
+                  <div className="ld-track-top">
+                    <span className="ld-track-step-badge">TRACK 01 · STEP 01–05</span>
+                    <ArrowRight size={14} className="ld-track-arrow" />
+                  </div>
+                  <h4 className="ld-track-title">
+                    {lang === 'ko'
+                      ? '코어 그리드 & 레이아웃 제약'
+                      : 'Core Grid & Constraints'}
+                  </h4>
+                  <p className="ld-track-body">
+                    {lang === 'ko'
+                      ? 'Quickstart, 수평·수직 다중 분할, 코너 레이아웃, 최소/최대 크기 고정 제약, 중앙 작업 영역 보호'
+                      : 'Quickstart, H/V multi-splits, corner layouts, min/max & fixed size constraints, protected center stage'}
+                  </p>
+                  <div className="ld-track-pills">
+                    <span>minWidth/Max</span>
+                    <span>collapsible</span>
+                    <span>centerProtected</span>
+                  </div>
+                </a>
+
+                <a
+                  href={`${examplesUrl}#step06-edge-slots`}
+                  className="ld-track-card"
+                >
+                  <div className="ld-track-top">
+                    <span className="ld-track-step-badge">TRACK 02 · STEP 06–10</span>
+                    <ArrowRight size={14} className="ld-track-arrow" />
+                  </div>
+                  <h4 className="ld-track-title">
+                    {lang === 'ko'
+                      ? '워크벤치 쉘 & 슬라이드 드로어'
+                      : 'Workbench Shell & Drawers'}
+                  </h4>
+                  <p className="ld-track-body">
+                    {lang === 'ko'
+                      ? '5-Slot 외곽 도킹(Left/Right/Top/Bottom), 오버레이 드로어 전환, 헤더 숨김·잠금, 상단/상태바, 커맨드 팔레트'
+                      : '5-slot peripheral docking, slide-over drawers, headerless/locked panels, shell chrome, Ctrl+K command palette'}
+                  </p>
+                  <div className="ld-track-pills">
+                    <span>dockMode: &apos;drawer&apos;</span>
+                    <span>chrome: &apos;none&apos;</span>
+                    <span>Ctrl+K</span>
+                  </div>
+                </a>
+
+                <a
+                  href={`${examplesUrl}#step11-compass-docking`}
+                  className="ld-track-card"
+                >
+                  <div className="ld-track-top">
+                    <span className="ld-track-step-badge">TRACK 03 · STEP 11–15</span>
+                    <ArrowRight size={14} className="ld-track-arrow" />
+                  </div>
+                  <h4 className="ld-track-title">
+                    {lang === 'ko'
+                      ? '나침반 도킹 & 탭 생명주기'
+                      : 'Compass Docking & Tab UX'}
+                  </h4>
+                  <p className="ld-track-body">
+                    {lang === 'ko'
+                      ? '5방향 중앙 나침반 & 4방향 외곽 드롭존, 프리뷰 탭 자동 승격, 더블클릭 이름 변경, 핀 고정, 미저장(Dirty) 배지'
+                      : '5-zone compass & 4-edge drop targets, preview tab promotion, inline rename, pinned tabs, dirty indicators'}
+                  </p>
+                  <div className="ld-track-pills">
+                    <span>5-Zone Compass</span>
+                    <span>Preview Tab</span>
+                    <span>Pinned &amp; Dirty</span>
+                  </div>
+                </a>
+
+                <a
+                  href={`${examplesUrl}#step16-close-guard`}
+                  className="ld-track-card"
+                >
+                  <div className="ld-track-top">
+                    <span className="ld-track-step-badge">TRACK 04 · STEP 16–20</span>
+                    <ArrowRight size={14} className="ld-track-arrow" />
+                  </div>
+                  <h4 className="ld-track-title">
+                    {lang === 'ko'
+                      ? '탭 보호 · 커스텀 UI & 외부 제어'
+                      : 'Close Guard, Custom UI & API'}
+                  </h4>
+                  <p className="ld-track-body">
+                    {lang === 'ko'
+                      ? '비동기 닫기 방지(Close Guard), 대량 닫기 & MRU 포커스 복원, 커스텀 탭 렌더러, 컨텍스트 메뉴, 외부 컨트롤러 API'
+                      : 'Async close guards, bulk close with MRU focus, custom tab renderer, context menus, RedDokiaController API'}
+                  </p>
+                  <div className="ld-track-pills">
+                    <span>onBeforeViewClose</span>
+                    <span>renderTab</span>
+                    <span>controller.*</span>
+                  </div>
+                </a>
+
+                <a
+                  href={`${examplesUrl}#step21-dynamic-views`}
+                  className="ld-track-card"
+                >
+                  <div className="ld-track-top">
+                    <span className="ld-track-step-badge">TRACK 05 · STEP 21–25</span>
+                    <ArrowRight size={14} className="ld-track-arrow" />
+                  </div>
+                  <h4 className="ld-track-title">
+                    {lang === 'ko'
+                      ? '포털 · 플로팅 창 & 멀티 모니터'
+                      : 'Portals, Floating & Multi-Monitor'}
+                  </h4>
+                  <p className="ld-track-body">
+                    {lang === 'ko'
+                      ? '런타임 동적 뷰 등록, Zero-Unmount 뷰 호스팅, Z-Index 플로팅 윈도우, 세컨드 모니터 팝아웃(window.open), 자동 저장'
+                      : 'Runtime dynamic views, Zero-Unmount DOM hosting, z-ordered floating windows, multi-monitor pop-outs, auto-persistence'}
+                  </p>
+                  <div className="ld-track-pills">
+                    <span>Zero-Unmount</span>
+                    <span>floatView()</span>
+                    <span>popoutView()</span>
+                  </div>
+                </a>
+
+                <a
+                  href={`${examplesUrl}#step26-json-snapshot`}
+                  className="ld-track-card"
+                >
+                  <div className="ld-track-top">
+                    <span className="ld-track-step-badge">TRACK 06 · STEP 26–30</span>
+                    <ArrowRight size={14} className="ld-track-arrow" />
+                  </div>
+                  <h4 className="ld-track-title">
+                    {lang === 'ko'
+                      ? 'JSON 스냅샷 · 타임머신 & 반응형'
+                      : 'Snapshots, Time Machine & A11y'}
+                  </h4>
+                  <p className="ld-track-body">
+                    {lang === 'ko'
+                      ? 'JSON 직렬화/역직렬화, 50단계 레이아웃 타임머신(Undo/Redo), 좁은 화면 자동 축소, 테마/다국어(KO/EN), 키보드 새시 제어'
+                      : 'JSON snapshot import/export, 50-step Undo/Redo history, responsive auto-collapse, themes & i18n, keyboard sash A11y'}
+                  </p>
+                  <div className="ld-track-pills">
+                    <span>exportSnapshot()</span>
+                    <span>undo / redo</span>
+                    <span>Responsive &amp; A11y</span>
+                  </div>
+                </a>
+              </div>
             </div>
           </div>
         </section>
 
+        {/* Section: Visual Architecture & Capabilities Bento Grid */}
         <section className="ld-section">
           <div className="ld-container">
             <div className="ld-section-head">
+              <span className="ld-sub-eyebrow">ENGINE ARCHITECTURE &amp; CAPABILITIES</span>
               <h2 className="ld-section-title">
-                {lang === 'ko' ? '핵심 설계 원칙' : 'Core Architecture'}
+                {lang === 'ko'
+                  ? '데스크톱 급 웹 워크스페이스를 위한 엔지니어링'
+                  : 'Engineered for Desktop-Class Web Workspaces'}
               </h2>
               <p className="ld-section-desc">
                 {lang === 'ko'
-                  ? '순수 코어(Core), React, Vanilla 3계층 아키텍처 위에서 상태 유지와 120fps 반응성을 보장하는 네 가지 기반 기술입니다.'
-                  : 'Built on a clean Core, React, and Vanilla 3-tier architecture for stateful canvases and dense multi-panel tools.'}
+                  ? '단일 스키마로 동작하는 3계층(Core · React · Vanilla) 구조부터 멀티 모니터 팝아웃과 내장 단축키까지, 복잡한 워크벤치 요구사항을 기본 내장했습니다.'
+                  : 'From a unified 3-tier architecture to multi-monitor pop-outs and built-in keyboard ergonomics, everything is ready out of the box.'}
               </p>
             </div>
 
-            <div className="ld-grid-4">
-              <div className="ld-card">
-                <div className="ld-icon-box">
-                  <Layers size={18} />
+            <div className="ld-bento-grid">
+              {/* Bento 1 (Wide 7-col): 3-Tier Universal Architecture */}
+              <div className="ld-bento-card ld-bento-span-7">
+                <div className="ld-bento-text">
+                  <span className="ld-bento-kicker">3-TIER UNIVERSAL ARCHITECTURE</span>
+                  <h3 className="ld-bento-title">
+                    {lang === 'ko'
+                      ? '하나의 스키마와 컨트롤러로 모든 프레임워크에서 동작'
+                      : 'One Schema & Controller Across Every Environment'}
+                  </h3>
+                  <p className="ld-bento-desc">
+                    {lang === 'ko'
+                      ? 'layoutSchema.ts, viewsSchema.ts, 그리고 RedDokiaController 인터페이스가 100% 동일합니다. 순수 코어 엔진(reddokia/core) 위에서 React와 Vanilla TS는 물론 Vue·Svelte까지 일관되게 통합됩니다.'
+                      : 'Share 100% identical layoutSchema.ts, viewsSchema.ts, and RedDokiaController API across React, Vanilla TS, Vue, and Svelte on top of a zero-dependency core.'}
+                  </p>
                 </div>
-                <h3 className="ld-card-title">
-                  {lang === 'ko'
-                    ? '끊김 없는 뷰 상태 유지'
-                    : 'Zero-Unmount View Hosting'}
-                </h3>
-                <p className="ld-card-body">
-                  {lang === 'ko'
-                    ? '패널 구조가 바뀌거나 플로팅·외부 창으로 이동해도 영구 DOM 호스트와 컴포넌트 인스턴스를 그대로 유지해 3D 캔버스와 에디터 컨텍스트를 보존합니다.'
-                    : 'Persistent DOM hosts keep WebGPU canvases, iframes, and editors alive across splits, floating windows, and pop-outs.'}
-                </p>
+
+                <div className="ld-arch-diagram" aria-hidden="true">
+                  <div className="ld-arch-tier ld-arch-tier-schema">
+                    <span className="ld-arch-tier-label">UNIFIED CONTRACT</span>
+                    <div className="ld-arch-chips">
+                      <code>layoutSchema.ts</code>
+                      <code>viewsSchema.ts</code>
+                      <code>RedDokiaController</code>
+                    </div>
+                  </div>
+                  <div className="ld-arch-tier ld-arch-tier-adapters">
+                    <div className="ld-arch-adapter active-react">
+                      <strong>reddokia</strong>
+                      <span>React &lt;RedDokia /&gt;</span>
+                    </div>
+                    <div className="ld-arch-adapter active-vanilla">
+                      <strong>reddokia/vanilla</strong>
+                      <span>Vanilla · Vue · Svelte</span>
+                    </div>
+                  </div>
+                  <div className="ld-arch-tier ld-arch-tier-core">
+                    <span className="ld-arch-tier-label">ZERO-DEPENDENCY CORE (reddokia/core)</span>
+                    <div className="ld-arch-chips">
+                      <span>120fps Geometry Solver</span>
+                      <span>Hit Tester</span>
+                      <span>Snapshot &amp; 50-Step History</span>
+                      <span>Auto-Scoped CSS</span>
+                    </div>
+                  </div>
+                </div>
               </div>
 
-              <div className="ld-card">
-                <div className="ld-icon-box">
-                  <Cpu size={18} />
+              {/* Bento 2 (5-col): 5-Zone Compass & 5-Slot Drawers */}
+              <div className="ld-bento-card ld-bento-span-5">
+                <div className="ld-bento-text">
+                  <span className="ld-bento-kicker">SPATIAL DOCKING &amp; DRAWERS</span>
+                  <h3 className="ld-bento-title">
+                    {lang === 'ko'
+                      ? '5방향 나침반 도킹 & 5-Slot 드로어'
+                      : '5-Zone Compass & 5-Slot Drawers'}
+                  </h3>
+                  <p className="ld-bento-desc">
+                    {lang === 'ko'
+                      ? '중앙 작업 영역을 지키는 5방향 분할 도킹과, 고정 패널(Docked) 및 오버레이 드로어(Drawer)를 넘나드는 5개 외곽 슬롯을 제공합니다.'
+                      : 'Drop tabs into 5 directional zones or toggle 5 peripheral slots between pinned panels and slide-over drawers.'}
+                  </p>
                 </div>
-                <h3 className="ld-card-title">
-                  {lang === 'ko'
-                    ? '120fps 저지연 리사이징'
-                    : '120fps Direct-DOM Resizing'}
-                </h3>
-                <p className="ld-card-body">
-                  {lang === 'ko'
-                    ? '고빈도 드래그 구간에서 임시 객체 생성과 불필요한 리렌더링을 배제하고, 사전 할당 버퍼와 직접 DOM 갱신으로 매끄러운 리사이징을 구현합니다.'
-                    : 'Pre-allocated geometry buffers and direct DOM updates eliminate frame drops and GC pauses while dragging sashes.'}
-                </p>
+
+                <div className="ld-compass-diagram" aria-hidden="true">
+                  <div className="ld-compass-outer">
+                    <span className="ld-slot-pill top">Top Slot</span>
+                    <span className="ld-slot-pill left">Left</span>
+                    <div className="ld-compass-cross">
+                      <span className="ld-cz up">N</span>
+                      <span className="ld-cz left">W</span>
+                      <span className="ld-cz center">TAB</span>
+                      <span className="ld-cz right">E</span>
+                      <span className="ld-cz down">S</span>
+                    </div>
+                    <span className="ld-slot-pill right">Right</span>
+                    <span className="ld-slot-pill bottom">Bottom &amp; Bar Slots</span>
+                  </div>
+                </div>
               </div>
 
-              <div className="ld-card">
-                <div className="ld-icon-box">
-                  <ShieldCheck size={18} />
+              {/* Bento 3 (5-col): Zero-Unmount & Multi-Monitor Pop-out */}
+              <div className="ld-bento-card ld-bento-span-5">
+                <div className="ld-bento-text">
+                  <span className="ld-bento-kicker">PERSISTENT VIEW HOSTING</span>
+                  <h3 className="ld-bento-title">
+                    {lang === 'ko'
+                      ? 'Zero-Unmount 플로팅 & 멀티 모니터 팝아웃'
+                      : 'Zero-Unmount Floating & Multi-Monitor'}
+                  </h3>
+                  <p className="ld-bento-desc">
+                    {lang === 'ko'
+                      ? '그리드 분할, Z-Index 플로팅 창, 외부 브라우저 창(window.open) 사이를 오가도 WebGPU 캔버스와 에디터 상태가 언마운트 없이 유지됩니다.'
+                      : 'Move views across split grids, floating windows, and secondary monitor pop-outs without ever unmounting stateful canvases.'}
+                  </p>
                 </div>
-                <h3 className="ld-card-title">
-                  {lang === 'ko'
-                    ? '흔들리지 않는 중앙 작업 영역'
-                    : 'Protected Center Workspace'}
-                </h3>
-                <p className="ld-card-body">
-                  {lang === 'ko'
-                    ? '문서 탭을 모두 닫거나 사이드바를 여닫아도 중심 작업 공간이 무너지지 않으며, 5개 외곽 슬롯을 고정 도킹과 슬라이드 오버 드로어로 유연하게 전환합니다.'
-                    : 'Your primary canvas or editor stays structurally anchored while 5 peripheral slots switch seamlessly between docked panels and slide-over drawers.'}
-                </p>
+
+                <div className="ld-host-diagram" aria-hidden="true">
+                  <div className="ld-host-stage">
+                    <div className="ld-host-box">
+                      <span className="ld-host-tag">1. Docked Grid</span>
+                      <strong>Live View Host</strong>
+                    </div>
+                    <span className="ld-host-arrow">⇄</span>
+                    <div className="ld-host-box">
+                      <span className="ld-host-tag">2. Floating Z-Layer</span>
+                      <strong>0 Remounts</strong>
+                    </div>
+                    <span className="ld-host-arrow">⇄</span>
+                    <div className="ld-host-box accent">
+                      <span className="ld-host-tag">3. window.open()</span>
+                      <strong>2nd Monitor</strong>
+                    </div>
+                  </div>
+                </div>
               </div>
 
-              <div className="ld-card">
-                <div className="ld-icon-box">
-                  <LayoutGrid size={18} />
+              {/* Bento 4 (Wide 7-col): Built-in Desktop Ergonomics & Shortcuts */}
+              <div className="ld-bento-card ld-bento-span-7">
+                <div className="ld-bento-text">
+                  <span className="ld-bento-kicker">BUILT-IN WORKBENCH ERGONOMICS</span>
+                  <h3 className="ld-bento-title">
+                    {lang === 'ko'
+                      ? '별도 구현 없이 바로 쓰는 데스크톱 급 단축키 & UX'
+                      : 'Built-in Keyboard Shortcuts & Desktop Ergonomics'}
+                  </h3>
+                  <p className="ld-bento-desc">
+                    {lang === 'ko'
+                      ? '커맨드 팔레트, 50단계 레이아웃 실행 취소, 더블클릭 최대화, 키보드 새시 정밀 조절, 한/영 로케일과 테마가 기본 탑재되어 있습니다.'
+                      : 'Command palette, 50-step Undo/Redo, double-click maximize, keyboard sash resizing, and dark/light themes come standard.'}
+                  </p>
                 </div>
-                <h3 className="ld-card-title">
+
+                <div className="ld-ergo-grid" aria-hidden="true">
+                  <div className="ld-ergo-item">
+                    <kbd className="ld-kbd">Ctrl / ⌘ + K</kbd>
+                    <span>
+                      {lang === 'ko'
+                        ? '내장 커맨드 팔레트 모달'
+                        : 'Command Palette Modal'}
+                    </span>
+                  </div>
+                  <div className="ld-ergo-item">
+                    <kbd className="ld-kbd">Ctrl / ⌘ + Z · Y</kbd>
+                    <span>
+                      {lang === 'ko'
+                        ? '50단계 레이아웃 Undo / Redo'
+                        : '50-Step Layout Time Machine'}
+                    </span>
+                  </div>
+                  <div className="ld-ergo-item">
+                    <kbd className="ld-kbd">Double Click</kbd>
+                    <span>
+                      {lang === 'ko'
+                        ? '탭 최대화 & 새시 비율 초기화'
+                        : 'Maximize Group / Reset Sash'}
+                    </span>
+                  </div>
+                  <div className="ld-ergo-item">
+                    <kbd className="ld-kbd">← ↑ ↓ →</kbd>
+                    <span>
+                      {lang === 'ko'
+                        ? '키보드 새시 리사이징 (1px / 10px)'
+                        : 'A11y Keyboard Sash Resizing'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom Quick Start CTA Banner */}
+            <div className="ld-cta-banner">
+              <div className="ld-cta-left">
+                <h3 className="ld-cta-title">
                   {lang === 'ko'
-                    ? '단일 인터페이스 & 자동 스코프 CSS'
-                    : 'Universal API & Scoped CSS'}
+                    ? '지금 바로 RedDokia 워크스페이스를 시작해보세요'
+                    : 'Ready to Build Your Next Web Workspace?'}
                 </h3>
-                <p className="ld-card-body">
+                <p className="ld-cta-desc">
                   {lang === 'ko'
-                    ? 'React와 Vanilla 어디서든 동일한 레이아웃·뷰 스키마와 컨트롤러 인터페이스를 공유하며, 격리된 스타일이 자동 주입되어 즉시 동작합니다.'
-                    : 'Share the exact same layout schemas, view specs, and controller API across environments with auto-injected scoped styles.'}
+                    ? '단일 패키지 설치로 React(reddokia), Vanilla TS(reddokia/vanilla), 코어 엔진(reddokia/core)을 모두 사용할 수 있습니다.'
+                    : 'Install once and import reddokia, reddokia/vanilla, or reddokia/core with zero external CSS setup.'}
                 </p>
+              </div>
+              <div className="ld-cta-actions">
+                <a href={examplesUrl} className="ld-btn ld-btn-primary">
+                  <Play size={14} fill="currentColor" />
+                  <span>
+                    {lang === 'ko'
+                      ? '30단계 가이드 시작하기'
+                      : 'Start 30-Step Guide'}
+                  </span>
+                </a>
+                <a href={docsUrl} className="ld-btn ld-btn-secondary">
+                  <BookOpen size={15} />
+                  <span>{lang === 'ko' ? '문서 및 API 보기' : 'Read the Docs'}</span>
+                </a>
               </div>
             </div>
           </div>
