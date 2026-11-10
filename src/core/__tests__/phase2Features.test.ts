@@ -37,8 +37,8 @@ const TEST_SCHEMA: RedDokiaLayoutSchema = {
   ]
 };
 
-describe('SPEC 33 & SPEC 34 Phase-2 Features', () => {
-  it('replaces an existing preview tab in-place when opening another preview view (SPEC 33)', () => {
+describe('& Phase-2 Features', () => {
+  it('replaces an existing preview tab in-place when opening another preview view', () => {
     const root = compileLayoutSchema(TEST_SCHEMA);
     const previewSet = new Set<string>(['preview-1.ts']);
 
@@ -59,17 +59,15 @@ describe('SPEC 33 & SPEC 34 Phase-2 Features', () => {
     }
   });
 
-  it('projects Slide-Over Edge Drawer as an overlay while keeping CenterStage width at 100% (0px grid push, SPEC 34)', () => {
+  it('projects Slide-Over Edge Drawer as an overlay while keeping CenterStage width at 100% (0px grid push, )', () => {
     const root = compileLayoutSchema(TEST_SCHEMA);
     const viewport = { top: 0, left: 0, width: 1200, height: 800 };
 
-    // Normal docked mode: left (250) + center + right (250) share 1200px
     const dockedGeo = solveLayoutGeometry(root, viewport, undefined, null, 0);
     expect(dockedGeo.groupRects['group-left'].collapsed).toBe(false);
     expect(dockedGeo.groupRects['group-left'].drawer).toBe(false);
     expect(dockedGeo.groupRects['group-editor-1'].width).toBeLessThan(1200);
 
-    // Enable Slide-Over Drawer on both left-top and right-top
     const drawerGeo = solveLayoutGeometry(
       root,
       viewport,
@@ -80,11 +78,9 @@ describe('SPEC 33 & SPEC 34 Phase-2 Features', () => {
       { 'left-top': true, 'right-top': true }
     );
 
-    // CenterStage occupies the full 1200px width (0px resize when drawers open/close!)
     expect(drawerGeo.groupRects['group-editor-1'].width).toBe(1200);
     expect(drawerGeo.groupRects['group-editor-1'].left).toBe(0);
 
-    // Both left and right edge groups are projected as Slide-Over Drawers
     expect(drawerGeo.groupRects['group-left'].collapsed).toBe(false);
     expect(drawerGeo.groupRects['group-left'].drawer).toBe(true);
     expect(drawerGeo.groupRects['group-left'].left).toBe(0);

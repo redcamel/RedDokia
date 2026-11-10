@@ -234,9 +234,7 @@ export const CURRICULUM_TRACKS: CurriculumTrackMeta[] = [
 ];
 
 const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
-  // =========================================================================
-  // SHOWCASES (2)
-  // =========================================================================
+
   {
     id: 'showcase-webgpu-studio',
     category: 'showcase',
@@ -352,9 +350,6 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     ]
   },
 
-  // =========================================================================
-  // TRACK 1 · Getting Started & Core Grid (STEP 01 ~ 05)
-  // =========================================================================
   {
     id: 'step01-quickstart',
     category: 'tutorial',
@@ -634,9 +629,6 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     ]
   },
 
-  // =========================================================================
-  // TRACK 2 · Workbench Shell & Chrome (STEP 06 ~ 10)
-  // =========================================================================
   {
     id: 'step06-edge-slots',
     category: 'tutorial',
@@ -913,9 +905,6 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     ]
   },
 
-  // =========================================================================
-  // TRACK 3 · Docking UX & Tab Lifecycle (STEP 11 ~ 17)
-  // =========================================================================
   {
     id: 'step11-compass-docking',
     category: 'tutorial',
@@ -1238,9 +1227,6 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     ]
   },
 
-  // =========================================================================
-  // TRACK 4 · Customization & External Control (STEP 18 ~ 21)
-  // =========================================================================
   {
     id: 'step18-custom-tab',
     category: 'tutorial',
@@ -1413,9 +1399,6 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     ]
   },
 
-  // =========================================================================
-  // TRACK 5 · Portal, Floating & Multi-Monitor (STEP 22 ~ 24)
-  // =========================================================================
   {
     id: 'step22-zero-unmount',
     category: 'tutorial',
@@ -1573,9 +1556,6 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     ]
   },
 
-  // =========================================================================
-  // TRACK 6 · Persistence, History & Telemetry (STEP 25 ~ 30)
-  // =========================================================================
   {
     id: 'step25-auto-persistence',
     category: 'tutorial',

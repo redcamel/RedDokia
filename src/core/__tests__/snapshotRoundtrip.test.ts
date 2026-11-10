@@ -28,7 +28,7 @@ const createFallbackTree = () => {
   return compileLayoutSchema(schema);
 };
 
-describe('snapshotSerializer (SPEC 15, SPEC 19, SPEC 22: Full-State Roundtrip)', () => {
+describe('snapshotSerializer', () => {
   it('losslessly serializes and restores rootGrid, floatingGroups, runtimeViews, themeId, and edgeBars', () => {
     const rootGrid = compileLayoutSchema({
       type: 'row',

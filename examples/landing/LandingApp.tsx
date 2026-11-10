@@ -39,10 +39,6 @@ function getInitialLang(): LandingLang {
   return 'ko';
 }
 
-// ============================================================================
-// Static Module-Level Styles for Live Mini-Workbench Preview (Zero-Allocation)
-// ============================================================================
-
 const DEMO_PANEL_ROOT_STYLE: React.CSSProperties = {
   height: '100%',
   padding: 18,
@@ -340,8 +336,9 @@ export function LandingApp() {
 
   const baseUrl = import.meta.env.BASE_URL;
   const examplesUrl = `${baseUrl}examples/`;
-  const docsUrl = `${baseUrl}docs/index.html`;
-  const apiDocsUrl = `${baseUrl}docs/api/index.html`;
+  const docsLocalePrefix = lang === 'ko' ? 'docs/ko/' : 'docs/en/';
+  const docsUrl = `${baseUrl}${docsLocalePrefix}index.html`;
+  const apiDocsUrl = `${baseUrl}${docsLocalePrefix}api/index.html`;
 
   const switchLang = (next: LandingLang) => {
     setLang(next);
@@ -368,7 +365,7 @@ export function LandingApp() {
 
   return (
     <div className="ld-page">
-      {/* 1. Sticky Glass Global Header */}
+
       <header className="ld-header">
         <div className="ld-container ld-header-inner">
           <div className="ld-brand-group">
@@ -428,7 +425,7 @@ export function LandingApp() {
       </header>
 
       <main>
-        {/* 2. Hero Section */}
+
         <section className="ld-hero">
           <div className="ld-container" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
             <div className="ld-eyebrow">
@@ -438,8 +435,8 @@ export function LandingApp() {
 
             <h1 className="ld-hero-title">
               {lang === 'ko'
-                ? 'WebGPU 3D 스튜디오와 차세대 웹 IDE를 위한 초고성능 도킹 레이아웃 엔진'
-                : 'High-Performance Docking Layout Engine for WebGPU Studios & Web IDEs'}
+                ? '전문가용 웹 워크스페이스를 위한 도킹 레이아웃 엔진'
+                : 'Modern Docking Layout Engine for Web Workspaces'}
             </h1>
 
             <p className="ld-hero-lead">
@@ -469,7 +466,6 @@ export function LandingApp() {
           </div>
         </section>
 
-        {/* 3. Live Interactive Mini-Workbench Preview */}
         <section className="ld-preview-section">
           <div className="ld-container">
             <div className="ld-preview-shell">
@@ -527,7 +523,6 @@ export function LandingApp() {
           </div>
         </section>
 
-        {/* 4. Flagship Showcases & Curriculum Direct Launchers */}
         <section className="ld-section">
           <div className="ld-container">
             <div className="ld-section-head">
@@ -619,7 +614,6 @@ export function LandingApp() {
           </div>
         </section>
 
-        {/* 5. 4 Core Architecture Pillars */}
         <section className="ld-section">
           <div className="ld-container">
             <div className="ld-section-head">
@@ -685,7 +679,6 @@ export function LandingApp() {
           </div>
         </section>
 
-        {/* 6. 4-File Declarative Standard Quick Start */}
         <section className="ld-section">
           <div className="ld-container">
             <div className="ld-section-head">
@@ -747,10 +740,9 @@ export function LandingApp() {
         </section>
       </main>
 
-      {/* 7. Footer */}
       <footer className="ld-footer">
         <div className="ld-container ld-footer-inner">
-          <span>RedDokia — High-Performance Web Docking Layout Engine</span>
+          <span>RedDokia — Modern Docking Layout Engine for Web Workspaces</span>
           <div className="ld-footer-links">
             <a href={examplesUrl}>Examples</a>
             <a href={docsUrl}>Documentation</a>

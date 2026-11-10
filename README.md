@@ -1,10 +1,11 @@
 # RedDokia
 
-WebGPU 3D 스튜디오와 차세대 웹 IDE를 위한 초고성능 React 도킹 레이아웃 엔진입니다.
+전문가용 웹 워크스페이스를 위한 React 도킹 레이아웃 엔진입니다.
 
 - **Official Home**: https://redcamel.github.io/RedDokia/
 - **Live Examples (32 Demos)**: https://redcamel.github.io/RedDokia/examples/
-- **Documentation & API**: https://redcamel.github.io/RedDokia/docs/
+- **Documentation & API (EN)**: https://redcamel.github.io/RedDokia/docs/en/
+- **Documentation & API (KO)**: https://redcamel.github.io/RedDokia/docs/ko/
 
 ## 실행 및 빌드
 
@@ -72,13 +73,6 @@ export function App() {
   );
 }
 ```
-
-## 문서
-
-- [01. Web IDE Layout Concepts](docs/01_WEB_IDE_LAYOUT_CONCEPTS.md)
-- [02. Core Engine Architecture](docs/02_CORE_ENGINE_ARCHITECTURE_SPEC.md)
-- [03. Getting Started & API Guide](docs/03_GETTING_STARTED_AND_API_GUIDE.md)
-- [API Reference (TypeDoc)](docs/api/index.md)
 
 ## License
 

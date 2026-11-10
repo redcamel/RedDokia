@@ -9,8 +9,8 @@ import { hitTestDockTarget } from '../hitTester';
 import { computeMagneticFloatingSnap } from '../../hooks/useFloatingWindowHandlers';
 import type { RedDokiaFloatingGroup, RedDokiaLayoutSchema } from '../../types';
 
-describe('Phase 5 Deep-Tech Features (SPEC 46 ~ SPEC 48)', () => {
-  describe('SPEC 46: Fixed-Pixel (fixed: true) vs Proportional Hybrid Solver', () => {
+describe('Phase 5 Deep-Tech Features', () => {
+  describe('Fixed-Pixel (fixed: true) vs Proportional Hybrid Solver', () => {
     it('keeps fixed: true sidebar at constant pixel width across viewport resizes while flex center absorbs delta', () => {
       const schema: RedDokiaLayoutSchema = {
         type: 'split',
@@ -60,7 +60,6 @@ describe('Phase 5 Deep-Tech Features (SPEC 46 ~ SPEC 48)', () => {
       expect(geom1200.groupRects['right-inspector'].width).toBe(300);
       expect(geom1200.groupRects['center-editor'].width).toBe(1200 - 260 - 300);
 
-      // Resize viewport from 1200px to 1920px: fixed sidebars stay 260px and 300px!
       const geom1920 = solveLayoutGeometry(root, {
         top: 0,
         left: 0,
@@ -73,7 +72,7 @@ describe('Phase 5 Deep-Tech Features (SPEC 46 ~ SPEC 48)', () => {
     });
   });
 
-  describe('SPEC 46: Group Tear-Off Float & Hit-Testing', () => {
+  describe('Group Tear-Off Float & Hit-Testing', () => {
     it('extracts all views and activeViewId from a non-center group and prunes it from the grid tree', () => {
       const schema: RedDokiaLayoutSchema = {
         type: 'split',
@@ -173,7 +172,7 @@ describe('Phase 5 Deep-Tech Features (SPEC 46 ~ SPEC 48)', () => {
     });
   });
 
-  describe('SPEC 47: Floating Window Roll-up, Maximize & Magnetic Snap', () => {
+  describe('Floating Window Roll-up, Maximize & Magnetic Snap', () => {
     it('projects floating group view geometry accurately for collapsed (roll-up) and maximized states', () => {
       const root = compileLayoutSchema({
         type: 'split',
@@ -259,7 +258,6 @@ describe('Phase 5 Deep-Tech Features (SPEC 46 ~ SPEC 48)', () => {
         }
       ];
 
-      // Near left stage edge (left = 6 -> snaps to 0)
       const snapStage = computeMagneticFloatingSnap(
         6,
         8,
@@ -274,7 +272,6 @@ describe('Phase 5 Deep-Tech Features (SPEC 46 ~ SPEC 48)', () => {
       expect(snapStage.left).toBe(0);
       expect(snapStage.top).toBe(0);
 
-      // Near right edge of float-a (float-a right is 400; rawLeft = 407 -> snaps to 400)
       const snapSibling = computeMagneticFloatingSnap(
         407,
         104,
@@ -291,7 +288,7 @@ describe('Phase 5 Deep-Tech Features (SPEC 46 ~ SPEC 48)', () => {
     });
   });
 
-  describe('SPEC 48: Directional Spatial Group Navigation (findAdjacentGroupId)', () => {
+  describe('Directional Spatial Group Navigation (findAdjacentGroupId)', () => {
     it('locates nearest neighbor group in left, right, up, and down directions', () => {
       const schema: RedDokiaLayoutSchema = {
         type: 'split',

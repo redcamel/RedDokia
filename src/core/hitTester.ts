@@ -9,7 +9,11 @@ import type {
 import { TAB_HEADER_HEIGHT } from './geometrySolver';
 
 /**
- * 탭 드래그 중 pointermove 고빈도 실행 구간에서 힙 할당을 방지하기 위한 재사용 히트 타겟 생성기
+ * Allocates a reusable `DockHitTarget` buffer for zero-allocation drag hit-testing.
+ * @ko 드래그 히트 테스트 시 힙 할당 없이 재사용할 수 있는 `DockHitTarget` 결과 버퍼를 생성합니다.
+ *
+ * @returns Initialized empty dock hit target buffer.
+ * @ko @returns 빈 상태로 초기화된 도킹 히트 타겟 버퍼.
  */
 export function createDockHitTargetBuffer(): DockHitTarget {
   return {
@@ -22,6 +26,7 @@ export function createDockHitTargetBuffer(): DockHitTarget {
   };
 }
 
+// Shared reusable buffer for allocation-free hit testing when no caller buffer is supplied
 const _defaultHitBuffer: DockHitTarget = createDockHitTargetBuffer();
 
 function resetHitBuffer(out: DockHitTarget): DockHitTarget {
@@ -73,15 +78,38 @@ function writeTearOffFloatPreview(
 }
 
 /**
- * 포인터 좌표(컨테이너 상대 좌표)를 기반으로
- * 1) `Alt` 키 스냅 우회 플로팅 (`tear-off-float`)
- * 2) 5-Corner Edge 슬롯 (`edge-slot`)
- * 3) 스테이지 외부 드래그 Tear-Off 플로팅 (`tear-off-float`)
- * 4) 워크벤치 최외곽 전체 분할 영역 (`root-zone`)
- * 5) 상단 플로팅 창 병합 영역 (`floating-group`, `zOrder` 최상단 우선)
- * 6) 오버레이 Slide-Over 드로어 그룹 (`drawer: true`, `z-28` 우선) 및 일반 그리드 그룹(`z-10`)의
- *    탭 헤더 순서 삽입 (`tab-bar`) 또는 내부 5-Zone 도킹 영역 (`group-zone`)
- * 을 Zero-Allocation으로 계산합니다.
+ * Resolves the active dock drop target and preview rectangle for a pointer coordinate without heap allocations.
+ * @ko 포인터 좌표에 대응하는 도킹 드롭 타겟과 프리뷰 사각형을 힙 메모리 할당 없이 계산합니다.
+ *
+ * @remarks
+ * Evaluates targets in priority order: forced tear-off float, hovered edge bar slot, out-of-bounds tear-off, root container edges, topmost floating window (`zOrder`), overlay edge drawers, and tiled grid groups. Mutates `targetBuffer` in place.
+ * @ko @remarks
+ * 강제 플로팅 분리, 가장자리 슬롯 호버, 컨테이너 외부 분리, 루트 외곽 영역, 최상위(`zOrder`) 플로팅 창, 오버레이 드로어, 타일 그리드 그룹 순의 우선순위로 판정하며 `targetBuffer`를 인플레이스로 갱신합니다.
+ *
+ * @param localX - Pointer X coordinate relative to the workbench container in pixels.
+ * @ko @param localX - 워크벤치 컨테이너 기준 포인터 X 좌표 (px).
+ * @param localY - Pointer Y coordinate relative to the workbench container in pixels.
+ * @ko @param localY - 워크벤치 컨테이너 기준 포인터 Y 좌표 (px).
+ * @param containerWidth - Workbench container width in pixels.
+ * @ko @param containerWidth - 워크벤치 컨테이너 너비 (px).
+ * @param containerHeight - Workbench container height in pixels.
+ * @ko @param containerHeight - 워크벤치 컨테이너 높이 (px).
+ * @param groupRects - Solved group geometry dictionary keyed by group ID.
+ * @ko @param groupRects - 그룹 ID를 키로 하는 계산된 그룹 기하 맵.
+ * @param edgeHoverSlot - Hovered edge bar slot, or `null`.
+ * @ko @param edgeHoverSlot - 현재 호버 중인 가장자리 바 슬롯 또는 `null`.
+ * @param targetBuffer - Reusable output buffer mutated in place.
+ * @ko @param targetBuffer - 인플레이스로 결과를 기록할 재사용 출력 버퍼.
+ * @param floatingGroups - Optional active floating window groups.
+ * @ko @param floatingGroups - 활성 플로팅 창 그룹 목록.
+ * @param sourceGroupId - Optional ID of the group from which the drag originated.
+ * @ko @param sourceGroupId - 드래그가 시작된 원본 그룹 ID.
+ * @param isGroupDrag - Whether an entire group header is being dragged rather than a single tab.
+ * @ko @param isGroupDrag - 단일 탭이 아닌 그룹 전체 헤더 드래그 여부.
+ * @param forceTearOffFloat - Whether modifier keys force immediate tear-off floating preview.
+ * @ko @param forceTearOffFloat - 보조 키 입력 등으로 즉시 플로팅 분리 프리뷰를 강제할지 여부.
+ * @returns Mutated `targetBuffer` describing the resolved hit target and preview bounds.
+ * @ko @returns 판정된 도킹 타겟 및 프리뷰 영역 정보가 기록된 `targetBuffer`.
  */
 export function hitTestDockTarget(
   localX: number,
@@ -98,7 +126,6 @@ export function hitTestDockTarget(
 ): DockHitTarget {
   const out = resetHitBuffer(targetBuffer);
 
-  // SPEC 36 & SPEC 46: 개별 탭 또는 그룹 통째 드래그 중 Alt 키 홀드(forceTearOffFloat) 시 모든 스냅을 우회하고 즉시 Tear-Off Float 모드로 전환
   if (forceTearOffFloat) {
     return writeTearOffFloatPreview(
       out,
@@ -144,7 +171,7 @@ export function hitTestDockTarget(
     return out;
   }
 
-  // SPEC 36 & SPEC 46: 포인터가 스테이지 영역 바깥으로 벗어난 경우, 개별 탭 또는 그룹 통째 드래그 모두 Tear-Off Float로 판정
+  // Out-of-bounds pointer tears the view off into a floating window preview
   if (
     localX < 0 ||
     localY < 0 ||
@@ -160,7 +187,6 @@ export function hitTestDockTarget(
     );
   }
 
-  // 2순위: 컨테이너 최외곽 경계 진입 시 워크벤치 전체 폭/높이 분할(root-zone) 판별
   if (localY <= ROOT_TOP_EDGE_MARGIN) {
     out.kind = 'root-zone';
     out.zone = 'top';
@@ -200,7 +226,7 @@ export function hitTestDockTarget(
     return out;
   }
 
-  // 3순위: 개별 탭 드래그 시 떠 있는 플로팅 창(`floating-group` 및 플로팅 `tab-bar` 순서 변경) 히트 판별 (최상위 zOrder 우선, SPEC 43 & SPEC 56: Roll-up/Maximize 실효 경계 반영)
+  // Select the topmost floating window by zOrder before testing underlying grid groups
   if (!isGroupDrag && floatingGroups && floatingGroups.length > 0) {
     let bestFg: RedDokiaFloatingGroup | null = null;
     let bestZ = -Infinity;
@@ -242,7 +268,7 @@ export function hitTestDockTarget(
     }
 
     if (bestFg) {
-      // 플로팅 창 상단 탭 바 영역 진입 시 동일 플로팅 창 내 탭 순서 변경 또는 타 플로팅 창 특정 인덱스 삽입(tab-bar) 판별
+
       if (localY <= bestEffTop + TAB_HEADER_HEIGHT) {
         const viewCount = bestFg.views.length;
         const approxTabWidth = 116;
@@ -283,7 +309,7 @@ export function hitTestDockTarget(
     }
   }
 
-  // SPEC 37: Z-Order 2-Pass 스캔 — Pass 0: Slide-Over Drawer 오버레이 그룹(z-28) 우선 검사 → Pass 1: 일반 그리드 그룹(z-10) 검사
+  // Two-pass scan tests overlay edge drawers (pass 0) ahead of tiled grid groups (pass 1)
   for (let pass = 0; pass < 2; pass++) {
     const matchDrawer = pass === 0;
     for (const gId in groupRects) {
@@ -299,7 +325,7 @@ export function hitTestDockTarget(
         localY <= g.top + g.height
       ) {
         const hasHeader = g.node.showHeader !== false;
-        // 그룹 상단 탭 헤더 영역 진입 시 탭 순서 삽입(tab-bar) 판별
+
         if (hasHeader && localY <= g.top + TAB_HEADER_HEIGHT) {
           const viewCount = g.node.views.length;
           const approxTabWidth = 128;

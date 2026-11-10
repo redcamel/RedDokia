@@ -30,7 +30,25 @@ import type {
 import { ViewIcon } from './ViewIcon';
 
 /**
- * SPEC 53: 컨텍스트 메뉴가 브라우저 뷰포트 우측/하단 바깥으로 잘리지 않도록 좌표를 클램핑하는 순수 함수
+ * Clamps raw pointer coordinates so a fixed-position context menu stays fully within viewport margins.
+ * @ko 고정 위치(fixed) 컨텍스트 메뉴가 뷰포트 화면 밖으로 잘리지 않도록 좌표를 여백 범위 내로 제한합니다.
+ *
+ * @param rawX - Initial client X coordinate where the menu was invoked.
+ * @ko @param rawX - 메뉴가 호출된 초기 클라이언트 X 좌표입니다.
+ * @param rawY - Initial client Y coordinate where the menu was invoked.
+ * @ko @param rawY - 메뉴가 호출된 초기 클라이언트 Y 좌표입니다.
+ * @param menuWidth - Measured width of the context menu element in pixels.
+ * @ko @param menuWidth - 측정된 컨텍스트 메뉴 엘리먼트의 너비(px)입니다.
+ * @param menuHeight - Measured height of the context menu element in pixels.
+ * @ko @param menuHeight - 측정된 컨텍스트 메뉴 엘리먼트의 높이(px)입니다.
+ * @param viewportWidth - Current browser viewport width in pixels.
+ * @ko @param viewportWidth - 현재 브라우저 뷰포트의 너비(px)입니다.
+ * @param viewportHeight - Current browser viewport height in pixels.
+ * @ko @param viewportHeight - 현재 브라우저 뷰포트의 높이(px)입니다.
+ * @param margin - Minimum safe distance from viewport edges in pixels (defaults to `8`).
+ * @ko @param margin - 뷰포트 가장자리로부터 유지할 최소 안전 여백(px, 기본값 `8`)입니다.
+ * @returns Clamped `{ x, y }` screen coordinates.
+ * @ko @returns 뷰포트 경계 내로 보정된 `{ x, y }` 화면 좌표를 반환합니다.
  */
 export function clampContextMenuPosition(
   rawX: number,
@@ -49,6 +67,10 @@ export function clampContextMenuPosition(
   };
 }
 
+/**
+ * Anchor coordinates and target identifiers for an open tab context menu.
+ * @ko 열려 있는 탭 컨텍스트 메뉴의 호출 좌표 및 대상 뷰·그룹 식별 정보입니다.
+ */
 export interface TabContextMenuState {
   x: number;
   y: number;
@@ -56,6 +78,10 @@ export interface TabContextMenuState {
   groupId: string;
 }
 
+/**
+ * Props for the {@link TabContextMenu} component.
+ * @ko {@link TabContextMenu} 컴포넌트에 전달되는 속성 인터페이스입니다.
+ */
 export interface TabContextMenuProps {
   menu: TabContextMenuState;
   views: Record<string, RedDokiaViewSpec>;
@@ -81,11 +107,29 @@ export interface TabContextMenuProps {
   groupEdgeSlot?: EdgeSlot;
   groupTabCount?: number;
   groupViews?: string[];
+  /**
+   * Optional callback supplying custom host menu actions appended to the default tab menu.
+   * @ko 기본 탭 컨텍스트 메뉴 하단에 추가할 호스트 정의 커스텀 메뉴 항목 생성 콜백입니다.
+   */
   getTabContextMenuItems?: (
     props: RedDokiaTabContextMenuProps
   ) => RedDokiaTabContextMenuItem[];
 }
 
+/**
+ * Accessible right-click context menu for tab management, splitting, floating/pop-out detachment, group locking, and custom host actions.
+ * @ko 탭 고정·이름 변경·닫기, 그룹 분할, 플로팅·팝아웃 분리, 그룹 잠금 및 커스텀 액션을 제공하는 우클릭 컨텍스트 메뉴 컴포넌트입니다.
+ *
+ * @remarks
+ * Automatically clamps its position to the viewport on mount via `useLayoutEffect` and supports full arrow-key/`Home`/`End`/`Escape` keyboard navigation.
+ * @ko @remarks
+ * 마운트 직후 `useLayoutEffect`에서 뷰포트 경계 내로 위치를 자동 보정하며, 방향키·`Home`·`End`·`Escape` 키보드 탐색을 지원합니다.
+ *
+ * @param props - Menu anchor state, target group metadata, and tab/group action callbacks.
+ * @ko @param props - 메뉴 좌표 상태, 대상 그룹 메타데이터 및 탭·그룹 제어 콜백 속성입니다.
+ * @returns Rendered context menu overlay element.
+ * @ko @returns 렌더링된 컨텍스트 메뉴 오버레이 엘리먼트를 반환합니다.
+ */
 export function TabContextMenu({
   menu,
   views,

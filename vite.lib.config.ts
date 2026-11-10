@@ -1,3 +1,4 @@
+// Vite library build configuration for packaging `reddokia` (ESM & UMD bundles).
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'node:path';

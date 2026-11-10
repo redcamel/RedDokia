@@ -1,11 +1,6 @@
-/* ============================================================================
- * RedDokia CSS-First Theme Architecture (SPEC 18 & SPEC 71)
- * - 모든 시각 디자인 토큰(--rd-*), 엘리베이션 그림자, 시맨틱 상태 컬러 및 타이포그래피 스케일은
- *   순수 CSS Custom Properties로 정의됩니다.
- * - 외부 애플리케이션은 [data-reddokia-theme="..."] 선택자 또는 :root 변수를 통해
- *   JS 재빌드 없이 자유롭게 테마와 폰트 스케일을 정의하거나 오버라이드할 수 있습니다.
- * ============================================================================ */
+/* RedDokia Theme Tokens & Scoped Base Reset (.reddokia-root) */
 
+/* Default Dark Theme Tokens */
 .reddokia-root,
 [data-reddokia-theme="dark"] {
   --rd-font-sans: "Pretendard Variable", Pretendard, "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
@@ -62,6 +57,7 @@
   --rd-shadow-toast: 0 12px 28px rgba(0, 0, 0, 0.42);
 }
 
+/* Light Theme Tokens */
 [data-reddokia-theme="light"] {
   --rd-shell-bg: #e9edf3;
   --rd-toolbar-bg: #f8fafc;
@@ -108,12 +104,7 @@
   --rd-shadow-toast: 0 10px 24px rgba(15, 23, 42, 0.2);
 }
 
-/* ============================================================================
- * Scoped Base Reset & Focus Accessibility (SPEC 27 & SPEC 71)
- * - @layer base / :where() 대신 .reddokia-root 스코프를 직접 사용하여 외부 호스트 CSS의
- *   전역 태그 스타일(button, input 등) 침투를 차단합니다.
- * ============================================================================ */
-
+/* Scoped Root Typography & Box-Sizing Reset */
 .reddokia-root {
   background-color: var(--rd-shell-bg);
   color: var(--rd-text-main);
@@ -132,6 +123,7 @@
   box-sizing: border-box;
 }
 
+/* Zero-Specificity Chrome Control Reset */
 :where(
   .reddokia-root > header button,
   .reddokia-root > footer button,
@@ -181,7 +173,7 @@
   cursor: not-allowed;
 }
 
-/* SPEC 71 & 75: 전역 키보드 내비게이션 포커스 링 (:focus-visible) */
+/* Keyboard Focus Indicators */
 .reddokia-root button:focus-visible,
 .reddokia-root [role="tab"]:focus-visible,
 .reddokia-root [role="menuitem"]:focus-visible {
@@ -189,7 +181,7 @@
   outline-offset: -2px;
 }
 
-/* SPEC 72: 모던 슬림 스크롤바 (오버레이 팝오버, 커맨드 팔레트, 패널 내부 공통) */
+/* Custom Thin Scrollbars */
 :where(.reddokia-root *):not(.rd-tablist-scroll):not(.rd-statusbar__bottom-tabs) {
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--rd-border) 85%, transparent) transparent;
@@ -213,10 +205,7 @@
   background-color: var(--rd-text-muted);
 }
 
-/* ============================================================================
- * SPEC 26: Tab Bar Overflow Gradient Masks & Drop Preview Spring Morphing
- * ============================================================================ */
-
+/* Horizontal Tab List Scroll Fade Masks */
 .rd-tablist-scroll[data-can-scroll-left="true"]:not([data-can-scroll-right="true"]) {
   -webkit-mask-image: linear-gradient(to right, transparent 0px, #000 20px, #000 100%);
   mask-image: linear-gradient(to right, transparent 0px, #000 20px, #000 100%);
@@ -232,10 +221,7 @@
   mask-image: linear-gradient(to right, transparent 0px, #000 20px, #000 calc(100% - 20px), transparent 100%);
 }
 
-/* ============================================================================
- * SPEC 71: Micro-Interaction Keyframes (Popover, Modal, Toast Entrance)
- * ============================================================================ */
-
+/* Popover & Toast Keyframe Animations */
 @keyframes rd-popover-in {
   from {
     opacity: 0;
@@ -258,7 +244,7 @@
   }
 }
 
-/* SPEC 77: 모션 민감성 사용자 접근성 (WCAG 2.1 AAA prefers-reduced-motion 지원) */
+/* Reduced Motion Accessibility */
 @media (prefers-reduced-motion: reduce) {
   .reddokia-root *,
   .reddokia-root *::before,

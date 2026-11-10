@@ -71,7 +71,7 @@ function createMockDocument(options?: { hasExternalLink?: boolean }) {
   return { doc: doc as Document, children };
 }
 
-describe('ensureRedDokiaStyles (SPEC 94 Zero-Config Auto-Injection)', () => {
+describe('ensureRedDokiaStyles', () => {
   afterEach(() => {
     delete (
       globalThis as {
@@ -97,12 +97,10 @@ describe('ensureRedDokiaStyles (SPEC 94 Zero-Config Auto-Injection)', () => {
     expect(injected?.textContent).toContain('.rd-group');
     expect(injected?.textContent).toContain('--rd-panel-bg');
 
-    // Prepend order check: core styles MUST precede user custom styles so user CSS wins
     expect(children.length).toBe(2);
     expect(children[0].id).toBe(REDDOKIA_STYLE_ELEMENT_ID);
     expect(children[1].id).toBe('user-custom-overrides');
 
-    // Idempotency check: second invocation returns existing element without duplicating
     const second = ensureRedDokiaStyles(doc);
     expect(second).toBe(injected);
     expect(children.length).toBe(2);

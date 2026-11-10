@@ -17,9 +17,17 @@ import {
 } from '../core/treeOps';
 import { normalizeFloatingZOrders } from './useFloatingWindowHandlers';
 
+/**
+ * Parameters for the {@link useFloatingAndPopoutActions} hook.
+ * @ko {@link useFloatingAndPopoutActions} 훅에 전달되는 파라미터 인터페이스입니다.
+ */
 export interface UseFloatingAndPopoutActionsParams {
   containerSize: { width: number; height: number };
   views: Record<string, RedDokiaViewSpec>;
+  /**
+   * Mutable ref tracking most-recently-used view IDs for fallback tab activation.
+   * @ko 탭 제거 시 다음 활성 탭을 결정하기 위해 최근 사용(MRU) 뷰 ID 목록을 보관하는 ref입니다.
+   */
   mruViewsRef: React.MutableRefObject<string[]>;
   recordMruView: (viewId: string | null | undefined) => void;
   fallbackTreeFactory: () => SplitNode;
@@ -29,8 +37,17 @@ export interface UseFloatingAndPopoutActionsParams {
 }
 
 /**
- * SPEC 65: 다중 탭 OS 팝아웃 윈도우 목록에서 특정 `viewId` 하나만 안전하게 제거하고,
- * 형제 탭들이 남아 있으면 OS 창 식별자(`id`)를 보존한 채 다음 활성 탭(`viewId`)을 MRU 기준으로 자동 승격합니다.
+ * Removes a target view from an immutable list of pop-out windows and resolves the next active tab via MRU order.
+ * @ko 팝아웃 창 목록에서 특정 뷰를 불변 방식으로 제거하고 MRU 순서에 따라 다음 활성 탭을 결정합니다.
+ *
+ * @param popoutList - Current list of active pop-out window descriptors.
+ * @ko @param popoutList - 현재 열려 있는 팝아웃 창 디스크립터 목록입니다.
+ * @param viewId - Identifier of the view to remove.
+ * @ko @param viewId - 제거할 대상 뷰 ID입니다.
+ * @param mruViews - Optional most-recently-used view ID history for active tab fallback.
+ * @ko @param mruViews - 대체 활성 탭 선택에 참조할 선택적 최근 사용(MRU) 뷰 ID 배열입니다.
+ * @returns Updated list of pop-out windows with empty windows pruned.
+ * @ko @returns 대상 뷰가 제거되고 빈 창이 정리된 새 팝아웃 창 배열을 반환합니다.
  */
 export function removeViewFromPopoutWindows(
   popoutList: readonly RedDokiaPopoutWindow[],
@@ -68,9 +85,19 @@ export function removeViewFromPopoutWindows(
 }
 
 /**
- * SPEC 67: Undo / Redo / JSON Import / Preset 적용 등으로 인해 `rootGrid` 또는 `floatingGroups`에
- * 복원된 뷰가 `popoutWindows`에도 동시에 남아 있는 경우(Dual-Mount), 이를 감지하여 `popoutWindows`에서 자동 제거합니다.
- * 변경 사항이 없으면 원본 배열 참조(`popoutList`)를 그대로 반환하여 불필요한 리렌더링을 방지합니다.
+ * Reconciles active pop-out windows against the main grid and floating groups so no view is mounted in two places simultaneously.
+ * @ko 동일한 뷰가 메인 그리드·플로팅 창과 팝아웃 창에 중복 마운트되지 않도록 팝아웃 창 목록을 정합성 있게 조정합니다.
+ *
+ * @param popoutList - Current pop-out window descriptors.
+ * @ko @param popoutList - 현재 팝아웃 창 디스크립터 목록입니다.
+ * @param rootGrid - Root layout node of the main docking grid.
+ * @ko @param rootGrid - 메인 도킹 그리드의 루트 레이아웃 노드입니다.
+ * @param floatingGroups - Optional in-canvas floating window groups.
+ * @ko @param floatingGroups - 선택적 인캔버스 플로팅 창 그룹 목록입니다.
+ * @param mruViews - Optional MRU view ID list used when updating multi-tab pop-outs.
+ * @ko @param mruViews - 다중 탭 팝아웃의 활성 탭 갱신 시 사용할 선택적 MRU 뷰 ID 목록입니다.
+ * @returns Reconciled pop-out window list, or the original reference if no overlap exists.
+ * @ko @returns 중복 뷰가 정리된 팝아웃 창 목록을 반환하며, 충돌이 없으면 기존 배열 참조를 그대로 반환합니다.
  */
 export function reconcilePopoutWindowsWithLayout(
   popoutList: readonly RedDokiaPopoutWindow[],
@@ -129,7 +156,18 @@ export function reconcilePopoutWindowsWithLayout(
 }
 
 /**
- * SPEC 46, SPEC 47, SPEC 49: 플로팅 창(단일 탭/그룹 전체 분리, Roll-up, Maximize) 및 네이티브 팝아웃 윈도우 액션 전담 훅
+ * Manages state transitions for in-canvas floating windows and external browser pop-out windows.
+ * @ko 인캔버스 플로팅 창과 외부 브라우저 팝아웃 창의 분리·복귀·접기·최대화 상태 전환을 관리하는 훅입니다.
+ *
+ * @remarks
+ * Preserves persistent view host instances across grid, floating, and pop-out transitions so stateful canvases and editors are not unmounted.
+ * @ko @remarks
+ * 그리드, 플로팅 창, 브라우저 팝아웃 창 간 이동 시 뷰 호스트 인스턴스를 유지하여 상태를 가진 캔버스나 에디터가 언마운트되지 않도록 보장합니다.
+ *
+ * @param params - Container dimensions, MRU tracking helpers, and layout state setters.
+ * @ko @param params - 컨테이너 크기, MRU 추적 헬퍼 및 레이아웃 상태 변경 콜백 객체입니다.
+ * @returns Pop-out window state and action callbacks for floating and pop-out lifecycle operations.
+ * @ko @returns 팝아웃 창 상태 배열과 플로팅·팝아웃 생명주기 제어 액션 함수들을 반환합니다.
  */
 export function useFloatingAndPopoutActions({
   containerSize,
@@ -268,7 +306,6 @@ export function useFloatingAndPopoutActions({
     ]
   );
 
-  // SPEC 46: 그룹 전체 플로팅 분리 (Group Tear-off Float)
   const floatGroup = useCallback(
     (groupId: string, rect?: Partial<Rect>): string | null => {
       let createdFloatingId: string | null = null;
@@ -366,7 +403,6 @@ export function useFloatingAndPopoutActions({
     ]
   );
 
-  // SPEC 52: 다중 탭 플로팅 창 전체를 한 번에 문서 그리드 그룹으로 복귀 (Re-dock All)
   const redockFloatingGroup = useCallback(
     (floatingId: string, preferredGroupId?: string) => {
       setLayoutState(prev => {
@@ -422,7 +458,6 @@ export function useFloatingAndPopoutActions({
     [fallbackTreeFactory, setLayoutState]
   );
 
-  // SPEC 47: 플로팅 윈도우 Roll-up (타이틀바만 남기고 접기/펼치기)
   const toggleFloatingCollapse = useCallback(
     (floatingId: string) => {
       setLayoutState(prev => {
@@ -440,7 +475,6 @@ export function useFloatingAndPopoutActions({
     [setLayoutState]
   );
 
-  // SPEC 47: 플로팅 윈도우 최대화 / 복원 (Maximize / Restore)
   const toggleFloatingMaximize = useCallback(
     (floatingId: string) => {
       setLayoutState(prev => {
@@ -529,7 +563,6 @@ export function useFloatingAndPopoutActions({
     ]
   );
 
-  // SPEC 63: 그리드 그룹 또는 다중 탭 플로팅 창 전체를 단일 다중 탭 OS 브라우저 팝아웃 창으로 분리
   const popoutGroup = useCallback(
     (groupId: string, rect?: Partial<Rect>) => {
       const w = Math.max(420, rect?.width || 720);

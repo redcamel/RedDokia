@@ -1,10 +1,6 @@
-/* ============================================================================
- * SPEC 39 & SPEC 71: RedDokia Shell & Bars Pure Scoped Stylesheet (rd-shell.css)
- * - 대상: RedDokiaWorkbench, WorkbenchTopBar, WorkbenchEdgeBar, WorkbenchStatusBar, ViewIcon
- * - 외부 호스트 CSS와 충돌하지 않도록 모든 클래스를 .rd-* 고유 네임스페이스로 격리합니다.
- * ============================================================================ */
+/* RedDokia Workbench Shell, TopBar, EdgeBars & StatusBar Styles */
 
-/* --- Common Icon & Text Helpers --- */
+/* Shared Icon, Kbd & Divider Primitives */
 .rd-icon-wrap {
   display: inline-flex;
   align-items: center;
@@ -98,7 +94,7 @@
   border-top: 1px solid var(--rd-border);
 }
 
-/* --- Root Workbench Shell --- */
+/* Workbench Outer Shell & Persistent Viewport Layer */
 .rd-workbench {
   width: 100%;
   height: 100%;
@@ -154,6 +150,7 @@
   border-radius: 0 !important;
 }
 
+/* Toast Notification */
 .rd-toast {
   position: absolute;
   bottom: 38px;
@@ -172,7 +169,7 @@
   animation: rd-toast-in 150ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* --- Workbench TopBar --- */
+/* Workbench TopBar & Dropdown Menus */
 .rd-topbar {
   height: var(--rd-topbar-height, 40px);
   padding: 0 12px;
@@ -330,6 +327,7 @@
   flex-shrink: 0;
 }
 
+/* TopBar Search Trigger, Theme Switcher & History Controls */
 .rd-topbar__right {
   display: flex;
   align-items: center;
@@ -476,7 +474,7 @@
   opacity: 0.35;
 }
 
-/* --- Workbench EdgeBar --- */
+/* Left & Right Activity EdgeBars */
 .rd-edgebar {
   width: var(--rd-edgebar-width, 42px);
   background-color: var(--rd-stripe-bg);
@@ -624,7 +622,7 @@
   right: -4px;
 }
 
-/* --- Workbench StatusBar --- */
+/* Workbench StatusBar, Bottom Panel Strip & Pop-out Indicators */
 .rd-statusbar {
   height: var(--rd-statusbar-height, 28px);
   border-top: 1px solid var(--rd-border);

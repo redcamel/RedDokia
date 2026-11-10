@@ -7,7 +7,15 @@ import type {
 } from '../types';
 import { ViewIcon } from './ViewIcon';
 
+/**
+ * Props for the {@link WorkbenchEdgeBar} component.
+ * @ko {@link WorkbenchEdgeBar} 컴포넌트에 전달되는 속성 인터페이스입니다.
+ */
 export interface WorkbenchEdgeBarProps {
+  /**
+   * Which vertical perimeter rail this bar renders (`'left'` or `'right'`).
+   * @ko 렌더링할 수직 외곽 레일 위치(`'left'` 또는 `'right'`)입니다.
+   */
   side: 'left' | 'right';
   showEdgeBars: boolean;
   edgeBarsState: { left: boolean; right: boolean; bottom: boolean };
@@ -15,6 +23,10 @@ export interface WorkbenchEdgeBarProps {
   edgeGroups: EdgeGroupsScanResult;
   views: Record<string, RedDokiaViewSpec>;
   isDraggingTab: boolean;
+  /**
+   * Ref map storing bucket DOM elements used as drop targets when dragging tabs onto edge slots.
+   * @ko 탭을 외곽 슬롯으로 드래그 도킹할 때 히트 테스트 대상으로 사용되는 버킷 DOM 엘리먼트 ref 맵입니다.
+   */
   edgeBucketDomRefs: React.MutableRefObject<Record<EdgeSlot, HTMLElement | null>>;
   toggleGroupCollapse: (groupId: string) => void;
   onActivateOrToggleEdgeView?: (groupId: string, viewId: string) => void;
@@ -26,6 +38,15 @@ export interface WorkbenchEdgeBarProps {
   ) => void;
 }
 
+/**
+ * Vertical activity rail on the left or right workbench perimeter hosting upper and lower edge-slot tool buttons.
+ * @ko 워크벤치 좌·우측 외곽에서 상단·하단 엣지 슬롯 도구 버튼과 드롭 버킷을 렌더링하는 수직 사이드 레일 컴포넌트입니다.
+ *
+ * @param props - Rail side, scanned edge groups, drawer flags, and toggle/drag handlers.
+ * @ko @param props - 레일 방향, 스캔된 외곽 그룹 정보, 드로어 슬롯 상태 및 토글·드래그 핸들러 속성입니다.
+ * @returns Rendered `<aside>` rail element, or `null` when hidden.
+ * @ko @returns 렌더링된 `<aside>` 레일 엘리먼트를 반환하며, 비활성 상태일 때는 `null`을 반환합니다.
+ */
 export function WorkbenchEdgeBar({
   side,
   showEdgeBars,

@@ -14,7 +14,7 @@ import {
 } from '../index';
 import type { GroupNode, RedDokiaLayoutSchema, RedDokiaLayoutState } from '../../types';
 
-describe('Phase 9 (SPEC 63): Drawer Headerless Parity, Undo/Redo Group Options, Auto-Scroll, Multi-Tab Popout & Headless Core', () => {
+describe('Phase 9: Drawer Headerless Parity, Undo/Redo Group Options, Auto-Scroll, Multi-Tab Popout & Headless Core', () => {
   it('allocates full 100% drawer height to the active view when a Slide-Over Drawer group has showHeader: false', () => {
     const schema: RedDokiaLayoutSchema = {
       type: 'row',
@@ -52,13 +52,12 @@ describe('Phase 9 (SPEC 63): Drawer Headerless Parity, Undo/Redo Group Options, 
     expect(solved.groupRects.grp_left_drawer.drawer).toBe(true);
     expect(solved.groupRects.grp_left_drawer.collapsed).toBe(false);
     expect(solved.groupRects.grp_left_drawer.height).toBe(600);
-    // Because showHeader: false, active view in drawer gets top = 0 and full 600px height (no 36px header offset)
+
     expect(solved.viewRects.v_drawer.top).toBe(0);
     expect(solved.viewRects.v_drawer.height).toBe(600);
     expect(solved.viewRects.v_drawer.visible).toBe(true);
     expect(solved.viewRects.v_drawer.drawer).toBe(true);
 
-    // Main group still gets header offset
     expect(solved.viewRects.v_main.top).toBe(TAB_HEADER_HEIGHT);
   });
 
@@ -112,13 +111,11 @@ describe('Phase 9 (SPEC 63): Drawer Headerless Parity, Undo/Redo Group Options, 
       })
     } as unknown as HTMLElement;
 
-    // Pointer at x=290 (within 36px of right edge 300) -> scrolls right
     const scrolledRight = applyTabDragEdgeAutoScroll(mockScrollEl, 290);
     expect(scrolledRight).toBe(true);
     expect(mockScrollEl.scrollLeft).toBeGreaterThan(50);
     expect(attrs['data-can-scroll-left']).toBe('true');
 
-    // Pointer at x=110 (within 36px of left edge 100) -> scrolls left
     const prevScroll = mockScrollEl.scrollLeft;
     const scrolledLeft = applyTabDragEdgeAutoScroll(mockScrollEl, 110);
     expect(scrolledLeft).toBe(true);
@@ -141,7 +138,6 @@ describe('Phase 9 (SPEC 63): Drawer Headerless Parity, Undo/Redo Group Options, 
       rootGrid
     };
 
-    // Suppose v_pop_1 and v_pop_2 were popped out together via popoutGroup()
     const json = createSerializedSnapshotJson(state, '2', ['v_pop_1', 'v_pop_2'], () => rootGrid);
 
     const reconciled = parseAndReconcileSnapshot(json, {
@@ -159,7 +155,7 @@ describe('Phase 9 (SPEC 63): Drawer Headerless Parity, Undo/Redo Group Options, 
     });
 
     expect(reconciled).not.toBeNull();
-    // Both popped-out views should be safely recovered back into the layout tree upon reload
+
     const serializedAfterReload = JSON.stringify(reconciled?.rootGrid);
     expect(serializedAfterReload).toContain('v_main');
     expect(serializedAfterReload).toContain('v_pop_1');

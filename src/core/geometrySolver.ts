@@ -16,24 +16,42 @@ import {
   isSubtreeCollapsed
 } from './treeOps';
 
+/**
+ * Default interactive sash hit-area thickness in pixels.
+ * @ko 기본 분할선(Sash) 히트 영역 두께 (px).
+ */
 export const SASH_THICKNESS = 4;
+
+/**
+ * Width and height of orthogonal sash intersection handles in pixels.
+ * @ko 수평·수직 분할선 교차점(Corner Sash) 핸들의 가로·세로 크기 (px).
+ */
 export const CORNER_SASH_SIZE = 14;
+
+/**
+ * Default tab bar header height in pixels.
+ * @ko 탭 바 헤더의 기본 높이 (px).
+ */
 export const TAB_HEADER_HEIGHT = 40;
 
 const MAX_TREE_DEPTH = 32;
 const MAX_SPLIT_CHILDREN = 32;
 const SCRATCH_STRIDE = MAX_SPLIT_CHILDREN;
 
-/**
- * 고빈도(120fps Sash 리사이즈 등) 실행 구간에서 힙 할당 및 GC 부하를 방지하기 위한
- * 정적 TypedArray 스크래치 버퍼 (트리 깊이별 슬롯 분리)
- */
+// Pre-allocated TypedArray scratch buffers indexed by (depth * SCRATCH_STRIDE + childIdx) to avoid per-frame GC
 const _scratchCollapsedFlags = new Uint8Array(MAX_TREE_DEPTH * SCRATCH_STRIDE);
 const _scratchFixedFlags = new Uint8Array(MAX_TREE_DEPTH * SCRATCH_STRIDE);
 const _scratchAllocatedSizes = new Float64Array(MAX_TREE_DEPTH * SCRATCH_STRIDE);
 const _scratchMinSizes = new Float64Array(MAX_TREE_DEPTH * SCRATCH_STRIDE);
 const _scratchMaxSizes = new Float64Array(MAX_TREE_DEPTH * SCRATCH_STRIDE);
 
+/**
+ * Creates a reusable `SolvedGeometry` buffer backed by prototype-free dictionary maps.
+ * @ko 프로토타입 없는 맵 기반의 재사용 가능한 `SolvedGeometry` 결과 버퍼를 생성합니다.
+ *
+ * @returns Empty solved geometry buffer ready for in-place reuse across resize frames.
+ * @ko @returns 리사이즈 프레임 간 인플레이스 재사용이 가능한 빈 기하 결과 버퍼.
+ */
 export function createSolvedGeometryBuffer(): SolvedGeometry {
   return {
     nodeRects: Object.create(null),
@@ -64,6 +82,34 @@ function setOrMutateRect(
   }
 }
 
+/**
+ * Solves pixel-exact layout geometry for all split nodes, groups, views, sashes, drawers, and floating windows.
+ * @ko 모든 분할 노드, 그룹, 뷰, 새시, 드로어 및 플로팅 창의 픽셀 단위 기하 좌표를 계산합니다.
+ *
+ * @remarks
+ * Mutates `targetBuffer` in place when provided and writes intermediate child ratios into static TypedArray scratch buffers to prevent per-frame heap allocations on 120fps resize hot paths.
+ * @ko @remarks
+ * `targetBuffer`가 전달되면 결과를 인플레이스로 갱신하며, 120fps 리사이즈 구간에서 정적 TypedArray 스크래치 버퍼를 재사용하여 매 프레임 힙 할당과 GC 끊김을 차단합니다.
+ *
+ * @param rootNode - Normalized root layout node, or `null`.
+ * @ko @param rootNode - 정규화된 루트 레이아웃 노드 또는 `null`.
+ * @param containerRect - Bounding pixel rectangle of the workbench container.
+ * @ko @param containerRect - 워크벤치 컨테이너의 픽셀 경계 사각형.
+ * @param targetBuffer - Optional reusable geometry buffer mutated in place.
+ * @ko @param targetBuffer - 인플레이스로 재사용할 선택적 기하 결과 버퍼.
+ * @param maximizedGroupId - Optional ID of a currently maximized docked group.
+ * @ko @param maximizedGroupId - 현재 최대화된 도킹 그룹의 ID.
+ * @param islandGap - Visual gap in pixels between island groups (`0` for flush borders).
+ * @ko @param islandGap - 아일랜드 그룹 간 시각적 간격 (px, 밀착 경계일 경우 `0`).
+ * @param floatingGroups - Optional list of floating window groups to project into `viewRects`.
+ * @ko @param floatingGroups - `viewRects`에 투영할 플로팅 창 그룹 목록.
+ * @param edgeDrawerSlots - Optional map indicating which edge slots behave as overlay drawers.
+ * @ko @param edgeDrawerSlots - 오버레이 드로어로 동작하는 가장자리 슬롯 표시 맵.
+ * @param viewsMap - Optional view specification map used to enforce active view min/max constraints.
+ * @ko @param viewsMap - 활성 뷰의 최소/최대 크기 제약을 반영하기 위한 뷰 명세 맵.
+ * @returns Solved pixel geometry snapshot (`targetBuffer` when supplied).
+ * @ko @returns 계산된 픽셀 기하 좌표 결과 (`targetBuffer` 제공 시 동일 참조 반환).
+ */
 export function solveLayoutGeometry(
   rootNode: LayoutNode | null | undefined,
   containerRect: Rect,
@@ -89,6 +135,7 @@ export function solveLayoutGeometry(
   const sashes = out.sashes;
   const intersections = out.intersections;
 
+  // Reset view visibility flags in place before re-projecting active docked, drawer, and floating views
   if (reuseInPlace) {
     for (const viewId in viewRects) {
       viewRects[viewId].visible = false;
@@ -102,7 +149,7 @@ export function solveLayoutGeometry(
   const gapInset = islandGap > 0 ? Math.max(1, Math.round(islandGap * 0.5)) : 0;
 
   function projectFloatingGroups(): void {
-    // SPEC 10, SPEC 47, SPEC 56: Zero-Unmount 플로팅 그룹의 활성 뷰 좌표를 단일 뷰 포털로 투영 (그리드 최대화 중에도 플로팅 창 컨텐츠 유지)
+
     if (!floatingGroups || floatingGroups.length === 0) return;
     for (let i = 0; i < floatingGroups.length; i++) {
       const fg = floatingGroups[i];
@@ -160,6 +207,7 @@ export function solveLayoutGeometry(
     return false;
   }
 
+  // Fast-path maximized group projection: expand target group to container bounds and suppress grid sashes
   if (maximizedGroupId && rootNode && hasGroupInTree(rootNode, maximizedGroupId)) {
     function traverseMaximized(node: LayoutNode): void {
       if (node.type === 'group') {
@@ -271,7 +319,6 @@ export function solveLayoutGeometry(
           width <= 1 ||
           height <= 1);
 
-      // 아일랜드 간격(islandGap) 적용: 그룹 외곽을 gapInset만큼 안쪽으로 수축하여 떠 있는 Island 시각 효과 부여
       const gTop = !isCollapsed && gapInset > 0 ? top + gapInset : top;
       const gLeft = !isCollapsed && gapInset > 0 ? left + gapInset : left;
       const gWidth =
@@ -390,8 +437,6 @@ export function solveLayoutGeometry(
     let allocatedSum = 0;
     let fixedAllocatedSum = 0;
 
-    // SPEC 13 & SPEC 46 Pass 1:
-    // - 혼합(Fixed + Flex) 구성일 경우 fixed 노드에 먼저 픽셀 크기(size)를 할당하고, 남은 공간을 flex 노드들에 비례 배분
     for (let i = 0; i < childCount; i++) {
       const slot = baseOffset + i;
       if (_scratchCollapsedFlags[slot] === 1) {
@@ -459,7 +504,7 @@ export function solveLayoutGeometry(
       allocatedSum += computed;
     }
 
-    // SPEC 13 & SPEC 46 Pass 2: minSize/maxSize 클램핑 과부족 재분배 (혼합 모드에서는 Flex 자식이 우선 흡수)
+    // Two-pass slack redistribution reconciles clamped min/max deficits while respecting fixed-size siblings
     for (let pass = 0; pass < 2; pass++) {
       const diff = totalSpace - allocatedSum;
       if (diff > 0.5) {
@@ -538,7 +583,6 @@ export function solveLayoutGeometry(
       }
     }
 
-    // SPEC 13 Pass 3: 정수 픽셀 반올림 및 서브픽셀 잔여 오차(±1~2px) 정렬
     let roundedSum = 0;
     for (let i = 0; i < childCount; i++) {
       const slot = baseOffset + i;
@@ -548,6 +592,7 @@ export function solveLayoutGeometry(
       roundedSum += r;
     }
 
+    // Absorb sub-pixel rounding remainder into the last eligible sibling without violating min/max bounds
     const remainder = totalSpace - roundedSum;
     if (remainder !== 0 && lastActiveIdx !== -1) {
       let targetIdx = -1;
@@ -664,7 +709,7 @@ export function solveLayoutGeometry(
     sashes.length = sashCount;
   }
 
-  // SPEC 09: 수평/수직 Sash 직교 교차점(2D Corner Intersection) Zero-Allocation 자동 감지
+  // Detect orthogonal sash crossings to emit 2D corner resize handles
   let intersectionCount = 0;
   const halfCorner = CORNER_SASH_SIZE * 0.5;
   const tolerance = 6;
@@ -725,7 +770,7 @@ export function solveLayoutGeometry(
     intersections.length = intersectionCount;
   }
 
-  // SPEC 34 & SPEC 37: Slide-Over Edge Drawer 오버레이 기하학 투영 (CenterStage 0px 리사이즈 보장 & 상하단 동시 드로어 분할 지원)
+  // Project unpinned edge-slot groups as overlay drawers anchored to container edges
   if (rootNode && edgeDrawerSlots) {
     let leftTopNode: LayoutNode | null = null;
     let leftBottomNode: LayoutNode | null = null;

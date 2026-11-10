@@ -1,8 +1,4 @@
-/* ============================================================================
- * RedDokia Library Standalone Stylesheet (SPEC 27 & SPEC 39: Zero-Tailwind Pure CSS)
- * - 외부 호스트 애플리케이션의 html, body, #root 전역 스타일 및 유틸리티 네임스페이스(.flex, .hidden, .border 등)를
- *   단 1줄도 오염시키지 않는 100% 독립 .rd-* / .reddokia-* 스코프 스타일시트입니다.
- * ============================================================================ */
+/* RedDokia Core Stylesheet Entrypoint */
 
 @import "../themes/themes.css";
 @import "./rd-shell.css";

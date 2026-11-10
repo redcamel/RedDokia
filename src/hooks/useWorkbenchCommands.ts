@@ -12,6 +12,10 @@ import type {
 } from '../types';
 import { compileLayoutSchema } from '../core/treeOps';
 
+/**
+ * Parameters for the {@link useWorkbenchCommands} hook.
+ * @ko {@link useWorkbenchCommands} 훅에 전달되는 파라미터 인터페이스입니다.
+ */
 export interface UseWorkbenchCommandsParams {
   viewIds: string[];
   views: Record<string, RedDokiaViewSpec>;
@@ -20,6 +24,10 @@ export interface UseWorkbenchCommandsParams {
   themeList: RedDokiaTheme[];
   presets?: RedDokiaLayoutPreset[];
   defaultLayout: RedDokiaLayoutSchema;
+  /**
+   * Additional host-defined commands appended to the built-in command palette registry.
+   * @ko 내장 커맨드 팔레트 목록 뒤에 추가할 호스트 애플리케이션 정의 명령어 배열입니다.
+   */
   externalCommands?: RedDokiaCommandItem[];
   commandQuery: string;
   localeStrings?: RedDokiaLocaleStrings;
@@ -39,7 +47,13 @@ export interface UseWorkbenchCommandsParams {
 }
 
 /**
- * SPEC 31: 커맨드 팔레트(`Ctrl+K`) 명령어 목록 생성 및 검색어 필터링 전담 훅
+ * Builds and filters the command palette registry from registered views, layout actions, themes, presets, and custom commands.
+ * @ko 등록된 뷰, 레이아웃 제어 액션, 테마, 프리셋 및 외부 커스텀 명령어를 조합하여 커맨드 팔레트 목록을 생성하고 검색어로 필터링하는 훅입니다.
+ *
+ * @param params - Registered views, themes, presets, search query, and workbench action callbacks.
+ * @ko @param params - 뷰, 테마, 프리셋, 현재 검색 쿼리 및 워크벤치 제어 콜백 객체입니다.
+ * @returns The full command list and the query-filtered command list.
+ * @ko @returns 전체 명령어 배열(`allCommands`)과 검색어로 필터링된 명령어 배열(`filteredCommands`)을 반환합니다.
  */
 export function useWorkbenchCommands({
   viewIds,

@@ -15,7 +15,7 @@ import type {
   RedDokiaPopoutWindow
 } from '../../types';
 
-describe('Phase 11 (SPEC 67): Popout-Layout Reconciliation, Atomic Multi-Tab Dock-Back & Status Bar Badge', () => {
+describe('Phase 11: Popout-Layout Reconciliation, Atomic Multi-Tab Dock-Back & Status Bar Badge', () => {
   it('reconciles popoutWindows against rootGrid and floatingGroups when Undo/Import/Preset restores views to main layout', () => {
     const schema: RedDokiaLayoutSchema = {
       type: 'row',
@@ -59,14 +59,11 @@ describe('Phase 11 (SPEC 67): Popout-Layout Reconciliation, Atomic Multi-Tab Doc
       ['v_still_popped']
     );
 
-    // 'pop-2' was completely restored to floatingGroups so it is removed;
-    // 'pop-1' had 'v_restored' restored to rootGrid so only 'v_still_popped' remains in 'pop-1'
     expect(reconciled.length).toBe(1);
     expect(reconciled[0].id).toBe('pop-1');
     expect(reconciled[0].viewId).toBe('v_still_popped');
     expect(reconciled[0].views).toEqual(['v_still_popped']);
 
-    // Calling reconcile again when no conflict exists returns the exact same array reference (Zero-Allocation no-op)
     const secondPass = reconcilePopoutWindowsWithLayout(
       reconciled,
       rootGrid,
@@ -93,7 +90,7 @@ describe('Phase 11 (SPEC 67): Popout-Layout Reconciliation, Atomic Multi-Tab Doc
     };
 
     const history = new LayoutHistoryManager(20);
-    // Simulate atomic multi-tab dock-back of ['v2', 'v3', 'v4']
+
     history.push(initialState);
 
     let nextRoot = initialState.rootGrid;
@@ -115,7 +112,6 @@ describe('Phase 11 (SPEC 67): Popout-Layout Reconciliation, Atomic Multi-Tab Doc
       rootGrid: nextRoot
     };
 
-    // Single undo immediately restores initialState (with only 'v1') instead of 3 intermediate steps
     const undone = history.undo(afterDockBackState);
     expect(undone).not.toBeNull();
     expect(JSON.stringify(undone?.rootGrid)).toContain('v1');

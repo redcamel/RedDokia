@@ -48,10 +48,6 @@ const REPO_FILES: RepoFileItem[] = [
   }
 ];
 
-// ============================================================================
-// Static Module-Level Styles (Zero-Allocation per Render)
-// ============================================================================
-
 const PANEL_SURFACE_STYLE: React.CSSProperties = {
   height: '100%',
   overflow: 'auto',

@@ -17,10 +17,7 @@ const MIME_MAP: Record<string, string> = {
   '.woff2': 'font/woff2'
 };
 
-/**
- * 개발 서버(http://localhost:5173)에서 /docs/ 경로 요청 시
- * 빌드된 docs/.vitepress/dist 정적 문서를 서빙하는 플러그인
- */
+/** Serves static VitePress docs under `/docs/` during local Vite development. */
 function reddokiaDocsServePlugin() {
   const docsDistDir = path.resolve(import.meta.dirname, 'docs/.vitepress/dist');
 
@@ -74,10 +71,7 @@ function reddokiaDocsServePlugin() {
   };
 }
 
-/**
- * 개발 서버(npm run dev) 실행 중 src/ 폴더 내 라이브러리 파일 변경을 감지하여
- * dist/ 번들을 즉시 재빌드하고 브라우저에 자동 반영하는 Watch 플러그인
- */
+/** Watches `src/` changes during dev, rebuilds `dist/`, and triggers a full browser reload. */
 function reddokiaLibWatchPlugin() {
   const srcDir = path.resolve(import.meta.dirname, 'src');
   const libConfigPath = path.resolve(import.meta.dirname, 'vite.lib.config.ts');

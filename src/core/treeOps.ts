@@ -23,12 +23,18 @@ function createUniqueTreeId(prefix: string): string {
 }
 
 /**
- * 현대적 선언형 레이아웃 스키마(`RedDokiaLayoutSchema`: `row` / `col` / `views`)를
- * 엔진 런타임 정규화 트리(`SplitNode`)로 컴파일합니다.
+ * Compiles a declarative `RedDokiaLayoutSchema` tree into a normalized runtime `SplitNode` hierarchy.
+ * @ko 선언적 `RedDokiaLayoutSchema` 트리를 런타임 실행용 `SplitNode` 계층으로 컴파일합니다.
  *
  * @remarks
- * 사용자는 `id`, `cachedSize`, `emptyBehavior`, `isCenterRootGroup` 같은 내부 엔진 필드를
- * 작성할 필요 없이 순수 재귀 분할 구조만 선언하면 됩니다.
+ * Assigns deterministic IDs, resolves shorthand `row`/`col` split orientations, and guarantees at least one protected center-stage document group exists.
+ * @ko @remarks
+ * 결정론적 ID를 부여하고 `row`/`col` 분할 축 단축 표기를 해석하며, 최소 하나의 보호된 중앙 문서 그룹(`isCenterRootGroup`)이 존재하도록 보장합니다.
+ *
+ * @param schema - Declarative root layout schema definition.
+ * @ko @param schema - 선언적 루트 레이아웃 스키마 정의.
+ * @returns Compiled runtime root split node.
+ * @ko @returns 컴파일된 런타임 루트 분할 노드.
  */
 export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
   let splitSeq = 0;
@@ -146,7 +152,7 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
 
   const root = compileNode(schema, false, true) as SplitNode;
 
-  // 만약 스키마 전체에 centerStage 지정이 없었다면 첫 번째 비-edgeSlot 그룹을 보호 그룹으로 자동 지정
+  // Guarantee a protected CenterRootGroup when the schema omits explicit centerStage flags
   if (!assignedCenterRoot) {
     function markFirstDocGroup(node: LayoutNode): boolean {
       if (node.type === 'group' && !node.edgeSlot) {
@@ -173,6 +179,15 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
   return root;
 }
 
+/**
+ * Deeply clones a layout tree node and its descendant splits, constraints, and view ID arrays.
+ * @ko 레이아웃 트리 노드와 하위 분할 구조, 제약 조건 및 뷰 ID 배열을 깊은 복제합니다.
+ *
+ * @param node - Source split or group node to clone.
+ * @ko @param node - 복제할 원본 분할 또는 그룹 노드.
+ * @returns Isolated structural copy of `node`.
+ * @ko @returns 원본과 참조가 분리된 `node`의 구조적 사본.
+ */
 export function cloneLayoutTree<T extends LayoutNode>(node: T): T {
   if (node.type === 'group') {
     return {
@@ -192,6 +207,22 @@ export function cloneLayoutTree<T extends LayoutNode>(node: T): T {
   } as T;
 }
 
+/**
+ * Checks whether a layout node and its entire subtree occupy zero tiled grid space.
+ * @ko 레이아웃 노드와 그 하위 서브트리 전체가 타일 그리드 공간을 차지하지 않는 접힘 상태인지 확인합니다.
+ *
+ * @remarks
+ * Protected center-stage nodes never report as collapsed, whereas edge-slot groups configured as overlay drawers report collapsed to release tiled grid space.
+ * @ko @remarks
+ * 보호된 중앙 영역 노드는 절대 접힘으로 판정되지 않으며, 오버레이 드로어 모드로 동작하는 가장자리 슬롯 그룹은 타일 그리드 공간을 비우기 위해 접힘으로 간주됩니다.
+ *
+ * @param node - Layout node to inspect.
+ * @ko @param node - 검사할 레이아웃 노드.
+ * @param edgeDrawerSlots - Optional map of edge slots currently rendered as overlay drawers.
+ * @ko @param edgeDrawerSlots - 현재 오버레이 드로어로 렌더링 중인 가장자리 슬롯 맵.
+ * @returns `true` if the node contributes zero tiled span; otherwise `false`.
+ * @ko @returns 노드가 타일 그리드에서 공간을 차지하지 않으면 `true`, 아니면 `false`.
+ */
 export function isSubtreeCollapsed(
   node: LayoutNode | null | undefined,
   edgeDrawerSlots?: Partial<Record<EdgeSlot, boolean>>
@@ -213,7 +244,19 @@ export function isSubtreeCollapsed(
 }
 
 /**
- * 중첩 분할 트리의 축 방향(`horizontal` = 폭, `vertical` = 높이) Bottom-Up 유효 최소 픽셀 크기를 계산합니다 (SPEC 42, Zero-Allocation 재귀).
+ * Computes the effective minimum pixel size of a node along `parentOrientation`, aggregating active child and view constraints.
+ * @ko 부모 분할 축(`parentOrientation`) 기준에서 하위 노드 및 활성 뷰 제약을 종합한 유효 최소 픽셀 크기를 계산합니다.
+ *
+ * @param node - Target split or group node.
+ * @ko @param node - 대상 분할 또는 그룹 노드.
+ * @param parentOrientation - Axis along which the minimum span is measured.
+ * @ko @param parentOrientation - 최소 크기를 측정할 기준 축 방향.
+ * @param viewsMap - Optional view registry used to inspect the active view's `minWidth`/`minHeight`.
+ * @ko @param viewsMap - 활성 뷰의 `minWidth`/`minHeight` 제약을 조회할 선택적 뷰 명세 맵.
+ * @param edgeDrawerSlots - Optional map of edge slots acting as overlay drawers.
+ * @ko @param edgeDrawerSlots - 오버레이 드로어로 동작 중인 가장자리 슬롯 맵.
+ * @returns Effective minimum size in pixels.
+ * @ko @returns 계산된 유효 최소 크기 (px).
  */
 export function getEffectiveMinSize(
   node: LayoutNode,
@@ -265,7 +308,19 @@ export function getEffectiveMinSize(
 }
 
 /**
- * 노드 및 활성 뷰 스펙의 축 방향(`horizontal` = 폭, `vertical` = 높이) 유효 최대 픽셀 크기를 계산합니다 (SPEC 42).
+ * Computes the effective maximum pixel size of a node along `parentOrientation`, clamped at or above its effective minimum size.
+ * @ko 부모 분할 축(`parentOrientation`) 기준의 유효 최대 픽셀 크기를 계산하며, 유효 최소 크기 이상으로 보정합니다.
+ *
+ * @param node - Target split or group node.
+ * @ko @param node - 대상 분할 또는 그룹 노드.
+ * @param parentOrientation - Axis along which the maximum span is measured.
+ * @ko @param parentOrientation - 최대 크기를 측정할 기준 축 방향.
+ * @param viewsMap - Optional view registry used to inspect the active view's `maxWidth`/`maxHeight`.
+ * @ko @param viewsMap - 활성 뷰의 `maxWidth`/`maxHeight` 제약을 조회할 선택적 뷰 명세 맵.
+ * @param edgeDrawerSlots - Optional map of edge slots acting as overlay drawers.
+ * @ko @param edgeDrawerSlots - 오버레이 드로어로 동작 중인 가장자리 슬롯 맵.
+ * @returns Effective maximum size in pixels.
+ * @ko @returns 계산된 유효 최대 크기 (px).
  */
 export function getEffectiveMaxSize(
   node: LayoutNode,
@@ -301,6 +356,13 @@ export function getEffectiveMaxSize(
   return explicitMax < minFloor ? minFloor : explicitMax;
 }
 
+/**
+ * Creates a minimal fallback workbench tree containing a protected center document stage.
+ * @ko 보호된 중앙 문서 영역을 포함하는 최소 구성의 기본 폴백 레이아웃 트리를 생성합니다.
+ *
+ * @returns Normalized fallback root split node.
+ * @ko @returns 정규화된 기본 폴백 루트 분할 노드.
+ */
 export function createFallbackCenterTree(): SplitNode {
   return {
     id: 'root-split',
@@ -344,6 +406,19 @@ export function createFallbackCenterTree(): SplitNode {
   };
 }
 
+/**
+ * Normalizes a layout tree by pruning empty disposable groups, flattening collinear nested splits, and preserving the center stage.
+ * @ko 빈 임시 그룹을 제거하고 동일 축 중첩 분할을 평탄화하며 보호된 중앙 스테이지 불변식을 유지하도록 트리를 정규화합니다.
+ *
+ * @param node - Candidate layout node to normalize.
+ * @ko @param node - 정규화할 대상 레이아웃 노드.
+ * @param isRoot - Whether `node` is the top-level root split.
+ * @ko @param isRoot - `node`가 최상위 루트 분할 노드인지 여부.
+ * @param fallbackFactory - Factory invoked when all root children are pruned.
+ * @ko @param fallbackFactory - 루트의 모든 자식이 제거되었을 때 호출할 폴백 트리 생성 함수.
+ * @returns Normalized layout node, or `null` when a non-root branch is pruned.
+ * @ko @returns 정규화된 레이아웃 노드, 또는 비루트 브랜치가 제거된 경우 `null`.
+ */
 export function normalizeTree(
   node: LayoutNode | null | undefined,
   isRoot = true,
@@ -406,6 +481,7 @@ export function normalizeTree(
     }
   }
 
+  // Preserve Protected CenterStage even when all document tabs are closed
   if (node.id === 'split-editors' || node.isCenterStage) {
     if (nextChildren.length === 0) {
       nextChildren.push({
@@ -451,6 +527,17 @@ export function normalizeTree(
   return { ...node, children: nextChildren };
 }
 
+/**
+ * Toggles the collapsed state of a target split or group node while caching and restoring its previous size.
+ * @ko 대상 분할 또는 그룹 노드의 접힘 상태를 토글하며 이전 크기를 캐시하거나 복원합니다.
+ *
+ * @param root - Current root split node.
+ * @ko @param root - 현재 루트 분할 노드.
+ * @param targetId - Identifier of the split or group node to toggle.
+ * @ko @param targetId - 접힘 상태를 전환할 분할 또는 그룹 노드의 ID.
+ * @returns Cloned root split node with the updated collapse state.
+ * @ko @returns 접힘 상태가 갱신된 복제 루트 분할 노드.
+ */
 export function toggleNodeCollapseInTree(root: SplitNode, targetId: string): SplitNode {
   const clone = cloneLayoutTree(root);
 
@@ -498,6 +585,17 @@ export function toggleNodeCollapseInTree(root: SplitNode, targetId: string): Spl
   return clone;
 }
 
+/**
+ * Toggles the collapsed state of the group assigned to a specific `EdgeSlot`.
+ * @ko 지정된 가장자리 슬롯(`EdgeSlot`)에 할당된 그룹의 접힘 상태를 토글합니다.
+ *
+ * @param root - Current root split node.
+ * @ko @param root - 현재 루트 분할 노드.
+ * @param slot - Target edge slot identifier.
+ * @ko @param slot - 토글할 대상 가장자리 슬롯 식별자.
+ * @returns Updated root split node, or `root` unchanged if the slot is absent.
+ * @ko @returns 갱신된 루트 분할 노드, 또는 해당 슬롯 그룹이 없으면 원본 `root`.
+ */
 export function toggleEdgeSlotInTree(root: SplitNode, slot: EdgeSlot): SplitNode {
   const scanned = scanEdgeGroups(root);
   const slotMap: Record<EdgeSlot, GroupNode | null> = {
@@ -513,9 +611,17 @@ export function toggleEdgeSlotInTree(root: SplitNode, slot: EdgeSlot): SplitNode
 }
 
 /**
- * SPEC 51: EdgeBar(좌·우·하단 스트라이프)에서 특정 뷰 아이콘(`viewId`)을 클릭했을 때:
- * 1) 대상 그룹(`groupId`)이나 부모 컬럼이 접혀 있거나(`collapsed`), 현재 활성 뷰가 `viewId`가 아니면 → 패널을 펼치고 `activeViewId = viewId`로 즉시 전환합니다.
- * 2) 이미 펼쳐져 있고 `activeViewId === viewId`이면 → 패널을 토글하여 접습니다.
+ * Activates a view inside an edge group, or collapses the group when clicking the already active visible view.
+ * @ko 가장자리 그룹 내 특정 뷰를 활성화하거나, 이미 표시 중인 활성 뷰를 다시 선택했을 때 그룹을 접습니다.
+ *
+ * @param root - Current root split node.
+ * @ko @param root - 현재 루트 분할 노드.
+ * @param groupId - Target edge group identifier.
+ * @ko @param groupId - 대상 가장자리 그룹 ID.
+ * @param viewId - View identifier clicked in the activity bar.
+ * @ko @param viewId - 액티비티 바에서 선택된 뷰 ID.
+ * @returns Cloned root split node reflecting the activated or collapsed edge group.
+ * @ko @returns 활성화 또는 접힘 처리가 반영된 복제 루트 분할 노드.
  */
 export function activateOrToggleEdgeViewInTree(
   root: SplitNode,
@@ -557,6 +663,23 @@ export function activateOrToggleEdgeViewInTree(
   return clone;
 }
 
+/**
+ * Opens or focuses a view inside an existing group, a preferred target group, or the primary document group.
+ * @ko 뷰가 이미 열려 있으면 포커스하고, 없으면 선호 그룹 또는 기본 문서 그룹에 추가하여 활성화합니다.
+ *
+ * @param root - Current root split node.
+ * @ko @param root - 현재 루트 분할 노드.
+ * @param viewId - Identifier of the view to open or focus.
+ * @ko @param viewId - 열거나 포커스할 뷰 ID.
+ * @param fallbackFactory - Optional fallback root tree factory used during normalization.
+ * @ko @param fallbackFactory - 정규화 시 사용할 선택적 폴백 루트 트리 팩토리.
+ * @param preferredGroupId - Optional preferred destination group ID.
+ * @ko @param preferredGroupId - 우선 배치할 대상 그룹 ID.
+ * @param replacePreviewViewIds - Optional set of transient preview view IDs eligible for in-place replacement.
+ * @ko @param replacePreviewViewIds - 제자리 교체 대상인 임시 프리뷰 뷰 ID 집합.
+ * @returns Updated root grid, resolved active group ID, and any replaced preview view ID.
+ * @ko @returns 갱신된 루트 그리드, 활성화된 그룹 ID 및 교체된 프리뷰 뷰 ID 결과 객체.
+ */
 export function openViewInDocumentGroupInTree(
   root: SplitNode,
   viewId: string,
@@ -642,8 +765,17 @@ export function openViewInDocumentGroupInTree(
 }
 
 /**
- * 그룹에서 활성 탭이 닫혔을 때 MRU(Most Recently Used) 포커스 히스토리 스택을 우선 조회하여
- * 다음 활성 탭 ID를 결정하고, 일치하는 탭이 없으면 인접 인덱스 탭으로 폴백합니다 (SPEC 41).
+ * Selects the next active view ID from `remainingViews` using most-recently-used (MRU) priority with positional fallback.
+ * @ko 남은 뷰 목록(`remainingViews`)에서 최근 사용 이력(MRU)을 우선 적용하고 없으면 인접 인덱스로 다음 활성 뷰를 결정합니다.
+ *
+ * @param remainingViews - Remaining view IDs in the group after closing tab(s).
+ * @ko @param remainingViews - 탭 닫기 이후 그룹에 남아 있는 뷰 ID 배열.
+ * @param fallbackIdx - Positional index fallback when no MRU match exists.
+ * @ko @param fallbackIdx - MRU 일치 항목이 없을 때 사용할 기준 인덱스.
+ * @param mruViewIds - Optional MRU-ordered view ID list (most recent first).
+ * @ko @param mruViewIds - 최신순으로 정렬된 선택적 MRU 뷰 ID 목록.
+ * @returns Resolved next active view ID, or `null` when no views remain.
+ * @ko @returns 결정된 다음 활성 뷰 ID, 또는 남은 뷰가 없으면 `null`.
  */
 export function resolveNextActiveViewByMru(
   remainingViews: readonly string[],
@@ -663,6 +795,21 @@ export function resolveNextActiveViewByMru(
   return remainingViews[clamped] || remainingViews[0] || null;
 }
 
+/**
+ * Removes a view by ID from whichever group hosts it, updating the active tab via MRU and normalizing the tree.
+ * @ko 트리 내 그룹에서 지정된 뷰 ID를 닫고 MRU 기준으로 다음 활성 탭을 선택한 뒤 트리를 정규화합니다.
+ *
+ * @param root - Current root split node.
+ * @ko @param root - 현재 루트 분할 노드.
+ * @param viewId - View identifier to close.
+ * @ko @param viewId - 닫을 대상 뷰 ID.
+ * @param fallbackFactory - Optional fallback root tree factory.
+ * @ko @param fallbackFactory - 선택적 폴백 루트 트리 팩토리.
+ * @param mruViewIds - Optional MRU-ordered view ID list for next-tab selection.
+ * @ko @param mruViewIds - 다음 활성 탭 결정에 사용할 선택적 MRU 뷰 ID 목록.
+ * @returns Normalized root split node after removing `viewId`.
+ * @ko @returns `viewId` 제거 및 정규화가 완료된 루트 분할 노드.
+ */
 export function closeViewByIdInTree(
   root: SplitNode,
   viewId: string,
@@ -696,8 +843,21 @@ export function closeViewByIdInTree(
 }
 
 /**
- * 지정한 그룹 내에서 특정 뷰(`keepViewId`) 및 보호된 뷰(`protectedViewIds`: 고정 탭/닫기 불가 탭)를
- * 제외한 나머지 탭들을 모두 닫습니다.
+ * Closes all views in a group except `keepViewId` and any protected (e.g. pinned) views.
+ * @ko 지정된 그룹에서 `keepViewId`와 보호된(고정된) 뷰를 제외한 나머지 탭을 모두 닫습니다.
+ *
+ * @param root - Current root split node.
+ * @ko @param root - 현재 루트 분할 노드.
+ * @param groupId - Target group identifier.
+ * @ko @param groupId - 대상 그룹 ID.
+ * @param keepViewId - View identifier to keep open and active.
+ * @ko @param keepViewId - 열린 상태로 유지하고 활성화할 기준 뷰 ID.
+ * @param fallbackFactory - Optional fallback root tree factory.
+ * @ko @param fallbackFactory - 선택적 폴백 루트 트리 팩토리.
+ * @param protectedViewIds - Optional set of pinned or non-closable view IDs to preserve.
+ * @ko @param protectedViewIds - 닫지 않고 보존할 고정/보호 뷰 ID 집합.
+ * @returns Normalized root split node.
+ * @ko @returns 정규화된 루트 분할 노드.
  */
 export function closeOtherViewsInGroupInTree(
   root: SplitNode,
@@ -736,7 +896,23 @@ export function closeOtherViewsInGroupInTree(
 }
 
 /**
- * 지정한 그룹 내에서 기준 탭(`pivotViewId`)의 오른쪽에 위치한 닫기 가능한 모든 탭을 일괄 닫습니다 (SPEC 41).
+ * Closes all unprotected views positioned to the right of `pivotViewId` inside a group.
+ * @ko 그룹 내에서 기준 탭(`pivotViewId`)의 오른쪽에 위치한 비보호 탭들을 모두 닫습니다.
+ *
+ * @param root - Current root split node.
+ * @ko @param root - 현재 루트 분할 노드.
+ * @param groupId - Target group identifier.
+ * @ko @param groupId - 대상 그룹 ID.
+ * @param pivotViewId - Reference view ID whose right-hand siblings are closed.
+ * @ko @param pivotViewId - 우측 탭 닫기의 기준이 되는 피벗 뷰 ID.
+ * @param fallbackFactory - Optional fallback root tree factory.
+ * @ko @param fallbackFactory - 선택적 폴백 루트 트리 팩토리.
+ * @param protectedViewIds - Optional set of pinned or protected view IDs to preserve.
+ * @ko @param protectedViewIds - 닫지 않고 보존할 고정/보호 뷰 ID 집합.
+ * @param mruViewIds - Optional MRU-ordered view ID list for fallback active tab resolution.
+ * @ko @param mruViewIds - 활성 탭 재선정에 사용할 선택적 MRU 뷰 ID 목록.
+ * @returns Normalized root split node.
+ * @ko @returns 정규화된 루트 분할 노드.
  */
 export function closeViewsToRightInGroupInTree(
   root: SplitNode,
@@ -784,7 +960,21 @@ export function closeViewsToRightInGroupInTree(
 }
 
 /**
- * 지정한 그룹 내에서 미저장(`dirty: true`) 상태가 아닌 저장 완료된 모든 탭을 일괄 닫습니다 (`keepViewIds`: `dirty || pinned || closable === false`, SPEC 41).
+ * Closes all clean (saved) views in a group while preserving dirty or pinned views listed in `keepViewIds`.
+ * @ko 그룹 내에서 `keepViewIds`(수정됨 또는 고정됨)에 포함되지 않은 저장 완료 탭들을 모두 닫습니다.
+ *
+ * @param root - Current root split node.
+ * @ko @param root - 현재 루트 분할 노드.
+ * @param groupId - Target group identifier.
+ * @ko @param groupId - 대상 그룹 ID.
+ * @param fallbackFactory - Optional fallback root tree factory.
+ * @ko @param fallbackFactory - 선택적 폴백 루트 트리 팩토리.
+ * @param keepViewIds - Optional set of dirty, pinned, or non-closable view IDs to retain.
+ * @ko @param keepViewIds - 열린 상태로 유지할 수정됨/고정/닫기 불가 뷰 ID 집합.
+ * @param mruViewIds - Optional MRU-ordered view ID list for next active view selection.
+ * @ko @param mruViewIds - 다음 활성 뷰 선정에 사용할 선택적 MRU 뷰 ID 목록.
+ * @returns Normalized root split node.
+ * @ko @returns 정규화된 루트 분할 노드.
  */
 export function closeSavedViewsInGroupInTree(
   root: SplitNode,
@@ -827,7 +1017,21 @@ export function closeSavedViewsInGroupInTree(
 }
 
 /**
- * 지정한 그룹 내에서 보호된 탭(`pinned` / `closable === false`)을 제외한 모든 탭을 일괄 닫습니다 (SPEC 41).
+ * Closes all closable views in a group while retaining any `protectedViewIds`.
+ * @ko 보호된 뷰(`protectedViewIds`)를 제외하고 그룹 내의 닫을 수 있는 모든 뷰를 닫습니다.
+ *
+ * @param root - Current root split node.
+ * @ko @param root - 현재 루트 분할 노드.
+ * @param groupId - Target group identifier.
+ * @ko @param groupId - 대상 그룹 ID.
+ * @param fallbackFactory - Optional fallback root tree factory.
+ * @ko @param fallbackFactory - 선택적 폴백 루트 트리 팩토리.
+ * @param protectedViewIds - Optional set of protected view IDs to retain.
+ * @ko @param protectedViewIds - 닫지 않고 유지할 보호 뷰 ID 집합.
+ * @param mruViewIds - Optional MRU-ordered view ID list for fallback active view selection.
+ * @ko @param mruViewIds - 남은 보호 탭 중 활성 뷰 선정에 사용할 선택적 MRU 뷰 ID 목록.
+ * @returns Normalized root split node.
+ * @ko @returns 정규화된 루트 분할 노드.
  */
 export function closeAllViewsInGroupInTree(
   root: SplitNode,
@@ -845,6 +1049,25 @@ export function closeAllViewsInGroupInTree(
   );
 }
 
+/**
+ * Docks a view into `targetGroupId` either as a center tab or by splitting the target group along `zone`.
+ * @ko 뷰를 대상 그룹(`targetGroupId`)의 중앙 탭으로 병합하거나 지정된 `zone` 방향으로 그룹을 분할하여 도킹합니다.
+ *
+ * @param root - Current root split node.
+ * @ko @param root - 현재 루트 분할 노드.
+ * @param viewId - View identifier being docked.
+ * @ko @param viewId - 도킹할 뷰 ID.
+ * @param targetGroupId - Destination group identifier.
+ * @ko @param targetGroupId - 도킹 대상 그룹 ID.
+ * @param zone - Drop zone relative to `targetGroupId` (`center`, `left`, `right`, `top`, `bottom`).
+ * @ko @param zone - 대상 그룹 기준 드롭 영역 (`center`, `left`, `right`, `top`, `bottom`).
+ * @param defaultRole - Role assigned when creating a new split group.
+ * @ko @param defaultRole - 분할로 새 그룹 생성 시 부여할 기본 역할.
+ * @param fallbackFactory - Optional fallback root tree factory.
+ * @ko @param fallbackFactory - 선택적 폴백 루트 트리 팩토리.
+ * @returns Normalized root grid and the resulting active group ID.
+ * @ko @returns 정규화된 루트 그리드와 도킹 결과 활성 그룹 ID.
+ */
 export function dockViewToTargetInTree(
   root: SplitNode,
   viewId: string,
@@ -948,6 +1171,21 @@ export function dockViewToTargetInTree(
   };
 }
 
+/**
+ * Docks a view into a named workbench `EdgeSlot`, creating the edge group or side column split if needed.
+ * @ko 뷰를 지정된 워크벤치 가장자리 슬롯(`EdgeSlot`)에 도킹하며, 필요 시 슬롯 그룹이나 측면 컬럼 분할을 생성합니다.
+ *
+ * @param root - Current root split node.
+ * @ko @param root - 현재 루트 분할 노드.
+ * @param viewId - View identifier to dock into the edge slot.
+ * @ko @param viewId - 가장자리 슬롯에 도킹할 뷰 ID.
+ * @param slot - Destination edge slot (`left-top`, `left-bottom`, `right-top`, `right-bottom`, `bottom`).
+ * @ko @param slot - 대상 가장자리 슬롯 식별자.
+ * @param fallbackFactory - Optional fallback root tree factory.
+ * @ko @param fallbackFactory - 선택적 폴백 루트 트리 팩토리.
+ * @returns Normalized root grid and the edge group ID hosting `viewId`.
+ * @ko @returns 정규화된 루트 그리드와 `viewId`가 배치된 가장자리 그룹 ID.
+ */
 export function dockViewToEdgeSlotInTree(
   root: SplitNode,
   viewId: string,
@@ -1136,8 +1374,21 @@ export function dockViewToEdgeSlotInTree(
 }
 
 /**
- * 워크벤치 컨테이너의 최외곽 테두리(`left` | `right` | `top` | `bottom`)로 탭을 드롭했을 때
- * 전체 폭 또는 전체 높이를 가로지르는 루트 레벨 분할 패널로 도킹합니다.
+ * Docks a view along the outer perimeter of the root container (`left`, `right`, `top`, or `bottom`).
+ * @ko 워크벤치 루트 컨테이너의 최외곽 가장자리(`left`, `right`, `top`, `bottom`)에 새 그룹을 생성하여 뷰를 도킹합니다.
+ *
+ * @param root - Current root split node.
+ * @ko @param root - 현재 루트 분할 노드.
+ * @param viewId - View identifier to dock at the root edge.
+ * @ko @param viewId - 루트 외곽에 도킹할 뷰 ID.
+ * @param zone - Outer root perimeter zone (`left`, `right`, `top`, `bottom`).
+ * @ko @param zone - 루트 외곽 드롭 방향 (`left`, `right`, `top`, `bottom`).
+ * @param defaultRole - Role assigned to the newly created outer group.
+ * @ko @param defaultRole - 새로 생성되는 외곽 그룹의 기본 역할.
+ * @param fallbackFactory - Optional fallback root tree factory.
+ * @ko @param fallbackFactory - 선택적 폴백 루트 트리 팩토리.
+ * @returns Normalized root grid and the active outer group ID.
+ * @ko @returns 정규화된 루트 그리드와 활성 외곽 그룹 ID.
  */
 export function dockViewToRootEdgeInTree(
   root: SplitNode,
@@ -1146,7 +1397,7 @@ export function dockViewToRootEdgeInTree(
   defaultRole: GroupRole = 'any',
   fallbackFactory?: () => SplitNode
 ): { rootGrid: SplitNode; activeGroupId: string } {
-  // 자체 단일 그룹 루트 분할 방지 (Self-Split No-Op Guard)
+
   let sourceGroup: GroupNode | null = null;
   let activeGroupCount = 0;
   function inspectGroups(node: LayoutNode) {
@@ -1259,8 +1510,23 @@ export function dockViewToRootEdgeInTree(
 }
 
 /**
- * 같은 그룹 내 탭 순서를 변경하거나, 다른 그룹의 탭 바 특정 인덱스(`targetIndex`)로 뷰를 이동합니다.
- * `pinnedViewIds`가 제공되면 고정 탭은 좌측 고정 영역 내로, 일반 탭은 일반 영역 내로 삽입 인덱스를 자동 클램핑합니다.
+ * Moves or reorders a view to `targetIndex` inside `targetGroupId` while enforcing pinned-tab partition boundaries.
+ * @ko 고정 탭(Pinned Tab) 영역 경계를 유지하면서 뷰를 대상 그룹(`targetGroupId`)의 `targetIndex` 위치로 이동·재배열합니다.
+ *
+ * @param root - Current root split node.
+ * @ko @param root - 현재 루트 분할 노드.
+ * @param targetGroupId - Destination group identifier.
+ * @ko @param targetGroupId - 대상 그룹 ID.
+ * @param viewId - View identifier to insert or reorder.
+ * @ko @param viewId - 이동 또는 순서를 변경할 뷰 ID.
+ * @param targetIndex - Desired insertion index in the group's tab bar.
+ * @ko @param targetIndex - 탭 바 내 희망 삽입 인덱스.
+ * @param fallbackFactory - Optional fallback root tree factory.
+ * @ko @param fallbackFactory - 선택적 폴백 루트 트리 팩토리.
+ * @param pinnedViewIds - Optional set of pinned view IDs kept at the leading edge of each tab bar.
+ * @ko @param pinnedViewIds - 탭 바 앞쪽에 고정되는 핀 설정 뷰 ID 집합.
+ * @returns Normalized root split node.
+ * @ko @returns 정규화된 루트 분할 노드.
  */
 export function reorderGroupViewInTree(
   root: SplitNode,
@@ -1294,6 +1560,7 @@ export function reorderGroupViewInTree(
     if (node.type === 'group' && node.id === targetGroupId) {
       let minIdx = 0;
       let maxIdx = node.views.length;
+      // Enforce pinned-tab partition so pinned tabs stay ahead of unpinned tabs
       if (pinnedViewIds) {
         let pinnedCount = 0;
         for (let i = 0; i < node.views.length; i++) {
@@ -1326,6 +1593,17 @@ export function reorderGroupViewInTree(
   return (normalizeTree(clone, true, fallbackFactory) as SplitNode) || clone;
 }
 
+/**
+ * Resets all children of `splitId` to equal relative weights (`1000 / count`) and uncollapses non-empty siblings.
+ * @ko 지정된 분할 노드(`splitId`)의 모든 자식 크기를 균등 비율(`1000 / count`)로 초기화하고 비어 있지 않은 형제를 펼칩니다.
+ *
+ * @param root - Current root split node.
+ * @ko @param root - 현재 루트 분할 노드.
+ * @param splitId - Identifier of the split container to equalize.
+ * @ko @param splitId - 자식 크기를 균등화할 분할 컨테이너 ID.
+ * @returns Cloned root split node with equalized child weights.
+ * @ko @returns 자식 비율이 균등화된 복제 루트 분할 노드.
+ */
 export function equalizeSplitChildrenInTree(root: SplitNode, splitId: string): SplitNode {
   const clone = cloneLayoutTree(root);
 
@@ -1359,6 +1637,15 @@ export function equalizeSplitChildrenInTree(root: SplitNode, splitId: string): S
   return clone;
 }
 
+/**
+ * Scans the layout tree to locate all edge-slot groups, side columns, and their aggregate visibility flags.
+ * @ko 레이아웃 트리를 순회하여 모든 가장자리 슬롯 그룹, 좌우 컬럼 분할 노드 및 가시성 상태를 수집합니다.
+ *
+ * @param root - Root split node to scan.
+ * @ko @param root - 스캔할 루트 분할 노드.
+ * @returns Edge group references and left/right sidebar visibility summary.
+ * @ko @returns 가장자리 그룹 참조와 좌우 사이드바 가시성 요약 객체.
+ */
 export function scanEdgeGroups(root: SplitNode): EdgeGroupsScanResult {
   const result: EdgeGroupsScanResult = {
     leftCol: null,
@@ -1408,6 +1695,17 @@ export function scanEdgeGroups(root: SplitNode): EdgeGroupsScanResult {
   return result;
 }
 
+/**
+ * Parses and normalizes a serialized `SplitNode` JSON string, returning `null` if malformed.
+ * @ko 직렬화된 `SplitNode` JSON 문자열을 파싱 및 정규화하며, 형식이 잘못된 경우 `null`을 반환합니다.
+ *
+ * @param rawJson - Raw JSON string representing a root split node.
+ * @ko @param rawJson - 루트 분할 노드를 나타내는 원시 JSON 문자열.
+ * @param fallbackFactory - Factory used if normalization prunes all children.
+ * @ko @param fallbackFactory - 정규화 결과 모든 자식이 제거될 때 사용할 폴백 팩토리.
+ * @returns Normalized root split node, or `null` on invalid JSON or root type.
+ * @ko @returns 정규화된 루트 분할 노드, 또는 유효하지 않은 입력일 경우 `null`.
+ */
 export function deserializeLayoutTree(
   rawJson: string,
   fallbackFactory: () => SplitNode = createFallbackCenterTree
@@ -1425,8 +1723,17 @@ export function deserializeLayoutTree(
 }
 
 /**
- * 복원된 레이아웃 트리에서 현재 레지스트리에 더 이상 존재하지 않는 고아 뷰(Orphan View) ID를 제거하고,
- * 활성 탭(`activeViewId`)과 빈 그룹을 안전하게 재정규화합니다.
+ * Reconciles a restored layout tree against `validViewIds`, deduplicating tabs and pruning unknown view references.
+ * @ko 복원된 레이아웃 트리를 유효한 뷰 목록(`validViewIds`)과 대조하여 중복 탭과 미등록 고아 뷰 참조를 제거합니다.
+ *
+ * @param root - Restored root split node prior to view validation.
+ * @ko @param root - 뷰 유효성 검증 전의 복원된 루트 분할 노드.
+ * @param validViewIds - Set of currently registered and restorable view IDs.
+ * @ko @param validViewIds - 현재 등록되어 복원 가능한 유효 뷰 ID 집합.
+ * @param fallbackFactory - Factory invoked when reconciliation leaves the tree empty.
+ * @ko @param fallbackFactory - 정합성 보정 후 트리가 비어 있을 때 호출할 폴백 팩토리.
+ * @returns Reconciled and normalized root split node.
+ * @ko @returns 정합성 보정 및 정규화가 완료된 루트 분할 노드.
  */
 export function reconcileRestoredTree(
   root: SplitNode,
@@ -1461,8 +1768,17 @@ export function reconcileRestoredTree(
 }
 
 /**
- * 두 그룹의 구조적 슬롯 정체성(`id`, `edgeSlot`, `isCenterRootGroup`, `size`)은 보존한 채
- * 내부 탭 목록(`views`)과 `activeViewId`만 1:1로 맞바꿉니다 (SPEC 08).
+ * Swaps the view lists and active view selections between two groups in place within the grid topology.
+ * @ko 그리드 분할 구조는 유지한 채 두 그룹(`sourceGroupId`, `targetGroupId`)의 뷰 목록과 활성 뷰를 맞바꿉니다.
+ *
+ * @param root - Current root split node.
+ * @ko @param root - 현재 루트 분할 노드.
+ * @param sourceGroupId - First group identifier.
+ * @ko @param sourceGroupId - 원본 그룹 ID.
+ * @param targetGroupId - Second group identifier.
+ * @ko @param targetGroupId - 대상 그룹 ID.
+ * @returns Cloned root split node with swapped group contents, or `root` if unchanged.
+ * @ko @returns 두 그룹의 뷰 구성이 교환된 복제 루트 분할 노드, 또는 변경 사항이 없으면 `root`.
  */
 export function swapGroupsInTree(
   root: SplitNode,
@@ -1508,8 +1824,21 @@ export function swapGroupsInTree(
 }
 
 /**
- * 소스 그룹(`sourceGroupId`)의 모든 탭을 대상 그룹(`targetGroupId`)의 지정된 `zone`으로
- * 통째로 분할 이동하거나 병합합니다 (SPEC 08).
+ * Docks all views of `sourceGroupId` onto `targetGroupId`, swapping groups on `center` or splitting along outer zones.
+ * @ko 원본 그룹(`sourceGroupId`) 전체를 대상 그룹(`targetGroupId`)에 도킹하며, `center`면 맞바꾸고 외곽 영역이면 분할합니다.
+ *
+ * @param root - Current root split node.
+ * @ko @param root - 현재 루트 분할 노드.
+ * @param sourceGroupId - Dragged group identifier.
+ * @ko @param sourceGroupId - 드래그된 원본 그룹 ID.
+ * @param targetGroupId - Drop target group identifier.
+ * @ko @param targetGroupId - 드롭 대상 그룹 ID.
+ * @param zone - Drop zone relative to `targetGroupId`.
+ * @ko @param zone - 대상 그룹 기준 드롭 방향.
+ * @param fallbackFactory - Optional fallback root tree factory.
+ * @ko @param fallbackFactory - 선택적 폴백 루트 트리 팩토리.
+ * @returns Normalized root grid and resulting active group ID.
+ * @ko @returns 정규화된 루트 그리드와 도킹 후 활성 그룹 ID.
  */
 export function dockGroupToTargetInTree(
   root: SplitNode,
@@ -1607,7 +1936,19 @@ export function dockGroupToTargetInTree(
 }
 
 /**
- * 소스 그룹(`sourceGroupId`)의 모든 탭을 워크벤치 최외곽 루트 분할 영역으로 통째 이동합니다 (SPEC 08).
+ * Moves all views from `sourceGroupId` into a new group docked at the outer perimeter of the root container.
+ * @ko 원본 그룹(`sourceGroupId`)의 모든 뷰를 추출하여 루트 컨테이너 최외곽 가장자리의 새 그룹으로 도킹합니다.
+ *
+ * @param root - Current root split node.
+ * @ko @param root - 현재 루트 분할 노드.
+ * @param sourceGroupId - Source group identifier to relocate.
+ * @ko @param sourceGroupId - 이동할 원본 그룹 ID.
+ * @param zone - Outer root perimeter zone (`left`, `right`, `top`, `bottom`).
+ * @ko @param zone - 루트 외곽 드롭 영역 (`left`, `right`, `top`, `bottom`).
+ * @param fallbackFactory - Optional fallback root tree factory.
+ * @ko @param fallbackFactory - 선택적 폴백 루트 트리 팩토리.
+ * @returns Normalized root grid and the newly created outer group ID.
+ * @ko @returns 정규화된 루트 그리드와 새로 생성된 외곽 그룹 ID.
  */
 export function dockGroupToRootEdgeInTree(
   root: SplitNode,
@@ -1700,8 +2041,17 @@ export function dockGroupToRootEdgeInTree(
 }
 
 /**
- * SPEC 46: 그리드 그룹(`groupId`)에 속한 모든 탭(`views`, `activeViewId`)을 추출하여
- * 다중 탭 플로팅 창으로 분리할 수 있도록 그리드에서 비우고 트리를 정규화합니다.
+ * Extracts all views from `groupId` so the caller can promote the group into a detached floating window.
+ * @ko 지정된 그룹(`groupId`)을 플로팅 창으로 분리할 수 있도록 모든 뷰를 추출하고 남은 그리드 트리를 정규화합니다.
+ *
+ * @param root - Current root split node.
+ * @ko @param root - 현재 루트 분할 노드.
+ * @param groupId - Identifier of the group to tear off.
+ * @ko @param groupId - 분리할 대상 그룹 ID.
+ * @param fallbackFactory - Optional fallback root tree factory.
+ * @ko @param fallbackFactory - 선택적 폴백 루트 트리 팩토리.
+ * @returns Normalized remaining root grid plus extracted view IDs and active view ID.
+ * @ko @returns 정규화된 잔여 루트 그리드와 추출된 뷰 목록 및 활성 뷰 ID.
  */
 export function extractGroupViewsForFloatingInTree(
   root: SplitNode,
@@ -1752,9 +2102,17 @@ export function extractGroupViewsForFloatingInTree(
 }
 
 /**
- * SPEC 48: 2D 픽셀 기하학 좌표(`groupRects`)를 기반으로 현재 그룹(`currentGroupId`)에서
- * 지정한 방향(`'left' | 'right' | 'up' | 'down'`)에 위치한 가장 가까운 활성 그리드 그룹 ID를 탐색합니다.
- * (Zero-Allocation 순수 스캔)
+ * Finds the nearest visible group in a cardinal direction (`left`, `right`, `up`, `down`) for spatial keyboard navigation.
+ * @ko 방향키 기반 공간 포커스 이동을 위해 기준 그룹에서 지정된 방향(`left`, `right`, `up`, `down`)으로 가장 가까운 가시 그룹 ID를 찾습니다.
+ *
+ * @param groupRects - Solved group geometry map keyed by group ID.
+ * @ko @param groupRects - 그룹 ID를 키로 하는 계산된 그룹 기하 맵.
+ * @param currentGroupId - Currently focused group ID.
+ * @ko @param currentGroupId - 현재 포커스된 기준 그룹 ID.
+ * @param direction - Cardinal navigation direction.
+ * @ko @param direction - 포커스를 이동할 상하좌우 방향.
+ * @returns Nearest candidate group ID in `direction`, or `null` if none exists.
+ * @ko @returns 해당 방향에서 가장 가까운 후보 그룹 ID, 또는 없으면 `null`.
  */
 export function findAdjacentGroupId(
   groupRects: Record<string, GroupGeometry>,
@@ -1815,6 +2173,7 @@ export function findAdjacentGroupId(
       crossDist = overlapX > 0 ? 0 : Math.abs(curCenterX - candCenterX);
     }
 
+    // Favor cross-axis overlap first, then weight perpendicular drift higher than primary gap
     const centerTieBreaker =
       Math.abs(curCenterX - candCenterX) * 0.01 +
       Math.abs(curCenterY - candCenterY) * 0.01;

@@ -40,7 +40,7 @@ describe('sashResizeController (1D & 2D Cascade Push Sash Resize)', () => {
     expect(session).not.toBeNull();
 
     if (session) {
-      // g1과 g2 사이 Sash를 우측으로 +200px 밀기 -> g2는 300px에서 250px(minSize)까지만 50px 줄고, 나머지 150px은 g3에서 흡수(Cascade Push)
+
       applySashAxisDelta(session, 200);
       const after = solveLayoutGeometry(
         tree,
@@ -54,7 +54,6 @@ describe('sashResizeController (1D & 2D Cascade Push Sash Resize)', () => {
       expect(after.groupRects['g2'].width).toBe(250);
       expect(after.groupRects['g3'].width).toBe(250);
 
-      // 모든 후속 형제가 minSize에 도달한 후 추가로 강하게 밀면(+450px) g2가 Snap-to-Collapse 처리됨
       applySashAxisDelta(session, 450);
       expect(tree.children[1].collapsed).toBe(true);
     }

@@ -1,11 +1,14 @@
 import type { RedDokiaTheme } from '../types';
 
+/**
+ * Default theme identifier applied when no explicit theme is configured.
+ * @ko 별도의 테마가 지정되지 않았을 때 기본으로 적용되는 테마 식별자입니다.
+ */
 export const DEFAULT_THEME_ID = 'dark';
 
 /**
- * SPEC 18: CSS-First 테마 레지스트리
- * - 모든 시각 색상 및 곡률(`--rd-*`)은 `src/themes/themes.css`의 `[data-reddokia-theme="..."]` 선택자에서 순수 CSS로 정의됩니다.
- * - TS 레지스트리는 120fps 지오메트리 연산에 필요한 숫자 픽셀 간격(`islandGap`)과 UI 라벨 메타데이터만 보유합니다.
+ * Built-in theme presets (`dark` and `light`) shipped with RedDokia.
+ * @ko RedDokia에서 기본 제공하는 내장 테마 프리셋(`dark`, `light`) 레지스트리입니다.
  */
 export const REDDOKIA_THEMES: Record<string, RedDokiaTheme> = {
   dark: {

@@ -11,6 +11,10 @@ import { syncTabListScrollIndicators } from '../core/tabScrollErgonomics';
 import { TAB_HEADER_HEIGHT } from '../core/geometrySolver';
 import { ViewIcon } from './ViewIcon';
 
+/**
+ * Props for the {@link PopoutWindowPortal} component.
+ * @ko {@link PopoutWindowPortal} 컴포넌트에 전달되는 속성 인터페이스입니다.
+ */
 export interface PopoutWindowPortalProps {
   popout: RedDokiaPopoutWindow;
   title: string;
@@ -19,9 +23,15 @@ export interface PopoutWindowPortalProps {
   activeTheme: RedDokiaTheme;
   rootCssVars: React.CSSProperties;
   localeStrings?: RedDokiaLocaleStrings;
-  /** SPEC 58: Cross-Window Zero-Unmount를 위한 영구 뷰 DOM 호스트 엘리먼트 */
+  /**
+   * Persistent view host DOM node moved directly into the child browser window to preserve component state without unmounting.
+   * @ko 언마운트 없이 컴포넌트 상태를 보존하기 위해 자식 브라우저 창으로 직접 이동(adopt)되는 영속 뷰 호스트 DOM 노드입니다.
+   */
   viewHostEl?: HTMLElement | null;
-  /** 팝아웃 종료 시 viewHostEl을 즉시 복귀시킬 메인 윈도우 프레임 엘리먼트 */
+  /**
+   * Hidden or main-window parking container where `viewHostEl` is returned when switching tabs or closing the pop-out window.
+   * @ko 탭 전환 또는 팝아웃 창 종료 시 `viewHostEl`을 안전하게 되돌려 보관할 메인 창 측 파킹 컨테이너 엘리먼트입니다.
+   */
   fallbackFrameEl?: HTMLElement | null;
   onActivateTab?: (currentRepViewId: string, nextViewId: string) => void;
   onDockBack: (viewId: string) => void;
@@ -30,7 +40,18 @@ export interface PopoutWindowPortalProps {
 }
 
 /**
- * SPEC 20, SPEC 58, SPEC 63, SPEC 65: 멀티 모니터 분리를 위한 Cross-Window Zero-Unmount 다중 탭 네이티브 브라우저 팝아웃 윈도우(`window.open` + 영구 DOM 호스트 이관)
+ * Opens and manages an external browser pop-out window via `window.open` and React Portal while keeping persistent view DOM nodes alive.
+ * @ko `window.open`과 React 포털을 통해 별도 OS 브라우저 팝아웃 창을 열고 영속 뷰 호스트 DOM 노드를 언마운트 없이 호스팅하는 컴포넌트입니다.
+ *
+ * @remarks
+ * Mirrors `<style>` and `<link rel="stylesheet">` tags from the parent document into the child window via `MutationObserver`, synchronizes theme CSS variables, and returns the adopted `viewHostEl` back to the main document before window teardown.
+ * @ko @remarks
+ * `MutationObserver`로 부모 문서의 `<style>` 및 스타일시트 링크를 자식 창 `<head>`에 실시간 동기화하며, 창이 닫히기 전에 이동된 `viewHostEl`을 메인 문서의 파킹 컨테이너로 복귀시켜 상태를 보존합니다.
+ *
+ * @param props - Pop-out descriptor, theme tokens, persistent DOM host refs, and dock-back/resize callbacks.
+ * @ko @param props - 팝아웃 창 정보, 테마 CSS 변수, 영속 뷰 호스트 엘리먼트 및 복귀·리사이즈 콜백 속성입니다.
+ * @returns React portal rendered into the child browser window, or `null` before window initialization.
+ * @ko @returns 자식 브라우저 창 내부로 렌더링되는 React 포털을 반환하며, 초기화 전에는 `null`을 반환합니다.
  */
 export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
   popout,
@@ -61,7 +82,7 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
     popout.id ||
     (popout.views && popout.views.length > 0 ? popout.views[0] : popout.viewId);
 
-  // 다중 탭 팝아웃 창 내에서 활성 탭(viewHostEl) 변경 시 이전 탭 호스트는 메인 프레임으로 복귀시키고 새 탭 호스트를 장착
+  // Return the previous active view host to the main-window parking frame before adopting the next tab.
   useEffect(() => {
     const prev = latestHostRef.current;
     if (
@@ -124,7 +145,7 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
       syncStyleNode(node);
     });
 
-    // SPEC 48: 부모 document.head 동적 스타일(CSS-in-JS / HMR / Lazy chunk) 실시간 동기화 옵저버
+    // Mirror parent <style> and stylesheet <link> mutations into the pop-out window head.
     const headObserver =
       typeof MutationObserver !== 'undefined'
         ? new MutationObserver(mutations => {
@@ -202,7 +223,7 @@ export const PopoutWindowPortal: React.FC<PopoutWindowPortalProps> = ({
       win.removeEventListener('resize', handleResize);
       win.removeEventListener('beforeunload', handleUnload);
       window.removeEventListener('beforeunload', handleParentUnload);
-      // SPEC 58: 팝아웃 창을 닫기 직전에 영구 뷰 호스트 DOM을 메인 윈도우 프레임으로 안전하게 복귀
+
       const curHost = latestHostRef.current.host;
       const curFallback = latestHostRef.current.fallback;
       if (curHost && curFallback && curHost.parentNode !== curFallback) {

@@ -7,6 +7,10 @@ import type {
 } from '../types';
 import { TAB_HEADER_HEIGHT } from '../core/geometrySolver';
 
+/**
+ * Parameters for the {@link useFloatingWindowHandlers} hook.
+ * @ko {@link useFloatingWindowHandlers} 훅에 전달되는 파라미터 인터페이스입니다.
+ */
 export interface UseFloatingWindowHandlersParams {
   containerSize: { width: number; height: number };
   views: Record<string, RedDokiaViewSpec>;
@@ -24,11 +28,38 @@ export interface UseFloatingWindowHandlersParams {
   ) => void;
 }
 
+// Reused static output point to avoid per-frame object allocation during drag snapping.
 const _sharedSnapPoint = { left: 0, top: 0 };
 
 /**
- * SPEC 47: Zero-Allocation 정적 버퍼 기반 플로팅 윈도우 마그네틱 에지/상호 스냅 연산기
- * - 스테이지 4면 외곽 및 다른 플로팅 창들의 경계선에 임계값(기본 10px) 이내 접근 시 자석 스냅
+ * Computes magnetic edge-snapped coordinates for a dragged floating window against container bounds and sibling floating windows.
+ * @ko 드래그 중인 플로팅 창의 좌표를 컨테이너 외곽 경계 및 인접 플로팅 창 모서리에 자석처럼 스냅하여 계산합니다.
+ *
+ * @remarks
+ * Returns a shared static coordinate object to prevent heap allocations on high-frequency pointer-move events; callers should read `left` and `top` immediately.
+ * @ko @remarks
+ * 고빈도 포인터 이동 이벤트 중 힙 할당을 방지하기 위해 정적 공유 좌표 객체를 반환하므로, 호출부에서는 반환 즉시 `left`와 `top` 값을 읽어야 합니다.
+ *
+ * @param rawLeft - Unsnapped left offset in pixels.
+ * @ko @param rawLeft - 스냅 전 원본 좌측 오프셋(px)입니다.
+ * @param rawTop - Unsnapped top offset in pixels.
+ * @ko @param rawTop - 스냅 전 원본 상단 오프셋(px)입니다.
+ * @param width - Width of the dragged floating window in pixels.
+ * @ko @param width - 드래그 중인 플로팅 창의 너비(px)입니다.
+ * @param height - Effective height of the dragged floating window in pixels.
+ * @ko @param height - 드래그 중인 플로팅 창의 유효 높이(px)입니다.
+ * @param containerWidth - Width of the host workbench container in pixels.
+ * @ko @param containerWidth - 호스트 워크벤치 컨테이너의 너비(px)입니다.
+ * @param containerHeight - Height of the host workbench container in pixels.
+ * @ko @param containerHeight - 호스트 워크벤치 컨테이너의 높이(px)입니다.
+ * @param floatingGroups - Active floating window list used to test sibling edge alignment.
+ * @ko @param floatingGroups - 형제 창 모서리 정렬 검사에 사용할 플로팅 그룹 목록입니다.
+ * @param selfId - Identifier of the dragged floating window to exclude from self-snapping.
+ * @ko @param selfId - 자기 자신과의 스냅을 제외하기 위한 현재 플로팅 창 ID입니다.
+ * @param snapThreshold - Maximum snap attraction distance in pixels (defaults to `10`).
+ * @ko @param snapThreshold - 자석 스냅이 작동하는 최대 거리(px, 기본값 `10`)입니다.
+ * @returns Clamped and snapped `{ left, top }` coordinates.
+ * @ko @returns 컨테이너 경계 제한 및 스냅이 적용된 `{ left, top }` 좌표를 반환합니다.
  */
 export function computeMagneticFloatingSnap(
   rawLeft: number,
@@ -46,7 +77,6 @@ export function computeMagneticFloatingSnap(
   let bestDx = snapThreshold + 1;
   let bestDy = snapThreshold + 1;
 
-  // 1. 스테이지 4면 경계 스냅
   const distLeftEdge = Math.abs(rawLeft);
   if (distLeftEdge <= snapThreshold && distLeftEdge < bestDx) {
     bestDx = distLeftEdge;
@@ -68,7 +98,6 @@ export function computeMagneticFloatingSnap(
     snappedTop = containerHeight - height;
   }
 
-  // 2. 타 플로팅 창과의 상호 경계/정렬 스냅
   if (floatingGroups) {
     for (let i = 0; i < floatingGroups.length; i++) {
       const other = floatingGroups[i];
@@ -77,7 +106,6 @@ export function computeMagneticFloatingSnap(
       const otherRight = other.left + other.width;
       const otherBottom = other.top + otherH;
 
-      // X축 후보: 좌↔우 맞닿음, 우↔좌 맞닿음, 좌↔좌 정렬, 우↔우 정렬
       const dLtoR = Math.abs(rawLeft - otherRight);
       if (dLtoR <= snapThreshold && dLtoR < bestDx) {
         bestDx = dLtoR;
@@ -99,7 +127,6 @@ export function computeMagneticFloatingSnap(
         snappedLeft = otherRight - width;
       }
 
-      // Y축 후보: 상↔하 맞닿음, 하↔상 맞닿음, 상↔상 정렬, 하↔하 정렬
       const dTtoB = Math.abs(rawTop - otherBottom);
       if (dTtoB <= snapThreshold && dTtoB < bestDy) {
         bestDy = dTtoB;
@@ -135,8 +162,15 @@ export function computeMagneticFloatingSnap(
 }
 
 /**
- * SPEC 57: 플로팅 윈도우들의 zOrder를 항상 1..N 범위로 정규화하여
- * 오버레이(드롭 프리뷰, 도킹 나침반, 컨텍스트 메뉴, 모달)의 z-index 침범을 원천 차단합니다.
+ * Compacts floating window `zOrder` values into contiguous `1..N` ranks and optionally promotes a target window to the front.
+ * @ko 플로팅 창들의 `zOrder` 값을 연속된 `1..N` 순위로 정규화하며, 지정된 창이 있으면 최상단으로 승격합니다.
+ *
+ * @param floatingGroups - Current list of floating window groups.
+ * @ko @param floatingGroups - 정규화할 플로팅 창 그룹 배열입니다.
+ * @param topFloatingId - Optional floating group ID to promote to the highest `zOrder`.
+ * @ko @param topFloatingId - 최상단 `zOrder`로 승격할 선택적 플로팅 그룹 ID입니다.
+ * @returns Normalized floating group array, or the original reference when all `zOrder` ranks are already contiguous.
+ * @ko @returns 정규화된 플로팅 그룹 배열을 반환하며, 순위 변경이 없으면 원본 배열 참조를 그대로 반환합니다.
  */
 export function normalizeFloatingZOrders(
   floatingGroups: readonly RedDokiaFloatingGroup[] | undefined,
@@ -181,7 +215,18 @@ export function normalizeFloatingZOrders(
 }
 
 /**
- * SPEC 10, SPEC 14, SPEC 19, SPEC 47, SPEC 56, SPEC 57: 플로팅 창 포커스 승격, 마그네틱 스냅 이동 및 8방향 리사이즈 Direct-DOM 컨트롤러 훅
+ * Provides focus promotion, magnetic drag-move, and 8-direction resize handlers for in-canvas floating windows.
+ * @ko 인캔버스 플로팅 창의 포커스 최상단 승격, 자석 스냅 이동 및 8방향 리사이즈 포인터 핸들러를 제공하는 훅입니다.
+ *
+ * @remarks
+ * Updates floating frame and active view DOM styles directly inside `requestAnimationFrame` during drag/resize interactions and commits final bounds to React state on pointer release.
+ * @ko @remarks
+ * 이동 및 리사이즈 중에는 `requestAnimationFrame`을 통해 프레임과 활성 뷰의 DOM 스타일만 직접 갱신하고, 포인터 해제 시 최종 좌표를 React 상태에 커밋합니다.
+ *
+ * @param params - Container bounds, floating group state, DOM refs, and resize emitters.
+ * @ko @param params - 컨테이너 크기, 플로팅 그룹 목록, DOM ref 맵 및 뷰 리사이즈 알림 콜백 객체입니다.
+ * @returns Focus promotion, header drag-move, and edge/corner resize pointer handlers.
+ * @ko @returns 포커스 승격, 헤더 드래그 이동 및 모서리·변 리사이즈 핸들러 객체들을 반환합니다.
  */
 export function useFloatingWindowHandlers({
   containerSize,
@@ -268,6 +313,7 @@ export function useFloatingWindowHandlers({
             initLeft + (moveEvent.clientX - startX)
           )
         );
+        // Hold Alt during drag to temporarily bypass magnetic edge snapping.
         if (!moveEvent.altKey) {
           const snapped = computeMagneticFloatingSnap(
             rawLeft,

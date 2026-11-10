@@ -11,7 +11,7 @@ import type {
   RedDokiaPopoutWindow
 } from '../../types';
 
-describe('Phase 10 (SPEC 65): Multi-Tab Popout Lifecycle, Dynamic View GC Protection & Floating Context Menu', () => {
+describe('Phase 10: Multi-Tab Popout Lifecycle, Dynamic View GC Protection & Floating Context Menu', () => {
   it('removes only the target tab from a multi-tab popout window while preserving sibling tabs and window id', () => {
     const initialPopouts: RedDokiaPopoutWindow[] = [
       {
@@ -23,7 +23,6 @@ describe('Phase 10 (SPEC 65): Multi-Tab Popout Lifecycle, Dynamic View GC Protec
       }
     ];
 
-    // Case 1: Removing inactive tab 'v2' keeps 'v1' active and preserves 'v1', 'v3', and id
     const afterRemoveInactive = removeViewFromPopoutWindows(
       initialPopouts,
       'v2',
@@ -34,7 +33,6 @@ describe('Phase 10 (SPEC 65): Multi-Tab Popout Lifecycle, Dynamic View GC Protec
     expect(afterRemoveInactive[0].viewId).toBe('v1');
     expect(afterRemoveInactive[0].views).toEqual(['v1', 'v3']);
 
-    // Case 2: Removing active first tab 'v1' promotes MRU tab 'v3' and keeps window id 'popout-grp-1'
     const afterRemoveActive = removeViewFromPopoutWindows(
       afterRemoveInactive,
       'v1',
@@ -45,7 +43,6 @@ describe('Phase 10 (SPEC 65): Multi-Tab Popout Lifecycle, Dynamic View GC Protec
     expect(afterRemoveActive[0].viewId).toBe('v3');
     expect(afterRemoveActive[0].views).toEqual(['v3']);
 
-    // Case 3: Removing the last remaining tab 'v3' removes the popout window entry
     const afterRemoveLast = removeViewFromPopoutWindows(
       afterRemoveActive,
       'v3'
@@ -96,7 +93,6 @@ describe('Phase 10 (SPEC 65): Multi-Tab Popout Lifecycle, Dynamic View GC Protec
       popoutGroup: noop
     } as unknown as RedDokiaController;
 
-    // Custom floating group ID that does NOT start with 'float-'
     const floatingMenuHtml = renderToString(
       React.createElement(TabContextMenu, {
         menu: {
@@ -126,7 +122,6 @@ describe('Phase 10 (SPEC 65): Multi-Tab Popout Lifecycle, Dynamic View GC Protec
     expect(floatingMenuHtml).toContain('Pop-out Group');
     expect(floatingMenuHtml).toContain('그룹 최대화 / 복원');
 
-    // Multi-tab grid group menu
     const gridMenuHtml = renderToString(
       React.createElement(TabContextMenu, {
         menu: {

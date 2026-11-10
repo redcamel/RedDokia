@@ -7,7 +7,7 @@ import {
 import { compileLayoutSchema } from '../treeOps';
 import type { RedDokiaLayoutSchema } from '../../types';
 
-describe('geometrySolver (SPEC 13: 2-Pass Constraint-Aware Solver)', () => {
+describe('geometrySolver', () => {
   it('enforces minSize and maxSize across all active children including lastActiveIdx', () => {
     const schema: RedDokiaLayoutSchema = {
       type: 'split',
@@ -54,10 +54,10 @@ describe('geometrySolver (SPEC 13: 2-Pass Constraint-Aware Solver)', () => {
 
     expect(gLeft.width).toBeGreaterThanOrEqual(250);
     expect(gCenter.width).toBeGreaterThanOrEqual(300);
-    // SPEC 13: 마지막 자식(lastActiveIdx)도 maxSize(250)와 minSize(200) 제약을 엄격히 준수해야 함
+
     expect(gRight.width).toBeGreaterThanOrEqual(200);
     expect(gRight.width).toBeLessThanOrEqual(250);
-    // 전체 합은 정확히 컨테이너 폭(1000px)과 일치해야 함
+
     expect(gLeft.width + gCenter.width + gRight.width).toBe(1000);
   });
 

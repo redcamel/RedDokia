@@ -3,6 +3,10 @@ import { Command, X } from 'lucide-react';
 import type { RedDokiaCommandItem, RedDokiaLocaleStrings } from '../types';
 import { ViewIcon } from './ViewIcon';
 
+/**
+ * Props for the {@link CommandPaletteModal} component.
+ * @ko {@link CommandPaletteModal} 컴포넌트에 전달되는 속성 인터페이스입니다.
+ */
 export interface CommandPaletteModalProps {
   query: string;
   setQuery: React.Dispatch<React.SetStateAction<string>>;
@@ -13,6 +17,15 @@ export interface CommandPaletteModalProps {
   onClose: () => void;
 }
 
+/**
+ * Modal command palette dialog (`Ctrl+K` / `Cmd+K`) for quick search and execution of views, layout splits, themes, presets, and custom commands.
+ * @ko 뷰 열기, 레이아웃 분할, 테마·프리셋 전환 및 커스텀 명령어를 빠르게 검색하고 실행하는 모달 커맨드 팔레트(`Ctrl+K` / `Cmd+K`) 컴포넌트입니다.
+ *
+ * @param props - Search query state, active selection index, filtered command items, and close callback.
+ * @ko @param props - 검색 쿼리 상태, 선택 인덱스, 필터링된 명령어 목록 및 닫기 콜백 속성입니다.
+ * @returns Rendered command palette modal dialog.
+ * @ko @returns 렌더링된 커맨드 팔레트 모달 다이얼로그 엘리먼트를 반환합니다.
+ */
 export function CommandPaletteModal({
   query,
   setQuery,

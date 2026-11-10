@@ -5,11 +5,13 @@ node_modules/
 .agents/
 V0.0.1/
 
-# Build outputs
+# Build outputs & caches
+.cache/
 dist/
 dist-example/
 dist-pages/
-docs/api/
+docs/en/api/
+docs/ko/api/
 docs/.vitepress/dist/
 docs/.vitepress/cache/
 

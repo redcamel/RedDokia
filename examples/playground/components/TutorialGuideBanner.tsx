@@ -167,7 +167,7 @@ export const TutorialGuideBanner: React.FC<TutorialGuideBannerProps> = ({
   return (
     <section className="pg-guide-banner" aria-label="Interactive Example Guide">
       {collapsed ? (
-        /* Slim 1-Line Compact Bar */
+
         <div className="pg-guide-compact-bar">
           <div className="pg-guide-compact-left">
             <span className="pg-guide-eyebrow">{eyebrowLabel}</span>
@@ -193,7 +193,7 @@ export const TutorialGuideBanner: React.FC<TutorialGuideBannerProps> = ({
           </div>
         </div>
       ) : (
-        /* Decluttered 2-Column Editorial Glass HUD (Left: Concept & API | Right: Quests & Actions) */
+
         <div className="pg-guide-grid">
           <div className="pg-guide-col-info">
             <div className="pg-guide-heading-row">
@@ -287,7 +287,6 @@ export const TutorialGuideBanner: React.FC<TutorialGuideBannerProps> = ({
         </div>
       )}
 
-      {/* Optional Zero-Allocation Live Engine Telemetry Strip */}
       {telemetryOpen && (
         <div className="pg-guide-telemetry">
           <span className="pg-telemetry-item">

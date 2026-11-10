@@ -1,9 +1,6 @@
-/* ============================================================================
- * SPEC 39 & SPEC 71: RedDokia Overlays, Compass, ContextMenu & CommandPalette Stylesheet (rd-overlays.css)
- * - 대상: DockCompassOverlay, TabContextMenu, CommandPaletteModal, DragGhost, DropPreview
- * ============================================================================ */
+/* RedDokia Drag-and-Drop Overlays, Dock Compass, Context Menu & Command Palette */
 
-/* --- Drop Preview & Drag Ghost --- */
+/* Dock Zone & Tear-Off Drop Preview */
 .rd-drop-preview {
   pointer-events: none;
   z-index: 200;
@@ -52,6 +49,7 @@
   box-shadow: var(--rd-shadow-popover);
 }
 
+/* Floating Drag Ghost & Tab Reorder Insert Pin */
 .rd-drag-ghost {
   pointer-events: none;
   z-index: 400;
@@ -68,7 +66,6 @@
   will-change: transform;
 }
 
-/* --- Visual 5-Zone Dock Compass & Tab Insert Pin --- */
 .rd-tab-insert-pin {
   pointer-events: none;
   width: 3px;
@@ -96,6 +93,7 @@
   bottom: -4px;
 }
 
+/* 5-Zone Group Dock Compass */
 .rd-dock-compass {
   pointer-events: none;
   transform: translate(-50%, -50%);
@@ -174,6 +172,7 @@
   background-color: color-mix(in srgb, var(--rd-accent) 78%, transparent);
 }
 
+/* 4-Edge Root Split Compass Pills */
 .rd-root-compass {
   pointer-events: none;
   position: absolute;
@@ -239,6 +238,7 @@
   background-color: color-mix(in srgb, var(--rd-accent-teal) 75%, transparent);
 }
 
+/* Active Compass Zone Highlights */
 .rd-dock-compass[data-active-zone="top"] [data-compass-cell="top"],
 .rd-dock-compass[data-active-zone="bottom"] [data-compass-cell="bottom"],
 .rd-dock-compass[data-active-zone="left"] [data-compass-cell="left"],
@@ -266,7 +266,7 @@
   box-shadow: 0 0 12px color-mix(in srgb, var(--rd-accent-teal) 50%, transparent);
 }
 
-/* --- Tab Context Menu --- */
+/* Tab Right-Click Context Menu */
 .rd-context-menu {
   z-index: 300;
   min-width: 256px;
@@ -321,7 +321,7 @@
   flex-shrink: 0;
 }
 
-/* --- Command Palette Modal --- */
+/* Command Palette Modal */
 .rd-modal-backdrop {
   position: fixed;
   inset: 0;

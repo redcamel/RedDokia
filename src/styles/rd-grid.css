@@ -1,9 +1,6 @@
-/* ============================================================================
- * SPEC 39 & SPEC 71: RedDokia Grid Group, TabBar & Sash Pure Scoped Stylesheet (rd-grid.css)
- * - 대상: GridGroupView, SashLayer, FloatingWindowLayer, PopoutWindowPortal
- * ============================================================================ */
+/* RedDokia Grid Groups, Tab Bars, Sashes, Floating Windows & Pop-out Chrome */
 
-/* --- Grid Group Frame --- */
+/* Docked Grid Group Container */
 .rd-group {
   background-color: var(--rd-panel-bg);
   border: 1px solid var(--rd-border);
@@ -19,7 +16,6 @@
   box-shadow: var(--rd-shadow-group-active);
 }
 
-/* SPEC 71: islandGap=0 테마에서도 뷰 포털(z-10) 위에 활성 그룹 포커스 링이 가려지지 않도록 보장 */
 .rd-group--active:not(.rd-group--floating)::after {
   content: "";
   position: absolute;
@@ -30,6 +26,7 @@
   z-index: 15;
 }
 
+/* Slide-Over Edge Drawer Chrome */
 .rd-group--drawer {
   background-color: transparent;
   border: none;
@@ -48,7 +45,6 @@
   transition: border-color 140ms ease, box-shadow 140ms ease;
 }
 
-/* SPEC 72 & 73: Slide-Over Drawer 활성화 시 파란색 보더 대신 고유 Teal 시맨틱 보더 및 포커스 링 유지 */
 .rd-group--drawer.rd-group--active .rd-drawer__chrome {
   border-color: var(--rd-accent-teal);
   box-shadow: var(--rd-shadow-drawer);
@@ -69,6 +65,7 @@
   margin: 1px 1px 0 1px;
 }
 
+/* Floating Window Group Chrome */
 .rd-group--floating {
   display: flex;
   background-color: transparent;
@@ -101,7 +98,6 @@
   border-top-right-radius: calc(max(0px, var(--rd-island-radius) - 1px));
 }
 
-/* SPEC 72: Floating Roll-up (접기) 및 Maximize (최대화) 상태별 모서리 곡률 동기화 */
 .rd-group--floating.rd-group--collapsed > .rd-tabbar {
   margin: 1px;
   border-bottom-color: transparent;
@@ -118,7 +114,7 @@
   pointer-events: auto;
 }
 
-/* --- Group TabBar --- */
+/* Group Tab Bar & Drag Grip */
 .rd-tabbar {
   background-color: var(--rd-group-header-bg);
   border-bottom: 1px solid var(--rd-border);
@@ -199,6 +195,7 @@
   color: var(--rd-color-warning);
 }
 
+/* Tab Strip & Individual Tab States */
 .rd-tablist-scroll {
   display: flex;
   align-items: flex-end;
@@ -217,7 +214,6 @@
   height: 0 !important;
 }
 
-/* --- Individual Tab --- */
 .rd-tab {
   height: 35px;
   padding-left: 12px;
@@ -372,7 +368,6 @@
   color: var(--rd-accent-teal);
 }
 
-/* SPEC 72: 비활성 탭에서 숨겨진 닫기 버튼의 오클릭(Ghost Click) 원천 차단 */
 .rd-tab__btn--close {
   opacity: 0;
   pointer-events: none;
@@ -416,7 +411,7 @@
   display: block;
 }
 
-/* --- TabBar Right Toolbar & Overflow Dropdown --- */
+/* Tab Bar Overflow Menu & Header Action Buttons */
 .rd-tabbar__actions {
   display: flex;
   align-items: center;
@@ -609,7 +604,7 @@
   color: var(--rd-text-on-accent);
 }
 
-/* --- Empty Center & Drawer Resize Sash --- */
+/* Empty Center Group Placeholder */
 .rd-group__empty {
   flex: 1 1 0%;
   display: flex;
@@ -661,6 +656,7 @@
   line-height: 1.5;
 }
 
+/* Slide-Over Drawer Resize Sash */
 .rd-drawer-sash {
   position: absolute;
   z-index: 40;
@@ -714,7 +710,7 @@
   background-color: var(--rd-accent-teal);
 }
 
-/* --- 1D Sash & 2D Corner Sash Layer --- */
+/* 1D Split Sashes & 2D Corner Intersections */
 .rd-sash {
   z-index: 20;
   display: flex;
@@ -819,7 +815,7 @@
   transition-delay: 0ms;
 }
 
-/* --- Floating Window 8-Way Resize Handles & Popout Chrome --- */
+/* Floating Window 8-Way Resize Handles */
 .rd-floating__spacer {
   flex: 1 1 0%;
   pointer-events: none;
@@ -922,6 +918,7 @@
   opacity: 1;
 }
 
+/* Multi-Monitor Browser Pop-out Window Shell */
 .rd-popout {
   width: 100%;
   height: 100%;
@@ -1016,7 +1013,7 @@
   color: var(--rd-text-main);
 }
 
-/* SPEC 53: 드래그/리사이즈 세션 중 내부 <iframe> 및 <canvas>의 포인터 이벤트 가로채기 차단 (Global Drag Shield) */
+/* Global Pointer Shield During Active Drag Sessions */
 body[data-reddokia-dragging='true'] {
   user-select: none !important;
 }

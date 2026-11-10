@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Maximize2 } from 'lucide-react';
 import type { RedDokiaViewRenderProps } from 'reddokia';
 
-// Zero-Allocation 3D Cube 정점 및 엣지 정적 버퍼 (매 프레임 힙 할당 0)
 const CUBE_VERTICES = new Float32Array([
   -1, -1, -1,  1, -1, -1,  1,  1, -1, -1,  1, -1,
   -1, -1,  1,  1, -1,  1,  1,  1,  1, -1,  1,  1
@@ -68,11 +67,6 @@ const FLOAT_VIEWPORT_RECT = {
   height: 360
 };
 
-// ============================================================================
-// Static Module-Level Styles (Zero-Allocation per Render)
-// ============================================================================
-
-// 3D Stage Viewport (Intentionally dark #0B0D13 canvas & dark translucent HUD)
 const VIEWPORT_ROOT_STYLE: React.CSSProperties = {
   position: 'relative',
   width: '100%',
@@ -294,7 +288,6 @@ const VIEWPORT_SHORTCUT_PILL_STYLE: React.CSSProperties = {
   color: '#00CDD7'
 };
 
-// Theme-Adaptive Workbench Panel Surfaces (--rd-*)
 const SHADER_EDITOR_SURFACE_STYLE: React.CSSProperties = {
   padding: 20,
   height: '100%',
@@ -556,7 +549,6 @@ export const WebGpuViewportPanel: React.FC<RedDokiaViewRenderProps> = ({
           ctx.fillStyle = '#0B0D13';
           ctx.fillRect(0, 0, w, h);
 
-          // 배경 그리드
           ctx.strokeStyle = 'rgba(53, 116, 240, 0.12)';
           ctx.lineWidth = 1;
           const step = 32;
@@ -573,7 +565,6 @@ export const WebGpuViewportPanel: React.FC<RedDokiaViewRenderProps> = ({
             ctx.stroke();
           }
 
-          // 정적 버퍼 기반 3D 회전 투영 (Zero-GC)
           const cosY = Math.cos(angle);
           const sinY = Math.sin(angle);
           const cosX = Math.cos(angle * 0.65);
@@ -624,7 +615,7 @@ export const WebGpuViewportPanel: React.FC<RedDokiaViewRenderProps> = ({
 
   return (
     <div style={VIEWPORT_ROOT_STYLE}>
-      {/* Top Viewport Overlay HUD */}
+
       <div style={VIEWPORT_TOP_HUD_STYLE}>
         <div style={VIEWPORT_BADGE_ROW_STYLE}>
           <span style={MOUNT_BADGE_STYLE}>Zero-Unmount Mount #{mountId}</span>
@@ -696,7 +687,7 @@ export const ShaderPbrMainPanel: React.FC<RedDokiaViewRenderProps> = ({
     <div style={SHADER_EDITOR_SURFACE_STYLE}>
       <div style={SHADER_HEADER_ROW_STYLE}>
         <span style={SHADER_HEADER_COMMENT_STYLE}>
-          // WGSL Shader Module · Entry: {entry} (F2로 탭 이름 변경 가능)
+
         </span>
         <button
           type="button"

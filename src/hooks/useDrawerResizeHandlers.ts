@@ -12,8 +12,16 @@ import {
   getEffectiveMinSize
 } from '../core/treeOps';
 
+/**
+ * Parameters for the {@link useDrawerResizeHandlers} hook.
+ * @ko {@link useDrawerResizeHandlers} 훅에 전달되는 파라미터 인터페이스입니다.
+ */
 export interface UseDrawerResizeHandlersParams {
   containerSize: { width: number; height: number };
+  /**
+   * Pixel gap between panel islands used to compute drawer inset offsets.
+   * @ko 드로어 여백(inset) 오프셋 계산에 사용되는 패널 아일랜드 간 픽셀 간격입니다.
+   */
   islandGap: number;
   views: Record<string, RedDokiaViewSpec>;
   groupDomRefs: React.MutableRefObject<Record<string, HTMLElement | null>>;
@@ -30,8 +38,18 @@ export interface UseDrawerResizeHandlersParams {
 }
 
 /**
- * SPEC 37, SPEC 42, SPEC 44:
- * Slide-Over Edge Drawer 120fps Direct-DOM 리사이즈 및 패널별 픽셀 제약(minWidth/maxWidth/minHeight/maxHeight) 클램핑 훅
+ * Provides pointer resize handlers for slide-over edge drawer panels.
+ * @ko 슬라이드 오버(Slide-Over) 외곽 드로어 패널의 포인터 리사이즈 핸들러를 제공하는 훅입니다.
+ *
+ * @remarks
+ * Mutates drawer frame and active view host styles directly inside `requestAnimationFrame` while dragging, then persists the final pixel size to the layout tree on pointer release.
+ * @ko @remarks
+ * 드래그 중에는 `requestAnimationFrame` 내에서 드로어 프레임과 활성 뷰 호스트의 DOM 스타일을 직접 갱신하고, 포인터를 놓을 때 최종 픽셀 크기를 레이아웃 트리에 반영합니다.
+ *
+ * @param params - Viewport dimensions, DOM refs, and state update callbacks.
+ * @ko @param params - 컨테이너 크기, DOM ref 맵 및 레이아웃 상태 갱신 콜백 객체입니다.
+ * @returns An object containing the pointer-down handler for drawer resize grips.
+ * @ko @returns 드로어 리사이즈 그립에 바인딩할 포인터 다운 핸들러 객체를 반환합니다.
  */
 export function useDrawerResizeHandlers({
   containerSize,
@@ -121,6 +139,7 @@ export function useDrawerResizeHandlers({
           committedSize = nextH + gapInset * 2;
         }
 
+        // Coalesce direct-DOM geometry updates to one paint per animation frame.
         if (rafId !== 0) cancelAnimationFrame(rafId);
         rafId = requestAnimationFrame(() => {
           rafId = 0;

@@ -2,7 +2,7 @@
   "name": "reddokia",
   "private": true,
   "version": "1.0.0",
-  "description": "High-Performance Web IDE & 3D Studio Docking Layout Engine for React",
+  "description": "Modern Docking Layout Engine for Web Workspaces",
   "license": "MIT",
   "homepage": "https://redcamel.github.io/RedDokia/",
   "repository": {
@@ -27,8 +27,8 @@
   "scripts": {
     "dev": "npm run build:lib && npm run build:docs && vite",
     "build": "npm run build:lib && npm run build:docs && vite build --outDir dist-example",
-    "build:lib": "vite build --config vite.lib.config.ts && tsc -p tsconfig.lib.json",
-    "build:docs": "typedoc && vitepress build docs",
+    "build:lib": "vite build --config vite.lib.config.ts && tsc -p tsconfig.lib.json && node scripts/clean-dts-comments.mjs",
+    "build:docs": "node scripts/build-docs.mjs",
     "build:pages": "node scripts/build-pages.mjs",
     "preview:pages": "vite preview --outDir dist-pages --base /RedDokia/",
     "test": "vitest run"

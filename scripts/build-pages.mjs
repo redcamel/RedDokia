@@ -1,3 +1,4 @@
+// Assembles the unified GitHub Pages static bundle (dist-pages/) for /, /examples/, /docs/en/, and /docs/ko/.
 import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,25 +22,20 @@ function runStep(label, command, extraEnv = {}) {
   });
 }
 
-// 1. Clean output directory
 if (fs.existsSync(OUT_DIR)) {
   fs.rmSync(OUT_DIR, { recursive: true, force: true });
 }
 
-// 2. Build library bundle & declarations (dist/)
 runStep('1/4 Building core library (dist/)', 'npm run build:lib');
 
-// 3. Build MPA Root Landing (/) + Playground (/examples/) into dist-pages/
 runStep(
   `2/4 Building MPA root landing & examples (${PAGES_BASE})`,
   'npx vite build --outDir dist-pages',
   { REDDOKIA_BASE: PAGES_BASE }
 );
 
-// 4. Generate TypeDoc API & build VitePress docs directly into dist-pages/docs/
-//    (keeps local docs/.vitepress/dist intact for npm run dev!)
 runStep(
-  `3/4 Building documentation & API site (${PAGES_BASE}docs/)`,
+  `3/4 Building dual-locale documentation & API site (${PAGES_BASE}docs/)`,
   'npm run build:docs',
   {
     REDDOKIA_BASE: PAGES_BASE,
@@ -47,16 +43,17 @@ runStep(
   }
 );
 
-// 5. Emit .nojekyll to prevent GitHub Jekyll from ignoring underscore-prefixed chunks
 console.log('\n[build:pages] 4/4 Writing dist-pages/.nojekyll & verifying bundle...');
 fs.writeFileSync(path.join(OUT_DIR, '.nojekyll'), '', 'utf8');
 
-// 6. Verify required output artifacts
 const requiredFiles = [
   'index.html',
   'examples/index.html',
   'docs/index.html',
-  'docs/api/index.html',
+  'docs/en/index.html',
+  'docs/en/api/index.html',
+  'docs/ko/index.html',
+  'docs/ko/api/index.html',
   'favicon.svg',
   '.nojekyll'
 ];
@@ -69,6 +66,7 @@ for (const rel of requiredFiles) {
 }
 
 console.log(`\n[build:pages] Success! Unified GitHub Pages artifact ready at dist-pages/ (base: ${PAGES_BASE})`);
-console.log(`  - Landing:    ${PAGES_BASE}`);
-console.log(`  - Playground: ${PAGES_BASE}examples/`);
-console.log(`  - Docs & API: ${PAGES_BASE}docs/`);
+console.log(`  - Landing:         ${PAGES_BASE}`);
+console.log(`  - Playground:      ${PAGES_BASE}examples/`);
+console.log(`  - Docs & API (EN): ${PAGES_BASE}docs/en/`);
+console.log(`  - Docs & API (KO): ${PAGES_BASE}docs/ko/`);

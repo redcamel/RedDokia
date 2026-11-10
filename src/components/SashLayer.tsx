@@ -5,40 +5,53 @@ import type {
   SashIntersectionGeometry
 } from '../types';
 
+/**
+ * Props for the {@link SashLayer} component.
+ * @ko {@link SashLayer} 컴포넌트에 전달되는 속성 인터페이스입니다.
+ */
 export interface SashLayerProps {
-  /** 1차원 수평/수직 Sash 기하학 목록 */
+  /**
+   * Solved 1D horizontal and vertical split sash geometries.
+   * @ko 레이아웃 솔버가 계산한 1차원 가로·세로 분할 구분선(Sash) 지오메트리 배열입니다.
+   */
   sashes: SashGeometry[];
-  /** 2차원 직교 코너 교차점 핸들 기하학 목록 */
+  /**
+   * Solved 2D orthogonal sash intersection geometries for simultaneous two-axis resizing.
+   * @ko 가로·세로 동시 리사이즈를 위해 계산된 2차원 직교 구분선 교차점 지오메트리 배열입니다.
+   */
   intersections: SashIntersectionGeometry[];
-  /** 1차원 Sash DOM Ref 맵 */
   sashDomRefs: React.MutableRefObject<Record<string, HTMLElement | null>>;
-  /** 2차원 Corner Sash DOM Ref 맵 */
   cornerSashDomRefs: React.MutableRefObject<Record<string, HTMLElement | null>>;
-  /** 다국어 문자열 사전 */
   localeStrings?: RedDokiaLocaleStrings;
-  /** 1차원 Sash 포인터 드래그 시작 핸들러 */
   onSashPointerDown: (
     e: React.PointerEvent<HTMLDivElement>,
     sash: SashGeometry
   ) => void;
-  /** 1차원 Sash 키보드 방향키/Enter 핸들러 */
   onSashKeyDown: (
     e: React.KeyboardEvent<HTMLDivElement>,
     sash: SashGeometry
   ) => void;
-  /** 1차원 Sash 더블클릭 균등 분할 핸들러 */
   onEqualizeSplit: (splitId: string) => void;
-  /** 2차원 Corner Sash 포인터 드래그 시작 핸들러 */
   onCornerSashPointerDown: (
     e: React.PointerEvent<HTMLDivElement>,
     corner: SashIntersectionGeometry
   ) => void;
-  /** 2차원 Corner Sash 더블클릭 십자 균등 분할 핸들러 */
   onEqualizeCorner: (corner: SashIntersectionGeometry) => void;
 }
 
 /**
- * SPEC 09, SPEC 21, SPEC 26, SPEC 31: 1차원 분할선(Sash) 및 2차원 코너 교차점(Corner Intersection) 전용 렌더링 레이어
+ * Renders interactive 1D split sashes and 2D corner intersection handles over the docking grid.
+ * @ko 도킹 그리드 위에 1차원 분할 구분선(Sash)과 2차원 교차점(Corner Sash) 리사이즈 핸들을 렌더링하는 레이어 컴포넌트입니다.
+ *
+ * @remarks
+ * Registers DOM element refs so {@link useSashResizeHandlers} can update sash positions directly during 120fps pointer drags without React re-renders.
+ * @ko @remarks
+ * {@link useSashResizeHandlers}가 고주사율 드래그 중 React 리렌더링 없이 구분선 위치를 직접 갱신할 수 있도록 각 핸들의 DOM ref를 등록합니다.
+ *
+ * @param props - Solved sash/intersection geometries, DOM ref maps, and pointer/keyboard callbacks.
+ * @ko @param props - 계산된 구분선·교차점 지오메트리, DOM ref 맵 및 포인터·키보드 이벤트 핸들러 속성입니다.
+ * @returns Fragment containing all sash and corner separator elements.
+ * @ko @returns 모든 구분선 및 교차점 엘리먼트를 담은 React 프래그먼트를 반환합니다.
  */
 export const SashLayer: React.FC<SashLayerProps> = ({
   sashes,

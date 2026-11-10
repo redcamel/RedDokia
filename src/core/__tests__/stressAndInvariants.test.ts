@@ -31,7 +31,7 @@ function collectAllGroups(node: LayoutNode, out: GroupNode[] = []): GroupNode[] 
   return out;
 }
 
-describe('stressAndInvariants (SPEC 22: 64-Panel Stress Benchmark & 200-Step Fuzzing Invariants)', () => {
+describe('stressAndInvariants', () => {
   it('solves a 64-panel nested grid in < 0.5ms per frame with zero pixel loss', () => {
     const rows: RedDokiaLayoutNodeSchema[] = [];
     for (let r = 0; r < 8; r++) {
@@ -63,7 +63,6 @@ describe('stressAndInvariants (SPEC 22: 64-Panel Stress Benchmark & 200-Step Fuz
     const outBuffer = createSolvedGeometryBuffer();
     const viewport = { top: 0, left: 0, width: 1920, height: 1080 };
 
-    // Warm-up
     solveLayoutGeometry(tree, viewport, outBuffer, null, 0);
 
     const iterations = 200;
@@ -77,7 +76,6 @@ describe('stressAndInvariants (SPEC 22: 64-Panel Stress Benchmark & 200-Step Fuz
     expect(avgMs).toBeLessThan(1.0);
     expect(Object.keys(outBuffer.groupRects).length).toBe(64);
 
-    // Conservation of pixels invariant across row 0
     let row0WidthSum = 0;
     for (let c = 0; c < 8; c++) {
       row0WidthSum += outBuffer.groupRects[`g-0-${c}`].width;
@@ -121,7 +119,6 @@ describe('stressAndInvariants (SPEC 22: 64-Panel Stress Benchmark & 200-Step Fuz
       'bottom'
     ];
 
-    // Deterministic LCG PRNG for reproducible fuzzing
     let seed = 133742;
     const nextRand = () => {
       seed = (seed * 1664525 + 1013904223) >>> 0;
@@ -163,15 +160,12 @@ describe('stressAndInvariants (SPEC 22: 64-Panel Stress Benchmark & 200-Step Fuz
         tree = toggleNodeCollapseInTree(tree, randomGroup.id);
       }
 
-      // Check invariants after every mutation
       const postGroups = collectAllGroups(tree);
       expect(postGroups.length).toBeGreaterThan(0);
 
-      // Invariant 1: Protected CenterStage must ALWAYS exist
       const hasCenterRoot = postGroups.some(g => g.isCenterRootGroup);
       expect(hasCenterRoot).toBe(true);
 
-      // Invariant 2: No duplicate viewId across the entire tree
       const seenViews = new Set<string>();
       for (let i = 0; i < postGroups.length; i++) {
         const g = postGroups[i];

@@ -1,7 +1,4 @@
-/* ==========================================================================
-   RedDokia Official Root Landing Page Design System (.ld-*)
-   100% Zero-Tailwind Pure Scoped CSS Architecture (SPEC 100)
-   ========================================================================== */
+/* Landing page styles for the RedDokia live preview and showcase portal. */
 
 :root {
   --ld-font-sans: "Pretendard Variable", Pretendard, "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
@@ -92,7 +89,7 @@ kbd {
   padding: 0 24px;
 }
 
-/* 1. Sticky Glass Global Header */
+/* Header */
 .ld-header {
   position: sticky;
   top: 0;
@@ -224,7 +221,7 @@ kbd {
   border-color: #3E4863;
 }
 
-/* 2. Hero Section */
+/* Hero */
 .ld-hero {
   padding: 64px 0 36px;
   text-align: center;
@@ -318,7 +315,7 @@ kbd {
   transform: translateY(-1px);
 }
 
-/* 3. Live Interactive Mini-Workbench Frame */
+/* Live Preview */
 .ld-preview-section {
   padding: 12px 0 56px;
 }
@@ -423,7 +420,7 @@ kbd {
   display: flex;
 }
 
-/* 4. Section Layout & Cards */
+/* Feature Grid & Cards */
 .ld-section {
   padding: 44px 0;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
@@ -553,7 +550,7 @@ kbd {
   color: var(--ld-key);
 }
 
-/* 5. Quick Start 4-File Code Tabs */
+/* Code Showcase */
 .ld-code-card {
   border-radius: 12px;
   background-color: #0E1118;
@@ -613,7 +610,7 @@ kbd {
   user-select: text;
 }
 
-/* 6. Footer */
+/* Footer */
 .ld-footer {
   margin-top: auto;
   padding: 28px 0 36px;

@@ -1,5 +1,9 @@
 import type { RedDokiaLocale, RedDokiaLocaleStrings } from '../types';
 
+/**
+ * Built-in Korean (`ko`) UI string dictionary for RedDokia.
+ * @ko RedDokia 내장 한국어(`ko`) UI 문자열 사전입니다.
+ */
 export const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
   // TopBar
   menuView: 'View',
@@ -15,7 +19,7 @@ export const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
   undoTooltip: '레이아웃 실행 취소 (Alt+Z)',
   redoTooltip: '레이아웃 다시 실행 (Alt+Shift+Z)',
 
-  // Group Header & Tab
+  // GridGroupView & Sash
   groupDragTooltip:
     '드래그하여 이 그룹 전체 이동 또는 다른 그룹과 위치 맞바꾸기 (Group Drag & Swap)',
   tabDragTooltip: '드래그하여 도킹/순서 변경 · 휠클릭 닫기 · 우클릭 메뉴',
@@ -46,7 +50,7 @@ export const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
   cornerSashResizeTooltip:
     '드래그하여 가로·세로 동시 리사이즈 (2D Corner) · 더블클릭하여 십자 균등 분할',
 
-  // Tab Context Menu
+  // TabContextMenu
   keepOpenPreview: '정규 탭으로 유지 (Keep Open)',
   renameTab: '탭 이름 변경 (Rename Tab)',
   pinTab: '탭 고정 (Pin Tab)',
@@ -70,7 +74,7 @@ export const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
   switchToDrawerMode: 'Slide-Over 드로어 모드로 전환',
   switchToDockedMode: '그리드 고정 도킹 모드로 전환',
 
-  // Command Palette
+  // CommandPalette
   palettePlaceholder: '명령어, 뷰 이름, 테마 검색... (Enter 실행, Esc 닫기)',
   paletteEmpty: '일치하는 명령어가 없습니다.',
   paletteClearTooltip: '검색어 지우기',
@@ -92,7 +96,7 @@ export const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
   cmdToggleBottomDrawer:
     '하단 패널 Slide-Over 드로어 모드 전환 (Toggle Bottom Drawer Mode)',
 
-  // Floating & Popout
+  // Floating & Pop-out
   popoutButton: 'Pop-out',
   dockButton: 'Dock',
   dockBackToMainWindow: 'Dock Back to Main Window',
@@ -107,7 +111,7 @@ export const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
   statusBarPanels: 'Panels',
   statusBarBottom: 'Bottom',
 
-  // Drag HUD & Toast Messages
+  // Drag HUD & Toasts
   hudSwapGroups: 'SWAP GROUPS · 위치 맞바꾸기',
   hudHoldAltTearOff: 'HOLD [ALT] OR DRAG OUTSIDE TO TEAR-OFF FLOAT',
   toastLayoutReset: '레이아웃이 기본 상태로 초기화되었습니다.',
@@ -124,6 +128,10 @@ export const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
   toastGroupPoppedOut: '그룹이 다중 탭 OS 브라우저 팝아웃 창으로 분리되었습니다.'
 };
 
+/**
+ * Built-in English (`en`) UI string dictionary for RedDokia.
+ * @ko RedDokia 내장 영어(`en`) UI 문자열 사전입니다.
+ */
 export const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
   // TopBar
   menuView: 'View',
@@ -139,7 +147,7 @@ export const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
   undoTooltip: 'Undo Layout (Alt+Z)',
   redoTooltip: 'Redo Layout (Alt+Shift+Z)',
 
-  // Group Header & Tab
+  // GridGroupView & Sash
   groupDragTooltip:
     'Drag to move entire group or swap with another group',
   tabDragTooltip: 'Drag to dock/reorder · Middle-click to close · Right-click menu',
@@ -170,7 +178,7 @@ export const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
   cornerSashResizeTooltip:
     'Drag to resize both axes simultaneously (2D Corner) · Double-click to equalize',
 
-  // Tab Context Menu
+  // TabContextMenu
   keepOpenPreview: 'Keep Open',
   renameTab: 'Rename Tab',
   pinTab: 'Pin Tab',
@@ -194,7 +202,7 @@ export const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
   switchToDrawerMode: 'Switch to Slide-Over Drawer Mode',
   switchToDockedMode: 'Switch to Pinned Grid Dock Mode',
 
-  // Command Palette
+  // CommandPalette
   palettePlaceholder:
     'Search commands, views, themes... (Enter to run, Esc to close)',
   paletteEmpty: 'No matching commands found.',
@@ -214,7 +222,7 @@ export const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
   cmdToggleRightDrawer: 'Toggle Right Slide-Over Drawer Mode',
   cmdToggleBottomDrawer: 'Toggle Bottom Slide-Over Drawer Mode',
 
-  // Floating & Popout
+  // Floating & Pop-out
   popoutButton: 'Pop-out',
   dockButton: 'Dock',
   dockBackToMainWindow: 'Dock Back to Main Window',
@@ -229,7 +237,7 @@ export const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
   statusBarPanels: 'Panels',
   statusBarBottom: 'Bottom',
 
-  // Drag HUD & Toast Messages
+  // Drag HUD & Toasts
   hudSwapGroups: 'SWAP GROUPS',
   hudHoldAltTearOff: 'HOLD [ALT] OR DRAG OUTSIDE TO TEAR-OFF FLOAT',
   toastLayoutReset: 'Layout has been reset to default.',
@@ -246,11 +254,26 @@ export const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
   toastGroupPoppedOut: 'Group detached to multi-tab OS browser pop-out window.'
 };
 
+/**
+ * Lookup map of all built-in RedDokia locale dictionaries keyed by {@link RedDokiaLocale}.
+ * @ko {@link RedDokiaLocale} 코드별 내장 UI 문자열 사전 매핑 객체입니다.
+ */
 export const REDDOKIA_LOCALES: Record<RedDokiaLocale, RedDokiaLocaleStrings> = {
   ko: REDDOKIA_LOCALE_KO,
   en: REDDOKIA_LOCALE_EN
 };
 
+/**
+ * Resolves a complete {@link RedDokiaLocaleStrings} dictionary for the given locale with optional string overrides.
+ * @ko 지정된 로케일의 기본 문자열 사전에 선택적 사용자 정의 문자열 오버라이드를 병합하여 반환합니다.
+ *
+ * @param locale - Target locale code (`'ko'` or `'en'`). Defaults to `'ko'`.
+ * @ko @param locale - 대상 로케일 코드 (`'ko'` 또는 `'en'`). 기본값은 `'ko'`.
+ * @param overrides - Partial dictionary of custom UI strings to override the base locale.
+ * @ko @param overrides - 기본 로케일 문자열 위에 덮어쓸 부분 문자열 객체.
+ * @returns Merged locale string dictionary.
+ * @ko @returns 병합이 완료된 전체 로케일 문자열 사전.
+ */
 export function resolveRedDokiaLocale(
   locale: RedDokiaLocale = 'ko',
   overrides?: Partial<RedDokiaLocaleStrings>

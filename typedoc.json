@@ -2,7 +2,7 @@
   "$schema": "https://typedoc.org/schema.json",
   "entryPoints": ["src/index.ts"],
   "tsconfig": "tsconfig.lib.json",
-  "out": "docs/api",
+  "out": "docs/en/api",
   "plugin": ["typedoc-plugin-markdown"],
   "entryFileName": "index.md",
   "readme": "none",
@@ -12,5 +12,6 @@
   "hidePageHeader": false,
   "useCodeBlocks": true,
   "parametersFormat": "table",
-  "interfacePropertiesFormat": "table"
+  "interfacePropertiesFormat": "table",
+  "disableSources": true
 }

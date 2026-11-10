@@ -20,6 +20,10 @@ import type {
 } from '../types';
 import { ViewIcon } from './ViewIcon';
 
+/**
+ * Props for the {@link WorkbenchTopBar} component.
+ * @ko {@link WorkbenchTopBar} 컴포넌트에 전달되는 속성 인터페이스입니다.
+ */
 export interface WorkbenchTopBarProps {
   title: string;
   logoText: string;
@@ -44,9 +48,22 @@ export interface WorkbenchTopBarProps {
   onSelectTheme: (themeId: string) => void;
   onOpenCommandPalette: () => void;
   localeStrings?: RedDokiaLocaleStrings;
+  /**
+   * Optional render prop for injecting custom host controls on the right side of the top bar.
+   * @ko 상단 바 우측 영역에 호스트 애플리케이션의 커스텀 컨트롤을 주입하기 위한 렌더 프롭입니다.
+   */
   renderTopBarRight?: (props: { controller: RedDokiaController }) => React.ReactNode;
 }
 
+/**
+ * Renders the top application header bar with View/Layout dropdown menus, command palette trigger, theme switcher, and layout history controls.
+ * @ko View·Layout 드롭다운 메뉴, 커맨드 팔레트 실행 버튼, 테마 전환기 및 레이아웃 실행 취소·초기화 버튼을 포함한 상단 헤더 바 컴포넌트입니다.
+ *
+ * @param props - Top bar state, registered views/themes, and workbench action callbacks.
+ * @ko @param props - 상단 바 메뉴 상태, 등록된 뷰·테마 목록 및 워크벤치 액션 콜백 속성입니다.
+ * @returns Rendered top header element.
+ * @ko @returns 렌더링된 상단 헤더 엘리먼트를 반환합니다.
+ */
 export function WorkbenchTopBar({
   title,
   logoText,

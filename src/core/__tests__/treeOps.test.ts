@@ -52,7 +52,6 @@ describe('treeOps (Core Layout Tree Operations)', () => {
     const tree = createDefaultTree();
     const pinnedSet = new Set(['pin1']);
 
-    // 일반 탭(doc2)을 인덱스 0(고정 탭 앞)으로 삽입 시도 -> 고정 탭 뒤(index 1)로 자동 클램핑되어야 함
     const reordered = reorderGroupViewInTree(
       tree,
       'group-editor-1',
@@ -83,7 +82,7 @@ describe('treeOps (Core Layout Tree Operations)', () => {
     );
 
     expect(res.activeGroupId).toBeTruthy();
-    // doc2가 새로운 분할 그룹으로 분리되었는지 확인
+
     const json = JSON.stringify(res.rootGrid);
     expect(json).toContain('doc2');
   });
@@ -104,7 +103,7 @@ describe('treeOps (Core Layout Tree Operations)', () => {
 
   it('prunes deleted views and normalizes tree via reconcileRestoredTree', () => {
     const tree = createDefaultTree();
-    const validViewIds = new Set(['explorer', 'doc1']); // pin1, doc2 제거됨
+    const validViewIds = new Set(['explorer', 'doc1']); 
     const reconciled = reconcileRestoredTree(
       tree,
       validViewIds,

@@ -12,30 +12,75 @@ import {
   isSubtreeCollapsed
 } from './treeOps';
 
-/**
- * 1D Sash 및 2D Corner 교차점 리사이즈를 동시에 처리하기 위한
- * 축별(Slot 0 = X축, Slot 1 = Y축) Zero-Allocation 정적 TypedArray 스크래치 버퍼
- */
 const MAX_CASCADE_CHILDREN = 32;
 const TOTAL_SLOTS = 2 * MAX_CASCADE_CHILDREN;
 
+// Static TypedArray scratch slots (2 axes x 32 children) for zero-allocation 120fps sash dragging
 const _sashActiveMask = new Uint8Array(TOTAL_SLOTS);
 const _sashInitialPx = new Float64Array(TOTAL_SLOTS);
 const _sashNextPx = new Float64Array(TOTAL_SLOTS);
 const _sashMinPx = new Float64Array(TOTAL_SLOTS);
 const _sashMaxPx = new Float64Array(TOTAL_SLOTS);
 
+/**
+ * Precomputed per-axis sash drag session state backed by static TypedArray scratch slots.
+ * @ko 정적 TypedArray 스크래치 슬롯을 기반으로 사전 계산된 단일 축 새시(Sash) 드래그 세션 상태입니다.
+ */
 export interface PreparedSashAxisSession {
+  /**
+   * Mutable split node being resized in the working tree.
+   * @ko 작업 트리 내에서 크기가 조정되는 대상 분할 노드.
+   */
   targetSplit: SplitNode;
+  /**
+   * Base index offset into the module's static TypedArray scratch buffers (`0` or `32`).
+   * @ko 정적 TypedArray 스크래치 버퍼 내 기준 인덱스 오프셋 (`0` 또는 `32`).
+   */
   slotOffset: number;
+  /**
+   * Clamped number of child nodes participating in cascading resize.
+   * @ko 연쇄 리사이즈에 참여하는 자식 노드의 개수.
+   */
   childCount: number;
+  /**
+   * Index of the visible child immediately preceding the sash.
+   * @ko 새시 바로 앞에 위치한 활성 자식 노드의 인덱스.
+   */
   beforeIdx: number;
+  /**
+   * Index of the visible child immediately following the sash.
+   * @ko 새시 바로 뒤에 위치한 활성 자식 노드의 인덱스.
+   */
   afterIdx: number;
+  /**
+   * Initial pixel size of the preceding child at drag start.
+   * @ko 드래그 시작 시점의 앞쪽 자식 노드 초기 픽셀 크기.
+   */
   initialBeforePx: number;
+  /**
+   * Initial pixel size of the following child at drag start.
+   * @ko 드래그 시작 시점의 뒤쪽 자식 노드 초기 픽셀 크기.
+   */
   initialAfterPx: number;
+  /**
+   * Effective minimum pixel size of the preceding child.
+   * @ko 앞쪽 자식 노드의 유효 최소 픽셀 크기.
+   */
   minBefore: number;
+  /**
+   * Effective minimum pixel size of the following child.
+   * @ko 뒤쪽 자식 노드의 유효 최소 픽셀 크기.
+   */
   minAfter: number;
+  /**
+   * Whether the preceding child allows magnetic snap-to-collapse.
+   * @ko 앞쪽 자식 노드가 스냅 자동 접힘(Snap-to-collapse)을 허용하는지 여부.
+   */
   canSnapBefore: boolean;
+  /**
+   * Whether the following child allows magnetic snap-to-collapse.
+   * @ko 뒤쪽 자식 노드가 스냅 자동 접힘(Snap-to-collapse)을 허용하는지 여부.
+   */
   canSnapAfter: boolean;
 }
 
@@ -51,8 +96,28 @@ function findSplitById(node: LayoutNode, splitId: string): SplitNode | null {
 }
 
 /**
- * Sash 드래그 시작(`pointerdown`) 시 대상 `SplitNode`의 초기 픽셀 상태와 최소/최대 제약을
- * 지정된 정적 슬롯(`axisSlot: 0 | 1`)에 캡처합니다.
+ * Captures initial pixel sizes and min/max constraints into static TypedArray slots at sash drag start.
+ * @ko 새시 드래그 시작 시 초기 픽셀 크기와 최소/최대 제약 조건을 정적 TypedArray 슬롯에 기록합니다.
+ *
+ * @remarks
+ * Supports dual-axis corner intersection drags without heap churn by partitioning scratch storage via `axisSlot` (`0` for horizontal, `1` for vertical).
+ * @ko @remarks
+ * `axisSlot`(`0` 수평, `1` 수직)으로 정적 스크래치 영역을 분리하여 교차점(Corner) 2축 동시 드래그 시에도 힙 할당 없이 동작합니다.
+ *
+ * @param workingTree - Cloned mutable root split tree for the active drag session.
+ * @ko @param workingTree - 활성 드래그 세션 동안 변이할 복제된 루트 분할 트리.
+ * @param sash - Geometry descriptor of the sash being dragged.
+ * @ko @param sash - 드래그 대상 새시의 기하 메타데이터.
+ * @param nodeRects - Current solved pixel rectangles keyed by node ID.
+ * @ko @param nodeRects - 노드 ID를 키로 하는 현재 계산된 픽셀 사각형 맵.
+ * @param axisSlot - Static scratch buffer partition index (`0` or `1`).
+ * @ko @param axisSlot - 정적 스크래치 버퍼 파티션 인덱스 (`0` 또는 `1`).
+ * @param viewsMap - Optional view specification map for active view min/max constraints.
+ * @ko @param viewsMap - 활성 뷰의 최소/최대 제약 조건을 조회할 뷰 명세 맵.
+ * @param edgeDrawerSlots - Optional map of edge slots currently rendered as overlay drawers.
+ * @ko @param edgeDrawerSlots - 오버레이 드로어로 렌더링 중인 가장자리 슬롯 맵.
+ * @returns Prepared axis session handle, or `null` if the split or sash neighbors cannot be resolved.
+ * @ko @returns 준비된 축 드래그 세션 핸들, 또는 대상 분할 노드나 인접 자식을 찾을 수 없으면 `null`.
  */
 export function prepareSashAxisSession(
   workingTree: SplitNode,
@@ -106,7 +171,7 @@ export function prepareSashAxisSession(
     }
   }
 
-  // SPEC 51: Sash 드래그 시작 시 접혀 있는(collapsed) 형제 노드의 size/cachedSize도 동일한 픽셀 스케일로 정규화하여 Pixel-Ratio Drift 원천 차단
+  // Normalize active sibling weights into concrete pixel units and rescale collapsed siblings proportionally
   const scaleFactor =
     flexActiveRawSum > 0 && flexActivePxSum > 0
       ? flexActivePxSum / flexActiveRawSum
@@ -138,6 +203,7 @@ export function prepareSashAxisSession(
   const minBefore = _sashMinPx[slotOffset + beforeIdx];
   const minAfter = _sashMinPx[slotOffset + afterIdx];
 
+  // Protect CenterStage and CenterRootGroup from magnetic snap-to-collapse
   const canSnapBefore = Boolean(
     beforeNode.constraints?.snap &&
       !(beforeNode.type === 'split' && beforeNode.isCenterStage) &&
@@ -165,7 +231,18 @@ export function prepareSashAxisSession(
 }
 
 /**
- * 마우스 이동량(`delta`)을 지정된 축 세션에 Zero-Allocation Cascade Push 방식으로 반영합니다.
+ * Applies a pointer drag delta in pixels to a prepared sash session with cascading sibling push and snap-to-collapse.
+ * @ko 준비된 새시 세션에 픽셀 드래그 이동량을 적용하여 인접 형제 연쇄 밀어내기 및 스냅 자동 접힘을 수행합니다.
+ *
+ * @remarks
+ * Mutates child sizes in place using static TypedArray buffers without per-frame heap allocations.
+ * @ko @remarks
+ * 매 프레임 힙 메모리 할당 없이 정적 TypedArray 버퍼만을 사용하여 자식 노드의 크기를 인플레이스로 갱신합니다.
+ *
+ * @param session - Prepared sash axis session created by `prepareSashAxisSession`.
+ * @ko @param session - `prepareSashAxisSession`으로 생성된 새시 축 드래그 세션.
+ * @param delta - Pointer displacement from drag start in pixels (positive moves right or down).
+ * @ko @param delta - 드래그 시작점으로부터의 포인터 픽셀 이동량 (양수는 우측 또는 하단 방향).
  */
 export function applySashAxisDelta(
   session: PreparedSashAxisSession,
@@ -217,6 +294,7 @@ export function applySashAxisDelta(
   const overPushLeft = -delta - totalShrinkRoomBefore;
   const overPushRight = delta - totalShrinkRoomAfter;
 
+  // Trigger magnetic snap-to-collapse when pointer over-push exceeds 55% of effective minSize
   if (delta < 0 && overPushLeft > minBefore * 0.55 && canSnapBefore) {
     beforeNode.collapsed = true;
     beforeNode.cachedSize = initialBeforePx;
@@ -228,6 +306,7 @@ export function applySashAxisDelta(
     beforeNode.collapsed = false;
     beforeNode.size = totalPairPx;
   } else if (delta > 0) {
+    // Cascade shrink across downstream siblings, bounded by upstream grow capacity
     let maxGrowBefore = 0;
     for (let i = beforeIdx; i >= 0; i--) {
       const idx = slotOffset + i;

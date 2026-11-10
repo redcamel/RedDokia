@@ -36,12 +36,11 @@ function createBaseState(): RedDokiaLayoutState {
   };
 }
 
-describe('LayoutHistoryManager (SPEC 29: Layout Time-Machine)', () => {
+describe('LayoutHistoryManager', () => {
   it('pushes snapshots and performs undo and redo accurately', () => {
     const history = new LayoutHistoryManager(5);
     const state1 = createBaseState();
 
-    // state1 -> state2 (collapse left sidebar)
     history.push(state1);
     const state2: RedDokiaLayoutState = {
       ...state1,
@@ -51,7 +50,6 @@ describe('LayoutHistoryManager (SPEC 29: Layout Time-Machine)', () => {
     expect(history.canUndo()).toBe(true);
     expect(history.canRedo()).toBe(false);
 
-    // Undo back to state1
     const undone = history.undo(state2);
     expect(undone).not.toBeNull();
     expect(history.canUndo()).toBe(false);
@@ -60,7 +58,6 @@ describe('LayoutHistoryManager (SPEC 29: Layout Time-Machine)', () => {
     const leftAfterUndo = undone!.rootGrid.children[0];
     expect(leftAfterUndo.collapsed).toBe(false);
 
-    // Redo back to state2
     const redone = history.redo(undone!);
     expect(redone).not.toBeNull();
     expect(history.canUndo()).toBe(true);
@@ -83,7 +80,6 @@ describe('LayoutHistoryManager (SPEC 29: Layout Time-Machine)', () => {
     expect(prev?.maximizedGroupId).toBe('step-4');
     expect(history.canRedo()).toBe(true);
 
-    // New branch clears future redo stack
     history.push(prev!);
     expect(history.canRedo()).toBe(false);
   });

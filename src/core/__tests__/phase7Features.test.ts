@@ -53,8 +53,8 @@ const createPhase7TestTree = () => {
   return compileLayoutSchema(schema);
 };
 
-describe('Phase 7 Critical Architecture & Zero-Defect Audit Fixes (SPEC 56 ~ SPEC 59)', () => {
-  describe('SPEC 56 (Bug #2): Grid Maximize + Floating Window Projection Coexistence', () => {
+describe('Phase 7 Critical Architecture & Zero-Defect Audit Fixes', () => {
+  describe('(Bug #2): Grid Maximize + Floating Window Projection Coexistence', () => {
     it('projects floating window active views even when a grid group is maximized (Zen Mode)', () => {
       const root = createPhase7TestTree();
       const floatingGroups: RedDokiaFloatingGroup[] = [
@@ -79,12 +79,10 @@ describe('Phase 7 Critical Architecture & Zero-Defect Audit Fixes (SPEC 56 ~ SPE
         floatingGroups
       );
 
-      // Maximized grid group view is visible and fills container
       expect(solved.viewRects['editor_a']).toBeDefined();
       expect(solved.viewRects['editor_a'].visible).toBe(true);
       expect(solved.viewRects['editor_a'].width).toBe(1200);
 
-      // Floating window view MUST ALSO remain visible and projected!
       expect(solved.viewRects['inspector']).toBeDefined();
       expect(solved.viewRects['inspector'].visible).toBe(true);
       expect(solved.viewRects['inspector'].floating).toBe(true);
@@ -94,7 +92,7 @@ describe('Phase 7 Critical Architecture & Zero-Defect Audit Fixes (SPEC 56 ~ SPE
     });
   });
 
-  describe('SPEC 56 (Bug #6): Pure Structural Layout History Filtering', () => {
+  describe('(Bug #6): Pure Structural Layout History Filtering', () => {
     it('ignores simple tab activation (activeViewId change) and floating zOrder focus promotion in Undo history', () => {
       const rootA = createPhase7TestTree();
       const rootB = cloneLayoutTree(rootA);
@@ -137,7 +135,6 @@ describe('Phase 7 Critical Architecture & Zero-Defect Audit Fixes (SPEC 56 ~ SPE
 
       expect(isStructuralLayoutChange(baseState, tabSwitchedState)).toBe(false);
 
-      // Actual structural change (e.g. rolling up a floating window or closing a tab) must be detected
       const rolledUpState: RedDokiaLayoutState = {
         ...baseState,
         floatingGroups: [
@@ -151,7 +148,7 @@ describe('Phase 7 Critical Architecture & Zero-Defect Audit Fixes (SPEC 56 ~ SPE
     });
   });
 
-  describe('SPEC 56 (Bug #7): Floating Roll-up & Maximize Effective Hit-Test Bounds', () => {
+  describe('(Bug #7): Floating Roll-up & Maximize Effective Hit-Test Bounds', () => {
     it('passes through hit-testing below TAB_HEADER_HEIGHT when a floating window is rolled up (collapsed)', () => {
       const root = createPhase7TestTree();
       const floatingGroups: RedDokiaFloatingGroup[] = [
@@ -178,7 +175,6 @@ describe('Phase 7 Critical Architecture & Zero-Defect Audit Fixes (SPEC 56 ~ SPE
       );
       const out = createDockHitTargetBuffer();
 
-      // Pointer at (500, 220): inside uncollapsed 360px height, but BELOW rolled-up 36px header!
       const hitBelowHeader = hitTestDockTarget(
         500,
         220,
@@ -195,7 +191,6 @@ describe('Phase 7 Critical Architecture & Zero-Defect Audit Fixes (SPEC 56 ~ SPE
       expect(hitBelowHeader.kind).toBe('group-zone');
       expect(hitBelowHeader.groupId).toBe('grp_center');
 
-      // Pointer at (500, 115): on the rolled-up floating window's 36px header bar
       const hitOnHeader = hitTestDockTarget(
         500,
         115,
@@ -239,7 +234,6 @@ describe('Phase 7 Critical Architecture & Zero-Defect Audit Fixes (SPEC 56 ~ SPE
       );
       const out = createDockHitTargetBuffer();
 
-      // Pointer at (100, 500) is outside original (300, 200, 320, 220) rect, but inside maximized (0, 0, 1200, 800)
       const hit = hitTestDockTarget(
         100,
         500,
@@ -260,7 +254,7 @@ describe('Phase 7 Critical Architecture & Zero-Defect Audit Fixes (SPEC 56 ~ SPE
     });
   });
 
-  describe('SPEC 57 (Bug #3): Floating Window Z-Order Normalization (1..N)', () => {
+  describe('(Bug #3): Floating Window Z-Order Normalization (1..N)', () => {
     it('normalizes floating window zOrder values strictly into 1..N and returns same reference when already normalized', () => {
       const list: RedDokiaFloatingGroup[] = [
         {
@@ -300,7 +294,6 @@ describe('Phase 7 Critical Architecture & Zero-Defect Audit Fixes (SPEC 56 ~ SPE
       expect(promotedF1.find(f => f.id === 'f2')!.zOrder).toBe(2);
       expect(promotedF1.find(f => f.id === 'f1')!.zOrder).toBe(3);
 
-      // Promoting 'f1' again when it is already top (zOrder=3) and others are 1, 2 returns exact same reference
       const promotedAgain = normalizeFloatingZOrders(promotedF1, 'f1');
       expect(promotedAgain).toBe(promotedF1);
     });
@@ -308,19 +301,17 @@ describe('Phase 7 Critical Architecture & Zero-Defect Audit Fixes (SPEC 56 ~ SPE
 
   describe('Runtime View Icon Serialization & Deserialized Empty Object `{}` Guard', () => {
     it('prevents invalid `{}` icon objects from being rendered as React children in ViewIcon and strips non-string icons during snapshot JSON roundtrip', () => {
-      // 1. JSON-deserialized forwardRef icon becomes `{}` (object with keys {})
+
       const corruptedIcon = JSON.parse(
         JSON.stringify(React.forwardRef(() => null))
       );
       expect(corruptedIcon).toEqual({});
       expect(isValidViewIconValue(corruptedIcon)).toBe(false);
 
-      // ViewIcon safely falls back to <Layout /> instead of returning <span>{{}}</span>
       const renderedFallback = ViewIcon({ name: corruptedIcon as any });
       expect(React.isValidElement(renderedFallback)).toBe(true);
       expect((renderedFallback as any).props.children).toBeUndefined();
 
-      // 2. Snapshot serialization & reconciliation strips non-string / `{}` icons from runtimeViews
       const forwardRefIcon = React.forwardRef(() => null);
       const state: RedDokiaLayoutState = {
         version: '1',
@@ -342,7 +333,6 @@ describe('Phase 7 Critical Architecture & Zero-Defect Audit Fixes (SPEC 56 ~ SPE
       const parsedJson = JSON.parse(json);
       expect(parsedJson.runtimeViews.center_view_1.icon).toBeUndefined();
 
-      // Even if a legacy localStorage entry already contains `"icon": {}`, parseAndReconcileSnapshot strips it
       const legacyCorruptedJson = JSON.stringify({
         ...parsedJson,
         runtimeViews: {
@@ -371,7 +361,6 @@ describe('Phase 7 Critical Architecture & Zero-Defect Audit Fixes (SPEC 56 ~ SPE
       expect(restored).not.toBeNull();
       expect(restored!.runtimeViews?.center_view_1?.icon).toBeUndefined();
 
-      // 3. Full RedDokiaWorkbench render with forwardRef icon and corrupted runtimeViews icon `{}` does not throw
       const ForwardRefIcon = React.forwardRef<SVGSVGElement, { className?: string }>(
         (props, ref) => React.createElement('svg', { ...props, ref })
       );

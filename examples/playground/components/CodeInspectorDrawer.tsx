@@ -187,7 +187,7 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
 
   return (
     <div className="pg-code-drawer">
-      {/* Header: Title on Left, Line Count + Copy + Close on Right */}
+
       <div className="pg-code-header">
         <div className="pg-code-header-left">
           <Code2 size={16} className="pg-key-icon pg-shrink-0" />
@@ -233,7 +233,6 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
         </div>
       </div>
 
-      {/* File Tabs (4-File Architecture + Shared panelStyles.ts Reference) */}
       <div className="pg-code-toolbar">
         <div className="pg-code-tabs">
           {availableTabs.map(tab => {
@@ -257,7 +256,6 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
         </div>
       </div>
 
-      {/* Highlighted Code Body */}
       <div className="pg-code-body">
         {!files ? (
           <div className="pg-code-loading">

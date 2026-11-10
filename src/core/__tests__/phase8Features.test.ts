@@ -10,7 +10,7 @@ import {
 } from '../hitTester';
 import type { RedDokiaFloatingGroup, RedDokiaLayoutSchema } from '../../types';
 
-describe('Phase 8 (SPEC 61): Edge-Case Hardening, Fiber Isolation, Headerless & Locked Groups', () => {
+describe('Phase 8: Edge-Case Hardening, Fiber Isolation, Headerless & Locked Groups', () => {
   it('isolates stateful spec.render(props) callbacks inside independent React Fibers (<ViewRenderHost />)', () => {
     const html = renderToString(
       React.createElement(RedDokiaWorkbench, {
@@ -72,7 +72,6 @@ describe('Phase 8 (SPEC 61): Edge-Case Hardening, Fiber Isolation, Headerless & 
       }
     ];
 
-    // Passing a floating group ID ('float_win_1') as maximizedGroupId must fall back to normal grid solving
     const solved = solveLayoutGeometry(
       root,
       { top: 0, left: 0, width: 1000, height: 600 },
@@ -117,11 +116,9 @@ describe('Phase 8 (SPEC 61): Edge-Case Hardening, Fiber Isolation, Headerless & 
       0
     );
 
-    // Headerless group view starts at top=0 and gets full 600px height
     expect(solved.viewRects.v_canvas.top).toBe(0);
     expect(solved.viewRects.v_canvas.height).toBe(600);
 
-    // Normal group view starts at top=36 and gets 600 - 36 = 564px height
     expect(solved.viewRects.v_editor.top).toBe(TAB_HEADER_HEIGHT);
     expect(solved.viewRects.v_editor.height).toBe(600 - TAB_HEADER_HEIGHT);
   });
@@ -153,7 +150,6 @@ describe('Phase 8 (SPEC 61): Edge-Case Hardening, Fiber Isolation, Headerless & 
     );
     const out = createDockHitTargetBuffer();
 
-    // Pointer inside locked group (x=250, y=300) should NOT hit grp_locked
     const hitLocked = hitTestDockTarget(
       250,
       300,
@@ -169,7 +165,6 @@ describe('Phase 8 (SPEC 61): Edge-Case Hardening, Fiber Isolation, Headerless & 
     );
     expect(hitLocked.kind).toBe('none');
 
-    // Pointer inside unlocked group (x=750, y=300) hits grp_unlocked normally
     const hitUnlocked = hitTestDockTarget(
       750,
       300,

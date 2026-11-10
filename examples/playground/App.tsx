@@ -110,7 +110,6 @@ export function App() {
   const [resetNonce, setResetNonce] = useState(0);
   const [activeFiles, setActiveFiles] = useState<StepSourceFiles | null>(null);
 
-  // Live Workbench Bridge State for External Controls & Auto-Verified Quests
   const [liveController, setLiveController] =
     useState<RedDokiaController | null>(null);
   const [liveLayoutState, setLiveLayoutState] =
@@ -119,7 +118,6 @@ export function App() {
     () => new Set()
   );
 
-  // Mutable Zero-Allocation Refs for high-frequency events & evaluation context
   const controllerRef = useRef<RedDokiaController | null>(null);
   const layoutStateRef = useRef<RedDokiaLayoutState | null>(null);
   const initialSigRef = useRef<string | null>(null);
@@ -173,7 +171,6 @@ export function App() {
     selectStep(CURRICULUM_STEPS[nextIdx].id);
   }, [currentIdx, selectStep]);
 
-  // Global Alt + [ / Alt + ] Stepper Keyboard Navigation
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -198,7 +195,6 @@ export function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [goPrev, goNext]);
 
-  // Lazy load raw source files only when needed (code-split on demand)
   useEffect(() => {
     if (!codeDrawerOpen) return;
     let cancelled = false;
@@ -220,7 +216,6 @@ export function App() {
     };
   }, [currentStep, codeDrawerOpen]);
 
-  // Reset bridge tracking whenever step or resetNonce changes
   useEffect(() => {
     controllerRef.current = null;
     layoutStateRef.current = null;
@@ -239,7 +234,7 @@ export function App() {
   }, [currentStep.id, resetNonce]);
 
   const handleResetCurrentStep = useCallback(() => {
-    // SPEC 97: Clear persisted localStorage snapshot (Showcases & Step 25) before remounting
+
     try {
       controllerRef.current?.resetLayout();
     } catch {
@@ -313,7 +308,6 @@ export function App() {
     [evaluateQuests]
   );
 
-  // Zero-Allocation 120fps resize handler: Direct-DOM write, no per-frame React state updates!
   const handleBridgeViewResize = useCallback(
     (event: RedDokiaResizeEvent) => {
       resizeCountRef.current += 1;
@@ -400,13 +394,13 @@ export function App() {
 
   const ActiveComponent = currentStep.Component;
   const activeStepDisplayTitle = getStepNavTitle(currentStep, pgLang);
-  // Preserve Step 29's internal locale state while bridging pgLang to all other examples
+
   const bridgedLocale =
     currentStep.id === 'step29-themes-i18n' ? undefined : pgLang;
 
   return (
     <div className="pg-shell">
-      {/* Top 3-Column Swiss Grid Header */}
+
       <header className="pg-header">
         <div
           className={`pg-header-rail ${
@@ -500,7 +494,7 @@ export function App() {
           </nav>
 
           <div className="pg-header-center-actions">
-            {/* Bilingual KO | EN Segmented Toggle */}
+
             <div
               className="pg-lang-switch"
               role="group"
@@ -526,7 +520,6 @@ export function App() {
               </button>
             </div>
 
-            {/* Reset Current Step (Including Persisted localStorage State) */}
             <button
               type="button"
               onClick={handleResetCurrentStep}
@@ -563,7 +556,9 @@ export function App() {
           </button>
 
           <a
-            href={`${import.meta.env.BASE_URL}docs/index.html`}
+            href={`${import.meta.env.BASE_URL}${
+              pgLang === 'ko' ? 'docs/ko/index.html' : 'docs/en/index.html'
+            }`}
             target="_blank"
             rel="noopener noreferrer"
             className="pg-btn pg-btn-docs"
@@ -574,7 +569,6 @@ export function App() {
         </div>
       </header>
 
-      {/* Main Playground Body: Left Curriculum Sidebar + Center Stage + Right Source Code Drawer */}
       <div className="pg-body">
         {sidebarOpen && (
           <aside className="pg-sidebar">
@@ -651,7 +645,7 @@ export function App() {
             </div>
 
             <div className="pg-sidebar-scroll">
-              {/* SECTION 1: SHOWCASE */}
+
               {showcaseSteps.length > 0 && (
                 <section className="pg-nav-section">
                   <div className="pg-nav-section-header pg-nav-section-header-showcase">
@@ -688,7 +682,6 @@ export function App() {
                 <div className="pg-section-divider" aria-hidden="true" />
               )}
 
-              {/* SECTION 2: 6-TRACK TUTORIAL CURRICULUM */}
               {hasTutorialResults && (
                 <section className="pg-nav-section">
                   <div className="pg-nav-section-header pg-nav-section-header-tutorial">
@@ -745,7 +738,6 @@ export function App() {
           </aside>
         )}
 
-        {/* Center Workbench Stage (External Frosted Glass HUD + Zero-Pollution Sandbox) */}
         <main className="pg-stage">
           <TutorialGuideBanner
             category={currentStep.category}
@@ -794,7 +786,6 @@ export function App() {
           </div>
         </main>
 
-        {/* Right Live Source Code Inspector Drawer */}
         <CodeInspectorDrawer
           open={codeDrawerOpen}
           onClose={() => setCodeDrawerOpen(false)}

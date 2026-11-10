@@ -54,7 +54,7 @@ describe('hitTester (5-Zone, Root-Zone, Floating-Group, and Tab-Bar Hit Testing)
     expect(hit.zone).toBe('left');
   });
 
-  it('prioritizes floating-group by zOrder before underlying grid groups (SPEC 14)', () => {
+  it('prioritizes floating-group by zOrder before underlying grid groups', () => {
     const out = createDockHitTargetBuffer();
     const floatingGroups: RedDokiaFloatingGroup[] = [
       {
@@ -99,7 +99,7 @@ describe('hitTester (5-Zone, Root-Zone, Floating-Group, and Tab-Bar Hit Testing)
 
   it('detects tab-bar insertion index and 5-zone group regions', () => {
     const out = createDockHitTargetBuffer();
-    // Tab bar hit (top < 36)
+
     const tabHit = hitTestDockTarget(
       200,
       18,
@@ -112,7 +112,6 @@ describe('hitTester (5-Zone, Root-Zone, Floating-Group, and Tab-Bar Hit Testing)
     expect(tabHit.kind).toBe('tab-bar');
     expect(tabHit.groupId).toBe('g-left');
 
-    // Center zone hit
     const centerHit = hitTestDockTarget(
       250,
       300,
@@ -127,10 +126,9 @@ describe('hitTester (5-Zone, Root-Zone, Floating-Group, and Tab-Bar Hit Testing)
     expect(centerHit.zone).toBe('center');
   });
 
-  it('returns tear-off-float when Alt snap-bypass is held or dragged outside stage (SPEC 36)', () => {
+  it('returns tear-off-float when Alt snap-bypass is held or dragged outside stage', () => {
     const out = createDockHitTargetBuffer();
 
-    // 1. Alt held (forceTearOffFloat = true) inside stage
     const altHit = hitTestDockTarget(
       250,
       300,
@@ -148,7 +146,6 @@ describe('hitTester (5-Zone, Root-Zone, Floating-Group, and Tab-Bar Hit Testing)
     expect(altHit.previewRect.width).toBeGreaterThanOrEqual(280);
     expect(altHit.previewRect.height).toBeGreaterThanOrEqual(220);
 
-    // 2. Dragged outside stage boundary (localY < 0, e.g. over TopBar)
     const outsideHit = hitTestDockTarget(
       400,
       -20,
@@ -166,7 +163,7 @@ describe('hitTester (5-Zone, Root-Zone, Floating-Group, and Tab-Bar Hit Testing)
     expect(outsideHit.previewRect.top).toBeGreaterThanOrEqual(12);
   });
 
-  it('prioritizes Slide-Over Drawer (z-28) over underlying CenterStage grid group (z-10) (SPEC 37)', () => {
+  it('prioritizes Slide-Over Drawer (z-28) over underlying CenterStage grid group (z-10)', () => {
     const drawerSchema: RedDokiaLayoutSchema = {
       type: 'row',
       children: [
@@ -195,9 +192,6 @@ describe('hitTester (5-Zone, Root-Zone, Floating-Group, and Tab-Bar Hit Testing)
       { 'right-top': true }
     );
 
-    // group-editor-1 spans [0..1000], while group-right-drawer overlays [700..1000] with drawer=true.
-    // Even though group-editor-1 comes FIRST in groupRects iteration order,
-    // a pointer at x=850 must hit group-right-drawer!
     const out = createDockHitTargetBuffer();
     const hit = hitTestDockTarget(
       850,

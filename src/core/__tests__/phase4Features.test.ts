@@ -18,8 +18,8 @@ import { hitTestDockTarget } from '../hitTester';
 import { resolveRedDokiaLocale } from '../../locales';
 import type { RedDokiaViewSpec } from '../../types';
 
-describe('Phase 4 Roadmap Features (SPEC 41 ~ SPEC 44)', () => {
-  describe('SPEC 41: MRU Tab Focus History & Bulk Close Actions', () => {
+describe('Phase 4 Roadmap Features', () => {
+  describe('MRU Tab Focus History & Bulk Close Actions', () => {
     it('resolves next active tab using MRU stack when active tab is closed', () => {
       const root = compileLayoutSchema({
         type: 'row',
@@ -33,7 +33,6 @@ describe('Phase 4 Roadmap Features (SPEC 41 ~ SPEC 44)', () => {
         ]
       });
 
-      // User previously focused tab-a before jumping to tab-c
       const mruStack = ['tab-c', 'tab-a', 'tab-b'];
       const nextRoot = closeViewByIdInTree(
         root,
@@ -147,7 +146,7 @@ describe('Phase 4 Roadmap Features (SPEC 41 ~ SPEC 44)', () => {
     });
   });
 
-  describe('SPEC 42: Axis-Aware Per-Panel & Per-View Min/Max Pixel Constraints', () => {
+  describe('Axis-Aware Per-Panel & Per-View Min/Max Pixel Constraints', () => {
     it('evaluates axis-specific minWidth/maxWidth and active view minWidth/maxWidth in geometrySolver and sashResizeController', () => {
       const viewsMap: Record<string, RedDokiaViewSpec> = {
         inspector: {
@@ -202,11 +201,9 @@ describe('Phase 4 Roadmap Features (SPEC 41 ~ SPEC 44)', () => {
         viewsMap
       );
 
-      // Inspector should be clamped to its 380px maxWidth and Editor gets the remaining 820px!
       expect(solved.groupRects['group-inspector'].width).toBe(380);
       expect(solved.groupRects['group-editor-1'].width).toBe(820);
 
-      // Sash resize should also respect minWidth (260) and maxWidth (380)
       const sash = solved.sashes[0];
       const session = prepareSashAxisSession(
         root,
@@ -217,15 +214,15 @@ describe('Phase 4 Roadmap Features (SPEC 41 ~ SPEC 44)', () => {
       );
       expect(session).not.toBeNull();
       if (session) {
-        applySashAxisDelta(session, -300); // Try to shrink inspector below 260px
+        applySashAxisDelta(session, -300); 
         expect(root.children[0].size).toBe(260);
-        applySashAxisDelta(session, 300); // Try to grow inspector above 380px
+        applySashAxisDelta(session, 300); 
         expect(root.children[0].size).toBe(380);
       }
     });
   });
 
-  describe('SPEC 43: First-Class Floating Window Tab Bar Reordering Hit-Test', () => {
+  describe('First-Class Floating Window Tab Bar Reordering Hit-Test', () => {
     it('detects tab-bar insertion inside the source floating window header and blocks accidental background grid splits in its body', () => {
       const root = compileLayoutSchema({
         type: 'row',
@@ -257,7 +254,6 @@ describe('Phase 4 Roadmap Features (SPEC 41 ~ SPEC 44)', () => {
         }
       ];
 
-      // Dragging within the top tab bar (y = 118, which is <= 100 + 40) of sourceGroupId 'float-1'
       const headerHit = hitTestDockTarget(
         280,
         118,
@@ -275,7 +271,6 @@ describe('Phase 4 Roadmap Features (SPEC 41 ~ SPEC 44)', () => {
       expect(headerHit.groupId).toBe('float-1');
       expect(headerHit.tabInsertIndex).not.toBeNull();
 
-      // Dragging within the body (y = 220) of sourceGroupId 'float-1' should NOT hit underlying group-editor-1
       const bodyHit = hitTestDockTarget(
         280,
         220,
@@ -293,7 +288,7 @@ describe('Phase 4 Roadmap Features (SPEC 41 ~ SPEC 44)', () => {
     });
   });
 
-  describe('SPEC 44: Built-in i18n Locale Dictionary Resolution', () => {
+  describe('Built-in i18n Locale Dictionary Resolution', () => {
     it('resolves ko and en locales and applies partial overrides', () => {
       const ko = resolveRedDokiaLocale('ko');
       expect(ko.closeTabsToRight).toContain('우측 탭 모두 닫기');

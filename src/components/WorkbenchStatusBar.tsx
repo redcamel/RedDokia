@@ -11,6 +11,10 @@ import type {
 } from '../types';
 import { ViewIcon } from './ViewIcon';
 
+/**
+ * Props for the {@link WorkbenchStatusBar} component.
+ * @ko {@link WorkbenchStatusBar} 컴포넌트에 전달되는 속성 인터페이스입니다.
+ */
 export interface WorkbenchStatusBarProps {
   showEdgeBars: boolean;
   bottomBarEnabled: boolean;
@@ -36,9 +40,22 @@ export interface WorkbenchStatusBarProps {
     sourceGroupId: string,
     isGroupDrag?: boolean
   ) => void;
+  /**
+   * Optional render prop for injecting custom status indicators on the right side of the status bar.
+   * @ko 상태 표시줄 우측 영역에 호스트 애플리케이션의 커스텀 상태 인디케이터를 주입하기 위한 렌더 프롭입니다.
+   */
   renderStatusBarRight?: (props: { controller: RedDokiaController }) => React.ReactNode;
 }
 
+/**
+ * Bottom workbench status bar displaying bottom-slot panel toggles, active view telemetry, pop-out dock-back pills, and viewport dimensions.
+ * @ko 하단 슬롯 패널 토글, 활성 뷰 정보, 팝아웃 창 복귀 버튼 및 뷰포트 크기를 표시하는 하단 상태 표시줄 컴포넌트입니다.
+ *
+ * @param props - Status telemetry, bottom edge group state, pop-out list, and action callbacks.
+ * @ko @param props - 상태 정보, 하단 엣지 그룹 상태, 팝아웃 창 목록 및 제어 콜백 속성입니다.
+ * @returns Rendered `<footer>` status bar element.
+ * @ko @returns 렌더링된 `<footer>` 상태 표시줄 엘리먼트를 반환합니다.
+ */
 export function WorkbenchStatusBar({
   showEdgeBars,
   bottomBarEnabled,

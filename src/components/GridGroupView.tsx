@@ -28,72 +28,207 @@ import { syncTabListScrollIndicators } from '../core/tabScrollErgonomics';
 import { ViewIcon } from './ViewIcon';
 import type { TabContextMenuState } from './TabContextMenu';
 
+/**
+ * Props for rendering a docked grid group or slide-over edge drawer frame.
+ * @ko 그리드 도킹 그룹 또는 Slide-Over 외곽 드로어 프레임을 렌더링하기 위한 속성 인터페이스입니다.
+ */
 export interface GridGroupViewProps {
+  /**
+   * Solved pixel geometry and state for this group node.
+   * @ko 이 그룹 노드의 계산된 픽셀 좌표 및 기하 상태입니다.
+   */
   groupRect: GroupGeometry;
+  /**
+   * Whether this group currently occupies the maximized stage viewport.
+   * @ko 현재 이 그룹이 워크벤치 스테이지 전체에 최대화되어 있는지 여부입니다.
+   */
   isMaximized: boolean;
+  /**
+   * Whether this group currently holds workbench focus.
+   * @ko 현재 이 그룹이 워크벤치 활성 포커스를 보유하고 있는지 여부입니다.
+   */
   isActiveGroup?: boolean;
+  /**
+   * Merged registry of static and runtime view specifications.
+   * @ko 정적 스키마와 런타임 메타데이터 패치가 병합된 뷰 스펙 레지스트리입니다.
+   */
   views: Record<string, RedDokiaViewSpec>;
+  /**
+   * Group ID whose tab overflow dropdown menu is currently open, if any.
+   * @ko 현재 탭 오버플로우 드롭다운 메뉴가 열려 있는 그룹 ID입니다.
+   */
   openOverflowGroupId: string | null;
+  /**
+   * State setter controlling which group's tab overflow menu is open.
+   * @ko 탭 오버플로우 메뉴가 열린 대상 그룹 ID를 갱신하는 상태 설정 함수입니다.
+   */
   setOpenOverflowGroupId: React.Dispatch<React.SetStateAction<string | null>>;
+  /**
+   * View ID currently in inline title rename mode, if any.
+   * @ko 현재 인라인 제목 변경 모드가 활성화된 뷰 ID입니다.
+   */
   renamingViewId: string | null;
+  /**
+   * State setter controlling the active inline-renaming view ID.
+   * @ko 인라인 제목 변경 대상 뷰 ID를 설정하는 상태 설정 함수입니다.
+   */
   setRenamingViewId: React.Dispatch<React.SetStateAction<string | null>>;
+  /**
+   * Commits an inline tab rename and promotes preview tabs if applicable.
+   * @ko 인라인 탭 이름 변경을 확정 반영하며 프리뷰 탭인 경우 정규 탭으로 승격합니다.
+   */
   onCommitRenameView: (viewId: string, newTitle: string) => void;
+  /**
+   * Promotes a transient preview tab to a permanent tab.
+   * @ko 임시 프리뷰 상태인 탭을 영구 정규 탭으로 승격합니다.
+   */
   onPromotePreviewView: (viewId: string) => void;
+  /**
+   * Imperative workbench controller passed to custom render callbacks.
+   * @ko 커스텀 렌더 콜백에 전달되는 명령형 워크벤치 컨트롤러 인스턴스입니다.
+   */
   controller: RedDokiaController;
+  /**
+   * Direct-DOM element ref map for fast sash and drawer resizing.
+   * @ko 고속 Sash 및 드로어 리사이징에 사용되는 그룹 루트 DOM 참조 맵입니다.
+   */
   groupDomRefs: React.MutableRefObject<Record<string, HTMLElement | null>>;
+  /**
+   * Direct-DOM element ref map for scrollable tab strip containers.
+   * @ko 가로 스크롤 탭 리스트 컨테이너의 DOM 참조 맵입니다.
+   */
   tabListDomRefs: React.MutableRefObject<Record<string, HTMLElement | null>>;
+  /**
+   * Focuses this group when clicked or interacted with.
+   * @ko 클릭 또는 상호작용 시 해당 그룹으로 활성 포커스를 전환합니다.
+   */
   onActivateGroup: (groupId: string) => void;
+  /**
+   * Activates a specific view tab within the given group.
+   * @ko 지정된 그룹 내 특정 뷰 탭을 활성화합니다.
+   */
   onActivateTab: (groupId: string, viewId: string) => void;
+  /**
+   * Quickly splits the group horizontally or vertically.
+   * @ko 그룹을 수평 또는 수직 방향으로 즉시 분할합니다.
+   */
   quickSplitGroup?: (
     groupId: string,
     direction: LayoutOrientation,
     explicitViewId?: string
   ) => void;
+  /**
+   * Whether to display built-in quick split and float buttons in the group header.
+   * @ko 그룹 헤더 우측에 기본 빠른 분할 및 플로팅 액션 버튼을 표시할지 여부입니다.
+   */
   showGroupHeaderActions?: boolean;
+  /**
+   * Resolved UI localization strings for tooltips and empty states.
+   * @ko 툴팁 및 빈 상태 안내 문구에 사용되는 다국어 문자열 객체입니다.
+   */
   localeStrings?: RedDokiaLocaleStrings;
+  /**
+   * Toggles maximized state for the specified group.
+   * @ko 지정된 그룹의 최대화 및 크기 복원 상태를 토글합니다.
+   */
   toggleMaximizeGroup: (groupId?: string) => void;
+  /**
+   * Collapses or expands a non-center docked panel group.
+   * @ko 중앙 루트 외의 도킹 패널 그룹을 접거나 펼칩니다.
+   */
   toggleGroupCollapse: (groupId: string) => void;
+  /**
+   * Toggles the pinned protection state of a tab.
+   * @ko 탭의 고정(Pin) 보호 상태를 토글합니다.
+   */
   togglePinView: (viewId: string) => void;
+  /**
+   * Requests closing a view tab (respecting `onBeforeCloseView` guards).
+   * @ko 닫기 보호 훅(`onBeforeCloseView`)을 거쳐 지정된 뷰 탭 닫기를 요청합니다.
+   */
   closeViewById: (viewId: string) => void;
+  /**
+   * Opens or focuses a view inside a docked document group.
+   * @ko 도킹 문서 그룹 내에서 특정 뷰를 열거나 활성화합니다.
+   */
   openViewInDocumentGroup: (viewId: string, preferredGroupId?: string) => void;
+  /**
+   * Detaches a view tab into a standalone floating window.
+   * @ko 지정된 뷰 탭을 독립 플로팅 윈도우로 분리합니다.
+   */
   floatView?: (viewId: string) => void;
+  /**
+   * Starts a pointer drag session for tab docking or whole-group swapping.
+   * @ko 개별 탭 도킹 또는 그룹 전체 이동·맞교환을 위한 포인터 드래그 세션을 시작합니다.
+   */
   startDockDragSession: (
     e: React.PointerEvent<HTMLElement>,
     viewId: string,
     sourceGroupId: string,
     isGroupDrag?: boolean
   ) => void;
+  /**
+   * Handles pointer-down on a tab item (drag threshold, middle-click close, focus).
+   * @ko 탭 항목의 포인터 다운 이벤트(드래그 시작 판정, 휠클릭 닫기, 포커스 전환)를 처리합니다.
+   */
   handleTabPointerDown: (
     e: React.PointerEvent<HTMLDivElement>,
     viewId: string,
     sourceGroupId: string
   ) => void;
+  /**
+   * Starts Direct-DOM resizing for a slide-over edge drawer sash.
+   * @ko Slide-Over 외곽 드로어 Sash의 Direct-DOM 리사이징을 시작합니다.
+   */
   onDrawerResizePointerDown?: (
     e: React.PointerEvent<HTMLDivElement>,
     groupRect: GroupGeometry
   ) => void;
+  /**
+   * Opens or closes the right-click tab context menu.
+   * @ko 탭 우클릭 컨텍스트 메뉴 상태를 설정하거나 닫습니다.
+   */
   setTabContextMenu: React.Dispatch<
     React.SetStateAction<TabContextMenuState | null>
   >;
+  /**
+   * Optional custom renderer for individual tab items.
+   * @ko 개별 탭 항목을 커스터마이징하기 위한 선택적 렌더 콜백입니다.
+   */
   renderTab?: (props: RedDokiaTabRenderProps) => React.ReactNode;
+  /**
+   * Optional custom action buttons injected into the group header toolbar.
+   * @ko 그룹 헤더 우측 액션 영역에 주입할 커스텀 버튼 렌더 콜백입니다.
+   */
   renderGroupHeaderActions?: (context: {
     group: GroupNode;
     activeViewId: string | null;
     activeViewSpec?: RedDokiaViewSpec;
     controller: RedDokiaController;
   }) => React.ReactNode;
+  /**
+   * Optional custom empty-state renderer when all center documents are closed.
+   * @ko 중앙 문서 그룹의 모든 탭이 닫혔을 때 표시할 커스텀 빈 화면 렌더 콜백입니다.
+   */
   renderEmptyCenter?: (context: {
     controller: RedDokiaController;
   }) => React.ReactNode;
 }
 
+// Isolates hook state inside custom renderTab callbacks
 const TabRenderHost: React.FC<{
   renderTab: (props: RedDokiaTabRenderProps) => React.ReactNode;
   tabProps: RedDokiaTabRenderProps;
 }> = ({ renderTab, tabProps }) => <>{renderTab(tabProps)}</>;
 
 /**
- * SPEC 16, SPEC 17, SPEC 33, SPEC 34, SPEC 61: 그리드 탭 그룹 크롬, Headerless 모드, 인라인 탭 이름 변경, 프리뷰 탭, Slide-Over 드로어 헤더 컴포넌트
+ * Renders the chrome, tab strip, overflow menu, and empty state of a docked grid group or slide-over edge drawer.
+ * @ko 도킹된 그리드 그룹 또는 Slide-Over 외곽 드로어의 프레임, 탭 스트립, 오버플로우 메뉴, 빈 상태를 렌더링하는 컴포넌트입니다.
+ *
+ * @remarks
+ * Renders only group chrome and tab headers while actual view bodies live inside the workbench's persistent Zero-Unmount viewport layer.
+ * @ko @remarks
+ * 그룹 외곽 크롬과 탭 헤더만 담당하며, 실제 뷰 본문은 워크벤치의 영구 Zero-Unmount 뷰포트 레이어에서 포털로 렌더링됩니다.
  */
 export const GridGroupView: React.FC<GridGroupViewProps> = ({
   groupRect,
@@ -166,6 +301,7 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
           aria-hidden="true"
         />
       )}
+      {/* Group tab bar, drag grip, scrollable tab strip, and header actions */}
       {showHeader && (
       <div
         style={{
@@ -771,6 +907,7 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
         </div>
       </div>
       )}
+      {/* Empty center document placeholder */}
       {group.views.length === 0 && (
         <div className="rd-group__empty">
           {renderEmptyCenter ? (
@@ -795,6 +932,7 @@ export const GridGroupView: React.FC<GridGroupViewProps> = ({
         </div>
       )}
 
+      {/* Direct-DOM slide-over drawer resize sash */}
       {isDrawer && group.edgeSlot && onDrawerResizePointerDown && (
         <div
           role="separator"

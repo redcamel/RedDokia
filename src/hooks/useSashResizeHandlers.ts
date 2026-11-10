@@ -19,11 +19,19 @@ import {
 } from '../core/sashResizeController';
 import { cloneLayoutTree, normalizeTree } from '../core/treeOps';
 
+/**
+ * Parameters for the {@link useSashResizeHandlers} hook.
+ * @ko {@link useSashResizeHandlers} 훅에 전달되는 파라미터 인터페이스입니다.
+ */
 export interface UseSashResizeHandlersParams {
   containerSize: { width: number; height: number };
   islandGap: number;
   nodeRects: Record<string, Rect>;
   views: Record<string, RedDokiaViewSpec>;
+  /**
+   * Mutable ref pointing to the normalized split tree currently rendered on screen.
+   * @ko 현재 화면에 렌더링된 정규화 분할 트리를 가리키는 가변 ref입니다.
+   */
   liveTreeRef: React.MutableRefObject<SplitNode>;
   liveStateRef: React.MutableRefObject<RedDokiaLayoutState>;
   groupDomRefs: React.MutableRefObject<Record<string, HTMLElement | null>>;
@@ -37,7 +45,18 @@ export interface UseSashResizeHandlersParams {
 }
 
 /**
- * SPEC 19 & SPEC 21: 1D Sash / 2D Corner 교차점 Direct-DOM 리사이즈 및 키보드 방향키 Sash 제어 훅
+ * Provides 1D sash, 2D corner intersection, and keyboard resize handlers for split layout dividers.
+ * @ko 분할 레이아웃 구분선(1D Sash), 2D 교차점(Corner Sash) 및 키보드 리사이즈 핸들러를 제공하는 훅입니다.
+ *
+ * @remarks
+ * Solves geometry into preallocated buffers and writes CSS coordinates directly to group, view, and sash DOM nodes inside `requestAnimationFrame` during pointer drags, avoiding React reconciliation until pointer release.
+ * @ko @remarks
+ * 드래그 중에는 사전 할당된 지오메트리 버퍼로 레이아웃을 계산한 뒤 `requestAnimationFrame` 내에서 그룹·뷰·구분선 DOM 노드의 스타일을 직접 갱신하여, 포인터를 놓기 전까지 React 리렌더링을 발생시키지 않습니다.
+ *
+ * @param params - Live layout refs, DOM element maps, and state commit callbacks.
+ * @ko @param params - 실시간 트리 ref, DOM 엘리먼트 맵 및 상태 커밋 콜백 객체입니다.
+ * @returns Pointer and keyboard event handlers for sashes and 2D corner intersections.
+ * @ko @returns 일반 구분선 및 2D 교차점에 바인딩할 포인터·키보드 이벤트 핸들러들을 반환합니다.
  */
 export function useSashResizeHandlers({
   containerSize,
@@ -63,6 +82,7 @@ export function useSashResizeHandlers({
   });
   const fastGeometryBufferRef = useRef(createSolvedGeometryBuffer());
 
+  // Solves layout into preallocated buffers and mutates DOM styles directly for 120fps sash dragging.
   const applyFastDomGeometry = useCallback(
     (workingTree: SplitNode, workingFloating?: RedDokiaFloatingGroup[]) => {
       const vp = fastViewportRectRef.current;
@@ -292,7 +312,6 @@ export function useSashResizeHandlers({
     [liveTreeRef, nodeRects, applyFastDomGeometry, setLayoutState, fallbackTreeFactory]
   );
 
-  // SPEC 21: Sash(role="separator") 키보드 방향키 정밀 리사이즈 (10px / Shift+40px) 및 Enter 균등 분할
   const handleSashKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLDivElement>, sash: SashGeometry) => {
       if (e.key === 'Enter') {

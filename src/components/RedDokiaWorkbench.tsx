@@ -89,11 +89,13 @@ import { DockCompassOverlay } from './DockCompassOverlay';
 import { FloatingWindowLayer } from './FloatingWindowLayer';
 import { PopoutWindowPortal } from './PopoutWindowPortal';
 
+// Isolates hook state inside render-callback views across layout updates
 const ViewRenderHost: React.FC<{
   renderFn: (props: any) => React.ReactNode;
   renderProps: any;
 }> = ({ renderFn, renderProps }) => <>{renderFn(renderProps)}</>;
 
+// Resolves the initial focused group, preferring the center root document group
 function resolveInitialActiveGroupId(
   rootGrid: SplitNode,
   explicitId?: string
@@ -121,6 +123,15 @@ function resolveInitialActiveGroupId(
   return centerGroupId || firstDocGroupId || firstGroupId || 'group-1';
 }
 
+/**
+ * Primary docking workbench component orchestrating the grid stage, edge bars, floating windows, and Zero-Unmount view portals.
+ * @ko 그리드 스테이지, 외곽 EdgeBar, 플로팅 윈도우, Zero-Unmount 뷰 포털 전체를 통합 제어하는 메인 도킹 워크벤치 컴포넌트입니다.
+ *
+ * @remarks
+ * Mounts stateful view instances into persistent host DOM elements so splitting, docking, floating, and browser pop-outs never unmount active views.
+ * @ko @remarks
+ * 상태형 뷰 인스턴스를 영구 호스트 DOM 엘리먼트에 포털 마운트하여 분할·도킹·플로팅·팝아웃 전환 시에도 뷰 언마운트가 발생하지 않습니다.
+ */
 export const RedDokiaWorkbench = forwardRef<
   RedDokiaController,
   RedDokiaWorkbenchProps
@@ -165,7 +176,8 @@ export const RedDokiaWorkbench = forwardRef<
   },
   ref
 ) {
-  // SPEC 94: SSR 하이드레이션 또는 테스트 환경에서 head 초기화 이후 마운트 시에도 코어 스타일 보장
+
+  // Inject core RedDokia stylesheets once on client entry
   useEffect(() => {
     ensureRedDokiaStyles();
   }, []);
@@ -182,7 +194,7 @@ export const RedDokiaWorkbench = forwardRef<
     [activeLocale, localeStringsProp]
   );
 
-  // SPEC 41: MRU(Most Recently Used) 탭 포커스 히스토리 스택
+  // Track most-recently-used view order for smart tab close fallback
   const mruViewsRef = useRef<string[]>([]);
   const recordMruView = useCallback((viewId: string | null | undefined) => {
     if (!viewId) return;
@@ -230,6 +242,7 @@ export const RedDokiaWorkbench = forwardRef<
     return viewsInput;
   }, [viewsInput]);
 
+  // Non-serializable runtime view registries and Direct-DOM element refs
   const dynamicComponentMapRef = useRef<
     Record<string, React.ComponentType<any> | undefined>
   >({});
@@ -255,6 +268,7 @@ export const RedDokiaWorkbench = forwardRef<
     Record<string, { width: number; height: number }>
   >({});
 
+  // Lazily creates persistent DOM host containers for Zero-Unmount view portals
   const getOrCreateViewHostElement = useCallback(
     (vId: string): HTMLDivElement | null => {
       if (typeof document === 'undefined') return null;
@@ -324,6 +338,7 @@ export const RedDokiaWorkbench = forwardRef<
     [baseViews, cleanupViewRefs]
   );
 
+  // Initialize layout state from versioned localStorage snapshot or default schema
   const [layoutState, setRawLayoutState] = useState<RedDokiaLayoutState>(() => {
     const targetVersion = String(storageVersion);
     const initialTree = fallbackTreeFactory();
@@ -373,11 +388,10 @@ export const RedDokiaWorkbench = forwardRef<
     };
   });
 
-  // SPEC 29: Layout Time-Machine (Undo / Redo 히스토리 매니저)
+  // Structural layout undo/redo history stack
   const historyRef = useRef<LayoutHistoryManager>(new LayoutHistoryManager(30));
   const [, setHistoryTick] = useState(0);
 
-  // SPEC 28: 반응형 자동 접힘 추적 슬롯
   const autoCollapsedRef = useRef<Set<AutoCollapseTarget>>(new Set());
 
   const setLayoutState = useCallback<
@@ -412,6 +426,7 @@ export const RedDokiaWorkbench = forwardRef<
   const canUndoLayout = historyRef.current.canUndo();
   const canRedoLayout = historyRef.current.canRedo();
 
+  // Merge static base view specs with runtime metadata patches and dynamic registrations
   const views = useMemo<Record<string, RedDokiaViewSpec>>(() => {
     const runtimeViews = layoutState.runtimeViews;
     if (!runtimeViews) return baseViews;
@@ -542,6 +557,7 @@ export const RedDokiaWorkbench = forwardRef<
   const onViewResizeRef = useRef(onViewResize);
   onViewResizeRef.current = onViewResize;
 
+  // Reusable resize event payload to avoid per-frame object allocations
   const sharedResizeEventRef = useRef<RedDokiaResizeEvent>({
     viewId: '',
     groupId: '',
@@ -610,6 +626,7 @@ export const RedDokiaWorkbench = forwardRef<
     setTimeout(() => setToastMsg(prev => (prev === msg ? null : prev)), 2400);
   }, []);
 
+  // Observe workbench stage dimensions and evaluate responsive edge auto-collapse
   useEffect(() => {
     const el = workbenchContainerRef.current;
     if (!el) return;
@@ -641,7 +658,6 @@ export const RedDokiaWorkbench = forwardRef<
     layoutState.statusBarVisible
   ]);
 
-  // SPEC 28: 뷰포트 크기에 따른 반응형 자동 접힘 / 복원 (히스토리 오염 없이 setRawLayoutState 사용)
   useEffect(() => {
     if (!responsiveCollapse) return;
     setRawLayoutState(prev => {
@@ -661,6 +677,7 @@ export const RedDokiaWorkbench = forwardRef<
     });
   }, [containerSize.width, containerSize.height, responsiveCollapse]);
 
+  // Solve pixel coordinates for grid groups, sashes, drawers, and floating windows
   const geometry = useMemo(
     () =>
       solveLayoutGeometry(
@@ -689,7 +706,6 @@ export const RedDokiaWorkbench = forwardRef<
     ]
   );
 
-  // SPEC 41: 초기 부팅 및 레이아웃 변경 시 활성 탭들을 MRU 히스토리 스택에 동기화
   useEffect(() => {
     for (const gId in geometry.groupRects) {
       const activeId = geometry.groupRects[gId].node.activeViewId;
@@ -763,7 +779,6 @@ export const RedDokiaWorkbench = forwardRef<
     });
   }, [setLayoutState]);
 
-  // SPEC 51: EdgeBar 아이콘 클릭 시 비활성 뷰면 즉시 탭 전환 및 펼침, 이미 활성 뷰면 접힘 토글
   const handleActivateOrToggleEdgeView = useCallback(
     (groupId: string, viewId: string) => {
       recordMruView(viewId);
@@ -815,7 +830,6 @@ export const RedDokiaWorkbench = forwardRef<
     }));
   }, [setLayoutState]);
 
-  // SPEC 34: EdgeSlot 도킹(Grid Push) ↔ 슬라이드 오버(Slide-Over Drawer) 모드 전환
   const toggleEdgeSlotDrawer = useCallback((slot: EdgeSlot) => {
     setLayoutState(prev => {
       const currentlyDrawer = Boolean(prev.edgeDrawerSlots?.[slot]);
@@ -857,7 +871,7 @@ export const RedDokiaWorkbench = forwardRef<
     setLayoutState(prev => {
       const targetId = groupId || prev.activeGroupId;
       if (!targetId) return prev;
-      // SPEC 61: 대상 그룹이 플로팅 창인 경우 그리드 maximizedGroupId를 오염시키지 않고 플로팅 창 최대화/복원으로 자동 라우팅
+
       if (
         prev.floatingGroups &&
         prev.floatingGroups.some(fg => fg.id === targetId)
@@ -944,8 +958,7 @@ export const RedDokiaWorkbench = forwardRef<
   }, [popoutWindows]);
   popoutViewIdsRef.current = allPopoutViewIds;
 
-  // SPEC 67: Undo / Redo / JSON Import / Preset 전환 등으로 메인 그리드 또는 플로팅 창에 복원된 뷰가
-  // popoutWindows에 동시에 남아 있는 Dual-Mount 상태를 즉시 정합성 정리
+  // Reconcile pop-out windows if Undo/Redo/Import restored views into the main layout
   useLayoutEffect(() => {
     if (popoutWindows.length === 0) return;
     setPopoutWindows(prev =>
@@ -963,6 +976,7 @@ export const RedDokiaWorkbench = forwardRef<
     setPopoutWindows
   ]);
 
+  // Persist layout snapshot to localStorage and notify external listeners
   useEffect(() => {
     if (storageKey && typeof window !== 'undefined') {
       try {
@@ -991,6 +1005,7 @@ export const RedDokiaWorkbench = forwardRef<
     onLayoutChange
   ]);
 
+  // Core view lifecycle, docking, and group management actions
   const openViewInDocumentGroup = useCallback(
     (
       viewId: string,
@@ -1163,7 +1178,6 @@ export const RedDokiaWorkbench = forwardRef<
     [setLayoutState]
   );
 
-  // SPEC 33: 인라인 탭 이름 변경 및 프리뷰 탭 승격
   const renameView = useCallback(
     (viewId: string, newTitle: string) => {
       const trimmed = newTitle.trim();
@@ -1384,7 +1398,6 @@ export const RedDokiaWorkbench = forwardRef<
     [fallbackTreeFactory, protectedViewIds, pruneDynamic, setLayoutState]
   );
 
-  // SPEC 41: 우측 탭 모두 닫기 (Close to the Right)
   const closeViewsToRightInGroup = useCallback(
     (groupId: string, pivotViewId: string) => {
       setLayoutState(prev => {
@@ -1436,7 +1449,6 @@ export const RedDokiaWorkbench = forwardRef<
     [fallbackTreeFactory, protectedViewIds, pruneDynamic, setLayoutState]
   );
 
-  // SPEC 41: 저장된 탭 모두 닫기 (Close Saved — dirty가 아닌 탭 닫기)
   const closeSavedViewsInGroup = useCallback(
     (groupId: string) => {
       const keepSet = new Set<string>(protectedViewIds);
@@ -1496,7 +1508,6 @@ export const RedDokiaWorkbench = forwardRef<
     [views, fallbackTreeFactory, protectedViewIds, pruneDynamic, setLayoutState]
   );
 
-  // SPEC 41: 이 그룹의 모든 탭 닫기 (Close All — 보호된 탭 제외)
   const closeAllViewsInGroup = useCallback(
     (groupId: string) => {
       setLayoutState(prev => {
@@ -1799,7 +1810,6 @@ export const RedDokiaWorkbench = forwardRef<
         : group?.activeViewId;
       if (!sourceViews || sourceViews.length === 0) return;
 
-      // 플로팅 그룹에서 분할 요청 시 그리드 내 첫 문서 그룹(또는 활성 그리드 그룹)을 분할 타겟으로 지정
       const splitTargetGroupId = floatingTarget
         ? Object.keys(geometry.groupRects).find(
             gId =>
@@ -1813,7 +1823,6 @@ export const RedDokiaWorkbench = forwardRef<
           )
         : groupId;
 
-      // SPEC 52: 탭이 2개 이상일 때는 지정된(또는 활성/마지막) 탭을 새 분할 그룹으로 이동하고 원본 그룹에는 나머지 탭을 유지
       if (sourceViews.length >= 2) {
         const viewToMove =
           explicitViewId && sourceViews.includes(explicitViewId)
@@ -1825,8 +1834,6 @@ export const RedDokiaWorkbench = forwardRef<
         return;
       }
 
-      // SPEC 52: 탭이 단 1개뿐일 때는 무관한 닫힌 뷰를 소환하거나 원본 그룹을 비우지 않고,
-      // onDuplicateView 콜백 또는 원본 뷰 기반 동적 복제 탭을 생성하여 나란히 분할 배치
       const soleViewId = sourceViews[0];
       const soleSpec = views[soleViewId];
 
@@ -1869,7 +1876,6 @@ export const RedDokiaWorkbench = forwardRef<
     ]
   );
 
-  // SPEC 48: 기하학 기반 4방향(상/하/좌/우) 인접 그룹 포커스 이동 및 활성 탭 이동
   const focusAdjacentGroup = useCallback(
     (direction: 'left' | 'right' | 'up' | 'down'): string | null => {
       const targetId = findAdjacentGroupId(
@@ -1926,7 +1932,7 @@ export const RedDokiaWorkbench = forwardRef<
           const activeToRestore = targetPopout.viewId;
           setPopoutWindows(prev => prev.filter(pw => pw !== targetPopout));
           recordMruView(activeToRestore);
-          // SPEC 67: 다중 탭 팝아웃 전체 복귀 시 단일 원자적 setLayoutState 트랜잭션으로 병합하여 Undo 히스토리 다중 오염 방지
+
           setLayoutState(prev => {
             let nextRoot = prev.rootGrid;
             let nextFloating = prev.floatingGroups;
@@ -2021,6 +2027,7 @@ export const RedDokiaWorkbench = forwardRef<
     [setLayoutState]
   );
 
+  // Imperative RedDokiaController API exposed via ref and onReady
   const controller = useMemo<RedDokiaController>(
     () => ({
       openView: (
@@ -2213,6 +2220,7 @@ export const RedDokiaWorkbench = forwardRef<
     setCommandPaletteOpen(false);
   }, []);
 
+  // Wire keyboard shortcuts and 120fps Direct-DOM pointer interaction hooks
   useWorkbenchShortcuts({
     enableShortcuts,
     groupRects: geometry.groupRects,
@@ -2313,7 +2321,7 @@ export const RedDokiaWorkbench = forwardRef<
 
   const viewIds = useMemo(() => Object.keys(views), [views]);
 
-  // SPEC 12: Lazy Mount + 100% Keep-Alive & 닫힌 뷰 메모리 회수 (openSet ∩ activatedViewsRef)
+  // Track lazily activated views and reparent persistent host nodes without unmounting
   const activatedViewsRef = useRef<Set<string>>(new Set());
   const mountedViewIds = useMemo<string[]>(() => {
     const openSet = new Set<string>();
@@ -2388,7 +2396,6 @@ export const RedDokiaWorkbench = forwardRef<
     viewIds
   ]);
 
-  // SPEC 58: 팝아웃 창에서 메인 윈도우로 복귀하거나 마운트 상태가 갱신될 때 영구 뷰 DOM 호스트를 메인 프레임에 재장착
   useLayoutEffect(() => {
     const popoutSet = new Set(popoutWindows.map(pw => pw.viewId));
     for (let i = 0; i < mountedViewIds.length; i++) {
@@ -2451,7 +2458,6 @@ export const RedDokiaWorkbench = forwardRef<
         const isClickedDrawer = Boolean(clickedRect?.drawer);
         let nextRoot = prev.rootGrid;
 
-        // SPEC 34: 비-드로어(일반 에디터/패널) 그룹 클릭 시 열려 있는 Slide-Over Drawer 자동 닫기
         if (!isClickedDrawer && prev.edgeDrawerSlots) {
           let collapsedAnyDrawer = false;
           const clone = cloneLayoutTree(prev.rootGrid);
@@ -2586,6 +2592,7 @@ export const RedDokiaWorkbench = forwardRef<
       style={rootCssVars}
       className="reddokia-root rd-workbench"
     >
+      {/* Workbench top menu and toolbar */}
       {showTopBar && (
         <WorkbenchTopBar
           title={title}
@@ -2640,6 +2647,7 @@ export const RedDokiaWorkbench = forwardRef<
           ref={workbenchContainerRef}
           className="rd-workbench__stage"
         >
+          {/* Docked grid groups and slide-over edge drawers */}
           {groupRectList.map(gRect => (
             <GridGroupView
               key={gRect.node.id}
@@ -2677,7 +2685,7 @@ export const RedDokiaWorkbench = forwardRef<
             />
           ))}
 
-          {/* SPEC 10, SPEC 14, SPEC 57, SPEC 59: Zero-Unmount 플로팅 패널 크롬 레이어 */}
+          {/* Z-ordered floating window frames */}
           <FloatingWindowLayer
             floatingGroups={layoutState.floatingGroups}
             activeGroupId={layoutState.activeGroupId}
@@ -2709,7 +2717,7 @@ export const RedDokiaWorkbench = forwardRef<
             toggleFloatingMaximize={toggleFloatingMaximize}
           />
 
-          {/* 단일 평면 Zero-Unmount 뷰 포털 (SPEC 57 & SPEC 58: Cross-Window 영구 DOM 호스트 및 뷰 바디 클릭 포커스 라우팅) */}
+          {/* Zero-Unmount persistent view portal layer */}
           <div className="rd-workbench__viewport-layer">
             {mountedViewIds.map(viewId => {
               const popoutEntry = popoutWindows.find(
@@ -2829,7 +2837,7 @@ export const RedDokiaWorkbench = forwardRef<
             })}
           </div>
 
-          {/* SPEC 31: 모듈화된 1D Sash 및 2D Corner 교차점 리사이즈 레이어 */}
+          {/* Interactive split sashes, 2D intersections, and drag-docking overlays */}
           <SashLayer
             sashes={geometry.sashes}
             intersections={geometry.intersections}
@@ -2855,7 +2863,6 @@ export const RedDokiaWorkbench = forwardRef<
             }}
           />
 
-          {/* SPEC 08, SPEC 14, SPEC 26: 무지연 Direct-DOM 도킹 가이드 프리뷰 레이어 & 스마트 픽셀 HUD */}
           <div
             ref={dropPreviewDomRef}
             style={{ display: 'none', position: 'absolute' }}
@@ -2867,7 +2874,6 @@ export const RedDokiaWorkbench = forwardRef<
             />
           </div>
 
-          {/* SPEC 32: Visual 5-Zone Dock Compass HUD & 전용 탭 삽입 수직 핀 */}
           <DockCompassOverlay
             compassClusterDomRef={compassClusterDomRef}
             compassRootDomRef={compassRootDomRef}
@@ -2990,7 +2996,7 @@ export const RedDokiaWorkbench = forwardRef<
         />
       )}
 
-      {/* SPEC 20, SPEC 58, SPEC 63, SPEC 65: 멀티 모니터 Cross-Window Zero-Unmount 다중 탭 브라우저 팝아웃 윈도우 포털 */}
+      {/* Multi-monitor OS browser pop-out window portals */}
       {popoutWindows.map(pw => {
         const spec = views[pw.viewId];
         const popoutKey =

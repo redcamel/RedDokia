@@ -28,11 +28,23 @@ const _STATIC_EDGE_SLOTS: readonly EdgeSlot[] = [
   'bottom'
 ];
 
+/**
+ * Parameters for the {@link useDockDragSession} hook.
+ * @ko {@link useDockDragSession} 훅에 전달되는 파라미터 인터페이스입니다.
+ */
 export interface UseDockDragSessionParams {
   containerSize: { width: number; height: number };
   groupRects: Record<string, GroupGeometry>;
   views: Record<string, RedDokiaViewSpec>;
+  /**
+   * Set of pinned view IDs used to clamp tab insertion indices within pinned/unpinned partitions.
+   * @ko 탭 삽입 위치를 고정 탭 영역과 일반 탭 영역 경계 내로 제한하기 위한 고정 뷰 ID 집합입니다.
+   */
   pinnedViewIds: ReadonlySet<string>;
+  /**
+   * Mutable ref holding the latest layout state for synchronous access during pointer move events.
+   * @ko 포인터 이동 중 최신 레이아웃 상태를 동기적으로 참조하기 위한 ref입니다.
+   */
   liveStateRef: React.MutableRefObject<RedDokiaLayoutState>;
   workbenchContainerRef: React.MutableRefObject<HTMLElement | null>;
   edgeBucketDomRefs: React.MutableRefObject<Record<EdgeSlot, HTMLElement | null>>;
@@ -67,9 +79,18 @@ export interface UseDockDragSessionParams {
 }
 
 /**
- * SPEC 08, SPEC 14, SPEC 19, SPEC 32, SPEC 36:
- * 개별 탭 및 그룹 통째 드래그 도킹 세션, 실측 탭 삽입 핀, Visual Dock Compass,
- * 실시간 픽셀 치수 HUD 및 Tear-Off Drag-to-Float (`Alt` 스냅 우회 / 스테이지 외부 드롭) 훅
+ * Manages pointer-driven tab and group drag-and-drop docking sessions.
+ * @ko 포인터 기반의 개별 탭 및 그룹 전체 드래그 앤 드롭 도킹 세션을 관리하는 훅입니다.
+ *
+ * @remarks
+ * Updates the drag ghost, drop preview rectangle, tab insertion pin, and compass overlays via direct DOM style mutations during pointer movement, committing React state only on drop.
+ * @ko @remarks
+ * 드래그 중에는 고스트 엘리먼트, 드롭 프리뷰 영역, 탭 삽입 핀, 나침반 오버레이를 직접 DOM 스타일 조작으로 갱신하여 리렌더링 부하를 방지하고 드롭 시점에만 React 상태를 커밋합니다.
+ *
+ * @param params - Configuration refs, geometry maps, and layout mutation callbacks.
+ * @ko @param params - 도킹 히트 테스트에 필요한 DOM ref, 지오메트리 맵 및 레이아웃 변이 콜백 객체입니다.
+ * @returns Pointer session starters for custom drag handles and tab headers.
+ * @ko @returns 커스텀 드래그 핸들 및 탭 헤더에 바인딩할 포인터 세션 시작 핸들러들을 반환합니다.
  */
 export function useDockDragSession({
   containerSize,
@@ -99,6 +120,7 @@ export function useDockDragSession({
   showToast,
   localeStrings
 }: UseDockDragSessionParams) {
+  // Preallocated buffer reused across pointermove ticks to avoid per-frame object allocations.
   const hitTargetBufferRef = useRef(createDockHitTargetBuffer());
 
   const startDockDragSession = useCallback(
@@ -196,7 +218,6 @@ export function useDockDragSession({
           altHeld
         );
 
-        // 실측 DOM 탭 경계 기반 정밀 탭 삽입 스냅 보정 및 가장자리 자동 스크롤 (개별 탭 드래그 시: 그리드 그룹 및 플로팅 창 공통, SPEC 43)
         if (!isGroupDrag && hit.kind === 'tab-bar' && hit.groupId) {
           const tabListEl = tabListDomRefs.current[hit.groupId];
           let hostLeft = 0;
@@ -263,7 +284,6 @@ export function useDockDragSession({
           autoScrollRafId = 0;
         }
 
-        // SPEC 32 & SPEC 36: 전용 수직 탭 삽입 핀(tabInsertPinDomRef)과 영역/플로팅 프리뷰 박스(dropPreviewDomRef) 제어
         const previewEl = dropPreviewDomRef.current;
         const labelEl = dropPreviewLabelDomRef.current;
         const pinEl = tabInsertPinDomRef?.current;
@@ -351,7 +371,6 @@ export function useDockDragSession({
           }
         }
 
-        // SPEC 32: Visual 5-Zone Dock Compass 클러스터 및 Root-Edge 필 Direct-DOM 업데이트
         const compassEl = compassClusterDomRef?.current;
         if (compassEl) {
           const targetG =
@@ -405,6 +424,7 @@ export function useDockDragSession({
 
         const dx = lastClientX - startX;
         const dy = lastClientY - startY;
+        // Require a 6px pointer travel threshold before activating the drag session.
         if (!isDragging) {
           if (dx * dx + dy * dy < 36) return;
           isDragging = true;
@@ -461,7 +481,7 @@ export function useDockDragSession({
 
       const onKeyChange = (keyEvent: KeyboardEvent) => {
         if (!isDragging) return;
-        // SPEC 43: Escape 키 입력 시 진행 중인 드래그 도킹 세션을 즉시 취소하고 원상 복구
+
         if (keyEvent.key === 'Escape' && keyEvent.type === 'keydown') {
           keyEvent.preventDefault();
           keyEvent.stopPropagation();
@@ -554,7 +574,6 @@ export function useDockDragSession({
           return;
         }
 
-        // SPEC 36: Tear-Off Drag-to-Float 드롭 처리
         if (hit.kind === 'tear-off-float') {
           floatView(viewId, {
             top: hit.previewRect.top,
