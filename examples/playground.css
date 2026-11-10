@@ -750,18 +750,6 @@ button:disabled,
   color: #FFFFFF;
 }
 
-.pg-code-copy-all-btn {
-  background-color: rgba(253, 180, 141, 0.13);
-  border-color: rgba(253, 180, 141, 0.36);
-  color: #fdb48d;
-}
-
-.pg-code-copy-all-btn:hover {
-  background-color: rgba(253, 180, 141, 0.24);
-  border-color: rgba(253, 180, 141, 0.58);
-  color: #FFFFFF;
-}
-
 .pg-code-copy-btn-copied {
   background-color: rgba(16, 185, 129, 0.2) !important;
   border-color: rgba(16, 185, 129, 0.55) !important;

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Check, Code2, Copy, FileCode2, Files, X } from 'lucide-react';
+import { Check, Code2, Copy, FileCode2, X } from 'lucide-react';
 
 export type PlaygroundLang = 'ko' | 'en';
 
@@ -127,7 +127,7 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
   files
 }) => {
   const [activeTab, setActiveTab] = useState<FileTabKey>('layoutSchema.ts');
-  const [copiedMode, setCopiedMode] = useState<'single' | 'all' | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const availableTabs = useMemo<FileTabKey[]>(
     () =>
@@ -155,32 +155,15 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
     return raw.trim();
   }, [activeTab, files]);
 
-  const allFilesBundle = useMemo(() => {
-    const sections: Array<[string, string]> = [
-      ['layoutSchema.ts', files.layoutSchemaTs.trim()],
-      ['viewsSchema.ts', files.viewsSchemaTs.trim()]
-    ];
-    if (files.panelsTsx) {
-      sections.push(['panels.tsx', files.panelsTsx.trim()]);
-    }
-    sections.push(['index.tsx', files.indexTsx.trim()]);
-    return sections
-      .map(
-        ([name, content]) =>
-          `// ============================================================================\n// File: ${name}\n// ============================================================================\n${content}`
-      )
-      .join('\n\n');
-  }, [files]);
-
   const lines = useMemo(() => currentCode.split('\n'), [currentCode]);
 
   if (!open) return null;
 
-  const copyText = async (text: string, mode: 'single' | 'all') => {
+  const handleCopyCurrent = async () => {
     try {
-      await navigator.clipboard.writeText(text);
-      setCopiedMode(mode);
-      window.setTimeout(() => setCopiedMode(null), 1600);
+      await navigator.clipboard.writeText(currentCode);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
     } catch {
       // ignore clipboard errors
     }
@@ -188,7 +171,7 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
 
   return (
     <div className="pg-code-drawer">
-      {/* Header: Title on Left, Line Count + Copy + Copy All + Close on Right */}
+      {/* Header: Title on Left, Line Count + Copy + Close on Right */}
       <div className="pg-code-header">
         <div className="pg-code-header-left">
           <Code2 className="w-4 h-4 pg-key-icon shrink-0" />
@@ -199,17 +182,17 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
           <span className="pg-code-lines-badge">{lines.length}L</span>
           <button
             type="button"
-            onClick={() => copyText(currentCode, 'single')}
+            onClick={handleCopyCurrent}
             title={
               lang === 'ko'
                 ? `현재 파일(${activeTab}) 코드 복사`
                 : `Copy active file (${activeTab})`
             }
             className={`pg-code-copy-btn cursor-pointer ${
-              copiedMode === 'single' ? 'pg-code-copy-btn-copied' : ''
+              copied ? 'pg-code-copy-btn-copied' : ''
             }`}
           >
-            {copiedMode === 'single' ? (
+            {copied ? (
               <>
                 <Check className="w-3.5 h-3.5 shrink-0" />
                 <span>Copied</span>
@@ -218,31 +201,6 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
               <>
                 <Copy className="w-3.5 h-3.5 shrink-0" />
                 <span>Copy</span>
-              </>
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => copyText(allFilesBundle, 'all')}
-            title={
-              lang === 'ko'
-                ? '4개 파일 전체 번들 한 번에 복사 (Standalone Ready)'
-                : 'Copy all 4 files as a standalone bundle'
-            }
-            className={`pg-code-copy-btn pg-code-copy-all-btn cursor-pointer ${
-              copiedMode === 'all' ? 'pg-code-copy-btn-copied' : ''
-            }`}
-          >
-            {copiedMode === 'all' ? (
-              <>
-                <Check className="w-3.5 h-3.5 shrink-0" />
-                <span>All Copied</span>
-              </>
-            ) : (
-              <>
-                <Files className="w-3.5 h-3.5 shrink-0" />
-                <span>Copy All</span>
               </>
             )}
           </button>
