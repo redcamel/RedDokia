@@ -1,5 +1,5 @@
 import React from 'react';
-import type { RedDokiaProps } from 'reddokia';
+import type { RedDokiaProps } from 'reddokia/react';
 import type { StepSourceFiles } from './components/CodeInspectorDrawer';
 import type {
   CurriculumQuest,

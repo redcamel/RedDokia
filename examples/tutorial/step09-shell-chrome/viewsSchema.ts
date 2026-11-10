@@ -1,4 +1,4 @@
-import type { RedDokiaViewSchema } from 'reddokia';
+import type { RedDokiaViewSchema } from 'reddokia/react';
 import { ChromeEditorPanel, ChromeNavPanel } from './panels';
 
 export const step09ViewsSchema: RedDokiaViewSchema[] = [

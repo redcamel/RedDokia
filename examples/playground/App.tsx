@@ -23,7 +23,7 @@ import type {
   RedDokiaController,
   RedDokiaLayoutState,
   RedDokiaResizeEvent
-} from 'reddokia';
+} from 'reddokia/react';
 import {
   CodeInspectorDrawer,
   type PlaygroundLang,

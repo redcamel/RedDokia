@@ -1,4 +1,4 @@
-import type { RedDokiaViewSchema } from 'reddokia';
+import type { RedDokiaViewSchema } from 'reddokia/react';
 import { ConstFixedNavPanel, ConstFlexStagePanel, ConstSnapInspectorPanel } from './panels';
 
 export const step04ViewsSchema: RedDokiaViewSchema[] = [

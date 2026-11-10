@@ -1,0 +1,19 @@
+declare module 'vue' {
+  export interface Ref<T = any> {
+    value: T;
+  }
+  export function ref<T>(value: T): Ref<T>;
+  export function ref<T = any>(): Ref<T | undefined>;
+  export function shallowRef<T>(value: T): Ref<T>;
+  export function onMounted(hook: () => void): void;
+  export function onBeforeUnmount(hook: () => void): void;
+  export function watch(
+    source: any,
+    cb: (newVal: any, oldVal: any) => void,
+    options?: { deep?: boolean; immediate?: boolean }
+  ): () => void;
+  export function h(type: any, propsOrChildren?: any, children?: any): any;
+  export const Teleport: any;
+  export const Fragment: any;
+  export function defineComponent(options: any): any;
+}

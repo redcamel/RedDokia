@@ -3,7 +3,7 @@ import {
   RedDokia,
   type EdgeSlot,
   type RedDokiaProps
-} from 'reddokia';
+} from 'reddokia/react';
 import { aiIdeLayoutSchema } from './layoutSchema';
 import { aiIdeViewsSchema } from './viewsSchema';
 

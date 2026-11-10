@@ -4,7 +4,7 @@ import {
   type RedDokiaCommandItem,
   type RedDokiaController,
   type RedDokiaProps,
-} from 'reddokia';
+} from 'reddokia/react';
 import { step10LayoutSchema, step10Presets } from './layoutSchema';
 import { step10ViewsSchema } from './viewsSchema';
 

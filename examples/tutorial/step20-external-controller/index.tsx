@@ -3,7 +3,7 @@ import {
   RedDokia,
   type RedDokiaController,
   type RedDokiaProps,
-} from 'reddokia';
+} from 'reddokia/react';
 import { step20LayoutSchema } from './layoutSchema';
 import { step20ViewsSchema } from './viewsSchema';
 

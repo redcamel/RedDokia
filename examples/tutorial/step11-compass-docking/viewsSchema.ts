@@ -1,4 +1,4 @@
-import type { RedDokiaViewSchema } from 'reddokia';
+import type { RedDokiaViewSchema } from 'reddokia/react';
 import { CompassDockingPanel } from './panels';
 
 export const step11ViewsSchema: RedDokiaViewSchema[] = [

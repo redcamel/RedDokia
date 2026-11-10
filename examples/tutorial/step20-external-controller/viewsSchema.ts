@@ -1,4 +1,4 @@
-import type { RedDokiaViewSchema } from 'reddokia';
+import type { RedDokiaViewSchema } from 'reddokia/react';
 import { ExternalControlledPanel } from './panels';
 
 export const step20ViewsSchema: RedDokiaViewSchema[] = [

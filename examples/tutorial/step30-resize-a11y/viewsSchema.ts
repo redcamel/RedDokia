@@ -1,4 +1,4 @@
-import type { RedDokiaViewSchema } from 'reddokia';
+import type { RedDokiaViewSchema } from 'reddokia/react';
 import { RszA11yBottomPanel, RszA11yTopPanel, RszStreamMonitorPanel } from './panels';
 
 export const step30ViewsSchema: RedDokiaViewSchema[] = [

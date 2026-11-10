@@ -151,10 +151,29 @@ export default defineConfig({
   base: resolvedBase,
   plugins: [react(), reddokiaDocsServePlugin(), reddokiaLibWatchPlugin()],
   optimizeDeps: {
-    exclude: ['reddokia']
+    exclude: [
+      'reddokia',
+      'reddokia/react',
+      'reddokia/vue',
+      'reddokia/svelte',
+      'reddokia/vanilla',
+      'reddokia/core'
+    ]
   },
   resolve: {
     alias: [
+      {
+        find: 'reddokia/react',
+        replacement: path.resolve(import.meta.dirname, 'dist/react.js')
+      },
+      {
+        find: 'reddokia/vue',
+        replacement: path.resolve(import.meta.dirname, 'dist/vue.js')
+      },
+      {
+        find: 'reddokia/svelte',
+        replacement: path.resolve(import.meta.dirname, 'dist/svelte.js')
+      },
       {
         find: 'reddokia/vanilla',
         replacement: path.resolve(import.meta.dirname, 'dist/vanilla.js')

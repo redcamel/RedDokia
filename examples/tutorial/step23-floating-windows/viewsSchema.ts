@@ -1,4 +1,4 @@
-import type { RedDokiaViewSchema } from 'reddokia';
+import type { RedDokiaViewSchema } from 'reddokia/react';
 import { FltInspectorAPanel, FltInspectorBPanel, FltWorkspacePanel } from './panels';
 
 export const step23ViewsSchema: RedDokiaViewSchema[] = [

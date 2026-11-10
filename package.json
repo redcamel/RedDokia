@@ -10,19 +10,29 @@
     "url": "https://github.com/redcamel/RedDokia.git"
   },
   "type": "module",
-  "main": "./dist/reddokia.umd.cjs",
+  "main": "./dist/reddokia.js",
   "module": "./dist/reddokia.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/reddokia.js",
-      "require": "./dist/reddokia.umd.cjs"
+      "import": "./dist/reddokia.js"
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "import": "./dist/react.js"
+    },
+    "./vue": {
+      "types": "./dist/vue/index.d.ts",
+      "import": "./dist/vue.js"
+    },
+    "./svelte": {
+      "types": "./dist/svelte/index.d.ts",
+      "import": "./dist/svelte.js"
     },
     "./vanilla": {
       "types": "./dist/vanilla/index.d.ts",
-      "import": "./dist/vanilla.js",
-      "require": "./dist/vanilla.umd.cjs"
+      "import": "./dist/vanilla.js"
     },
     "./core": {
       "types": "./dist/core/index.d.ts",
@@ -44,13 +54,21 @@
   },
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0",
-    "react-dom": "^18.0.0 || ^19.0.0"
+    "react-dom": "^18.0.0 || ^19.0.0",
+    "vue": "^3.0.0",
+    "svelte": "^4.0.0 || ^5.0.0"
   },
   "peerDependenciesMeta": {
     "react": {
       "optional": true
     },
     "react-dom": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    },
+    "svelte": {
       "optional": true
     }
   },

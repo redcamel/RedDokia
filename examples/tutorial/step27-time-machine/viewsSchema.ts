@@ -1,4 +1,4 @@
-import type { RedDokiaViewSchema } from 'reddokia';
+import type { RedDokiaViewSchema } from 'reddokia/react';
 import { TmDocBPanel, TmMainPanel, TmSidebarPanel } from './panels';
 
 export const step27ViewsSchema: RedDokiaViewSchema[] = [

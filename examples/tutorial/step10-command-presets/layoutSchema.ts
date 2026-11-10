@@ -1,4 +1,4 @@
-import type { RedDokiaLayoutPreset, RedDokiaLayoutSchema } from 'reddokia';
+import type { RedDokiaLayoutPreset, RedDokiaLayoutSchema } from 'reddokia/react';
 
 export const step10LayoutSchema: RedDokiaLayoutSchema = {
   id: 'p10-coding-root',

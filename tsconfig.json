@@ -20,8 +20,12 @@
     "strict": false,
     "paths": {
       "reddokia": ["./src/index.ts"],
+      "reddokia/react": ["./src/react/index.ts"],
+      "reddokia/vue": ["./src/vue/index.ts"],
+      "reddokia/svelte": ["./src/svelte/index.ts"],
       "reddokia/vanilla": ["./src/vanilla/index.ts"],
-      "reddokia/core": ["./src/core/index.ts"]
+      "reddokia/core": ["./src/core/index.ts"],
+      "vue": ["./src/vue/vuePeer.d.ts"]
     }
   },
   "include": [

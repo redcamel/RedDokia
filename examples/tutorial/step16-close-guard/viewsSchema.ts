@@ -1,4 +1,4 @@
-import type { RedDokiaViewSchema } from 'reddokia';
+import type { RedDokiaViewSchema } from 'reddokia/react';
 import { CloseGuardPanel } from './panels';
 
 export const step16ViewsSchema: RedDokiaViewSchema[] = [

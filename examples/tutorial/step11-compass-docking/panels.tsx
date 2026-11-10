@@ -1,5 +1,5 @@
 import React from 'react';
-import type { DockZone, RedDokiaViewRenderProps } from 'reddokia';
+import type { DockZone, RedDokiaViewRenderProps } from 'reddokia/react';
 import { panelStyles } from '../panelStyles';
 
 const ZONES: DockZone[] = ['left', 'top', 'center', 'bottom', 'right'];

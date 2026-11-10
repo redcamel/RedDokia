@@ -7,7 +7,7 @@ import {
   Circle,
   Play
 } from 'lucide-react';
-import type { RedDokiaController, RedDokiaLayoutState } from 'reddokia';
+import type { RedDokiaController, RedDokiaLayoutState } from 'reddokia/react';
 import type { PlaygroundLang } from './CodeInspectorDrawer';
 
 export interface LocalizedText {

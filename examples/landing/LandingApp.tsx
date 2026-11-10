@@ -17,11 +17,11 @@ import {
   type RedDokiaLayoutSchema,
   type RedDokiaViewRenderProps,
   type RedDokiaViewSchema
-} from 'reddokia';
+} from 'reddokia/react';
 import { RedDokiaLogo } from '../common/RedDokiaLogo';
 
 type LandingLang = 'ko' | 'en';
-type TargetFramework = 'react' | 'vanilla';
+type TargetFramework = 'react' | 'vue' | 'svelte' | 'vanilla';
 type QuickStartTabId = 'index' | 'layoutSchema.ts' | 'viewsSchema.ts' | 'panels';
 
 const ReactBrandIcon: React.FC<{ size?: number }> = ({ size = 16 }) => (
@@ -38,6 +38,38 @@ const ReactBrandIcon: React.FC<{ size?: number }> = ({ size = 16 }) => (
       <ellipse rx="11" ry="4.2" transform="rotate(60)" />
       <ellipse rx="11" ry="4.2" transform="rotate(120)" />
     </g>
+  </svg>
+);
+
+const VueBrandIcon: React.FC<{ size?: number }> = ({ size = 16 }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    aria-hidden="true"
+  >
+    <path d="M2 3h4l6 10.4L18 3h4L12 20.4 2 3z" fill="#41B883" />
+    <path d="M6 3h3.6L12 7.2 14.4 3H18l-6 10.4L6 3z" fill="#35495E" />
+  </svg>
+);
+
+const SvelteBrandIcon: React.FC<{ size?: number }> = ({ size = 16 }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    aria-hidden="true"
+  >
+    <path
+      d="M19.6 5.2C18 2.8 14.7 2.1 12.2 3.7L6.7 7.2C4.8 8.4 3.9 10.6 4.4 12.8c.2.8.6 1.5 1.1 2.1-.4.7-.6 1.5-.6 2.3 0 .8.2 1.6.7 2.4 1.6 2.4 4.9 3.1 7.4 1.5l5.5-3.5c1.9-1.2 2.8-3.4 2.3-5.6-.2-.8-.6-1.5-1.1-2.1.4-.7.6-1.5.6-2.3 0-.8-.2-1.6-.7-2.4z"
+      fill="#FF3E00"
+    />
+    <path
+      d="M10.8 18.2c-1.4.4-2.9-.2-3.6-1.4-.2-.4-.4-.9-.4-1.4 0-.3.1-.7.2-1l.2-.4.4.3c.8.6 1.8.9 2.8 1l.3.1-.1.3c-.1.4 0 .8.2 1.1.4.6 1.2.8 1.8.4l4.7-3c.4-.2.6-.6.6-1.1 0-.2-.1-.5-.2-.7-.4-.6-1.1-.8-1.8-.5l-1.8 1.1c-1.4.9-3.3.5-4.3-.9-.4-.6-.6-1.3-.6-2.1 0-1.3.7-2.5 1.8-3.2l4.7-3c1.4-.4 2.9.2 3.6 1.4.2.4.4.9.4 1.4 0 .3-.1.7-.2 1l-.2.4-.4-.3c-.8-.6-1.8-.9-2.8-1l-.3-.1.1-.3c.1-.4 0-.8-.2-1.1-.4-.6-1.2-.8-1.8-.4l-4.7 3c-.4.2-.6.6-.6 1.1 0 .2.1.5.2.7.4.6 1.1.8 1.8.5l1.8-1.1c1.4-.9 3.3-.5 4.3.9.4.6.6 1.3.6 2.1 0 1.3-.7 2.5-1.8 3.2l-4.7 3z"
+      fill="#FFFFFF"
+    />
   </svg>
 );
 
@@ -336,10 +368,33 @@ const LANDING_DEMO_VIEWS: RedDokiaViewSchema[] = [
   }
 ];
 
+const SHARED_LAYOUT_SCHEMA_CODE = `// layoutSchema.ts — 100% identical across React, Vue, Svelte & Vanilla
+import type { RedDokiaLayoutSchema } from 'reddokia/core';
+
+export const layoutSchema: RedDokiaLayoutSchema = {
+  type: 'row',
+  children: [
+    { edgeSlot: 'left-top', size: 250, views: ['hierarchy'] },
+    { centerStage: true, size: 700, views: ['viewport', 'shader'] },
+    { edgeSlot: 'right-top', size: 280, views: ['inspector'] }
+  ]
+};`;
+
+const SHARED_VIEWS_SCHEMA_CODE = `// viewsSchema.ts — 100% identical structure across React, Vue, Svelte & Vanilla
+import type { RedDokiaViewSchema } from 'reddokia/core';
+import { HierarchyPanel, ViewportPanel, ShaderPanel, InspectorPanel } from './panels';
+
+export const viewsSchema: RedDokiaViewSchema[] = [
+  { id: 'hierarchy', title: 'Hierarchy', icon: 'ListTree', component: HierarchyPanel },
+  { id: 'viewport', title: '3D Viewport', icon: 'Frame', component: ViewportPanel },
+  { id: 'shader', title: 'Surface.wgsl', icon: 'Code2', component: ShaderPanel },
+  { id: 'inspector', title: 'Inspector', icon: 'Sliders', component: InspectorPanel }
+];`;
+
 const QUICKSTART_FILES: Record<TargetFramework, Record<QuickStartTabId, string>> = {
   react: {
-    index: `// index.tsx (React) — Core .rd-* styles auto-inject on import
-import { RedDokia } from 'reddokia';
+    index: `// App.tsx (React) — Scoped .rd-* styles auto-inject on import
+import { RedDokia } from 'reddokia/react';
 import { layoutSchema } from './layoutSchema';
 import { viewsSchema } from './viewsSchema';
 
@@ -353,30 +408,11 @@ export function StudioApp() {
     />
   );
 }`,
-    'layoutSchema.ts': `// layoutSchema.ts — 100% identical across React & Vanilla
-import type { RedDokiaLayoutSchema } from 'reddokia';
-
-export const layoutSchema: RedDokiaLayoutSchema = {
-  type: 'row',
-  children: [
-    { edgeSlot: 'left-top', size: 250, views: ['hierarchy'] },
-    { centerStage: true, size: 700, views: ['viewport', 'shader'] },
-    { edgeSlot: 'right-top', size: 280, views: ['inspector'] }
-  ]
-};`,
-    'viewsSchema.ts': `// viewsSchema.ts — 100% identical structure across React & Vanilla
-import type { RedDokiaViewSchema } from 'reddokia';
-import { HierarchyPanel, ViewportPanel, ShaderPanel, InspectorPanel } from './panels';
-
-export const viewsSchema: RedDokiaViewSchema[] = [
-  { id: 'hierarchy', title: 'Hierarchy', icon: 'ListTree', component: HierarchyPanel },
-  { id: 'viewport', title: '3D Viewport', icon: 'Frame', component: ViewportPanel },
-  { id: 'shader', title: 'Surface.wgsl', icon: 'Code2', component: ShaderPanel },
-  { id: 'inspector', title: 'Inspector', icon: 'Sliders', component: InspectorPanel }
-];`,
+    'layoutSchema.ts': SHARED_LAYOUT_SCHEMA_CODE,
+    'viewsSchema.ts': SHARED_VIEWS_SCHEMA_CODE,
     panels: `// panels.tsx (React Components)
 import type React from 'react';
-import type { RedDokiaViewRenderProps } from 'reddokia';
+import type { RedDokiaViewRenderProps } from 'reddokia/react';
 
 export const HierarchyPanel: React.FC<RedDokiaViewRenderProps> = () => <div>Hierarchy</div>;
 export const ViewportPanel: React.FC<RedDokiaViewRenderProps> = ({ width, height }) => (
@@ -384,6 +420,59 @@ export const ViewportPanel: React.FC<RedDokiaViewRenderProps> = ({ width, height
 );
 export const ShaderPanel: React.FC<RedDokiaViewRenderProps> = () => <div>WGSL Editor</div>;
 export const InspectorPanel: React.FC<RedDokiaViewRenderProps> = () => <div>Inspector</div>;`
+  },
+  vue: {
+    index: `<!-- App.vue (Vue 3) — Zero-Unmount <Teleport> view hosting -->
+<script setup lang="ts">
+import { RedDokia } from 'reddokia/vue';
+import { layoutSchema } from './layoutSchema';
+import { viewsSchema } from './viewsSchema';
+</script>
+
+<template>
+  <RedDokia
+    title="RedDokia Studio"
+    storageKey="studio-layout-v1"
+    :views="viewsSchema"
+    :defaultLayout="layoutSchema"
+  />
+</template>`,
+    'layoutSchema.ts': SHARED_LAYOUT_SCHEMA_CODE,
+    'viewsSchema.ts': SHARED_VIEWS_SCHEMA_CODE,
+    panels: `// panels.ts (Vue 3 Components)
+import { defineComponent, h } from 'vue';
+import type { RedDokiaViewRenderProps } from 'reddokia/vue';
+
+export const HierarchyPanel = defineComponent(() => () => h('div', 'Hierarchy'));
+export const ViewportPanel = defineComponent((props: RedDokiaViewRenderProps) => () =>
+  h('div', \`Viewport (\${Math.round(props.width)} × \${Math.round(props.height)} px)\`)
+);
+export const ShaderPanel = defineComponent(() => () => h('div', 'WGSL Editor'));
+export const InspectorPanel = defineComponent(() => () => h('div', 'Inspector'));`
+  },
+  svelte: {
+    index: `<!-- App.svelte (Svelte 4 / 5) — Component or use:redDokia Action -->
+<script lang="ts">
+  import { RedDokia } from 'reddokia/svelte';
+  import { layoutSchema } from './layoutSchema';
+  import { viewsSchema } from './viewsSchema';
+</script>
+
+<RedDokia
+  title="RedDokia Studio"
+  storageKey="studio-layout-v1"
+  views={viewsSchema}
+  defaultLayout={layoutSchema}
+/>`,
+    'layoutSchema.ts': SHARED_LAYOUT_SCHEMA_CODE,
+    'viewsSchema.ts': SHARED_VIEWS_SCHEMA_CODE,
+    panels: `// panels.ts (Svelte Components or View Mount Handlers)
+import HierarchyPanel from './HierarchyPanel.svelte';
+import ViewportPanel from './ViewportPanel.svelte';
+import ShaderPanel from './ShaderPanel.svelte';
+import InspectorPanel from './InspectorPanel.svelte';
+
+export { HierarchyPanel, ViewportPanel, ShaderPanel, InspectorPanel };`
   },
   vanilla: {
     index: `// index.ts (Vanilla TS/JS) — Zero external dependencies
@@ -399,27 +488,8 @@ const instance = createRedDokia(container, {
   views: viewsSchema,
   defaultLayout: layoutSchema
 });`,
-    'layoutSchema.ts': `// layoutSchema.ts — 100% identical across React & Vanilla
-import type { RedDokiaLayoutSchema } from 'reddokia/core';
-
-export const layoutSchema: RedDokiaLayoutSchema = {
-  type: 'row',
-  children: [
-    { edgeSlot: 'left-top', size: 250, views: ['hierarchy'] },
-    { centerStage: true, size: 700, views: ['viewport', 'shader'] },
-    { edgeSlot: 'right-top', size: 280, views: ['inspector'] }
-  ]
-};`,
-    'viewsSchema.ts': `// viewsSchema.ts — 100% identical structure across React & Vanilla
-import type { RedDokiaViewSchema } from 'reddokia/core';
-import { HierarchyPanel, ViewportPanel, ShaderPanel, InspectorPanel } from './panels';
-
-export const viewsSchema: RedDokiaViewSchema[] = [
-  { id: 'hierarchy', title: 'Hierarchy', icon: 'ListTree', component: HierarchyPanel },
-  { id: 'viewport', title: '3D Viewport', icon: 'Frame', component: ViewportPanel },
-  { id: 'shader', title: 'Surface.wgsl', icon: 'Code2', component: ShaderPanel },
-  { id: 'inspector', title: 'Inspector', icon: 'Sliders', component: InspectorPanel }
-];`,
+    'layoutSchema.ts': SHARED_LAYOUT_SCHEMA_CODE,
+    'viewsSchema.ts': SHARED_VIEWS_SCHEMA_CODE,
     panels: `// panels.ts (Pure DOM Mount Functions)
 import type { RedDokiaViewMountHandler } from 'reddokia/core';
 
@@ -443,7 +513,12 @@ const QUICKSTART_TAB_IDS: QuickStartTabId[] = [
 ];
 
 function getTabLabel(tabId: QuickStartTabId, fw: TargetFramework): string {
-  if (tabId === 'index') return fw === 'react' ? 'index.tsx' : 'index.ts';
+  if (tabId === 'index') {
+    if (fw === 'react') return 'App.tsx';
+    if (fw === 'vue') return 'App.vue';
+    if (fw === 'svelte') return 'App.svelte';
+    return 'index.ts';
+  }
   if (tabId === 'panels') return fw === 'react' ? 'panels.tsx' : 'panels.ts';
   return tabId;
 }
@@ -555,8 +630,8 @@ export function LandingApp() {
               <Sparkles size={13} />
               <span>
                 {lang === 'ko'
-                  ? '프레임워크 중립 도킹 레이아웃 엔진 · React & Vanilla TS'
-                  : 'Universal Docking Layout Engine · React & Vanilla TS'}
+                  ? '프레임워크 중립 도킹 레이아웃 엔진 · React · Vue · Svelte · Vanilla'
+                  : 'Universal Docking Layout Engine · React · Vue · Svelte · Vanilla'}
               </span>
             </div>
 
@@ -675,8 +750,8 @@ export function LandingApp() {
                 </h2>
                 <p className="ld-section-desc">
                   {lang === 'ko'
-                    ? 'React와 Vanilla TS/JS 어디서든 동일한 layoutSchema.ts와 viewsSchema.ts를 그대로 사용합니다.'
-                    : 'Use the exact same layoutSchema.ts and viewsSchema.ts in both React and Vanilla TS/JS.'}
+                    ? 'React, Vue, Svelte, Vanilla 어디서든 동일한 layoutSchema.ts와 viewsSchema.ts를 그대로 사용합니다.'
+                    : 'Use the exact same layoutSchema.ts and viewsSchema.ts across React, Vue, Svelte, and Vanilla TS.'}
                 </p>
               </div>
 
@@ -694,9 +769,37 @@ export function LandingApp() {
                     activeFw === 'react' ? 'ld-fw-btn-active' : ''
                   }`}
                 >
-                  <ReactBrandIcon size={17} />
+                  <ReactBrandIcon size={16} />
                   <span>React</span>
-                  <span className="ld-fw-pkg">reddokia</span>
+                  <span className="ld-fw-pkg">reddokia/react</span>
+                </button>
+
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeFw === 'vue'}
+                  onClick={() => setActiveFw('vue')}
+                  className={`ld-fw-btn ${
+                    activeFw === 'vue' ? 'ld-fw-btn-active' : ''
+                  }`}
+                >
+                  <VueBrandIcon size={16} />
+                  <span>Vue</span>
+                  <span className="ld-fw-pkg">reddokia/vue</span>
+                </button>
+
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeFw === 'svelte'}
+                  onClick={() => setActiveFw('svelte')}
+                  className={`ld-fw-btn ${
+                    activeFw === 'svelte' ? 'ld-fw-btn-active' : ''
+                  }`}
+                >
+                  <SvelteBrandIcon size={16} />
+                  <span>Svelte</span>
+                  <span className="ld-fw-pkg">reddokia/svelte</span>
                 </button>
 
                 <button
@@ -708,8 +811,8 @@ export function LandingApp() {
                     activeFw === 'vanilla' ? 'ld-fw-btn-active' : ''
                   }`}
                 >
-                  <VanillaBrandIcon size={17} />
-                  <span>Vanilla TS / JS</span>
+                  <VanillaBrandIcon size={16} />
+                  <span>Vanilla</span>
                   <span className="ld-fw-pkg">reddokia/vanilla</span>
                 </button>
               </div>
@@ -778,32 +881,42 @@ export function LandingApp() {
           <div className="ld-container">
             <div className="ld-exports-strip">
               <div className="ld-export-col">
-                <code className="ld-export-pkg">reddokia</code>
-                <h3 className="ld-export-title">React Adapter</h3>
+                <code className="ld-export-pkg">reddokia/react</code>
+                <h3 className="ld-export-title">React 18 / 19</h3>
                 <p className="ld-export-desc">
                   {lang === 'ko'
-                    ? '선언형 <RedDokia /> 워크벤치와 Zero-Unmount 포털 호스팅을 제공합니다.'
-                    : 'Declarative <RedDokia /> workbench with Zero-Unmount portal view hosting.'}
+                    ? '선언형 <RedDokia /> 워크벤치와 Zero-Unmount 포털 뷰 호스팅'
+                    : 'Declarative <RedDokia /> workbench with Zero-Unmount portal hosting'}
                 </p>
               </div>
 
               <div className="ld-export-col">
-                <code className="ld-export-pkg">reddokia/vanilla</code>
-                <h3 className="ld-export-title">Vanilla · Vue · Svelte</h3>
+                <code className="ld-export-pkg">reddokia/vue</code>
+                <h3 className="ld-export-title">Vue 3</h3>
                 <p className="ld-export-desc">
                   {lang === 'ko'
-                    ? '프레임워크 의존성 없이 동일한 스키마로 마운트되는 createRedDokia() 엔진입니다.'
-                    : 'Framework-agnostic createRedDokia() engine using the exact same schemas.'}
+                    ? '<Teleport> 기반 뷰 컨텍스트 보존과 공식 <RedDokia /> 컴포넌트'
+                    : 'Official Vue 3 <RedDokia /> component with <Teleport> view preservation'}
                 </p>
               </div>
 
               <div className="ld-export-col">
-                <code className="ld-export-pkg">reddokia/core</code>
-                <h3 className="ld-export-title">Pure Layout Core</h3>
+                <code className="ld-export-pkg">reddokia/svelte</code>
+                <h3 className="ld-export-title">Svelte 4 / 5</h3>
                 <p className="ld-export-desc">
                   {lang === 'ko'
-                    ? '120fps 지오메트리 솔버, 히트 테스터, 스냅샷 직렬화 및 50단계 히스토리 코어입니다.'
-                    : '120fps geometry solver, hit tester, JSON serializer, and 50-step Undo/Redo.'}
+                    ? '선언형 <RedDokia /> 컴포넌트 및 use:redDokia 액션 지원'
+                    : 'Declarative <RedDokia /> component and use:redDokia action'}
+                </p>
+              </div>
+
+              <div className="ld-export-col">
+                <code className="ld-export-pkg">reddokia/vanilla · /core</code>
+                <h3 className="ld-export-title">Vanilla TS &amp; Core</h3>
+                <p className="ld-export-desc">
+                  {lang === 'ko'
+                    ? '무의존성 createRedDokia() DOM 엔진과 120fps 지오메트리 솔버 코어'
+                    : 'Zero-dependency createRedDokia() DOM engine and 120fps geometry core'}
                 </p>
               </div>
             </div>

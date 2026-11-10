@@ -1,5 +1,5 @@
 import React from 'react';
-import type { EdgeSlot, RedDokiaViewRenderProps } from 'reddokia';
+import type { EdgeSlot, RedDokiaViewRenderProps } from 'reddokia/react';
 import { panelStyles } from '../panelStyles';
 
 const SLOT_BOUNDS_STYLE: React.CSSProperties = {

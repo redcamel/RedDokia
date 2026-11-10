@@ -133,9 +133,13 @@ describe('Universal Vanilla Engine & Headless Store (reddokia/vanilla)', () => {
         },
       ],
       defaultLayout: {
-        type: 'group',
-        id: 'grp_uni',
-        views: ['universal_panel'],
+        type: 'row',
+        children: [
+          {
+            id: 'grp_uni',
+            views: ['universal_panel'],
+          },
+        ],
       },
     });
     const spec = store.getViewsMap().get('universal_panel');
@@ -144,27 +148,23 @@ describe('Universal Vanilla Engine & Headless Store (reddokia/vanilla)', () => {
     expect(mountCalls.length).toBe(0);
   });
 
-  it('guarantees zero react, react-dom, and lucide-react runtime imports in dist/vanilla.js and dist/core.js', async () => {
+  it('guarantees zero react, react-dom, and lucide-react runtime imports in dist/reddokia.js, dist/vanilla.js, and dist/core.js', async () => {
     const fsModuleName = 'fs';
     const fs = (await import(/* @vite-ignore */ fsModuleName)) as {
       existsSync: (p: string) => boolean;
       readFileSync: (p: string, enc: string) => string;
     };
+    const distRoot = 'dist/reddokia.js';
     const distVanilla = 'dist/vanilla.js';
     const distCore = 'dist/core.js';
 
-    if (fs.existsSync(distVanilla)) {
-      const vanillaCode = fs.readFileSync(distVanilla, 'utf8');
-      expect(vanillaCode).not.toMatch(/from\s+['"]react['"]/);
-      expect(vanillaCode).not.toMatch(/from\s+['"]react-dom/);
-      expect(vanillaCode).not.toMatch(/lucide-react/);
-    }
-
-    if (fs.existsSync(distCore)) {
-      const coreCode = fs.readFileSync(distCore, 'utf8');
-      expect(coreCode).not.toMatch(/from\s+['"]react['"]/);
-      expect(coreCode).not.toMatch(/from\s+['"]react-dom/);
-      expect(coreCode).not.toMatch(/lucide-react/);
+    for (const target of [distRoot, distVanilla, distCore]) {
+      if (fs.existsSync(target)) {
+        const code = fs.readFileSync(target, 'utf8');
+        expect(code).not.toMatch(/from\s+['"]react['"]/);
+        expect(code).not.toMatch(/from\s+['"]react-dom/);
+        expect(code).not.toMatch(/lucide-react/);
+      }
     }
   });
 });

@@ -1,4 +1,4 @@
-import type { RedDokiaLayoutSchema } from 'reddokia';
+import type { RedDokiaLayoutSchema } from 'reddokia/react';
 
 export const step11LayoutSchema: RedDokiaLayoutSchema = {
   id: 'compass-root',

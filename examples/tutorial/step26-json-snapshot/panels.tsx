@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import type { RedDokiaViewRenderProps } from 'reddokia';
+import type { RedDokiaViewRenderProps } from 'reddokia/react';
 import { panelStyles } from '../panelStyles';
 
 const snapshotTextareaStyle: React.CSSProperties = {

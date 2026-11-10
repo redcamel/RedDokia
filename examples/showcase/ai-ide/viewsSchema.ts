@@ -6,7 +6,7 @@ import {
   FolderTree,
   Terminal
 } from 'lucide-react';
-import type { RedDokiaViewSchema } from 'reddokia';
+import type { RedDokiaViewSchema } from 'reddokia/react';
 import {
   AiCopilotChatPanel,
   FileTreeExplorerPanel,

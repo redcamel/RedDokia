@@ -1,4 +1,4 @@
-import type { RedDokiaViewSchema } from 'reddokia';
+import type { RedDokiaViewSchema } from 'reddokia/react';
 import { BulkCloseMruPanel } from './panels';
 
 export const step17ViewsSchema: RedDokiaViewSchema[] = [

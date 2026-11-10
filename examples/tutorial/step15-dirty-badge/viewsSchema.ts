@@ -1,4 +1,4 @@
-import type { RedDokiaViewSchema } from 'reddokia';
+import type { RedDokiaViewSchema } from 'reddokia/react';
 import { DiagnosticsBadgePanel, DirtyDocPanel } from './panels';
 
 export const step15ViewsSchema: RedDokiaViewSchema[] = [

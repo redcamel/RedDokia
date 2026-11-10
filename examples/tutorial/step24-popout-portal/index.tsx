@@ -1,4 +1,4 @@
-import { RedDokia, type RedDokiaProps } from 'reddokia';
+import { RedDokia, type RedDokiaProps } from 'reddokia/react';
 import { step24LayoutSchema } from './layoutSchema';
 import { step24ViewsSchema } from './viewsSchema';
 

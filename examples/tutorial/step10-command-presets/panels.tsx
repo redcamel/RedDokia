@@ -1,5 +1,5 @@
 import React from 'react';
-import type { RedDokiaViewRenderProps } from 'reddokia';
+import type { RedDokiaViewRenderProps } from 'reddokia/react';
 import { panelStyles } from '../panelStyles';
 
 const CONSOLE_OK_STYLE: React.CSSProperties = {

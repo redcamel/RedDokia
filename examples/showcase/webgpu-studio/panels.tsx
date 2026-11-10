@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Maximize2 } from 'lucide-react';
-import type { RedDokiaViewRenderProps } from 'reddokia';
+import type { RedDokiaViewRenderProps } from 'reddokia/react';
 
 const CUBE_VERTICES = new Float32Array([
   -1, -1, -1,  1, -1, -1,  1,  1, -1, -1,  1, -1,

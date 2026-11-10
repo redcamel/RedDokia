@@ -1,4 +1,4 @@
-import type { RedDokiaViewSchema } from 'reddokia';
+import type { RedDokiaViewSchema } from 'reddokia/react';
 import { DynSpawnerPanel, DynTemplatePanel } from './panels';
 
 export const step21ViewsSchema: RedDokiaViewSchema[] = [

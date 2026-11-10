@@ -552,8 +552,9 @@ kbd {
 
 .ld-fw-switcher {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   padding: 4px;
   border-radius: 11px;
   background-color: #131722;
@@ -606,12 +607,6 @@ kbd {
   color: var(--ld-key);
   border-color: rgba(253, 180, 141, 0.28);
   background-color: rgba(253, 180, 141, 0.1);
-}
-
-.ld-code-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
 }
 
 .ld-code-tab-badge {
@@ -685,7 +680,7 @@ kbd {
 
 @media (min-width: 820px) {
   .ld-exports-strip {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 0;
   }
 }
@@ -699,7 +694,7 @@ kbd {
 
 @media (min-width: 820px) {
   .ld-export-col {
-    padding: 4px 28px;
+    padding: 4px 22px;
     border-left: 1px solid rgba(255, 255, 255, 0.08);
   }
 
@@ -885,6 +880,9 @@ kbd {
   height: 32px;
   padding: 0 12px;
   border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-family: var(--ld-font-mono);
   font-size: 12.5px;
   font-weight: 500;

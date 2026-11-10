@@ -1,0 +1,353 @@
+import {
+  Teleport,
+  defineComponent,
+  h,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  shallowRef,
+  watch,
+} from 'vue';
+import { ensureRedDokiaStyles } from '../core/styles/ensureRedDokiaStyles';
+import type {
+  RedDokiaController,
+  RedDokiaInstance,
+  RedDokiaLayoutSchema,
+  RedDokiaLayoutState,
+  RedDokiaResizeEvent,
+  RedDokiaVanillaOptions,
+  RedDokiaViewMountHandler,
+  RedDokiaViewRenderProps,
+  RedDokiaViewSpec,
+} from '../core/types';
+import { RedDokiaEngine } from '../vanilla/RedDokiaEngine';
+
+/**
+ * Props accepted by the Vue `<RedDokia />` and `<RedDokiaGrid />` components.
+ * Matches the universal RedDokia options interface 1:1.
+ *
+ * @ko Vue `<RedDokia />` 및 `<RedDokiaGrid />` 컴포넌트가 수용하는 속성 인터페이스입니다. React 및 Vanilla 옵션과 100% 동일합니다.
+ */
+export interface RedDokiaVueProps extends RedDokiaVanillaOptions {}
+
+/**
+ * Exposed public instance methods on `<RedDokia ref="dockRef" />` in Vue 3.
+ *
+ * @ko Vue 3에서 `<RedDokia ref="dockRef" />`를 통해 접근할 수 있는 컨트롤러 노출 인터페이스입니다.
+ */
+export interface RedDokiaVueExpose {
+  readonly controller: RedDokiaController | null;
+  getController(): RedDokiaController | null;
+}
+
+/**
+ * Type definition for the Vue 3 `<RedDokia />` component.
+ *
+ * @ko Vue 3 `<RedDokia />` 및 `<RedDokiaGrid />` 컴포넌트 타입 정의입니다.
+ */
+export interface RedDokiaVueComponent {
+  name: string;
+  props: string[];
+  emits: string[];
+  setup(
+    props: Record<string, any>,
+    ctx: {
+      expose: (exposed: RedDokiaVueExpose) => void;
+      emit: (event: string, ...args: any[]) => void;
+    }
+  ): () => any;
+}
+
+/**
+ * Checks whether a `viewSpec.component` value is a Vue component definition
+ * (an object with `setup` / `render` / `template` / `__name`, or a 0/1-arg functional component)
+ * vs. a 2-argument Vanilla DOM mount callback `(container, ctx) => ...`.
+ *
+ * @ko `viewSpec.component`가 Vue 컴포넌트 정의인지 또는 2인자 Vanilla DOM 마운트 함수(`(container, ctx) => ...`)인지 판별합니다.
+ */
+export function isVueComponentDefinition(comp: unknown): boolean {
+  if (!comp) return false;
+  if (typeof comp === 'object') {
+    return true;
+  }
+  if (typeof comp === 'function') {
+    return comp.length < 2;
+  }
+  return false;
+}
+
+/**
+ * Normalizes `RedDokiaViewSchema[]` for the Vue adapter so that:
+ * - Standard 2-arg Vanilla mount functions `(container, ctx) => ...` in `spec.component` are routed to `spec.mount`.
+ * - Vue component definitions remain on `spec.component` to be rendered via Vue `<Teleport>` into the persistent `hostEl`.
+ *
+ * @ko `viewsSchema.ts` 배열을 정규화하여, 2인자 Vanilla 마운트 함수는 `spec.mount`로 연결하고 Vue 컴포넌트는 영구 `hostEl` 내부로 `<Teleport>` 렌더링되도록 분류합니다.
+ */
+export function normalizeVueViews(
+  views: RedDokiaVanillaOptions['views'] | undefined
+): RedDokiaVanillaOptions['views'] {
+  if (!views) return [];
+  if (Array.isArray(views)) {
+    return views.map((spec) => {
+      if (
+        !spec.mount &&
+        typeof spec.component === 'function' &&
+        spec.component.length >= 2
+      ) {
+        return {
+          ...spec,
+          mount: spec.component as RedDokiaViewMountHandler,
+        };
+      }
+      return spec;
+    });
+  }
+  const out: Record<string, RedDokiaViewSpec> = {};
+  for (const [key, spec] of Object.entries(views)) {
+    if (
+      !spec.mount &&
+      typeof spec.component === 'function' &&
+      spec.component.length >= 2
+    ) {
+      out[key] = {
+        ...spec,
+        mount: spec.component as RedDokiaViewMountHandler,
+      };
+    } else {
+      out[key] = spec;
+    }
+  }
+  return out;
+}
+
+const VUE_PROP_KEYS = [
+  'views',
+  'defaultLayout',
+  'onLayoutChange',
+  'onBeforeCloseView',
+  'onViewResize',
+  'onRenameView',
+  'onDuplicateView',
+  'onReady',
+  'defaultThemeId',
+  'defaultActiveGroupId',
+  'themes',
+  'customTheme',
+  'locale',
+  'localeStrings',
+  'storageKey',
+  'storageVersion',
+  'title',
+  'logoText',
+  'showTopBar',
+  'showEdgeBars',
+  'showLeftEdgeBar',
+  'showRightEdgeBar',
+  'showStatusBar',
+  'showGroupHeaderActions',
+  'enableShortcuts',
+  'commands',
+  'presets',
+  'responsiveCollapse',
+  'edgeDrawerSlots',
+  'className',
+  'style',
+];
+
+function createRedDokiaVueComponent(
+  componentName: string,
+  gridPreset = false
+): RedDokiaVueComponent {
+  return defineComponent({
+    name: componentName,
+    props: VUE_PROP_KEYS,
+    emits: ['ready', 'layoutChange', 'viewResize'],
+    setup(
+      props: Record<string, any>,
+      {
+        expose,
+        emit,
+      }: {
+        expose: (exposed: RedDokiaVueExpose) => void;
+        emit: (event: string, ...args: any[]) => void;
+      }
+    ) {
+      const containerRef = ref<HTMLElement | null>(null);
+      const engineRef = shallowRef<RedDokiaEngine | null>(null);
+      const mountedEntries = shallowRef<
+        Array<{
+          viewId: string;
+          hostEl: HTMLElement;
+          renderProps: RedDokiaViewRenderProps;
+        }>
+      >([]);
+
+      const buildOptions = (): RedDokiaVanillaOptions => {
+        return {
+          ...(props as Partial<RedDokiaVanillaOptions>),
+          views: normalizeVueViews(
+            props.views as RedDokiaVanillaOptions['views']
+          ),
+          defaultLayout: props.defaultLayout as RedDokiaLayoutSchema | undefined,
+          showTopBar:
+            (props.showTopBar as boolean | undefined) ??
+            (gridPreset ? false : undefined),
+          showEdgeBars:
+            (props.showEdgeBars as boolean | undefined) ??
+            (gridPreset ? false : undefined),
+          showStatusBar:
+            (props.showStatusBar as boolean | undefined) ??
+            (gridPreset ? false : undefined),
+          onReady: (ctrl: RedDokiaController) => {
+            props.onReady?.(ctrl);
+            emit('ready', ctrl);
+          },
+          onLayoutChange: (nextState: RedDokiaLayoutState) => {
+            props.onLayoutChange?.(nextState);
+            emit('layoutChange', nextState);
+          },
+          onViewResize: (evt: RedDokiaResizeEvent) => {
+            props.onViewResize?.(evt);
+            emit('viewResize', evt);
+          },
+        };
+      };
+
+      onMounted(() => {
+        ensureRedDokiaStyles();
+        const el = containerRef.value;
+        if (!el) return;
+
+        const engine = new RedDokiaEngine(el, buildOptions(), {
+          onSync: () => {
+            if (engineRef.value) {
+              mountedEntries.value = engineRef.value.getMountedViewEntries();
+            }
+          },
+        });
+        engineRef.value = engine;
+        mountedEntries.value = engine.getMountedViewEntries();
+      });
+
+      watch(
+        () => [
+          props.views,
+          props.layout,
+          props.themeId,
+          props.themes,
+          props.locale,
+          props.title,
+          props.showTopBar,
+          props.showEdgeBars,
+          props.showStatusBar,
+          props.className,
+          props.style,
+        ],
+        () => {
+          if (engineRef.value) {
+            engineRef.value.setOptions(buildOptions());
+          }
+        }
+      );
+
+      onBeforeUnmount(() => {
+        if (engineRef.value) {
+          engineRef.value.destroy();
+          engineRef.value = null;
+        }
+        mountedEntries.value = [];
+      });
+
+      expose({
+        get controller() {
+          return engineRef.value?.controller ?? null;
+        },
+        getController() {
+          return engineRef.value?.controller ?? null;
+        },
+      });
+
+      return () => {
+        const teleports: any[] = [];
+        const entries = mountedEntries.value;
+        for (let i = 0; i < entries.length; i++) {
+          const entry = entries[i];
+          const comp = entry.renderProps.viewSpec?.component;
+          if (
+            comp &&
+            !entry.renderProps.viewSpec?.mount &&
+            isVueComponentDefinition(comp)
+          ) {
+            teleports.push(
+              h(
+                Teleport,
+                { to: entry.hostEl, key: entry.viewId },
+                [h(comp, entry.renderProps)]
+              )
+            );
+          }
+        }
+
+        return h(
+          'div',
+          {
+            ref: containerRef,
+            class: 'reddokia-vue-host',
+            style: {
+              width: '100%',
+              height: '100%',
+              flex: '1 1 0%',
+              minWidth: '0',
+              minHeight: '0',
+              display: 'flex',
+              position: 'relative',
+            },
+          },
+          teleports
+        );
+      };
+    },
+  });
+}
+
+/**
+ * Primary Vue 3 `<RedDokia />` component.
+ * Accepts the exact same `defaultLayout` and `views` schemas as React, Svelte, and Vanilla.
+ *
+ * @ko Vue 3용 `<RedDokia />` 메인 컴포넌트입니다. React, Svelte, Vanilla와 100% 동일한 `defaultLayout` 및 `views` 스키마를 사용합니다.
+ */
+export const RedDokia: RedDokiaVueComponent =
+  createRedDokiaVueComponent('RedDokia');
+
+/**
+ * Pure Grid preset Vue 3 `<RedDokiaGrid />` component (`chrome="none"` by default).
+ *
+ * @ko 상단바·상태바를 제외한 순수 그리드 프리셋(`chrome="none"`)이 기본 적용된 Vue 3 `<RedDokiaGrid />` 컴포넌트입니다.
+ */
+export const RedDokiaGrid: RedDokiaVueComponent = createRedDokiaVueComponent(
+  'RedDokiaGrid',
+  true
+);
+
+/**
+ * Alias of `RedDokia` for workbench nomenclature compatibility.
+ *
+ * @ko `RedDokia`의 워크벤치 별칭 컴포넌트입니다.
+ */
+export const RedDokiaWorkbench: RedDokiaVueComponent = RedDokia;
+
+/**
+ * Imperative helper to mount a RedDokia instance inside a Vue ref element or DOM container.
+ *
+ * @ko Vue 템플릿 ref 엘리먼트 또는 일반 DOM 컨테이너에 RedDokia 인스턴스를 직접 마운트하는 헬퍼 함수입니다.
+ */
+export function createRedDokiaVue(
+  container: HTMLElement,
+  options: RedDokiaVueProps
+): RedDokiaInstance {
+  ensureRedDokiaStyles();
+  return new RedDokiaEngine(container, {
+    ...options,
+    views: normalizeVueViews(options.views || []),
+  });
+}

@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { RedDokia, type RedDokiaProps } from 'reddokia';
+import { RedDokia, type RedDokiaProps } from 'reddokia/react';
 import { step19LayoutSchema } from './layoutSchema';
 import { step19ViewsSchema } from './viewsSchema';
 

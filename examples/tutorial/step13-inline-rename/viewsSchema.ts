@@ -1,4 +1,4 @@
-import type { RedDokiaViewSchema } from 'reddokia';
+import type { RedDokiaViewSchema } from 'reddokia/react';
 import { InlineRenamePanel } from './panels';
 
 export const step13ViewsSchema: RedDokiaViewSchema[] = [
