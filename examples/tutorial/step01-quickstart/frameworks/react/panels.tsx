@@ -1,4 +1,3 @@
-/** Step 01 — React Panel Components (`reddokia/react`) */
 import React from 'react';
 import type { RedDokiaViewRenderProps } from 'reddokia';
 import '../../../panelStyles.css';
@@ -6,7 +5,7 @@ import '../../../panelStyles.css';
 export const WelcomePanel: React.FC<RedDokiaViewRenderProps> = ({
   width,
   height,
-  controller
+  controller,
 }) => (
   <div className="rd-panel-root rd-panel-root--between">
     <div className="rd-panel-col">
@@ -41,7 +40,7 @@ export const LiveBoundsPanel: React.FC<RedDokiaViewRenderProps> = ({
   groupId,
   width,
   height,
-  controller
+  controller,
 }) => (
   <div className="rd-panel-root rd-panel-root--between">
     <div className="rd-panel-col">

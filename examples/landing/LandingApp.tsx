@@ -439,16 +439,16 @@ import { viewsSchema } from './viewsSchema';
 </template>`,
     'layoutSchema.ts': SHARED_LAYOUT_SCHEMA_CODE,
     'viewsSchema.ts': SHARED_VIEWS_SCHEMA_CODE,
-    panels: `// panels.ts (Vue 3 Components)
-import { defineComponent, h } from 'vue';
+    panels: `<!-- ViewportPanel.vue (Vue 3 SFC) -->
+<script setup lang="ts">
 import type { RedDokiaViewRenderProps } from 'reddokia';
 
-export const HierarchyPanel = defineComponent(() => () => h('div', 'Hierarchy'));
-export const ViewportPanel = defineComponent((props: RedDokiaViewRenderProps) => () =>
-  h('div', \`Viewport (\${Math.round(props.width)} × \${Math.round(props.height)} px)\`)
-);
-export const ShaderPanel = defineComponent(() => () => h('div', 'WGSL Editor'));
-export const InspectorPanel = defineComponent(() => () => h('div', 'Inspector'));`
+defineProps<RedDokiaViewRenderProps>();
+</script>
+
+<template>
+  <div>Viewport ({{ Math.round(width) }} × {{ Math.round(height) }} px)</div>
+</template>`
   },
   svelte: {
     index: `<!-- App.svelte (Svelte 4 / 5) — Component or use:redDokia Action -->
@@ -466,13 +466,14 @@ export const InspectorPanel = defineComponent(() => () => h('div', 'Inspector'))
 />`,
     'layoutSchema.ts': SHARED_LAYOUT_SCHEMA_CODE,
     'viewsSchema.ts': SHARED_VIEWS_SCHEMA_CODE,
-    panels: `// panels.ts (Svelte Components or View Mount Handlers)
-import HierarchyPanel from './HierarchyPanel.svelte';
-import ViewportPanel from './ViewportPanel.svelte';
-import ShaderPanel from './ShaderPanel.svelte';
-import InspectorPanel from './InspectorPanel.svelte';
+    panels: `<!-- ViewportPanel.svelte (Svelte 5 Runes SFC) -->
+<script lang="ts">
+  import type { RedDokiaViewRenderProps } from 'reddokia';
 
-export { HierarchyPanel, ViewportPanel, ShaderPanel, InspectorPanel };`
+  let { width, height }: RedDokiaViewRenderProps = $props();
+</script>
+
+<div>Viewport ({Math.round(width)} × {Math.round(height)} px)</div>`
   },
   vanilla: {
     index: `// index.ts (Vanilla TS/JS) — Zero external dependencies
@@ -497,7 +498,7 @@ export const HierarchyPanel: RedDokiaViewMountHandler = (el) => { el.textContent
 export const ViewportPanel: RedDokiaViewMountHandler = (el, { width, height }) => {
   el.textContent = \`Viewport (\${Math.round(width)} × \${Math.round(height)} px)\`;
   return {
-    update: (next) => { el.textContent = \`Viewport (\${Math.round(next.width)} × \${Math.round(next.height)} px)\`; }
+    update: ({ width: w, height: h }) => { el.textContent = \`Viewport (\${Math.round(w)} × \${Math.round(h)} px)\`; }
   };
 };
 export const ShaderPanel: RedDokiaViewMountHandler = (el) => { el.textContent = 'WGSL Editor'; };
@@ -519,7 +520,12 @@ function getTabLabel(tabId: QuickStartTabId, fw: TargetFramework): string {
     if (fw === 'svelte') return 'App.svelte';
     return 'index.ts';
   }
-  if (tabId === 'panels') return fw === 'react' ? 'panels.tsx' : 'panels.ts';
+  if (tabId === 'panels') {
+    if (fw === 'react') return 'panels.tsx';
+    if (fw === 'vue') return 'Panels.vue';
+    if (fw === 'svelte') return 'Panels.svelte';
+    return 'panels.ts';
+  }
   return tabId;
 }
 

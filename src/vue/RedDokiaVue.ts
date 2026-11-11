@@ -76,6 +76,32 @@ export function isVueComponentDefinition(comp: unknown): boolean {
   return false;
 }
 
+const VUE_VIEW_RENDER_PROP_KEYS = [
+  'viewId',
+  'viewSpec',
+  'groupId',
+  'isActive',
+  'visible',
+  'width',
+  'height',
+  'layoutState',
+  'geometry',
+  'controller',
+  'params',
+];
+
+function ensureVueViewComponentProps<T>(comp: T): T {
+  if (
+    comp &&
+    typeof comp === 'object' &&
+    'setup' in (comp as Record<string, any>) &&
+    !(comp as Record<string, any>).props
+  ) {
+    (comp as Record<string, any>).props = VUE_VIEW_RENDER_PROP_KEYS;
+  }
+  return comp;
+}
+
 /**
  * Normalizes `RedDokiaViewSchema[]` for the Vue adapter so that:
  * - Standard 2-arg Vanilla mount functions `(container, ctx) => ...` in `spec.component` are routed to `spec.mount`.
@@ -99,6 +125,9 @@ export function normalizeVueViews(
           mount: spec.component as RedDokiaViewMountHandler,
         };
       }
+      if (spec.component) {
+        ensureVueViewComponentProps(spec.component);
+      }
       return spec;
     });
   }
@@ -114,6 +143,9 @@ export function normalizeVueViews(
         mount: spec.component as RedDokiaViewMountHandler,
       };
     } else {
+      if (spec.component) {
+        ensureVueViewComponentProps(spec.component);
+      }
       out[key] = spec;
     }
   }

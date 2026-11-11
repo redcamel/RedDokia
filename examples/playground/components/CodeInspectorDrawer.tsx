@@ -33,7 +33,12 @@ function getFileTabLabel(tab: FileTabKey, fw: PlaygroundFramework): string {
     if (fw === 'svelte') return 'App.svelte';
     return 'index.ts';
   }
-  if (tab === 'panels') return fw === 'react' ? 'panels.tsx' : 'panels.ts';
+  if (tab === 'panels') {
+    if (fw === 'react') return 'panels.tsx';
+    if (fw === 'vue') return 'Panels.vue';
+    if (fw === 'svelte') return 'Panels.svelte';
+    return 'panels.ts';
+  }
   return tab;
 }
 

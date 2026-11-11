@@ -112,7 +112,14 @@ async function loadStepSourceFiles(
 
   if (step.supportedFrameworks) {
     const fwPrefix = `${prefix}/frameworks/${framework}`;
-    const panelsFile = framework === 'react' ? 'panels.tsx' : 'panels.ts';
+    const panelsFile =
+      framework === 'react'
+        ? 'panels.tsx'
+        : framework === 'vue'
+          ? 'Panels.vue'
+          : framework === 'svelte'
+            ? 'Panels.svelte'
+            : 'panels.ts';
     const indexFile =
       framework === 'react'
         ? 'index.tsx'
