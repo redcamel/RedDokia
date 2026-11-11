@@ -1,4 +1,4 @@
-import type { RedDokiaViewSchema } from 'reddokia/react';
+import type { RedDokiaViewSchema } from 'reddokia';
 import { PopControlPanel, PopMonitorAPanel, PopMonitorBPanel } from './panels';
 
 export const step24ViewsSchema: RedDokiaViewSchema[] = [

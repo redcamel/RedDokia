@@ -6,7 +6,7 @@ import {
   RotateCw,
   Sparkles
 } from 'lucide-react';
-import type { RedDokiaViewRenderProps } from 'reddokia/react';
+import type { RedDokiaViewRenderProps } from 'reddokia';
 
 interface RepoFileItem {
   id: string;

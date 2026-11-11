@@ -1,4 +1,4 @@
-import type { RedDokiaViewSchema } from 'reddokia/react';
+import type { RedDokiaViewSchema } from 'reddokia';
 import { PrevDocumentPanel, PrevFileTreePanel } from './panels';
 
 export const step12ViewsSchema: RedDokiaViewSchema[] = [

@@ -6,11 +6,12 @@ Install `RedDokia`, render a minimal two-panel layout, and structure larger work
 
 ## Requirements & Installation
 
-`RedDokia` ships a **Zero-Dependency Vanilla DOM Engine (`reddokia/vanilla`)** alongside its **React (`18.0+` / `19.0+`) Adapter (`reddokia`)**, with built-in TypeScript declarations.
+`RedDokia` ships a **Zero-Dependency Vanilla DOM Engine (`reddokia`)** alongside official thin adapters for **React (`reddokia/react`)**, **Vue 3 (`reddokia/vue`)**, and **Svelte (`reddokia/svelte`)**, with built-in TypeScript declarations.
 
-- **`reddokia`**: React 18+ / 19+ components (`<RedDokia />`, `<RedDokiaGrid />`)
-- **`reddokia/vanilla`**: Zero-dependency Vanilla TypeScript/DOM engine (`createRedDokia`, `createRedDokiaGrid` — works identically in Vanilla JS/TS, Vue 3, Svelte 5, Angular, Solid, and Web Components)
-- **`reddokia/core`**: Pure headless layout algorithms and geometry solver (`solveLayoutGeometry`, `compileLayoutSchema`)
+- **`reddokia`**: Zero-dependency Vanilla TypeScript/DOM engine (`createRedDokia`, `createRedDokiaGrid`) and all shared schema/controller types (`RedDokiaLayoutSchema`, `RedDokiaViewSchema`, `RedDokiaViewRenderProps`)
+- **`reddokia/react`**: React 18+ / 19+ components (`<RedDokia />`, `<RedDokiaGrid />`, `<ViewIcon />`)
+- **`reddokia/vue`**: Vue 3 components (`<RedDokia />`, `<RedDokiaGrid />`, `createRedDokiaVue`)
+- **`reddokia/svelte`**: Svelte 4 / 5 components and actions (`<RedDokia />`, `<RedDokiaGrid />`, `use:redDokia`)
 
 ```bash
 npm install reddokia
@@ -31,10 +32,10 @@ If the parent container has `height: 0`, the workspace will not be visible. Use 
 :::
 
 ```tsx
-import {
-  RedDokia,
-  type RedDokiaLayoutSchema,
-  type RedDokiaViewSchema
+import { RedDokia } from 'reddokia/react';
+import type {
+  RedDokiaLayoutSchema,
+  RedDokiaViewSchema
 } from 'reddokia';
 
 const views: RedDokiaViewSchema[] = [
@@ -157,7 +158,7 @@ export const InspectorPanel: React.FC<RedDokiaViewRenderProps> = () => (
 ```
 
 ```tsx [index.tsx]
-import { RedDokia } from 'reddokia';
+import { RedDokia } from 'reddokia/react';
 import { layoutSchema } from './layoutSchema';
 import { viewsSchema } from './viewsSchema';
 
@@ -179,12 +180,12 @@ export function StudioWorkspace() {
 
 ---
 
-## Vanilla JS / TS & Multi-Framework Usage (`reddokia/vanilla`)
+## Vanilla JS / TS Usage (`reddokia`)
 
-In Vanilla TypeScript/JavaScript, Vue 3, Svelte 5, Angular, or Web Components without React, import `createRedDokia(container, options)` from `reddokia/vanilla`. All workbench chrome, 120fps sash resizing, drag-and-drop docking, floating/pop-out windows, and keyboard shortcuts work 100% identically.
+In Vanilla TypeScript/JavaScript or custom Web Components without a UI framework, import `createRedDokia(container, options)` directly from `reddokia`. Pass a `(hostEl, ctx) => ...` function to `component`—all workbench chrome, 120fps sash resizing, drag-and-drop docking, floating/pop-out windows, and keyboard shortcuts work 100% identically.
 
 ```ts
-import { createRedDokia } from 'reddokia/vanilla';
+import { createRedDokia } from 'reddokia';
 
 const container = document.getElementById('app')!;
 
@@ -195,7 +196,7 @@ const instance = createRedDokia(container, {
       id: 'viewport',
       title: '3D Viewport',
       icon: 'Box',
-      mount: (hostEl, ctx) => {
+      component: (hostEl, ctx) => {
         const label = document.createElement('div');
         label.style.padding = '16px';
         label.textContent = `Viewport: ${Math.round(ctx.width)} × ${Math.round(ctx.height)} px`;
@@ -215,7 +216,7 @@ const instance = createRedDokia(container, {
       id: 'inspector',
       title: 'Inspector',
       icon: 'Sliders',
-      mount: (hostEl) => {
+      component: (hostEl) => {
         hostEl.innerHTML = '<div style="padding:16px">Property Inspector</div>';
       },
     },

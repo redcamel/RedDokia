@@ -1,6 +1,6 @@
 /** Step 01 — React Panel Components (`reddokia/react`) */
 import React from 'react';
-import type { RedDokiaViewRenderProps } from 'reddokia/react';
+import type { RedDokiaViewRenderProps } from 'reddokia';
 import '../../../panelStyles.css';
 
 export const WelcomePanel: React.FC<RedDokiaViewRenderProps> = ({

@@ -1,6 +1,6 @@
 # Overview
 
-`RedDokia` (`reddokia`) is a React (`18` / `19`) layout library for building multi-panel workspaces with split views, tab groups, slide-over drawers, floating panels, and popout browser windows. Moving panels across splits or windows preserves mounted React instances and DOM state, keeping 3D canvases, code editors, terminals, and iframes intact.
+`RedDokia` (`reddokia`) is a zero-dependency universal docking layout engine for building multi-panel web workspaces with split views, tab groups, slide-over drawers, floating panels, and popout browser windows across **Vanilla JS/TS (`reddokia`), React (`reddokia/react`), Vue 3 (`reddokia/vue`), and Svelte (`reddokia/svelte`)**. Moving panels across splits or windows preserves mounted component instances and DOM state, keeping 3D canvases, code editors, terminals, and iframes intact.
 
 ---
 

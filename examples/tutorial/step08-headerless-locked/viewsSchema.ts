@@ -1,4 +1,4 @@
-import type { RedDokiaViewSchema } from 'reddokia/react';
+import type { RedDokiaViewSchema } from 'reddokia';
 import { HlControlPanel, HlExtraTabPanel, HlKioskTelemetryPanel } from './panels';
 
 export const step08ViewsSchema: RedDokiaViewSchema[] = [

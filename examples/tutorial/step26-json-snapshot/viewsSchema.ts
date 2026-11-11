@@ -1,4 +1,4 @@
-import type { RedDokiaViewSchema } from 'reddokia/react';
+import type { RedDokiaViewSchema } from 'reddokia';
 import { SnapSandboxAPanel, SnapSandboxBPanel, SnapSerializerPanel } from './panels';
 
 export const step26ViewsSchema: RedDokiaViewSchema[] = [

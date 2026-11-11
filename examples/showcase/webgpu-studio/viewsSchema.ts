@@ -9,7 +9,7 @@ import {
   Sparkles,
   Sun
 } from 'lucide-react';
-import type { RedDokiaViewSchema } from 'reddokia/react';
+import type { RedDokiaViewSchema } from 'reddokia';
 import {
   AssetDrawerPanel,
   EntityPrefabsPanel,

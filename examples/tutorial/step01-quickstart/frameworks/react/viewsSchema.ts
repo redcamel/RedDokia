@@ -1,4 +1,4 @@
-import type { RedDokiaViewSchema } from 'reddokia/react';
+import type { RedDokiaViewSchema } from 'reddokia';
 import { LiveBoundsPanel, WelcomePanel } from './panels';
 
 export const step01ViewsSchema: RedDokiaViewSchema[] = [

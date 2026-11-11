@@ -1,4 +1,4 @@
-import type { RedDokiaViewSchema } from 'reddokia/react';
+import type { RedDokiaViewSchema } from 'reddokia';
 import { CenterDocPanel, EphemeralToolPanel } from './panels';
 
 export const step05ViewsSchema: RedDokiaViewSchema[] = [

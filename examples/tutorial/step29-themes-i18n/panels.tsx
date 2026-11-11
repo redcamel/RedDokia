@@ -1,5 +1,5 @@
 import React from 'react';
-import type { RedDokiaViewRenderProps } from 'reddokia/react';
+import type { RedDokiaViewRenderProps } from 'reddokia';
 import '../panelStyles.css';
 
 export const ThmSwitcherPanel: React.FC<RedDokiaViewRenderProps> = ({ controller, layoutState }) => {

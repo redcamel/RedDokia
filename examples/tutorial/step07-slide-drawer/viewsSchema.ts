@@ -1,4 +1,4 @@
-import type { RedDokiaViewSchema } from 'reddokia/react';
+import type { RedDokiaViewSchema } from 'reddokia';
 import { DrawerAssetsPanel, DrawerCopilotPanel, DrawerViewportPanel } from './panels';
 
 export const step07ViewsSchema: RedDokiaViewSchema[] = [

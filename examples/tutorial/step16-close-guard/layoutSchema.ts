@@ -1,4 +1,4 @@
-import type { RedDokiaLayoutSchema } from 'reddokia/react';
+import type { RedDokiaLayoutSchema } from 'reddokia';
 
 export const step16LayoutSchema: RedDokiaLayoutSchema = {
   id: 'guard-root',

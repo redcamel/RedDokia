@@ -1,4 +1,4 @@
-import type { RedDokiaViewSchema } from 'reddokia/react';
+import type { RedDokiaViewSchema } from 'reddokia';
 import { PinnedTabsPanel } from './panels';
 
 export const step14ViewsSchema: RedDokiaViewSchema[] = [

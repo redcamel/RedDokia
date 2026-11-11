@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   RedDokia,
   RedDokiaGrid,
-  RedDokiaWorkbench,
   createRedDokiaSvelte,
   redDokia,
   redDokiaGrid,
@@ -103,10 +102,9 @@ describe('reddokia/svelte official adapter', () => {
     expect(store.controller.getState().activeGroupId).toBe('left');
   });
 
-  it('exposes RedDokia, RedDokiaGrid, RedDokiaWorkbench, redDokia, redDokiaGrid, and createRedDokiaSvelte', () => {
+  it('exposes RedDokia, RedDokiaGrid, redDokia, redDokiaGrid, and createRedDokiaSvelte', () => {
     expect(typeof RedDokia).toBe('function');
     expect(typeof RedDokiaGrid).toBe('function');
-    expect(RedDokiaWorkbench).toBe(RedDokia);
     expect(typeof redDokia).toBe('function');
     expect(typeof redDokiaGrid).toBe('function');
     expect(typeof createRedDokiaSvelte).toBe('function');

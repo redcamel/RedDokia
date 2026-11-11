@@ -1,4 +1,4 @@
-import { createRedDokia } from 'reddokia/vanilla';
+import { createRedDokia } from 'reddokia';
 import { step01LayoutSchema } from '../../layoutSchema';
 import { step01ViewsSchema } from './viewsSchema';
 

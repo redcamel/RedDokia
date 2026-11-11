@@ -1,6 +1,6 @@
 /** Step 01 — Vue 3 Panel Components (`reddokia/vue`) */
 import { defineComponent, h } from 'vue';
-import type { RedDokiaViewRenderProps } from 'reddokia/vue';
+import type { RedDokiaViewRenderProps } from 'reddokia';
 import '../../../panelStyles.css';
 
 const renderPropsKeys = [

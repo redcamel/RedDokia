@@ -1,4 +1,4 @@
-import type { RedDokiaViewSchema } from 'reddokia/react';
+import type { RedDokiaViewSchema } from 'reddokia';
 import { PersEditorPanel, PersNotesPanel, PersSidebarPanel } from './panels';
 
 export const step25ViewsSchema: RedDokiaViewSchema[] = [

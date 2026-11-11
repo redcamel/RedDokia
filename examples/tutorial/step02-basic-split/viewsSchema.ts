@@ -1,4 +1,4 @@
-import type { RedDokiaViewSchema } from 'reddokia/react';
+import type { RedDokiaViewSchema } from 'reddokia';
 import { SplitAlphaPanel, SplitBetaPanel, SplitGammaPanel } from './panels';
 
 export const step02ViewsSchema: RedDokiaViewSchema[] = [

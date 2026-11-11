@@ -1,5 +1,5 @@
 /** Step 01 — Svelte 5 Panel Components (`reddokia/svelte`) */
-import type { RedDokiaViewRenderProps } from 'reddokia/svelte';
+import type { RedDokiaViewRenderProps } from 'reddokia';
 import '../../../panelStyles.css';
 
 interface SveltePanelOptions {

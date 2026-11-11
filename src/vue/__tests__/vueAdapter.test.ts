@@ -21,7 +21,6 @@ vi.mock('vue', () => {
 import {
   RedDokia,
   RedDokiaGrid,
-  RedDokiaWorkbench,
   createRedDokiaVue,
 } from '../index';
 import {
@@ -74,10 +73,9 @@ describe('reddokia/vue official adapter', () => {
     expect(store.getViewsMap().get('v-dom')?.mount).toBe(vanillaFn);
   });
 
-  it('exposes RedDokia, RedDokiaGrid, RedDokiaWorkbench, and createRedDokiaVue', () => {
+  it('exposes RedDokia, RedDokiaGrid, and createRedDokiaVue', () => {
     expect(RedDokia.name).toBe('RedDokia');
     expect(RedDokiaGrid.name).toBe('RedDokiaGrid');
-    expect(RedDokiaWorkbench).toBe(RedDokia);
     expect(typeof RedDokia.setup).toBe('function');
     expect(typeof createRedDokiaVue).toBe('function');
   });

@@ -1,4 +1,4 @@
-import type { RedDokiaViewSchema } from 'reddokia/react';
+import type { RedDokiaViewSchema } from 'reddokia';
 import { QuadNePanel, QuadNwPanel, QuadSePanel, QuadSwPanel } from './panels';
 
 export const step03ViewsSchema: RedDokiaViewSchema[] = [

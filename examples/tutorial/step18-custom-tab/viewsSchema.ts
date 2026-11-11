@@ -1,4 +1,4 @@
-import type { RedDokiaViewSchema } from 'reddokia/react';
+import type { RedDokiaViewSchema } from 'reddokia';
 import { CustomTabServicePanel } from './panels';
 
 export const step18ViewsSchema: RedDokiaViewSchema[] = [

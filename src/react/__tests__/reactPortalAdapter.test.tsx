@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 import {
   RedDokia,
   RedDokiaGrid,
-  RedDokiaWorkbench,
   type RedDokiaLayoutSchema,
   type RedDokiaViewRenderProps,
   type RedDokiaViewSchema,
@@ -77,7 +76,6 @@ describe('RedDokia React Portal Adapter (Unified Core Engine)', () => {
       <RedDokiaGrid views={views} defaultLayout={layout} />
     );
     expect(gridHtml).toContain('Counter:42');
-    expect(RedDokiaWorkbench).toBe(RedDokia);
   });
 
   it('bundles dist/react.js via the unified RedDokiaEngine without duplicating legacy React DOM shell subcomponents', async () => {

@@ -6,11 +6,12 @@
 
 ## 요구 사항 및 설치
 
-`RedDokia`는 외부 런타임 의존성이 전혀 없는 **Zero-Dependency Vanilla DOM 엔진(`reddokia/vanilla`)**과 **React(`18.0+` / `19.0+`) 어댑터(`reddokia`)**를 함께 제공하며 TypeScript 타입 정의를 기본 포함합니다.
+`RedDokia`는 외부 런타임 의존성이 전혀 없는 **Zero-Dependency Vanilla DOM 엔진(`reddokia`)**을 본체로 제공하며, **React(`reddokia/react`)**, **Vue 3(`reddokia/vue`)**, **Svelte(`reddokia/svelte`)** 공식 어댑터와 TypeScript 타입 정의를 기본 포함합니다.
 
-- **`reddokia`**: React 18+ / 19+ 컴포넌트(`<RedDokia />`, `<RedDokiaGrid />`)
-- **`reddokia/vanilla`**: 프레임워크 무관 순수 TypeScript/DOM 엔진(`createRedDokia`, `createRedDokiaGrid` — Vanilla JS/TS, Vue 3, Svelte 5, Angular, Solid, Web Components 지원)
-- **`reddokia/core`**: 순수 알고리즘 및 지오메트리 솔버(`solveLayoutGeometry`, `compileLayoutSchema`)
+- **`reddokia`**: 프레임워크 무관 순수 TypeScript/DOM 엔진(`createRedDokia`, `createRedDokiaGrid`) 및 모든 공통 스키마·컨트롤러 타입(`RedDokiaLayoutSchema`, `RedDokiaViewSchema`, `RedDokiaViewRenderProps`)
+- **`reddokia/react`**: React 18+ / 19+ 컴포넌트(`<RedDokia />`, `<RedDokiaGrid />`, `<ViewIcon />`)
+- **`reddokia/vue`**: Vue 3 컴포넌트(`<RedDokia />`, `<RedDokiaGrid />`, `createRedDokiaVue`)
+- **`reddokia/svelte`**: Svelte 4 / 5 컴포넌트 및 액션(`<RedDokia />`, `<RedDokiaGrid />`, `use:redDokia`)
 
 ```bash
 npm install reddokia
@@ -31,10 +32,10 @@ npm install reddokia
 :::
 
 ```tsx
-import {
-  RedDokia,
-  type RedDokiaLayoutSchema,
-  type RedDokiaViewSchema
+import { RedDokia } from 'reddokia/react';
+import type {
+  RedDokiaLayoutSchema,
+  RedDokiaViewSchema
 } from 'reddokia';
 
 const views: RedDokiaViewSchema[] = [
@@ -157,7 +158,7 @@ export const InspectorPanel: React.FC<RedDokiaViewRenderProps> = () => (
 ```
 
 ```tsx [index.tsx]
-import { RedDokia } from 'reddokia';
+import { RedDokia } from 'reddokia/react';
 import { layoutSchema } from './layoutSchema';
 import { viewsSchema } from './viewsSchema';
 
@@ -179,12 +180,12 @@ export function StudioWorkspace() {
 
 ---
 
-## Vanilla JS / TS 및 타 프레임워크에서 실행하기 (`reddokia/vanilla`)
+## Vanilla JS / TS에서 실행하기 (`reddokia`)
 
-React 없이 순수 TypeScript/JavaScript, Vue 3, Svelte 5, Angular, Web Components 환경에서는 `reddokia/vanilla` 엔트리의 `createRedDokia(container, options)`를 사용합니다. 모든 워크벤치 크롬, 120fps 새시 리사이즈, 드래그 앤 드롭, 플로팅/팝아웃, 단축키가 React 환경과 100% 동일하게 동작합니다.
+순수 TypeScript/JavaScript 및 Web Components 환경에서는 기본 엔트리 `reddokia`의 `createRedDokia(container, options)`를 사용합니다. `component` 필드에 `(hostEl, ctx) => ...` 마운트 함수를 전달하면 모든 워크벤치 크롬, 120fps 새시 리사이즈, 드래그 앤 드롭, 플로팅/팝아웃, 단축키가 100% 동일하게 동작합니다.
 
 ```ts
-import { createRedDokia } from 'reddokia/vanilla';
+import { createRedDokia } from 'reddokia';
 
 const container = document.getElementById('app')!;
 
@@ -195,7 +196,7 @@ const instance = createRedDokia(container, {
       id: 'viewport',
       title: '3D 뷰포트',
       icon: 'Box',
-      mount: (hostEl, ctx) => {
+      component: (hostEl, ctx) => {
         const label = document.createElement('div');
         label.style.padding = '16px';
         label.textContent = `해상도: ${Math.round(ctx.width)} × ${Math.round(ctx.height)} px`;
@@ -215,7 +216,7 @@ const instance = createRedDokia(container, {
       id: 'inspector',
       title: '인스펙터',
       icon: 'Sliders',
-      mount: (hostEl) => {
+      component: (hostEl) => {
         hostEl.innerHTML = '<div style="padding:16px">속성 편집기</div>';
       },
     },

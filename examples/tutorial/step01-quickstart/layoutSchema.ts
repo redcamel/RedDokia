@@ -1,4 +1,4 @@
-import type { RedDokiaLayoutSchema } from 'reddokia/core';
+import type { RedDokiaLayoutSchema } from 'reddokia';
 
 export const step01LayoutSchema: RedDokiaLayoutSchema = {
   id: 'qs-root',

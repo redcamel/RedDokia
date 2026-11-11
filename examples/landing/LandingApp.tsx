@@ -369,7 +369,7 @@ const LANDING_DEMO_VIEWS: RedDokiaViewSchema[] = [
 ];
 
 const SHARED_LAYOUT_SCHEMA_CODE = `// layoutSchema.ts — 100% identical across React, Vue, Svelte & Vanilla
-import type { RedDokiaLayoutSchema } from 'reddokia/core';
+import type { RedDokiaLayoutSchema } from 'reddokia';
 
 export const layoutSchema: RedDokiaLayoutSchema = {
   type: 'row',
@@ -381,7 +381,7 @@ export const layoutSchema: RedDokiaLayoutSchema = {
 };`;
 
 const SHARED_VIEWS_SCHEMA_CODE = `// viewsSchema.ts — 100% identical structure across React, Vue, Svelte & Vanilla
-import type { RedDokiaViewSchema } from 'reddokia/core';
+import type { RedDokiaViewSchema } from 'reddokia';
 import { HierarchyPanel, ViewportPanel, ShaderPanel, InspectorPanel } from './panels';
 
 export const viewsSchema: RedDokiaViewSchema[] = [
@@ -412,7 +412,7 @@ export function StudioApp() {
     'viewsSchema.ts': SHARED_VIEWS_SCHEMA_CODE,
     panels: `// panels.tsx (React Components)
 import type React from 'react';
-import type { RedDokiaViewRenderProps } from 'reddokia/react';
+import type { RedDokiaViewRenderProps } from 'reddokia';
 
 export const HierarchyPanel: React.FC<RedDokiaViewRenderProps> = () => <div>Hierarchy</div>;
 export const ViewportPanel: React.FC<RedDokiaViewRenderProps> = ({ width, height }) => (
@@ -441,7 +441,7 @@ import { viewsSchema } from './viewsSchema';
     'viewsSchema.ts': SHARED_VIEWS_SCHEMA_CODE,
     panels: `// panels.ts (Vue 3 Components)
 import { defineComponent, h } from 'vue';
-import type { RedDokiaViewRenderProps } from 'reddokia/vue';
+import type { RedDokiaViewRenderProps } from 'reddokia';
 
 export const HierarchyPanel = defineComponent(() => () => h('div', 'Hierarchy'));
 export const ViewportPanel = defineComponent((props: RedDokiaViewRenderProps) => () =>
@@ -476,7 +476,7 @@ export { HierarchyPanel, ViewportPanel, ShaderPanel, InspectorPanel };`
   },
   vanilla: {
     index: `// index.ts (Vanilla TS/JS) — Zero external dependencies
-import { createRedDokia } from 'reddokia/vanilla';
+import { createRedDokia } from 'reddokia';
 import { layoutSchema } from './layoutSchema';
 import { viewsSchema } from './viewsSchema';
 
@@ -491,7 +491,7 @@ const instance = createRedDokia(container, {
     'layoutSchema.ts': SHARED_LAYOUT_SCHEMA_CODE,
     'viewsSchema.ts': SHARED_VIEWS_SCHEMA_CODE,
     panels: `// panels.ts (Pure DOM Mount Functions)
-import type { RedDokiaViewMountHandler } from 'reddokia/core';
+import type { RedDokiaViewMountHandler } from 'reddokia';
 
 export const HierarchyPanel: RedDokiaViewMountHandler = (el) => { el.textContent = 'Hierarchy'; };
 export const ViewportPanel: RedDokiaViewMountHandler = (el, { width, height }) => {

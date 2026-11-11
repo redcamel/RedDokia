@@ -10,7 +10,8 @@ Access the controller via a component `ref`, the `onReady` callback, or the `con
 
 ```tsx
 import { useRef } from 'react';
-import { RedDokia, type RedDokiaController } from 'reddokia';
+import { RedDokia } from 'reddokia/react';
+import type { RedDokiaController } from 'reddokia';
 
 export function App() {
   const ctrlRef = useRef<RedDokiaController | null>(null);

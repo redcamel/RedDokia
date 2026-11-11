@@ -343,13 +343,6 @@ export const RedDokiaGrid: RedDokiaVueComponent = createRedDokiaVueComponent(
 );
 
 /**
- * Alias of `RedDokia` for workbench nomenclature compatibility.
- *
- * @ko `RedDokia`의 워크벤치 별칭 컴포넌트입니다.
- */
-export const RedDokiaWorkbench: RedDokiaVueComponent = RedDokia;
-
-/**
  * Imperative helper to mount a RedDokia instance inside a Vue ref element or DOM container.
  *
  * @ko Vue 템플릿 ref 엘리먼트 또는 일반 DOM 컨테이너에 RedDokia 인스턴스를 직접 마운트하는 헬퍼 함수입니다.

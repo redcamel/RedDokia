@@ -1,4 +1,4 @@
-import type { RedDokiaViewSchema } from 'reddokia/react';
+import type { RedDokiaViewSchema } from 'reddokia';
 import { HeaderContextMenuPanel } from './panels';
 
 export const step19ViewsSchema: RedDokiaViewSchema[] = [

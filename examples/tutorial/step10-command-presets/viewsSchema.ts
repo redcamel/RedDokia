@@ -1,4 +1,4 @@
-import type { RedDokiaViewSchema } from 'reddokia/react';
+import type { RedDokiaViewSchema } from 'reddokia';
 import { PresetConsolePanel, PresetDebuggerPanel, PresetEditorPanel } from './panels';
 
 export const step10ViewsSchema: RedDokiaViewSchema[] = [

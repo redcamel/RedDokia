@@ -1,4 +1,4 @@
-import type { RedDokiaLayoutSchema } from 'reddokia/react';
+import type { RedDokiaLayoutSchema } from 'reddokia';
 
 export const step12LayoutSchema: RedDokiaLayoutSchema = {
   id: 'prev-root',

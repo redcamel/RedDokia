@@ -1,4 +1,4 @@
-import type { RedDokiaLayoutSchema } from 'reddokia/react';
+import type { RedDokiaLayoutSchema } from 'reddokia';
 
 export const step08LayoutSchema: RedDokiaLayoutSchema = {
   id: 'hl-root',

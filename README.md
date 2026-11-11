@@ -1,6 +1,6 @@
 # <picture><source media="(prefers-color-scheme: dark)" srcset="./public/logo-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./public/logo-light.svg"><img alt="RedDokia" src="./public/logo-dark.svg" height="36"></picture>
 
-전문가용 웹 워크스페이스를 위한 React 도킹 레이아웃 엔진입니다.
+전문가용 웹 워크스페이스를 위한 유니버설 도킹 레이아웃 엔진입니다 (**Zero-Dependency Vanilla 코어 + React · Vue 3 · Svelte 4/5 어댑터**).
 패널을 분할하거나 플로팅·외부 창으로 분리해도 화면 상태를 그대로 유지하며, 별도 스타일 설정 없이 바로 사용할 수 있습니다.
 
 - **Official Home**: https://redcamel.github.io/RedDokia/
@@ -59,8 +59,8 @@ export const InspectorPanel: React.FC<RedDokiaViewRenderProps> = () => <div>Insp
 ```
 
 ```tsx
-// 4. index.tsx (코어 .rd-* 스타일 자동 내장 — 별도 CSS import 불필요)
-import { RedDokia } from 'reddokia';
+// 4. index.tsx (React 어댑터 — 바닐라는 import { createRedDokia } from 'reddokia' 사용)
+import { RedDokia } from 'reddokia/react';
 import { layoutSchema } from './layoutSchema';
 import { viewsSchema } from './viewsSchema';
 

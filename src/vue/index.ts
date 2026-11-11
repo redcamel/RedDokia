@@ -1,6 +1,6 @@
 /**
  * Official Vue 3 Adapter Entrypoint (`reddokia/vue`).
- * Provides `<RedDokia />`, `<RedDokiaGrid />`, `<RedDokiaWorkbench />`, and `createRedDokiaVue` with Zero-Unmount `<Teleport>` view hosting.
+ * Provides `<RedDokia />`, `<RedDokiaGrid />`, and `createRedDokiaVue` with Zero-Unmount `<Teleport>` view hosting.
  *
  * @packageDocumentation
  */
@@ -13,7 +13,6 @@ ensureRedDokiaStyles();
 export {
   RedDokia,
   RedDokiaGrid,
-  RedDokiaWorkbench,
   createRedDokiaVue,
   type RedDokiaVueProps,
   type RedDokiaVueExpose,
