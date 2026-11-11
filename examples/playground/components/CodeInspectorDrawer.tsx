@@ -61,6 +61,40 @@ function getFileTabLabel(
   return tab;
 }
 
+/**
+ * Filters bilingual `[EN]` / `[KO]` comment lines according to the active Playground language
+ * and strips the `[EN]` / `[KO]` marker prefix so comments read naturally in the selected language.
+ */
+function localizeCodeComments(raw: string, lang: PlaygroundLang): string {
+  if (!raw.includes('[EN]') && !raw.includes('[KO]')) {
+    return raw;
+  }
+  const dropTag = lang === 'ko' ? '[EN]' : '[KO]';
+  const filteredLines: string[] = [];
+
+  for (const line of raw.split(/\r?\n/)) {
+    if (line.includes(dropTag)) {
+      continue;
+    }
+    if (line.includes('[EN]') || line.includes('[KO]')) {
+      filteredLines.push(line.replace(/\[(EN|KO)\]\s?/, ''));
+    } else {
+      filteredLines.push(line);
+    }
+  }
+
+  return filteredLines
+    .join('\n')
+    .replace(
+      /^([ \t]*)\{\/\*\n[ \t]*([^\n]+)\n[ \t]*\*\/\}$/gm,
+      '$1{/* $2 */}'
+    )
+    .replace(
+      /^([ \t]*)<!--\n[ \t]*([^\n]+)\n[ \t]*-->$/gm,
+      '$1<!-- $2 -->'
+    );
+}
+
 function renderShikiTokenSpan(
   tok: HighlightedCodeSpan,
   idx: number
@@ -142,7 +176,7 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
     if (activeTab.startsWith('extra:')) {
       const idx = Number(activeTab.slice('extra:'.length));
       const found = files.extraFiles?.[idx];
-      return (found?.code || '').trim();
+      return localizeCodeComments((found?.code || '').trim(), lang);
     }
     const raw =
       activeTab === 'layoutSchema.ts'
@@ -152,8 +186,8 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
           : activeTab === 'panels'
             ? files.panelsTsx || ''
             : files.indexTsx;
-    return raw.trim();
-  }, [activeTab, files]);
+    return localizeCodeComments(raw.trim(), lang);
+  }, [activeTab, files, lang]);
 
   const lines = useMemo(
     () => (currentCode ? currentCode.split('\n') : []),

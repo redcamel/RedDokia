@@ -1,6 +1,10 @@
 import type { RedDokiaViewMountHandler } from 'reddokia';
 import '../../../panelStyles.css';
 
+/**
+ * [EN] Displays real-time viewport bounds (`width`, `height`) and docking host (`viewId`, `groupId`).
+ * [KO] 패널의 실시간 뷰포트 크기(`width`, `height`)와 현재 소속된 도킹 그룹(`viewId`, `groupId`)을 표시합니다.
+ */
 const LiveBoundsPanel: RedDokiaViewMountHandler = (
   container,
   { viewId, groupId, width, height, controller }
@@ -23,14 +27,18 @@ const LiveBoundsPanel: RedDokiaViewMountHandler = (
 
   const sizeEl = container.querySelector('[data-size]')!;
   const metaEl = container.querySelector('[data-meta]')!;
+  // [EN] Restore layout to `defaultLayout` schema
+  // [KO] 레이아웃을 초기 `defaultLayout` 상태로 복원
   container.querySelector('[data-reset]')!.addEventListener('click', () => {
     controller.resetLayout();
   });
 
   return {
+    // [EN] Syncs updated geometry and group host without re-mounting the DOM
+    // [KO] DOM 재마운트 없이 변경된 크기와 도킹 그룹 정보만 즉시 동기화
     update: ({ viewId: vId, groupId: gId, width: w, height: h }) => {
       sizeEl.textContent = `${Math.round(w)} × ${Math.round(h)}px`;
-      metaEl.textContent = `view: ${vId} · group: ${gId ?? 'floating'}`;
+      metaEl.textContent = `view: ${vId} · group: ${groupId ?? 'floating'}`;
     },
   };
 };
