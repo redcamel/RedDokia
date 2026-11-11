@@ -19,6 +19,12 @@ import {
   type RedDokiaViewSchema
 } from 'reddokia/react';
 import { RedDokiaLogo } from '../common/RedDokiaLogo';
+import {
+  getCachedHighlightedLines,
+  highlightCodeLines,
+  inferCodeLangFromFilename,
+  type HighlightedCodeSpan
+} from '../common/syntaxHighlighter';
 
 type LandingLang = 'ko' | 'en';
 type TargetFramework = 'react' | 'vue' | 'svelte' | 'vanilla';
@@ -561,6 +567,39 @@ export function LandingApp() {
   const [copied, setCopied] = useState(false);
   const demoCtrlRef = useRef<RedDokiaController | null>(null);
 
+  const activeSnippetCode = QUICKSTART_FILES[activeFw][activeCodeTab];
+  const activeSnippetFilename = getTabLabel(activeCodeTab, activeFw);
+  const activeSnippetLang = inferCodeLangFromFilename(activeSnippetFilename);
+  const [asyncSnippetTokens, setAsyncSnippetTokens] = useState<
+    HighlightedCodeSpan[][] | null
+  >(null);
+
+  useEffect(() => {
+    const cached = getCachedHighlightedLines(
+      activeSnippetCode,
+      activeSnippetLang
+    );
+    if (cached) {
+      setAsyncSnippetTokens(cached);
+      return;
+    }
+    let cancelled = false;
+    void highlightCodeLines(activeSnippetCode, activeSnippetLang).then(
+      tokens => {
+        if (!cancelled) {
+          setAsyncSnippetTokens(tokens);
+        }
+      }
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [activeSnippetCode, activeSnippetLang]);
+
+  const highlightedSnippetLines =
+    getCachedHighlightedLines(activeSnippetCode, activeSnippetLang) ??
+    asyncSnippetTokens;
+
   const baseUrl = import.meta.env.BASE_URL;
   const examplesUrl = `${baseUrl}examples/`;
   const docsLocalePrefix = lang === 'ko' ? 'docs/ko/' : 'docs/en/';
@@ -899,7 +938,35 @@ export function LandingApp() {
               </div>
 
               <pre className="ld-code-pre">
-                <code>{QUICKSTART_FILES[activeFw][activeCodeTab]}</code>
+                <code>
+                  {highlightedSnippetLines
+                    ? highlightedSnippetLines.map((lineTokens, lineIdx) => (
+                        <React.Fragment key={lineIdx}>
+                          {lineTokens.map((tok, tokIdx) => (
+                            <span
+                              key={tokIdx}
+                              style={{
+                                color: tok.color || '#E5E9F2',
+                                fontStyle:
+                                  tok.fontStyle && tok.fontStyle & 1
+                                    ? 'italic'
+                                    : undefined,
+                                fontWeight:
+                                  tok.fontStyle && tok.fontStyle & 2
+                                    ? 600
+                                    : undefined
+                              }}
+                            >
+                              {tok.content}
+                            </span>
+                          ))}
+                          {lineIdx < highlightedSnippetLines.length - 1
+                            ? '\n'
+                            : null}
+                        </React.Fragment>
+                      ))
+                    : activeSnippetCode}
+                </code>
               </pre>
             </div>
           </div>

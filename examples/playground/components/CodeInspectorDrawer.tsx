@@ -1,5 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Check, Code2, Copy, FileCode2, X } from 'lucide-react';
+import {
+  getCachedHighlightedLines,
+  highlightCodeLines,
+  inferCodeLangFromFilename,
+  type HighlightedCodeSpan
+} from '../../common/syntaxHighlighter';
 
 export type PlaygroundLang = 'ko' | 'en';
 export type PlaygroundFramework = 'react' | 'vue' | 'svelte' | 'vanilla';
@@ -55,100 +61,24 @@ function getFileTabLabel(
   return tab;
 }
 
-const TS_KEYWORD_SET = new Set([
-  'import',
-  'from',
-  'export',
-  'const',
-  'let',
-  'var',
-  'function',
-  'return',
-  'type',
-  'interface',
-  'if',
-  'else',
-  'true',
-  'false',
-  'null',
-  'undefined',
-  'async',
-  'await',
-  'new',
-  'default',
-  'satisfies'
-]);
-
-const TOKEN_REGEX =
-  /(\/\/.*$|'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|`(?:\\.|[^`\\])*`|\b[A-Za-z_$][A-Za-z0-9_$]*\b|\b\d+(?:\.\d+)?\b)/gm;
-
-function renderHighlightedLine(line: string): React.ReactNode {
-  if (!line) return ' ';
-  const trimmed = line.trimStart();
-  if (
-    trimmed.startsWith('//') ||
-    trimmed.startsWith('/*') ||
-    trimmed.startsWith('*')
-  ) {
-    return <span style={{ color: '#6C7689', fontStyle: 'italic' }}>{line}</span>;
-  }
-
-  const parts: React.ReactNode[] = [];
-  let lastIdx = 0;
-  let match: RegExpExecArray | null;
-  TOKEN_REGEX.lastIndex = 0;
-
-  while ((match = TOKEN_REGEX.exec(line)) !== null) {
-    const idx = match.index;
-    if (idx > lastIdx) {
-      parts.push(line.slice(lastIdx, idx));
-    }
-    const token = match[0];
-    if (token.startsWith('//')) {
-      parts.push(
-        <span key={idx} style={{ color: '#6C7689', fontStyle: 'italic' }}>
-          {token}
-        </span>
-      );
-    } else if (
-      token.startsWith("'") ||
-      token.startsWith('"') ||
-      token.startsWith('`')
-    ) {
-      parts.push(
-        <span key={idx} style={{ color: '#6EE7B7' }}>
-          {token}
-        </span>
-      );
-    } else if (/^\d/.test(token)) {
-      parts.push(
-        <span key={idx} style={{ color: '#FBBF24' }}>
-          {token}
-        </span>
-      );
-    } else if (TS_KEYWORD_SET.has(token)) {
-      parts.push(
-        <span key={idx} style={{ color: '#82B1FF', fontWeight: 500 }}>
-          {token}
-        </span>
-      );
-    } else if (/^[A-Z]/.test(token)) {
-      parts.push(
-        <span key={idx} style={{ color: '#fdb48d' }}>
-          {token}
-        </span>
-      );
-    } else {
-      parts.push(token);
-    }
-    lastIdx = idx + token.length;
-  }
-
-  if (lastIdx < line.length) {
-    parts.push(line.slice(lastIdx));
-  }
-
-  return parts;
+function renderShikiTokenSpan(
+  tok: HighlightedCodeSpan,
+  idx: number
+): React.ReactNode {
+  const isItalic = Boolean(tok.fontStyle && tok.fontStyle & 1);
+  const isBold = Boolean(tok.fontStyle && tok.fontStyle & 2);
+  return (
+    <span
+      key={idx}
+      style={{
+        color: tok.color || '#E5E9F2',
+        fontStyle: isItalic ? 'italic' : undefined,
+        fontWeight: isBold ? 600 : undefined
+      }}
+    >
+      {tok.content}
+    </span>
+  );
 }
 
 export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
@@ -230,6 +160,49 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
     [currentCode]
   );
 
+  const activeFileLabel = getFileTabLabel(
+    activeTab,
+    framework,
+    files?.extraFiles
+  );
+  const codeLang = useMemo(
+    () => inferCodeLangFromFilename(activeFileLabel),
+    [activeFileLabel]
+  );
+
+  const [asyncTokens, setAsyncTokens] = useState<HighlightedCodeSpan[][] | null>(
+    null
+  );
+
+  const syncTokens = useMemo(
+    () =>
+      currentCode ? getCachedHighlightedLines(currentCode, codeLang) : null,
+    [currentCode, codeLang]
+  );
+
+  useEffect(() => {
+    if (!open || !currentCode) {
+      setAsyncTokens(null);
+      return;
+    }
+    const cached = getCachedHighlightedLines(currentCode, codeLang);
+    if (cached) {
+      setAsyncTokens(cached);
+      return;
+    }
+    let cancelled = false;
+    void highlightCodeLines(currentCode, codeLang).then(tokens => {
+      if (!cancelled) {
+        setAsyncTokens(tokens);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, currentCode, codeLang]);
+
+  const highlightedLines = syncTokens ?? asyncTokens;
+
   if (!open) return null;
 
   const handleCopyCurrent = async () => {
@@ -242,12 +215,6 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
       // ignore clipboard errors
     }
   };
-
-  const activeFileLabel = getFileTabLabel(
-    activeTab,
-    framework,
-    files?.extraFiles
-  );
 
   return (
     <div className="pg-code-drawer">
@@ -371,12 +338,19 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
         ) : (
           <table className="pg-code-table">
             <tbody>
-              {lines.map((line, idx) => (
-                <tr key={idx}>
-                  <td className="pg-code-ln">{idx + 1}</td>
-                  <td className="pg-code-line">{renderHighlightedLine(line)}</td>
-                </tr>
-              ))}
+              {lines.map((line, idx) => {
+                const tokenLine = highlightedLines?.[idx];
+                return (
+                  <tr key={idx}>
+                    <td className="pg-code-ln">{idx + 1}</td>
+                    <td className="pg-code-line">
+                      {tokenLine && tokenLine.length > 0
+                        ? tokenLine.map(renderShikiTokenSpan)
+                        : line || ' '}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         )}
