@@ -799,7 +799,7 @@ export class GridGroupDom {
     const localeStrings = this.store.getLocaleStrings();
     const viewsMap = this.store.getViewsMap();
     const showGroupHeaderActions =
-      this.store.options.showGroupHeaderActions ?? true;
+      this.store.options.showGroupHeaderActions ?? false;
     const isOverflowOpen = this.overflowDropdownGroupId === groupId;
 
     entry.actionsWrapEl.innerHTML = '';
@@ -943,8 +943,6 @@ export class GridGroupDom {
       entry.actionsWrapEl.appendChild(entry.customHeaderSlotEl);
     }
 
-    if (!showGroupHeaderActions) return;
-
     if (isLocked) {
       const lockBadge = document.createElement('span');
       lockBadge.className = 'rd-group-lock-badge';
@@ -955,17 +953,18 @@ export class GridGroupDom {
       entry.actionsWrapEl.appendChild(lockBadge);
     }
 
-    if (gRect.node.edgeSlot) {
-      const slot = gRect.node.edgeSlot;
-      const isDrawerSlot = Boolean(
-        this.store.layoutState.edgeDrawerSlots?.[slot]
-      );
+    const edgeSlot = gRect.node.edgeSlot;
+    const isDrawerSlot = Boolean(
+      edgeSlot && this.store.layoutState.edgeDrawerSlots?.[edgeSlot]
+    );
+
+    if (edgeSlot && (showGroupHeaderActions || isDrawerSlot)) {
       const dBtn = this.createActionBtn(
         'Layers',
         isDrawerSlot
           ? localeStrings.drawerActiveTooltip
           : localeStrings.drawerInactiveTooltip,
-        () => this.store.toggleEdgeSlotDrawerMode(slot)
+        () => this.store.toggleEdgeSlotDrawerMode(edgeSlot)
       );
       if (isDrawerSlot) {
         dBtn.style.color = '#60a5fa';
@@ -973,52 +972,73 @@ export class GridGroupDom {
       entry.actionsWrapEl.appendChild(dBtn);
     }
 
-    if (!isLocked && gRect.node.activeViewId) {
-      const activeId = gRect.node.activeViewId;
+    if (showGroupHeaderActions) {
+      if (!isLocked && gRect.node.activeViewId) {
+        const activeId = gRect.node.activeViewId;
+        entry.actionsWrapEl.appendChild(
+          this.createActionBtn(
+            'Columns',
+            localeStrings.splitRightHeaderTooltip,
+            () =>
+              this.store.splitGroupWithOptionalDuplicate(
+                groupId,
+                activeId,
+                'right'
+              )
+          )
+        );
+        entry.actionsWrapEl.appendChild(
+          this.createActionBtn(
+            'Rows',
+            localeStrings.splitDownHeaderTooltip,
+            () =>
+              this.store.splitGroupWithOptionalDuplicate(
+                groupId,
+                activeId,
+                'bottom'
+              )
+          )
+        );
+        entry.actionsWrapEl.appendChild(
+          this.createActionBtn(
+            'AppWindow',
+            localeStrings.floatViewHeaderTooltip,
+            () => this.store.floatView(activeId)
+          )
+        );
+      }
+
       entry.actionsWrapEl.appendChild(
         this.createActionBtn(
-          'Columns',
-          localeStrings.splitRightHeaderTooltip,
-          () =>
-            this.store.splitGroupWithOptionalDuplicate(
-              groupId,
-              activeId,
-              'right'
-            )
-        )
-      );
-      entry.actionsWrapEl.appendChild(
-        this.createActionBtn(
-          'Rows',
-          localeStrings.splitDownHeaderTooltip,
-          () =>
-            this.store.splitGroupWithOptionalDuplicate(
-              groupId,
-              activeId,
-              'bottom'
-            )
-        )
-      );
-      entry.actionsWrapEl.appendChild(
-        this.createActionBtn(
-          'AppWindow',
-          localeStrings.floatViewHeaderTooltip,
-          () => this.store.floatView(activeId)
+          isMaximized ? 'Minimize2' : 'Maximize2',
+          isMaximized
+            ? localeStrings.restoreGroupTooltip
+            : localeStrings.maximizeGroupTooltip,
+          () => this.store.toggleMaximizeGroup(groupId)
         )
       );
     }
 
-    entry.actionsWrapEl.appendChild(
-      this.createActionBtn(
-        isMaximized ? 'Minimize2' : 'Maximize2',
-        isMaximized
-          ? localeStrings.restoreGroupTooltip
-          : localeStrings.maximizeGroupTooltip,
-        () => this.store.toggleMaximizeGroup(groupId)
-      )
+    // Show '-' (Collapse Panel) button by default ONLY on restorable peripheral edge/tool groups
+    // (where an EdgeBar, TopBar, or StatusBar exists to reopen the collapsed panel), or when showGroupHeaderActions is explicitly enabled for a tool group.
+    const hasTopBar = this.store.options.showTopBar ?? true;
+    const edgeBars = this.store.layoutState.edgeBars;
+    const canRestoreCollapsedEdge = Boolean(
+      edgeSlot &&
+        ((edgeSlot.startsWith('left') && (edgeBars.left || hasTopBar)) ||
+          (edgeSlot.startsWith('right') && (edgeBars.right || hasTopBar)) ||
+          (edgeSlot === 'bottom' &&
+            (edgeBars.bottom ||
+              this.store.layoutState.statusBarVisible ||
+              hasTopBar)))
     );
+    const shouldShowCollapseBtn =
+      !isLocked &&
+      !gRect.node.isCenterRootGroup &&
+      (canRestoreCollapsedEdge ||
+        (showGroupHeaderActions && gRect.node.role === 'tool'));
 
-    if (gRect.node.role === 'tool' && !isLocked) {
+    if (shouldShowCollapseBtn) {
       entry.actionsWrapEl.appendChild(
         this.createActionBtn(
           'Minus',

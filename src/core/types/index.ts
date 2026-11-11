@@ -2710,8 +2710,8 @@ export interface RedDokiaProps {
   edgeDrawerSlots?: EdgeSlot[] | Partial<Record<EdgeSlot, boolean>>;
 
   /**
-   * Shows or hides built-in quick-split, float, and maximize buttons on group headers (`true` by default).
-   * @ko 그룹 탭 헤더 우측의 기본 분할·플로팅·최대화 빠른 액션 버튼 표시 여부 (기본값 `true`).
+   * Shows or hides built-in quick-split, float, and maximize buttons on group headers (`false` by default).
+   * @ko 그룹 탭 헤더 우측의 기본 분할·플로팅·최대화 빠른 액션 버튼 표시 여부 (기본값 `false`).
    */
   showGroupHeaderActions?: boolean;
 
