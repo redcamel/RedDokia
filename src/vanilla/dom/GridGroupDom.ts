@@ -655,7 +655,7 @@ export class GridGroupDom {
       }
       if (activeVid) {
         const hostEl = this.getOrCreateViewHost(activeVid);
-        hostEl.style.display = 'block';
+        hostEl.style.display = 'flex';
         safeMoveElement(entry.bodyEl, hostEl);
       }
     }

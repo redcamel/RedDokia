@@ -1,4 +1,8 @@
 import { createSvgIconElement } from '../../core/icons/svgRegistry';
+import {
+  REDDOKIA_STYLE_ELEMENT_ID,
+  ensureRedDokiaStyles,
+} from '../../core/styles/ensureRedDokiaStyles';
 import type { RedDokiaPopoutWindow } from '../../core/types';
 import type { RedDokiaStore } from '../RedDokiaStore';
 import { applyThemeCssVars, safeMoveElement } from './domUtils';
@@ -86,6 +90,7 @@ export class PopoutWindowDom {
         theme.fontSans || 'Inter, system-ui, sans-serif';
 
       const syncStyles = () => {
+        ensureRedDokiaStyles(doc);
         doc.head
           .querySelectorAll('[data-rd-synced-style]')
           .forEach((n) => n.remove());
@@ -93,7 +98,14 @@ export class PopoutWindowDom {
           'style, link[rel="stylesheet"]'
         );
         headNodes.forEach((node) => {
+          if (node.id === REDDOKIA_STYLE_ELEMENT_ID) return;
           const clone = node.cloneNode(true) as HTMLElement;
+          if (
+            node.tagName === 'LINK' &&
+            (node as HTMLLinkElement).href
+          ) {
+            (clone as HTMLLinkElement).href = (node as HTMLLinkElement).href;
+          }
           clone.setAttribute('data-rd-synced-style', 'true');
           doc.head.appendChild(clone);
         });
@@ -111,29 +123,44 @@ export class PopoutWindowDom {
       }
 
       const rootEl = doc.createElement('div');
-      rootEl.className = 'reddokia-root';
+      rootEl.className = 'reddokia-root rd-popout';
       rootEl.style.width = '100vw';
       rootEl.style.height = '100vh';
       rootEl.style.display = 'flex';
       rootEl.style.flexDirection = 'column';
 
-      const headerEl = doc.createElement('div');
-      headerEl.className = 'rd-group-header';
-      headerEl.style.height = '34px';
-      headerEl.style.flexShrink = '0';
+      const headerEl = doc.createElement('header');
+      headerEl.className = 'rd-popout__header';
+
+      const titleWrapEl = doc.createElement('div');
+      titleWrapEl.className =
+        'rd-popout__title-wrap rd-popout__title-wrap--tabs';
+
+      const popoutPill = doc.createElement('span');
+      popoutPill.className =
+        'rd-mode-pill rd-popout__badge rd-popout__badge--tabs';
+      popoutPill.textContent = 'POP-OUT';
+      titleWrapEl.appendChild(popoutPill);
 
       const tabListEl = doc.createElement('div');
       tabListEl.className = 'rd-tab-list';
       tabListEl.setAttribute('role', 'tablist');
       tabListEl.style.flex = '1';
-      headerEl.appendChild(tabListEl);
+      titleWrapEl.appendChild(tabListEl);
+
+      headerEl.appendChild(titleWrapEl);
 
       const actionsEl = doc.createElement('div');
       actionsEl.className = 'rd-group-actions';
       headerEl.appendChild(actionsEl);
 
       const bodyEl = doc.createElement('div');
-      bodyEl.style.flex = '1';
+      bodyEl.className = 'rd-popout__body';
+      bodyEl.style.flex = '1 1 0%';
+      bodyEl.style.display = 'flex';
+      bodyEl.style.flexDirection = 'column';
+      bodyEl.style.minWidth = '0';
+      bodyEl.style.minHeight = '0';
       bodyEl.style.position = 'relative';
       bodyEl.style.overflow = 'hidden';
 
@@ -183,24 +210,60 @@ export class PopoutWindowDom {
       tabDiv.setAttribute('role', 'tab');
       tabDiv.setAttribute('aria-selected', String(isAct));
       tabDiv.tabIndex = isAct ? 0 : -1;
-      tabDiv.className = `rd-tab${isAct ? ' active' : ''}`;
+      tabDiv.className = [
+        'rd-tab',
+        isAct ? 'rd-tab--active active' : '',
+        spec?.pinned ? 'pinned' : '',
+        spec?.preview ? 'preview' : '',
+      ]
+        .filter(Boolean)
+        .join(' ');
 
-      if (typeof spec?.icon === 'string') {
-        const svg = createSvgIconElement(spec.icon, 'rd-tab-svg-icon', doc);
-        if (svg) tabDiv.appendChild(svg);
-      }
+      const iconName =
+        typeof spec?.icon === 'string' && spec.icon ? spec.icon : 'AppWindow';
+      const svg = createSvgIconElement(
+        iconName,
+        'rd-tab__icon rd-tab-svg-icon',
+        doc
+      );
+      if (svg) tabDiv.appendChild(svg);
 
       const titleSpan = doc.createElement('span');
-      titleSpan.className = 'rd-tab-title';
+      titleSpan.className = `rd-tab__title rd-tab-title${
+        spec?.preview ? ' rd-tab__title--preview' : ''
+      }`;
       titleSpan.textContent = spec?.title || vid;
       tabDiv.appendChild(titleSpan);
+
+      if (spec?.badge !== undefined && spec.badge !== '') {
+        const badgeSpan = doc.createElement('span');
+        badgeSpan.className = 'rd-tab-badge';
+        badgeSpan.textContent = String(spec.badge);
+        tabDiv.appendChild(badgeSpan);
+      }
+
+      if (spec?.dirty) {
+        const dirtyDot = doc.createElement('span');
+        dirtyDot.className = 'rd-tab-dirty-dot';
+        dirtyDot.title = 'Unsaved changes';
+        tabDiv.appendChild(dirtyDot);
+      }
+
+      if (spec?.pinned) {
+        const pinSvg = createSvgIconElement('Pin', 'rd-tab-pin-svg', doc);
+        if (pinSvg) tabDiv.appendChild(pinSvg);
+      }
 
       if (viewsList.length > 1) {
         const recallTabBtn = doc.createElement('button');
         recallTabBtn.type = 'button';
-        recallTabBtn.className = 'rd-tab-close';
+        recallTabBtn.className = 'rd-tab__btn rd-tab-close';
         recallTabBtn.title = localeStrings.dockBackToMainWindow;
-        const xSvg = createSvgIconElement('X', 'rd-tab-close-svg', doc);
+        const xSvg = createSvgIconElement(
+          'X',
+          'rd-icon-xs rd-tab-close-svg',
+          doc
+        );
         if (xSvg) recallTabBtn.appendChild(xSvg);
         recallTabBtn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -238,8 +301,8 @@ export class PopoutWindowDom {
     entry.actionsEl.innerHTML = '';
     const dockBackBtn = doc.createElement('button');
     dockBackBtn.type = 'button';
-    dockBackBtn.className = 'rd-top-btn active';
-    const laySvg = createSvgIconElement('Layout', 'rd-top-svg-icon', doc);
+    dockBackBtn.className = 'rd-popout__dock-btn';
+    const laySvg = createSvgIconElement('CornerDownLeft', 'rd-icon-xs', doc);
     if (laySvg) dockBackBtn.appendChild(laySvg);
     const span = doc.createElement('span');
     span.textContent = localeStrings.dockBackToMainWindow;
@@ -256,7 +319,7 @@ export class PopoutWindowDom {
       this.parkingFrameEl.appendChild(prevHost);
     }
     const activeHostEl = this.getOrCreateViewHost(activeViewId);
-    activeHostEl.style.display = 'block';
+    activeHostEl.style.display = 'flex';
     safeMoveElement(entry.bodyEl, activeHostEl);
     entry.mountedViewId = activeViewId;
   }

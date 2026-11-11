@@ -153,7 +153,12 @@ export class FloatingLayerDom {
       for (let i = 0; i < RESIZE_DIRECTIONS.length; i++) {
         const dir = RESIZE_DIRECTIONS[i];
         const hEl = document.createElement('div');
-        hEl.className = `rd-floating-resize-handle ${dir}`;
+        hEl.className = `rd-floating-resize-handle rd-floating__resizer rd-floating__resizer--${dir} ${dir}`;
+        if (dir === 'se') {
+          const cornerEl = document.createElement('span');
+          cornerEl.className = 'rd-floating__se-corner';
+          hEl.appendChild(cornerEl);
+        }
         hEl.addEventListener('pointerdown', (e) => {
           const curWin = (
             this.store.layoutState.floatingGroups || []
@@ -206,7 +211,7 @@ export class FloatingLayerDom {
     entry.winEl.style.left = `${win.left}px`;
     entry.winEl.style.top = `${win.top}px`;
     entry.winEl.style.width = `${win.width}px`;
-    entry.winEl.style.height = win.collapsed ? '32px' : `${win.height}px`;
+    entry.winEl.style.height = win.collapsed ? '40px' : `${win.height}px`;
     entry.winEl.style.zIndex = String(80 + (win.zOrder || 1));
 
     entry.headerEl.onpointerdown = (e) => {
@@ -568,7 +573,8 @@ export class FloatingLayerDom {
         } else if (activeVid) {
           this.store.popoutView(activeVid);
         }
-      }
+      },
+      'teal'
     );
     entry.actionsEl.appendChild(popBtn);
 
@@ -585,7 +591,8 @@ export class FloatingLayerDom {
         } else if (activeVid) {
           this.store.redockFloatingView(activeVid);
         }
-      }
+      },
+      'accent'
     );
     entry.actionsEl.appendChild(dockBtn);
 
@@ -614,7 +621,8 @@ export class FloatingLayerDom {
     );
 
     // Body content + resize handles
-    entry.bodyEl.style.display = win.collapsed ? 'none' : 'block';
+    entry.bodyEl.style.display = win.collapsed ? 'none' : 'flex';
+    entry.bodyEl.style.flexDirection = 'column';
     for (const hEl of entry.resizeHandles.values()) {
       hEl.style.display = win.collapsed ? 'none' : '';
       hEl.title =
@@ -623,7 +631,7 @@ export class FloatingLayerDom {
 
     if (!win.collapsed && activeVid) {
       const hostEl = this.getOrCreateViewHost(activeVid);
-      hostEl.style.display = 'block';
+      hostEl.style.display = 'flex';
       safeMoveElement(entry.bodyEl, hostEl);
     }
   }
@@ -632,18 +640,19 @@ export class FloatingLayerDom {
     iconName: string,
     title: string,
     textLabel: string | undefined,
-    onClick: () => void
+    onClick: () => void,
+    pillTone?: 'teal' | 'accent'
   ): HTMLButtonElement {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'rd-group-action-btn';
+    btn.className = textLabel
+      ? `rd-tabbar__pill-btn rd-tabbar__pill-btn--${pillTone || 'accent'}`
+      : 'rd-group-action-btn';
     btn.title = title;
     const svg = createSvgIconElement(iconName, 'rd-group-action-svg');
     if (svg) btn.appendChild(svg);
     if (textLabel) {
       const span = document.createElement('span');
-      span.style.fontSize = '10px';
-      span.style.marginLeft = '2px';
       span.textContent = textLabel;
       btn.appendChild(span);
     }
