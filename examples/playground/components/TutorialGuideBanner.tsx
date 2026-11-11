@@ -172,7 +172,6 @@ export const TutorialGuideBanner: React.FC<TutorialGuideBannerProps> = ({
           >
             <PgFwIcon fw={fw} />
             <span>{PG_FW_LABELS[fw]}</span>
-            <span className="pg-fw-dot" aria-hidden="true" />
           </button>
         ))}
       </div>
@@ -253,28 +252,35 @@ export const TutorialGuideBanner: React.FC<TutorialGuideBannerProps> = ({
 
             <p className="pg-guide-summary">{summary[lang]}</p>
 
-            {apiTags.length > 0 && (
-              <div className="pg-guide-api-inline">
-                <span className="pg-guide-api-label">API</span>
-                {apiTags.map((tag, idx) => (
-                  <React.Fragment key={tag}>
-                    {idx > 0 && (
-                      <span className="pg-guide-api-dot" aria-hidden="true">
-                        ·
-                      </span>
-                    )}
-                    <code className="pg-guide-api-token">{tag}</code>
-                  </React.Fragment>
-                ))}
-              </div>
-            )}
+            {(apiTags.length > 0 || frameworkSwitch) && (
+              <div className="pg-guide-meta-grid">
+                {apiTags.length > 0 && (
+                  <>
+                    <span className="pg-guide-api-label">API</span>
+                    <div className="pg-guide-api-inline">
+                      {apiTags.map((tag, idx) => (
+                        <React.Fragment key={tag}>
+                          {idx > 0 && (
+                            <span
+                              className="pg-guide-api-dot"
+                              aria-hidden="true"
+                            >
+                              ·
+                            </span>
+                          )}
+                          <code className="pg-guide-api-token">{tag}</code>
+                        </React.Fragment>
+                      ))}
+                    </div>
+                  </>
+                )}
 
-            {frameworkSwitch && (
-              <div className="pg-guide-fw-row">
-                <span className="pg-guide-api-label">
-                  {lang === 'ko' ? 'RUNTIME' : 'RUNTIME'}
-                </span>
-                {frameworkSwitch}
+                {frameworkSwitch && (
+                  <>
+                    <span className="pg-guide-api-label">RUNTIME</span>
+                    <div className="pg-guide-fw-row">{frameworkSwitch}</div>
+                  </>
+                )}
               </div>
             )}
           </div>
