@@ -6,10 +6,15 @@ import {
   Code2,
   Copy,
   ExternalLink,
+  History,
+  Layers,
+  Maximize2,
+  PanelRight,
   Play,
   RotateCcw,
   Sparkles,
-  SunMoon
+  SunMoon,
+  Terminal
 } from 'lucide-react';
 import {
   RedDokiaGrid,
@@ -564,6 +569,7 @@ export function LandingApp() {
   const [activeCodeTab, setActiveCodeTab] =
     useState<QuickStartTabId>('index');
   const [copied, setCopied] = useState(false);
+  const [copiedInstall, setCopiedInstall] = useState(false);
   const demoCtrlRef = useRef<RedDokiaController | null>(null);
 
   const activeSnippetCode = QUICKSTART_FILES[activeFw][activeCodeTab];
@@ -625,6 +631,13 @@ export function LandingApp() {
     navigator.clipboard?.writeText(code).then(() => {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1600);
+    });
+  };
+
+  const handleCopyInstall = () => {
+    navigator.clipboard?.writeText('npm i reddokia').then(() => {
+      setCopiedInstall(true);
+      window.setTimeout(() => setCopiedInstall(false), 1600);
     });
   };
 
@@ -720,8 +733,8 @@ export function LandingApp() {
 
             <p className="ld-hero-lead">
               {lang === 'ko'
-                ? '패널을 분할하고 플로팅 창이나 외부 모니터로 분리해도 작업 중인 캔버스와 에디터 상태는 그대로 유지됩니다. 외부 의존성 없는 순수 코어와 단일 인터페이스로 React, Vanilla 등 어떤 웹 환경에서도 120fps 워크스페이스를 구축하세요.'
-                : 'Split, float, or detach panels to another monitor without ever losing canvas or editor state. Powered by a zero-dependency core and a unified API across React, Vanilla TS, and modern web frameworks.'}
+                ? '패널을 분할하고 플로팅 창이나 외부 모니터로 분리해도 작업 중인 캔버스와 에디터 상태는 그대로 유지됩니다. 외부 의존성 없는 단일 코어 엔진 위에서 React, Vue, Svelte, Vanilla 어디서든 120fps 워크스페이스를 구축하세요.'
+                : 'Split, float, or detach panels to a second monitor without ever losing canvas or editor state. Powered by a zero-dependency core engine with native DX across React, Vue, Svelte, and Vanilla TS.'}
             </p>
 
             <div className="ld-cta-row">
@@ -741,6 +754,20 @@ export function LandingApp() {
                     : 'Documentation'}
                 </span>
               </a>
+              <button
+                type="button"
+                onClick={handleCopyInstall}
+                className="ld-install-pill"
+                aria-label="Copy npm install command"
+              >
+                <Terminal size={14} className="ld-install-prompt" />
+                <code>npm i reddokia</code>
+                {copiedInstall ? (
+                  <Check size={14} className="ld-install-copied" />
+                ) : (
+                  <Copy size={13} className="ld-install-copy" />
+                )}
+              </button>
             </div>
           </div>
         </section>
@@ -765,6 +792,22 @@ export function LandingApp() {
                   </div>
 
                   <div className="ld-preview-toolbar-right">
+                    <button
+                      type="button"
+                      onClick={() => demoCtrlRef.current?.floatView('viewport-main')}
+                      className="ld-mini-btn"
+                    >
+                      <Maximize2 size={13} />
+                      <span>{lang === 'ko' ? '플로팅 분리' : 'Float View'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => demoCtrlRef.current?.toggleEdgeSlot('right-top')}
+                      className="ld-mini-btn"
+                    >
+                      <PanelRight size={13} />
+                      <span>{lang === 'ko' ? '인스펙터 토글' : 'Inspector'}</span>
+                    </button>
                     <button
                       type="button"
                       onClick={toggleDemoTheme}
@@ -801,6 +844,133 @@ export function LandingApp() {
                     />
                   </LandingLangContext.Provider>
                 </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Section: Open Package Entrypoints Strip (Interactive Framework Selector) */}
+        <section className="ld-section ld-section-open">
+          <div className="ld-container">
+            <div className="ld-exports-strip">
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => setActiveFw('react')}
+                onKeyDown={e => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setActiveFw('react');
+                  }
+                }}
+                className={`ld-export-col ${
+                  activeFw === 'react' ? 'ld-export-col-active' : ''
+                }`}
+              >
+                <div className="ld-export-head">
+                  <span className="ld-export-logo">
+                    <ReactBrandIcon size={38} />
+                  </span>
+                  <div className="ld-export-meta">
+                    <code className="ld-export-pkg">reddokia/react</code>
+                    <h3 className="ld-export-title">React 18 / 19</h3>
+                  </div>
+                </div>
+                <p className="ld-export-desc">
+                  {lang === 'ko'
+                    ? '표준 JSX 함수 컴포넌트를 그대로 패널에 연결하며, 탭을 분할하거나 창을 분리해도 내부 State와 Hooks가 초기화되지 않습니다.'
+                    : 'Pass standard JSX components directly as panels—internal state, refs, and hooks stay alive across splits and pop-outs.'}
+                </p>
+              </div>
+
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => setActiveFw('vue')}
+                onKeyDown={e => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setActiveFw('vue');
+                  }
+                }}
+                className={`ld-export-col ${
+                  activeFw === 'vue' ? 'ld-export-col-active' : ''
+                }`}
+              >
+                <div className="ld-export-head">
+                  <span className="ld-export-logo">
+                    <VueBrandIcon size={38} />
+                  </span>
+                  <div className="ld-export-meta">
+                    <code className="ld-export-pkg">reddokia/vue</code>
+                    <h3 className="ld-export-title">Vue 3</h3>
+                  </div>
+                </div>
+                <p className="ld-export-desc">
+                  {lang === 'ko'
+                    ? '<script setup>과 defineProps만으로 .vue SFC 패널을 작성하며, 레이아웃을 자유롭게 재배치해도 반응형 상태가 그대로 유지됩니다.'
+                    : 'Author .vue SFC panels with <script setup> and defineProps—reactive state persists seamlessly as panels move.'}
+                </p>
+              </div>
+
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => setActiveFw('svelte')}
+                onKeyDown={e => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setActiveFw('svelte');
+                  }
+                }}
+                className={`ld-export-col ${
+                  activeFw === 'svelte' ? 'ld-export-col-active' : ''
+                }`}
+              >
+                <div className="ld-export-head">
+                  <span className="ld-export-logo">
+                    <SvelteBrandIcon size={38} />
+                  </span>
+                  <div className="ld-export-meta">
+                    <code className="ld-export-pkg">reddokia/svelte</code>
+                    <h3 className="ld-export-title">Svelte 4 / 5</h3>
+                  </div>
+                </div>
+                <p className="ld-export-desc">
+                  {lang === 'ko'
+                    ? '$props() Runes 기반 .svelte 패널과 <RedDokia /> 컴포넌트를 별도의 브릿지 코드 없이 네이티브 문법 그대로 사용합니다.'
+                    : 'Use $props() Runes .svelte panels and <RedDokia /> with native Svelte syntax and zero wrapper boilerplate.'}
+                </p>
+              </div>
+
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => setActiveFw('vanilla')}
+                onKeyDown={e => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setActiveFw('vanilla');
+                  }
+                }}
+                className={`ld-export-col ${
+                  activeFw === 'vanilla' ? 'ld-export-col-active' : ''
+                }`}
+              >
+                <div className="ld-export-head">
+                  <span className="ld-export-logo">
+                    <VanillaBrandIcon size={38} />
+                  </span>
+                  <div className="ld-export-meta">
+                    <code className="ld-export-pkg">reddokia</code>
+                    <h3 className="ld-export-title">Vanilla TS / JS</h3>
+                  </div>
+                </div>
+                <p className="ld-export-desc">
+                  {lang === 'ko'
+                    ? '외부 프레임워크 의존성 없이 동작하는 순수 DOM 코어 엔진으로, createRedDokia() 한 줄로 모든 웹 환경에 즉시 마운트합니다.'
+                    : 'Zero-dependency pure DOM core engine—mount a full workspace into any web environment with a single createRedDokia() call.'}
+                </p>
               </div>
             </div>
           </div>
@@ -971,75 +1141,92 @@ export function LandingApp() {
           </div>
         </section>
 
-        {/* Section: Open Package Entrypoints Strip (No Card Boxes) */}
-        <section className="ld-section ld-section-open">
+        {/* Section: 4 Core Architecture Differentiators */}
+        <section className="ld-section">
           <div className="ld-container">
-            <div className="ld-exports-strip">
-              <div className="ld-export-col">
-                <div className="ld-export-head">
-                  <span className="ld-export-logo">
-                    <ReactBrandIcon size={38} />
+            <div className="ld-arch-header">
+              <span className="ld-sub-eyebrow">CORE ARCHITECTURE</span>
+              <h2 className="ld-section-title">
+                {lang === 'ko'
+                  ? '일반 스플릿 뷰를 넘어선 전문가급 워크벤치 엔진'
+                  : 'Engineered Beyond Simple Split Views'}
+              </h2>
+            </div>
+
+            <div className="ld-arch-grid">
+              <div className="ld-arch-item">
+                <div className="ld-arch-top">
+                  <span className="ld-arch-icon">
+                    <Layers size={18} />
                   </span>
-                  <div className="ld-export-meta">
-                    <code className="ld-export-pkg">reddokia/react</code>
-                    <h3 className="ld-export-title">React 18 / 19</h3>
-                  </div>
+                  <span className="ld-arch-tag">ZERO-UNMOUNT PORTALS</span>
                 </div>
-                <p className="ld-export-desc">
+                <h3 className="ld-arch-title">
                   {lang === 'ko'
-                    ? '표준 JSX 함수 컴포넌트를 그대로 패널에 연결하며, 탭을 분할하거나 창을 분리해도 내부 State와 Hooks가 초기화되지 않습니다.'
-                    : 'Pass standard JSX components directly as panels—internal state, refs, and hooks stay alive across splits and pop-outs.'}
+                    ? '뷰 상태 & WebGL 컨텍스트 영구 보존'
+                    : 'Persistent View & Canvas State'}
+                </h3>
+                <p className="ld-arch-desc">
+                  {lang === 'ko'
+                    ? '탭을 분할하거나 플로팅 창으로 이동해도 실제 DOM 노드를 언마운트하지 않고 리페어런팅하여 WebGPU/Three.js 캔버스와 에디터 상태를 100% 보존합니다.'
+                    : 'DOM nodes are reparented rather than unmounted across splits and floats—preserving WebGPU/Three.js contexts and editor state.'}
                 </p>
               </div>
 
-              <div className="ld-export-col">
-                <div className="ld-export-head">
-                  <span className="ld-export-logo">
-                    <VueBrandIcon size={38} />
+              <div className="ld-arch-item">
+                <div className="ld-arch-top">
+                  <span className="ld-arch-icon">
+                    <ExternalLink size={18} />
                   </span>
-                  <div className="ld-export-meta">
-                    <code className="ld-export-pkg">reddokia/vue</code>
-                    <h3 className="ld-export-title">Vue 3</h3>
-                  </div>
+                  <span className="ld-arch-tag">MULTI-MONITOR POP-OUT</span>
                 </div>
-                <p className="ld-export-desc">
+                <h3 className="ld-arch-title">
                   {lang === 'ko'
-                    ? '<script setup>과 defineProps만으로 .vue SFC 패널을 작성하며, 레이아웃을 자유롭게 재배치해도 반응형 상태가 그대로 유지됩니다.'
-                    : 'Author .vue SFC panels with <script setup> and defineProps—reactive state persists seamlessly as panels move.'}
+                    ? '세컨드 모니터 네이티브 창 분리'
+                    : 'Native Multi-Monitor Pop-Outs'}
+                </h3>
+                <p className="ld-arch-desc">
+                  {lang === 'ko'
+                    ? '단일 API 호출이나 탭 드래그만으로 패널을 브라우저 외부 OS 윈도우(window.open)로 분리하고, 스타일시트 동기화 및 닫기 시 원위치 자동 복귀를 지원합니다.'
+                    : 'Detach any panel into a native OS browser window (window.open) with automatic stylesheet mirroring and seamless re-docking.'}
                 </p>
               </div>
 
-              <div className="ld-export-col">
-                <div className="ld-export-head">
-                  <span className="ld-export-logo">
-                    <SvelteBrandIcon size={38} />
+              <div className="ld-arch-item">
+                <div className="ld-arch-top">
+                  <span className="ld-arch-icon">
+                    <PanelRight size={18} />
                   </span>
-                  <div className="ld-export-meta">
-                    <code className="ld-export-pkg">reddokia/svelte</code>
-                    <h3 className="ld-export-title">Svelte 4 / 5</h3>
-                  </div>
+                  <span className="ld-arch-tag">5-SLOT WORKBENCH SHELL</span>
                 </div>
-                <p className="ld-export-desc">
+                <h3 className="ld-arch-title">
                   {lang === 'ko'
-                    ? '$props() Runes 기반 .svelte 패널과 <RedDokia /> 컴포넌트를 별도의 브릿지 코드 없이 네이티브 문법 그대로 사용합니다.'
-                    : 'Use $props() Runes .svelte panels and <RedDokia /> with native Svelte syntax and zero wrapper boilerplate.'}
+                    ? '외곽 5-슬롯 도킹 & 슬라이드 드로어'
+                    : '5-Slot Edge Docking & Drawers'}
+                </h3>
+                <p className="ld-arch-desc">
+                  {lang === 'ko'
+                    ? '좌·우·하단 5개 외곽 엣지 슬롯, 오버레이 슬라이드 드로어, 중앙 작업 영역(Center Stage) 보호 제약으로 흔들림 없는 IDE 레이아웃을 구성합니다.'
+                    : '5 perimeter edge slots, slide-over drawers, and protected Center Stage constraints deliver rock-solid IDE and studio shells.'}
                 </p>
               </div>
 
-              <div className="ld-export-col">
-                <div className="ld-export-head">
-                  <span className="ld-export-logo">
-                    <VanillaBrandIcon size={38} />
+              <div className="ld-arch-item">
+                <div className="ld-arch-top">
+                  <span className="ld-arch-icon">
+                    <History size={18} />
                   </span>
-                  <div className="ld-export-meta">
-                    <code className="ld-export-pkg">reddokia</code>
-                    <h3 className="ld-export-title">Vanilla TS / JS</h3>
-                  </div>
+                  <span className="ld-arch-tag">TIME MACHINE & SNAPSHOTS</span>
                 </div>
-                <p className="ld-export-desc">
+                <h3 className="ld-arch-title">
                   {lang === 'ko'
-                    ? '외부 프레임워크 의존성 없이 동작하는 순수 DOM 코어 엔진으로, createRedDokia() 한 줄로 모든 웹 환경에 즉시 마운트합니다.'
-                    : 'Zero-dependency pure DOM core engine—mount a full workspace into any web environment with a single createRedDokia() call.'}
+                    ? '50단계 타임머신 & JSON 스냅샷'
+                    : '50-Step Time Machine & Snapshots'}
+                </h3>
+                <p className="ld-arch-desc">
+                  {lang === 'ko'
+                    ? '모든 도킹·리사이즈 이력을 추적하는 50단계 Undo/Redo 타임머신과 버전 호환 JSON 스냅샷으로 사용자 맞춤형 워크스페이스를 완벽히 저장·복원합니다.'
+                    : '50-step layout Undo/Redo history and versioned JSON snapshots let users save, restore, and share custom workspace layouts.'}
                 </p>
               </div>
             </div>

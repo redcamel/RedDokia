@@ -390,6 +390,48 @@ kbd {
   transform: translateY(-1px);
 }
 
+.ld-install-pill {
+  height: 42px;
+  padding: 0 15px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--ld-font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: #E6ECF7;
+  background-color: rgba(17, 22, 34, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.ld-install-pill:hover {
+  background-color: #182032;
+  border-color: rgba(253, 180, 141, 0.45);
+  transform: translateY(-1px);
+}
+
+.ld-install-prompt {
+  color: var(--ld-key);
+  flex-shrink: 0;
+}
+
+.ld-install-copy {
+  color: var(--ld-text-muted);
+  flex-shrink: 0;
+  transition: color 0.14s ease;
+}
+
+.ld-install-pill:hover .ld-install-copy {
+  color: #FFFFFF;
+}
+
+.ld-install-copied {
+  color: #34D399;
+  flex-shrink: 0;
+}
+
 /* Live Preview */
 .ld-preview-section {
   padding: 12px 0 60px;
@@ -667,7 +709,7 @@ kbd {
   color: var(--ld-key);
 }
 
-/* Open 3-Column Package Exports Strip (No Card Boxes) */
+/* Open 4-Column Package Exports Strip (Interactive Framework Selector) */
 .ld-section-open {
   padding: 36px 0;
 }
@@ -675,7 +717,7 @@ kbd {
 .ld-exports-strip {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 24px;
+  gap: 16px;
 }
 
 @media (min-width: 820px) {
@@ -690,6 +732,18 @@ kbd {
   flex-direction: column;
   align-items: flex-start;
   gap: 10px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+
+.ld-export-col:hover {
+  background-color: rgba(255, 255, 255, 0.028);
+}
+
+.ld-export-col-active {
+  background-color: rgba(253, 180, 141, 0.055);
 }
 
 .ld-export-head {
@@ -708,6 +762,18 @@ kbd {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.ld-export-col:hover .ld-export-logo {
+  border-color: rgba(255, 255, 255, 0.2);
+  background-color: rgba(255, 255, 255, 0.065);
+}
+
+.ld-export-col-active .ld-export-logo {
+  border-color: rgba(253, 180, 141, 0.52);
+  background-color: rgba(253, 180, 141, 0.11);
+  box-shadow: 0 0 20px rgba(253, 180, 141, 0.14);
 }
 
 .ld-export-meta {
@@ -719,17 +785,20 @@ kbd {
 
 @media (min-width: 820px) {
   .ld-export-col {
-    padding: 4px 22px;
+    padding: 12px 22px;
+    border-radius: 0;
     border-left: 1px solid rgba(255, 255, 255, 0.08);
   }
 
   .ld-export-col:first-child {
-    padding-left: 0;
+    padding-left: 12px;
     border-left: none;
+    border-radius: 10px 0 0 10px;
   }
 
   .ld-export-col:last-child {
-    padding-right: 0;
+    padding-right: 12px;
+    border-radius: 0 10px 10px 0;
   }
 }
 
@@ -751,6 +820,96 @@ kbd {
 .ld-export-desc {
   font-size: 13.8px;
   line-height: 1.6;
+  color: var(--ld-text-muted);
+}
+
+/* 4-Pillar Core Architecture Grid */
+.ld-arch-header {
+  margin-bottom: 28px;
+}
+
+.ld-arch-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+
+@media (min-width: 680px) {
+  .ld-arch-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 36px;
+  }
+}
+
+@media (min-width: 1040px) {
+  .ld-arch-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+  }
+}
+
+.ld-arch-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+@media (min-width: 1040px) {
+  .ld-arch-item {
+    padding: 4px 22px;
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .ld-arch-item:first-child {
+    padding-left: 0;
+    border-left: none;
+  }
+
+  .ld-arch-item:last-child {
+    padding-right: 0;
+  }
+}
+
+.ld-arch-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 2px;
+}
+
+.ld-arch-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ld-key);
+  background-color: rgba(253, 180, 141, 0.1);
+  border: 1px solid rgba(253, 180, 141, 0.25);
+  flex-shrink: 0;
+}
+
+.ld-arch-tag {
+  font-family: var(--ld-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #2DD4BF;
+}
+
+.ld-arch-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: #FFFFFF;
+}
+
+.ld-arch-desc {
+  font-size: 13.6px;
+  line-height: 1.62;
   color: var(--ld-text-muted);
 }
 
