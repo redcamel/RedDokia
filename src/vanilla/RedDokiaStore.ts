@@ -443,11 +443,19 @@ export class RedDokiaStore {
       nextOptions.logoText !== prev.logoText ||
       nextOptions.showTopBar !== prev.showTopBar ||
       nextOptions.showEdgeBars !== prev.showEdgeBars ||
+      nextOptions.showLeftEdgeBar !== prev.showLeftEdgeBar ||
+      nextOptions.showRightEdgeBar !== prev.showRightEdgeBar ||
       nextOptions.showStatusBar !== prev.showStatusBar ||
+      nextOptions.showGroupHeaderActions !== prev.showGroupHeaderActions ||
       nextOptions.className !== prev.className ||
       nextOptions.style !== prev.style ||
       nextOptions.presets !== prev.presets ||
-      nextOptions.commands !== prev.commands
+      nextOptions.commands !== prev.commands ||
+      nextOptions.mountTab !== prev.mountTab ||
+      nextOptions.mountGroupHeaderActions !== prev.mountGroupHeaderActions ||
+      nextOptions.mountTopBarRight !== prev.mountTopBarRight ||
+      nextOptions.mountStatusBarRight !== prev.mountStatusBarRight ||
+      nextOptions.mountEmptyCenter !== prev.mountEmptyCenter
     ) {
       shouldNotify = true;
     }
@@ -582,7 +590,9 @@ export class RedDokiaStore {
     const theme = this.getActiveTheme();
     const viewsRec = this.getViewsRecord();
     const overrideSlots = Object.keys(this.drawerSizeOverrides) as EdgeSlot[];
+    let gridToSolve = this.layoutState.rootGrid;
     if (overrideSlots.length > 0) {
+      gridToSolve = cloneLayoutTree(this.layoutState.rootGrid);
       const applyOverrides = (node: LayoutNode) => {
         if (node.type === 'group') {
           if (node.edgeSlot && this.drawerSizeOverrides[node.edgeSlot] !== undefined) {
@@ -596,10 +606,10 @@ export class RedDokiaStore {
           }
         }
       };
-      applyOverrides(this.layoutState.rootGrid);
+      applyOverrides(gridToSolve);
     }
     return solveLayoutGeometry(
-      this.layoutState.rootGrid,
+      gridToSolve,
       {
         top: 0,
         left: 0,
@@ -719,6 +729,54 @@ export class RedDokiaStore {
       }
     }
     return out;
+  }
+
+  private pruneEvictedDynamicViews(
+    nextTree: SplitNode,
+    currentRuntimeViews: Record<string, RedDokiaViewMetadataPatch> | undefined,
+    nextFloating: RedDokiaFloatingGroup[] | undefined
+  ): Record<string, RedDokiaViewMetadataPatch> | undefined {
+    const baseViews = this.getBaseViewsRecord();
+    const popoutIds = this.getAllPopoutViewIds();
+    const nextRuntime = pruneClosedDynamicViews(
+      nextTree,
+      currentRuntimeViews,
+      nextFloating,
+      baseViews,
+      (evictedId) => {
+        this.dynamicRegisteredSpecs.delete(evictedId);
+        this.everMountedViewIds.delete(evictedId);
+      },
+      popoutIds
+    );
+
+    const mountedIds = new Set<string>(popoutIds);
+    const collectMounted = (node: LayoutNode) => {
+      if (node.type === 'group') {
+        for (let i = 0; i < node.views.length; i++) {
+          mountedIds.add(node.views[i]);
+        }
+      } else {
+        for (let i = 0; i < node.children.length; i++) {
+          collectMounted(node.children[i]);
+        }
+      }
+    };
+    collectMounted(nextTree);
+    if (nextFloating) {
+      for (let i = 0; i < nextFloating.length; i++) {
+        for (let j = 0; j < nextFloating[i].views.length; j++) {
+          mountedIds.add(nextFloating[i].views[j]);
+        }
+      }
+    }
+    for (const dynId of Array.from(this.dynamicRegisteredSpecs.keys())) {
+      if (!baseViews[dynId] && !mountedIds.has(dynId) && this.everMountedViewIds.has(dynId)) {
+        this.dynamicRegisteredSpecs.delete(dynId);
+        this.everMountedViewIds.delete(dynId);
+      }
+    }
+    return nextRuntime;
   }
 
   private persistStateIfNeeded(state: RedDokiaLayoutState): void {
@@ -885,16 +943,10 @@ export class RedDokiaStore {
           );
         }
 
-        const nextRuntimeViews = pruneClosedDynamicViews(
+        const nextRuntimeViews = this.pruneEvictedDynamicViews(
           nextTree,
           prev.runtimeViews,
-          nextFloating,
-          this.getBaseViewsRecord(),
-          (evictedId) => {
-            this.dynamicRegisteredSpecs.delete(evictedId);
-            this.everMountedViewIds.delete(evictedId);
-          },
-          this.getAllPopoutViewIds()
+          nextFloating
         );
 
         return {
@@ -1102,6 +1154,7 @@ export class RedDokiaStore {
       const all = listAllGroupsInTree(rootGrid);
       const center =
         all.find((g) => g.isCenterRootGroup || g.role === 'document') || all[0];
+      this.pruneEvictedDynamicViews(rootGrid, prev.runtimeViews, []);
       return {
         ...prev,
         edgeBars: {
@@ -1983,16 +2036,25 @@ export class RedDokiaStore {
             this.layoutState.activeGroupId;
         const keepViewId = isFirstArgGroup ? arg2 || '' : arg1;
 
-        this.setLayoutState((prev) => ({
-          ...prev,
-          rootGrid: closeOtherViewsInGroupInTree(
+        this.setLayoutState((prev) => {
+          const nextTree = closeOtherViewsInGroupInTree(
             prev.rootGrid,
             targetGroupId,
             keepViewId,
             this.getFallbackTreeFactory(),
             protectedSet
-          ),
-        }));
+          );
+          const nextRuntimeViews = this.pruneEvictedDynamicViews(
+            nextTree,
+            prev.runtimeViews,
+            prev.floatingGroups
+          );
+          return {
+            ...prev,
+            rootGrid: nextTree,
+            runtimeViews: nextRuntimeViews,
+          };
+        });
       },
 
       closeViewsToRight: (arg1: string, arg2?: string) => {
@@ -2007,17 +2069,26 @@ export class RedDokiaStore {
             this.layoutState.activeGroupId;
         const referenceViewId = isFirstArgGroup ? arg2 || '' : arg1;
 
-        this.setLayoutState((prev) => ({
-          ...prev,
-          rootGrid: closeViewsToRightInGroupInTree(
+        this.setLayoutState((prev) => {
+          const nextTree = closeViewsToRightInGroupInTree(
             prev.rootGrid,
             targetGroupId,
             referenceViewId,
             this.getFallbackTreeFactory(),
             protectedSet,
             this.mruViewIds
-          ),
-        }));
+          );
+          const nextRuntimeViews = this.pruneEvictedDynamicViews(
+            nextTree,
+            prev.runtimeViews,
+            prev.floatingGroups
+          );
+          return {
+            ...prev,
+            rootGrid: nextTree,
+            runtimeViews: nextRuntimeViews,
+          };
+        });
       },
 
       closeSavedViews: (groupId?: string) => {
@@ -2026,31 +2097,49 @@ export class RedDokiaStore {
           if (spec.dirty) keepSet.add(id);
         }
         const targetGroupId = groupId || this.layoutState.activeGroupId;
-        this.setLayoutState((prev) => ({
-          ...prev,
-          rootGrid: closeSavedViewsInGroupInTree(
+        this.setLayoutState((prev) => {
+          const nextTree = closeSavedViewsInGroupInTree(
             prev.rootGrid,
             targetGroupId,
             this.getFallbackTreeFactory(),
             keepSet,
             this.mruViewIds
-          ),
-        }));
+          );
+          const nextRuntimeViews = this.pruneEvictedDynamicViews(
+            nextTree,
+            prev.runtimeViews,
+            prev.floatingGroups
+          );
+          return {
+            ...prev,
+            rootGrid: nextTree,
+            runtimeViews: nextRuntimeViews,
+          };
+        });
       },
 
       closeAllViews: (groupId?: string) => {
         const protectedSet = this.getProtectedViewIdsSet();
         const targetGroupId = groupId || this.layoutState.activeGroupId;
-        this.setLayoutState((prev) => ({
-          ...prev,
-          rootGrid: closeAllViewsInGroupInTree(
+        this.setLayoutState((prev) => {
+          const nextTree = closeAllViewsInGroupInTree(
             prev.rootGrid,
             targetGroupId,
             this.getFallbackTreeFactory(),
             protectedSet,
             this.mruViewIds
-          ),
-        }));
+          );
+          const nextRuntimeViews = this.pruneEvictedDynamicViews(
+            nextTree,
+            prev.runtimeViews,
+            prev.floatingGroups
+          );
+          return {
+            ...prev,
+            rootGrid: nextTree,
+            runtimeViews: nextRuntimeViews,
+          };
+        });
       },
 
       closeAllViewsInGroup: (groupId?: string) => {

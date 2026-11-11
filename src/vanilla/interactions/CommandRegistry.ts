@@ -27,7 +27,9 @@ export function buildWorkbenchCommands(
     })),
     {
       id: 'focus:mru-view',
-      label: '최근 사용 뷰 빠른 전환 (Quick Switcher)',
+      label:
+        localeStrings.cmdQuickSwitcher ||
+        '최근 사용 뷰 빠른 전환 (Quick Switcher)',
       category: 'Navigation',
       shortcut: 'Shift+Esc',
       icon: 'History',
@@ -214,7 +216,9 @@ export function buildWorkbenchCommands(
     },
     {
       id: 'layout:equalize',
-      label: '분할 비율 균등화 (Equalize Splits)',
+      label:
+        localeStrings.cmdEqualizeSplits ||
+        '분할 비율 균등화 (Equalize Splits)',
       category: 'Layout',
       icon: 'Sliders',
       run: () => store.equalizeMainGridSplits(),
@@ -251,7 +255,9 @@ export function buildWorkbenchCommands(
     })),
     {
       id: 'layout:export-json',
-      label: '레이아웃 JSON 클립보드 복사 (Export JSON)',
+      label:
+        localeStrings.cmdExportLayoutJson ||
+        '레이아웃 JSON 클립보드 복사 (Export JSON)',
       category: 'Serialize',
       icon: 'Code2',
       run: () => {
@@ -259,7 +265,10 @@ export function buildWorkbenchCommands(
         if (typeof navigator !== 'undefined' && navigator.clipboard) {
           navigator.clipboard.writeText(json).catch(() => {});
         }
-        store.triggerToast('레이아웃 JSON이 클립보드에 복사되었습니다.');
+        store.triggerToast(
+          localeStrings.toastLayoutJsonCopied ||
+            '레이아웃 JSON이 클립보드에 복사되었습니다.'
+        );
       },
     },
     {

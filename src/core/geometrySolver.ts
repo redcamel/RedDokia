@@ -135,13 +135,30 @@ export function solveLayoutGeometry(
   const sashes = out.sashes;
   const intersections = out.intersections;
 
-  // Reset view visibility flags in place before re-projecting active docked, drawer, and floating views
+  // Reset view visibility and group/node rects in place (without deleting or reallocating existing GroupGeometry/Rect objects)
+  // so that pruned groups are marked collapsed=true and zero-sized while active groups preserve their object identity for 120fps GC-free reuse.
   if (reuseInPlace) {
     for (const viewId in viewRects) {
       viewRects[viewId].visible = false;
       viewRects[viewId].floating = false;
       viewRects[viewId].drawer = false;
       viewRects[viewId].zOrder = 0;
+    }
+    for (const groupId in groupRects) {
+      const g = groupRects[groupId];
+      g.collapsed = true;
+      g.drawer = false;
+      g.top = 0;
+      g.left = 0;
+      g.width = 0;
+      g.height = 0;
+    }
+    for (const nodeId in nodeRects) {
+      const n = nodeRects[nodeId];
+      n.top = 0;
+      n.left = 0;
+      n.width = 0;
+      n.height = 0;
     }
   }
 

@@ -304,7 +304,8 @@ export class CommandPaletteDom {
     titleSpan.style.fontWeight = '600';
     titleSpan.style.fontSize = '13px';
     titleSpan.style.flex = '1';
-    titleSpan.textContent = '최근 사용 뷰 전환 (Quick Switcher)';
+    titleSpan.textContent =
+      localeStrings.quickSwitcherTitle || '최근 사용 뷰 전환 (Quick Switcher)';
     header.appendChild(titleSpan);
     const kbd = document.createElement('span');
     kbd.className = 'rd-kbd';

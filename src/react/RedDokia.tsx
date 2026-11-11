@@ -328,7 +328,7 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
           .getCustomTabSlots()
           .values()) {
           const v = tabBase.viewSpec;
-          const groupLocked = Boolean(tabBase.group.locked);
+          const groupLocked = Boolean(tabBase.group?.locked);
           const isClosable =
             v?.closable !== false && !v?.pinned && !groupLocked;
 

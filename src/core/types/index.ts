@@ -1716,6 +1716,10 @@ export interface RedDokiaLocaleStrings {
   paletteEmpty: string;
   paletteClearTooltip?: string;
   paletteFooterHint?: string;
+  quickSwitcherTitle?: string;
+  cmdQuickSwitcher?: string;
+  cmdEqualizeSplits?: string;
+  cmdExportLayoutJson?: string;
   cmdOpenViewPrefix?: string;
   cmdThemePrefix?: string;
   cmdPresetPrefix?: string;
@@ -1751,6 +1755,7 @@ export interface RedDokiaLocaleStrings {
   toastLayoutReset: string;
   toastGroupSwapped: string;
   toastPresetApplied?: string;
+  toastLayoutJsonCopied?: string;
   toastGroupMovedRootEdge?: string;
   toastGroupMovedSplit?: string;
   toastTabDockedEdge?: string;

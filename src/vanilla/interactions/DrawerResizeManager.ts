@@ -89,6 +89,19 @@ export class DrawerResizeManager {
       window.removeEventListener('pointerup', this.boundOnUp);
 
       if (finishedSlot && committedSize > 0) {
+        const nextOverrides = { ...this.store.drawerSizeOverrides };
+        delete nextOverrides[finishedSlot];
+        if (finishedSlot !== 'bottom') {
+          const prefix = finishedSlot.startsWith('left') ? 'left' : 'right';
+          for (const k of Object.keys(nextOverrides) as EdgeSlot[]) {
+            if (k.startsWith(prefix)) {
+              delete nextOverrides[k];
+            }
+          }
+        }
+        this.store.drawerSizeOverrides = nextOverrides;
+        this.lastCommittedSize = 0;
+
         this.store.setLayoutState((prev) => {
           const clone = cloneLayoutTree(prev.rootGrid);
           const updateDrawerSize = (node: LayoutNode) => {

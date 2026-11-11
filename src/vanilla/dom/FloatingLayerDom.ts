@@ -1,15 +1,19 @@
 import { createSvgIconElement } from '../../core/icons/svgRegistry';
+import { syncTabListScrollIndicators } from '../../core/tabScrollErgonomics';
 import type {
   FloatingResizeDirection,
   RedDokiaFloatingGroup,
+  RedDokiaTabRenderProps,
 } from '../../core/types';
 import type { RedDokiaStore } from '../RedDokiaStore';
 import type { DockDragManager } from '../interactions/DockDragManager';
 import type { FloatingWindowManager } from '../interactions/FloatingWindowManager';
+import type { CustomTabSlotRegistration } from './GridGroupDom';
 import {
   type CustomIconBridge,
   renderIconIntoDom,
   safeMoveElement,
+  scrollActiveTabIntoView,
 } from './domUtils';
 
 const RESIZE_DIRECTIONS: FloatingResizeDirection[] = [
@@ -32,6 +36,7 @@ interface FloatingDomEntry {
   actionsEl: HTMLDivElement;
   bodyEl: HTMLDivElement;
   resizeHandles: Map<FloatingResizeDirection, HTMLDivElement>;
+  lastActiveViewId: string | null;
 }
 
 /**
@@ -49,6 +54,9 @@ export class FloatingLayerDom {
 
   private windowEntries: Map<string, FloatingDomEntry> = new Map();
   private iconCleanups: Array<() => void> = [];
+  private tabSlotCleanups: Array<() => void> = [];
+
+  public customTabSlots: Map<string, CustomTabSlotRegistration> = new Map();
 
   constructor(
     store: RedDokiaStore,
@@ -66,15 +74,17 @@ export class FloatingLayerDom {
     this.customIconBridge = customIconBridge;
   }
 
-  public sync(): void {
+  public sync(options?: { hasCustomRenderTab?: boolean }): void {
     this.clearIconCleanups();
+    this.customTabSlots.clear();
+    const hasCustomRenderTab = Boolean(options?.hasCustomRenderTab);
     const floatingGroups = this.store.layoutState.floatingGroups || [];
     const activeIds = new Set<string>();
 
     for (let i = 0; i < floatingGroups.length; i++) {
       const win = floatingGroups[i];
       activeIds.add(win.id);
-      this.syncSingleWindow(win);
+      this.syncSingleWindow(win, hasCustomRenderTab);
     }
 
     for (const [id, entry] of this.windowEntries.entries()) {
@@ -85,7 +95,10 @@ export class FloatingLayerDom {
     }
   }
 
-  private syncSingleWindow(win: RedDokiaFloatingGroup): void {
+  private syncSingleWindow(
+    win: RedDokiaFloatingGroup,
+    hasCustomRenderTab: boolean
+  ): void {
     let entry = this.windowEntries.get(win.id);
     if (!entry) {
       const winEl = document.createElement('div');
@@ -103,9 +116,27 @@ export class FloatingLayerDom {
       headerEl.className = 'rd-floating-header';
 
       const tabListEl = document.createElement('div');
-      tabListEl.className = 'rd-tab-list';
+      tabListEl.className = 'rd-tab-list rd-tablist-scroll';
       tabListEl.setAttribute('role', 'tablist');
+      tabListEl.setAttribute('data-tab-list-group', winId);
       tabListEl.style.flex = '1';
+      tabListEl.style.minWidth = '0';
+      tabListEl.style.overflowX = 'auto';
+      tabListEl.addEventListener(
+        'scroll',
+        () => syncTabListScrollIndicators(tabListEl),
+        { passive: true }
+      );
+      tabListEl.addEventListener(
+        'wheel',
+        (e) => {
+          if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+            tabListEl.scrollLeft += e.deltaY;
+            syncTabListScrollIndicators(tabListEl);
+          }
+        },
+        { passive: true }
+      );
       headerEl.appendChild(tabListEl);
 
       const actionsEl = document.createElement('div');
@@ -149,6 +180,7 @@ export class FloatingLayerDom {
         actionsEl,
         bodyEl,
         resizeHandles,
+        lastActiveViewId: null,
       };
       this.windowEntries.set(win.id, entry);
     }
@@ -199,6 +231,7 @@ export class FloatingLayerDom {
       entry.headerEl.insertBefore(floatPill, entry.tabListEl);
     }
 
+    let newlyActivatedTabEl: HTMLElement | null = null;
     const activeTabIdsInWin = new Set<string>();
     for (let idx = 0; idx < win.views.length; idx++) {
       const vid = win.views[idx];
@@ -218,7 +251,10 @@ export class FloatingLayerDom {
       }
       tabDiv.setAttribute('role', 'tab');
       tabDiv.setAttribute('aria-selected', String(isTabActive));
+      tabDiv.setAttribute('aria-controls', `rd-tabpanel-${vid}`);
+      tabDiv.id = `rd-tab-${win.id}-${vid}`;
       tabDiv.tabIndex = isTabActive ? 0 : -1;
+      tabDiv.setAttribute('data-tab-view-id', vid);
       tabDiv.className = [
         'rd-tab',
         isTabActive ? 'active' : '',
@@ -338,9 +374,49 @@ export class FloatingLayerDom {
         }
       };
 
+      const tabPropsBase: Omit<RedDokiaTabRenderProps, 'defaultTab'> = {
+        viewId: vid,
+        viewSpec: spec,
+        view: spec,
+        groupId: win.id,
+        isActive: isTabActive,
+        active: isTabActive,
+        focused: isFocused,
+        isPreview: Boolean(spec.preview),
+        isRenaming: isRenamingThis,
+        startRename: () => {
+          this.store.renamingTab = {
+            groupId: win.id,
+            viewId: vid,
+            value: spec.title,
+          };
+          this.store.notify();
+        },
+        activate: activateFloatingTab,
+        close: closeFloatingTab,
+        togglePin: () => this.store.controller.togglePinView(vid),
+        controller: this.store.controller,
+      };
+
       const existingInput = tabDiv.querySelector('.rd-tab-rename-input');
       if (isRenamingThis && existingInput) {
         // Keep focus on active rename input
+      } else if (hasCustomRenderTab && !isRenamingThis) {
+        tabDiv.innerHTML = '';
+        const slotKey = `${win.id}:${vid}`;
+        this.customTabSlots.set(slotKey, {
+          key: slotKey,
+          hostEl: tabDiv,
+          props: tabPropsBase,
+        });
+      } else if (this.store.options.mountTab && !isRenamingThis) {
+        tabDiv.innerHTML = '';
+        const res = this.store.options.mountTab(tabDiv, tabPropsBase);
+        if (typeof res === 'function') {
+          this.tabSlotCleanups.push(res);
+        } else if (res && typeof res === 'object' && res.unmount) {
+          this.tabSlotCleanups.push(res.unmount);
+        }
       } else {
         tabDiv.innerHTML = '';
 
@@ -458,6 +534,9 @@ export class FloatingLayerDom {
       if (currentChildAtIdx !== tabDiv) {
         entry.tabListEl.insertBefore(tabDiv, currentChildAtIdx || null);
       }
+      if (isTabActive && entry.lastActiveViewId !== vid) {
+        newlyActivatedTabEl = tabDiv;
+      }
     }
 
     for (const [vid, cachedTabEl] of entry.tabElements.entries()) {
@@ -466,6 +545,12 @@ export class FloatingLayerDom {
         entry.tabElements.delete(vid);
       }
     }
+
+    if (newlyActivatedTabEl) {
+      entry.lastActiveViewId = activeVid;
+      scrollActiveTabIntoView(newlyActivatedTabEl);
+    }
+    syncTabListScrollIndicators(entry.tabListEl);
 
     // Header actions
     entry.actionsEl.innerHTML = '';
@@ -574,6 +659,11 @@ export class FloatingLayerDom {
       this.iconCleanups[i]();
     }
     this.iconCleanups.length = 0;
+
+    for (let i = 0; i < this.tabSlotCleanups.length; i++) {
+      this.tabSlotCleanups[i]();
+    }
+    this.tabSlotCleanups.length = 0;
   }
 
   public destroy(): void {

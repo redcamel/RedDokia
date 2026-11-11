@@ -339,6 +339,9 @@ export class RedDokiaEngine implements RedDokiaInstance {
       hostEl.className = 'rd-view-host-portal';
       hostEl.style.width = '100%';
       hostEl.style.height = '100%';
+      hostEl.style.flex = '1 1 0%';
+      hostEl.style.minWidth = '0';
+      hostEl.style.minHeight = '0';
       hostEl.style.position = 'relative';
       hostEl.style.overflow = 'hidden';
       this.parkingFrameElement.appendChild(hostEl);
@@ -372,7 +375,16 @@ export class RedDokiaEngine implements RedDokiaInstance {
   }
 
   public getCustomTabSlots(): Map<string, CustomTabSlotRegistration> {
-    return this.gridGroupDom.customTabSlots;
+    if (this.floatingLayerDom.customTabSlots.size === 0) {
+      return this.gridGroupDom.customTabSlots;
+    }
+    const merged = new Map<string, CustomTabSlotRegistration>(
+      this.gridGroupDom.customTabSlots
+    );
+    for (const [k, v] of this.floatingLayerDom.customTabSlots.entries()) {
+      merged.set(k, v);
+    }
+    return merged;
   }
 
   public getCustomHeaderSlots(): Map<
@@ -421,6 +433,27 @@ export class RedDokiaEngine implements RedDokiaInstance {
       this.getOrCreateViewHostElement(vid);
     }
 
+    // Evict and clean up any dynamically created views that were closed and removed from everMountedViewIds
+    for (const [vid, hostEl] of Array.from(this.viewHostElements.entries())) {
+      if (!this.store.everMountedViewIds.has(vid)) {
+        const mountedEntry = this.mountedVanillaViews.get(vid);
+        if (mountedEntry) {
+          try {
+            mountedEntry.cleanup?.();
+          } catch {
+            // Ignore cleanup errors
+          }
+          this.mountedVanillaViews.delete(vid);
+        }
+        hostEl.remove();
+        this.viewHostElements.delete(vid);
+        this.viewRenderContexts.delete(vid);
+        this.prevViewSizes.delete(vid);
+      }
+    }
+
+    const hasCustomRenderTab = Boolean(this.bridge?.hasRenderTab?.());
+
     // 1. Sync TopBar
     this.topBarDom.sync(
       Boolean(this.bridge?.hasRenderTopBarRight?.()),
@@ -433,7 +466,7 @@ export class RedDokiaEngine implements RedDokiaInstance {
 
     // 3. Sync Docked & Drawer Groups (moves active docked/drawer view hostEls into their group bodies)
     this.gridGroupDom.sync(geometry, {
-      hasCustomRenderTab: Boolean(this.bridge?.hasRenderTab?.()),
+      hasCustomRenderTab,
       hasCustomRenderGroupHeaderActions: Boolean(
         this.bridge?.hasRenderGroupHeaderActions?.()
       ),
@@ -443,7 +476,7 @@ export class RedDokiaEngine implements RedDokiaInstance {
     });
 
     // 4. Sync Floating Windows (moves active floating view hostEls into floating bodies)
-    this.floatingLayerDom.sync();
+    this.floatingLayerDom.sync({ hasCustomRenderTab });
 
     // 5. Sync Pop-out Windows (moves active pop-out view hostEls into pop-out bodies)
     this.popoutWindowDom.sync();
