@@ -32,8 +32,7 @@ import {
 } from './components/CodeInspectorDrawer';
 import {
   TutorialGuideBanner,
-  type CurriculumQuickAction,
-  type QuestEvalContext
+  type CurriculumQuickAction
 } from './components/TutorialGuideBanner';
 import {
   CURRICULUM_STEPS,
@@ -46,59 +45,6 @@ import { RedDokiaLogo } from '../common/RedDokiaLogo';
 type CategoryFilter = 'all' | ExampleCategory;
 
 const PG_LANG_STORAGE_KEY = 'reddokia-pg-lang';
-
-const PgFwIcon: React.FC<{ fw: PlaygroundFramework }> = ({ fw }) => {
-  if (fw === 'react') {
-    return (
-      <svg width={13} height={13} viewBox="-11.5 -10.23174 23 20.46348" fill="none" aria-hidden="true">
-        <circle cx="0" cy="0" r="2.05" fill="#61DAFB" />
-        <g stroke="#61DAFB" strokeWidth="1.2" fill="none">
-          <ellipse rx="11" ry="4.2" />
-          <ellipse rx="11" ry="4.2" transform="rotate(60)" />
-          <ellipse rx="11" ry="4.2" transform="rotate(120)" />
-        </g>
-      </svg>
-    );
-  }
-  if (fw === 'vue') {
-    return (
-      <svg width={13} height={13} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M2 3h4l6 10.4L18 3h4L12 20.4 2 3z" fill="#41B883" />
-        <path d="M6 3h3.6L12 7.2 14.4 3H18l-6 10.4L6 3z" fill="#35495E" />
-      </svg>
-    );
-  }
-  if (fw === 'svelte') {
-    return (
-      <svg width={13} height={13} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path
-          d="M19.6 5.2C18 2.8 14.7 2.1 12.2 3.7L6.7 7.2C4.8 8.4 3.9 10.6 4.4 12.8c.2.8.6 1.5 1.1 2.1-.4.7-.6 1.5-.6 2.3 0 .8.2 1.6.7 2.4 1.6 2.4 4.9 3.1 7.4 1.5l5.5-3.5c1.9-1.2 2.8-3.4 2.3-5.6-.2-.8-.6-1.5-1.1-2.1.4-.7.6-1.5.6-2.3 0-.8-.2-1.6-.7-2.4z"
-          fill="#FF3E00"
-        />
-        <path
-          d="M10.8 18.2c-1.4.4-2.9-.2-3.6-1.4-.2-.4-.4-.9-.4-1.4 0-.3.1-.7.2-1l.2-.4.4.3c.8.6 1.8.9 2.8 1l.3.1-.1.3c-.1.4 0 .8.2 1.1.4.6 1.2.8 1.8.4l4.7-3c.4-.2.6-.6.6-1.1 0-.2-.1-.5-.2-.7-.4-.6-1.1-.8-1.8-.5l-1.8 1.1c-1.4.9-3.3.5-4.3-.9-.4-.6-.6-1.3-.6-2.1 0-1.3.7-2.5 1.8-3.2l4.7-3c1.4-.4 2.9.2 3.6 1.4.2.4.4.9.4 1.4 0 .3-.1.7-.2 1l-.2.4-.4-.3c-.8-.6-1.8-.9-2.8-1l-.3-.1.1-.3c.1-.4 0-.8-.2-1.1-.4-.6-1.2-.8-1.8-.4l-4.7 3c-.4.2-.6.6-.6 1.1 0 .2.1.5.2.7.4.6 1.1.8 1.8.5l1.8-1.1c1.4-.9 3.3-.5 4.3.9.4.6.6 1.3.6 2.1 0 1.3-.7 2.5-1.8 3.2l-4.7 3z"
-          fill="#FFFFFF"
-        />
-      </svg>
-    );
-  }
-  return (
-    <svg width={13} height={13} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <rect x="2" y="2" width="20" height="20" rx="4" fill="#F7DF1E" />
-      <path
-        d="M12.6 17.2c0 1.4-.8 2.1-2.1 2.1-.9 0-1.6-.4-2-.9l1.1-.7c.2.4.5.6.9.6.5 0 .8-.2.8-.9v-4.9h1.3v4.7zm4.7 2.1c-1.3 0-2.1-.6-2.5-1.5l1.1-.6c.3.5.7.9 1.4.9.6 0 1-.3 1-.7 0-.5-.4-.7-1.1-1l-.4-.2c-1.1-.5-1.8-1.1-1.8-2.3 0-1.1.9-2 2.2-2 1 0 1.7.3 2.2 1.2l-1.1.7c-.2-.4-.6-.7-1.1-.7-.5 0-.8.3-.8.7 0 .5.3.7 1 .9l.4.2c1.3.6 2 1.1 2 2.4 0 1.3-1 2-2.5 2z"
-        fill="#111318"
-      />
-    </svg>
-  );
-};
-
-const PG_FW_LABELS: Record<PlaygroundFramework, string> = {
-  react: 'React',
-  vue: 'Vue',
-  svelte: 'Svelte',
-  vanilla: 'Vanilla'
-};
 
 function getInitialLang(): PlaygroundLang {
   if (typeof window === 'undefined') return 'ko';
@@ -139,18 +85,6 @@ function getStepNavTitle(
   return koHead || step.title.ko;
 }
 
-function serializeTreeTopologySig(node: any): string {
-  if (!node) return '';
-  if (node.type === 'group') {
-    const views = Array.isArray(node.views) ? node.views.join(',') : '';
-    return `G(${node.id}:${node.collapsed ? 1 : 0}:${views})`;
-  }
-  const ch = Array.isArray(node.children)
-    ? node.children.map(serializeTreeTopologySig).join('|')
-    : '';
-  return `S(${node.id}:${node.orientation}:[${ch}])`;
-}
-
 export function App() {
   const [activeStepId, setActiveStepId] = useState<string>(getStepIdFromHash);
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -171,17 +105,9 @@ export function App() {
     useState<RedDokiaController | null>(null);
   const [liveLayoutState, setLiveLayoutState] =
     useState<RedDokiaLayoutState | null>(null);
-  const [completedQuestIds, setCompletedQuestIds] = useState<Set<string>>(
-    () => new Set()
-  );
 
   const controllerRef = useRef<RedDokiaController | null>(null);
-  const layoutStateRef = useRef<RedDokiaLayoutState | null>(null);
-  const initialSigRef = useRef<string | null>(null);
-  const layoutChangeCountRef = useRef<number>(0);
   const resizeCountRef = useRef<number>(0);
-  const triggeredActionsRef = useRef<Set<string>>(new Set());
-  const completedQuestIdsRef = useRef<Set<string>>(new Set());
   const resizeDomRef = useRef<HTMLSpanElement | null>(null);
 
   const changeLang = (next: PlaygroundLang) => {
@@ -207,8 +133,6 @@ export function App() {
   );
   const currentStep: CurriculumStepItem =
     CURRICULUM_STEPS[currentIdx] || CURRICULUM_STEPS[0];
-  const currentStepRef = useRef<CurriculumStepItem>(currentStep);
-  currentStepRef.current = currentStep;
 
   const effectiveFramework: PlaygroundFramework =
     currentStep.supportedFrameworks?.includes(activeFramework)
@@ -280,15 +204,9 @@ export function App() {
 
   useEffect(() => {
     controllerRef.current = null;
-    layoutStateRef.current = null;
-    initialSigRef.current = null;
-    layoutChangeCountRef.current = 0;
     resizeCountRef.current = 0;
-    triggeredActionsRef.current = new Set();
-    completedQuestIdsRef.current = new Set();
     setLiveController(null);
     setLiveLayoutState(null);
-    setCompletedQuestIds(new Set());
     if (resizeDomRef.current) {
       resizeDomRef.current.textContent =
         pgLang === 'ko' ? '대기 중 (Sash 드래그)' : 'Idle (Drag Sash)';
@@ -296,7 +214,6 @@ export function App() {
   }, [currentStep.id, resetNonce, effectiveFramework]);
 
   const handleResetCurrentStep = useCallback(() => {
-
     try {
       controllerRef.current?.resetLayout();
     } catch {
@@ -305,109 +222,33 @@ export function App() {
     setResetNonce(n => n + 1);
   }, []);
 
-  const evaluateQuests = useCallback(() => {
-    const step = currentStepRef.current;
-    if (!step.quests.length) return;
-
-    const st = layoutStateRef.current;
-    const currentSig = st ? serializeTreeTopologySig(st.rootGrid) : null;
-    const ctx: QuestEvalContext = {
-      controller: controllerRef.current,
-      layoutState: st,
-      initialLayoutSig: initialSigRef.current,
-      currentLayoutSig: currentSig,
-      layoutChangeCount: layoutChangeCountRef.current,
-      resizeCount: resizeCountRef.current,
-      quickActionIdsTriggered: triggeredActionsRef.current
-    };
-
-    let changed = false;
-    const nextSet = new Set(completedQuestIdsRef.current);
-    for (let i = 0; i < step.quests.length; i++) {
-      const q = step.quests[i];
-      if (!nextSet.has(q.id) && q.check) {
-        let passed = false;
-        try {
-          passed = Boolean(q.check(ctx));
-        } catch {
-          passed = false;
-        }
-        if (passed) {
-          nextSet.add(q.id);
-          changed = true;
-        }
-      }
-    }
-
-    if (changed) {
-      completedQuestIdsRef.current = nextSet;
-      setCompletedQuestIds(nextSet);
-    }
-  }, []);
-
   const handleBridgeReady = useCallback((ctrl: RedDokiaController) => {
     controllerRef.current = ctrl;
-    const st = ctrl.getLayoutState();
-    layoutStateRef.current = st;
-    if (initialSigRef.current === null) {
-      initialSigRef.current = serializeTreeTopologySig(st.rootGrid);
-    }
     setLiveController(ctrl);
-    setLiveLayoutState(st);
+    setLiveLayoutState(ctrl.getLayoutState());
   }, []);
 
-  const handleBridgeLayoutChange = useCallback(
-    (state: RedDokiaLayoutState) => {
-      if (initialSigRef.current === null) {
-        initialSigRef.current = serializeTreeTopologySig(state.rootGrid);
-      } else {
-        layoutChangeCountRef.current += 1;
-      }
-      layoutStateRef.current = state;
-      setLiveLayoutState(state);
-      evaluateQuests();
-    },
-    [evaluateQuests]
-  );
+  const handleBridgeLayoutChange = useCallback((state: RedDokiaLayoutState) => {
+    setLiveLayoutState(state);
+  }, []);
 
-  const handleBridgeViewResize = useCallback(
-    (event: RedDokiaResizeEvent) => {
-      resizeCountRef.current += 1;
-      const span = resizeDomRef.current;
-      if (span) {
-        span.textContent = `${event.viewId} → ${Math.round(event.width)}×${Math.round(event.height)}px (#${resizeCountRef.current})`;
-      }
-      if (resizeCountRef.current === 1 || resizeCountRef.current === 3) {
-        evaluateQuests();
-      }
-    },
-    [evaluateQuests]
-  );
+  const handleBridgeViewResize = useCallback((event: RedDokiaResizeEvent) => {
+    resizeCountRef.current += 1;
+    const span = resizeDomRef.current;
+    if (span) {
+      span.textContent = `${event.viewId} → ${Math.round(event.width)}×${Math.round(event.height)}px (#${resizeCountRef.current})`;
+    }
+  }, []);
 
   const handleTriggerQuickAction = useCallback(
     (action: CurriculumQuickAction) => {
       const ctrl = controllerRef.current;
       if (!ctrl) return;
-      triggeredActionsRef.current.add(action.id);
       action.run(ctrl);
-      const nextSt = ctrl.getLayoutState();
-      layoutStateRef.current = nextSt;
-      setLiveLayoutState(nextSt);
-      evaluateQuests();
+      setLiveLayoutState(ctrl.getLayoutState());
     },
-    [evaluateQuests]
+    []
   );
-
-  const handleToggleQuestManual = useCallback((questId: string) => {
-    const nextSet = new Set(completedQuestIdsRef.current);
-    if (nextSet.has(questId)) {
-      nextSet.delete(questId);
-    } else {
-      nextSet.add(questId);
-    }
-    completedQuestIdsRef.current = nextSet;
-    setCompletedQuestIds(nextSet);
-  }, []);
 
   const showcaseTotalCount = useMemo(
     () => CURRICULUM_STEPS.filter(s => s.category === 'showcase').length,
@@ -556,31 +397,6 @@ export function App() {
           </nav>
 
           <div className="pg-header-center-actions">
-            {currentStep.supportedFrameworks && (
-              <div
-                className="pg-fw-switch"
-                role="tablist"
-                aria-label="Target framework runtime"
-              >
-                {currentStep.supportedFrameworks.map(fw => (
-                  <button
-                    key={fw}
-                    type="button"
-                    role="tab"
-                    aria-selected={effectiveFramework === fw}
-                    onClick={() => setActiveFramework(fw)}
-                    title={`Run live with reddokia/${fw}`}
-                    className={`pg-fw-btn ${
-                      effectiveFramework === fw ? 'pg-fw-btn-active' : ''
-                    }`}
-                  >
-                    <PgFwIcon fw={fw} />
-                    <span>{PG_FW_LABELS[fw]}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-
             <div
               className="pg-lang-switch"
               role="group"
@@ -611,8 +427,8 @@ export function App() {
               onClick={handleResetCurrentStep}
               title={
                 pgLang === 'ko'
-                  ? '현재 예제 레이아웃(스토리지 포함)과 미션 상태를 초기 상태로 리셋'
-                  : 'Reset current example layout (including storage) and quest state'
+                  ? '현재 예제 레이아웃(스토리지 포함)을 초기 상태로 리셋'
+                  : 'Reset current example layout (including storage)'
               }
               className="pg-btn"
             >
@@ -837,8 +653,6 @@ export function App() {
             apiTags={currentStep.apiTags}
             quests={currentStep.quests}
             quickActions={currentStep.quickActions}
-            completedQuestIds={completedQuestIds}
-            onToggleQuestManual={handleToggleQuestManual}
             onTriggerQuickAction={handleTriggerQuickAction}
             controllerReady={Boolean(liveController)}
             layoutState={liveLayoutState}
@@ -849,6 +663,9 @@ export function App() {
             onToggleTelemetry={() => setTelemetryOpen(v => !v)}
             resizeDomRef={resizeDomRef}
             lang={pgLang}
+            supportedFrameworks={currentStep.supportedFrameworks}
+            activeFramework={effectiveFramework}
+            onSelectFramework={setActiveFramework}
           />
 
           <div className="pg-stage-viewport">

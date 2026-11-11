@@ -1,34 +1,74 @@
 import React from 'react';
 import {
   Activity,
-  CheckCircle2,
   ChevronDown,
   ChevronUp,
-  Circle,
   Play
 } from 'lucide-react';
 import type { RedDokiaController, RedDokiaLayoutState } from 'reddokia/react';
-import type { PlaygroundLang } from './CodeInspectorDrawer';
+import type { PlaygroundFramework, PlaygroundLang } from './CodeInspectorDrawer';
+
+const PgFwIcon: React.FC<{ fw: PlaygroundFramework }> = ({ fw }) => {
+  if (fw === 'react') {
+    return (
+      <svg width={14} height={14} viewBox="-11.5 -10.23174 23 20.46348" fill="none" aria-hidden="true">
+        <circle cx="0" cy="0" r="2.05" fill="#61DAFB" />
+        <g stroke="#61DAFB" strokeWidth="1.2" fill="none">
+          <ellipse rx="11" ry="4.2" />
+          <ellipse rx="11" ry="4.2" transform="rotate(60)" />
+          <ellipse rx="11" ry="4.2" transform="rotate(120)" />
+        </g>
+      </svg>
+    );
+  }
+  if (fw === 'vue') {
+    return (
+      <svg width={14} height={14} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M2 3h4l6 10.4L18 3h4L12 20.4 2 3z" fill="#41B883" />
+        <path d="M6 3h3.6L12 7.2 14.4 3H18l-6 10.4L6 3z" fill="#35495E" />
+      </svg>
+    );
+  }
+  if (fw === 'svelte') {
+    return (
+      <svg width={14} height={14} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M19.6 5.2C18 2.8 14.7 2.1 12.2 3.7L6.7 7.2C4.8 8.4 3.9 10.6 4.4 12.8c.2.8.6 1.5 1.1 2.1-.4.7-.6 1.5-.6 2.3 0 .8.2 1.6.7 2.4 1.6 2.4 4.9 3.1 7.4 1.5l5.5-3.5c1.9-1.2 2.8-3.4 2.3-5.6-.2-.8-.6-1.5-1.1-2.1.4-.7.6-1.5.6-2.3 0-.8-.2-1.6-.7-2.4z"
+          fill="#FF3E00"
+        />
+        <path
+          d="M10.8 18.2c-1.4.4-2.9-.2-3.6-1.4-.2-.4-.4-.9-.4-1.4 0-.3.1-.7.2-1l.2-.4.4.3c.8.6 1.8.9 2.8 1l.3.1-.1.3c-.1.4 0 .8.2 1.1.4.6 1.2.8 1.8.4l4.7-3c.4-.2.6-.6.6-1.1 0-.2-.1-.5-.2-.7-.4-.6 1.1-.8-1.8-.5l-1.8 1.1c-1.4.9-3.3.5-4.3-.9-.4-.6-.6-1.3-.6-2.1 0-1.3.7-2.5 1.8-3.2l4.7-3c1.4-.4 2.9.2 3.6 1.4.2.4.4.9.4 1.4 0 .3-.1.7-.2 1l-.2.4-.4-.3c-.8-.6-1.8-.9-2.8-1l-.3-.1.1-.3c.1-.4 0-.8-.2-1.1-.4-.6-1.2-.8-1.8-.4l-4.7 3c-.4.2-.6.6-.6 1.1 0 .2.1.5.2.7.4.6 1.1.8 1.8.5l1.8-1.1c1.4-.9 3.3-.5 4.3.9.4.6.6 1.3.6 2.1 0 1.3-.7 2.5-1.8 3.2l-4.7 3z"
+          fill="#FFFFFF"
+        />
+      </svg>
+    );
+  }
+  return (
+    <svg width={14} height={14} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="2" y="2" width="20" height="20" rx="4" fill="#F7DF1E" />
+      <path
+        d="M12.6 17.2c0 1.4-.8 2.1-2.1 2.1-.9 0-1.6-.4-2-.9l1.1-.7c.2.4.5.6.9.6.5 0 .8-.2.8-.9v-4.9h1.3v4.7zm4.7 2.1c-1.3 0-2.1-.6-2.5-1.5l1.1-.6c.3.5.7.9 1.4.9.6 0 1-.3 1-.7 0-.5-.4-.7-1.1-1l-.4-.2c-1.1-.5-1.8-1.1-1.8-2.3 0-1.1.9-2 2.2-2 1 0 1.7.3 2.2 1.2l-1.1.7c-.2-.4-.6-.7-1.1-.7-.5 0-.8.3-.8.7 0 .5.3.7 1 .9l.4.2c1.3.6 2 1.1 2 2.4 0 1.3-1 2-2.5 2z"
+        fill="#111318"
+      />
+    </svg>
+  );
+};
+
+const PG_FW_LABELS: Record<PlaygroundFramework, string> = {
+  react: 'React',
+  vue: 'Vue',
+  svelte: 'Svelte',
+  vanilla: 'Vanilla'
+};
 
 export interface LocalizedText {
   ko: string;
   en: string;
 }
 
-export interface QuestEvalContext {
-  controller: RedDokiaController | null;
-  layoutState: RedDokiaLayoutState | null;
-  initialLayoutSig: string | null;
-  currentLayoutSig: string | null;
-  layoutChangeCount: number;
-  resizeCount: number;
-  quickActionIdsTriggered: ReadonlySet<string>;
-}
-
 export interface CurriculumQuest {
   id: string;
   text: LocalizedText;
-  check?: (ctx: QuestEvalContext) => boolean;
 }
 
 export interface CurriculumQuickAction {
@@ -46,8 +86,6 @@ export interface TutorialGuideBannerProps {
   apiTags: string[];
   quests: CurriculumQuest[];
   quickActions: CurriculumQuickAction[];
-  completedQuestIds: ReadonlySet<string>;
-  onToggleQuestManual: (questId: string) => void;
   onTriggerQuickAction: (action: CurriculumQuickAction) => void;
   controllerReady: boolean;
   layoutState: RedDokiaLayoutState | null;
@@ -58,6 +96,9 @@ export interface TutorialGuideBannerProps {
   onToggleTelemetry: () => void;
   resizeDomRef: React.RefObject<HTMLSpanElement | null>;
   lang: PlaygroundLang;
+  supportedFrameworks?: PlaygroundFramework[];
+  activeFramework: PlaygroundFramework;
+  onSelectFramework: (fw: PlaygroundFramework) => void;
 }
 
 function countTreeGroups(node: any): { groups: number; views: number } {
@@ -88,8 +129,6 @@ export const TutorialGuideBanner: React.FC<TutorialGuideBannerProps> = ({
   apiTags,
   quests,
   quickActions,
-  completedQuestIds,
-  onToggleQuestManual,
   onTriggerQuickAction,
   controllerReady,
   layoutState,
@@ -99,14 +138,11 @@ export const TutorialGuideBanner: React.FC<TutorialGuideBannerProps> = ({
   telemetryOpen,
   onToggleTelemetry,
   resizeDomRef,
-  lang
+  lang,
+  supportedFrameworks,
+  activeFramework,
+  onSelectFramework
 }) => {
-  const doneCount = quests.reduce(
-    (acc, q) => acc + (completedQuestIds.has(q.id) ? 1 : 0),
-    0
-  );
-  const allDone = quests.length > 0 && doneCount === quests.length;
-
   const treeStats = layoutState
     ? countTreeGroups(layoutState.rootGrid)
     : { groups: 0, views: 0 };
@@ -114,6 +150,33 @@ export const TutorialGuideBanner: React.FC<TutorialGuideBannerProps> = ({
   const popoutCount = controller ? controller.getPopoutViewIds().length : 0;
   const canUndo = controller ? controller.canUndoLayout() : false;
   const canRedo = controller ? controller.canRedoLayout() : false;
+
+  const frameworkSwitch =
+    supportedFrameworks && supportedFrameworks.length > 0 ? (
+      <div
+        className="pg-fw-switch"
+        role="tablist"
+        aria-label="Target framework runtime"
+      >
+        {supportedFrameworks.map(fw => (
+          <button
+            key={fw}
+            type="button"
+            role="tab"
+            aria-selected={activeFramework === fw}
+            onClick={() => onSelectFramework(fw)}
+            title={`Run live with reddokia/${fw}`}
+            className={`pg-fw-btn ${
+              activeFramework === fw ? 'pg-fw-btn-active' : ''
+            }`}
+          >
+            <PgFwIcon fw={fw} />
+            <span>{PG_FW_LABELS[fw]}</span>
+            <span className="pg-fw-dot" aria-hidden="true" />
+          </button>
+        ))}
+      </div>
+    ) : null;
 
   const utilityControls = (
     <div className="pg-guide-util-btns">
@@ -161,13 +224,12 @@ export const TutorialGuideBanner: React.FC<TutorialGuideBannerProps> = ({
         ? '핵심 기능 체험'
         : 'HIGHLIGHTS'
       : lang === 'ko'
-        ? '실습 미션'
+        ? '실습 가이드'
         : 'TRY IT';
 
   return (
     <section className="pg-guide-banner" aria-label="Interactive Example Guide">
       {collapsed ? (
-
         <div className="pg-guide-compact-bar">
           <div className="pg-guide-compact-left">
             <span className="pg-guide-eyebrow">{eyebrowLabel}</span>
@@ -177,23 +239,11 @@ export const TutorialGuideBanner: React.FC<TutorialGuideBannerProps> = ({
           </div>
 
           <div className="pg-guide-compact-right">
-            {quests.length > 0 && (
-              <span
-                className={`pg-guide-progress-inline ${
-                  allDone ? 'pg-guide-progress-inline-done' : ''
-                }`}
-              >
-                <CheckCircle2 size={14} className="pg-shrink-0" />
-                <span>
-                  {doneCount}/{quests.length}
-                </span>
-              </span>
-            )}
+            {frameworkSwitch}
             {utilityControls}
           </div>
         </div>
       ) : (
-
         <div className="pg-guide-grid">
           <div className="pg-guide-col-info">
             <div className="pg-guide-heading-row">
@@ -218,50 +268,33 @@ export const TutorialGuideBanner: React.FC<TutorialGuideBannerProps> = ({
                 ))}
               </div>
             )}
+
+            {frameworkSwitch && (
+              <div className="pg-guide-fw-row">
+                <span className="pg-guide-api-label">
+                  {lang === 'ko' ? 'RUNTIME' : 'RUNTIME'}
+                </span>
+                {frameworkSwitch}
+              </div>
+            )}
           </div>
 
           <div className="pg-guide-col-interactive">
             <div className="pg-guide-interactive-head">
-              <span
-                className={`pg-guide-mission-label ${
-                  allDone ? 'pg-guide-mission-label-done' : ''
-                }`}
-              >
-                {missionHeading}{' '}
-                {quests.length > 0 ? `${doneCount}/${quests.length}` : ''}
-              </span>
+              <span className="pg-guide-mission-label">{missionHeading}</span>
               {utilityControls}
             </div>
 
             {quests.length > 0 && (
               <div className="pg-guide-quest-list">
-                {quests.map(quest => {
-                  const isDone = completedQuestIds.has(quest.id);
-                  return (
-                    <button
-                      key={quest.id}
-                      type="button"
-                      onClick={() => onToggleQuestManual(quest.id)}
-                      title={
-                        lang === 'ko'
-                          ? '워크벤치를 직접 조작하면 자동으로 달성되며, 클릭하여 직접 체크할 수도 있습니다.'
-                          : 'Automatically verified when performed on the workbench, or click to toggle.'
-                      }
-                      className={`pg-guide-quest-row ${
-                        isDone ? 'pg-guide-quest-row-done' : ''
-                      }`}
-                    >
-                      {isDone ? (
-                        <CheckCircle2 size={16} className="pg-quest-icon-done" />
-                      ) : (
-                        <Circle size={14} className="pg-quest-icon-idle" />
-                      )}
-                      <span className="pg-guide-quest-text">
-                        {quest.text[lang]}
-                      </span>
-                    </button>
-                  );
-                })}
+                {quests.map(quest => (
+                  <div key={quest.id} className="pg-guide-quest-row">
+                    <span className="pg-quest-dot" aria-hidden="true" />
+                    <span className="pg-guide-quest-text">
+                      {quest.text[lang]}
+                    </span>
+                  </div>
+                ))}
               </div>
             )}
 

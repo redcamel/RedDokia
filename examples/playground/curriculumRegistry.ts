@@ -196,43 +196,6 @@ function findGroupInNode(node: any, groupId: string): any | null {
   return null;
 }
 
-function hasAnyCollapsedGroup(node: any): boolean {
-  if (!node) return false;
-  if (node.type === 'group' && node.collapsed) return true;
-  if (Array.isArray(node.children)) {
-    for (let i = 0; i < node.children.length; i++) {
-      if (hasAnyCollapsedGroup(node.children[i])) return true;
-    }
-  }
-  return false;
-}
-
-function countAllGroups(node: any): number {
-  if (!node) return 0;
-  if (node.type === 'group') return 1;
-  let total = 0;
-  if (Array.isArray(node.children)) {
-    for (let i = 0; i < node.children.length; i++) {
-      total += countAllGroups(node.children[i]);
-    }
-  }
-  return total;
-}
-
-function countAllViewsInTree(node: any): number {
-  if (!node) return 0;
-  if (node.type === 'group') {
-    return Array.isArray(node.views) ? node.views.length : 0;
-  }
-  let total = 0;
-  if (Array.isArray(node.children)) {
-    for (let i = 0; i < node.children.length; i++) {
-      total += countAllViewsInTree(node.children[i]);
-    }
-  }
-  return total;
-}
-
 export const CURRICULUM_TRACKS: CurriculumTrackMeta[] = [
   {
     id: 'showcase',
@@ -317,19 +280,14 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         text: {
           ko: '3D 뷰포트를 플로팅 창으로 분리해도 Mount #1과 프레임 루프가 끊기지 않는지 확인해 보세요.',
           en: 'Float the 3D viewport and verify Mount #1 and Frame counter continue without unmounting.'
-        },
-        check: ctx => (ctx.layoutState?.floatingGroups?.length ?? 0) > 0
+        }
       },
       {
         id: 'sc3d-wgsl',
         text: {
           ko: '중앙 그룹 헤더의 [+ WGSL] 버튼을 눌러 새 셰이더 탭을 동적으로 생성해 보세요.',
           en: 'Click [+ WGSL] in the center group header to dynamically spawn a new shader tab.'
-        },
-        check: ctx =>
-          Boolean(
-            ctx.layoutState && countAllViewsInTree(ctx.layoutState.rootGrid) > 7
-          )
+        }
       }
     ],
     quickActions: [
@@ -376,18 +334,14 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         text: {
           ko: '상단 바 테마 메뉴나 버튼을 눌러 Light / Dark 테마 전환을 확인해 보세요.',
           en: 'Switch between Light and Dark themes to inspect semantic panel theming.'
-        },
-        check: ctx =>
-          ctx.layoutState?.themeId === 'light' ||
-          ctx.quickActionIdsTriggered.has('scai-act-theme')
+        }
       },
       {
         id: 'scai-preview',
         text: {
           ko: '좌측 탐색기에서 파일을 클릭해 프리뷰 탭으로 열고, 더블클릭해 일반 탭으로 고정해 보세요.',
           en: 'Single-click a file in Explorer to open a preview tab, or double-click to keep it open.'
-        },
-        check: ctx => ctx.layoutChangeCount > 0
+        }
       }
     ],
     quickActions: [
@@ -433,17 +387,14 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         text: {
           ko: '중앙 분할선(Sash)을 좌우로 드래그해 패널 크기를 조절해 보세요.',
           en: 'Drag the center sash left or right to resize both panels.'
-        },
-        check: ctx => ctx.resizeCount > 0 || ctx.layoutChangeCount > 0
+        }
       },
       {
         id: 'q1-split',
         text: {
           ko: '탭을 드래그하거나 탭 우클릭 메뉴(또는 실행 버튼)로 3분할을 만들어 보세요.',
           en: 'Drag a tab, use the tab right-click menu, or click Split Right Group to create 3 groups.'
-        },
-        check: ctx =>
-          Boolean(ctx.layoutState && countAllGroups(ctx.layoutState.rootGrid) >= 3)
+        }
       }
     ],
     quickActions: [
@@ -478,25 +429,14 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         text: {
           ko: '가로 또는 세로 분할선(Sash)을 드래그하여 비율을 변경해 보세요.',
           en: 'Drag either the vertical or horizontal sash to change panel ratios.'
-        },
-        check: ctx => ctx.resizeCount > 0
+        }
       },
       {
         id: 'q2-equalize',
         text: {
           ko: '분할선을 더블클릭하거나 50:50 균등 배분 액션을 실행해 보세요.',
           en: 'Double-click a sash or run Equalize 50:50 to balance sibling panels.'
-        },
-        check: ctx =>
-          ctx.quickActionIdsTriggered.has('eq-root') ||
-          Boolean(
-            ctx.layoutState &&
-              ctx.layoutState.rootGrid.children.length === 2 &&
-              Math.abs(
-                ctx.layoutState.rootGrid.children[0].size -
-                  ctx.layoutState.rootGrid.children[1].size
-              ) <= 1
-          )
+        }
       }
     ],
     quickActions: [
@@ -537,17 +477,14 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         text: {
           ko: '정중앙 십자(+) 교차점에 마우스를 올려 대각선으로 4개 패널을 동시에 리사이즈해 보세요.',
           en: 'Drag the center (+) intersection diagonally to resize all 4 panels at once.'
-        },
-        check: ctx => ctx.resizeCount > 2
+        }
       },
       {
         id: 'q3-swap',
         text: {
           ko: 'NW 패널과 SE 패널의 탭을 서로 맞바꾸거나 드래그해 이동시켜 보세요.',
           en: 'Swap NW and SE quadrants or drag a tab across quadrants.'
-        },
-        check: ctx =>
-          ctx.quickActionIdsTriggered.has('quad-swap') || ctx.layoutChangeCount > 1
+        }
       }
     ],
     quickActions: [
@@ -592,17 +529,14 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         text: {
           ko: '분할선을 끝까지 밀거나 버튼을 눌러 snap 패널을 접음(Collapse) 상태로 전환해 보세요.',
           en: 'Drag a sash past its snap threshold or toggle collapse on a snap sidebar.'
-        },
-        check: ctx =>
-          Boolean(ctx.layoutState && hasAnyCollapsedGroup(ctx.layoutState.rootGrid))
+        }
       },
       {
         id: 'q4-width',
         text: {
           ko: '상단 컨테이너 폭 슬라이더를 조절해 fixed: true 좌측 패널이 220px을 고정 유지하는지 확인해 보세요.',
           en: 'Adjust the container width simulator bar to see fixed: true hold 220px.'
-        },
-        check: ctx => ctx.resizeCount > 0
+        }
       }
     ],
     quickActions: [
@@ -643,24 +577,13 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         text: {
           ko: '좌측 일반 그룹의 탭 2개를 모두 닫아 그룹이 자동 정리(Auto-Prune)되는지 확인해 보세요.',
           en: 'Close both tabs in the left group to watch it auto-prune from the tree.'
-        },
-        check: ctx =>
-          Boolean(
-            ctx.layoutState &&
-              !findGroupInNode(ctx.layoutState.rootGrid, 'cs-ephemeral-group')
-          )
+        }
       },
       {
         id: 'q5-empty-center',
         text: {
           ko: '중앙 CenterStage의 모든 탭을 닫아 renderEmptyCenter 커스텀 웰컴 화면을 띄워 보세요.',
           en: 'Close all CenterStage tabs to reveal the custom renderEmptyCenter screen.'
-        },
-        check: ctx => {
-          const g = ctx.layoutState
-            ? findGroupInNode(ctx.layoutState.rootGrid, 'cs-main-stage')
-            : null;
-          return Boolean(g && g.views.length === 0);
         }
       }
     ],
@@ -712,19 +635,14 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         text: {
           ko: '좌/우 외곽 레일(EdgeBar)의 아이콘을 클릭해 개별 슬롯을 접거나 펼쳐 보세요.',
           en: 'Click an icon on the left or right EdgeBar rail to collapse/expand a slot.'
-        },
-        check: ctx =>
-          Boolean(ctx.layoutState && hasAnyCollapsedGroup(ctx.layoutState.rootGrid))
+        }
       },
       {
         id: 'q6-dock-edge',
         text: {
           ko: '탭을 드래그하여 다른 외곽 EdgeBar 슬롯 위로 이동시켜 도킹해 보세요.',
           en: 'Drag a tab onto another EdgeBar slot or toggle the bottom terminal slot.'
-        },
-        check: ctx =>
-          ctx.quickActionIdsTriggered.has('edge-toggle-bot') ||
-          ctx.layoutChangeCount >= 2
+        }
       }
     ],
     quickActions: [
@@ -765,21 +683,14 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         text: {
           ko: '좌/우 EdgeBar 아이콘을 눌러 드로어를 열고 중앙 뷰포트 폭이 변하지 않는지 확인해 보세요.',
           en: 'Open a drawer from the EdgeBar and verify CenterStage width stays unchanged.'
-        },
-        check: ctx => ctx.layoutChangeCount > 0
+        }
       },
       {
         id: 'q7-mode-switch',
         text: {
           ko: '드로어 헤더의 핀 아이콘 또는 아래 버튼으로 Grid Push ↔ Slide-Over 모드를 전환해 보세요.',
           en: 'Switch right-top between Slide-Over Drawer and docked Grid Push mode.'
-        },
-        check: ctx =>
-          Boolean(
-            ctx.layoutState &&
-              ctx.layoutState.edgeDrawerSlots &&
-              ctx.layoutState.edgeDrawerSlots['right-top'] === false
-          )
+        }
       }
     ],
     quickActions: [
@@ -820,12 +731,6 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         text: {
           ko: 'setGroupOptions로 우측 키오스크 그룹의 탭 헤더를 런타임에 표시해 보세요.',
           en: 'Reveal the right kiosk group header at runtime via setGroupOptions.'
-        },
-        check: ctx => {
-          const g = ctx.layoutState
-            ? findGroupInNode(ctx.layoutState.rootGrid, 'hl-kiosk-group')
-            : null;
-          return Boolean(g && g.showHeader !== false);
         }
       },
       {
@@ -833,12 +738,6 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         text: {
           ko: '우측 그룹의 잠금(locked)을 해제한 뒤 좌측 탭을 드래그하여 병합해 보세요.',
           en: 'Unlock the right group so tabs can be dropped or split freely.'
-        },
-        check: ctx => {
-          const g = ctx.layoutState
-            ? findGroupInNode(ctx.layoutState.rootGrid, 'hl-kiosk-group')
-            : null;
-          return Boolean(g && g.locked === false);
         }
       }
     ],
@@ -888,16 +787,14 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         text: {
           ko: '워크벤치 내장 TopBar 메뉴 또는 커스텀 버튼으로 Zen 최대화를 실행해 보세요.',
           en: 'Trigger Zen Mode maximize from the workbench TopBar or quick action.'
-        },
-        check: ctx => Boolean(ctx.layoutState?.maximizedGroupId)
+        }
       },
       {
         id: 'q9-theme',
         text: {
           ko: '워크벤치 TopBar 우측의 테마 아이콘을 클릭해 Light/Dark 테마를 전환해 보세요.',
           en: 'Toggle Light/Dark theme from the built-in TopBar theme button.'
-        },
-        check: ctx => Boolean(ctx.layoutState && ctx.layoutState.themeId !== 'dark')
+        }
       }
     ],
     quickActions: [
@@ -938,21 +835,14 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         text: {
           ko: 'Ctrl+K(또는 상단 검색바/버튼)를 눌러 커맨드 팔레트를 열어 보세요.',
           en: 'Open the Command Palette via Ctrl+K, TopBar search, or the button.'
-        },
-        check: ctx => ctx.quickActionIdsTriggered.has('cmd-open')
+        }
       },
       {
         id: 'q10-switch-preset',
         text: {
           ko: '팔레트나 상단 Layout 메뉴에서 다른 레이아웃 프리셋을 선택해 전환해 보세요.',
           en: 'Apply a workspace preset from the Command Palette or Layout menu.'
-        },
-        check: ctx =>
-          Boolean(
-            ctx.initialLayoutSig &&
-              ctx.currentLayoutSig &&
-              ctx.initialLayoutSig !== ctx.currentLayoutSig
-          )
+        }
       }
     ],
     quickActions: [
@@ -988,17 +878,14 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         text: {
           ko: '좌측 탭을 드래그해 우측 그룹의 5-Zone 나침반(상/하/좌/우/중앙)에 드롭해 보세요.',
           en: 'Drag a tab from the left group onto the right 5-Zone Compass HUD.'
-        },
-        check: ctx => ctx.layoutChangeCount > 0 && !ctx.quickActionIdsTriggered.has('cmp-swap')
+        }
       },
       {
         id: 'q11-swap',
         text: {
           ko: '그룹 헤더 여백을 반대편으로 드래그하거나 swapGroups 액션으로 두 그룹을 맞바꿔 보세요.',
           en: 'Swap both groups via header drag-drop or swapGroups().'
-        },
-        check: ctx =>
-          ctx.quickActionIdsTriggered.has('cmp-swap') || ctx.layoutChangeCount >= 2
+        }
       }
     ],
     quickActions: [
@@ -1039,19 +926,13 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         text: {
           ko: '좌측 파일 목록을 단일 클릭해 이탤릭 프리뷰 탭이 한 자리에서 교체되는지 확인해 보세요.',
           en: 'Single-click files in the tree to see the italic preview slot get reused.'
-        },
-        check: ctx => ctx.layoutChangeCount > 0
+        }
       },
       {
         id: 'q12-promote',
         text: {
           ko: '이탤릭 프리뷰 탭을 더블클릭하거나 승격 버튼을 눌러 정규 탭으로 고정해 보세요.',
           en: 'Double-click the italic preview tab or click Promote to keep it open.'
-        },
-        check: ctx => {
-          const rv = ctx.layoutState?.runtimeViews;
-          if (!rv) return false;
-          return Object.values(rv).some(p => p && p.preview === false);
         }
       }
     ],
@@ -1091,11 +972,6 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         text: {
           ko: '탭을 클릭한 뒤 F2 키(또는 더블클릭/액션 버튼)로 탭 이름을 변경해 보세요.',
           en: 'Rename a tab via F2, double-click, or the programmatic rename button.'
-        },
-        check: ctx => {
-          const rv = ctx.layoutState?.runtimeViews;
-          if (!rv) return false;
-          return Object.values(rv).some(p => Boolean(p?.title));
         }
       }
     ],
@@ -1131,11 +1007,6 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         text: {
           ko: '일반 탭을 우클릭해 고정(Pin)하거나 아래 버튼으로 togglePinView를 실행해 보세요.',
           en: 'Right-click a tab to Pin/Unpin it, or trigger togglePinView below.'
-        },
-        check: ctx => {
-          const rv = ctx.layoutState?.runtimeViews;
-          if (!rv) return false;
-          return Object.values(rv).some(p => typeof p?.pinned === 'boolean');
         }
       }
     ],
@@ -1171,18 +1042,14 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         text: {
           ko: '미저장 상태(●)인 문서 탭을 저장 완료(dirty: false) 상태로 전환해 보세요.',
           en: 'Mark the dirty document tab as saved (dirty: false).'
-        },
-        check: ctx =>
-          ctx.layoutState?.runtimeViews?.['dirty-doc']?.dirty === false
+        }
       },
       {
         id: 'q15-badge',
         text: {
           ko: 'Diagnostics 탭의 배지 카운트를 런타임에 변경해 보세요.',
           en: 'Update the notification badge count on the Diagnostics tab.'
-        },
-        check: ctx =>
-          ctx.layoutState?.runtimeViews?.['dirty-problems']?.badge !== undefined
+        }
       }
     ],
     quickActions: [
@@ -1223,12 +1090,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         text: {
           ko: 'Unsaved_Draft.ts 탭의 × 버튼을 눌러 비동기 보호 모달을 띄운 뒤 닫기를 승인해 보세요.',
           en: 'Click × on Unsaved_Draft.ts to open the async confirmation modal and confirm.'
-        },
-        check: ctx =>
-          Boolean(
-            ctx.layoutState &&
-              countAllViewsInTree(ctx.layoutState.rootGrid) < 2
-          )
+        }
       }
     ],
     quickActions: [
@@ -1263,12 +1125,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         text: {
           ko: '저장된 탭만 일괄 닫기(closeSavedViews)를 실행해 고정 탭과 dirty 탭만 남는지 확인해 보세요.',
           en: 'Run closeSavedViews to see pinned and dirty tabs stay protected.'
-        },
-        check: ctx =>
-          Boolean(
-            ctx.layoutState &&
-              countAllViewsInTree(ctx.layoutState.rootGrid) <= 3
-          )
+        }
       }
     ],
     quickActions: [
@@ -1310,8 +1167,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         text: {
           ko: '상단 커스텀 탭들을 클릭해 전환하거나 분할하여 커스텀 인디케이터 동작을 확인해 보세요.',
           en: 'Switch or split the custom-rendered tabs to inspect active indicator states.'
-        },
-        check: ctx => ctx.layoutChangeCount > 0
+        }
       }
     ],
     quickActions: [
@@ -1346,8 +1202,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         text: {
           ko: '그룹 헤더 우측의 커스텀 버튼이나 탭 우클릭 메뉴의 커스텀 액션을 실행해 보세요.',
           en: 'Click the custom button in the group header or run a custom right-click menu item.'
-        },
-        check: ctx => ctx.layoutChangeCount > 0
+        }
       }
     ],
     quickActions: [
@@ -1382,16 +1237,14 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         text: {
           ko: '외부 호스트 툴바 버튼을 눌러 포커스 이동 또는 인접 그룹으로 탭 이동을 실행해 보세요.',
           en: 'Use the host toolbar to move focus or send the active tab to an adjacent group.'
-        },
-        check: ctx => ctx.layoutChangeCount > 0
+        }
       },
       {
         id: 'q20-zen',
         text: {
           ko: '현재 활성 그룹을 전체 스테이지로 Zen 최대화(toggleMaximizeGroup)해 보세요.',
           en: 'Maximize the active group into Zen Mode (toggleMaximizeGroup).'
-        },
-        check: ctx => Boolean(ctx.layoutState?.maximizedGroupId)
+        }
       }
     ],
     quickActions: [
@@ -1432,12 +1285,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         text: {
           ko: '탭 생성 버튼을 클릭해 새로운 파라미터 탭 인스턴스를 2개 이상 만들어 보세요.',
           en: 'Create 2 or more parameterized dynamic tab instances.'
-        },
-        check: ctx =>
-          Boolean(
-            ctx.layoutState &&
-              countAllViewsInTree(ctx.layoutState.rootGrid) >= 4
-          )
+        }
       }
     ],
     quickActions: [
@@ -1482,12 +1330,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         text: {
           ko: '좌측 Keep-Alive 탭에 텍스트를 입력한 뒤 우측 그룹이나 플로팅 창으로 옮겨 Mount #1이 유지되는지 확인해 보세요.',
           en: 'Move or float the Keep-Alive tab and verify its timer/input state never resets.'
-        },
-        check: ctx =>
-          Boolean(
-            (ctx.layoutState?.floatingGroups?.length ?? 0) > 0 ||
-              ctx.layoutChangeCount > 0
-          )
+        }
       }
     ],
     quickActions: [
@@ -1528,21 +1371,14 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         text: {
           ko: '탭을 Alt+드래그하거나 버튼을 눌러 플로팅 윈도우를 띄워 보세요.',
           en: 'Alt+Drag a tab or click Float to detach a floating window.'
-        },
-        check: ctx => (ctx.layoutState?.floatingGroups?.length ?? 0) > 0
+        }
       },
       {
         id: 'q23-rollup',
         text: {
           ko: '플로팅 윈도우 상단 헤더의 접기(Roll-up) 또는 최대화 버튼을 눌러 보세요.',
           en: 'Roll-up (collapse) or maximize an active floating window.'
-        },
-        check: ctx =>
-          Boolean(
-            ctx.layoutState?.floatingGroups?.some(
-              fg => fg.collapsed || fg.maximized
-            )
-          )
+        }
       }
     ],
     quickActions: [
@@ -1592,10 +1428,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         text: {
           ko: '단일 탭 또는 우측 멀티탭 그룹을 별도 OS 브라우저 창으로 팝아웃해 보세요.',
           en: 'Pop out a single tab or the multi-tab side group into an OS window.'
-        },
-        check: ctx =>
-          Boolean(ctx.controller && ctx.controller.getPopoutViewIds().length > 0) ||
-          ctx.quickActionIdsTriggered.has('pop-group')
+        }
       }
     ],
     quickActions: [
@@ -1639,8 +1472,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         text: {
           ko: '분할선을 드래그하거나 탭을 분할한 뒤 상단 Remount 버튼으로 새로고침 복원을 확인해 보세요.',
           en: 'Resize or split panels, then click Remount in the simulator bar to test reload persistence.'
-        },
-        check: ctx => ctx.resizeCount > 0 || ctx.layoutChangeCount > 0
+        }
       }
     ],
     quickActions: [
@@ -1675,8 +1507,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         text: {
           ko: '패널 내부의 Export JSON으로 스냅샷을 저장한 뒤 레이아웃을 변형하고 Import JSON으로 복원해 보세요.',
           en: 'Export JSON inside the panel, rearrange the layout, and restore via Import JSON.'
-        },
-        check: ctx => ctx.layoutChangeCount > 0 || ctx.resizeCount > 0
+        }
       }
     ],
     quickActions: [
@@ -1717,16 +1548,14 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         text: {
           ko: '패널을 분할하거나 접어 히스토리를 생성해 보세요 (canUndoLayout = true).',
           en: 'Split or collapse a group to push a snapshot onto the history stack.'
-        },
-        check: ctx => Boolean(ctx.controller?.canUndoLayout())
+        }
       },
       {
         id: 'q27-undo',
         text: {
           ko: 'Alt+Z 또는 Undo 버튼을 눌러 직전 레이아웃 상태로 되돌려 보세요 (canRedoLayout = true).',
           en: 'Press Alt+Z or click Undo to revert the layout (canRedoLayout = true).'
-        },
-        check: ctx => Boolean(ctx.controller?.canRedoLayout())
+        }
       }
     ],
     quickActions: [
@@ -1773,9 +1602,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         text: {
           ko: '시뮬레이터 바에서 840px 또는 620px 프리셋을 눌러 사이드바가 자동 접히는지 확인해 보세요.',
           en: 'Select 840px or 620px in the width simulator bar to trigger auto-collapse.'
-        },
-        check: ctx =>
-          Boolean(ctx.layoutState && hasAnyCollapsedGroup(ctx.layoutState.rootGrid))
+        }
       }
     ],
     quickActions: []
@@ -1803,16 +1630,14 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         text: {
           ko: 'Light 테마로 전환해 모든 패널과 쉘 바가 즉시 밝은 테마로 바뀌는지 확인해 보세요.',
           en: 'Switch to the Light theme and verify all panels and chrome adapt immediately.'
-        },
-        check: ctx => ctx.layoutState?.themeId === 'light'
+        }
       },
       {
         id: 'q29-locale',
         text: {
           ko: '로케일을 EN으로 바꾼 뒤 탭을 우클릭하여 컨텍스트 메뉴 언어를 확인해 보세요.',
           en: 'Switch workbench locale to EN and right-click any tab to inspect localized menus.'
-        },
-        check: ctx => ctx.controller?.getLocale() === 'en'
+        }
       }
     ],
     quickActions: [
@@ -1859,8 +1684,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         text: {
           ko: '분할선(Sash)을 드래그하거나 클릭 후 화살표 키(←/→/↑/↓)를 눌러 120fps 리사이즈 스트림을 발생시켜 보세요.',
           en: 'Drag a sash or press Arrow keys on a focused sash to stream 120fps onViewResize events.'
-        },
-        check: ctx => ctx.resizeCount > 0
+        }
       }
     ],
     quickActions: [

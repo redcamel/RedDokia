@@ -78,16 +78,6 @@ pre {
   flex-shrink: 0;
 }
 
-.pg-quest-icon-done {
-  flex-shrink: 0;
-  color: #34D399;
-}
-
-.pg-quest-icon-idle {
-  flex-shrink: 0;
-  color: #7C869B;
-}
-
 .pg-hide-xs {
   display: none;
 }
@@ -365,39 +355,87 @@ button:disabled,
 }
 
 .pg-fw-switch {
-  height: 34px;
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 2px;
-  padding: 2px;
-  border-radius: 8px;
-  background-color: #161A24;
-  border: 1px solid #282E3E;
+  gap: 6px;
   flex-shrink: 0;
 }
 
 .pg-fw-btn {
-  height: 28px;
-  padding: 0 10px;
-  border-radius: 6px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 7px;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 12px;
+  gap: 6.5px;
+  font-size: 12.5px;
   font-weight: 600;
-  color: #9DA6BA;
-  transition: all 0.14s ease;
+  color: #D2DAE9;
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 1px 2px rgba(0, 0, 0, 0.24);
+  cursor: pointer;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease,
+    box-shadow 0.14s ease,
+    transform 0.1s ease;
 }
 
 .pg-fw-btn:hover {
-  color: #F0F3FA;
-  background-color: rgba(255, 255, 255, 0.04);
+  color: #FFFFFF;
+  background-color: rgba(255, 255, 255, 0.11);
+  border-color: rgba(253, 180, 141, 0.48);
+  transform: translateY(-1px);
+}
+
+.pg-fw-btn:active {
+  transform: translateY(0) scale(0.97);
 }
 
 .pg-fw-btn-active {
-  background-color: #232C43;
+  background: linear-gradient(
+    180deg,
+    rgba(253, 180, 141, 0.22) 0%,
+    rgba(253, 180, 141, 0.1) 100%
+  );
+  border-color: rgba(253, 180, 141, 0.72);
   color: #FFFFFF;
-  box-shadow: inset 0 0 0 1px rgba(253, 180, 141, 0.48), 0 1px 3px rgba(0, 0, 0, 0.3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 2px 10px rgba(253, 180, 141, 0.18);
+}
+
+.pg-fw-btn-active:hover {
+  background: linear-gradient(
+    180deg,
+    rgba(253, 180, 141, 0.28) 0%,
+    rgba(253, 180, 141, 0.14) 100%
+  );
+  border-color: rgba(253, 180, 141, 0.88);
+}
+
+.pg-fw-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.2);
+  transition:
+    background-color 0.14s ease,
+    box-shadow 0.14s ease;
+}
+
+.pg-fw-btn:hover .pg-fw-dot {
+  background-color: rgba(253, 180, 141, 0.7);
+}
+
+.pg-fw-btn-active .pg-fw-dot {
+  background-color: #34D399;
+  box-shadow: 0 0 6px rgba(52, 211, 153, 0.85);
 }
 
 .pg-lang-switch {
@@ -1117,21 +1155,6 @@ button:disabled,
   flex-shrink: 0;
 }
 
-.pg-guide-progress-inline {
-  font-family: var(--pg-font-mono);
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #B8C2D4;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-variant-numeric: tabular-nums;
-}
-
-.pg-guide-progress-inline-done {
-  color: #6EE7B7;
-}
-
 .pg-guide-grid {
   padding: 16px 18px 16px 20px;
   display: grid;
@@ -1221,6 +1244,16 @@ button:disabled,
   color: #5C657A;
 }
 
+.pg-guide-fw-row {
+  margin-top: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--pg-font-mono);
+  font-size: 12.5px;
+}
+
 .pg-guide-col-interactive {
   display: flex;
   flex-direction: column;
@@ -1255,10 +1288,6 @@ button:disabled,
   letter-spacing: 0.01em;
   color: #9AA4BA;
   font-variant-numeric: tabular-nums;
-}
-
-.pg-guide-mission-label-done {
-  color: #6EE7B7;
 }
 
 .pg-guide-util-btns {
@@ -1311,38 +1340,31 @@ button:disabled,
 .pg-guide-quest-list {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 5px;
 }
 
 .pg-guide-quest-row {
-  padding: 4px 6px;
-  margin: 0 -6px;
-  border-radius: 6px;
-  background: transparent;
-  border: none;
+  padding: 2px 0;
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: 9px;
   text-align: left;
-  transition: background-color 0.14s ease;
 }
 
-.pg-guide-quest-row:hover {
-  background-color: rgba(255, 255, 255, 0.055);
-}
-
-.pg-guide-quest-row svg {
-  margin-top: 3px;
+.pg-quest-dot {
+  width: 6px;
+  height: 6px;
+  margin-top: 7px;
+  border-radius: 50%;
+  background-color: #fdb48d;
+  opacity: 0.78;
+  flex-shrink: 0;
 }
 
 .pg-guide-quest-text {
   font-size: 13.5px;
   line-height: 1.5;
   color: #E2E8F3;
-}
-
-.pg-guide-quest-row-done .pg-guide-quest-text {
-  color: #A7F3D0;
 }
 
 .pg-guide-actions {
