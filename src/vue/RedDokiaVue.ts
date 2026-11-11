@@ -20,7 +20,7 @@ import type {
   RedDokiaViewRenderProps,
   RedDokiaViewSpec,
 } from '../core/types';
-import { RedDokiaEngine } from '../vanilla/RedDokiaEngine';
+import { RedDokiaEngine } from '../core/RedDokiaEngine';
 
 /**
  * Props accepted by the Vue `<RedDokia />` and `<RedDokiaGrid />` components.

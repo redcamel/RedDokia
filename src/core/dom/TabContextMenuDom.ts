@@ -1,4 +1,4 @@
-import { createSvgIconElement } from '../../core/icons/svgRegistry';
+import { createSvgIconElement } from '../icons/svgRegistry';
 import type { RedDokiaStore } from '../RedDokiaStore';
 import { type CustomIconBridge, renderIconIntoDom } from './domUtils';
 

@@ -1,10 +1,10 @@
-import { createSvgIconElement } from '../../core/icons/svgRegistry';
-import { syncTabListScrollIndicators } from '../../core/tabScrollErgonomics';
+import { createSvgIconElement } from '../icons/svgRegistry';
+import { syncTabListScrollIndicators } from '../tabScrollErgonomics';
 import type {
   FloatingResizeDirection,
   RedDokiaFloatingGroup,
   RedDokiaTabRenderProps,
-} from '../../core/types';
+} from '../types';
 import type { RedDokiaStore } from '../RedDokiaStore';
 import type { DockDragManager } from '../interactions/DockDragManager';
 import type { FloatingWindowManager } from '../interactions/FloatingWindowManager';

@@ -28,3 +28,5 @@ export * from './sashResizeController';
 export * from './layoutHistory';
 export * from './responsiveCollapse';
 export * from './tabScrollErgonomics';
+export { RedDokiaEngine, type RedDokiaAdapterBridge } from './RedDokiaEngine';
+export { RedDokiaStore } from './RedDokiaStore';

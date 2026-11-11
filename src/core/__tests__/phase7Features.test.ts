@@ -17,7 +17,7 @@ import {
   createSerializedSnapshotJson,
   parseAndReconcileSnapshot
 } from '../snapshotSerializer';
-import { normalizeFloatingZOrders } from '../../vanilla/interactions/floatingUtils';
+import { normalizeFloatingZOrders } from '../interactions/floatingUtils';
 import type {
   GroupNode,
   RedDokiaFloatingGroup,

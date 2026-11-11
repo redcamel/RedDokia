@@ -1,5 +1,5 @@
-import { createSvgIconElement } from '../../core/icons/svgRegistry';
-import type { DockZone, SolvedGeometry } from '../../core/types';
+import { createSvgIconElement } from '../icons/svgRegistry';
+import type { DockZone, SolvedGeometry } from '../types';
 import type { RedDokiaStore } from '../RedDokiaStore';
 import type { ActiveDragSessionState } from '../interactions/DockDragManager';
 

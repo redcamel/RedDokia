@@ -1,7 +1,7 @@
 import type {
   FloatingResizeDirection,
   RedDokiaFloatingGroup,
-} from '../../core/types';
+} from '../types';
 import type { RedDokiaStore } from '../RedDokiaStore';
 import {
   computeMagneticFloatingSnap,

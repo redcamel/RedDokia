@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { reconcilePopoutWindowsWithLayout } from '../../vanilla/interactions/floatingUtils';
+import { reconcilePopoutWindowsWithLayout } from '../interactions/floatingUtils';
 import { compileLayoutSchema, openViewInDocumentGroupInTree } from '../treeOps';
 import { LayoutHistoryManager } from '../layoutHistory';
-import { formatPopoutStatusLabel } from '../../vanilla/dom/StatusBarDom';
+import { formatPopoutStatusLabel } from '../dom/StatusBarDom';
 import type {
   RedDokiaFloatingGroup,
   RedDokiaLayoutSchema,

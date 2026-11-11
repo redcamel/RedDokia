@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { removeViewFromPopoutWindows } from '../../vanilla/interactions/floatingUtils';
+import { removeViewFromPopoutWindows } from '../interactions/floatingUtils';
 import { pruneClosedDynamicViews } from '../snapshotSerializer';
 import { compileLayoutSchema } from '../treeOps';
-import { buildTabContextMenuItems } from '../../vanilla/dom/TabContextMenuDom';
-import { RedDokiaStore } from '../../vanilla/RedDokiaStore';
+import { buildTabContextMenuItems } from '../dom/TabContextMenuDom';
+import { RedDokiaStore } from '../RedDokiaStore';
 import type {
   RedDokiaLayoutSchema,
   RedDokiaPopoutWindow

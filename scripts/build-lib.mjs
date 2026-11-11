@@ -44,32 +44,6 @@ async function buildAllEntries() {
     },
   });
 
-  // 3. Vanilla entry (`reddokia/vanilla` — Zero external dependencies, Pure ESM)
-  await build({
-    configFile: false,
-    root: rootDir,
-    build: {
-      outDir: 'dist',
-      emptyOutDir: false,
-      lib: {
-        entry: path.resolve(rootDir, 'src/vanilla/index.ts'),
-        formats: ['es'],
-        fileName: () => 'vanilla.js',
-      },
-      rollupOptions: {
-        external: [],
-        output: {
-          assetFileNames: (assetInfo) => {
-            if (assetInfo.name && assetInfo.name.endsWith('.css')) {
-              return 'style.css';
-            }
-            return assetInfo.name || 'assets/[name]-[hash][extname]';
-          },
-        },
-      },
-    },
-  });
-
   // 3. Vue 3 entry (`reddokia/vue` — External 'vue' peer dependency, Pure ESM)
   await build({
     configFile: false,

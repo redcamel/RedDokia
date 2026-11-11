@@ -1,11 +1,11 @@
-import { createSvgIconElement } from '../../core/icons/svgRegistry';
-import { syncTabListScrollIndicators } from '../../core/tabScrollErgonomics';
+import { createSvgIconElement } from '../icons/svgRegistry';
+import { syncTabListScrollIndicators } from '../tabScrollErgonomics';
 import type {
   GroupGeometry,
   RedDokiaGroupHeaderActionsProps,
   RedDokiaTabRenderProps,
   SolvedGeometry,
-} from '../../core/types';
+} from '../types';
 import {
   activateViewInGroupInTree,
   type RedDokiaStore,

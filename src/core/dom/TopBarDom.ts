@@ -1,4 +1,4 @@
-import { createSvgIconElement } from '../../core/icons/svgRegistry';
+import { createSvgIconElement } from '../icons/svgRegistry';
 import {
   findGroupOfViewInTree,
   type RedDokiaStore,

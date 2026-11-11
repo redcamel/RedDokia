@@ -1,4 +1,4 @@
-import type { RedDokiaCommandItem } from '../../core/types';
+import type { RedDokiaCommandItem } from '../types';
 import type { RedDokiaStore } from '../RedDokiaStore';
 
 /**

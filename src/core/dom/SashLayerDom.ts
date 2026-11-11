@@ -2,7 +2,7 @@ import type {
   SashGeometry,
   SashIntersectionGeometry,
   SolvedGeometry,
-} from '../../core/types';
+} from '../types';
 import type { RedDokiaStore } from '../RedDokiaStore';
 import type { SashResizeManager } from '../interactions/SashResizeManager';
 

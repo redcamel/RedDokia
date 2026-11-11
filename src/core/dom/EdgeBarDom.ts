@@ -1,4 +1,4 @@
-import type { EdgeSlot, GroupNode } from '../../core/types';
+import type { EdgeSlot, GroupNode } from '../types';
 import type { RedDokiaStore } from '../RedDokiaStore';
 import type { DockDragManager } from '../interactions/DockDragManager';
 import { type CustomIconBridge, renderIconIntoDom } from './domUtils';

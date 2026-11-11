@@ -12,7 +12,7 @@ import {
   mountSvelteViewComponent,
   normalizeSvelteViews,
 } from '../RedDokiaSvelte';
-import { RedDokiaStore } from '../../vanilla/RedDokiaStore';
+import { RedDokiaStore } from '../../core/RedDokiaStore';
 
 class MockSvelte4ViewComponent {
   public target: any;

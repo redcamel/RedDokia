@@ -1,20 +1,20 @@
 import {
   createSolvedGeometryBuffer,
   solveLayoutGeometry,
-} from '../core/geometrySolver';
+} from './geometrySolver';
 import {
   LayoutHistoryManager,
   isStructuralLayoutChange,
-} from '../core/layoutHistory';
+} from './layoutHistory';
 import {
   type AutoCollapseTarget,
   evaluateResponsiveCollapse,
-} from '../core/responsiveCollapse';
+} from './responsiveCollapse';
 import {
   createSerializedSnapshotJson,
   parseAndReconcileSnapshot,
   pruneClosedDynamicViews,
-} from '../core/snapshotSerializer';
+} from './snapshotSerializer';
 import {
   activateOrToggleEdgeViewInTree,
   cloneLayoutTree,
@@ -37,9 +37,9 @@ import {
   swapGroupsInTree,
   toggleEdgeSlotInTree,
   toggleNodeCollapseInTree,
-} from '../core/treeOps';
-import { resolveRedDokiaLocale } from '../core/locales';
-import { DEFAULT_THEME_ID, REDDOKIA_THEMES } from '../core/themes';
+} from './treeOps';
+import { resolveRedDokiaLocale } from './locales';
+import { DEFAULT_THEME_ID, REDDOKIA_THEMES } from './themes';
 import type {
   DockZone,
   EdgeGroupsScanResult,
@@ -62,7 +62,7 @@ import type {
   RedDokiaViewSpec,
   SolvedGeometry,
   SplitNode,
-} from '../core/types';
+} from './types';
 import {
   normalizeFloatingZOrders,
   reconcilePopoutWindowsWithLayout,

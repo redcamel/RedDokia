@@ -8,7 +8,7 @@ import type {
   RedDokiaViewRenderProps,
   RedDokiaViewSpec,
 } from '../core/types';
-import { RedDokiaEngine } from '../vanilla/RedDokiaEngine';
+import { RedDokiaEngine } from '../core/RedDokiaEngine';
 
 /**
  * Props accepted by the Svelte `<RedDokia />` component and `use:redDokia` action.

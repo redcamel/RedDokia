@@ -1,8 +1,8 @@
 import {
   createDockHitTargetBuffer,
   hitTestDockTarget,
-} from '../../core/hitTester';
-import { applyTabDragEdgeAutoScroll } from '../../core/tabScrollErgonomics';
+} from '../hitTester';
+import { applyTabDragEdgeAutoScroll } from '../tabScrollErgonomics';
 import {
   closeViewByIdInTree,
   dockGroupToRootEdgeInTree,
@@ -12,8 +12,8 @@ import {
   dockViewToTargetInTree,
   reorderGroupViewInTree,
   swapGroupsInTree,
-} from '../../core/treeOps';
-import type { DockHitTarget, EdgeSlot } from '../../core/types';
+} from '../treeOps';
+import type { DockHitTarget, EdgeSlot } from '../types';
 import {
   findGroupByIdInTree,
   type RedDokiaStore,

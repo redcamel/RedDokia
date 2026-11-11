@@ -1,9 +1,9 @@
-import { createSvgIconElement } from '../../core/icons/svgRegistry';
+import { createSvgIconElement } from '../icons/svgRegistry';
 import {
   REDDOKIA_STYLE_ELEMENT_ID,
   ensureRedDokiaStyles,
-} from '../../core/styles/ensureRedDokiaStyles';
-import type { RedDokiaPopoutWindow } from '../../core/types';
+} from '../styles/ensureRedDokiaStyles';
+import type { RedDokiaPopoutWindow } from '../types';
 import type { RedDokiaStore } from '../RedDokiaStore';
 import { applyThemeCssVars, safeMoveElement } from './domUtils';
 

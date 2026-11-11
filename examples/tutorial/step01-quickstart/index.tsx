@@ -94,7 +94,7 @@ export function Step01QuickstartExample({
       });
     } else {
       void Promise.all([
-        import('reddokia/vanilla'),
+        import('reddokia'),
         import('./frameworks/vanilla/viewsSchema'),
       ]).then(([{ createRedDokia }, { step01ViewsSchema }]) => {
         if (cancelled) return;

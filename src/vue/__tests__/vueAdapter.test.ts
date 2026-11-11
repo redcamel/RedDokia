@@ -28,7 +28,7 @@ import {
   normalizeVueViews,
 } from '../RedDokiaVue';
 import type { RedDokiaViewSchema } from '../../core';
-import { RedDokiaStore } from '../../vanilla/RedDokiaStore';
+import { RedDokiaStore } from '../../core/RedDokiaStore';
 
 describe('reddokia/vue official adapter', () => {
   it('distinguishes Vue component definitions from 2-arg Vanilla mount callbacks', () => {

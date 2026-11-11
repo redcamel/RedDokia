@@ -4,12 +4,12 @@ import {
   isValidViewIconValue,
   REDDOKIA_SVG_ICONS,
   REDDOKIA_VIEW_ICON_NAMES,
-} from '../../core/icons/svgRegistry';
+} from '../icons/svgRegistry';
 import {
   createRedDokia,
   createRedDokiaGrid,
   RedDokiaVanilla,
-} from '../../vanilla';
+} from '../../index';
 import { RedDokiaStore } from '../RedDokiaStore';
 
 describe('Universal Vanilla Engine & Headless Store (reddokia/vanilla)', () => {
@@ -187,17 +187,16 @@ describe('Universal Vanilla Engine & Headless Store (reddokia/vanilla)', () => {
     expect(leftGrp?.activeViewId).toBe('qs_live_bounds');
   });
 
-  it('guarantees zero react, react-dom, and lucide-react runtime imports in dist/reddokia.js, dist/vanilla.js, and dist/core.js', async () => {
+  it('guarantees zero react, react-dom, and lucide-react runtime imports in dist/reddokia.js and dist/core.js', async () => {
     const fsModuleName = 'fs';
     const fs = (await import(/* @vite-ignore */ fsModuleName)) as {
       existsSync: (p: string) => boolean;
       readFileSync: (p: string, enc: string) => string;
     };
     const distRoot = 'dist/reddokia.js';
-    const distVanilla = 'dist/vanilla.js';
     const distCore = 'dist/core.js';
 
-    for (const target of [distRoot, distVanilla, distCore]) {
+    for (const target of [distRoot, distCore]) {
       if (fs.existsSync(target)) {
         const code = fs.readFileSync(target, 'utf8');
         expect(code).not.toMatch(/from\s+['"]react['"]/);

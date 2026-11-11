@@ -1,11 +1,11 @@
-import { resolveNextActiveViewByMru } from '../../core/treeOps';
+import { resolveNextActiveViewByMru } from '../treeOps';
 import type {
   LayoutNode,
   RedDokiaFloatingGroup,
   RedDokiaLayoutState,
   RedDokiaPopoutWindow,
   SplitNode,
-} from '../../core/types';
+} from '../types';
 
 /**
  * Input options for magnetic floating window snapping calculation.

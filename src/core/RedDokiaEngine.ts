@@ -5,7 +5,7 @@ import type {
   RedDokiaViewLifecycle,
   RedDokiaViewMountHandler,
   RedDokiaViewRenderProps,
-} from '../core/types';
+} from './types';
 import { RedDokiaStore } from './RedDokiaStore';
 import { CommandPaletteDom } from './dom/CommandPaletteDom';
 import { DockOverlaysDom } from './dom/DockOverlaysDom';

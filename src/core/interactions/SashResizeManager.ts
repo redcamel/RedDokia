@@ -2,18 +2,18 @@ import {
   type PreparedSashAxisSession,
   applySashAxisDelta,
   prepareSashAxisSession,
-} from '../../core/sashResizeController';
+} from '../sashResizeController';
 import {
   cloneLayoutTree,
   equalizeSplitChildrenInTree,
-} from '../../core/treeOps';
+} from '../treeOps';
 import type {
   RedDokiaLayoutState,
   SashGeometry,
   SashIntersectionGeometry,
   SolvedGeometry,
   SplitNode,
-} from '../../core/types';
+} from '../types';
 import type { RedDokiaStore } from '../RedDokiaStore';
 
 /**

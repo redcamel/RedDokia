@@ -1,5 +1,5 @@
-import { createSvgIconElement } from '../../core/icons/svgRegistry';
-import type { RedDokiaCommandItem } from '../../core/types';
+import { createSvgIconElement } from '../icons/svgRegistry';
+import type { RedDokiaCommandItem } from '../types';
 import type { RedDokiaStore } from '../RedDokiaStore';
 import { buildWorkbenchCommands } from '../interactions/CommandRegistry';
 import { type CustomIconBridge, renderIconIntoDom } from './domUtils';

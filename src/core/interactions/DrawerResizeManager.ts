@@ -1,5 +1,5 @@
-import { cloneLayoutTree } from '../../core/treeOps';
-import type { EdgeSlot, GroupGeometry, LayoutNode } from '../../core/types';
+import { cloneLayoutTree } from '../treeOps';
+import type { EdgeSlot, GroupGeometry, LayoutNode } from '../types';
 import type { RedDokiaStore } from '../RedDokiaStore';
 
 /**

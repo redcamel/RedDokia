@@ -1,8 +1,8 @@
 import {
   createSvgIconElement,
   isValidViewIconValue,
-} from '../../core/icons/svgRegistry';
-import type { RedDokiaTheme } from '../../core/types';
+} from '../icons/svgRegistry';
+import type { RedDokiaTheme } from '../types';
 
 /**
  * Optional adapter callback allowing host frameworks (e.g. React) to render custom framework icon nodes into a DOM slot.

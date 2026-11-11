@@ -1,5 +1,5 @@
-import { createSvgIconElement } from '../../core/icons/svgRegistry';
-import type { RedDokiaPopoutWindow, RedDokiaViewSpec } from '../../core/types';
+import { createSvgIconElement } from '../icons/svgRegistry';
+import type { RedDokiaPopoutWindow, RedDokiaViewSpec } from '../types';
 import type { RedDokiaStore } from '../RedDokiaStore';
 import type { DockDragManager } from '../interactions/DockDragManager';
 import { type CustomIconBridge, renderIconIntoDom } from './domUtils';

@@ -9,14 +9,10 @@
 
 import '../core/styles/reddokia-lib.css';
 import { ensureRedDokiaStyles } from '../core/styles/ensureRedDokiaStyles';
-import { RedDokia } from './RedDokia';
+import { RedDokia, RedDokiaGrid, type RedDokiaGridProps } from './RedDokiaReact';
 
 ensureRedDokiaStyles();
 
 export { ViewIcon, type ViewIconProps } from './ViewIcon';
-export { RedDokia };
-export {
-  RedDokiaGrid,
-  type RedDokiaGridProps,
-} from './RedDokiaGrid';
+export { RedDokia, RedDokiaGrid, type RedDokiaGridProps };
 export * from '../core/publicApi';
