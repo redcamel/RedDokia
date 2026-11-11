@@ -7,18 +7,18 @@ import React, {
   useState,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { ensureRedDokiaStyles } from '../../core/styles/ensureRedDokiaStyles';
+import { ensureRedDokiaStyles } from '../core/styles/ensureRedDokiaStyles';
 import type {
   RedDokiaController,
+  RedDokiaOptions,
   RedDokiaProps,
   RedDokiaTabRenderProps,
-  RedDokiaVanillaOptions,
-  RedDokiaVanillaViewLifecycle,
+  RedDokiaViewLifecycle,
   RedDokiaViewMountHandler,
   RedDokiaViewRenderProps,
-} from '../../core/types';
-import { RedDokiaEngine } from '../../vanilla/RedDokiaEngine';
-import { RedDokiaStore } from '../../vanilla/RedDokiaStore';
+} from '../core/types';
+import { RedDokiaEngine } from '../vanilla/RedDokiaEngine';
+import { RedDokiaStore } from '../vanilla/RedDokiaStore';
 import { ViewIcon } from './ViewIcon';
 
 // Isolates hook state inside render-callback views across layout updates
@@ -33,13 +33,13 @@ const TabRenderHost: React.FC<{
   tabProps: RedDokiaTabRenderProps;
 }> = ({ renderTab, tabProps }) => <>{renderTab(tabProps)}</>;
 
-// Hosts framework-agnostic Vanilla DOM mount(container, props) views inside React portals
+// Hosts framework-agnostic DOM mount(container, props) views inside React portals
 const ViewMountHost: React.FC<{
   mountFn: RedDokiaViewMountHandler<any>;
   renderProps: any;
 }> = ({ mountFn, renderProps }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const lifecycleRef = useRef<RedDokiaVanillaViewLifecycle<any> | null>(null);
+  const lifecycleRef = useRef<RedDokiaViewLifecycle<any> | null>(null);
   const latestPropsRef = useRef(renderProps);
   latestPropsRef.current = renderProps;
 
@@ -112,7 +112,7 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
 
     const [, setSyncTick] = useState(0);
 
-    const buildEngineOptions = (p: RedDokiaProps): RedDokiaVanillaOptions => ({
+    const buildEngineOptions = (p: RedDokiaProps): RedDokiaOptions => ({
       views: p.views,
       defaultLayout: p.defaultLayout,
       defaultThemeId: p.defaultThemeId,
@@ -138,13 +138,12 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
       edgeDrawerSlots: p.edgeDrawerSlots,
       className: p.className,
       style: p.style,
-      mountTab: (p as Partial<RedDokiaVanillaOptions>).mountTab,
-      mountGroupHeaderActions: (p as Partial<RedDokiaVanillaOptions>)
+      mountTab: (p as Partial<RedDokiaOptions>).mountTab,
+      mountGroupHeaderActions: (p as Partial<RedDokiaOptions>)
         .mountGroupHeaderActions,
-      mountTopBarRight: (p as Partial<RedDokiaVanillaOptions>).mountTopBarRight,
-      mountStatusBarRight: (p as Partial<RedDokiaVanillaOptions>)
-        .mountStatusBarRight,
-      mountEmptyCenter: (p as Partial<RedDokiaVanillaOptions>).mountEmptyCenter,
+      mountTopBarRight: (p as Partial<RedDokiaOptions>).mountTopBarRight,
+      mountStatusBarRight: (p as Partial<RedDokiaOptions>).mountStatusBarRight,
+      mountEmptyCenter: (p as Partial<RedDokiaOptions>).mountEmptyCenter,
       onReady: (ctrl) => latestPropsRef.current.onReady?.(ctrl),
       onLayoutChange: (nextState) =>
         latestPropsRef.current.onLayoutChange?.(nextState),

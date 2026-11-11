@@ -1,8 +1,8 @@
 import type {
   RedDokiaController,
   RedDokiaInstance,
-  RedDokiaVanillaOptions,
-  RedDokiaVanillaViewLifecycle,
+  RedDokiaOptions,
+  RedDokiaViewLifecycle,
   RedDokiaViewMountHandler,
   RedDokiaViewRenderProps,
 } from '../core/types';
@@ -48,7 +48,7 @@ export interface RedDokiaAdapterBridge {
     comp: unknown,
     container: HTMLElement,
     initialProps: RedDokiaViewRenderProps
-  ) => RedDokiaVanillaViewLifecycle | (() => void) | void;
+  ) => RedDokiaViewLifecycle | (() => void) | void;
   onSync?: () => void;
 }
 
@@ -104,7 +104,7 @@ export class RedDokiaEngine implements RedDokiaInstance {
 
   constructor(
     container: HTMLElement,
-    options: RedDokiaVanillaOptions,
+    options: RedDokiaOptions,
     bridge?: RedDokiaAdapterBridge
   ) {
     this.hostContainer = container;
@@ -394,7 +394,7 @@ export class RedDokiaEngine implements RedDokiaInstance {
     return this.statusBarDom.getCustomRightSlotElement();
   }
 
-  public setOptions(nextOptions: Partial<RedDokiaVanillaOptions>): void {
+  public setOptions(nextOptions: Partial<RedDokiaOptions>): void {
     if (this.destroyed) return;
     if (nextOptions.className !== undefined) {
       this.rootElement.className = `reddokia-root${
@@ -433,11 +433,11 @@ export class RedDokiaEngine implements RedDokiaInstance {
 
     // 3. Sync Docked & Drawer Groups (moves active docked/drawer view hostEls into their group bodies)
     this.gridGroupDom.sync(geometry, {
-      hasReactRenderTab: Boolean(this.bridge?.hasRenderTab?.()),
-      hasReactRenderGroupHeaderActions: Boolean(
+      hasCustomRenderTab: Boolean(this.bridge?.hasRenderTab?.()),
+      hasCustomRenderGroupHeaderActions: Boolean(
         this.bridge?.hasRenderGroupHeaderActions?.()
       ),
-      hasReactRenderEmptyCenter: Boolean(
+      hasCustomRenderEmptyCenter: Boolean(
         this.bridge?.hasRenderEmptyCenter?.()
       ),
     });
@@ -518,7 +518,7 @@ export class RedDokiaEngine implements RedDokiaInstance {
           if (typeof result === 'function') {
             cleanup = result;
           } else if (result && typeof result === 'object') {
-            const lc = result as RedDokiaVanillaViewLifecycle;
+            const lc = result as RedDokiaViewLifecycle;
             update = lc.update ?? null;
             cleanup = lc.unmount ?? null;
           }

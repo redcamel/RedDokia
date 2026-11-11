@@ -2,8 +2,8 @@ import { ensureRedDokiaStyles } from '../core/styles/ensureRedDokiaStyles';
 import type {
   RedDokiaController,
   RedDokiaInstance,
-  RedDokiaVanillaOptions,
-  RedDokiaVanillaViewLifecycle,
+  RedDokiaOptions,
+  RedDokiaViewLifecycle,
   RedDokiaViewMountHandler,
   RedDokiaViewRenderProps,
   RedDokiaViewSpec,
@@ -16,7 +16,7 @@ import { RedDokiaEngine } from '../vanilla/RedDokiaEngine';
  *
  * @ko Svelte `<RedDokia />` 컴포넌트 및 `use:redDokia` 액션이 수용하는 속성 인터페이스입니다. React, Vue, Vanilla와 100% 동일합니다.
  */
-export interface RedDokiaSvelteProps extends RedDokiaVanillaOptions {}
+export interface RedDokiaSvelteProps extends RedDokiaOptions {}
 
 /**
  * Return value of the `use:redDokia` Svelte Action.
@@ -69,7 +69,7 @@ export function mountSvelteViewComponent(
   comp: any,
   container: HTMLElement,
   initialProps: RedDokiaViewRenderProps
-): RedDokiaVanillaViewLifecycle | (() => void) | void {
+): RedDokiaViewLifecycle | (() => void) | void {
   if (!comp) return;
 
   // 1. Object with explicit mount(container, ctx) method
@@ -148,8 +148,8 @@ export function mountSvelteViewComponent(
  * @ko `viewsSchema.ts`의 `spec.component`에 지정된 Svelte 컴포넌트를 영구 DOM 호스트(`hostEl`)의 `spec.mount` 브릿지로 정규화합니다.
  */
 export function normalizeSvelteViews(
-  views: RedDokiaVanillaOptions['views'] | undefined
-): RedDokiaVanillaOptions['views'] {
+  views: RedDokiaOptions['views'] | undefined
+): RedDokiaOptions['views'] {
   if (!views) return [];
   if (Array.isArray(views)) {
     return views.map((spec) => {
@@ -186,7 +186,7 @@ function createSvelteActionWithPreset(gridPreset = false) {
     props: RedDokiaSvelteProps
   ): RedDokiaSvelteActionReturn {
     ensureRedDokiaStyles();
-    const buildOpts = (p: RedDokiaSvelteProps): RedDokiaVanillaOptions => ({
+    const buildOpts = (p: RedDokiaSvelteProps): RedDokiaOptions => ({
       ...p,
       showTopBar: p.showTopBar ?? (gridPreset ? false : undefined),
       showEdgeBars: p.showEdgeBars ?? (gridPreset ? false : undefined),

@@ -14,7 +14,9 @@ import {
 } from '../core/styles/ensureRedDokiaStyles';
 import { RedDokiaEngine } from './RedDokiaEngine';
 import type {
+  RedDokiaGridOptions,
   RedDokiaInstance,
+  RedDokiaOptions,
   RedDokiaVanillaGridOptions,
   RedDokiaVanillaOptions,
 } from '../core/types';
@@ -31,7 +33,7 @@ ensureRedDokiaStyles();
  */
 export function createRedDokia(
   container: HTMLElement,
-  options: RedDokiaVanillaOptions
+  options: RedDokiaOptions
 ): RedDokiaInstance {
   return new RedDokiaEngine(container, options);
 }
@@ -46,7 +48,7 @@ export function createRedDokia(
  */
 export function createRedDokiaGrid(
   container: HTMLElement,
-  options: RedDokiaVanillaGridOptions
+  options: RedDokiaGridOptions
 ): RedDokiaInstance {
   return new RedDokiaEngine(container, {
     ...options,
@@ -95,4 +97,10 @@ export type {
   CustomTabSlotRegistration,
 } from './dom/GridGroupDom';
 export type { CustomIconBridge } from './dom/domUtils';
+export type {
+  RedDokiaGridOptions,
+  RedDokiaOptions,
+  RedDokiaVanillaGridOptions,
+  RedDokiaVanillaOptions,
+};
 export * from '../core';

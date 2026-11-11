@@ -1,7 +1,8 @@
 import React from 'react';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { RedDokia } from '../../react/components/RedDokia';
+import { RedDokia, ViewIcon } from '../../react';
+import { isValidViewIconValue } from '../icons/svgRegistry';
 import { cloneLayoutTree, compileLayoutSchema } from '../treeOps';
 import { solveLayoutGeometry, TAB_HEADER_HEIGHT } from '../geometrySolver';
 import {
@@ -16,7 +17,6 @@ import {
   createSerializedSnapshotJson,
   parseAndReconcileSnapshot
 } from '../snapshotSerializer';
-import { isValidViewIconValue, ViewIcon } from '../../react/components/ViewIcon';
 import { normalizeFloatingZOrders } from '../../vanilla/interactions/floatingUtils';
 import type {
   GroupNode,

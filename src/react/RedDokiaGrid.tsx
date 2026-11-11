@@ -1,5 +1,5 @@
 import { forwardRef } from 'react';
-import { RedDokiaController, RedDokiaProps } from '../../core/types';
+import { RedDokiaController, RedDokiaProps } from '../core/types';
 import { RedDokia } from './RedDokia';
 
 /**

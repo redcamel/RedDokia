@@ -95,7 +95,7 @@ function sanitizeRuntimeViewsForSerialization(
     const patch = runtimeViews[vId];
     if (!patch || typeof patch !== 'object') continue;
     const cleanPatch: RedDokiaViewMetadataPatch = { ...patch };
-    // Strip non-serializable ReactNode/function icon values before JSON serialization
+    // Strip non-serializable DOM/framework component icon values before JSON serialization
     if (cleanPatch.icon !== undefined && typeof cleanPatch.icon !== 'string') {
       delete cleanPatch.icon;
     }

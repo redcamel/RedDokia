@@ -2705,8 +2705,8 @@ export interface RedDokiaProps {
   edgeDrawerSlots?: EdgeSlot[] | Partial<Record<EdgeSlot, boolean>>;
 
   /**
-   * Shows or hides built-in quick-split, float, and maximize buttons on group headers (`false` by default).
-   * @ko 그룹 탭 헤더 우측의 기본 분할·플로팅·최대화 빠른 액션 버튼 표시 여부 (기본값 `false`).
+   * Shows or hides built-in quick-split, float, and maximize buttons on group headers (`true` by default).
+   * @ko 그룹 탭 헤더 우측의 기본 분할·플로팅·최대화 빠른 액션 버튼 표시 여부 (기본값 `true`).
    */
   showGroupHeaderActions?: boolean;
 
@@ -2745,10 +2745,10 @@ export type RedDokiaIconValue =
   | React.ComponentType<{ className?: string }>;
 
 /**
- * Lifecycle object optionally returned by a Vanilla view `mount(container, ctx)` callback.
- * @ko Vanilla 뷰의 `mount(container, ctx)` 콜백이 선택적으로 반환할 수 있는 생명주기 핸들 객체입니다.
+ * Lifecycle object optionally returned by a framework-agnostic view `mount(container, ctx)` callback.
+ * @ko 프레임워크 중립 뷰의 `mount(container, ctx)` 콜백이 선택적으로 반환할 수 있는 생명주기 핸들 객체입니다.
  */
-export interface RedDokiaVanillaViewLifecycle<TParams = Record<string, any>> {
+export interface RedDokiaViewLifecycle<TParams = Record<string, any>> {
   /**
    * Invoked whenever the view's render props (`width`, `height`, `visible`, `groupId`, `params`, etc.) change.
    * @ko 뷰의 렌더 컨텍스트(`width`, `height`, `visible`, `groupId`, `params` 등)가 변경될 때 호출됩니다.
@@ -2763,17 +2763,24 @@ export interface RedDokiaVanillaViewLifecycle<TParams = Record<string, any>> {
 }
 
 /**
+ * Backward-compatible alias for {@link RedDokiaViewLifecycle}.
+ * @ko {@link RedDokiaViewLifecycle}의 하위 호환 타입 별칭입니다.
+ */
+export type RedDokiaVanillaViewLifecycle<TParams = Record<string, any>> =
+  RedDokiaViewLifecycle<TParams>;
+
+/**
  * Function signature for mounting a framework-agnostic view into its persistent `HTMLElement` host container.
  * @ko 영구 `HTMLElement` 호스트 컨테이너에 프레임워크 중립 뷰를 마운트하는 함수 시그니처입니다.
  */
 export type RedDokiaViewMountHandler<TParams = Record<string, any>> = (
   container: HTMLElement,
   context: RedDokiaViewRenderProps<TParams>
-) => void | (() => void) | RedDokiaVanillaViewLifecycle<TParams>;
+) => void | (() => void) | RedDokiaViewLifecycle<TParams>;
 
 /**
- * Framework-agnostic view specification for `createRedDokia` (`reddokia/vanilla`).
- * @ko `createRedDokia` (`reddokia/vanilla`)에서 사용하는 프레임워크 중립 뷰 명세 인터페이스입니다.
+ * Framework-agnostic view specification for `createRedDokia` (`reddokia` / `reddokia/vanilla`).
+ * @ko `createRedDokia` (`reddokia` / `reddokia/vanilla`)에서 사용하는 프레임워크 중립 뷰 명세 인터페이스입니다.
  */
 export type RedDokiaVanillaViewSpec<TParams = Record<string, any>> =
   RedDokiaViewSpec<TParams>;
@@ -2797,11 +2804,11 @@ export interface RedDokiaDomSlotLifecycle<TContext = RedDokiaController> {
 }
 
 /**
- * Options accepted by `createRedDokia(container, options)` in `reddokia/vanilla`.
- * Supports all workbench features with zero React or external dependencies.
- * @ko `reddokia/vanilla`의 `createRedDokia(container, options)` 팩토리 함수에 전달되는 설정 옵션 인터페이스입니다.
+ * Universal options accepted by `RedDokiaEngine`, `createRedDokia(container, options)`, and framework adapters.
+ * Supports all workbench features with zero external dependencies.
+ * @ko `RedDokiaEngine`, `createRedDokia(container, options)` 및 모든 프레임워크 어댑터에서 공용으로 사용하는 설정 옵션 인터페이스입니다.
  */
-export interface RedDokiaVanillaOptions extends RedDokiaProps {
+export interface RedDokiaOptions extends RedDokiaProps {
   /**
    * Optional DOM slot mounter for custom controls on the right side of the top bar.
    * @ko 상단 툴바(TopBar) 우측 영역에 커스텀 DOM 요소를 마운트하는 콜백.
@@ -2849,12 +2856,18 @@ export interface RedDokiaVanillaOptions extends RedDokiaProps {
 }
 
 /**
- * Options accepted by `createRedDokiaGrid(container, options)` in `reddokia/vanilla`.
- * Configures a pure dockable split-grid container with outer workbench chrome hidden by default.
- * @ko `reddokia/vanilla`의 `createRedDokiaGrid(container, options)` 팩토리 함수에 전달되는 순수 그리드 전용 설정 옵션입니다.
+ * Backward-compatible alias for {@link RedDokiaOptions}.
+ * @ko {@link RedDokiaOptions}의 하위 호환 타입 별칭입니다.
  */
-export type RedDokiaVanillaGridOptions = Omit<
-  RedDokiaVanillaOptions,
+export type RedDokiaVanillaOptions = RedDokiaOptions;
+
+/**
+ * Options accepted by `createRedDokiaGrid(container, options)`.
+ * Configures a pure dockable split-grid container with outer workbench chrome hidden by default.
+ * @ko `createRedDokiaGrid(container, options)` 팩토리 함수에 전달되는 순수 그리드 전용 설정 옵션입니다.
+ */
+export type RedDokiaGridOptions = Omit<
+  RedDokiaOptions,
   'showTopBar' | 'showEdgeBars' | 'showStatusBar'
 > & {
   /**
@@ -2875,7 +2888,13 @@ export type RedDokiaVanillaGridOptions = Omit<
 };
 
 /**
- * Active Vanilla RedDokia workbench instance returned by `createRedDokia` and `createRedDokiaGrid`.
+ * Backward-compatible alias for {@link RedDokiaGridOptions}.
+ * @ko {@link RedDokiaGridOptions}의 하위 호환 타입 별칭입니다.
+ */
+export type RedDokiaVanillaGridOptions = RedDokiaGridOptions;
+
+/**
+ * Active RedDokia workbench instance returned by `createRedDokia` and `createRedDokiaGrid`.
  * @ko `createRedDokia` 및 `createRedDokiaGrid` 호출 시 반환되는 활성 워크벤치 인스턴스 핸들입니다.
  */
 export interface RedDokiaInstance {
@@ -2895,7 +2914,7 @@ export interface RedDokiaInstance {
    * Updates workbench options dynamically without destroying or remounting views.
    * @ko 뷰 언마운트 없이 워크벤치 설정 옵션을 동적으로 갱신합니다.
    */
-  setOptions: (nextOptions: Partial<RedDokiaVanillaOptions>) => void;
+  setOptions: (nextOptions: Partial<RedDokiaOptions>) => void;
 
   /**
    * Returns the persistent `HTMLElement` host container for a mounted view ID, or `null` if not yet mounted.

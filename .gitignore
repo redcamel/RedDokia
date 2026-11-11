@@ -8,7 +8,6 @@ V0.0.1/
 # Build outputs & caches
 .cache/
 dist/
-dist-example/
 dist-pages/
 docs/en/api/
 docs/ko/api/

@@ -2,8 +2,8 @@ import React from 'react';
 import {
   REDDOKIA_SVG_ICONS,
   isValidViewIconValue,
-} from '../../core/icons/svgRegistry';
-import type { RedDokiaIconValue } from '../../core/types';
+} from '../core/icons/svgRegistry';
+import type { RedDokiaIconValue } from '../core/types';
 
 export { isValidViewIconValue };
 

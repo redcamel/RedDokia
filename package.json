@@ -45,7 +45,7 @@
   ],
   "scripts": {
     "dev": "npm run build:lib && npm run build:docs && vite",
-    "build": "npm run build:lib && npm run build:docs && vite build --outDir dist-example",
+    "build": "npm run build:pages",
     "build:lib": "node scripts/build-lib.mjs && tsc -p tsconfig.lib.json && node scripts/clean-dts-comments.mjs",
     "build:docs": "node scripts/build-docs.mjs",
     "build:pages": "node scripts/build-pages.mjs",

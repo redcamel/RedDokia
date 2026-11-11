@@ -14,8 +14,8 @@ import type {
   RedDokiaInstance,
   RedDokiaLayoutSchema,
   RedDokiaLayoutState,
+  RedDokiaOptions,
   RedDokiaResizeEvent,
-  RedDokiaVanillaOptions,
   RedDokiaViewMountHandler,
   RedDokiaViewRenderProps,
   RedDokiaViewSpec,
@@ -28,7 +28,7 @@ import { RedDokiaEngine } from '../vanilla/RedDokiaEngine';
  *
  * @ko Vue `<RedDokia />` 및 `<RedDokiaGrid />` 컴포넌트가 수용하는 속성 인터페이스입니다. React 및 Vanilla 옵션과 100% 동일합니다.
  */
-export interface RedDokiaVueProps extends RedDokiaVanillaOptions {}
+export interface RedDokiaVueProps extends RedDokiaOptions {}
 
 /**
  * Exposed public instance methods on `<RedDokia ref="dockRef" />` in Vue 3.
@@ -84,8 +84,8 @@ export function isVueComponentDefinition(comp: unknown): boolean {
  * @ko `viewsSchema.ts` 배열을 정규화하여, 2인자 Vanilla 마운트 함수는 `spec.mount`로 연결하고 Vue 컴포넌트는 영구 `hostEl` 내부로 `<Teleport>` 렌더링되도록 분류합니다.
  */
 export function normalizeVueViews(
-  views: RedDokiaVanillaOptions['views'] | undefined
-): RedDokiaVanillaOptions['views'] {
+  views: RedDokiaOptions['views'] | undefined
+): RedDokiaOptions['views'] {
   if (!views) return [];
   if (Array.isArray(views)) {
     return views.map((spec) => {
@@ -182,11 +182,11 @@ function createRedDokiaVueComponent(
         }>
       >([]);
 
-      const buildOptions = (): RedDokiaVanillaOptions => {
+      const buildOptions = (): RedDokiaOptions => {
         return {
-          ...(props as Partial<RedDokiaVanillaOptions>),
+          ...(props as Partial<RedDokiaOptions>),
           views: normalizeVueViews(
-            props.views as RedDokiaVanillaOptions['views']
+            props.views as RedDokiaOptions['views']
           ),
           defaultLayout: props.defaultLayout as RedDokiaLayoutSchema | undefined,
           showTopBar:

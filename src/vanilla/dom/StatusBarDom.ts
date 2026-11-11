@@ -58,7 +58,7 @@ export class StatusBarDom {
   }
 
   public sync(
-    hasReactCustomRightSlot: boolean,
+    hasCustomRightSlot: boolean,
     onCustomSlotHostChange?: () => void
   ): void {
     this.clearIconCleanups();
@@ -286,7 +286,7 @@ export class StatusBarDom {
     if (this.rightClusterEl) {
       this.rightClusterEl.innerHTML = '';
 
-      if (hasReactCustomRightSlot || this.store.options.mountStatusBarRight) {
+      if (hasCustomRightSlot || this.store.options.mountStatusBarRight) {
         if (!this.customRightSlotEl) {
           this.customRightSlotEl = document.createElement('div');
           this.customRightSlotEl.className = 'rd-statusbar__right';

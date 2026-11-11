@@ -55,9 +55,9 @@ import type {
   RedDokiaLocale,
   RedDokiaLocaleStrings,
   RedDokiaOpenViewOptions,
+  RedDokiaOptions,
   RedDokiaPopoutWindow,
   RedDokiaTheme,
-  RedDokiaVanillaOptions,
   RedDokiaViewMetadataPatch,
   RedDokiaViewSpec,
   SolvedGeometry,
@@ -257,7 +257,7 @@ export type RedDokiaStoreListener = () => void;
  * @ko 프레임워크 의존성이 전혀 없는 순수 TypeScript 상태 저장소이자 42개 메서드를 제공하는 `RedDokiaController` 상태 머신 클래스입니다.
  */
 export class RedDokiaStore {
-  public options: RedDokiaVanillaOptions;
+  public options: RedDokiaOptions;
   public layoutState: RedDokiaLayoutState;
   public popoutWindows: RedDokiaPopoutWindow[] = [];
   public mruViewIds: string[] = [];
@@ -301,7 +301,7 @@ export class RedDokiaStore {
   private toastTimer: ReturnType<typeof setTimeout> | null = null;
   private onOpenCommandPaletteHook?: () => void;
 
-  constructor(options: RedDokiaVanillaOptions) {
+  constructor(options: RedDokiaOptions) {
     this.options = options;
     this.layoutState = this.createInitialState(options);
     this.syncEverMountedViews();
@@ -329,7 +329,7 @@ export class RedDokiaStore {
   }
 
   private createInitialState(
-    opts: RedDokiaVanillaOptions
+    opts: RedDokiaOptions
   ): RedDokiaLayoutState {
     const versionStr =
       opts.storageVersion !== undefined ? String(opts.storageVersion) : '1';
@@ -415,7 +415,7 @@ export class RedDokiaStore {
     this.onOpenCommandPaletteHook = cb;
   }
 
-  public updateOptions(nextOptions: Partial<RedDokiaVanillaOptions>): void {
+  public updateOptions(nextOptions: Partial<RedDokiaOptions>): void {
     const prev = this.options;
     this.options = { ...prev, ...nextOptions };
 

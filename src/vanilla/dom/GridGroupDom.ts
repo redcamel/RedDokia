@@ -100,9 +100,9 @@ export class GridGroupDom {
   public sync(
     geometry: SolvedGeometry,
     options: {
-      hasReactRenderTab: boolean;
-      hasReactRenderGroupHeaderActions: boolean;
-      hasReactRenderEmptyCenter: boolean;
+      hasCustomRenderTab: boolean;
+      hasCustomRenderGroupHeaderActions: boolean;
+      hasCustomRenderEmptyCenter: boolean;
     }
   ): void {
     this.clearTransientCleanups();
@@ -133,9 +133,9 @@ export class GridGroupDom {
     groupId: string,
     gRect: GroupGeometry,
     options: {
-      hasReactRenderTab: boolean;
-      hasReactRenderGroupHeaderActions: boolean;
-      hasReactRenderEmptyCenter: boolean;
+      hasCustomRenderTab: boolean;
+      hasCustomRenderGroupHeaderActions: boolean;
+      hasCustomRenderEmptyCenter: boolean;
     }
   ): void {
     let entry = this.groupEntries.get(groupId);
@@ -514,7 +514,7 @@ export class GridGroupDom {
       const existingInput = tabDiv.querySelector('.rd-tab-rename-input');
       if (isRenamingThis && existingInput) {
         // Preserve active rename input focus
-      } else if (options.hasReactRenderTab && !isRenamingThis) {
+      } else if (options.hasCustomRenderTab && !isRenamingThis) {
         tabDiv.innerHTML = '';
         const slotKey = `${groupId}:${vid}`;
         this.customTabSlots.set(slotKey, {
@@ -571,7 +571,7 @@ export class GridGroupDom {
       isFocused,
       isMaximized,
       isLocked,
-      options.hasReactRenderGroupHeaderActions
+      options.hasCustomRenderGroupHeaderActions
     );
 
     // Drawer resize handle
@@ -609,7 +609,7 @@ export class GridGroupDom {
         entry.emptyCenterEl.className = 'rd-empty-center';
         entry.bodyEl.appendChild(entry.emptyCenterEl);
       }
-      if (options.hasReactRenderEmptyCenter) {
+      if (options.hasCustomRenderEmptyCenter) {
         entry.emptyCenterEl.innerHTML = '';
         this.customEmptyCenterSlots.set(groupId, entry.emptyCenterEl);
       } else if (this.store.options.mountEmptyCenter) {
@@ -793,7 +793,7 @@ export class GridGroupDom {
     isFocused: boolean,
     isMaximized: boolean,
     isLocked: boolean,
-    hasReactRenderGroupHeaderActions: boolean
+    hasCustomRenderGroupHeaderActions: boolean
   ): void {
     const groupId = entry.groupId;
     const localeStrings = this.store.getLocaleStrings();
@@ -910,7 +910,7 @@ export class GridGroupDom {
       controller: this.store.controller,
     };
 
-    if (hasReactRenderGroupHeaderActions) {
+    if (hasCustomRenderGroupHeaderActions) {
       const slotSpan = document.createElement('span');
       slotSpan.style.display = 'inline-flex';
       slotSpan.style.alignItems = 'center';

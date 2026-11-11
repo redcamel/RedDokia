@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { RedDokia } from '../../react/components/RedDokia';
+import { RedDokia } from '../../react';
 import { compileLayoutSchema } from '../treeOps';
 import { solveLayoutGeometry, TAB_HEADER_HEIGHT } from '../geometrySolver';
 import {

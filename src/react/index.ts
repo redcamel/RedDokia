@@ -9,15 +9,15 @@
 
 import '../core/styles/reddokia-lib.css';
 import { ensureRedDokiaStyles } from '../core/styles/ensureRedDokiaStyles';
-import { RedDokia } from './components/RedDokia';
+import { RedDokia } from './RedDokia';
 
 ensureRedDokiaStyles();
 
-export { ViewIcon, type ViewIconProps } from './components/ViewIcon';
+export { ViewIcon, type ViewIconProps } from './ViewIcon';
 export { RedDokia };
 export const RedDokiaWorkbench = RedDokia;
 export {
   RedDokiaGrid,
   type RedDokiaGridProps,
-} from './components/RedDokiaGrid';
+} from './RedDokiaGrid';
 export * from '../core';

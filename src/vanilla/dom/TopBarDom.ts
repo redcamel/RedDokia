@@ -38,7 +38,7 @@ export class TopBarDom {
   }
 
   public sync(
-    hasReactCustomRightSlot: boolean,
+    hasCustomRightSlot: boolean,
     onFocusPaletteInput: () => void,
     onCustomSlotHostChange?: () => void
   ): void {
@@ -310,7 +310,7 @@ export class TopBarDom {
     if (this.rightClusterEl) {
       this.rightClusterEl.innerHTML = '';
 
-      if (hasReactCustomRightSlot || this.store.options.mountTopBarRight) {
+      if (hasCustomRightSlot || this.store.options.mountTopBarRight) {
         if (!this.customRightSlotEl) {
           this.customRightSlotEl = document.createElement('div');
           this.customRightSlotEl.className = 'rd-topbar__right';
