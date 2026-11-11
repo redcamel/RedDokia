@@ -162,24 +162,50 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
   const [activeTab, setActiveTab] = useState<FileTabKey>('index');
   const [copied, setCopied] = useState(false);
 
-  const availableTabs = useMemo<FileTabKey[]>(() => {
-    const tabs: FileTabKey[] = ['index', 'layoutSchema.ts', 'viewsSchema.ts'];
+  const coreTabs = useMemo<FileTabKey[]>(
+    () => ['index', 'layoutSchema.ts', 'viewsSchema.ts'],
+    []
+  );
+
+  const panelOptions = useMemo<{ key: FileTabKey; label: string }[]>(() => {
+    if (files?.extraFiles && files.extraFiles.length > 0) {
+      return files.extraFiles.map((extra, idx) => ({
+        key: `extra:${idx}` as FileTabKey,
+        label: extra.label
+      }));
+    }
     if (files?.panelsTsx) {
-      tabs.push('panels');
+      return [
+        {
+          key: 'panels',
+          label: framework === 'react' ? 'panels.tsx' : 'panels.ts'
+        }
+      ];
     }
-    if (files?.extraFiles) {
-      for (let i = 0; i < files.extraFiles.length; i++) {
-        tabs.push(`extra:${i}`);
-      }
-    }
-    return tabs;
-  }, [files?.panelsTsx, files?.extraFiles]);
+    return [];
+  }, [files?.extraFiles, files?.panelsTsx, framework]);
+
+  const [selectedPanelKey, setSelectedPanelKey] = useState<FileTabKey>('extra:0');
 
   useEffect(() => {
-    if (!availableTabs.includes(activeTab)) {
+    if (panelOptions.length === 0) return;
+    if (!panelOptions.some(opt => opt.key === selectedPanelKey)) {
+      setSelectedPanelKey(panelOptions[0].key);
+    }
+  }, [panelOptions, selectedPanelKey]);
+
+  useEffect(() => {
+    const allValidKeys = new Set<FileTabKey>([
+      ...coreTabs,
+      ...panelOptions.map(o => o.key)
+    ]);
+    if (!allValidKeys.has(activeTab)) {
       setActiveTab('index');
     }
-  }, [availableTabs, activeTab]);
+  }, [coreTabs, panelOptions, activeTab]);
+
+  const isPanelActive =
+    activeTab === 'panels' || activeTab.startsWith('extra:');
 
   const currentCode = useMemo(() => {
     if (!files) return '';
@@ -217,7 +243,11 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
     }
   };
 
-  const showTabIcons = availableTabs.length <= 5;
+  const activeFileLabel = getFileTabLabel(
+    activeTab,
+    framework,
+    files?.extraFiles
+  );
 
   return (
     <div className="pg-code-drawer">
@@ -236,8 +266,8 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
             onClick={handleCopyCurrent}
             title={
               lang === 'ko'
-                ? `현재 파일(${activeTab}) 코드 복사`
-                : `Copy active file (${activeTab})`
+                ? `현재 파일(${activeFileLabel}) 코드 복사`
+                : `Copy active file (${activeFileLabel})`
             }
             className={`pg-code-copy-btn ${
               copied ? 'pg-code-copy-btn-copied' : ''
@@ -269,7 +299,7 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
 
       <div className="pg-code-toolbar">
         <div className="pg-code-tabs">
-          {availableTabs.map(tab => {
+          {coreTabs.map(tab => {
             const isTabActive = activeTab === tab;
             const tabLabel = getFileTabLabel(tab, framework, files?.extraFiles);
             return (
@@ -281,14 +311,56 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
                   isTabActive ? 'pg-code-tab-active' : ''
                 }`}
               >
-                {showTabIcons && (
-                  <FileCode2 size={14} className="pg-shrink-0" />
-                )}
+                <FileCode2 size={14} className="pg-shrink-0" />
                 <span>{tabLabel}</span>
               </button>
             );
           })}
         </div>
+
+        {panelOptions.length > 0 && (
+          <div
+            className={`pg-code-panel-row ${
+              isPanelActive ? 'pg-code-panel-row-active' : ''
+            }`}
+          >
+            <button
+              type="button"
+              className="pg-code-panel-trigger"
+              onClick={() => setActiveTab(selectedPanelKey)}
+            >
+              <FileCode2 size={14} className="pg-shrink-0" />
+              <span>{lang === 'ko' ? '패널 파일' : 'Panel File'}</span>
+            </button>
+
+            <select
+              aria-label={lang === 'ko' ? '패널 파일 선택' : 'Select panel file'}
+              className="pg-code-panel-select"
+              value={isPanelActive ? activeTab : selectedPanelKey}
+              onFocus={() => {
+                if (!isPanelActive) {
+                  setActiveTab(selectedPanelKey);
+                }
+              }}
+              onClick={() => {
+                if (!isPanelActive) {
+                  setActiveTab(selectedPanelKey);
+                }
+              }}
+              onChange={e => {
+                const nextKey = e.target.value as FileTabKey;
+                setSelectedPanelKey(nextKey);
+                setActiveTab(nextKey);
+              }}
+            >
+              {panelOptions.map(opt => (
+                <option key={opt.key} value={opt.key}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
 
       <div className="pg-code-body">
