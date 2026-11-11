@@ -1,9 +1,16 @@
 import React from 'react';
 import type { RedDokiaViewRenderProps } from 'reddokia/react';
-import { panelStyles } from '../panelStyles';
+import '../panelStyles.css';
 
 const HINT_BTN_STYLE: React.CSSProperties = {
-  ...panelStyles.btnMono,
+  minHeight: '34px',
+  padding: '8px 14px',
+  borderRadius: '8px',
+  fontSize: '13px',
+  fontWeight: 600,
+  cursor: 'pointer',
+  border: '1px solid var(--rd-border)',
+  fontFamily: 'var(--rd-font-mono)',
   display: 'inline-flex',
   alignItems: 'center',
   gap: 6,
@@ -27,9 +34,9 @@ const QuadCell: React.FC<
   const header = (
     <div style={alignEnd ? ALIGN_RIGHT_STYLE : ALIGN_LEFT_STYLE}>
       <div>
-        <span style={panelStyles.badge}>QUADRANT {code}</span>
+        <span className="rd-panel-badge">QUADRANT {code}</span>
       </div>
-      <div style={panelStyles.heroBounds}>
+      <div className="rd-panel-hero">
         {Math.round(width)} × {Math.round(height)}px
       </div>
     </div>
@@ -41,7 +48,7 @@ const QuadCell: React.FC<
       </button>
     </div>
   );
-  return <div style={panelStyles.rootBetween}>{bottomHint ? <>{header}{cornerCue}</> : <>{cornerCue}{header}</>}</div>;
+  return <div className="rd-panel-root rd-panel-root--between">{bottomHint ? <>{header}{cornerCue}</> : <>{cornerCue}{header}</>}</div>;
 };
 
 export const QuadNwPanel: React.FC<RedDokiaViewRenderProps> = (p) => (

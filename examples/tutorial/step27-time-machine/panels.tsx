@@ -1,9 +1,8 @@
 import React from 'react';
 import type { RedDokiaViewRenderProps } from 'reddokia/react';
-import { panelStyles } from '../panelStyles';
+import '../panelStyles.css';
 
 const disabledBtnStyle: React.CSSProperties = {
-  ...panelStyles.btn,
   color: 'var(--rd-text-muted)',
   opacity: 0.5,
   cursor: 'not-allowed'
@@ -14,24 +13,25 @@ export const TmMainPanel: React.FC<RedDokiaViewRenderProps> = ({ controller, gro
   const canRedo = controller.canRedoLayout();
 
   return (
-    <div style={panelStyles.root}>
-      <div style={panelStyles.titleTeal}>Step 27 · Layout Time Machine (Undo / Redo)</div>
-      <div style={panelStyles.monoCard}>
+    <div className="rd-panel-root">
+      <div className="rd-panel-title rd-panel-title--teal">Step 27 · Layout Time Machine (Undo / Redo)</div>
+      <div className="rd-panel-mono-card">
         canUndoLayout(): <strong>{String(canUndo)}</strong> · canRedoLayout(): <strong>{String(canRedo)}</strong>
       </div>
-      <div style={panelStyles.row}>
-        <button type="button" style={panelStyles.btn} onClick={() => groupId && controller.splitGroup(groupId, 'horizontal')}>
+      <div className="rd-panel-row">
+        <button type="button" className="rd-panel-btn" onClick={() => groupId && controller.splitGroup(groupId, 'horizontal')}>
           splitGroup(&apos;horizontal&apos;)
         </button>
-        <button type="button" style={panelStyles.btn} onClick={() => controller.toggleLeftColumn()}>
+        <button type="button" className="rd-panel-btn" onClick={() => controller.toggleLeftColumn()}>
           toggleLeftColumn()
         </button>
       </div>
-      <div style={panelStyles.row}>
+      <div className="rd-panel-row">
         <button
           type="button"
           disabled={!canUndo}
-          style={canUndo ? panelStyles.btn : disabledBtnStyle}
+          className="rd-panel-btn"
+          style={canUndo ? undefined : disabledBtnStyle}
           onClick={() => controller.undoLayout()}
         >
           ← undoLayout() (Alt+Z)
@@ -39,7 +39,8 @@ export const TmMainPanel: React.FC<RedDokiaViewRenderProps> = ({ controller, gro
         <button
           type="button"
           disabled={!canRedo}
-          style={canRedo ? panelStyles.btn : disabledBtnStyle}
+          className="rd-panel-btn"
+          style={canRedo ? undefined : disabledBtnStyle}
           onClick={() => controller.redoLayout()}
         >
           redoLayout() (Alt+Shift+Z) →
@@ -50,17 +51,17 @@ export const TmMainPanel: React.FC<RedDokiaViewRenderProps> = ({ controller, gro
 };
 
 export const TmSidebarPanel: React.FC<RedDokiaViewRenderProps> = () => (
-  <div style={panelStyles.root}>
-    <strong style={panelStyles.subHeading}>Left Sidebar</strong>
-    <div style={panelStyles.body}>
+  <div className="rd-panel-root">
+    <strong className="rd-panel-subheading">Left Sidebar</strong>
+    <div className="rd-panel-body">
       Structural changes (splits, docks, collapse, sash release) push snapshots onto the history stack.
     </div>
   </div>
 );
 
 export const TmDocBPanel: React.FC<RedDokiaViewRenderProps> = ({ groupId }) => (
-  <div style={panelStyles.root}>
-    <strong style={panelStyles.subHeading}>Secondary Doc</strong>
-    <div style={panelStyles.monoCard}>Hosted in group: {groupId}</div>
+  <div className="rd-panel-root">
+    <strong className="rd-panel-subheading">Secondary Doc</strong>
+    <div className="rd-panel-mono-card">Hosted in group: {groupId}</div>
   </div>
 );

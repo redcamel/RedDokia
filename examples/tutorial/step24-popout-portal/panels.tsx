@@ -1,14 +1,31 @@
 import React, { useState } from 'react';
 import type { RedDokiaViewRenderProps } from 'reddokia/react';
-import { panelStyles } from '../panelStyles';
+import '../panelStyles.css';
 
 const leftBtnPrimary: React.CSSProperties = {
-  ...panelStyles.btnPrimary,
+  minHeight: '34px',
+  padding: '8px 14px',
+  borderRadius: '8px',
+  fontSize: '13px',
+  fontWeight: 600,
+  cursor: 'pointer',
+  background: 'var(--rd-accent)',
+  borderColor: 'var(--rd-accent)',
+  color: 'var(--rd-text-on-accent, #ffffff)',
+  border: '1px solid var(--rd-accent)',
   textAlign: 'left'
 };
 
 const leftBtn: React.CSSProperties = {
-  ...panelStyles.btn,
+  minHeight: '34px',
+  padding: '8px 14px',
+  borderRadius: '8px',
+  fontSize: '13px',
+  fontWeight: 600,
+  cursor: 'pointer',
+  background: 'var(--rd-group-header-bg)',
+  color: 'var(--rd-text-main)',
+  border: '1px solid var(--rd-border)',
   textAlign: 'left'
 };
 
@@ -16,10 +33,10 @@ export const PopControlPanel: React.FC<RedDokiaViewRenderProps> = ({ controller 
   const popoutIds = controller.getPopoutViewIds();
 
   return (
-    <div style={panelStyles.root}>
-      <div style={panelStyles.titleTeal}>Step 24 · Multi-Monitor Popout Portal</div>
-      <div style={panelStyles.body}>
-        Detach tabs into native OS browser windows via <code style={panelStyles.inlineCode}>window.open</code> React Portals without unmounting state.
+    <div className="rd-panel-root">
+      <div className="rd-panel-title rd-panel-title--teal">Step 24 · Multi-Monitor Popout Portal</div>
+      <div className="rd-panel-body">
+        Detach tabs into native OS browser windows via <code className="rd-panel-inline-code">window.open</code> React Portals without unmounting state.
       </div>
       <button
         type="button"
@@ -42,7 +59,7 @@ export const PopControlPanel: React.FC<RedDokiaViewRenderProps> = ({ controller 
       >
         dockBackPopoutView(&apos;pop-monitor-a&apos;)
       </button>
-      <div style={panelStyles.monoCard}>
+      <div className="rd-panel-mono-card">
         Popped-out views: [{popoutIds.length > 0 ? popoutIds.join(', ') : 'none'}]
       </div>
     </div>
@@ -52,9 +69,9 @@ export const PopControlPanel: React.FC<RedDokiaViewRenderProps> = ({ controller 
 export const PopMonitorAPanel: React.FC<RedDokiaViewRenderProps> = () => {
   const [count, setCount] = useState(1);
   return (
-    <div style={panelStyles.root}>
-      <strong style={panelStyles.subHeading}>Monitor A · Stateful Counter</strong>
-      <div style={panelStyles.monoCard}>Live Counter: <strong>{count}</strong></div>
+    <div className="rd-panel-root">
+      <strong className="rd-panel-subheading">Monitor A · Stateful Counter</strong>
+      <div className="rd-panel-mono-card">Live Counter: <strong>{count}</strong></div>
       <button type="button" style={leftBtn} onClick={() => setCount(c => c + 1)}>
         Increment (+1) — Preserved Across OS Window Portal
       </button>
@@ -63,10 +80,10 @@ export const PopMonitorAPanel: React.FC<RedDokiaViewRenderProps> = () => {
 };
 
 export const PopMonitorBPanel: React.FC<RedDokiaViewRenderProps> = () => (
-  <div style={panelStyles.root}>
-    <strong style={panelStyles.subHeading}>Monitor B · Secondary Feed</strong>
-    <div style={panelStyles.body}>
-      Included when <code style={panelStyles.inlineCode}>popoutGroup(&apos;pop-side-group&apos;)</code> launches a multi-tab OS popout window.
+  <div className="rd-panel-root">
+    <strong className="rd-panel-subheading">Monitor B · Secondary Feed</strong>
+    <div className="rd-panel-body">
+      Included when <code className="rd-panel-inline-code">popoutGroup(&apos;pop-side-group&apos;)</code> launches a multi-tab OS popout window.
     </div>
   </div>
 );

@@ -1,6 +1,6 @@
 import React from 'react';
 import type { RedDokiaViewRenderProps } from 'reddokia/react';
-import { panelStyles } from '../panelStyles';
+import '../panelStyles.css';
 
 const FILES = [
   { id: 'prev-file-a', name: 'src/renderer.ts' },
@@ -9,37 +9,80 @@ const FILES = [
 ];
 
 const fileItemBtnStyle: React.CSSProperties = {
-  ...panelStyles.btnMono,
+  padding: '8px 14px',
+  borderRadius: '8px',
+  fontSize: '13px',
+  cursor: 'pointer',
+  background: 'var(--rd-group-header-bg)',
+  color: 'var(--rd-text-main)',
+  border: '1px solid var(--rd-border)',
+  fontFamily: 'var(--rd-font-mono)',
   minHeight: 36,
   textAlign: 'left',
   fontWeight: 500
 };
 
 const pillPreviewStyle: React.CSSProperties = {
-  ...panelStyles.pill,
+  display: 'inline-flex',
+  alignItems: 'center',
+  minHeight: '26px',
+  boxSizing: 'border-box',
+  padding: '4px 10px',
+  borderRadius: '999px',
+  fontSize: '12px',
+  fontWeight: 600,
+  fontFamily: 'var(--rd-font-mono)',
+  background: 'var(--rd-group-header-bg)',
+  border: '1px solid var(--rd-border)',
   color: 'var(--rd-accent-teal)'
 };
 
 const pillPermanentStyle: React.CSSProperties = {
-  ...panelStyles.pill,
+  display: 'inline-flex',
+  alignItems: 'center',
+  minHeight: '26px',
+  boxSizing: 'border-box',
+  padding: '4px 10px',
+  borderRadius: '999px',
+  fontSize: '12px',
+  fontWeight: 600,
+  fontFamily: 'var(--rd-font-mono)',
+  background: 'var(--rd-group-header-bg)',
+  border: '1px solid var(--rd-border)',
   color: 'var(--rd-accent)'
 };
 
 const snippetPreStyle: React.CSSProperties = {
-  ...panelStyles.monoCard,
+  padding: '14px 16px',
+  borderRadius: '10px',
+  background: 'var(--rd-panel-bg)',
+  border: '1px solid var(--rd-border)',
+  fontFamily: 'var(--rd-font-mono)',
+  fontSize: '13px',
+  lineHeight: 1.65,
+  fontVariantNumeric: 'tabular-nums',
   margin: 0,
   overflow: 'auto'
 };
 
 const promoteBtnStyle: React.CSSProperties = {
-  ...panelStyles.btnPrimary,
+  minHeight: '34px',
+  padding: '8px 14px',
+  borderRadius: '8px',
+  fontSize: '13px',
+  fontWeight: 600,
+  cursor: 'pointer',
+  background: 'var(--rd-accent)',
+  borderColor: 'var(--rd-accent)',
+  color: 'var(--rd-text-on-accent, #ffffff)',
+  border: '1px solid var(--rd-accent)',
   alignSelf: 'flex-start'
 };
 
 export const PrevFileTreePanel: React.FC<RedDokiaViewRenderProps> = ({ controller }) => (
-  <div style={panelStyles.rootAlt}>
-    <div style={panelStyles.monoMeta}>1-CLICK = PREVIEW · 2-CLICK = KEEP OPEN</div>
-    <div style={panelStyles.col}>
+  <div className="rd-panel-root rd-panel-root--alt">
+    <div className="rd-panel-mono-meta">1-CLICK = PREVIEW · 2-CLICK = KEEP OPEN</div>
+    <div className="rd-panel-col">
       {FILES.map(file => (
         <button
           key={file.id}
@@ -67,15 +110,15 @@ export const PrevDocumentPanel: React.FC<RedDokiaViewRenderProps> = ({
 }) => {
   const isPreview = Boolean(viewSpec?.preview);
   return (
-    <div style={panelStyles.root}>
-      <div style={panelStyles.rowBetween}>
-        <span style={panelStyles.title}>{viewSpec?.title ?? viewId}</span>
+    <div className="rd-panel-root">
+      <div className="rd-panel-row-between">
+        <span className="rd-panel-title">{viewSpec?.title ?? viewId}</span>
         <span style={isPreview ? pillPreviewStyle : pillPermanentStyle}>
           {isPreview ? 'PREVIEW (ITALIC)' : 'PERMANENT TAB'}
         </span>
       </div>
 
-      <div style={panelStyles.body}>
+      <div className="rd-panel-body">
         {isPreview
           ? 'Single-clicking in the explorer reuses a single italic preview slot without cluttering your tab bar.'
           : 'This document has been promoted to a permanent tab and will stay open when previewing other files.'}

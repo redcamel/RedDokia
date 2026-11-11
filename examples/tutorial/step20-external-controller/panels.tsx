@@ -1,20 +1,46 @@
 import React from 'react';
 import type { RedDokiaViewRenderProps } from 'reddokia/react';
-import { panelStyles } from '../panelStyles';
+import '../panelStyles.css';
 
 const pillActiveGroupStyle: React.CSSProperties = {
-  ...panelStyles.pill,
+  display: 'inline-flex',
+  alignItems: 'center',
+  minHeight: '26px',
+  boxSizing: 'border-box',
+  padding: '4px 10px',
+  borderRadius: '999px',
+  fontSize: '12px',
+  fontWeight: 600,
+  fontFamily: 'var(--rd-font-mono)',
+  background: 'var(--rd-group-header-bg)',
   border: '1px solid var(--rd-accent)',
   color: 'var(--rd-accent)'
 };
 
 const pillIdleGroupStyle: React.CSSProperties = {
-  ...panelStyles.pill,
+  display: 'inline-flex',
+  alignItems: 'center',
+  minHeight: '26px',
+  boxSizing: 'border-box',
+  padding: '4px 10px',
+  borderRadius: '999px',
+  fontSize: '12px',
+  fontWeight: 600,
+  fontFamily: 'var(--rd-font-mono)',
+  background: 'var(--rd-group-header-bg)',
+  border: '1px solid var(--rd-border)',
   color: 'var(--rd-text-muted)'
 };
 
 const readoutCardStyle: React.CSSProperties = {
-  ...panelStyles.monoCard,
+  padding: '14px 16px',
+  borderRadius: '10px',
+  background: 'var(--rd-panel-bg)',
+  border: '1px solid var(--rd-border)',
+  fontFamily: 'var(--rd-font-mono)',
+  fontSize: '13px',
+  lineHeight: 1.65,
+  fontVariantNumeric: 'tabular-nums',
   color: 'var(--rd-text-muted)',
   display: 'flex',
   flexDirection: 'column',
@@ -42,9 +68,9 @@ export const ExternalControlledPanel: React.FC<RedDokiaViewRenderProps> = ({
   const isZenMaximized = groupId !== null && layoutState.maximizedGroupId === groupId;
 
   return (
-    <div style={panelStyles.root}>
-      <div style={panelStyles.rowBetween}>
-        <span style={panelStyles.title}>{viewSpec?.title ?? viewId}</span>
+    <div className="rd-panel-root">
+      <div className="rd-panel-row-between">
+        <span className="rd-panel-title">{viewSpec?.title ?? viewId}</span>
         <span style={isFocusedGroup ? pillActiveGroupStyle : pillIdleGroupStyle}>
           {isFocusedGroup ? 'ACTIVE GROUP' : 'IDLE GROUP'}
         </span>
@@ -62,7 +88,7 @@ export const ExternalControlledPanel: React.FC<RedDokiaViewRenderProps> = ({
         </div>
       </div>
 
-      <div style={panelStyles.body}>
+      <div className="rd-panel-body">
         Use the external Host Application Toolbar above the workbench to navigate focus across adjacent groups, move the active tab right, or toggle Zen Mode imperatively.
       </div>
     </div>

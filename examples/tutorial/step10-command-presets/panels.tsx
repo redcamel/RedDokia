@@ -1,6 +1,6 @@
 import React from 'react';
 import type { RedDokiaViewRenderProps } from 'reddokia/react';
-import { panelStyles } from '../panelStyles';
+import '../panelStyles.css';
 
 const CONSOLE_OK_STYLE: React.CSSProperties = {
   color: 'var(--rd-color-success)',
@@ -18,20 +18,20 @@ const CARD_META_STYLE: React.CSSProperties = {
 };
 
 export const PresetEditorPanel: React.FC<RedDokiaViewRenderProps> = ({ width, height, controller }) => (
-  <div style={panelStyles.rootBetween}>
+  <div className="rd-panel-root rd-panel-root--between">
     <div>
       <div>
-        <span style={panelStyles.badgeTeal}>COMMAND PALETTE &amp; LAYOUT PRESETS</span>
+        <span className="rd-panel-badge rd-panel-badge--teal">COMMAND PALETTE &amp; LAYOUT PRESETS</span>
       </div>
-      <h4 style={panelStyles.titleSpaced}>
+      <h4 className="rd-panel-title rd-panel-title--spaced">
         EngineLoop.ts ({Math.round(width)} × {Math.round(height)}px)
       </h4>
-      <p style={panelStyles.body}>
-        Press <code style={panelStyles.inlineCode}>Ctrl+K</code> (or TopBar Layout menu) to switch between Coding, Debug Triage, and Deep Focus presets.
+      <p className="rd-panel-body">
+        Press <code className="rd-panel-inline-code">Ctrl+K</code> (or TopBar Layout menu) to switch between Coding, Debug Triage, and Deep Focus presets.
       </p>
     </div>
     <div>
-      <button type="button" style={panelStyles.btnPrimary} onClick={() => controller.openCommandPalette()}>
+      <button type="button" className="rd-panel-btn rd-panel-btn--primary" onClick={() => controller.openCommandPalette()}>
         Open Command Palette (Ctrl+K)
       </button>
     </div>
@@ -39,8 +39,8 @@ export const PresetEditorPanel: React.FC<RedDokiaViewRenderProps> = ({ width, he
 );
 
 export const PresetConsolePanel: React.FC<RedDokiaViewRenderProps> = ({ width, height }) => (
-  <div style={panelStyles.rootBetween}>
-    <div style={panelStyles.monoCard}>
+  <div className="rd-panel-root rd-panel-root--between">
+    <div className="rd-panel-mono-card">
       <div style={CONSOLE_OK_STYLE}>
         [build] 0 errors · 120fps solver active
       </div>
@@ -52,8 +52,8 @@ export const PresetConsolePanel: React.FC<RedDokiaViewRenderProps> = ({ width, h
 );
 
 export const PresetDebuggerPanel: React.FC<RedDokiaViewRenderProps> = ({ width, height }) => (
-  <div style={panelStyles.rootBetween}>
-    <div style={panelStyles.monoCard}>
+  <div className="rd-panel-root rd-panel-root--between">
+    <div className="rd-panel-mono-card">
       <div style={DEBUG_WARN_STYLE}>● Watch Inspector</div>
       <div style={CARD_META_STYLE}>
         frameDelta: 8.33ms · bounds: {Math.round(width)} × {Math.round(height)}px

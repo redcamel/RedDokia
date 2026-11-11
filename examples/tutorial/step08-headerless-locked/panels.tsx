@@ -1,14 +1,28 @@
 import React from 'react';
 import type { RedDokiaViewRenderProps } from 'reddokia/react';
-import { panelStyles } from '../panelStyles';
+import '../panelStyles.css';
 
 const KIOSK_PANEL_STYLE: React.CSSProperties = {
-  ...panelStyles.rootBetween,
+  height: '100%',
+  boxSizing: 'border-box',
+  padding: '18px',
+  color: 'var(--rd-text-main)',
+  display: 'flex',
+  flexDirection: 'column',
+  justifyContent: 'space-between',
+  gap: '14px',
+  overflow: 'auto',
+  fontSize: '14px',
+  lineHeight: 1.6,
   background: 'var(--rd-panel-bg)',
 };
 
 const KIOSK_BODY_STYLE: React.CSSProperties = {
-  ...panelStyles.body,
+  margin: 0,
+  fontSize: '14px',
+  lineHeight: 1.6,
+  color: 'var(--rd-text-muted)',
+  fontVariantNumeric: 'tabular-nums',
   marginTop: 6,
 };
 
@@ -18,27 +32,27 @@ export const HlControlPanel: React.FC<RedDokiaViewRenderProps> = ({ geometry, co
   const locked = Boolean(kioskNode?.locked);
 
   return (
-    <div style={panelStyles.rootBetween}>
+    <div className="rd-panel-root rd-panel-root--between">
       <div>
         <div>
-          <span style={panelStyles.badgeTeal}>HEADERLESS &amp; LOCKED CHROME</span>
+          <span className="rd-panel-badge rd-panel-badge--teal">HEADERLESS &amp; LOCKED CHROME</span>
         </div>
-        <h4 style={panelStyles.titleSpaced}>Runtime Group Guard Controls</h4>
-        <p style={panelStyles.body}>
-          Try dragging <code style={panelStyles.inlineCode}>DraggableTab.tsx</code> onto the right pane — while <code style={panelStyles.inlineCode}>locked: true</code>, drop zones are rejected.
+        <h4 className="rd-panel-title rd-panel-title--spaced">Runtime Group Guard Controls</h4>
+        <p className="rd-panel-body">
+          Try dragging <code className="rd-panel-inline-code">DraggableTab.tsx</code> onto the right pane — while <code className="rd-panel-inline-code">locked: true</code>, drop zones are rejected.
         </p>
       </div>
-      <div style={panelStyles.row}>
+      <div className="rd-panel-row">
         <button
           type="button"
-          style={panelStyles.btnMono}
+          className="rd-panel-btn rd-panel-btn--mono"
           onClick={() => controller.setGroupOptions('hl-kiosk-group', { showHeader: !showHeader })}
         >
           showHeader: {String(showHeader)}
         </button>
         <button
           type="button"
-          style={panelStyles.btnMono}
+          className="rd-panel-btn rd-panel-btn--mono"
           onClick={() => controller.setGroupOptions('hl-kiosk-group', { locked: !locked })}
         >
           locked: {String(locked)}
@@ -49,13 +63,13 @@ export const HlControlPanel: React.FC<RedDokiaViewRenderProps> = ({ geometry, co
 };
 
 export const HlExtraTabPanel: React.FC<RedDokiaViewRenderProps> = ({ width, height }) => (
-  <div style={panelStyles.rootBetween}>
+  <div className="rd-panel-root rd-panel-root--between">
     <div>
       <div>
-        <span style={panelStyles.badgeAccent}>DRAG TEST TAB</span>
+        <span className="rd-panel-badge rd-panel-badge--accent">DRAG TEST TAB</span>
       </div>
-      <h4 style={panelStyles.titleSpaced}>Draggable Test View</h4>
-      <p style={panelStyles.body}>
+      <h4 className="rd-panel-title rd-panel-title--spaced">Draggable Test View</h4>
+      <p className="rd-panel-body">
         Drag this tab header over the right Kiosk group ({Math.round(width)} × {Math.round(height)}px) to test lock protection.
       </p>
     </div>
@@ -66,16 +80,16 @@ export const HlKioskTelemetryPanel: React.FC<RedDokiaViewRenderProps> = ({ width
   const kioskNode = geometry.groupRects['hl-kiosk-group']?.node;
   return (
     <div style={KIOSK_PANEL_STYLE}>
-      <div style={panelStyles.rowBetween}>
-        <span style={panelStyles.badgeSuccess}>● KIOSK TELEMETRY FEED</span>
-        <span style={panelStyles.badgeWarning}>{kioskNode?.locked ? 'LOCKED' : 'UNLOCKED'}</span>
+      <div className="rd-panel-row-between">
+        <span className="rd-panel-badge rd-panel-badge--success">● KIOSK TELEMETRY FEED</span>
+        <span className="rd-panel-badge rd-panel-badge--warning">{kioskNode?.locked ? 'LOCKED' : 'UNLOCKED'}</span>
       </div>
       <div>
-        <div style={panelStyles.heroBounds}>
+        <div className="rd-panel-hero">
           {Math.round(width)} × {Math.round(height)}px
         </div>
         <p style={KIOSK_BODY_STYLE}>
-          100% full-bleed viewport height with <code style={panelStyles.inlineCode}>showHeader: false</code>.
+          100% full-bleed viewport height with <code className="rd-panel-inline-code">showHeader: false</code>.
         </p>
       </div>
     </div>

@@ -1,19 +1,45 @@
 import React, { useState } from 'react';
 import type { RedDokiaViewRenderProps } from 'reddokia/react';
-import { panelStyles } from '../panelStyles';
+import '../panelStyles.css';
 
 const snapshotTextareaStyle: React.CSSProperties = {
-  ...panelStyles.textarea,
+  flex: 1,
+  boxSizing: 'border-box',
+  padding: '14px 16px',
+  borderRadius: '10px',
+  border: '1px solid var(--rd-border)',
+  background: 'var(--rd-panel-bg)',
+  color: 'var(--rd-text-main)',
+  fontFamily: 'var(--rd-font-mono)',
+  fontSize: '13px',
+  lineHeight: 1.65,
+  resize: 'none',
+  outline: 'none',
   minHeight: 160
 };
 
 const startBtnStyle: React.CSSProperties = {
-  ...panelStyles.btn,
+  minHeight: '34px',
+  padding: '8px 14px',
+  borderRadius: '8px',
+  fontSize: '13px',
+  fontWeight: 600,
+  cursor: 'pointer',
+  background: 'var(--rd-group-header-bg)',
+  color: 'var(--rd-text-main)',
+  border: '1px solid var(--rd-border)',
   alignSelf: 'flex-start'
 };
 
 const mutedMonoCardStyle: React.CSSProperties = {
-  ...panelStyles.monoCard,
+  padding: '14px 16px',
+  borderRadius: '10px',
+  background: 'var(--rd-panel-bg)',
+  border: '1px solid var(--rd-border)',
+  fontFamily: 'var(--rd-font-mono)',
+  fontSize: '13px',
+  lineHeight: 1.65,
+  fontVariantNumeric: 'tabular-nums',
   color: 'var(--rd-text-muted)'
 };
 
@@ -41,24 +67,24 @@ export const SnapSerializerPanel: React.FC<RedDokiaViewRenderProps> = ({ control
   };
 
   return (
-    <div style={panelStyles.root}>
-      <div style={panelStyles.titleTeal}>Step 26 · Lossless JSON Snapshot</div>
-      <div style={panelStyles.row}>
+    <div className="rd-panel-root">
+      <div className="rd-panel-title rd-panel-title--teal">Step 26 · Lossless JSON Snapshot</div>
+      <div className="rd-panel-row">
         <button
           type="button"
-          style={panelStyles.btnPrimary}
+          className="rd-panel-btn rd-panel-btn--primary"
           onClick={handleExport}
         >
           Export JSON
         </button>
-        <button type="button" style={panelStyles.btn} onClick={handleImport}>
+        <button type="button" className="rd-panel-btn" onClick={handleImport}>
           Import JSON
         </button>
-        <button type="button" style={panelStyles.btn} onClick={() => controller.resetLayout()}>
+        <button type="button" className="rd-panel-btn" onClick={() => controller.resetLayout()}>
           Reset Default
         </button>
       </div>
-      <div style={panelStyles.monoMeta}>
+      <div className="rd-panel-mono-meta">
         {status}
       </div>
       <textarea
@@ -72,8 +98,8 @@ export const SnapSerializerPanel: React.FC<RedDokiaViewRenderProps> = ({ control
 };
 
 export const SnapSandboxAPanel: React.FC<RedDokiaViewRenderProps> = ({ controller }) => (
-  <div style={panelStyles.root}>
-    <strong style={panelStyles.subHeading}>Sandbox A</strong>
+  <div className="rd-panel-root">
+    <strong className="rd-panel-subheading">Sandbox A</strong>
     <button
       type="button"
       style={startBtnStyle}
@@ -85,8 +111,8 @@ export const SnapSandboxAPanel: React.FC<RedDokiaViewRenderProps> = ({ controlle
 );
 
 export const SnapSandboxBPanel: React.FC<RedDokiaViewRenderProps> = ({ width, height }) => (
-  <div style={panelStyles.root}>
-    <strong style={panelStyles.subHeading}>Sandbox B</strong>
+  <div className="rd-panel-root">
+    <strong className="rd-panel-subheading">Sandbox B</strong>
     <div style={mutedMonoCardStyle}>
       Bounds: <strong style={mainTextStyle}>{Math.round(width)} × {Math.round(height)} px</strong>
     </div>

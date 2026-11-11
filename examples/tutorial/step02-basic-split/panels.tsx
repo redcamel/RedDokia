@@ -1,6 +1,6 @@
 import React from 'react';
 import type { RedDokiaViewRenderProps } from 'reddokia/react';
-import { panelStyles } from '../panelStyles';
+import '../panelStyles.css';
 
 interface SplitCardProps extends RedDokiaViewRenderProps {
   axisLabel: string;
@@ -18,17 +18,17 @@ const SplitInfoCard: React.FC<SplitCardProps> = ({
   height,
   controller,
 }) => (
-  <div style={panelStyles.rootBetween}>
+  <div className="rd-panel-root rd-panel-root--between">
     <div>
       <div>
-        <span style={panelStyles.badgeTeal}>{axisLabel} · {weightLabel}</span>
+        <span className="rd-panel-badge rd-panel-badge--teal">{axisLabel} · {weightLabel}</span>
       </div>
-      <div style={panelStyles.heroBounds}>
+      <div className="rd-panel-hero">
         {Math.round(width)} × {Math.round(height)}px
       </div>
     </div>
-    <div style={panelStyles.row}>
-      <button type="button" style={panelStyles.btn} onClick={() => controller.equalizeSplit(splitId)}>
+    <div className="rd-panel-row">
+      <button type="button" className="rd-panel-btn" onClick={() => controller.equalizeSplit(splitId)}>
         {buttonLabel}
       </button>
     </div>

@@ -1,22 +1,25 @@
 import React from 'react';
 import type { DockZone, RedDokiaViewRenderProps } from 'reddokia/react';
-import { panelStyles } from '../panelStyles';
+import '../panelStyles.css';
 
 const ZONES: DockZone[] = ['left', 'top', 'center', 'bottom', 'right'];
 
 const dockCardStyle: React.CSSProperties = {
-  ...panelStyles.card,
-  ...panelStyles.col
+  padding: '14px 16px',
+  borderRadius: '10px',
+  background: 'var(--rd-panel-bg)',
+  border: '1px solid var(--rd-border)',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '10px'
 };
 
 const zoneBtnDisabledStyle: React.CSSProperties = {
-  ...panelStyles.btnMono,
   opacity: 0.5,
   cursor: 'not-allowed'
 };
 
 const resetBtnStyle: React.CSSProperties = {
-  ...panelStyles.btnMono,
   color: 'var(--rd-accent-teal)'
 };
 
@@ -34,7 +37,6 @@ export const CompassDockingPanel: React.FC<RedDokiaViewRenderProps> = ({
 
   const badgePillStyle = React.useMemo<React.CSSProperties>(
     () => ({
-      ...panelStyles.pill,
       border: `1px solid ${accent}`,
       color: accent
     }),
@@ -52,41 +54,42 @@ export const CompassDockingPanel: React.FC<RedDokiaViewRenderProps> = ({
   }, [layoutState.rootGrid, groupId]);
 
   return (
-    <div style={panelStyles.root}>
-      <div style={panelStyles.rowBetween}>
-        <span style={badgePillStyle}>{badgeText}</span>
-        <span style={panelStyles.monoMeta}>
+    <div className="rd-panel-root">
+      <div className="rd-panel-row-between">
+        <span className="rd-panel-pill" style={badgePillStyle}>{badgeText}</span>
+        <span className="rd-panel-mono-meta">
           {groupId ?? 'floating'} · {Math.round(width)}×{Math.round(height)}px
         </span>
       </div>
 
-      <div style={panelStyles.col}>
-        <div style={panelStyles.title}>{viewSpec?.title ?? viewId}</div>
-        <div style={panelStyles.body}>
+      <div className="rd-panel-col">
+        <div className="rd-panel-title">{viewSpec?.title ?? viewId}</div>
+        <div className="rd-panel-body">
           Drag any tab over a panel to reveal the 5-Zone Compass Overlay, or drag near outer borders for Root-Edge splits.
         </div>
       </div>
 
       <div style={dockCardStyle}>
-        <div style={panelStyles.monoMeta}>
+        <div className="rd-panel-mono-meta">
           PROGRAMMATIC COMPASS DOCK ({siblingGroupId ?? 'same group'})
         </div>
-        <div style={panelStyles.row}>
+        <div className="rd-panel-row">
           {ZONES.map(zone => (
             <button
               key={zone}
               type="button"
               disabled={!siblingGroupId}
               onClick={() => siblingGroupId && controller.dockViewToGroup(viewId, siblingGroupId, zone)}
-              style={siblingGroupId ? panelStyles.btnMono : zoneBtnDisabledStyle}
+              className="rd-panel-btn rd-panel-btn--mono"
+              style={siblingGroupId ? undefined : zoneBtnDisabledStyle}
             >
               {zone.toUpperCase()}
             </button>
           ))}
-          <button type="button" onClick={() => controller.dockViewToRootEdge(viewId, 'bottom')} style={panelStyles.btnMono}>
+          <button type="button" onClick={() => controller.dockViewToRootEdge(viewId, 'bottom')} className="rd-panel-btn rd-panel-btn--mono">
             ROOT BOTTOM
           </button>
-          <button type="button" onClick={() => controller.resetLayout()} style={resetBtnStyle}>
+          <button type="button" onClick={() => controller.resetLayout()} className="rd-panel-btn rd-panel-btn--mono" style={resetBtnStyle}>
             Reset
           </button>
         </div>

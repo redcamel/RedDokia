@@ -1,17 +1,21 @@
 import React from 'react';
 import type { RedDokiaViewRenderProps } from 'reddokia/react';
-import { panelStyles } from '../panelStyles';
+import '../panelStyles.css';
 
 const SIDEBAR_BODY_STYLE: React.CSSProperties = {
-  ...panelStyles.body,
+  margin: 0,
+  fontSize: '14px',
+  lineHeight: 1.6,
+  color: 'var(--rd-text-muted)',
+  fontVariantNumeric: 'tabular-nums',
   marginTop: 10,
 };
 
 export const ChromeNavPanel: React.FC<RedDokiaViewRenderProps> = ({ width, height, controller }) => (
-  <div style={panelStyles.rootBetween}>
+  <div className="rd-panel-root rd-panel-root--between">
     <div>
       <div>
-        <span style={panelStyles.badgeTeal}>
+        <span className="rd-panel-badge rd-panel-badge--teal">
           SIDEBAR · {Math.round(width)} × {Math.round(height)}px
         </span>
       </div>
@@ -20,7 +24,7 @@ export const ChromeNavPanel: React.FC<RedDokiaViewRenderProps> = ({ width, heigh
       </p>
     </div>
     <div>
-      <button type="button" style={panelStyles.btn} onClick={() => controller.toggleLeftColumn()}>
+      <button type="button" className="rd-panel-btn" onClick={() => controller.toggleLeftColumn()}>
         Hide Sidebar
       </button>
     </div>
@@ -32,23 +36,23 @@ export const ChromeEditorPanel: React.FC<RedDokiaViewRenderProps> = ({ width, he
   const nextLocale = controller.getLocale() === 'ko' ? 'en' : 'ko';
 
   return (
-    <div style={panelStyles.rootBetween}>
+    <div className="rd-panel-root rd-panel-root--between">
       <div>
         <div>
-          <span style={panelStyles.badgeAccent}>CUSTOM SHELL CHROME SLOTS</span>
+          <span className="rd-panel-badge rd-panel-badge--accent">CUSTOM SHELL CHROME SLOTS</span>
         </div>
-        <h4 style={panelStyles.titleSpaced}>
+        <h4 className="rd-panel-title rd-panel-title--spaced">
           RedDokia Cloud Studio ({Math.round(width)} × {Math.round(height)}px)
         </h4>
-        <p style={panelStyles.body}>
-          Inspect the custom <code style={panelStyles.inlineCode}>logoText=&quot;CS&quot;</code>, TopBar right actions, and StatusBar telemetry badge below.
+        <p className="rd-panel-body">
+          Inspect the custom <code className="rd-panel-inline-code">logoText=&quot;CS&quot;</code>, TopBar right actions, and StatusBar telemetry badge below.
         </p>
       </div>
-      <div style={panelStyles.row}>
-        <button type="button" style={panelStyles.btn} onClick={() => controller.setTheme(nextTheme)}>
+      <div className="rd-panel-row">
+        <button type="button" className="rd-panel-btn" onClick={() => controller.setTheme(nextTheme)}>
           Switch to {nextTheme} theme
         </button>
-        <button type="button" style={panelStyles.btn} onClick={() => controller.setLocale(nextLocale)}>
+        <button type="button" className="rd-panel-btn" onClick={() => controller.setLocale(nextLocale)}>
           Locale: {controller.getLocale().toUpperCase()} → {nextLocale.toUpperCase()}
         </button>
       </div>

@@ -9,7 +9,6 @@ export interface StepSourceFiles {
   viewsSchemaTs: string;
   panelsTsx?: string;
   indexTsx: string;
-  panelStylesTs?: string;
 }
 
 export interface CodeInspectorDrawerProps {
@@ -25,8 +24,7 @@ type FileTabKey =
   | 'index'
   | 'layoutSchema.ts'
   | 'viewsSchema.ts'
-  | 'panels'
-  | 'panelStyles.ts';
+  | 'panels';
 
 function getFileTabLabel(tab: FileTabKey, fw: PlaygroundFramework): string {
   if (tab === 'index') {
@@ -151,11 +149,8 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
     if (files?.panelsTsx) {
       tabs.push('panels');
     }
-    if (files?.panelStylesTs) {
-      tabs.push('panelStyles.ts');
-    }
     return tabs;
-  }, [files?.panelsTsx, files?.panelStylesTs]);
+  }, [files?.panelsTsx]);
 
   useEffect(() => {
     if (!availableTabs.includes(activeTab)) {
@@ -172,9 +167,7 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
           ? files.viewsSchemaTs
           : activeTab === 'panels'
             ? files.panelsTsx || ''
-            : activeTab === 'panelStyles.ts'
-              ? files.panelStylesTs || ''
-              : files.indexTsx;
+            : files.indexTsx;
     return raw.trim();
   }, [activeTab, files]);
 

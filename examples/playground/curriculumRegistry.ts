@@ -20,8 +20,7 @@ const rawSourceLoaders = import.meta.glob<string>(
   [
     '../showcase/*/*.{ts,tsx}',
     '../tutorial/*/*.{ts,tsx}',
-    '../tutorial/*/frameworks/*/*.{ts,tsx,vue,svelte}',
-    '../tutorial/panelStyles.ts'
+    '../tutorial/*/frameworks/*/*.{ts,tsx,vue,svelte}'
   ],
   { query: '?raw', import: 'default' }
 );
@@ -122,15 +121,12 @@ async function loadStepSourceFiles(
           : framework === 'svelte'
             ? 'App.svelte'
             : 'index.ts';
-    const [layoutSchemaTs, viewsSchemaTs, panelsRaw, indexRaw, panelStylesTs] =
+    const [layoutSchemaTs, viewsSchemaTs, panelsRaw, indexRaw] =
       await Promise.all([
         loadRaw(`${prefix}/layoutSchema.ts`),
         loadRaw(`${fwPrefix}/viewsSchema.ts`),
         loadRaw(`${fwPrefix}/${panelsFile}`),
-        loadRaw(`${fwPrefix}/${indexFile}`),
-        step.category === 'tutorial'
-          ? loadRaw('../tutorial/panelStyles.ts')
-          : Promise.resolve('')
+        loadRaw(`${fwPrefix}/${indexFile}`)
       ]);
 
     const resolvedFw: StepSourceFiles = {
@@ -139,30 +135,25 @@ async function loadStepSourceFiles(
       ...(panelsRaw
         ? { panelsTsx: panelsRaw.replace(/\.\.\/\.\.\/\.\.\//g, '../') }
         : {}),
-      indexTsx: indexRaw.replace(/\.\.\/\.\.\//g, './'),
-      ...(panelStylesTs ? { panelStylesTs } : {})
+      indexTsx: indexRaw.replace(/\.\.\/\.\.\//g, './')
     };
     sourceFilesCache.set(cacheKey, resolvedFw);
     return resolvedFw;
   }
 
-  const [layoutSchemaTs, viewsSchemaTs, panelsTsx, indexTsx, panelStylesTs] =
+  const [layoutSchemaTs, viewsSchemaTs, panelsTsx, indexTsx] =
     await Promise.all([
       loadRaw(`${prefix}/layoutSchema.ts`),
       loadRaw(`${prefix}/viewsSchema.ts`),
       loadRaw(`${prefix}/panels.tsx`),
-      loadRaw(`${prefix}/index.tsx`),
-      step.category === 'tutorial'
-        ? loadRaw('../tutorial/panelStyles.ts')
-        : Promise.resolve('')
+      loadRaw(`${prefix}/index.tsx`)
     ]);
 
   const resolved: StepSourceFiles = {
     layoutSchemaTs,
     viewsSchemaTs,
     ...(panelsTsx ? { panelsTsx } : {}),
-    indexTsx,
-    ...(panelStylesTs ? { panelStylesTs } : {})
+    indexTsx
   };
   sourceFilesCache.set(cacheKey, resolved);
   return resolved;
