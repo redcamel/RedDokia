@@ -93,8 +93,7 @@ const VUE_VIEW_RENDER_PROP_KEYS = [
 function ensureVueViewComponentProps<T>(comp: T): T {
   if (
     comp &&
-    typeof comp === 'object' &&
-    'setup' in (comp as Record<string, any>) &&
+    (typeof comp === 'object' || typeof comp === 'function') &&
     !(comp as Record<string, any>).props
   ) {
     (comp as Record<string, any>).props = VUE_VIEW_RENDER_PROP_KEYS;
@@ -258,9 +257,8 @@ function createRedDokiaVueComponent(
 
         const engine = new RedDokiaEngine(el, buildOptions(), {
           onSync: () => {
-            const current = engineRef.value ?? engine;
-            if (current) {
-              mountedEntries.value = current.getMountedViewEntries();
+            if (engineRef.value) {
+              mountedEntries.value = engineRef.value.getMountedViewEntries();
             }
           },
         });
@@ -336,7 +334,6 @@ function createRedDokiaVueComponent(
         return h(
           'div',
           {
-            ref: containerRef,
             class: 'reddokia-vue-host',
             style: {
               width: '100%',
@@ -348,7 +345,22 @@ function createRedDokiaVueComponent(
               position: 'relative',
             },
           },
-          teleports
+          [
+            h('div', {
+              ref: containerRef,
+              class: 'reddokia-vue-stage',
+              style: {
+                width: '100%',
+                height: '100%',
+                flex: '1 1 0%',
+                minWidth: '0',
+                minHeight: '0',
+                display: 'flex',
+                position: 'relative',
+              },
+            }),
+            ...teleports,
+          ]
         );
       };
     },

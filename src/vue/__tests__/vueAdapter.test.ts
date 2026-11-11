@@ -1,11 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
 
+const mountedCallbacks: Array<() => void> = [];
+
 vi.mock('vue', () => {
   return {
     defineComponent: (opts: any) => opts,
     ref: (val: any) => ({ value: val }),
     shallowRef: (val: any) => ({ value: val }),
-    onMounted: (_fn: () => void) => {},
+    onMounted: (fn: () => void) => {
+      mountedCallbacks.push(fn);
+    },
     onBeforeUnmount: (_fn: () => void) => {},
     watch: (_src: any, _cb: any) => () => {},
     Teleport: 'TeleportSymbol',
@@ -92,6 +96,8 @@ describe('reddokia/vue official adapter', () => {
       expect(code).not.toMatch(/from\s+['"]react['"]/);
       expect(code).not.toMatch(/lucide-react/);
       expect(code).toMatch(/from\s+['"]vue['"]/);
+      // Verify no TDZ reference inside `onSync` callback
+      expect(code).toMatch(/onSync:\s*\(\)\s*=>\s*\{\s*f\.value\s*&&/);
     }
   });
 });

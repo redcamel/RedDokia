@@ -110,6 +110,7 @@ export function Step01QuickstartExample({
       cancelled = true;
       controllerRef.current = null;
       cleanup?.();
+      el.innerHTML = '';
     };
   }, [framework]);
 
