@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { buildTabContextMenuItems } from '../dom/TabContextMenuDom';
 import { buildWorkbenchCommands } from '../interactions/CommandRegistry';
 import { RedDokiaStore } from '../RedDokiaStore';
 import {
@@ -251,6 +252,40 @@ describe('Stage 1: Single Core Engine Stabilization (C-01 ~ C-05)', () => {
     expect(mergedGeom.viewRects['qs-inspector'].groupId).toBe('qs-left');
     expect(mergedGeom.viewRects['qs-inspector'].width).toBeGreaterThan(500);
     expect(mergedGeom.viewRects['qs-inspector'].height).toBeGreaterThan(200);
+  });
+
+  it('[C-07] immediately closes the context menu and notifies listeners when a context menu item is clicked', () => {
+    const store = new RedDokiaStore({
+      views: [
+        { id: 'v1', title: 'Alpha' },
+        { id: 'v2', title: 'Beta' },
+      ],
+      defaultLayout: {
+        type: 'row',
+        children: [
+          {
+            id: 'g1',
+            views: ['v1', 'v2'],
+            activeViewId: 'v1',
+          },
+        ],
+      },
+    });
+
+    store.contextMenu = { x: 100, y: 120, viewId: 'v1', groupId: 'g1' };
+    let contextMenuDuringNotify: unknown = 'unset';
+    store.subscribe(() => {
+      contextMenuDuringNotify = store.contextMenu;
+    });
+
+    const items = buildTabContextMenuItems(store, 'v1', 'g1');
+    const pinItem = items.find((i) => i.id === 'toggle-pin');
+    expect(pinItem).toBeDefined();
+
+    pinItem!.onClick();
+
+    expect(store.contextMenu).toBeNull();
+    expect(contextMenuDuringNotify).toBeNull();
   });
 });
 

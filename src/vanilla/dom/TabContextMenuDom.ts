@@ -83,6 +83,7 @@ export function buildTabContextMenuItems(
 
   const closeMenu = () => {
     store.contextMenu = null;
+    store.notify();
   };
 
   const items: ContextMenuActionItem[] = [];
@@ -94,6 +95,7 @@ export function buildTabContextMenuItems(
       shortcut: 'DblClick',
       icon: 'CheckCircle2',
       onClick: () => {
+        store.contextMenu = null;
         store.controller.promotePreviewView(viewId);
         closeMenu();
       },
@@ -106,13 +108,13 @@ export function buildTabContextMenuItems(
       label: localeStrings.renameTab,
       icon: 'Pencil',
       onClick: () => {
+        store.contextMenu = null;
         store.renamingTab = {
           groupId,
           viewId,
           value: targetViewSpec?.title || viewId,
         };
         closeMenu();
-        store.notify();
       },
     });
   }
@@ -124,6 +126,7 @@ export function buildTabContextMenuItems(
       : localeStrings.pinTab,
     icon: targetViewSpec?.pinned ? 'PinOff' : 'Pin',
     onClick: () => {
+      store.contextMenu = null;
       store.controller.togglePinView(viewId);
       closeMenu();
     },
@@ -137,6 +140,7 @@ export function buildTabContextMenuItems(
       icon: 'X',
       danger: true,
       onClick: () => {
+        store.contextMenu = null;
         store.requestCloseView(viewId, groupId);
         closeMenu();
       },
@@ -151,6 +155,7 @@ export function buildTabContextMenuItems(
         icon: 'XCircle',
         dividerBefore: true,
         onClick: () => {
+          store.contextMenu = null;
           store.controller.closeOtherViews(viewId, groupId);
           closeMenu();
         },
@@ -160,6 +165,7 @@ export function buildTabContextMenuItems(
         label: localeStrings.closeTabsToRight,
         icon: 'ArrowRightToLine',
         onClick: () => {
+          store.contextMenu = null;
           store.controller.closeViewsToRight(viewId, groupId);
           closeMenu();
         },
@@ -169,6 +175,7 @@ export function buildTabContextMenuItems(
         label: localeStrings.closeSavedTabs,
         icon: 'CheckCircle2',
         onClick: () => {
+          store.contextMenu = null;
           store.controller.closeSavedViews(groupId);
           closeMenu();
         },
@@ -179,6 +186,7 @@ export function buildTabContextMenuItems(
         icon: 'Trash2',
         danger: true,
         onClick: () => {
+          store.contextMenu = null;
           store.controller.closeAllViewsInGroup(groupId);
           closeMenu();
         },
@@ -194,6 +202,7 @@ export function buildTabContextMenuItems(
         icon: 'Columns',
         dividerBefore: true,
         onClick: () => {
+          store.contextMenu = null;
           store.splitGroupWithOptionalDuplicate(groupId, viewId, 'right');
           closeMenu();
         },
@@ -203,6 +212,7 @@ export function buildTabContextMenuItems(
         label: localeStrings.splitDownMove,
         icon: 'Rows',
         onClick: () => {
+          store.contextMenu = null;
           store.splitGroupWithOptionalDuplicate(groupId, viewId, 'bottom');
           closeMenu();
         },
@@ -218,6 +228,7 @@ export function buildTabContextMenuItems(
       icon: 'Layout',
       dividerBefore: true,
       onClick: () => {
+        store.contextMenu = null;
         store.redockFloatingView(viewId);
         closeMenu();
       },
@@ -230,6 +241,7 @@ export function buildTabContextMenuItems(
         shortcut: 'Dock All',
         icon: 'Layers',
         onClick: () => {
+          store.contextMenu = null;
           store.redockFloatingGroup(floatingHost.id);
           closeMenu();
         },
@@ -243,6 +255,7 @@ export function buildTabContextMenuItems(
       icon: 'AppWindow',
       dividerBefore: true,
       onClick: () => {
+        store.contextMenu = null;
         store.floatView(viewId);
         closeMenu();
       },
@@ -256,6 +269,7 @@ export function buildTabContextMenuItems(
         shortcut: 'Group',
         icon: 'Layers',
         onClick: () => {
+          store.contextMenu = null;
           store.floatGroup(groupId);
           closeMenu();
         },
@@ -269,6 +283,7 @@ export function buildTabContextMenuItems(
     shortcut: 'Pop-out',
     icon: 'ExternalLink',
     onClick: () => {
+      store.contextMenu = null;
       store.popoutView(viewId);
       closeMenu();
     },
@@ -282,6 +297,7 @@ export function buildTabContextMenuItems(
       shortcut: 'Pop-out All',
       icon: 'ExternalLink',
       onClick: () => {
+        store.contextMenu = null;
         store.popoutGroup(floatingHost ? floatingHost.id : groupId);
         closeMenu();
       },
@@ -296,6 +312,7 @@ export function buildTabContextMenuItems(
         icon: 'Maximize2',
         dividerBefore: true,
         onClick: () => {
+          store.contextMenu = null;
           store.toggleMaximizeGroup(groupId);
           closeMenu();
         },
@@ -307,6 +324,7 @@ export function buildTabContextMenuItems(
           : localeStrings.lockGroup || '그룹 레이아웃 잠금',
         icon: isGroupLocked ? 'Unlock' : 'Lock',
         onClick: () => {
+          store.contextMenu = null;
           store.controller.toggleGroupLock(groupId);
           closeMenu();
         },
@@ -322,6 +340,7 @@ export function buildTabContextMenuItems(
             '슬라이드 오버 드로어 모드로 전환',
         icon: 'Layers',
         onClick: () => {
+          store.contextMenu = null;
           store.toggleEdgeSlotDrawerMode(edgeSlot);
           closeMenu();
         },
@@ -347,6 +366,7 @@ export function buildTabContextMenuItems(
       danger: item.danger,
       dividerBefore: i === 0 || item.dividerBefore,
       onClick: () => {
+        store.contextMenu = null;
         item.action();
         closeMenu();
       },
