@@ -8,17 +8,12 @@
  */
 
 import '../core/styles/reddokia-lib.css';
-import {
-  REDDOKIA_STYLE_ELEMENT_ID,
-  ensureRedDokiaStyles,
-} from '../core/styles/ensureRedDokiaStyles';
+import { ensureRedDokiaStyles } from '../core/styles/ensureRedDokiaStyles';
 import { RedDokiaEngine } from './RedDokiaEngine';
 import type {
   RedDokiaGridOptions,
   RedDokiaInstance,
   RedDokiaOptions,
-  RedDokiaVanillaGridOptions,
-  RedDokiaVanillaOptions,
 } from '../core/types';
 
 ensureRedDokiaStyles();
@@ -69,38 +64,5 @@ export const RedDokiaVanilla = {
   createGrid: createRedDokiaGrid,
 } as const;
 
-export { REDDOKIA_STYLE_ELEMENT_ID, ensureRedDokiaStyles };
 export { RedDokiaEngine } from './RedDokiaEngine';
-export type { RedDokiaAdapterBridge } from './RedDokiaEngine';
-export {
-  RedDokiaStore,
-  normalizeEdgeDrawerSlots,
-  resolveInitialLayoutTree,
-  type RedDokiaStoreListener,
-} from './RedDokiaStore';
-export {
-  computeMagneticFloatingSnap,
-  normalizeFloatingZOrders,
-  removeViewFromPopoutWindows,
-  reconcilePopoutWindowsWithLayout,
-  type MagneticSnapInput,
-  type MagneticSnapResult,
-} from './interactions/floatingUtils';
-export {
-  clampContextMenuPosition,
-  buildTabContextMenuItems,
-  type ContextMenuActionItem,
-} from './dom/TabContextMenuDom';
-export { formatPopoutStatusLabel } from './dom/StatusBarDom';
-export type {
-  CustomGroupHeaderSlotRegistration,
-  CustomTabSlotRegistration,
-} from './dom/GridGroupDom';
-export type { CustomIconBridge } from './dom/domUtils';
-export type {
-  RedDokiaGridOptions,
-  RedDokiaOptions,
-  RedDokiaVanillaGridOptions,
-  RedDokiaVanillaOptions,
-};
-export * from '../core';
+export * from '../core/publicApi';

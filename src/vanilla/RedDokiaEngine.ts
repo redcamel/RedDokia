@@ -65,11 +65,13 @@ interface MountedVanillaViewEntry {
  * @ko 외부 프레임워크 의존성 없이 전체 RedDokia 워크벤치 DOM 트리, 영구 뷰 호스트 컨테이너(`hostEl`), 120fps 인터랙션 및 생명주기를 통합 관리하는 코어 엔진 클래스입니다.
  */
 export class RedDokiaEngine implements RedDokiaInstance {
+  /** @internal */
   public readonly store: RedDokiaStore;
   public readonly controller: RedDokiaController;
   public readonly rootElement: HTMLDivElement;
   public readonly mainAreaElement: HTMLDivElement;
   public readonly gridElement: HTMLElement;
+  /** @internal */
   public readonly parkingFrameElement: HTMLDivElement;
 
   private hostContainer: HTMLElement;
@@ -102,6 +104,13 @@ export class RedDokiaEngine implements RedDokiaInstance {
   private unsubscribeStore: () => void;
   private destroyed = false;
 
+  constructor(container: HTMLElement, options: RedDokiaOptions);
+  /** @internal */
+  constructor(
+    container: HTMLElement,
+    options: RedDokiaOptions,
+    bridge?: RedDokiaAdapterBridge
+  );
   constructor(
     container: HTMLElement,
     options: RedDokiaOptions,
@@ -354,6 +363,7 @@ export class RedDokiaEngine implements RedDokiaInstance {
     return this.viewHostElements.get(viewId) ?? null;
   }
 
+  /** @internal */
   public getMountedViewEntries(): Array<{
     viewId: string;
     hostEl: HTMLElement;
@@ -374,6 +384,7 @@ export class RedDokiaEngine implements RedDokiaInstance {
     return out;
   }
 
+  /** @internal */
   public getCustomTabSlots(): Map<string, CustomTabSlotRegistration> {
     if (this.floatingLayerDom.customTabSlots.size === 0) {
       return this.gridGroupDom.customTabSlots;
@@ -387,6 +398,7 @@ export class RedDokiaEngine implements RedDokiaInstance {
     return merged;
   }
 
+  /** @internal */
   public getCustomHeaderSlots(): Map<
     string,
     CustomGroupHeaderSlotRegistration
@@ -394,14 +406,17 @@ export class RedDokiaEngine implements RedDokiaInstance {
     return this.gridGroupDom.customHeaderSlots;
   }
 
+  /** @internal */
   public getCustomEmptyCenterSlots(): Map<string, HTMLElement> {
     return this.gridGroupDom.customEmptyCenterSlots;
   }
 
+  /** @internal */
   public getCustomTopBarRightElement(): HTMLElement | null {
     return this.topBarDom.getCustomRightSlotElement();
   }
 
+  /** @internal */
   public getCustomStatusBarRightElement(): HTMLElement | null {
     return this.statusBarDom.getCustomRightSlotElement();
   }

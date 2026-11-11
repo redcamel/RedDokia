@@ -4,13 +4,15 @@ import {
   RedDokiaGrid,
   RedDokiaWorkbench,
   createRedDokiaSvelte,
-  mountSvelteViewComponent,
-  normalizeSvelteViews,
   redDokia,
   redDokiaGrid,
   type RedDokiaViewRenderProps,
   type RedDokiaViewSchema,
 } from '../index';
+import {
+  mountSvelteViewComponent,
+  normalizeSvelteViews,
+} from '../RedDokiaSvelte';
 import { RedDokiaStore } from '../../vanilla/RedDokiaStore';
 
 class MockSvelte4ViewComponent {

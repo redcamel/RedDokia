@@ -48,4 +48,4 @@
 
 ## 관련 자료
 
-- **코어 솔버 API**: [`solveLayoutGeometry`](../api/functions/solveLayoutGeometry) · [`createSolvedGeometryBuffer`](../api/functions/createSolvedGeometryBuffer) · [`hitTestDockTarget`](../api/functions/hitTestDockTarget) · [`normalizeTree`](../api/functions/normalizeTree)
+- **코어 엔진 API**: [`createRedDokia`](../api/functions/createRedDokia) · [`RedDokiaEngine`](../api/classes/RedDokiaEngine) · [`RedDokiaController`](../api/interfaces/RedDokiaController) · [`SolvedGeometry`](../api/interfaces/SolvedGeometry)

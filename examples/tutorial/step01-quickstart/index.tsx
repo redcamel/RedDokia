@@ -12,7 +12,6 @@ export type Step01TargetFramework = 'react' | 'vue' | 'svelte' | 'vanilla';
 export interface Step01QuickstartProps extends Partial<RedDokiaProps> {
   framework?: Step01TargetFramework;
 }
-
 const HOST_STAGE_STYLE = {
   width: '100%',
   height: '100%',

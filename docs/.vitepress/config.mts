@@ -71,67 +71,39 @@ function buildSidebar(prefix: '/en' | '/ko', isKo: boolean): DefaultTheme.Sideba
       ]
     },
     {
-      text: isKo ? 'API: 컴포넌트 & 컨트롤러' : 'API: Components & Controller',
+      text: isKo ? 'API: 엔진 & 컴포넌트' : 'API: Engine & Components',
       collapsed: true,
       items: [
+        { text: 'createRedDokia', link: `${p}/api/functions/createRedDokia` },
+        { text: 'createRedDokiaGrid', link: `${p}/api/functions/createRedDokiaGrid` },
+        { text: 'RedDokiaEngine', link: `${p}/api/classes/RedDokiaEngine` },
         { text: 'RedDokia', link: `${p}/api/variables/RedDokia` },
         { text: 'RedDokiaGrid', link: `${p}/api/variables/RedDokiaGrid` },
+        { text: 'RedDokiaOptions', link: `${p}/api/interfaces/RedDokiaOptions` },
         { text: 'RedDokiaProps', link: `${p}/api/interfaces/RedDokiaProps` },
         { text: 'RedDokiaController', link: `${p}/api/interfaces/RedDokiaController` },
+        { text: 'RedDokiaViewSchema', link: `${p}/api/interfaces/RedDokiaViewSchema` },
         { text: 'RedDokiaViewSpec', link: `${p}/api/interfaces/RedDokiaViewSpec` },
         { text: 'RedDokiaViewRenderProps', link: `${p}/api/interfaces/RedDokiaViewRenderProps` },
         { text: 'RedDokiaResizeEvent', link: `${p}/api/interfaces/RedDokiaResizeEvent` },
-        { text: 'RedDokiaEmptyCenterRenderProps', link: `${p}/api/interfaces/RedDokiaEmptyCenterRenderProps` },
         { text: 'ViewIcon', link: `${p}/api/functions/ViewIcon` }
       ]
     },
     {
-      text: isKo ? 'API: 레이아웃 트리 & 테마' : 'API: Layout Tree & Themes',
+      text: isKo ? 'API: 레이아웃 스키마 & 테마' : 'API: Layout Schema & Themes',
       collapsed: true,
       items: [
+        { text: 'RedDokiaLayoutSchema', link: `${p}/api/type-aliases/RedDokiaLayoutSchema` },
+        { text: 'RedDokiaSplitSchema', link: `${p}/api/interfaces/RedDokiaSplitSchema` },
+        { text: 'RedDokiaGroupSchema', link: `${p}/api/interfaces/RedDokiaGroupSchema` },
         { text: 'RedDokiaLayoutState', link: `${p}/api/interfaces/RedDokiaLayoutState` },
         { text: 'RedDokiaLayoutPreset', link: `${p}/api/interfaces/RedDokiaLayoutPreset` },
         { text: 'SplitNode', link: `${p}/api/interfaces/SplitNode` },
         { text: 'GroupNode', link: `${p}/api/interfaces/GroupNode` },
         { text: 'NodeConstraints', link: `${p}/api/interfaces/NodeConstraints` },
         { text: 'RedDokiaTheme', link: `${p}/api/interfaces/RedDokiaTheme` },
-        { text: 'RedDokiaCommandItem', link: `${p}/api/interfaces/RedDokiaCommandItem` },
-        { text: 'REDDOKIA_THEMES', link: `${p}/api/variables/REDDOKIA_THEMES` }
-      ]
-    },
-    {
-      text: isKo ? 'API: 코어 엔진' : 'API: Core Engine',
-      collapsed: true,
-      items: [
-        { text: 'solveLayoutGeometry', link: `${p}/api/functions/solveLayoutGeometry` },
-        { text: 'createSolvedGeometryBuffer', link: `${p}/api/functions/createSolvedGeometryBuffer` },
-        { text: 'SolvedGeometry', link: `${p}/api/interfaces/SolvedGeometry` },
-        { text: 'hitTestDockTarget', link: `${p}/api/functions/hitTestDockTarget` },
-        { text: 'createDockHitTargetBuffer', link: `${p}/api/functions/createDockHitTargetBuffer` },
-        { text: 'DockHitTarget', link: `${p}/api/interfaces/DockHitTarget` }
-      ]
-    },
-    {
-      text: isKo ? 'API: 트리 연산 함수' : 'API: Tree Operations',
-      collapsed: true,
-      items: [
-        { text: 'compileLayoutSchema', link: `${p}/api/functions/compileLayoutSchema` },
-        { text: 'getEffectiveMinSize', link: `${p}/api/functions/getEffectiveMinSize` },
-        { text: 'getEffectiveMaxSize', link: `${p}/api/functions/getEffectiveMaxSize` },
-        { text: 'normalizeTree', link: `${p}/api/functions/normalizeTree` },
-        { text: 'dockViewToTargetInTree', link: `${p}/api/functions/dockViewToTargetInTree` },
-        { text: 'dockViewToEdgeSlotInTree', link: `${p}/api/functions/dockViewToEdgeSlotInTree` },
-        { text: 'dockViewToRootEdgeInTree', link: `${p}/api/functions/dockViewToRootEdgeInTree` },
-        { text: 'openViewInDocumentGroupInTree', link: `${p}/api/functions/openViewInDocumentGroupInTree` },
-        { text: 'closeViewByIdInTree', link: `${p}/api/functions/closeViewByIdInTree` },
-        { text: 'closeOtherViewsInGroupInTree', link: `${p}/api/functions/closeOtherViewsInGroupInTree` },
-        { text: 'closeViewsToRightInGroupInTree', link: `${p}/api/functions/closeViewsToRightInGroupInTree` },
-        { text: 'closeSavedViewsInGroupInTree', link: `${p}/api/functions/closeSavedViewsInGroupInTree` },
-        { text: 'closeAllViewsInGroupInTree', link: `${p}/api/functions/closeAllViewsInGroupInTree` },
-        { text: 'reorderGroupViewInTree', link: `${p}/api/functions/reorderGroupViewInTree` },
-        { text: 'toggleEdgeSlotInTree', link: `${p}/api/functions/toggleEdgeSlotInTree` },
-        { text: 'equalizeSplitChildrenInTree', link: `${p}/api/functions/equalizeSplitChildrenInTree` },
-        { text: 'reconcileRestoredTree', link: `${p}/api/functions/reconcileRestoredTree` }
+        { text: 'REDDOKIA_THEMES', link: `${p}/api/variables/REDDOKIA_THEMES` },
+        { text: 'RedDokiaLocaleStrings', link: `${p}/api/interfaces/RedDokiaLocaleStrings` }
       ]
     }
   ];

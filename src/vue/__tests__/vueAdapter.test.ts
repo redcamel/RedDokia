@@ -23,9 +23,11 @@ import {
   RedDokiaGrid,
   RedDokiaWorkbench,
   createRedDokiaVue,
+} from '../index';
+import {
   isVueComponentDefinition,
   normalizeVueViews,
-} from '../index';
+} from '../RedDokiaVue';
 import type { RedDokiaViewSchema } from '../../core';
 import { RedDokiaStore } from '../../vanilla/RedDokiaStore';
 

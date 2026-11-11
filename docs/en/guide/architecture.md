@@ -48,4 +48,4 @@ On a 120Hz display, dragging a sash triggers layout solving and hit-testing roug
 
 ## See Also
 
-- **Core Engine API**: [`solveLayoutGeometry`](../api/functions/solveLayoutGeometry) · [`createSolvedGeometryBuffer`](../api/functions/createSolvedGeometryBuffer) · [`hitTestDockTarget`](../api/functions/hitTestDockTarget) · [`normalizeTree`](../api/functions/normalizeTree)
+- **Core Engine API**: [`createRedDokia`](../api/functions/createRedDokia) · [`RedDokiaEngine`](../api/classes/RedDokiaEngine) · [`RedDokiaController`](../api/interfaces/RedDokiaController) · [`SolvedGeometry`](../api/interfaces/SolvedGeometry)
