@@ -880,7 +880,7 @@ export function LandingApp() {
                 >
                   <VanillaBrandIcon size={16} />
                   <span>Vanilla</span>
-                  <span className="ld-fw-pkg">reddokia/vanilla</span>
+                  <span className="ld-fw-pkg">reddokia</span>
                 </button>
               </div>
             </div>
@@ -976,42 +976,70 @@ export function LandingApp() {
           <div className="ld-container">
             <div className="ld-exports-strip">
               <div className="ld-export-col">
-                <code className="ld-export-pkg">reddokia/react</code>
-                <h3 className="ld-export-title">React 18 / 19</h3>
+                <div className="ld-export-head">
+                  <span className="ld-export-logo">
+                    <ReactBrandIcon size={38} />
+                  </span>
+                  <div className="ld-export-meta">
+                    <code className="ld-export-pkg">reddokia/react</code>
+                    <h3 className="ld-export-title">React 18 / 19</h3>
+                  </div>
+                </div>
                 <p className="ld-export-desc">
                   {lang === 'ko'
-                    ? '선언형 <RedDokia /> 워크벤치와 Zero-Unmount 포털 뷰 호스팅'
-                    : 'Declarative <RedDokia /> workbench with Zero-Unmount portal hosting'}
+                    ? '표준 JSX 함수 컴포넌트를 그대로 패널에 연결하며, 탭을 분할하거나 창을 분리해도 내부 State와 Hooks가 초기화되지 않습니다.'
+                    : 'Pass standard JSX components directly as panels—internal state, refs, and hooks stay alive across splits and pop-outs.'}
                 </p>
               </div>
 
               <div className="ld-export-col">
-                <code className="ld-export-pkg">reddokia/vue</code>
-                <h3 className="ld-export-title">Vue 3</h3>
+                <div className="ld-export-head">
+                  <span className="ld-export-logo">
+                    <VueBrandIcon size={38} />
+                  </span>
+                  <div className="ld-export-meta">
+                    <code className="ld-export-pkg">reddokia/vue</code>
+                    <h3 className="ld-export-title">Vue 3</h3>
+                  </div>
+                </div>
                 <p className="ld-export-desc">
                   {lang === 'ko'
-                    ? '<Teleport> 기반 뷰 컨텍스트 보존과 공식 <RedDokia /> 컴포넌트'
-                    : 'Official Vue 3 <RedDokia /> component with <Teleport> view preservation'}
+                    ? '<script setup>과 defineProps만으로 .vue SFC 패널을 작성하며, 레이아웃을 자유롭게 재배치해도 반응형 상태가 그대로 유지됩니다.'
+                    : 'Author .vue SFC panels with <script setup> and defineProps—reactive state persists seamlessly as panels move.'}
                 </p>
               </div>
 
               <div className="ld-export-col">
-                <code className="ld-export-pkg">reddokia/svelte</code>
-                <h3 className="ld-export-title">Svelte 4 / 5</h3>
+                <div className="ld-export-head">
+                  <span className="ld-export-logo">
+                    <SvelteBrandIcon size={38} />
+                  </span>
+                  <div className="ld-export-meta">
+                    <code className="ld-export-pkg">reddokia/svelte</code>
+                    <h3 className="ld-export-title">Svelte 4 / 5</h3>
+                  </div>
+                </div>
                 <p className="ld-export-desc">
                   {lang === 'ko'
-                    ? '선언형 <RedDokia /> 컴포넌트 및 use:redDokia 액션 지원'
-                    : 'Declarative <RedDokia /> component and use:redDokia action'}
+                    ? '$props() Runes 기반 .svelte 패널과 <RedDokia /> 컴포넌트를 별도의 브릿지 코드 없이 네이티브 문법 그대로 사용합니다.'
+                    : 'Use $props() Runes .svelte panels and <RedDokia /> with native Svelte syntax and zero wrapper boilerplate.'}
                 </p>
               </div>
 
               <div className="ld-export-col">
-                <code className="ld-export-pkg">reddokia/vanilla · /core</code>
-                <h3 className="ld-export-title">Vanilla TS &amp; Core</h3>
+                <div className="ld-export-head">
+                  <span className="ld-export-logo">
+                    <VanillaBrandIcon size={38} />
+                  </span>
+                  <div className="ld-export-meta">
+                    <code className="ld-export-pkg">reddokia</code>
+                    <h3 className="ld-export-title">Vanilla TS / JS</h3>
+                  </div>
+                </div>
                 <p className="ld-export-desc">
                   {lang === 'ko'
-                    ? '무의존성 createRedDokia() DOM 엔진과 120fps 지오메트리 솔버 코어'
-                    : 'Zero-dependency createRedDokia() DOM engine and 120fps geometry core'}
+                    ? '외부 프레임워크 의존성 없이 동작하는 순수 DOM 코어 엔진으로, createRedDokia() 한 줄로 모든 웹 환경에 즉시 마운트합니다.'
+                    : 'Zero-dependency pure DOM core engine—mount a full workspace into any web environment with a single createRedDokia() call.'}
                 </p>
               </div>
             </div>

@@ -689,7 +689,32 @@ kbd {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
+  gap: 10px;
+}
+
+.ld-export-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.ld-export-logo {
+  width: 58px;
+  height: 58px;
+  border-radius: 14px;
+  background-color: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ld-export-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
 @media (min-width: 820px) {
@@ -716,7 +741,8 @@ kbd {
 }
 
 .ld-export-title {
-  font-size: 16px;
+  margin: 0;
+  font-size: 16.5px;
   font-weight: 700;
   letter-spacing: -0.015em;
   color: #FFFFFF;
