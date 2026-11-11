@@ -388,10 +388,10 @@ export const layoutSchema: RedDokiaLayoutSchema = {
 
 const SHARED_VIEWS_SCHEMA_CODE = `// viewsSchema.ts — 100% identical structure across React, Vue, Svelte & Vanilla
 import type { RedDokiaViewSchema } from 'reddokia';
-import { HierarchyPanel } from './HierarchyPanel';
-import { InspectorPanel } from './InspectorPanel';
-import { ShaderPanel } from './ShaderPanel';
-import { ViewportPanel } from './ViewportPanel';
+import HierarchyPanel from './HierarchyPanel';
+import InspectorPanel from './InspectorPanel';
+import ShaderPanel from './ShaderPanel';
+import ViewportPanel from './ViewportPanel';
 
 export const viewsSchema: RedDokiaViewSchema[] = [
   { id: 'hierarchy', title: 'Hierarchy', icon: 'ListTree', component: HierarchyPanel },
@@ -420,12 +420,11 @@ export function StudioApp() {
     'layoutSchema.ts': SHARED_LAYOUT_SCHEMA_CODE,
     'viewsSchema.ts': SHARED_VIEWS_SCHEMA_CODE,
     panels: `// ViewportPanel.tsx (React Component)
-import type React from 'react';
 import type { RedDokiaViewRenderProps } from 'reddokia';
 
-export const ViewportPanel: React.FC<RedDokiaViewRenderProps> = ({ width, height }) => (
-  <div>Viewport ({Math.round(width)} × {Math.round(height)} px)</div>
-);`
+export default function ViewportPanel({ width, height }: RedDokiaViewRenderProps) {
+  return <div>Viewport ({Math.round(width)} × {Math.round(height)} px)</div>;
+}`
   },
   vue: {
     index: `<!-- App.vue (Vue 3) — Zero-Unmount <Teleport> view hosting -->

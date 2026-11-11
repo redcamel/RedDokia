@@ -1,7 +1,7 @@
 import type { RedDokiaViewMountHandler } from 'reddokia';
 import '../../../panelStyles.css';
 
-export const LiveBoundsPanel: RedDokiaViewMountHandler = (
+const LiveBoundsPanel: RedDokiaViewMountHandler = (
   container,
   { viewId, groupId, width, height, controller }
 ) => {

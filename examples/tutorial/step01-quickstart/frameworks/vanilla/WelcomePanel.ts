@@ -1,7 +1,7 @@
 import type { RedDokiaViewMountHandler } from 'reddokia';
 import '../../../panelStyles.css';
 
-export const WelcomePanel: RedDokiaViewMountHandler = (
+const WelcomePanel: RedDokiaViewMountHandler = (
   container,
   { width, height, controller }
 ) => {
