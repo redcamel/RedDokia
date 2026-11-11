@@ -1,7 +1,17 @@
-import React, { useEffect, useState } from 'react';
-import { RedDokia, type RedDokiaProps } from 'reddokia/react';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  RedDokia,
+  type RedDokiaController,
+  type RedDokiaProps,
+} from 'reddokia/react';
 import { step04LayoutSchema } from './layoutSchema';
-import { step04ViewsSchema } from './viewsSchema';
+import { step04ViewsSchema as step04ReactViewsSchema } from './frameworks/react/viewsSchema';
+
+export type Step04TargetFramework = 'react' | 'vue' | 'svelte' | 'vanilla';
+
+export interface Step04ConstraintsFixedProps extends Partial<RedDokiaProps> {
+  framework?: Step04TargetFramework;
+}
 
 const WIDTH_OPTIONS = ['100%', '860px', '720px'] as const;
 type WidthOption = (typeof WIDTH_OPTIONS)[number];
@@ -94,27 +104,136 @@ const STAGE_STYLE_BY_WIDTH: Record<WidthOption, React.CSSProperties> = {
   },
 };
 
-export function Step04ConstraintsFixedExample(props: Partial<RedDokiaProps> = {}) {
+const HOST_STAGE_STYLE = {
+  width: '100%',
+  height: '100%',
+  display: 'flex',
+  flex: '1 1 0%',
+  minWidth: 0,
+  minHeight: 0,
+} as const;
+
+export function Step04ConstraintsFixedExample({
+  framework = 'react',
+  ...props
+}: Step04ConstraintsFixedProps = {}) {
   const [containerWidth, setContainerWidth] = useState<WidthOption>('100%');
   const [themeId, setThemeId] = useState<string>(props.defaultThemeId ?? 'dark');
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  const propsRef = useRef(props);
+  propsRef.current = props;
+  const controllerRef = useRef<RedDokiaController | null>(null);
 
   useEffect(() => {
     if (props.defaultThemeId) setThemeId(props.defaultThemeId);
   }, [props.defaultThemeId]);
 
+  useEffect(() => {
+    if (framework === 'react') return;
+    if (props.locale && controllerRef.current) {
+      controllerRef.current.setLocale(props.locale);
+    }
+  }, [framework, props.locale]);
+
+  useEffect(() => {
+    if (framework === 'react') return;
+    const el = hostRef.current;
+    if (!el) return;
+
+    let cancelled = false;
+    let cleanup: (() => void) | undefined;
+
+    const getBridgedOptions = () => ({
+      defaultLayout: step04LayoutSchema,
+      showTopBar: false,
+      showStatusBar: false,
+      ...propsRef.current,
+      onReady: (ctrl: RedDokiaController) => {
+        controllerRef.current = ctrl;
+        propsRef.current.onReady?.(ctrl);
+      },
+      onLayoutChange: (
+        state: Parameters<NonNullable<RedDokiaProps['onLayoutChange']>>[0]
+      ) => {
+        setThemeId(state.themeId);
+        propsRef.current.onLayoutChange?.(state);
+      },
+      onViewResize: (
+        evt: Parameters<NonNullable<RedDokiaProps['onViewResize']>>[0]
+      ) => {
+        propsRef.current.onViewResize?.(evt);
+      },
+    });
+
+    if (framework === 'vue') {
+      void Promise.all([
+        import('vue'),
+        import('reddokia/vue'),
+        import('./frameworks/vue/viewsSchema'),
+      ]).then(
+        ([{ createApp }, { RedDokia: RedDokiaVue }, { step04ViewsSchema }]) => {
+          if (cancelled) return;
+          const app = createApp(RedDokiaVue, {
+            views: step04ViewsSchema,
+            ...getBridgedOptions(),
+          });
+          app.mount(el);
+          cleanup = () => app.unmount();
+        }
+      );
+    } else if (framework === 'svelte') {
+      void Promise.all([
+        import('reddokia/svelte'),
+        import('./frameworks/svelte/viewsSchema'),
+      ]).then(([{ RedDokia: RedDokiaSvelte }, { step04ViewsSchema }]) => {
+        if (cancelled) return;
+        const inst = new RedDokiaSvelte({
+          target: el,
+          props: {
+            views: step04ViewsSchema,
+            ...getBridgedOptions(),
+          },
+        });
+        cleanup = () => inst.$destroy();
+      });
+    } else {
+      void Promise.all([
+        import('reddokia'),
+        import('./frameworks/vanilla/viewsSchema'),
+      ]).then(([{ createRedDokia }, { step04ViewsSchema }]) => {
+        if (cancelled) return;
+        const inst = createRedDokia(el, {
+          views: step04ViewsSchema,
+          ...getBridgedOptions(),
+        });
+        cleanup = () => inst.destroy();
+      });
+    }
+
+    return () => {
+      cancelled = true;
+      controllerRef.current = null;
+      cleanup?.();
+      el.innerHTML = '';
+    };
+  }, [framework]);
+
   return (
     <div data-reddokia-theme={themeId} style={SHELL_STYLE}>
       <div style={SIM_BAR_STYLE}>
         <span style={SIM_LABEL_STYLE}>
-          Outer Container Width: <strong style={SIM_STRONG_STYLE}>{containerWidth}</strong>
+          Outer Container Width:{' '}
+          <strong style={SIM_STRONG_STYLE}>{containerWidth}</strong>
         </span>
         <div style={SIM_BTN_GROUP_STYLE}>
-          {WIDTH_OPTIONS.map(w => (
+          {WIDTH_OPTIONS.map((w) => (
             <button
               key={w}
               type="button"
               onClick={() => setContainerWidth(w)}
-              style={containerWidth === w ? SIM_BTN_ACTIVE_STYLE : SIM_BTN_STYLE}
+              style={
+                containerWidth === w ? SIM_BTN_ACTIVE_STYLE : SIM_BTN_STYLE
+              }
             >
               {w}
             </button>
@@ -122,17 +241,21 @@ export function Step04ConstraintsFixedExample(props: Partial<RedDokiaProps> = {}
         </div>
       </div>
       <div style={STAGE_STYLE_BY_WIDTH[containerWidth]}>
-        <RedDokia
-          views={step04ViewsSchema}
-          defaultLayout={step04LayoutSchema}
-          showTopBar={false}
-          showStatusBar={false}
-          {...props}
-          onLayoutChange={state => {
-            setThemeId(state.themeId);
-            props.onLayoutChange?.(state);
-          }}
-        />
+        {framework === 'react' ? (
+          <RedDokia
+            views={step04ReactViewsSchema}
+            defaultLayout={step04LayoutSchema}
+            showTopBar={false}
+            showStatusBar={false}
+            {...props}
+            onLayoutChange={(state) => {
+              setThemeId(state.themeId);
+              props.onLayoutChange?.(state);
+            }}
+          />
+        ) : (
+          <div ref={hostRef} style={HOST_STAGE_STYLE} />
+        )}
       </div>
     </div>
   );

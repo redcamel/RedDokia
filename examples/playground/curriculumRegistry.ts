@@ -463,6 +463,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     trackId: 'track1',
     stepBadge: 'STEP 03',
     shortTitle: '2×2 Nested Grid & 2D Corner (+)',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
       ko: '2×2 중첩 쿼드 그리드 & 2D 십자(+) 코너 동시 리사이즈',
       en: '2×2 Quad Grid & 2D Orthogonal Corner (+) Resize'
@@ -515,6 +516,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     trackId: 'track1',
     stepBadge: 'STEP 04',
     shortTitle: 'Constraints, Fixed & Snap',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
       ko: '크기 제약(min/max) · 고정 픽셀(fixed) 사이드바 · 스냅 접기(snap)',
       en: 'Size Constraints (min/max), Fixed-Pixel Sidebar & Snap-to-Close'
@@ -563,6 +565,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     trackId: 'track1',
     stepBadge: 'STEP 05',
     shortTitle: 'CenterStage & renderEmptyCenter',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
       ko: '중앙 작업 영역(CenterStage) 유지 · 빈 그룹 자동 정리 · 웰컴 화면',
       en: 'Protected CenterStage, Auto-Prune & renderEmptyCenter Welcome'
@@ -621,6 +624,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     trackId: 'track2',
     stepBadge: 'STEP 06',
     shortTitle: '5-Corner EdgeBar Slots',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
       ko: '5-Corner 외곽 슬롯 (left-top/bottom · right-top/bottom · bottom)',
       en: '5-Corner EdgeBar Slots (JetBrains / VS Code Rail Mapping)'
@@ -669,6 +673,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     trackId: 'track2',
     stepBadge: 'STEP 07',
     shortTitle: 'Slide-Over Overlay Drawer',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
       ko: 'Slide-Over 오버레이 드로어 (CenterStage 0px 레이아웃 시프트)',
       en: 'Slide-Over Overlay Drawer (0px CenterStage Layout Shift)'
@@ -717,6 +722,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     trackId: 'track2',
     stepBadge: 'STEP 08',
     shortTitle: 'Headerless & Locked Groups',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
       ko: '헤더리스 크롬(showHeader: false) & 잠금 그룹(locked: true)',
       en: 'Headerless Chrome (showHeader: false) & Locked Kiosk Groups'
@@ -773,6 +779,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     trackId: 'track2',
     stepBadge: 'STEP 09',
     shortTitle: 'Full Shell & Custom Bar Slots',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
       ko: '풀 워크벤치 쉘 크롬 (TopBar · StatusBar · 커스텀 우측 슬롯)',
       en: 'Full Workbench Shell Chrome (renderTopBarRight & renderStatusBarRight)'
@@ -821,6 +828,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     trackId: 'track2',
     stepBadge: 'STEP 10',
     shortTitle: 'Command Palette & Presets',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
       ko: '커맨드 팔레트(Ctrl+K) 커스텀 명령 & 워크스페이스 레이아웃 프리셋',
       en: 'Command Palette (Ctrl+K) Custom Commands & Workspace Presets'
@@ -864,6 +872,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     trackId: 'track3',
     stepBadge: 'STEP 11',
     shortTitle: '5-Zone Compass & Group Swap',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
       ko: '5-Zone 도킹 나침반 HUD · 탭 삽입 핀 · 그룹 1:1 스왑',
       en: '5-Zone Dock Compass HUD, Tab Insertion Pin & Group Swap'
@@ -912,6 +921,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     trackId: 'track3',
     stepBadge: 'STEP 12',
     shortTitle: 'Italic Preview Tab Lifecycle',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
       ko: '이탤릭 임시 프리뷰 탭(preview: true) 교체 및 정규 탭 승격',
       en: 'Italic Preview Tab Replacement & Permanent Promotion'
@@ -958,6 +968,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     trackId: 'track3',
     stepBadge: 'STEP 13',
     shortTitle: 'Inline Tab Rename (F2)',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
       ko: '인라인 탭 이름 변경 (F2 / 더블클릭 / renameView / onRenameView)',
       en: 'Inline Tab Rename (F2, Double-Click & onRenameView Callback)'
@@ -993,6 +1004,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     trackId: 'track3',
     stepBadge: 'STEP 14',
     shortTitle: 'Pinned Tabs & Wheel Scroll',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
       ko: '고정 탭(pinned: true) 좌측 보호 격리 & 오버플로우 휠 스크롤',
       en: 'Pinned Tabs Left Isolation & Overflow Wheel Scrolling'
@@ -1028,6 +1040,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     trackId: 'track3',
     stepBadge: 'STEP 15',
     shortTitle: 'Dirty Dot (●) & Live Badges',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
       ko: '미저장 표시자(dirty ●) & 실시간 카운트 배지(updateView)',
       en: 'Unsaved Dirty Indicator (●) & Live Tab Badges (updateView)'
@@ -1076,6 +1089,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     trackId: 'track3',
     stepBadge: 'STEP 16',
     shortTitle: 'Async Close Guard (Promise)',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
       ko: '비동기 탭 닫기 인터셉터 (onBeforeCloseView Promise 모달)',
       en: 'Async Tab Close Guard (onBeforeCloseView Promise Interceptor)'
@@ -1111,6 +1125,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     trackId: 'track3',
     stepBadge: 'STEP 17',
     shortTitle: 'Bulk Close & MRU Focus',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
       ko: '탭 일괄 닫기 4종 (Saved / Others / Right / All) & MRU 포커스 복귀',
       en: 'Bulk Close Actions (Saved / Others / Right / All) & MRU Focus'
@@ -1153,6 +1168,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     trackId: 'track4',
     stepBadge: 'STEP 18',
     shortTitle: 'Custom Tab Renderer (renderTab)',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
       ko: '커스텀 탭 렌더러 (renderTab & defaultTab 래핑 확장)',
       en: 'Custom Tab Chrome Renderer (renderTab & defaultTab Composition)'
@@ -1188,6 +1204,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     trackId: 'track4',
     stepBadge: 'STEP 19',
     shortTitle: 'Header Actions & Context Menu',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
       ko: '그룹 헤더 커스텀 액션 · 탭 우클릭 메뉴 확장 · 탭 복제 팩토리',
       en: 'Group Header Actions, Custom Context Menu & onDuplicateView'
@@ -1223,6 +1240,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     trackId: 'track4',
     stepBadge: 'STEP 20',
     shortTitle: 'External Controller & Zen Mode',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
       ko: '외부 호스트 앱 제어 (onReady 컨트롤러) · 방향 포커스 · Zen 최대화',
       en: 'External Host Control (onReady), Spatial Focus & Zen Maximize'
@@ -1271,6 +1289,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     trackId: 'track4',
     stepBadge: 'STEP 21',
     shortTitle: 'Dynamic Views & Params',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
       ko: '런타임 동적 탭 생성 (templateId · params · registerView)',
       en: 'Runtime Dynamic Views (templateId, params & registerView)'
@@ -1316,6 +1335,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     trackId: 'track5',
     stepBadge: 'STEP 22',
     shortTitle: 'Zero-Unmount & Lazy/Eager Mount',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
       ko: 'Zero-Unmount 포털 Keep-Alive & Lazy / Eager 마운트 전략',
       en: 'Zero-Unmount Portal Keep-Alive & Lazy vs Eager Mounting'
@@ -1357,6 +1377,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     trackId: 'track5',
     stepBadge: 'STEP 23',
     shortTitle: 'Floating Windows & Roll-up',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
       ko: 'Tear-Off 플로팅 윈도우 (Alt 스냅 우회 · 멀티탭 floatGroup · Roll-up 접기)',
       en: 'Tear-Off Floating Windows (Alt Bypass, Multi-Tab floatGroup & Roll-up)'
@@ -1414,6 +1435,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     trackId: 'track5',
     stepBadge: 'STEP 24',
     shortTitle: 'Multi-Monitor OS Pop-out',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
       ko: '멀티 모니터 OS 브라우저 창 팝아웃 (popoutView · popoutGroup · 개별 탭 복귀)',
       en: 'Multi-Monitor OS Browser Pop-out (popoutView, popoutGroup & Per-Tab Recall)'
@@ -1458,6 +1480,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     trackId: 'track6',
     stepBadge: 'STEP 25',
     shortTitle: 'Auto Persistence & storageVersion',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
       ko: '자동 localStorage 영속화 (storageKey) & 스키마 버전 마이그레이션 (storageVersion)',
       en: 'Auto localStorage Persistence (storageKey) & Schema Cache Migration'
@@ -1493,6 +1516,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     trackId: 'track6',
     stepBadge: 'STEP 26',
     shortTitle: 'JSON Snapshot Export / Import',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
       ko: '무손실 JSON 레이아웃 스냅샷 직렬화 (exportLayoutJson / importLayoutJson)',
       en: 'Lossless JSON Layout Snapshot (exportLayoutJson / importLayoutJson)'
@@ -1534,6 +1558,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     trackId: 'track6',
     stepBadge: 'STEP 27',
     shortTitle: 'Layout History (Alt+Z)',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
       ko: '레이아웃 실행 취소 및 다시 실행 (Alt+Z Undo / Redo)',
       en: 'Layout History Stack (Alt+Z Undo / Redo)'
@@ -1588,6 +1613,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     trackId: 'track6',
     stepBadge: 'STEP 28',
     shortTitle: 'Responsive Auto-Collapse',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
       ko: '반응형 자동 축소 엔진 (우선순위 폴딩 & +32px 히스테리시스 복원)',
       en: 'Responsive Auto-Collapse Engine (+32px Anti-Flicker Hysteresis)'
@@ -1616,6 +1642,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     trackId: 'track6',
     stepBadge: 'STEP 29',
     shortTitle: 'CSS Themes & i18n (ko/en)',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
       ko: 'Zero-Bleed CSS 테마 아키텍처 (--rd-*) & 런타임 다국어(ko / en)',
       en: 'Zero-Bleed CSS Themes (--rd-*) & Runtime i18n (ko / en)'
@@ -1670,6 +1697,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     trackId: 'track6',
     stepBadge: 'STEP 30',
     shortTitle: '120fps Resize & Sash A11y',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
       ko: '120fps Zero-Allocation onViewResize 스트림 & 키보드 Sash 접근성',
       en: '120fps Zero-Allocation onViewResize Stream & WAI-ARIA Sash A11y'

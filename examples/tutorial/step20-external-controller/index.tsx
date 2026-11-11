@@ -1,11 +1,17 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   RedDokia,
   type RedDokiaController,
   type RedDokiaProps,
 } from 'reddokia/react';
 import { step20LayoutSchema } from './layoutSchema';
-import { step20ViewsSchema } from './viewsSchema';
+import { step20ViewsSchema as step20ReactViewsSchema } from './frameworks/react/viewsSchema';
+
+export type Step20TargetFramework = 'react' | 'vue' | 'svelte' | 'vanilla';
+
+export interface Step20ExternalControllerProps extends Partial<RedDokiaProps> {
+  framework?: Step20TargetFramework;
+}
 
 const SHELL_STYLE: React.CSSProperties = {
   width: '100%',
@@ -86,17 +92,131 @@ const READOUT_VALUE_STYLE: React.CSSProperties = {
 const STAGE_WRAP_STYLE: React.CSSProperties = {
   flex: 1,
   minHeight: 0,
+  display: 'flex',
 };
 
-export function Step20ExternalControllerExample(props: Partial<RedDokiaProps> = {}) {
+const HOST_STAGE_STYLE = {
+  width: '100%',
+  height: '100%',
+  display: 'flex',
+  flex: '1 1 0%',
+  minWidth: 0,
+  minHeight: 0,
+} as const;
+
+export function Step20ExternalControllerExample({
+  framework = 'react',
+  ...props
+}: Step20ExternalControllerProps = {}) {
   const [controller, setController] = useState<RedDokiaController | null>(null);
   const [activeGroupId, setActiveGroupId] = useState<string>('ext-center');
   const [isZen, setIsZen] = useState<boolean>(false);
-  const [themeId, setThemeId] = useState<string>(props.defaultThemeId ?? 'dark');
+  const [themeId, setThemeId] = useState<string>(
+    props.defaultThemeId ?? 'dark'
+  );
+
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  const propsRef = useRef(props);
+  propsRef.current = props;
+  const controllerRef = useRef<RedDokiaController | null>(null);
 
   useEffect(() => {
     if (props.defaultThemeId) setThemeId(props.defaultThemeId);
   }, [props.defaultThemeId]);
+
+  useEffect(() => {
+    if (framework === 'react') return;
+    if (props.locale && controllerRef.current) {
+      controllerRef.current.setLocale(props.locale);
+    }
+  }, [framework, props.locale]);
+
+  useEffect(() => {
+    if (framework === 'react') return;
+    const el = hostRef.current;
+    if (!el) return;
+
+    let cancelled = false;
+    let cleanup: (() => void) | undefined;
+
+    const getBridgedOptions = () => ({
+      defaultLayout: step20LayoutSchema,
+      showTopBar: false,
+      showStatusBar: false,
+      showEdgeBars: false,
+      ...propsRef.current,
+      onReady: (ctrl: RedDokiaController) => {
+        controllerRef.current = ctrl;
+        setController(ctrl);
+        propsRef.current.onReady?.(ctrl);
+      },
+      onLayoutChange: (
+        state: Parameters<NonNullable<RedDokiaProps['onLayoutChange']>>[0]
+      ) => {
+        setActiveGroupId(state.activeGroupId);
+        setIsZen(Boolean(state.maximizedGroupId));
+        setThemeId(state.themeId);
+        propsRef.current.onLayoutChange?.(state);
+      },
+      onViewResize: (
+        evt: Parameters<NonNullable<RedDokiaProps['onViewResize']>>[0]
+      ) => {
+        propsRef.current.onViewResize?.(evt);
+      },
+    });
+
+    if (framework === 'vue') {
+      void Promise.all([
+        import('vue'),
+        import('reddokia/vue'),
+        import('./frameworks/vue/viewsSchema'),
+      ]).then(
+        ([{ createApp }, { RedDokia: RedDokiaVue }, { step20ViewsSchema }]) => {
+          if (cancelled) return;
+          const app = createApp(RedDokiaVue, {
+            views: step20ViewsSchema,
+            ...getBridgedOptions(),
+          });
+          app.mount(el);
+          cleanup = () => app.unmount();
+        }
+      );
+    } else if (framework === 'svelte') {
+      void Promise.all([
+        import('reddokia/svelte'),
+        import('./frameworks/svelte/viewsSchema'),
+      ]).then(([{ RedDokia: RedDokiaSvelte }, { step20ViewsSchema }]) => {
+        if (cancelled) return;
+        const inst = new RedDokiaSvelte({
+          target: el,
+          props: {
+            views: step20ViewsSchema,
+            ...getBridgedOptions(),
+          },
+        });
+        cleanup = () => inst.$destroy();
+      });
+    } else {
+      void Promise.all([
+        import('reddokia'),
+        import('./frameworks/vanilla/viewsSchema'),
+      ]).then(([{ createRedDokia }, { step20ViewsSchema }]) => {
+        if (cancelled) return;
+        const inst = createRedDokia(el, {
+          views: step20ViewsSchema,
+          ...getBridgedOptions(),
+        });
+        cleanup = () => inst.destroy();
+      });
+    }
+
+    return () => {
+      cancelled = true;
+      controllerRef.current = null;
+      cleanup?.();
+      el.innerHTML = '';
+    };
+  }, [framework]);
 
   return (
     <div data-reddokia-theme={themeId} style={SHELL_STYLE}>
@@ -145,24 +265,28 @@ export function Step20ExternalControllerExample(props: Partial<RedDokiaProps> = 
       </div>
 
       <div style={STAGE_WRAP_STYLE}>
-        <RedDokia
-          views={step20ViewsSchema}
-          defaultLayout={step20LayoutSchema}
-          showTopBar={false}
-          showStatusBar={false}
-          showEdgeBars={false}
-          {...props}
-          onReady={ctrl => {
-            setController(ctrl);
-            props.onReady?.(ctrl);
-          }}
-          onLayoutChange={state => {
-            setActiveGroupId(state.activeGroupId);
-            setIsZen(Boolean(state.maximizedGroupId));
-            setThemeId(state.themeId);
-            props.onLayoutChange?.(state);
-          }}
-        />
+        {framework === 'react' ? (
+          <RedDokia
+            views={step20ReactViewsSchema}
+            defaultLayout={step20LayoutSchema}
+            showTopBar={false}
+            showStatusBar={false}
+            showEdgeBars={false}
+            {...props}
+            onReady={(ctrl) => {
+              setController(ctrl);
+              props.onReady?.(ctrl);
+            }}
+            onLayoutChange={(state) => {
+              setActiveGroupId(state.activeGroupId);
+              setIsZen(Boolean(state.maximizedGroupId));
+              setThemeId(state.themeId);
+              props.onLayoutChange?.(state);
+            }}
+          />
+        ) : (
+          <div ref={hostRef} style={HOST_STAGE_STYLE} />
+        )}
       </div>
     </div>
   );

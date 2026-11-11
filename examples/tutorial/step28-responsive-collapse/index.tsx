@@ -1,7 +1,17 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { RedDokia, type RedDokiaProps } from 'reddokia/react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  RedDokia,
+  type RedDokiaController,
+  type RedDokiaProps,
+} from 'reddokia/react';
 import { step28LayoutSchema } from './layoutSchema';
-import { step28ViewsSchema } from './viewsSchema';
+import { step28ViewsSchema as step28ReactViewsSchema } from './frameworks/react/viewsSchema';
+
+export type Step28TargetFramework = 'react' | 'vue' | 'svelte' | 'vanilla';
+
+export interface Step28ResponsiveCollapseProps extends Partial<RedDokiaProps> {
+  framework?: Step28TargetFramework;
+}
 
 const SHELL_STYLE: React.CSSProperties = {
   width: '100%',
@@ -77,15 +87,124 @@ const STAGE_FULL_STYLE: React.CSSProperties = {
   width: '100%',
   maxWidth: '100%',
   height: '100%',
+  display: 'flex',
 };
 
-export function Step28ResponsiveCollapseExample(props: Partial<RedDokiaProps> = {}) {
+const HOST_STAGE_STYLE = {
+  width: '100%',
+  height: '100%',
+  display: 'flex',
+  flex: '1 1 0%',
+  minWidth: 0,
+  minHeight: 0,
+} as const;
+
+export function Step28ResponsiveCollapseExample({
+  framework = 'react',
+  ...props
+}: Step28ResponsiveCollapseProps = {}) {
   const [simWidth, setSimWidth] = useState<number | null>(null);
   const [themeId, setThemeId] = useState<string>(props.defaultThemeId ?? 'dark');
+
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  const propsRef = useRef(props);
+  propsRef.current = props;
+  const controllerRef = useRef<RedDokiaController | null>(null);
 
   useEffect(() => {
     if (props.defaultThemeId) setThemeId(props.defaultThemeId);
   }, [props.defaultThemeId]);
+
+  useEffect(() => {
+    if (framework === 'react') return;
+    if (props.locale && controllerRef.current) {
+      controllerRef.current.setLocale(props.locale);
+    }
+  }, [framework, props.locale]);
+
+  useEffect(() => {
+    if (framework === 'react') return;
+    const el = hostRef.current;
+    if (!el) return;
+
+    let cancelled = false;
+    let cleanup: (() => void) | undefined;
+
+    const getBridgedOptions = () => ({
+      defaultLayout: step28LayoutSchema,
+      responsiveCollapse: true,
+      showTopBar: false,
+      showStatusBar: false,
+      ...propsRef.current,
+      onReady: (ctrl: RedDokiaController) => {
+        controllerRef.current = ctrl;
+        propsRef.current.onReady?.(ctrl);
+      },
+      onLayoutChange: (
+        state: Parameters<NonNullable<RedDokiaProps['onLayoutChange']>>[0]
+      ) => {
+        setThemeId(state.themeId);
+        propsRef.current.onLayoutChange?.(state);
+      },
+      onViewResize: (
+        evt: Parameters<NonNullable<RedDokiaProps['onViewResize']>>[0]
+      ) => {
+        propsRef.current.onViewResize?.(evt);
+      },
+    });
+
+    if (framework === 'vue') {
+      void Promise.all([
+        import('vue'),
+        import('reddokia/vue'),
+        import('./frameworks/vue/viewsSchema'),
+      ]).then(
+        ([{ createApp }, { RedDokia: RedDokiaVue }, { step28ViewsSchema }]) => {
+          if (cancelled) return;
+          const app = createApp(RedDokiaVue, {
+            views: step28ViewsSchema,
+            ...getBridgedOptions(),
+          });
+          app.mount(el);
+          cleanup = () => app.unmount();
+        }
+      );
+    } else if (framework === 'svelte') {
+      void Promise.all([
+        import('reddokia/svelte'),
+        import('./frameworks/svelte/viewsSchema'),
+      ]).then(([{ RedDokia: RedDokiaSvelte }, { step28ViewsSchema }]) => {
+        if (cancelled) return;
+        const inst = new RedDokiaSvelte({
+          target: el,
+          props: {
+            views: step28ViewsSchema,
+            ...getBridgedOptions(),
+          },
+        });
+        cleanup = () => inst.$destroy();
+      });
+    } else {
+      void Promise.all([
+        import('reddokia'),
+        import('./frameworks/vanilla/viewsSchema'),
+      ]).then(([{ createRedDokia }, { step28ViewsSchema }]) => {
+        if (cancelled) return;
+        const inst = createRedDokia(el, {
+          views: step28ViewsSchema,
+          ...getBridgedOptions(),
+        });
+        cleanup = () => inst.destroy();
+      });
+    }
+
+    return () => {
+      cancelled = true;
+      controllerRef.current = null;
+      cleanup?.();
+      el.innerHTML = '';
+    };
+  }, [framework]);
 
   const stageStyle = useMemo<React.CSSProperties>(() => {
     if (simWidth === null) return STAGE_FULL_STYLE;
@@ -93,6 +212,7 @@ export function Step28ResponsiveCollapseExample(props: Partial<RedDokiaProps> = 
       width: simWidth,
       maxWidth: '100%',
       height: '100%',
+      display: 'flex',
       borderLeft: '1px dashed var(--rd-border)',
       borderRight: '1px dashed var(--rd-border)',
     };
@@ -136,18 +256,22 @@ export function Step28ResponsiveCollapseExample(props: Partial<RedDokiaProps> = 
       </div>
       <div style={VIEWPORT_SCROLL_STYLE}>
         <div style={stageStyle}>
-          <RedDokia
-            views={step28ViewsSchema}
-            defaultLayout={step28LayoutSchema}
-            responsiveCollapse
-            showTopBar={false}
-            showStatusBar={false}
-            {...props}
-            onLayoutChange={state => {
-              setThemeId(state.themeId);
-              props.onLayoutChange?.(state);
-            }}
-          />
+          {framework === 'react' ? (
+            <RedDokia
+              views={step28ReactViewsSchema}
+              defaultLayout={step28LayoutSchema}
+              responsiveCollapse
+              showTopBar={false}
+              showStatusBar={false}
+              {...props}
+              onLayoutChange={state => {
+                setThemeId(state.themeId);
+                props.onLayoutChange?.(state);
+              }}
+            />
+          ) : (
+            <div ref={hostRef} style={HOST_STAGE_STYLE} />
+          )}
         </div>
       </div>
     </div>

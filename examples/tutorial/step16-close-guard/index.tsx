@@ -1,7 +1,18 @@
-import React, { useEffect, useState } from 'react';
-import { RedDokia, type RedDokiaProps } from 'reddokia/react';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  RedDokia,
+  type RedDokiaController,
+  type RedDokiaProps,
+  type RedDokiaViewSchema,
+} from 'reddokia/react';
 import { step16LayoutSchema } from './layoutSchema';
-import { step16ViewsSchema } from './viewsSchema';
+import { step16ViewsSchema as step16ReactViewsSchema } from './frameworks/react/viewsSchema';
+
+export type Step16TargetFramework = 'react' | 'vue' | 'svelte' | 'vanilla';
+
+export interface Step16CloseGuardProps extends Partial<RedDokiaProps> {
+  framework?: Step16TargetFramework;
+}
 
 interface PendingCloseRequest {
   viewId: string;
@@ -13,7 +24,17 @@ const SHELL_STYLE: React.CSSProperties = {
   width: '100%',
   height: '100%',
   position: 'relative',
+  display: 'flex',
 };
+
+const HOST_STAGE_STYLE = {
+  width: '100%',
+  height: '100%',
+  display: 'flex',
+  flex: '1 1 0%',
+  minWidth: 0,
+  minHeight: 0,
+} as const;
 
 const MODAL_BACKDROP_STYLE: React.CSSProperties = {
   position: 'absolute',
@@ -83,13 +104,131 @@ const DISCARD_BTN_STYLE: React.CSSProperties = {
   cursor: 'pointer',
 };
 
-export function Step16CloseGuardExample(props: Partial<RedDokiaProps> = {}) {
+export function Step16CloseGuardExample({
+  framework = 'react',
+  ...props
+}: Step16CloseGuardProps = {}) {
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  const propsRef = useRef(props);
+  propsRef.current = props;
+  const controllerRef = useRef<RedDokiaController | null>(null);
+
   const [pending, setPending] = useState<PendingCloseRequest | null>(null);
   const [themeId, setThemeId] = useState<string>(props.defaultThemeId ?? 'dark');
 
   useEffect(() => {
     if (props.defaultThemeId) setThemeId(props.defaultThemeId);
   }, [props.defaultThemeId]);
+
+  useEffect(() => {
+    if (framework === 'react') return;
+    if (props.locale && controllerRef.current) {
+      controllerRef.current.setLocale(props.locale);
+    }
+  }, [framework, props.locale]);
+
+  const handleBeforeCloseView = async (
+    viewId: string,
+    viewSpec?: RedDokiaViewSchema
+  ) => {
+    if (propsRef.current.onBeforeCloseView) {
+      const external = await propsRef.current.onBeforeCloseView(viewId, viewSpec);
+      if (external === false) return false;
+    }
+    if (!viewSpec?.dirty) return true;
+    return new Promise<boolean>(resolve => {
+      setPending({
+        viewId,
+        title: viewSpec.title || viewId,
+        resolve,
+      });
+    });
+  };
+
+  useEffect(() => {
+    if (framework === 'react') return;
+    const el = hostRef.current;
+    if (!el) return;
+
+    let cancelled = false;
+    let cleanup: (() => void) | undefined;
+
+    const getBridgedOptions = () => ({
+      defaultLayout: step16LayoutSchema,
+      showTopBar: false,
+      showStatusBar: false,
+      showEdgeBars: false,
+      ...propsRef.current,
+      onReady: (ctrl: RedDokiaController) => {
+        controllerRef.current = ctrl;
+        propsRef.current.onReady?.(ctrl);
+      },
+      onBeforeCloseView: handleBeforeCloseView,
+      onLayoutChange: (
+        state: Parameters<NonNullable<RedDokiaProps['onLayoutChange']>>[0]
+      ) => {
+        setThemeId(state.themeId);
+        propsRef.current.onLayoutChange?.(state);
+      },
+      onViewResize: (
+        evt: Parameters<NonNullable<RedDokiaProps['onViewResize']>>[0]
+      ) => {
+        propsRef.current.onViewResize?.(evt);
+      },
+    });
+
+    if (framework === 'vue') {
+      void Promise.all([
+        import('vue'),
+        import('reddokia/vue'),
+        import('./frameworks/vue/viewsSchema'),
+      ]).then(
+        ([{ createApp }, { RedDokia: RedDokiaVue }, { step16ViewsSchema }]) => {
+          if (cancelled) return;
+          const app = createApp(RedDokiaVue, {
+            views: step16ViewsSchema,
+            ...getBridgedOptions(),
+          });
+          app.mount(el);
+          cleanup = () => app.unmount();
+        }
+      );
+    } else if (framework === 'svelte') {
+      void Promise.all([
+        import('reddokia/svelte'),
+        import('./frameworks/svelte/viewsSchema'),
+      ]).then(([{ RedDokia: RedDokiaSvelte }, { step16ViewsSchema }]) => {
+        if (cancelled) return;
+        const inst = new RedDokiaSvelte({
+          target: el,
+          props: {
+            views: step16ViewsSchema,
+            ...getBridgedOptions(),
+          },
+        });
+        cleanup = () => inst.$destroy();
+      });
+    } else {
+      void Promise.all([
+        import('reddokia'),
+        import('./frameworks/vanilla/viewsSchema'),
+      ]).then(([{ createRedDokia }, { step16ViewsSchema }]) => {
+        if (cancelled) return;
+        const inst = createRedDokia(el, {
+          views: step16ViewsSchema,
+          ...getBridgedOptions(),
+        });
+        cleanup = () => inst.destroy();
+      });
+    }
+
+    return () => {
+      cancelled = true;
+      controllerRef.current = null;
+      cleanup?.();
+      el.innerHTML = '';
+    };
+  }, [framework]);
 
   const resolveModal = (allow: boolean) => {
     if (pending) {
@@ -100,32 +239,23 @@ export function Step16CloseGuardExample(props: Partial<RedDokiaProps> = {}) {
 
   return (
     <div data-reddokia-theme={themeId} style={SHELL_STYLE}>
-      <RedDokia
-        views={step16ViewsSchema}
-        defaultLayout={step16LayoutSchema}
-        showTopBar={false}
-        showStatusBar={false}
-        showEdgeBars={false}
-        {...props}
-        onBeforeCloseView={async (viewId, viewSpec) => {
-          if (props.onBeforeCloseView) {
-            const external = await props.onBeforeCloseView(viewId, viewSpec);
-            if (external === false) return false;
-          }
-          if (!viewSpec?.dirty) return true;
-          return new Promise<boolean>(resolve => {
-            setPending({
-              viewId,
-              title: viewSpec.title || viewId,
-              resolve,
-            });
-          });
-        }}
-        onLayoutChange={state => {
-          setThemeId(state.themeId);
-          props.onLayoutChange?.(state);
-        }}
-      />
+      {framework === 'react' ? (
+        <RedDokia
+          views={step16ReactViewsSchema}
+          defaultLayout={step16LayoutSchema}
+          showTopBar={false}
+          showStatusBar={false}
+          showEdgeBars={false}
+          {...props}
+          onBeforeCloseView={handleBeforeCloseView}
+          onLayoutChange={state => {
+            setThemeId(state.themeId);
+            props.onLayoutChange?.(state);
+          }}
+        />
+      ) : (
+        <div ref={hostRef} style={HOST_STAGE_STYLE} />
+      )}
 
       {pending && (
         <div style={MODAL_BACKDROP_STYLE}>

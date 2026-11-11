@@ -1,7 +1,26 @@
-import React, { useState } from 'react';
-import { RedDokia, type RedDokiaProps } from 'reddokia/react';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  RedDokia,
+  type RedDokiaController,
+  type RedDokiaProps,
+} from 'reddokia/react';
 import { step09LayoutSchema } from './layoutSchema';
-import { step09ViewsSchema } from './viewsSchema';
+import { step09ViewsSchema as step09ReactViewsSchema } from './frameworks/react/viewsSchema';
+
+export type Step09TargetFramework = 'react' | 'vue' | 'svelte' | 'vanilla';
+
+export interface Step09ShellChromeProps extends Partial<RedDokiaProps> {
+  framework?: Step09TargetFramework;
+}
+
+const HOST_STAGE_STYLE = {
+  width: '100%',
+  height: '100%',
+  display: 'flex',
+  flex: '1 1 0%',
+  minWidth: 0,
+  minHeight: 0,
+} as const;
 
 const TOP_ACTIONS_STYLE: React.CSSProperties = {
   display: 'flex',
@@ -49,43 +68,170 @@ const STATUS_BADGE_STYLE: React.CSSProperties = {
   border: '1px solid var(--rd-border)',
 };
 
-export function Step09ShellChromeExample(props: Partial<RedDokiaProps> = {}) {
-  const [deploys, setDeploys] = useState(1);
+const mountTopBarRightDom = (
+  slotEl: HTMLElement,
+  controller: RedDokiaController
+) => {
+  let deploys = 1;
+  slotEl.innerHTML = `
+    <div style="display: flex; align-items: center; gap: 8px; margin-right: 6px;">
+      <button type="button" class="rd-panel-btn" style="min-height: 30px; padding: 5px 12px;" data-zen>Zen</button>
+      <button type="button" class="rd-panel-btn rd-panel-btn--primary" style="min-height: 30px; padding: 5px 12px;" data-deploy>Deploy #1</button>
+    </div>
+  `;
+  const deployBtn = slotEl.querySelector('[data-deploy]')!;
+  slotEl.querySelector('[data-zen]')!.addEventListener('click', () => {
+    controller.toggleMaximizeGroup('chrome-center');
+  });
+  deployBtn.addEventListener('click', () => {
+    deploys += 1;
+    deployBtn.textContent = `Deploy #${deploys}`;
+  });
+};
 
-  return (
-    <RedDokia
-      views={step09ViewsSchema}
-      defaultLayout={step09LayoutSchema}
-      showTopBar={true}
-      showStatusBar={true}
-      title="RedDokia Cloud Studio"
-      logoText="CS"
-      renderTopBarRight={({ controller }) => (
-        <div style={TOP_ACTIONS_STYLE}>
-          <button
-            type="button"
-            onClick={() => controller.toggleMaximizeGroup('chrome-center')}
-            style={ZEN_BTN_STYLE}
-          >
-            Zen
-          </button>
-          <button
-            type="button"
-            onClick={() => setDeploys((n) => n + 1)}
-            style={DEPLOY_BTN_STYLE}
-          >
-            Deploy #{deploys}
-          </button>
-        </div>
-      )}
-      renderStatusBarRight={() => (
-        <span style={STATUS_BADGE_STYLE}>
-          FPS: 120 · Branch: main
-        </span>
-      )}
-      {...props}
-    />
-  );
+const mountStatusBarRightDom = (slotEl: HTMLElement) => {
+  slotEl.innerHTML = `<span class="rd-panel-badge rd-panel-badge--teal" style="min-height: 22px; padding: 2px 10px;">FPS: 120 · Branch: main</span>`;
+};
+
+export function Step09ShellChromeExample({
+  framework = 'react',
+  ...props
+}: Step09ShellChromeProps = {}) {
+  const [deploys, setDeploys] = useState(1);
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  const propsRef = useRef(props);
+  propsRef.current = props;
+  const controllerRef = useRef<RedDokiaController | null>(null);
+
+  useEffect(() => {
+    if (framework === 'react') return;
+    if (props.locale && controllerRef.current) {
+      controllerRef.current.setLocale(props.locale);
+    }
+  }, [framework, props.locale]);
+
+  useEffect(() => {
+    if (framework === 'react') return;
+    const el = hostRef.current;
+    if (!el) return;
+
+    let cancelled = false;
+    let cleanup: (() => void) | undefined;
+
+    const getBridgedOptions = () => ({
+      defaultLayout: step09LayoutSchema,
+      showTopBar: true,
+      showStatusBar: true,
+      title: 'RedDokia Cloud Studio',
+      logoText: 'CS',
+      mountTopBarRight: mountTopBarRightDom,
+      mountStatusBarRight: mountStatusBarRightDom,
+      ...propsRef.current,
+      onReady: (ctrl: RedDokiaController) => {
+        controllerRef.current = ctrl;
+        propsRef.current.onReady?.(ctrl);
+      },
+      onLayoutChange: (
+        state: Parameters<NonNullable<RedDokiaProps['onLayoutChange']>>[0]
+      ) => {
+        propsRef.current.onLayoutChange?.(state);
+      },
+      onViewResize: (
+        evt: Parameters<NonNullable<RedDokiaProps['onViewResize']>>[0]
+      ) => {
+        propsRef.current.onViewResize?.(evt);
+      },
+    });
+
+    if (framework === 'vue') {
+      void Promise.all([
+        import('vue'),
+        import('reddokia/vue'),
+        import('./frameworks/vue/viewsSchema'),
+      ]).then(
+        ([{ createApp }, { RedDokia: RedDokiaVue }, { step09ViewsSchema }]) => {
+          if (cancelled) return;
+          const app = createApp(RedDokiaVue, {
+            views: step09ViewsSchema,
+            ...getBridgedOptions(),
+          });
+          app.mount(el);
+          cleanup = () => app.unmount();
+        }
+      );
+    } else if (framework === 'svelte') {
+      void Promise.all([
+        import('reddokia/svelte'),
+        import('./frameworks/svelte/viewsSchema'),
+      ]).then(([{ RedDokia: RedDokiaSvelte }, { step09ViewsSchema }]) => {
+        if (cancelled) return;
+        const inst = new RedDokiaSvelte({
+          target: el,
+          props: {
+            views: step09ViewsSchema,
+            ...getBridgedOptions(),
+          },
+        });
+        cleanup = () => inst.$destroy();
+      });
+    } else {
+      void Promise.all([
+        import('reddokia'),
+        import('./frameworks/vanilla/viewsSchema'),
+      ]).then(([{ createRedDokia }, { step09ViewsSchema }]) => {
+        if (cancelled) return;
+        const inst = createRedDokia(el, {
+          views: step09ViewsSchema,
+          ...getBridgedOptions(),
+        });
+        cleanup = () => inst.destroy();
+      });
+    }
+
+    return () => {
+      cancelled = true;
+      controllerRef.current = null;
+      cleanup?.();
+      el.innerHTML = '';
+    };
+  }, [framework]);
+
+  if (framework === 'react') {
+    return (
+      <RedDokia
+        views={step09ReactViewsSchema}
+        defaultLayout={step09LayoutSchema}
+        showTopBar={true}
+        showStatusBar={true}
+        title="RedDokia Cloud Studio"
+        logoText="CS"
+        renderTopBarRight={({ controller }) => (
+          <div style={TOP_ACTIONS_STYLE}>
+            <button
+              type="button"
+              onClick={() => controller.toggleMaximizeGroup('chrome-center')}
+              style={ZEN_BTN_STYLE}
+            >
+              Zen
+            </button>
+            <button
+              type="button"
+              onClick={() => setDeploys((n) => n + 1)}
+              style={DEPLOY_BTN_STYLE}
+            >
+              Deploy #{deploys}
+            </button>
+          </div>
+        )}
+        renderStatusBarRight={() => (
+          <span style={STATUS_BADGE_STYLE}>FPS: 120 · Branch: main</span>
+        )}
+        {...props}
+      />
+    );
+  }
+
+  return <div ref={hostRef} style={HOST_STAGE_STYLE} />;
 }
 
 export default Step09ShellChromeExample;
