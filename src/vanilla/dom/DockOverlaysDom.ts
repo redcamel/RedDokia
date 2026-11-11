@@ -224,12 +224,11 @@ export class DockOverlaysDom {
           this.compassEl.appendChild(document.createElement('div'));
           this.gridEl.appendChild(this.compassEl);
         }
-        const compassSize = 114;
         this.compassEl.style.left = `${Math.round(
-          hoveredGroupRect.left + hoveredGroupRect.width / 2 - compassSize / 2
+          hoveredGroupRect.left + hoveredGroupRect.width / 2
         )}px`;
         this.compassEl.style.top = `${Math.round(
-          hoveredGroupRect.top + hoveredGroupRect.height / 2 - compassSize / 2
+          hoveredGroupRect.top + hoveredGroupRect.height / 2
         )}px`;
 
         const activeZone =
