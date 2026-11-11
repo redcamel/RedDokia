@@ -1,6 +1,6 @@
-import { createSvgIconElement } from '../../core/icons/svgRegistry';
 import type { EdgeSlot, GroupNode } from '../../core/types';
 import type { RedDokiaStore } from '../RedDokiaStore';
+import type { DockDragManager } from '../interactions/DockDragManager';
 import { type CustomIconBridge, renderIconIntoDom } from './domUtils';
 
 /**
@@ -13,6 +13,7 @@ export class EdgeBarDom {
   private store: RedDokiaStore;
   private parentEl: HTMLElement;
   private customIconBridge?: CustomIconBridge;
+  private dragManager?: DockDragManager;
   private asideEl: HTMLElement | null = null;
   private iconCleanups: Array<() => void> = [];
 
@@ -20,23 +21,25 @@ export class EdgeBarDom {
     side: 'left' | 'right',
     store: RedDokiaStore,
     parentEl: HTMLElement,
-    customIconBridge?: CustomIconBridge
+    customIconBridge?: CustomIconBridge,
+    dragManager?: DockDragManager
   ) {
     this.side = side;
     this.store = store;
     this.parentEl = parentEl;
     this.customIconBridge = customIconBridge;
+    this.dragManager = dragManager;
   }
 
   public sync(anchorBefore?: Node | null): void {
     this.clearIconCleanups();
+    const isLeft = this.side === 'left';
     const showEdgeBars = this.store.options.showEdgeBars ?? true;
-    const showSide =
-      this.side === 'left'
-        ? (this.store.options.showLeftEdgeBar ?? showEdgeBars) &&
-          this.store.layoutState.edgeBars.left
-        : (this.store.options.showRightEdgeBar ?? showEdgeBars) &&
-          this.store.layoutState.edgeBars.right;
+    const showSide = isLeft
+      ? (this.store.options.showLeftEdgeBar ?? showEdgeBars) &&
+        this.store.layoutState.edgeBars.left
+      : (this.store.options.showRightEdgeBar ?? showEdgeBars) &&
+        this.store.layoutState.edgeBars.right;
 
     if (!showSide) {
       if (this.asideEl) {
@@ -48,7 +51,9 @@ export class EdgeBarDom {
 
     if (!this.asideEl) {
       this.asideEl = document.createElement('aside');
-      this.asideEl.className = `rd-edgebar ${this.side}`;
+      this.asideEl.className = `rd-edgebar ${
+        isLeft ? 'rd-edgebar--left' : 'rd-edgebar--right'
+      }`;
       if (anchorBefore) {
         this.parentEl.insertBefore(this.asideEl, anchorBefore);
       } else {
@@ -59,35 +64,43 @@ export class EdgeBarDom {
     this.asideEl.innerHTML = '';
 
     const edgeGroups = this.store.getEdgeGroups();
-    const topSlot: EdgeSlot =
-      this.side === 'left' ? 'left-top' : 'right-top';
-    const bottomSlot: EdgeSlot =
-      this.side === 'left' ? 'left-bottom' : 'right-bottom';
-    const topGroup =
-      this.side === 'left' ? edgeGroups.leftTop : edgeGroups.rightTop;
-    const bottomGroup =
-      this.side === 'left' ? edgeGroups.leftBottom : edgeGroups.rightBottom;
+    const topSlot: EdgeSlot = isLeft ? 'left-top' : 'right-top';
+    const bottomSlot: EdgeSlot = isLeft ? 'left-bottom' : 'right-bottom';
+    const topGroup = isLeft ? edgeGroups.leftTop : edgeGroups.rightTop;
+    const bottomGroup = isLeft ? edgeGroups.leftBottom : edgeGroups.rightBottom;
 
-    this.asideEl.appendChild(this.renderSlotCluster(topSlot, topGroup));
-    this.asideEl.appendChild(this.renderSlotCluster(bottomSlot, bottomGroup));
+    this.asideEl.appendChild(this.renderSlotBucket(topSlot, topGroup, false));
+    if (
+      Boolean(topGroup && topGroup.views.length > 0) &&
+      Boolean(bottomGroup && bottomGroup.views.length > 0)
+    ) {
+      const sep = document.createElement('div');
+      sep.className = 'rd-edgebar__sep';
+      this.asideEl.appendChild(sep);
+    }
+    this.asideEl.appendChild(
+      this.renderSlotBucket(bottomSlot, bottomGroup, true)
+    );
   }
 
-  private renderSlotCluster(
+  private renderSlotBucket(
     slot: EdgeSlot,
-    groupNode: GroupNode | null
+    groupNode: GroupNode | null,
+    alignBottom: boolean
   ): HTMLDivElement {
-    const cluster = document.createElement('div');
-    cluster.className = 'rd-edge-slot-cluster';
-    cluster.setAttribute('data-edge-slot', slot);
+    const isLeft = this.side === 'left';
+    const bucket = document.createElement('div');
+    bucket.className = `rd-edgebar__bucket${
+      alignBottom ? ' rd-edgebar__bucket--bottom' : ''
+    }`;
+    bucket.setAttribute('data-edge-slot', slot);
 
-    const localeStrings = this.store.getLocaleStrings();
     const viewsMap = this.store.getViewsMap();
-    const isDrawerMode = Boolean(
+    const isDrawerSlot = Boolean(
       this.store.layoutState.edgeDrawerSlots?.[slot]
     );
-    const hasViews = Boolean(groupNode && groupNode.views.length > 0);
 
-    if (hasViews && groupNode) {
+    if (groupNode && groupNode.views.length > 0) {
       for (let i = 0; i < groupNode.views.length; i++) {
         const vid = groupNode.views[i];
         const v = viewsMap.get(vid);
@@ -97,65 +110,62 @@ export class EdgeBarDom {
           !groupNode.collapsed && groupNode.activeViewId === vid;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `rd-edge-btn${isActive ? ' active' : ''}`;
+        btn.setAttribute('aria-label', v.title || vid);
+        btn.setAttribute('aria-expanded', String(isActive));
         btn.setAttribute('data-edge-slot', slot);
-        btn.title = `${v.title} (${slot})`;
+        btn.className = `rd-edgebar__btn${
+          isActive ? ' rd-edgebar__btn--active' : ''
+        }${isDrawerSlot ? ' rd-edgebar__btn--drawer' : ''}`;
+        btn.title = `${v.title || vid}${isDrawerSlot ? ' (Drawer)' : ''}`;
+
+        if (isActive) {
+          const ind = document.createElement('span');
+          ind.className = `rd-edgebar__indicator ${
+            isLeft
+              ? 'rd-edgebar__indicator--left'
+              : 'rd-edgebar__indicator--right'
+          }${isDrawerSlot ? ' rd-edgebar__indicator--drawer' : ''}`;
+          btn.appendChild(ind);
+        } else if (isDrawerSlot) {
+          const dot = document.createElement('span');
+          dot.className = 'rd-edgebar__drawer-dot';
+          btn.appendChild(dot);
+        }
 
         const iconCleanup = renderIconIntoDom(
           btn,
-          v.icon,
-          'rd-edge-svg-icon',
+          v.icon || 'AppWindow',
+          'rd-icon-md',
           this.customIconBridge
         );
         if (iconCleanup) this.iconCleanups.push(iconCleanup);
 
-        const labelSpan = document.createElement('span');
-        labelSpan.textContent = v.title;
-        btn.appendChild(labelSpan);
+        if (v.dirty) {
+          const dirtyDot = document.createElement('span');
+          dirtyDot.className = 'rd-edgebar__dirty-dot';
+          btn.appendChild(dirtyDot);
+        }
 
-        if (v.badge !== undefined) {
+        if (v.badge !== undefined && v.badge !== '') {
           const badgeSpan = document.createElement('span');
-          badgeSpan.style.fontSize = '9px';
-          badgeSpan.style.color = '#60a5fa';
-          badgeSpan.style.fontWeight = '700';
-          badgeSpan.style.writingMode = 'horizontal-tb';
+          badgeSpan.className = 'rd-edgebar__badge';
           badgeSpan.textContent = String(v.badge);
           btn.appendChild(badgeSpan);
         }
 
+        btn.addEventListener('pointerdown', (e) => {
+          if (e.button === 0 && this.dragManager) {
+            this.dragManager.startDockDragSession(e, 'tab', vid, groupNode.id);
+          }
+        });
         btn.addEventListener('click', () => {
           this.store.activateTabInEdgeSlot(slot, vid);
         });
-        cluster.appendChild(btn);
+        bucket.appendChild(btn);
       }
-
-      const drawerBtn = document.createElement('button');
-      drawerBtn.type = 'button';
-      drawerBtn.className = `rd-edge-mode-btn${isDrawerMode ? ' active' : ''}`;
-      drawerBtn.title = isDrawerMode
-        ? localeStrings.drawerActiveTooltip
-        : localeStrings.drawerInactiveTooltip;
-      const layerSvg = createSvgIconElement('Layers', 'rd-edge-svg-icon');
-      if (layerSvg) drawerBtn.appendChild(layerSvg);
-      drawerBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        this.store.toggleEdgeSlotDrawerMode(slot);
-      });
-      cluster.appendChild(drawerBtn);
-    } else {
-      const emptyBtn = document.createElement('button');
-      emptyBtn.type = 'button';
-      emptyBtn.className = 'rd-edge-btn';
-      emptyBtn.setAttribute('data-edge-slot', slot);
-      emptyBtn.style.opacity = '0.35';
-      emptyBtn.textContent = slot.endsWith('top') ? 'TOP' : 'BTM';
-      emptyBtn.addEventListener('click', () => {
-        this.store.toggleEdgeSlot(slot);
-      });
-      cluster.appendChild(emptyBtn);
     }
 
-    return cluster;
+    return bucket;
   }
 
   private clearIconCleanups(): void {

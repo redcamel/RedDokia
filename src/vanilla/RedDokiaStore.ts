@@ -510,10 +510,16 @@ export class RedDokiaStore {
       const base =
         map.get(id) ||
         (patch.templateId ? map.get(patch.templateId) : undefined);
+      const cleanPatch: Record<string, unknown> = {};
+      for (const [k, val] of Object.entries(patch)) {
+        if (val !== undefined) {
+          cleanPatch[k] = val;
+        }
+      }
       if (base) {
         map.set(id, {
           ...base,
-          ...patch,
+          ...(cleanPatch as Partial<RedDokiaViewSpec>),
           id,
           params:
             patch.params !== undefined
@@ -524,7 +530,7 @@ export class RedDokiaStore {
         map.set(id, {
           id,
           title: patch.title || id,
-          ...patch,
+          ...(cleanPatch as Partial<RedDokiaViewSpec>),
         });
       }
     }
@@ -575,6 +581,23 @@ export class RedDokiaStore {
   public solveGeometry(): SolvedGeometry {
     const theme = this.getActiveTheme();
     const viewsRec = this.getViewsRecord();
+    const overrideSlots = Object.keys(this.drawerSizeOverrides) as EdgeSlot[];
+    if (overrideSlots.length > 0) {
+      const applyOverrides = (node: LayoutNode) => {
+        if (node.type === 'group') {
+          if (node.edgeSlot && this.drawerSizeOverrides[node.edgeSlot] !== undefined) {
+            const overridePx = this.drawerSizeOverrides[node.edgeSlot]!;
+            node.size = overridePx;
+            node.cachedSize = overridePx;
+          }
+        } else {
+          for (let i = 0; i < node.children.length; i++) {
+            applyOverrides(node.children[i]);
+          }
+        }
+      };
+      applyOverrides(this.layoutState.rootGrid);
+    }
     return solveLayoutGeometry(
       this.layoutState.rootGrid,
       {
@@ -589,6 +612,53 @@ export class RedDokiaStore {
       this.layoutState.floatingGroups || [],
       this.layoutState.edgeDrawerSlots,
       viewsRec
+    );
+  }
+
+  public activateGroup(groupId: string): void {
+    this.setLayoutState(
+      (prev) => {
+        const clickedGrp = findGroupByIdInTree(prev.rootGrid, groupId);
+        const isClickedDrawer = Boolean(
+          clickedGrp?.edgeSlot && prev.edgeDrawerSlots?.[clickedGrp.edgeSlot]
+        );
+        let nextRoot = prev.rootGrid;
+
+        if (!isClickedDrawer && prev.edgeDrawerSlots) {
+          let collapsedAnyDrawer = false;
+          const clone = cloneLayoutTree(prev.rootGrid);
+          const collapseOpenDrawers = (node: LayoutNode) => {
+            if (node.type === 'group') {
+              if (
+                node.edgeSlot &&
+                prev.edgeDrawerSlots?.[node.edgeSlot] &&
+                !node.collapsed
+              ) {
+                node.collapsed = true;
+                collapsedAnyDrawer = true;
+              }
+            } else {
+              for (let i = 0; i < node.children.length; i++) {
+                collapseOpenDrawers(node.children[i]);
+              }
+            }
+          };
+          collapseOpenDrawers(clone);
+          if (collapsedAnyDrawer) {
+            nextRoot = clone;
+          }
+        }
+
+        if (prev.activeGroupId === groupId && nextRoot === prev.rootGrid) {
+          return prev;
+        }
+        return {
+          ...prev,
+          activeGroupId: groupId,
+          rootGrid: nextRoot,
+        };
+      },
+      { recordHistory: false }
     );
   }
 
@@ -858,6 +928,13 @@ export class RedDokiaStore {
   }
 
   public toggleEdgeSlot(slot: EdgeSlot): void {
+    const side: AutoCollapseTarget =
+      slot === 'bottom'
+        ? 'bottom'
+        : slot.startsWith('left')
+          ? 'left'
+          : 'right';
+    this.autoCollapsedTargets.delete(side);
     this.setLayoutState((prev) => ({
       ...prev,
       rootGrid: toggleEdgeSlotInTree(prev.rootGrid, slot),
@@ -865,6 +942,13 @@ export class RedDokiaStore {
   }
 
   public activateTabInEdgeSlot(slot: EdgeSlot, viewId: string): void {
+    const side: AutoCollapseTarget =
+      slot === 'bottom'
+        ? 'bottom'
+        : slot.startsWith('left')
+          ? 'left'
+          : 'right';
+    this.autoCollapsedTargets.delete(side);
     const edgeGroups = this.getEdgeGroups();
     const map: Record<EdgeSlot, GroupNode | null> = {
       'left-top': edgeGroups.leftTop,
@@ -918,17 +1002,35 @@ export class RedDokiaStore {
   public toggleEdgeSlotDrawerMode(slot: EdgeSlot): void {
     this.setLayoutState((prev) => {
       const current = Boolean(prev.edgeDrawerSlots?.[slot]);
+      const nextDrawer = !current;
+      const clone = cloneLayoutTree(prev.rootGrid);
+      function ensureVisible(node: LayoutNode, parent: SplitNode | null = null) {
+        if (node.type === 'group' && node.edgeSlot === slot) {
+          if (node.views.length > 0) {
+            node.collapsed = false;
+            if (parent) parent.collapsed = false;
+          }
+        } else if (node.type === 'split') {
+          for (let i = 0; i < node.children.length; i++) {
+            ensureVisible(node.children[i], node);
+          }
+        }
+      }
+      ensureVisible(clone, null);
       return {
         ...prev,
+        maximizedGroupId: null,
         edgeDrawerSlots: {
           ...(prev.edgeDrawerSlots || {}),
-          [slot]: !current,
+          [slot]: nextDrawer,
         },
+        rootGrid: clone,
       };
     });
   }
 
   public toggleSidePanel(side: 'left' | 'right' | 'bottom'): void {
+    this.autoCollapsedTargets.delete(side);
     const edgeGroups = this.getEdgeGroups();
     if (side === 'left') {
       const targetNode =
@@ -961,6 +1063,13 @@ export class RedDokiaStore {
 
   public toggleMaximizeGroup(groupId?: string): void {
     const targetId = groupId || this.layoutState.activeGroupId;
+    const isFloatingTarget = (this.layoutState.floatingGroups || []).some(
+      (fg) => fg.id === targetId
+    );
+    if (isFloatingTarget) {
+      this.controller.toggleFloatingMaximize(targetId);
+      return;
+    }
     this.setLayoutState((prev) => ({
       ...prev,
       activeGroupId: targetId,
@@ -1064,48 +1173,48 @@ export class RedDokiaStore {
     const direction: LayoutOrientation =
       zone === 'left' || zone === 'right' ? 'horizontal' : 'vertical';
 
-    if (grp.views.length <= 1 && this.options.onDuplicateView) {
-      const dupResult = this.options.onDuplicateView(
-        viewId,
-        sourceGroupId,
-        direction
-      );
-      if (dupResult) {
+    if (grp.views.length <= 1) {
+      const soleViewId = grp.views[0] || viewId;
+      const soleSpec = this.getViewsMap().get(soleViewId);
+
+      if (this.options.onDuplicateView) {
+        const dupResult = this.options.onDuplicateView(
+          soleViewId,
+          sourceGroupId,
+          direction
+        );
+        if (!dupResult) return;
         const dupSpec: RedDokiaViewSpec =
           typeof dupResult === 'string'
             ? {
-                ...(this.getViewsMap().get(viewId) || {
+                ...(soleSpec || {
                   id: dupResult,
                   title: dupResult,
                 }),
                 id: dupResult,
-                templateId: viewId,
+                templateId: soleSpec?.templateId || soleViewId,
               }
             : dupResult;
         this.dynamicRegisteredSpecs.set(dupSpec.id, dupSpec);
         this.setLayoutState((prev) => {
-          const opened = openViewInDocumentGroupInTree(
-            prev.rootGrid,
-            dupSpec.id,
-            this.getFallbackTreeFactory(),
-            sourceGroupId
-          );
           const docked = dockViewToTargetInTree(
-            opened.rootGrid,
+            prev.rootGrid,
             dupSpec.id,
             sourceGroupId,
             zone,
-            dupSpec.defaultRole || 'document',
+            dupSpec.defaultRole || soleSpec?.defaultRole || 'document',
             this.getFallbackTreeFactory()
           );
           return {
             ...prev,
             activeGroupId: docked.activeGroupId,
+            maximizedGroupId: null,
             rootGrid: docked.rootGrid,
             runtimeViews: {
               ...(prev.runtimeViews || {}),
               [dupSpec.id]: {
-                templateId: dupSpec.templateId || viewId,
+                templateId:
+                  dupSpec.templateId || soleSpec?.templateId || soleViewId,
                 title: dupSpec.title,
                 icon: dupSpec.icon,
                 badge: dupSpec.badge,
@@ -1121,6 +1230,50 @@ export class RedDokiaStore {
         });
         return;
       }
+
+      if (!soleSpec) return;
+      const dupId = `${soleViewId}__split_${Date.now().toString(36).slice(-4)}`;
+      const templateId = soleSpec.templateId || soleViewId;
+      const autoDupSpec: RedDokiaViewSpec = {
+        ...soleSpec,
+        id: dupId,
+        templateId,
+        title: `${soleSpec.title || soleViewId} (Split)`,
+        closable: true,
+      };
+      this.dynamicRegisteredSpecs.set(dupId, autoDupSpec);
+      this.setLayoutState((prev) => {
+        const docked = dockViewToTargetInTree(
+          prev.rootGrid,
+          dupId,
+          sourceGroupId,
+          zone,
+          autoDupSpec.defaultRole || grp.role || 'document',
+          this.getFallbackTreeFactory()
+        );
+        return {
+          ...prev,
+          activeGroupId: docked.activeGroupId,
+          maximizedGroupId: null,
+          rootGrid: docked.rootGrid,
+          runtimeViews: {
+            ...(prev.runtimeViews || {}),
+            [dupId]: {
+              templateId,
+              title: autoDupSpec.title,
+              icon: autoDupSpec.icon,
+              badge: autoDupSpec.badge,
+              closable: true,
+              dirty: autoDupSpec.dirty,
+              pinned: autoDupSpec.pinned,
+              renamable: autoDupSpec.renamable,
+              preview: autoDupSpec.preview,
+              params: autoDupSpec.params,
+            },
+          },
+        };
+      });
+      return;
     }
 
     const spec = this.getViewsMap().get(viewId);
@@ -1136,6 +1289,7 @@ export class RedDokiaStore {
       return {
         ...prev,
         activeGroupId: docked.activeGroupId,
+        maximizedGroupId: null,
         rootGrid: docked.rootGrid,
       };
     });

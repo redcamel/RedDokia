@@ -44,6 +44,11 @@ export interface RedDokiaAdapterBridge {
   hasRenderStatusBarRight?: () => boolean;
   hasRenderEmptyCenter?: () => boolean;
   customIconBridge?: CustomIconBridge;
+  mountDynamicComponent?: (
+    comp: unknown,
+    container: HTMLElement,
+    initialProps: RedDokiaViewRenderProps
+  ) => RedDokiaVanillaViewLifecycle | (() => void) | void;
   onSync?: () => void;
 }
 
@@ -196,13 +201,15 @@ export class RedDokiaEngine implements RedDokiaInstance {
       'left',
       this.store,
       this.mainAreaElement,
-      bridge?.customIconBridge
+      bridge?.customIconBridge,
+      this.dragManager
     );
     this.rightEdgeBarDom = new EdgeBarDom(
       'right',
       this.store,
       this.mainAreaElement,
-      bridge?.customIconBridge
+      bridge?.customIconBridge,
+      this.dragManager
     );
     this.gridGroupDom = new GridGroupDom(
       this.store,
@@ -244,7 +251,12 @@ export class RedDokiaEngine implements RedDokiaInstance {
       },
       bridge?.customIconBridge
     );
-    this.statusBarDom = new StatusBarDom(this.store, this.rootElement);
+    this.statusBarDom = new StatusBarDom(
+      this.store,
+      this.rootElement,
+      bridge?.customIconBridge,
+      this.dragManager
+    );
     this.popoutWindowDom = new PopoutWindowDom(
       this.store,
       getOrCreateHost,
@@ -489,11 +501,14 @@ export class RedDokiaEngine implements RedDokiaInstance {
       this.viewRenderContexts.set(vid, renderProps);
 
       // If view provides a Vanilla `mount(container, ctx)` or `component(container, ctx)` callback, invoke/update it
-      const mountHandler =
+      const mountHandler: RedDokiaViewMountHandler | undefined =
         spec?.mount ??
-        (!this.bridge && typeof spec?.component === 'function'
-          ? (spec.component as RedDokiaViewMountHandler)
-          : undefined);
+        (spec?.component && this.bridge?.mountDynamicComponent
+          ? (container, ctx) =>
+              this.bridge!.mountDynamicComponent!(spec.component, container, ctx)
+          : !this.bridge && typeof spec?.component === 'function'
+            ? (spec.component as RedDokiaViewMountHandler)
+            : undefined);
       if (mountHandler) {
         let mountedEntry = this.mountedVanillaViews.get(vid);
         if (!mountedEntry) {

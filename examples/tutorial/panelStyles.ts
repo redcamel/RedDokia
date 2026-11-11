@@ -1,15 +1,16 @@
 /** Shared inline style tokens for tutorial example panels, mapped to `--rd-*` theme variables. */
+import './panelStyles.css';
 import type React from 'react';
 
-// Base style primitives
+// Base style primitives (using explicit px units for cross-framework compatibility)
 const badgeBase: React.CSSProperties = {
   display: 'inline-flex',
   alignItems: 'center',
-  minHeight: 26,
+  minHeight: '26px',
   boxSizing: 'border-box',
   padding: '4px 10px',
-  borderRadius: 6,
-  fontSize: 12,
+  borderRadius: '6px',
+  fontSize: '12px',
   fontWeight: 600,
   fontFamily: 'var(--rd-font-mono)',
   background: 'var(--rd-group-header-bg)',
@@ -18,10 +19,10 @@ const badgeBase: React.CSSProperties = {
 };
 
 const btnBase: React.CSSProperties = {
-  minHeight: 34,
+  minHeight: '34px',
   padding: '8px 14px',
-  borderRadius: 8,
-  fontSize: 13,
+  borderRadius: '8px',
+  fontSize: '13px',
   fontWeight: 600,
   cursor: 'pointer',
   background: 'var(--rd-group-header-bg)',
@@ -30,8 +31,8 @@ const btnBase: React.CSSProperties = {
 };
 
 const heroBase: React.CSSProperties = {
-  marginTop: 10,
-  fontSize: 22,
+  marginTop: '10px',
+  fontSize: '22px',
   fontWeight: 700,
   fontFamily: 'var(--rd-font-mono)',
   fontVariantNumeric: 'tabular-nums',
@@ -43,56 +44,56 @@ export const panelStyles = Object.freeze({
   root: {
     height: '100%',
     boxSizing: 'border-box',
-    padding: 18,
+    padding: '18px',
     background: 'var(--rd-editor-bg)',
     color: 'var(--rd-text-main)',
     display: 'flex',
     flexDirection: 'column',
-    gap: 14,
+    gap: '14px',
     overflow: 'auto',
-    fontSize: 14,
+    fontSize: '14px',
     lineHeight: 1.6
   } satisfies React.CSSProperties,
 
   rootBetween: {
     height: '100%',
     boxSizing: 'border-box',
-    padding: 18,
+    padding: '18px',
     background: 'var(--rd-editor-bg)',
     color: 'var(--rd-text-main)',
     display: 'flex',
     flexDirection: 'column',
     justifyContent: 'space-between',
-    gap: 14,
+    gap: '14px',
     overflow: 'auto',
-    fontSize: 14,
+    fontSize: '14px',
     lineHeight: 1.6
   } satisfies React.CSSProperties,
 
   rootAlt: {
     height: '100%',
     boxSizing: 'border-box',
-    padding: 18,
+    padding: '18px',
     background: 'var(--rd-panel-bg)',
     color: 'var(--rd-text-main)',
     display: 'flex',
     flexDirection: 'column',
-    gap: 14,
+    gap: '14px',
     overflow: 'auto',
-    fontSize: 14,
+    fontSize: '14px',
     lineHeight: 1.6
   } satisfies React.CSSProperties,
 
   col: {
     display: 'flex',
     flexDirection: 'column',
-    gap: 10
+    gap: '10px'
   } satisfies React.CSSProperties,
 
   row: {
     display: 'flex',
     alignItems: 'center',
-    gap: 8,
+    gap: '8px',
     flexWrap: 'wrap'
   } satisfies React.CSSProperties,
 
@@ -100,25 +101,25 @@ export const panelStyles = Object.freeze({
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 10,
+    gap: '10px',
     flexWrap: 'wrap'
   } satisfies React.CSSProperties,
 
   // Cards
   card: {
     padding: '14px 16px',
-    borderRadius: 10,
+    borderRadius: '10px',
     background: 'var(--rd-panel-bg)',
     border: '1px solid var(--rd-border)'
   } satisfies React.CSSProperties,
 
   monoCard: {
     padding: '14px 16px',
-    borderRadius: 10,
+    borderRadius: '10px',
     background: 'var(--rd-panel-bg)',
     border: '1px solid var(--rd-border)',
     fontFamily: 'var(--rd-font-mono)',
-    fontSize: 13,
+    fontSize: '13px',
     lineHeight: 1.65,
     fontVariantNumeric: 'tabular-nums'
   } satisfies React.CSSProperties,
@@ -148,13 +149,13 @@ export const panelStyles = Object.freeze({
 
   pill: {
     ...badgeBase,
-    borderRadius: 999
+    borderRadius: '999px'
   } satisfies React.CSSProperties,
 
   // Typography & code readouts
   title: {
     margin: 0,
-    fontSize: 18,
+    fontSize: '18px',
     fontWeight: 700,
     letterSpacing: '-0.015em',
     lineHeight: 1.35,
@@ -164,7 +165,7 @@ export const panelStyles = Object.freeze({
 
   titleTeal: {
     margin: 0,
-    fontSize: 18,
+    fontSize: '18px',
     fontWeight: 700,
     letterSpacing: '-0.015em',
     lineHeight: 1.35,
@@ -174,7 +175,7 @@ export const panelStyles = Object.freeze({
 
   titleSpaced: {
     margin: '10px 0 6px',
-    fontSize: 18,
+    fontSize: '18px',
     fontWeight: 700,
     letterSpacing: '-0.015em',
     lineHeight: 1.35,
@@ -184,7 +185,7 @@ export const panelStyles = Object.freeze({
 
   subHeading: {
     margin: 0,
-    fontSize: 16,
+    fontSize: '16px',
     fontWeight: 600,
     lineHeight: 1.4,
     color: 'var(--rd-text-main)',
@@ -193,7 +194,7 @@ export const panelStyles = Object.freeze({
 
   body: {
     margin: 0,
-    fontSize: 14,
+    fontSize: '14px',
     lineHeight: 1.6,
     color: 'var(--rd-text-muted)',
     fontVariantNumeric: 'tabular-nums'
@@ -201,16 +202,16 @@ export const panelStyles = Object.freeze({
 
   inlineCode: {
     fontFamily: 'var(--rd-font-mono)',
-    fontSize: 13,
+    fontSize: '13px',
     padding: '2px 6px',
-    borderRadius: 5,
+    borderRadius: '5px',
     background: 'var(--rd-panel-bg)',
     border: '1px solid var(--rd-border)',
     color: 'var(--rd-text-main)'
   } satisfies React.CSSProperties,
 
   monoMeta: {
-    fontSize: 13,
+    fontSize: '13px',
     lineHeight: 1.6,
     fontFamily: 'var(--rd-font-mono)',
     fontVariantNumeric: 'tabular-nums',
@@ -218,7 +219,7 @@ export const panelStyles = Object.freeze({
   } satisfies React.CSSProperties,
 
   codeReadout: {
-    fontSize: 13,
+    fontSize: '13px',
     fontFamily: 'var(--rd-font-mono)',
     fontVariantNumeric: 'tabular-nums',
     color: 'var(--rd-accent-teal)'
@@ -253,29 +254,29 @@ export const panelStyles = Object.freeze({
   } satisfies React.CSSProperties,
 
   input: {
-    minHeight: 36,
+    minHeight: '36px',
     boxSizing: 'border-box',
     padding: '8px 14px',
-    borderRadius: 8,
+    borderRadius: '8px',
     background: 'var(--rd-panel-bg)',
     border: '1px solid var(--rd-border)',
     color: 'var(--rd-text-main)',
     fontFamily: 'var(--rd-font-mono)',
-    fontSize: 13.5,
+    fontSize: '13.5px',
     outline: 'none'
   } satisfies React.CSSProperties,
 
   textarea: {
     flex: 1,
-    minHeight: 110,
+    minHeight: '110px',
     boxSizing: 'border-box',
     padding: '14px 16px',
-    borderRadius: 10,
+    borderRadius: '10px',
     border: '1px solid var(--rd-border)',
     background: 'var(--rd-panel-bg)',
     color: 'var(--rd-text-main)',
     fontFamily: 'var(--rd-font-mono)',
-    fontSize: 13,
+    fontSize: '13px',
     lineHeight: 1.65,
     resize: 'none',
     outline: 'none'

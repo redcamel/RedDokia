@@ -1167,7 +1167,13 @@ export interface RedDokiaViewSpec<TParams = Record<string, any>> {
    */
   component?:
     | React.ComponentType<RedDokiaViewRenderProps<TParams>>
-    | RedDokiaViewMountHandler<TParams>;
+    | RedDokiaViewMountHandler<TParams>
+    | (new (options: {
+        target: HTMLElement;
+        anchor?: Node | null;
+        props: RedDokiaViewRenderProps<TParams>;
+      }) => any)
+    | Record<string, any>;
 
   /**
    * Inline render function used to render this view's content body when `component` is not provided.
@@ -1297,7 +1303,13 @@ export interface RedDokiaOpenViewOptions<TParams = Record<string, any>> {
    */
   component?:
     | React.ComponentType<RedDokiaViewRenderProps<TParams>>
-    | RedDokiaViewMountHandler<TParams>;
+    | RedDokiaViewMountHandler<TParams>
+    | (new (options: {
+        target: HTMLElement;
+        anchor?: Node | null;
+        props: RedDokiaViewRenderProps<TParams>;
+      }) => any)
+    | Record<string, any>;
 
   /**
    * Runtime render callback for dynamically registered views.

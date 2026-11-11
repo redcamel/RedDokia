@@ -62,11 +62,11 @@ export class TopBarDom {
       this.headerEl.className = 'rd-topbar';
 
       this.leftClusterEl = document.createElement('div');
-      this.leftClusterEl.className = 'rd-topbar-left';
+      this.leftClusterEl.className = 'rd-topbar__left';
       this.headerEl.appendChild(this.leftClusterEl);
 
       this.rightClusterEl = document.createElement('div');
-      this.rightClusterEl.className = 'rd-topbar-right';
+      this.rightClusterEl.className = 'rd-topbar__right';
       this.headerEl.appendChild(this.rightClusterEl);
 
       this.rootEl.insertBefore(this.headerEl, this.rootEl.firstChild);
@@ -76,113 +76,98 @@ export class TopBarDom {
     const views = this.store.getNormalizedViewsList();
     const themes = this.store.getThemes();
     const presets = this.store.options.presets;
-    const edgeGroups = this.store.getEdgeGroups();
     const activeTopMenu = this.store.activeTopMenu;
 
     if (this.leftClusterEl) {
       this.leftClusterEl.innerHTML = '';
 
       const logo = document.createElement('div');
-      logo.className = 'rd-brand-logo';
+      logo.className = 'rd-topbar__logo';
       logo.textContent = this.store.options.logoText ?? 'RD';
       this.leftClusterEl.appendChild(logo);
 
       const titleSpan = document.createElement('span');
-      titleSpan.className = 'rd-brand-title';
+      titleSpan.className = 'rd-topbar__title';
       titleSpan.textContent = this.store.options.title ?? 'RedDokia';
       this.leftClusterEl.appendChild(titleSpan);
 
       const menuNav = document.createElement('nav');
-      menuNav.className = 'rd-menubar';
+      menuNav.className = 'rd-topbar__nav';
       menuNav.addEventListener('pointerdown', (e) => e.stopPropagation());
 
       // 1. View menu
       menuNav.appendChild(
-        this.buildDropdownMenu('view', localeStrings.menuView, activeTopMenu, (dropEl) => {
-          for (let i = 0; i < views.length; i++) {
-            const v = views[i];
-            const hostGrp = findGroupOfViewInTree(
-              this.store.layoutState.rootGrid,
-              v.id
-            );
-            const isFloating = (
-              this.store.layoutState.floatingGroups || []
-            ).some((fg) => fg.views.includes(v.id));
-            const isOpen =
-              Boolean(hostGrp && !hostGrp.collapsed) || isFloating;
+        this.buildDropdownMenu(
+          'view',
+          localeStrings.menuView || 'View',
+          activeTopMenu,
+          (dropEl) => {
+            for (let i = 0; i < views.length; i++) {
+              const v = views[i];
+              const hostGrp = findGroupOfViewInTree(
+                this.store.layoutState.rootGrid,
+                v.id
+              );
+              const isFloating = (
+                this.store.layoutState.floatingGroups || []
+              ).some((fg) => fg.views.includes(v.id));
+              const isOpen =
+                Boolean(hostGrp && !hostGrp.collapsed) || isFloating;
 
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'rd-context-item';
-            const lbl = document.createElement('span');
-            lbl.className = 'rd-context-item-label';
-            const checkSvg = createSvgIconElement(
-              'Check',
-              `rd-context-svg-icon${isOpen ? ' active' : ' muted'}`
-            );
-            if (checkSvg) lbl.appendChild(checkSvg);
-            const cleanup = renderIconIntoDom(
-              lbl,
-              v.icon,
-              'rd-context-svg-icon',
-              this.customIconBridge
-            );
-            if (cleanup) this.iconCleanups.push(cleanup);
-            const txt = document.createElement('span');
-            txt.textContent = v.title;
-            lbl.appendChild(txt);
-            btn.appendChild(lbl);
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.setAttribute('role', 'menuitem');
+              btn.className = 'rd-topbar__dropdown-item';
 
-            const roleKbd = document.createElement('span');
-            roleKbd.className = 'rd-kbd';
-            roleKbd.textContent = isFloating
-              ? 'float'
-              : v.defaultRole || 'doc';
-            btn.appendChild(roleKbd);
+              const lbl = document.createElement('span');
+              lbl.className = 'rd-topbar__dropdown-label';
+              const cleanup = renderIconIntoDom(
+                lbl,
+                v.icon || 'AppWindow',
+                'rd-icon-sm rd-icon-accent',
+                this.customIconBridge
+              );
+              if (cleanup) this.iconCleanups.push(cleanup);
 
-            btn.addEventListener('click', () => {
-              this.store.controller.openView(v.id);
-              this.store.activeTopMenu = null;
-              this.store.notify();
-            });
-            dropEl.appendChild(btn);
+              const txt = document.createElement('span');
+              txt.className = 'rd-truncate';
+              txt.textContent = v.title || v.id;
+              lbl.appendChild(txt);
+              btn.appendChild(lbl);
+
+              const rightWrap = document.createElement('span');
+              rightWrap.className = 'rd-topbar__dropdown-right';
+              if (v.badge !== undefined && v.badge !== '') {
+                const b = document.createElement('span');
+                b.className = 'rd-tab-badge';
+                b.textContent = String(v.badge);
+                rightWrap.appendChild(b);
+              }
+              if (isOpen) {
+                const checkSvg = createSvgIconElement(
+                  'Check',
+                  'rd-icon-xs rd-icon-teal'
+                );
+                if (checkSvg) rightWrap.appendChild(checkSvg);
+              }
+              btn.appendChild(rightWrap);
+
+              btn.addEventListener('click', () => {
+                this.store.controller.openView(v.id);
+                this.store.activeTopMenu = null;
+                this.store.notify();
+              });
+              dropEl.appendChild(btn);
+            }
           }
-
-          dropEl.appendChild(this.createDivider());
-          dropEl.appendChild(
-            this.createMenuItem(
-              localeStrings.floatWindow,
-              'AppWindow',
-              'Alt+F',
-              () => {
-                const activeId = this.store.getActiveViewId();
-                if (activeId) this.store.floatView(activeId);
-                this.store.activeTopMenu = null;
-                this.store.notify();
-              }
-            )
-          );
-          dropEl.appendChild(
-            this.createMenuItem(
-              localeStrings.popoutWindow,
-              'ExternalLink',
-              'Pop',
-              () => {
-                const activeId = this.store.getActiveViewId();
-                if (activeId) this.store.popoutView(activeId);
-                this.store.activeTopMenu = null;
-                this.store.notify();
-              }
-            )
-          );
-        })
+        )
       );
 
       // 2. Layout menu
       menuNav.appendChild(
         this.buildDropdownMenu(
           'layout',
-          localeStrings.menuLayout,
+          localeStrings.menuLayout || 'Layout',
           activeTopMenu,
           (dropEl) => {
             if (presets && presets.length > 0) {
@@ -206,7 +191,7 @@ export class TopBarDom {
 
             dropEl.appendChild(
               this.createMenuItem(
-                localeStrings.undoLayout,
+                localeStrings.undoLayout || '레이아웃 실행 취소 (Undo)',
                 'Undo2',
                 'Alt+Z',
                 () => {
@@ -219,9 +204,9 @@ export class TopBarDom {
             );
             dropEl.appendChild(
               this.createMenuItem(
-                localeStrings.redoLayout,
+                localeStrings.redoLayout || '레이아웃 다시 실행 (Redo)',
                 'Redo2',
-                'Alt+Y',
+                'Alt+Shift+Z',
                 () => {
                   this.store.controller.redoLayout();
                   this.store.activeTopMenu = null;
@@ -233,7 +218,7 @@ export class TopBarDom {
             dropEl.appendChild(this.createDivider());
             dropEl.appendChild(
               this.createMenuItem(
-                localeStrings.splitRight,
+                localeStrings.splitRight || '우측 분할 (Split Right)',
                 'Columns',
                 undefined,
                 () => {
@@ -245,7 +230,7 @@ export class TopBarDom {
             );
             dropEl.appendChild(
               this.createMenuItem(
-                localeStrings.splitDown,
+                localeStrings.splitDown || '하단 분할 (Split Down)',
                 'Rows',
                 undefined,
                 () => {
@@ -257,21 +242,9 @@ export class TopBarDom {
             );
             dropEl.appendChild(
               this.createMenuItem(
-                '분할 비율 균등화 (Equalize Splits)',
-                'Sliders',
-                undefined,
-                () => {
-                  this.store.equalizeMainGridSplits();
-                  this.store.activeTopMenu = null;
-                  this.store.notify();
-                }
-              )
-            );
-            dropEl.appendChild(
-              this.createMenuItem(
-                localeStrings.toggleZenMode,
+                localeStrings.toggleZenMode || '그룹 최대화 토글 (Zen Mode)',
                 'Maximize2',
-                'Alt+M',
+                'Shift+Esc',
                 () => {
                   this.store.toggleMaximizeGroup();
                   this.store.activeTopMenu = null;
@@ -280,30 +253,42 @@ export class TopBarDom {
               )
             );
             dropEl.appendChild(this.createDivider());
+            for (let i = 0; i < themes.length; i++) {
+              const t = themes[i];
+              const isSelected = this.store.layoutState.themeId === t.id;
+              const itemBtn = document.createElement('button');
+              itemBtn.type = 'button';
+              itemBtn.setAttribute('role', 'menuitem');
+              itemBtn.className = 'rd-topbar__dropdown-item';
+              const lbl = document.createElement('span');
+              lbl.className = 'rd-topbar__dropdown-label';
+              const palSvg = createSvgIconElement(
+                'Palette',
+                'rd-icon-sm rd-icon-teal'
+              );
+              if (palSvg) lbl.appendChild(palSvg);
+              const span = document.createElement('span');
+              span.textContent = t.label;
+              lbl.appendChild(span);
+              itemBtn.appendChild(lbl);
+              if (isSelected) {
+                const chk = createSvgIconElement(
+                  'Check',
+                  'rd-icon-xs rd-icon-teal'
+                );
+                if (chk) itemBtn.appendChild(chk);
+              }
+              itemBtn.addEventListener('click', () => {
+                this.store.controller.setTheme(t.id);
+                this.store.activeTopMenu = null;
+                this.store.notify();
+              });
+              dropEl.appendChild(itemBtn);
+            }
+            dropEl.appendChild(this.createDivider());
             dropEl.appendChild(
               this.createMenuItem(
-                '레이아웃 JSON 클립보드 복사 (Export JSON)',
-                'Code2',
-                undefined,
-                () => {
-                  const json = this.store.controller.exportLayoutJson();
-                  if (
-                    typeof navigator !== 'undefined' &&
-                    navigator.clipboard
-                  ) {
-                    navigator.clipboard.writeText(json).catch(() => {});
-                  }
-                  this.store.triggerToast(
-                    '레이아웃 JSON이 클립보드에 복사되었습니다.'
-                  );
-                  this.store.activeTopMenu = null;
-                  this.store.notify();
-                }
-              )
-            );
-            dropEl.appendChild(
-              this.createMenuItem(
-                localeStrings.resetLayout,
+                localeStrings.resetLayout || '기본 레이아웃 초기화',
                 'RotateCcw',
                 undefined,
                 () => {
@@ -319,42 +304,16 @@ export class TopBarDom {
         )
       );
 
-      // 3. Theme menu
-      menuNav.appendChild(
-        this.buildDropdownMenu(
-          'theme',
-          'Theme',
-          activeTopMenu,
-          (dropEl) => {
-            for (let i = 0; i < themes.length; i++) {
-              const t = themes[i];
-              dropEl.appendChild(
-                this.createMenuItem(
-                  t.label,
-                  'Palette',
-                  this.store.layoutState.themeId === t.id ? '✓' : undefined,
-                  () => {
-                    this.store.controller.setTheme(t.id);
-                    this.store.activeTopMenu = null;
-                    this.store.notify();
-                  }
-                )
-              );
-            }
-          }
-        )
-      );
-
       this.leftClusterEl.appendChild(menuNav);
     }
 
     if (this.rightClusterEl) {
+      this.rightClusterEl.innerHTML = '';
+
       if (hasReactCustomRightSlot || this.store.options.mountTopBarRight) {
         if (!this.customRightSlotEl) {
-          this.rightClusterEl.innerHTML = '';
           this.customRightSlotEl = document.createElement('div');
-          this.customRightSlotEl.className = 'rd-topbar-right';
-          this.rightClusterEl.appendChild(this.customRightSlotEl);
+          this.customRightSlotEl.className = 'rd-topbar__right';
           if (this.store.options.mountTopBarRight) {
             const res = this.store.options.mountTopBarRight(
               this.customRightSlotEl,
@@ -371,150 +330,120 @@ export class TopBarDom {
         } else if (this.customSlotUpdate) {
           this.customSlotUpdate(this.store.controller);
         }
-      } else {
-        if (this.customRightSlotEl) {
-          this.teardownCustomSlot();
-          this.customRightSlotEl = null;
-          onCustomSlotHostChange?.();
-        }
-        this.rightClusterEl.innerHTML = '';
-
-        // Undo / Redo quick buttons
-        const undoBtn = this.createTopBtn(
-          '',
-          'Undo2',
-          localeStrings.undoTooltip || `${localeStrings.undoLayout} (Alt+Z)`,
-          () => this.store.controller.undoLayout()
-        );
-        undoBtn.disabled = !this.store.controller.canUndo();
-        undoBtn.style.opacity = undoBtn.disabled ? '0.4' : '1';
-        this.rightClusterEl.appendChild(undoBtn);
-
-        const redoBtn = this.createTopBtn(
-          '',
-          'Redo2',
-          localeStrings.redoTooltip || `${localeStrings.redoLayout} (Alt+Y)`,
-          () => this.store.controller.redoLayout()
-        );
-        redoBtn.disabled = !this.store.controller.canRedo();
-        redoBtn.style.opacity = redoBtn.disabled ? '0.4' : '1';
-        this.rightClusterEl.appendChild(redoBtn);
-
-        // Command palette trigger
-        const cmdBtn = this.createTopBtn(
-          localeStrings.searchCommandPlaceholder,
-          'Search',
-          `${localeStrings.searchCommandPlaceholder} (Ctrl+K)`,
-          () => {
-            this.store.commandPaletteOpen = true;
-            this.store.commandQuery = '';
-            this.store.commandIndex = 0;
-            this.store.notify();
-            onFocusPaletteInput();
-          }
-        );
-        const kbd = document.createElement('span');
-        kbd.className = 'rd-kbd';
-        kbd.style.marginLeft = '4px';
-        kbd.textContent = 'Ctrl+K';
-        cmdBtn.appendChild(kbd);
-        this.rightClusterEl.appendChild(cmdBtn);
-
-        // Preset select
-        if (presets && presets.length > 0) {
-          const sel = document.createElement('select');
-          sel.className = 'rd-top-select';
-          sel.value = this.store.activePresetId || '';
-          const defaultOpt = document.createElement('option');
-          defaultOpt.value = '';
-          defaultOpt.disabled = true;
-          defaultOpt.textContent = 'Presets...';
-          sel.appendChild(defaultOpt);
-          for (let i = 0; i < presets.length; i++) {
-            const p = presets[i];
-            const opt = document.createElement('option');
-            opt.value = p.id;
-            opt.textContent = p.label;
-            sel.appendChild(opt);
-          }
-          sel.value = this.store.activePresetId || '';
-          sel.addEventListener('change', () => {
-            if (sel.value) {
-              this.store.applyPreset(sel.value);
-            }
-          });
-          this.rightClusterEl.appendChild(sel);
-        }
-
-        // Theme select
-        const themeSel = document.createElement('select');
-        themeSel.className = 'rd-top-select';
-        for (let i = 0; i < themes.length; i++) {
-          const t = themes[i];
-          const opt = document.createElement('option');
-          opt.value = t.id;
-          opt.textContent = t.label;
-          themeSel.appendChild(opt);
-        }
-        themeSel.value = this.store.layoutState.themeId;
-        themeSel.addEventListener('change', () => {
-          this.store.controller.setTheme(themeSel.value);
-        });
-        this.rightClusterEl.appendChild(themeSel);
-
-        // Quick panel toggles
-        const leftOpen = Boolean(
-          (edgeGroups.leftTop && !edgeGroups.leftTop.collapsed) ||
-            (edgeGroups.leftBottom && !edgeGroups.leftBottom.collapsed)
-        );
-        const bottomOpen = Boolean(
-          edgeGroups.bottom && !edgeGroups.bottom.collapsed
-        );
-        const rightOpen = Boolean(
-          (edgeGroups.rightTop && !edgeGroups.rightTop.collapsed) ||
-            (edgeGroups.rightBottom && !edgeGroups.rightBottom.collapsed)
-        );
-
-        const leftBtn = this.createTopBtn(
-          'Left',
-          'PanelLeft',
-          'Ctrl+B',
-          () => this.store.toggleSidePanel('left'),
-          leftOpen
-        );
-        const bottomBtn = this.createTopBtn(
-          'Bottom',
-          'PanelBottom',
-          'Ctrl+J',
-          () => this.store.toggleSidePanel('bottom'),
-          bottomOpen
-        );
-        const rightBtn = this.createTopBtn(
-          'Right',
-          'PanelRight',
-          '',
-          () => this.store.toggleSidePanel('right'),
-          rightOpen
-        );
-        const equalBtn = this.createTopBtn(
-          'Equal',
-          'Sliders',
-          '분할 비율 균등화 (Equalize Splits)',
-          () => this.store.equalizeMainGridSplits()
-        );
-        const resetBtn = this.createTopBtn(
-          'Reset',
-          'RotateCcw',
-          localeStrings.resetLayoutTooltip || localeStrings.resetLayout,
-          () => this.store.resetLayout()
-        );
-
-        this.rightClusterEl.appendChild(leftBtn);
-        this.rightClusterEl.appendChild(bottomBtn);
-        this.rightClusterEl.appendChild(rightBtn);
-        this.rightClusterEl.appendChild(equalBtn);
-        this.rightClusterEl.appendChild(resetBtn);
+        this.rightClusterEl.appendChild(this.customRightSlotEl);
+      } else if (this.customRightSlotEl) {
+        this.teardownCustomSlot();
+        this.customRightSlotEl = null;
+        onCustomSlotHostChange?.();
       }
+
+      const openPalette = () => {
+        this.store.commandPaletteOpen = true;
+        this.store.commandQuery = '';
+        this.store.commandIndex = 0;
+        this.store.notify();
+        onFocusPaletteInput();
+      };
+
+      // Compact search icon button (< 640px)
+      const searchIconBtn = document.createElement('button');
+      searchIconBtn.type = 'button';
+      searchIconBtn.className = 'rd-topbar__search-icon-btn';
+      searchIconBtn.title = 'Command Palette (Ctrl+K)';
+      const sIcon1 = createSvgIconElement(
+        'Search',
+        'rd-icon-sm rd-icon-accent'
+      );
+      if (sIcon1) searchIconBtn.appendChild(sIcon1);
+      searchIconBtn.addEventListener('click', openPalette);
+      this.rightClusterEl.appendChild(searchIconBtn);
+
+      // Wide search bar button (>= 640px)
+      const searchBtn = document.createElement('button');
+      searchBtn.type = 'button';
+      searchBtn.className = 'rd-topbar__search-btn';
+      searchBtn.title = 'Command Palette (Ctrl+K)';
+      const sLabel = document.createElement('span');
+      sLabel.className = 'rd-topbar__dropdown-label';
+      const sIcon2 = createSvgIconElement(
+        'Search',
+        'rd-icon-sm rd-icon-accent'
+      );
+      if (sIcon2) sLabel.appendChild(sIcon2);
+      const sText = document.createElement('span');
+      sText.className = 'rd-truncate';
+      sText.textContent =
+        localeStrings.searchCommandPlaceholder || '명령어 검색...';
+      sLabel.appendChild(sText);
+      searchBtn.appendChild(sLabel);
+      const kbd = document.createElement('kbd');
+      kbd.className = 'rd-kbd';
+      kbd.textContent = 'Ctrl+K';
+      searchBtn.appendChild(kbd);
+      searchBtn.addEventListener('click', openPalette);
+      this.rightClusterEl.appendChild(searchBtn);
+
+      // Theme switcher pill group
+      const themeSwitcher = document.createElement('div');
+      themeSwitcher.className = 'rd-topbar__theme-switcher';
+      for (let i = 0; i < themes.length; i++) {
+        const t = themes[i];
+        const isSelected = this.store.layoutState.themeId === t.id;
+        const tBtn = document.createElement('button');
+        tBtn.type = 'button';
+        tBtn.className = `rd-topbar__theme-btn${
+          isSelected ? ' rd-topbar__theme-btn--active' : ''
+        }`;
+        tBtn.textContent = t.label;
+        tBtn.addEventListener('click', () => {
+          this.store.controller.setTheme(t.id);
+        });
+        themeSwitcher.appendChild(tBtn);
+      }
+      this.rightClusterEl.appendChild(themeSwitcher);
+
+      // History group (Undo / Redo)
+      const histGroup = document.createElement('div');
+      histGroup.className = 'rd-topbar__history-group';
+
+      const undoBtn = document.createElement('button');
+      undoBtn.type = 'button';
+      undoBtn.className = 'rd-topbar__icon-btn';
+      undoBtn.disabled = !this.store.controller.canUndo();
+      undoBtn.title =
+        localeStrings.undoTooltip || '레이아웃 실행 취소 (Alt+Z)';
+      const uSvg = createSvgIconElement('Undo2', 'rd-icon-sm');
+      if (uSvg) undoBtn.appendChild(uSvg);
+      undoBtn.addEventListener('click', () =>
+        this.store.controller.undoLayout()
+      );
+      histGroup.appendChild(undoBtn);
+
+      const redoBtn = document.createElement('button');
+      redoBtn.type = 'button';
+      redoBtn.className = 'rd-topbar__icon-btn';
+      redoBtn.disabled = !this.store.controller.canRedo();
+      redoBtn.title =
+        localeStrings.redoTooltip || '레이아웃 다시 실행 (Alt+Shift+Z)';
+      const rSvg = createSvgIconElement('Redo2', 'rd-icon-sm');
+      if (rSvg) redoBtn.appendChild(rSvg);
+      redoBtn.addEventListener('click', () =>
+        this.store.controller.redoLayout()
+      );
+      histGroup.appendChild(redoBtn);
+
+      this.rightClusterEl.appendChild(histGroup);
+
+      // Reset layout icon button
+      const resetBtn = document.createElement('button');
+      resetBtn.type = 'button';
+      resetBtn.className = 'rd-topbar__icon-btn';
+      resetBtn.title =
+        localeStrings.resetLayoutTooltip || '기본 레이아웃으로 초기화';
+      const rstSvg = createSvgIconElement('RotateCcw', 'rd-icon-sm');
+      if (rstSvg) resetBtn.appendChild(rstSvg);
+      resetBtn.addEventListener('click', () => this.store.resetLayout());
+      this.rightClusterEl.appendChild(resetBtn);
     }
   }
 
@@ -525,22 +454,35 @@ export class TopBarDom {
     populate: (dropEl: HTMLDivElement) => void
   ): HTMLDivElement {
     const wrap = document.createElement('div');
-    wrap.className = 'rd-menu-item-wrap';
+    wrap.className = 'rd-topbar__menu-wrap';
 
+    const isOpen = activeTopMenu === id;
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `rd-menu-trigger${activeTopMenu === id ? ' active' : ''}`;
-    btn.textContent = label;
-    btn.addEventListener('click', () => {
+    btn.setAttribute('aria-haspopup', 'menu');
+    btn.setAttribute('aria-expanded', String(isOpen));
+    btn.className = `rd-topbar__menu-btn${
+      isOpen ? ' rd-topbar__menu-btn--open' : ''
+    }`;
+    const span = document.createElement('span');
+    span.textContent = label;
+    btn.appendChild(span);
+    const chev = createSvgIconElement('ChevronDown', 'rd-icon-xs');
+    if (chev) btn.appendChild(chev);
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
       this.store.activeTopMenu =
         this.store.activeTopMenu === id ? null : id;
       this.store.notify();
     });
     wrap.appendChild(btn);
 
-    if (activeTopMenu === id) {
+    if (isOpen) {
       const drop = document.createElement('div');
-      drop.className = 'rd-menu-dropdown';
+      drop.setAttribute('role', 'menu');
+      drop.className = 'rd-topbar__dropdown';
+      drop.addEventListener('click', (e) => e.stopPropagation());
       populate(drop);
       wrap.appendChild(drop);
     }
@@ -558,19 +500,25 @@ export class TopBarDom {
   ): HTMLButtonElement {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `rd-context-item${danger ? ' danger' : ''}`;
+    btn.setAttribute('role', 'menuitem');
+    btn.className = `rd-topbar__dropdown-item${
+      danger ? ' rd-topbar__dropdown-item--danger' : ''
+    }`;
     if (disabled) btn.disabled = true;
 
     const lbl = document.createElement('span');
-    lbl.className = 'rd-context-item-label';
+    lbl.className = 'rd-topbar__dropdown-label';
     if (typeof iconName === 'string') {
-      const svg = createSvgIconElement(iconName, 'rd-context-svg-icon');
+      const svg = createSvgIconElement(
+        iconName,
+        danger ? 'rd-icon-sm' : 'rd-icon-sm rd-icon-accent'
+      );
       if (svg) lbl.appendChild(svg);
     } else if (iconName) {
       const cleanup = renderIconIntoDom(
         lbl,
         iconName,
-        'rd-context-svg-icon',
+        danger ? 'rd-icon-sm' : 'rd-icon-sm rd-icon-accent',
         this.customIconBridge
       );
       if (cleanup) this.iconCleanups.push(cleanup);
@@ -581,7 +529,7 @@ export class TopBarDom {
     btn.appendChild(lbl);
 
     if (shortcut) {
-      const kbd = document.createElement('span');
+      const kbd = document.createElement('kbd');
       kbd.className = 'rd-kbd';
       kbd.textContent = shortcut;
       btn.appendChild(kbd);
@@ -595,30 +543,8 @@ export class TopBarDom {
 
   private createDivider(): HTMLDivElement {
     const div = document.createElement('div');
-    div.className = 'rd-context-divider';
+    div.className = 'rd-divider-h';
     return div;
-  }
-
-  private createTopBtn(
-    label: string,
-    iconName: string,
-    title: string,
-    onClick: () => void,
-    active = false
-  ): HTMLButtonElement {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = `rd-top-btn${active ? ' active' : ''}`;
-    if (title) btn.title = title;
-    const svg = createSvgIconElement(iconName, 'rd-top-svg-icon');
-    if (svg) btn.appendChild(svg);
-    if (label) {
-      const span = document.createElement('span');
-      span.textContent = label;
-      btn.appendChild(span);
-    }
-    btn.addEventListener('click', onClick);
-    return btn;
   }
 
   private clearIconCleanups(): void {

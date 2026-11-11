@@ -1,6 +1,8 @@
 import { createSvgIconElement } from '../../core/icons/svgRegistry';
 import type { RedDokiaPopoutWindow, RedDokiaViewSpec } from '../../core/types';
 import type { RedDokiaStore } from '../RedDokiaStore';
+import type { DockDragManager } from '../interactions/DockDragManager';
+import { type CustomIconBridge, renderIconIntoDom } from './domUtils';
 
 /**
  * Formats the display label for a pop-out window chip in the status bar, appending `(+N)` when the pop-out hosts multiple tabs.
@@ -28,6 +30,8 @@ export function formatPopoutStatusLabel(
 export class StatusBarDom {
   private store: RedDokiaStore;
   private rootEl: HTMLElement;
+  private customIconBridge?: CustomIconBridge;
+  private dragManager?: DockDragManager;
   private barEl: HTMLElement | null = null;
   private leftClusterEl: HTMLDivElement | null = null;
   private rightClusterEl: HTMLDivElement | null = null;
@@ -35,10 +39,18 @@ export class StatusBarDom {
   private customSlotCleanup: (() => void) | null = null;
   private customSlotUpdate: ((ctrl: RedDokiaStore['controller']) => void) | null =
     null;
+  private iconCleanups: Array<() => void> = [];
 
-  constructor(store: RedDokiaStore, rootEl: HTMLElement) {
+  constructor(
+    store: RedDokiaStore,
+    rootEl: HTMLElement,
+    customIconBridge?: CustomIconBridge,
+    dragManager?: DockDragManager
+  ) {
     this.store = store;
     this.rootEl = rootEl;
+    this.customIconBridge = customIconBridge;
+    this.dragManager = dragManager;
   }
 
   public getCustomRightSlotElement(): HTMLDivElement | null {
@@ -49,6 +61,7 @@ export class StatusBarDom {
     hasReactCustomRightSlot: boolean,
     onCustomSlotHostChange?: () => void
   ): void {
+    this.clearIconCleanups();
     const visible =
       (this.store.options.showStatusBar ?? true) &&
       this.store.layoutState.statusBarVisible;
@@ -73,11 +86,11 @@ export class StatusBarDom {
       this.barEl.className = 'rd-statusbar';
 
       this.leftClusterEl = document.createElement('div');
-      this.leftClusterEl.className = 'rd-status-cluster';
+      this.leftClusterEl.className = 'rd-statusbar__left';
       this.barEl.appendChild(this.leftClusterEl);
 
       this.rightClusterEl = document.createElement('div');
-      this.rightClusterEl.className = 'rd-status-cluster';
+      this.rightClusterEl.className = 'rd-statusbar__right';
       this.barEl.appendChild(this.rightClusterEl);
 
       this.rootEl.appendChild(this.barEl);
@@ -90,89 +103,193 @@ export class StatusBarDom {
     const activeViewSpec = activeViewId ? viewsMap.get(activeViewId) : undefined;
     const allGroups = this.store.getAllGroups();
     const openGroupsCount = allGroups.filter((g) => !g.collapsed).length;
-    const floatingCount = (this.store.layoutState.floatingGroups || []).length;
+    const activeTheme = this.store.getActiveTheme();
+
+    const showEdgeBars = this.store.options.showEdgeBars ?? true;
+    const bottomBarEnabled = this.store.layoutState.edgeBars.bottom;
+    const bottomGroup = edgeGroups.bottom;
+    const isBottomOpen = Boolean(bottomGroup && !bottomGroup.collapsed);
+    const isBottomDrawer = Boolean(
+      this.store.layoutState.edgeDrawerSlots?.bottom
+    );
+    const bottomLabel = localeStrings.statusBarBottom || 'Bottom';
+    const activeLabel = localeStrings.statusBarActive || 'Active';
+    const panelsLabel = localeStrings.statusBarPanels || 'Panels';
 
     if (this.leftClusterEl) {
       this.leftClusterEl.innerHTML = '';
 
-      if (edgeGroups.bottom) {
-        const bottomOpen = !edgeGroups.bottom.collapsed;
+      if (showEdgeBars && bottomBarEnabled) {
         const bottomBtn = document.createElement('button');
         bottomBtn.type = 'button';
-        bottomBtn.className = 'rd-status-item';
+        bottomBtn.setAttribute('aria-expanded', String(isBottomOpen));
         bottomBtn.setAttribute('data-edge-slot', 'bottom');
-        bottomBtn.style.background = bottomOpen
-          ? 'rgba(59, 130, 246, 0.16)'
-          : 'transparent';
-        bottomBtn.style.border = 'none';
-        bottomBtn.style.padding = '2px 6px';
-        bottomBtn.style.borderRadius = '4px';
-        bottomBtn.style.color = bottomOpen ? '#93c5fd' : 'inherit';
-        bottomBtn.style.cursor = 'pointer';
-        const icon = createSvgIconElement('PanelBottom', 'rd-status-svg-icon');
-        if (icon) bottomBtn.appendChild(icon);
+        bottomBtn.title = `${bottomLabel}${isBottomDrawer ? ' (Drawer)' : ''}`;
+        bottomBtn.className = `rd-statusbar__bottom-btn${
+          isBottomOpen ? ' rd-statusbar__bottom-btn--active' : ''
+        }${isBottomDrawer ? ' rd-statusbar__bottom-btn--drawer' : ''}`;
+
+        const termIcon = createSvgIconElement(
+          'Terminal',
+          `rd-icon-xs ${isBottomDrawer ? 'rd-icon-teal' : 'rd-icon-accent'}`
+        );
+        if (termIcon) bottomBtn.appendChild(termIcon);
+
         const span = document.createElement('span');
-        span.textContent = localeStrings.statusBarBottom;
+        span.textContent = `${bottomLabel} (${
+          bottomGroup ? bottomGroup.views.length : 0
+        })`;
         bottomBtn.appendChild(span);
+
+        if (isBottomDrawer && !isBottomOpen) {
+          const dot = document.createElement('span');
+          dot.className = 'rd-statusbar__drawer-dot';
+          bottomBtn.appendChild(dot);
+        }
+
         bottomBtn.addEventListener('click', () => {
           this.store.toggleEdgeSlot('bottom');
         });
         this.leftClusterEl.appendChild(bottomBtn);
 
-        for (let i = 0; i < edgeGroups.bottom.views.length; i++) {
-          const vid = edgeGroups.bottom.views[i];
-          const v = viewsMap.get(vid);
-          if (!v) continue;
-          const isTabActive =
-            !edgeGroups.bottom.collapsed &&
-            edgeGroups.bottom.activeViewId === vid;
-          const tabBtn = document.createElement('button');
-          tabBtn.type = 'button';
-          tabBtn.className = 'rd-status-item';
-          tabBtn.style.background = isTabActive
-            ? 'rgba(255,255,255,0.08)'
-            : 'transparent';
-          tabBtn.style.border = 'none';
-          tabBtn.style.padding = '1px 6px';
-          tabBtn.style.borderRadius = '4px';
-          tabBtn.style.color = isTabActive ? 'var(--rd-text-main)' : 'inherit';
-          tabBtn.style.cursor = 'pointer';
-          tabBtn.style.fontSize = '10.5px';
-          tabBtn.textContent = v.title;
-          if (v.badge !== undefined) {
-            const b = document.createElement('span');
-            b.style.color = '#60a5fa';
-            b.style.fontWeight = '700';
-            b.textContent = ` (${v.badge})`;
-            tabBtn.appendChild(b);
+        if (bottomGroup && bottomGroup.views.length > 0) {
+          const tabsWrap = document.createElement('div');
+          tabsWrap.className = 'rd-statusbar__bottom-tabs';
+          tabsWrap.setAttribute('role', 'group');
+          tabsWrap.setAttribute('aria-label', bottomLabel);
+
+          for (let i = 0; i < bottomGroup.views.length; i++) {
+            const vid = bottomGroup.views[i];
+            const v = viewsMap.get(vid);
+            if (!v) continue;
+            const isTabActive =
+              isBottomOpen && bottomGroup.activeViewId === vid;
+            const tabBtn = document.createElement('button');
+            tabBtn.type = 'button';
+            tabBtn.setAttribute('aria-pressed', String(isTabActive));
+            tabBtn.className = `rd-statusbar__bottom-tab${
+              isTabActive ? ' rd-statusbar__bottom-tab--active' : ''
+            }`;
+            tabBtn.title = `${v.title} (${bottomLabel})`;
+
+            if (typeof v.icon === 'string') {
+              const vIcon = createSvgIconElement(v.icon, 'rd-icon-xs');
+              if (vIcon) tabBtn.appendChild(vIcon);
+            } else if (v.icon) {
+              const cleanup = renderIconIntoDom(
+                tabBtn,
+                v.icon,
+                'rd-icon-xs',
+                this.customIconBridge
+              );
+              if (cleanup) this.iconCleanups.push(cleanup);
+            }
+
+            const lbl = document.createElement('span');
+            lbl.className = 'rd-statusbar__bottom-tab-label';
+            lbl.textContent = v.title;
+            tabBtn.appendChild(lbl);
+
+            if (v.badge !== undefined && v.badge !== '') {
+              const b = document.createElement('span');
+              b.className = 'rd-statusbar__bottom-tab-badge';
+              b.textContent = String(v.badge);
+              tabBtn.appendChild(b);
+            }
+
+            if (v.dirty) {
+              const d = document.createElement('span');
+              d.className = 'rd-statusbar__bottom-tab-dirty';
+              tabBtn.appendChild(d);
+            }
+
+            tabBtn.addEventListener('pointerdown', (e) => {
+              if (e.button === 0 && this.dragManager) {
+                this.dragManager.startDockDragSession(
+                  e,
+                  'tab',
+                  vid,
+                  bottomGroup.id
+                );
+              }
+            });
+            tabBtn.addEventListener('click', () => {
+              this.store.activateTabInEdgeSlot('bottom', vid);
+            });
+            tabsWrap.appendChild(tabBtn);
           }
-          tabBtn.addEventListener('click', () => {
-            this.store.activateTabInEdgeSlot('bottom', vid);
-          });
-          this.leftClusterEl.appendChild(tabBtn);
+
+          this.leftClusterEl.appendChild(tabsWrap);
         }
+
+        const sep1 = document.createElement('span');
+        sep1.className = 'rd-divider-v';
+        sep1.setAttribute('aria-hidden', 'true');
+        this.leftClusterEl.appendChild(sep1);
       }
 
-      const activeItem = document.createElement('span');
-      activeItem.className = 'rd-status-item';
-      const dot = document.createElement('span');
-      dot.className = 'rd-status-dot';
-      activeItem.appendChild(dot);
-      const text = document.createElement('span');
-      text.textContent = `${localeStrings.statusBarActive} ${
-        activeViewSpec?.title || activeViewId || 'None'
-      }`;
-      activeItem.appendChild(text);
-      this.leftClusterEl.appendChild(activeItem);
+      const activeInfo = document.createElement('div');
+      activeInfo.className = 'rd-statusbar__active-info';
+      const activeLbl = document.createElement('span');
+      activeLbl.className = 'rd-statusbar__active-label';
+      activeLbl.textContent = activeLabel.replace(/:$/, '');
+      activeInfo.appendChild(activeLbl);
+      const chev = createSvgIconElement('ChevronRight', 'rd-icon-xs');
+      if (chev) activeInfo.appendChild(chev);
+      const activeTitle = document.createElement('span');
+      activeTitle.className = 'rd-statusbar__active-title';
+      activeTitle.textContent =
+        activeViewSpec?.title ||
+        activeViewId ||
+        this.store.layoutState.activeGroupId;
+      activeInfo.appendChild(activeTitle);
+      this.leftClusterEl.appendChild(activeInfo);
+
+      const lgSep = document.createElement('span');
+      lgSep.className = 'rd-divider-v rd-statusbar__lg-sep';
+      lgSep.setAttribute('aria-hidden', 'true');
+      this.leftClusterEl.appendChild(lgSep);
+
+      const panelsBadge = document.createElement('span');
+      panelsBadge.className = 'rd-statusbar__panels-badge';
+      const zap = createSvgIconElement('Zap', 'rd-icon-xs');
+      if (zap) panelsBadge.appendChild(zap);
+      const pTxt = document.createElement('span');
+      pTxt.textContent = `${panelsLabel.replace(/:$/, '')}: ${openGroupsCount}`;
+      panelsBadge.appendChild(pTxt);
+      this.leftClusterEl.appendChild(panelsBadge);
+
+      if (this.store.popoutWindows.length > 0) {
+        const popList = document.createElement('div');
+        popList.className = 'rd-statusbar__popout-list';
+        for (let i = 0; i < this.store.popoutWindows.length; i++) {
+          const pw = this.store.popoutWindows[i];
+          const label = formatPopoutStatusLabel(pw, viewsMap);
+          const popBtn = document.createElement('button');
+          popBtn.type = 'button';
+          popBtn.className = 'rd-statusbar__popout-btn';
+          popBtn.title = localeStrings.dockBackToMainWindow;
+          const extIcon = createSvgIconElement('ExternalLink', 'rd-icon-xs');
+          if (extIcon) popBtn.appendChild(extIcon);
+          const span = document.createElement('span');
+          span.textContent = label;
+          popBtn.appendChild(span);
+          popBtn.addEventListener('click', () => {
+            this.store.recallPopoutView(pw.viewId);
+          });
+          popList.appendChild(popBtn);
+        }
+        this.leftClusterEl.appendChild(popList);
+      }
     }
 
     if (this.rightClusterEl) {
+      this.rightClusterEl.innerHTML = '';
+
       if (hasReactCustomRightSlot || this.store.options.mountStatusBarRight) {
         if (!this.customRightSlotEl) {
-          this.rightClusterEl.innerHTML = '';
           this.customRightSlotEl = document.createElement('div');
-          this.customRightSlotEl.className = 'rd-status-cluster';
-          this.rightClusterEl.appendChild(this.customRightSlotEl);
+          this.customRightSlotEl.className = 'rd-statusbar__right';
           if (this.store.options.mountStatusBarRight) {
             const res = this.store.options.mountStatusBarRight(
               this.customRightSlotEl,
@@ -189,74 +306,40 @@ export class StatusBarDom {
         } else if (this.customSlotUpdate) {
           this.customSlotUpdate(this.store.controller);
         }
-      } else {
-        if (this.customRightSlotEl) {
-          this.teardownCustomSlot();
-          this.customRightSlotEl = null;
-          onCustomSlotHostChange?.();
-        }
-        this.rightClusterEl.innerHTML = '';
-
-        for (let i = 0; i < this.store.popoutWindows.length; i++) {
-          const pw = this.store.popoutWindows[i];
-          const label = formatPopoutStatusLabel(pw, viewsMap);
-          const popBtn = document.createElement('button');
-          popBtn.type = 'button';
-          popBtn.className = 'rd-status-item';
-          popBtn.title = localeStrings.dockBackToMainWindow;
-          popBtn.style.background = 'rgba(20, 184, 166, 0.15)';
-          popBtn.style.border = '1px solid rgba(20, 184, 166, 0.35)';
-          popBtn.style.borderRadius = '4px';
-          popBtn.style.padding = '1px 6px';
-          popBtn.style.color = '#5eead4';
-          popBtn.style.cursor = 'pointer';
-          popBtn.style.fontSize = '10.5px';
-          const extIcon = createSvgIconElement(
-            'ExternalLink',
-            'rd-status-svg-icon'
-          );
-          if (extIcon) popBtn.appendChild(extIcon);
-          const span = document.createElement('span');
-          span.textContent = label;
-          popBtn.appendChild(span);
-          popBtn.addEventListener('click', () => {
-            this.store.recallPopoutView(pw.viewId);
-          });
-          this.rightClusterEl.appendChild(popBtn);
-        }
-
-        if (floatingCount > 0) {
-          const flSpan = document.createElement('span');
-          flSpan.className = 'rd-status-item';
-          flSpan.style.color = '#93c5fd';
-          const flIcon = createSvgIconElement(
-            'AppWindow',
-            'rd-status-svg-icon'
-          );
-          if (flIcon) flSpan.appendChild(flIcon);
-          const t = document.createElement('span');
-          t.textContent = `Float: ${floatingCount}`;
-          flSpan.appendChild(t);
-          this.rightClusterEl.appendChild(flSpan);
-        }
-
-        const panelsSpan = document.createElement('span');
-        panelsSpan.className = 'rd-status-item';
-        panelsSpan.textContent = `${localeStrings.statusBarPanels} ${openGroupsCount}/${allGroups.length}`;
-        this.rightClusterEl.appendChild(panelsSpan);
-
-        const sizeSpan = document.createElement('span');
-        sizeSpan.className = 'rd-status-item';
-        sizeSpan.textContent = `${Math.round(
-          this.store.containerSize.width
-        )}×${Math.round(this.store.containerSize.height)}px`;
-        this.rightClusterEl.appendChild(sizeSpan);
+        this.rightClusterEl.appendChild(this.customRightSlotEl);
+      } else if (this.customRightSlotEl) {
+        this.teardownCustomSlot();
+        this.customRightSlotEl = null;
+        onCustomSlotHostChange?.();
       }
+
+      const themeSpan = document.createElement('span');
+      themeSpan.className = 'rd-statusbar__sm-only';
+      themeSpan.textContent = activeTheme.label;
+      this.rightClusterEl.appendChild(themeSpan);
+
+      const sep = document.createElement('span');
+      sep.className = 'rd-divider-v rd-statusbar__sm-only';
+      sep.setAttribute('aria-hidden', 'true');
+      this.rightClusterEl.appendChild(sep);
+
+      const sizeSpan = document.createElement('span');
+      sizeSpan.textContent = `${Math.round(
+        this.store.containerSize.width
+      )}×${Math.round(this.store.containerSize.height)}`;
+      this.rightClusterEl.appendChild(sizeSpan);
     }
 
     if (created) {
       onCustomSlotHostChange?.();
     }
+  }
+
+  private clearIconCleanups(): void {
+    for (let i = 0; i < this.iconCleanups.length; i++) {
+      this.iconCleanups[i]();
+    }
+    this.iconCleanups.length = 0;
   }
 
   private teardownCustomSlot(): void {
@@ -268,6 +351,7 @@ export class StatusBarDom {
   }
 
   public destroy(): void {
+    this.clearIconCleanups();
     this.teardownCustomSlot();
     if (this.barEl) {
       this.barEl.remove();

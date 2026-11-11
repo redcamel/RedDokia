@@ -72,6 +72,9 @@ export function ensureRedDokiaStyles(
     cachedDefaultStyleEl.ownerDocument === doc &&
     cachedDefaultStyleEl.isConnected
   ) {
+    if (cachedDefaultStyleEl.textContent !== REDDOKIA_BUNDLED_CSS) {
+      cachedDefaultStyleEl.textContent = REDDOKIA_BUNDLED_CSS;
+    }
     return cachedDefaultStyleEl;
   }
 
@@ -80,6 +83,9 @@ export function ensureRedDokiaStyles(
       REDDOKIA_STYLE_ELEMENT_ID
     ) as HTMLStyleElement | null;
     if (existingById) {
+      if (existingById.textContent !== REDDOKIA_BUNDLED_CSS) {
+        existingById.textContent = REDDOKIA_BUNDLED_CSS;
+      }
       if (isDefaultDoc) {
         cachedDefaultStyleEl = existingById;
       }

@@ -1,6 +1,9 @@
 import React from 'react';
 import type { RedDokiaProps } from 'reddokia/react';
-import type { StepSourceFiles } from './components/CodeInspectorDrawer';
+import type {
+  PlaygroundFramework,
+  StepSourceFiles
+} from './components/CodeInspectorDrawer';
 import type {
   CurriculumQuest,
   CurriculumQuickAction,
@@ -8,13 +11,16 @@ import type {
 } from './components/TutorialGuideBanner';
 
 const componentLoaders = import.meta.glob<{
-  default: React.ComponentType<Partial<RedDokiaProps>>;
+  default: React.ComponentType<
+    Partial<RedDokiaProps> & { framework?: PlaygroundFramework }
+  >;
 }>(['../showcase/*/index.tsx', '../tutorial/*/index.tsx']);
 
 const rawSourceLoaders = import.meta.glob<string>(
   [
     '../showcase/*/*.{ts,tsx}',
     '../tutorial/*/*.{ts,tsx}',
+    '../tutorial/*/frameworks/*/*.{ts,tsx,vue,svelte}',
     '../tutorial/panelStyles.ts'
   ],
   { query: '?raw', import: 'default' }
@@ -44,10 +50,13 @@ export interface CurriculumStepItem {
   keywords: string[];
   quests: CurriculumQuest[];
   quickActions: CurriculumQuickAction[];
+  supportedFrameworks?: PlaygroundFramework[];
   Component: React.LazyExoticComponent<
-    React.ComponentType<Partial<RedDokiaProps>>
+    React.ComponentType<
+      Partial<RedDokiaProps> & { framework?: PlaygroundFramework }
+    >
   >;
-  loadFiles: () => Promise<StepSourceFiles>;
+  loadFiles: (framework?: PlaygroundFramework) => Promise<StepSourceFiles>;
 }
 
 type CurriculumStepDefinition = Omit<
@@ -64,7 +73,9 @@ export interface CurriculumTrackMeta {
 const lazyComponentCache = new Map<
   string,
   React.LazyExoticComponent<
-    React.ComponentType<Partial<RedDokiaProps>>
+    React.ComponentType<
+      Partial<RedDokiaProps> & { framework?: PlaygroundFramework }
+    >
   >
 >();
 const sourceFilesCache = new Map<string, StepSourceFiles>();
@@ -84,9 +95,14 @@ function getLazyComponent(folderPath: string) {
 }
 
 async function loadStepSourceFiles(
-  step: Pick<CurriculumStepDefinition, 'id' | 'category' | 'folderPath'>
+  step: Pick<
+    CurriculumStepDefinition,
+    'id' | 'category' | 'folderPath' | 'supportedFrameworks'
+  >,
+  framework: PlaygroundFramework = 'react'
 ): Promise<StepSourceFiles> {
-  const cached = sourceFilesCache.get(step.id);
+  const cacheKey = `${step.id}:${framework}`;
+  const cached = sourceFilesCache.get(cacheKey);
   if (cached) return cached;
 
   const prefix = `../${step.folderPath.replace(/^examples\//, '')}`;
@@ -94,6 +110,41 @@ async function loadStepSourceFiles(
     const fn = rawSourceLoaders[pathKey];
     return fn ? await fn() : '';
   };
+
+  if (step.supportedFrameworks) {
+    const fwPrefix = `${prefix}/frameworks/${framework}`;
+    const panelsFile = framework === 'react' ? 'panels.tsx' : 'panels.ts';
+    const indexFile =
+      framework === 'react'
+        ? 'index.tsx'
+        : framework === 'vue'
+          ? 'App.vue'
+          : framework === 'svelte'
+            ? 'App.svelte'
+            : 'index.ts';
+    const [layoutSchemaTs, viewsSchemaTs, panelsRaw, indexRaw, panelStylesTs] =
+      await Promise.all([
+        loadRaw(`${prefix}/layoutSchema.ts`),
+        loadRaw(`${fwPrefix}/viewsSchema.ts`),
+        loadRaw(`${fwPrefix}/${panelsFile}`),
+        loadRaw(`${fwPrefix}/${indexFile}`),
+        step.category === 'tutorial'
+          ? loadRaw('../tutorial/panelStyles.ts')
+          : Promise.resolve('')
+      ]);
+
+    const resolvedFw: StepSourceFiles = {
+      layoutSchemaTs,
+      viewsSchemaTs,
+      ...(panelsRaw
+        ? { panelsTsx: panelsRaw.replace(/\.\.\/\.\.\/\.\.\//g, '../') }
+        : {}),
+      indexTsx: indexRaw.replace(/\.\.\/\.\.\//g, './'),
+      ...(panelStylesTs ? { panelStylesTs } : {})
+    };
+    sourceFilesCache.set(cacheKey, resolvedFw);
+    return resolvedFw;
+  }
 
   const [layoutSchemaTs, viewsSchemaTs, panelsTsx, indexTsx, panelStylesTs] =
     await Promise.all([
@@ -113,7 +164,7 @@ async function loadStepSourceFiles(
     indexTsx,
     ...(panelStylesTs ? { panelStylesTs } : {})
   };
-  sourceFilesCache.set(step.id, resolved);
+  sourceFilesCache.set(cacheKey, resolved);
   return resolved;
 }
 
@@ -121,7 +172,8 @@ function defineCurriculumStep(def: CurriculumStepDefinition): CurriculumStepItem
   return {
     ...def,
     Component: getLazyComponent(def.folderPath),
-    loadFiles: () => loadStepSourceFiles(def)
+    loadFiles: (framework?: PlaygroundFramework) =>
+      loadStepSourceFiles(def, framework)
   };
 }
 
@@ -357,6 +409,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     trackId: 'track1',
     stepBadge: 'STEP 01',
     shortTitle: 'Quickstart (Zero-Config 2-Panel)',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
       ko: '최소 구성 입문 — Zero-Config 자동 스타일 & 2-패널 구동',
       en: 'Minimal Quickstart — Zero-Config Styles & 2-Panel Setup'

@@ -16,4 +16,11 @@ declare module 'vue' {
   export const Teleport: any;
   export const Fragment: any;
   export function defineComponent(options: any): any;
+  export function createApp(
+    rootComponent: any,
+    rootProps?: Record<string, any>
+  ): {
+    mount(rootContainer: Element | string): any;
+    unmount(): void;
+  };
 }

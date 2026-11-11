@@ -8,6 +8,7 @@ import {
   equalizeSplitChildrenInTree,
 } from '../../core/treeOps';
 import type {
+  RedDokiaLayoutState,
   SashGeometry,
   SashIntersectionGeometry,
   SolvedGeometry,
@@ -29,6 +30,8 @@ export class SashResizeManager {
   // Reusable active session state (zero per-frame heap allocation)
   private active1D = false;
   private workingTree: SplitNode | null = null;
+  private initialDragState: RedDokiaLayoutState | null = null;
+  private recordedDragHistory = false;
   private session1D: PreparedSashAxisSession | null = null;
   private isHoriz1D = true;
   private startX = 0;
@@ -60,6 +63,10 @@ export class SashResizeManager {
       const deltaPx = this.isHoriz1D
         ? this.currentX - this.startX
         : this.currentY - this.startY;
+      if (Math.abs(deltaPx) > 0 && !this.recordedDragHistory && this.initialDragState) {
+        this.store.history.push(this.initialDragState);
+        this.recordedDragHistory = true;
+      }
       applySashAxisDelta(this.session1D, deltaPx);
       this.store.layoutState = {
         ...this.store.layoutState,
@@ -82,16 +89,20 @@ export class SashResizeManager {
       this.active1D = false;
       this.session1D = null;
       const finalTree = this.workingTree;
+      const didMove = this.recordedDragHistory;
       this.workingTree = null;
+      this.initialDragState = null;
+      this.recordedDragHistory = false;
       if (this.rafId) {
         cancelAnimationFrame(this.rafId);
         this.rafId = 0;
       }
       document.body.style.cursor = '';
       document.body.style.userSelect = '';
+      document.body.removeAttribute('data-reddokia-dragging');
       window.removeEventListener('pointermove', this.boundOnMove1D);
       window.removeEventListener('pointerup', this.boundOnUp1D);
-      if (finalTree) {
+      if (finalTree && didMove) {
         this.store.setLayoutState(
           (prev) => ({
             ...prev,
@@ -114,6 +125,10 @@ export class SashResizeManager {
       }
       const dx = this.currentX - this.startX;
       const dy = this.currentY - this.startY;
+      if ((Math.abs(dx) > 0 || Math.abs(dy) > 0) && !this.recordedDragHistory && this.initialDragState) {
+        this.store.history.push(this.initialDragState);
+        this.recordedDragHistory = true;
+      }
       applySashAxisDelta(this.sessionHoriz2D, dx);
       applySashAxisDelta(this.sessionVert2D, dy);
       this.store.layoutState = {
@@ -138,16 +153,20 @@ export class SashResizeManager {
       this.sessionHoriz2D = null;
       this.sessionVert2D = null;
       const finalTree = this.workingTree;
+      const didMove = this.recordedDragHistory;
       this.workingTree = null;
+      this.initialDragState = null;
+      this.recordedDragHistory = false;
       if (this.rafId) {
         cancelAnimationFrame(this.rafId);
         this.rafId = 0;
       }
       document.body.style.cursor = '';
       document.body.style.userSelect = '';
+      document.body.removeAttribute('data-reddokia-dragging');
       window.removeEventListener('pointermove', this.boundOnMove2D);
       window.removeEventListener('pointerup', this.boundOnUp2D);
-      if (finalTree) {
+      if (finalTree && didMove) {
         this.store.setLayoutState(
           (prev) => ({
             ...prev,
@@ -178,10 +197,10 @@ export class SashResizeManager {
     );
     if (!session) return;
 
-    this.store.history.push(this.store.layoutState);
-
     this.active1D = true;
     this.workingTree = cloned;
+    this.initialDragState = this.store.layoutState;
+    this.recordedDragHistory = false;
     this.session1D = session;
     this.isHoriz1D = sash.orientation === 'horizontal';
     this.startX = e.clientX;
@@ -192,6 +211,7 @@ export class SashResizeManager {
     document.body.style.cursor =
       sash.orientation === 'horizontal' ? 'col-resize' : 'row-resize';
     document.body.style.userSelect = 'none';
+    document.body.setAttribute('data-reddokia-dragging', 'true');
 
     window.addEventListener('pointermove', this.boundOnMove1D);
     window.addEventListener('pointerup', this.boundOnUp1D);
@@ -226,10 +246,10 @@ export class SashResizeManager {
     );
     if (!sessionH || !sessionV) return;
 
-    this.store.history.push(this.store.layoutState);
-
     this.active2D = true;
     this.workingTree = cloned;
+    this.initialDragState = this.store.layoutState;
+    this.recordedDragHistory = false;
     this.sessionHoriz2D = sessionH;
     this.sessionVert2D = sessionV;
     this.startX = e.clientX;
@@ -239,6 +259,7 @@ export class SashResizeManager {
 
     document.body.style.cursor = 'move';
     document.body.style.userSelect = 'none';
+    document.body.setAttribute('data-reddokia-dragging', 'true');
 
     window.addEventListener('pointermove', this.boundOnMove2D);
     window.addEventListener('pointerup', this.boundOnUp2D);

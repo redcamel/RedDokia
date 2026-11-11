@@ -220,8 +220,9 @@ function createRedDokiaVueComponent(
 
         const engine = new RedDokiaEngine(el, buildOptions(), {
           onSync: () => {
-            if (engineRef.value) {
-              mountedEntries.value = engineRef.value.getMountedViewEntries();
+            const current = engineRef.value ?? engine;
+            if (current) {
+              mountedEntries.value = current.getMountedViewEntries();
             }
           },
         });
@@ -232,8 +233,9 @@ function createRedDokiaVueComponent(
       watch(
         () => [
           props.views,
-          props.layout,
-          props.themeId,
+          props.defaultLayout,
+          props.defaultThemeId,
+          props.customTheme,
           props.themes,
           props.locale,
           props.title,

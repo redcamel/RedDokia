@@ -2,6 +2,7 @@ import {
   createDockHitTargetBuffer,
   hitTestDockTarget,
 } from '../../core/hitTester';
+import { applyTabDragEdgeAutoScroll } from '../../core/tabScrollErgonomics';
 import {
   closeViewByIdInTree,
   dockGroupToRootEdgeInTree,
@@ -93,6 +94,7 @@ export class DockDragManager {
         this.isDragging = true;
         document.body.style.cursor = 'grabbing';
         document.body.style.userSelect = 'none';
+        document.body.setAttribute('data-reddokia-dragging', 'true');
       }
 
       if (!this.rafId) {
@@ -182,14 +184,7 @@ export class DockDragManager {
           `[data-tab-list-group="${gid}"]`
         ) as HTMLElement | null;
         if (tabListEl) {
-          const listRect = tabListEl.getBoundingClientRect();
-          const distFromLeft = this.curX - listRect.left;
-          const distFromRight = listRect.right - this.curX;
-          if (distFromLeft >= 0 && distFromLeft < 34) {
-            tabListEl.scrollLeft -= 8;
-          } else if (distFromRight >= 0 && distFromRight < 34) {
-            tabListEl.scrollLeft += 8;
-          }
+          applyTabDragEdgeAutoScroll(tabListEl, this.curX);
         }
 
         const tabEls = rootEl.querySelectorAll(
@@ -238,6 +233,7 @@ export class DockDragManager {
 
     document.body.style.cursor = '';
     document.body.style.userSelect = '';
+    document.body.removeAttribute('data-reddokia-dragging');
 
     const wasDragging = this.isDragging;
     const session = this.dragSession;

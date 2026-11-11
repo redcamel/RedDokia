@@ -1,4 +1,5 @@
-import type { EdgeSlot, GroupGeometry } from '../../core/types';
+import { cloneLayoutTree } from '../../core/treeOps';
+import type { EdgeSlot, GroupGeometry, LayoutNode } from '../../core/types';
 import type { RedDokiaStore } from '../RedDokiaStore';
 
 /**
@@ -20,6 +21,7 @@ export class DrawerResizeManager {
   private initialHeight = 0;
   private isBottom = false;
   private isLeft = false;
+  private lastCommittedSize = 0;
 
   private boundOnMove: (ev: PointerEvent) => void;
   private boundOnUp: () => void;
@@ -53,6 +55,7 @@ export class DrawerResizeManager {
         );
       }
 
+      this.lastCommittedSize = nextPixelSize;
       this.store.drawerSizeOverrides = {
         ...this.store.drawerSizeOverrides,
         [slot]: nextPixelSize,
@@ -71,6 +74,8 @@ export class DrawerResizeManager {
 
     this.boundOnUp = () => {
       if (!this.active) return;
+      const finishedSlot = this.activeSlot;
+      const committedSize = this.lastCommittedSize;
       this.active = false;
       this.activeSlot = null;
       if (this.rafId) {
@@ -79,8 +84,40 @@ export class DrawerResizeManager {
       }
       document.body.style.cursor = '';
       document.body.style.userSelect = '';
+      document.body.removeAttribute('data-reddokia-dragging');
       window.removeEventListener('pointermove', this.boundOnMove);
       window.removeEventListener('pointerup', this.boundOnUp);
+
+      if (finishedSlot && committedSize > 0) {
+        this.store.setLayoutState((prev) => {
+          const clone = cloneLayoutTree(prev.rootGrid);
+          const updateDrawerSize = (node: LayoutNode) => {
+            if (node.type === 'group') {
+              if (
+                node.edgeSlot === finishedSlot ||
+                (finishedSlot !== 'bottom' &&
+                  node.edgeSlot &&
+                  node.edgeSlot.startsWith(
+                    finishedSlot.startsWith('left') ? 'left' : 'right'
+                  ) &&
+                  prev.edgeDrawerSlots?.[node.edgeSlot])
+              ) {
+                node.size = committedSize;
+                node.cachedSize = committedSize;
+              }
+            } else {
+              for (let i = 0; i < node.children.length; i++) {
+                updateDrawerSize(node.children[i]);
+              }
+            }
+          };
+          updateDrawerSize(clone);
+          return {
+            ...prev,
+            rootGrid: clone,
+          };
+        });
+      }
     };
   }
 
@@ -105,6 +142,7 @@ export class DrawerResizeManager {
 
     document.body.style.cursor = this.isBottom ? 'row-resize' : 'col-resize';
     document.body.style.userSelect = 'none';
+    document.body.setAttribute('data-reddokia-dragging', 'true');
 
     window.addEventListener('pointermove', this.boundOnMove);
     window.addEventListener('pointerup', this.boundOnUp);

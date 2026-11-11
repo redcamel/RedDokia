@@ -1,4 +1,5 @@
 import { createSvgIconElement } from '../../core/icons/svgRegistry';
+import { syncTabListScrollIndicators } from '../../core/tabScrollErgonomics';
 import type {
   GroupGeometry,
   RedDokiaGroupHeaderActionsProps,
@@ -36,6 +37,7 @@ interface GroupDomEntry {
   sectionEl: HTMLElement;
   headerEl: HTMLDivElement;
   tabListEl: HTMLDivElement;
+  tabElements: Map<string, HTMLDivElement>;
   actionsWrapEl: HTMLDivElement;
   customHeaderSlotEl: HTMLSpanElement | null;
   customHeaderCleanup: (() => void) | null;
@@ -145,16 +147,11 @@ export class GridGroupDom {
       sectionEl.style.flexDirection = 'column';
       sectionEl.style.overflow = 'hidden';
       sectionEl.style.boxSizing = 'border-box';
-      sectionEl.addEventListener('pointerdown', () => {
-        if (this.store.layoutState.activeGroupId !== groupId) {
-          this.store.setLayoutState(
-            (prev) => ({
-              ...prev,
-              activeGroupId: groupId,
-            }),
-            { recordHistory: false }
-          );
+      sectionEl.addEventListener('pointerdown', (e) => {
+        if ((e.target as HTMLElement).closest('button, input, .rd-tab')) {
+          return;
         }
+        this.store.activateGroup(groupId);
       });
 
       const headerEl = document.createElement('div');
@@ -164,7 +161,7 @@ export class GridGroupDom {
       headerEl.style.flexShrink = '0';
 
       const tabListEl = document.createElement('div');
-      tabListEl.className = 'rd-tab-list';
+      tabListEl.className = 'rd-tab-list rd-tablist-scroll';
       tabListEl.style.display = 'flex';
       tabListEl.style.alignItems = 'center';
       tabListEl.style.flex = '1 1 0%';
@@ -173,10 +170,16 @@ export class GridGroupDom {
       tabListEl.setAttribute('role', 'tablist');
       tabListEl.setAttribute('data-tab-list-group', groupId);
       tabListEl.addEventListener(
+        'scroll',
+        () => syncTabListScrollIndicators(tabListEl),
+        { passive: true }
+      );
+      tabListEl.addEventListener(
         'wheel',
         (e) => {
           if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
             tabListEl.scrollLeft += e.deltaY;
+            syncTabListScrollIndicators(tabListEl);
           }
         },
         { passive: true }
@@ -209,6 +212,7 @@ export class GridGroupDom {
         sectionEl,
         headerEl,
         tabListEl,
+        tabElements: new Map(),
         actionsWrapEl,
         customHeaderSlotEl: null,
         customHeaderCleanup: null,
@@ -227,6 +231,7 @@ export class GridGroupDom {
     const isMaximized = this.store.layoutState.maximizedGroupId === groupId;
     const isLocked = Boolean(gRect.node.locked);
     const isDrawer = Boolean(gRect.drawer);
+    const showHeader = gRect.node.showHeader !== false;
 
     entry.sectionEl.setAttribute(
       'aria-label',
@@ -245,15 +250,20 @@ export class GridGroupDom {
     entry.sectionEl.style.width = `${gRect.width}px`;
     entry.sectionEl.style.height = `${gRect.height}px`;
     entry.sectionEl.style.zIndex = isDrawer ? '75' : isFocused ? '2' : '1';
+    entry.headerEl.style.display = showHeader ? 'flex' : 'none';
 
     entry.headerEl.ondblclick = (e) => {
       if ((e.target as HTMLElement).closest('.rd-tab, button, input')) return;
       this.store.toggleMaximizeGroup(groupId);
     };
 
-    // Rebuild tab list & group drag handle
+    // Rebuild tab list & group drag handle + mode pills
     const existingGrip = entry.headerEl.querySelector('.rd-group-drag-grip');
     if (existingGrip) existingGrip.remove();
+    const existingPills = entry.headerEl.querySelectorAll('.rd-mode-pill');
+    for (let i = 0; i < existingPills.length; i++) {
+      existingPills[i].remove();
+    }
 
     const localeStrings = this.store.getLocaleStrings();
     const viewsMap = this.store.getViewsMap();
@@ -275,14 +285,36 @@ export class GridGroupDom {
       entry.headerEl.insertBefore(gripBtn, entry.tabListEl);
     }
 
-    entry.tabListEl.innerHTML = '';
+    if (isDrawer) {
+      const drawerPill = document.createElement('span');
+      drawerPill.className = 'rd-mode-pill';
+      drawerPill.textContent = 'DRAWER';
+      entry.headerEl.insertBefore(drawerPill, entry.tabListEl);
+    }
+
+    if (isLocked) {
+      const lockedPill = document.createElement('span');
+      lockedPill.className = 'rd-mode-pill rd-mode-pill--locked';
+      lockedPill.title =
+        localeStrings.lockedGroupTooltip ||
+        '외부 탭 드롭 잠금 활성화됨 (Locked Group)';
+      const lockSvg = createSvgIconElement('Lock', 'rd-icon-xs');
+      if (lockSvg) lockedPill.appendChild(lockSvg);
+      const lockTxt = document.createElement('span');
+      lockTxt.textContent = 'LOCKED';
+      lockedPill.appendChild(lockTxt);
+      entry.headerEl.insertBefore(lockedPill, entry.tabListEl);
+    }
+
     const activeVid = gRect.node.activeViewId;
     let newlyActivatedTabEl: HTMLElement | null = null;
+    const activeTabIdsInGroup = new Set<string>();
 
     for (let idx = 0; idx < gRect.node.views.length; idx++) {
       const vid = gRect.node.views[idx];
       const viewSpec = viewsMap.get(vid);
       if (!viewSpec) continue;
+      activeTabIdsInGroup.add(vid);
 
       const isActive = activeVid === vid;
       const isClosable = viewSpec.closable !== false && !viewSpec.pinned;
@@ -290,7 +322,11 @@ export class GridGroupDom {
         this.store.renamingTab?.groupId === groupId &&
         this.store.renamingTab?.viewId === vid;
 
-      const tabDiv = document.createElement('div');
+      let tabDiv = entry.tabElements.get(vid);
+      if (!tabDiv) {
+        tabDiv = document.createElement('div');
+        entry.tabElements.set(vid, tabDiv);
+      }
       tabDiv.setAttribute('role', 'tab');
       tabDiv.setAttribute('aria-selected', String(isActive));
       tabDiv.setAttribute('aria-controls', `rd-tabpanel-${vid}`);
@@ -314,7 +350,7 @@ export class GridGroupDom {
           (prev) => ({
             ...prev,
             activeGroupId: groupId,
-            rootGrid: activateViewInGroupInTree(prev.rootGrid, groupId, vid),
+            rootGrid: activateViewInGroupInTree(prev.rootGrid, vid, groupId),
           }),
           { recordHistory: false }
         );
@@ -324,23 +360,38 @@ export class GridGroupDom {
         this.store.requestCloseView(vid, groupId);
       };
 
-      tabDiv.addEventListener('pointerdown', (e) => {
-        if ((e.target as HTMLElement).closest('.rd-tab-close, input')) return;
-        activateThisTab();
+      tabDiv.onpointerdown = (e) => {
+        if (
+          (e.target as HTMLElement).closest(
+            '.rd-tab-close, .rd-tab__btn, input'
+          )
+        ) {
+          return;
+        }
+        if (!isActive || !isFocused) {
+          activateThisTab();
+        }
         if (!isLocked) {
           this.dragManager.startDockDragSession(e, 'tab', vid, groupId);
         }
-      });
+      };
 
-      tabDiv.addEventListener('auxclick', (e) => {
-        if (e.button === 1 && isClosable) {
+      tabDiv.onauxclick = (e) => {
+        if (e.button === 1 && isClosable && !isLocked) {
           e.preventDefault();
           e.stopPropagation();
           closeThisTab();
         }
-      });
+      };
 
-      tabDiv.addEventListener('dblclick', (e) => {
+      tabDiv.ondblclick = (e) => {
+        if (
+          (e.target as HTMLElement).closest(
+            '.rd-tab-close, .rd-tab__btn, input'
+          )
+        ) {
+          return;
+        }
         e.stopPropagation();
         if (viewSpec.preview) {
           this.store.controller.promotePreviewView(vid);
@@ -354,9 +405,9 @@ export class GridGroupDom {
           };
           this.store.notify();
         }
-      });
+      };
 
-      tabDiv.addEventListener('contextmenu', (e) => {
+      tabDiv.oncontextmenu = (e) => {
         e.preventDefault();
         e.stopPropagation();
         this.store.contextMenu = {
@@ -366,9 +417,9 @@ export class GridGroupDom {
           groupId,
         };
         this.store.notify();
-      });
+      };
 
-      tabDiv.addEventListener('keydown', (e) => {
+      tabDiv.onkeydown = (e) => {
         if (isRenamingThis) return;
         const viewsList = gRect.node.views;
         if (viewsList.length === 0) return;
@@ -385,8 +436,8 @@ export class GridGroupDom {
               activeGroupId: groupId,
               rootGrid: activateViewInGroupInTree(
                 prev.rootGrid,
-                groupId,
-                nextVid
+                nextVid,
+                groupId
               ),
             }),
             { recordHistory: false }
@@ -406,8 +457,8 @@ export class GridGroupDom {
               activeGroupId: groupId,
               rootGrid: activateViewInGroupInTree(
                 prev.rootGrid,
-                groupId,
-                nextVid
+                nextVid,
+                groupId
               ),
             }),
             { recordHistory: false }
@@ -433,7 +484,7 @@ export class GridGroupDom {
           };
           this.store.notify();
         }
-      });
+      };
 
       const tabPropsBase: Omit<RedDokiaTabRenderProps, 'defaultTab'> = {
         viewId: vid,
@@ -460,7 +511,11 @@ export class GridGroupDom {
         controller: this.store.controller,
       };
 
-      if (options.hasReactRenderTab && !isRenamingThis) {
+      const existingInput = tabDiv.querySelector('.rd-tab-rename-input');
+      if (isRenamingThis && existingInput) {
+        // Preserve active rename input focus
+      } else if (options.hasReactRenderTab && !isRenamingThis) {
+        tabDiv.innerHTML = '';
         const slotKey = `${groupId}:${vid}`;
         this.customTabSlots.set(slotKey, {
           key: slotKey,
@@ -468,6 +523,7 @@ export class GridGroupDom {
           props: tabPropsBase,
         });
       } else if (this.store.options.mountTab && !isRenamingThis) {
+        tabDiv.innerHTML = '';
         const res = this.store.options.mountTab(tabDiv, tabPropsBase);
         if (typeof res === 'function') {
           this.tabSlotCleanups.push(res);
@@ -475,18 +531,30 @@ export class GridGroupDom {
           this.tabSlotCleanups.push(res.unmount);
         }
       } else {
+        tabDiv.innerHTML = '';
         this.populateDefaultTabContent(
           tabDiv,
           viewSpec,
-          isClosable,
+          isClosable && !isLocked,
           isRenamingThis,
-          closeThisTab
+          closeThisTab,
+          () => this.store.controller.togglePinView(vid)
         );
       }
 
-      entry.tabListEl.appendChild(tabDiv);
+      const currentChildAtIdx = entry.tabListEl.children[idx];
+      if (currentChildAtIdx !== tabDiv) {
+        entry.tabListEl.insertBefore(tabDiv, currentChildAtIdx || null);
+      }
       if (isActive && entry.lastActiveViewId !== vid) {
         newlyActivatedTabEl = tabDiv;
+      }
+    }
+
+    for (const [vid, cachedTabEl] of entry.tabElements.entries()) {
+      if (!activeTabIdsInGroup.has(vid)) {
+        cachedTabEl.remove();
+        entry.tabElements.delete(vid);
       }
     }
 
@@ -494,6 +562,7 @@ export class GridGroupDom {
       entry.lastActiveViewId = activeVid;
       scrollActiveTabIntoView(newlyActivatedTabEl);
     }
+    syncTabListScrollIndicators(entry.tabListEl);
 
     // Rebuild group header actions
     this.syncGroupHeaderActions(
@@ -602,18 +671,15 @@ export class GridGroupDom {
       : never,
     isClosable: boolean,
     isRenamingThis: boolean,
-    closeThisTab: () => void
+    closeThisTab: () => void,
+    togglePinThisTab: () => void
   ): void {
     const localeStrings = this.store.getLocaleStrings();
-    if (viewSpec.pinned) {
-      const pinSvg = createSvgIconElement('Pin', 'rd-tab-pin-svg');
-      if (pinSvg) tabDiv.appendChild(pinSvg);
-    }
 
     const iconCleanup = renderIconIntoDom(
       tabDiv,
       viewSpec.icon,
-      'rd-tab-svg-icon',
+      'rd-tab-svg-icon rd-tab__icon',
       this.customIconBridge
     );
     if (iconCleanup) this.iconCleanups.push(iconCleanup);
@@ -621,9 +687,11 @@ export class GridGroupDom {
     if (isRenamingThis && this.store.renamingTab) {
       const input = document.createElement('input');
       input.type = 'text';
-      input.className = 'rd-tab-rename-input';
+      input.className = 'rd-tab-rename-input rd-tab__rename-input';
       input.value = this.store.renamingTab.value;
       input.addEventListener('pointerdown', (e) => e.stopPropagation());
+      input.addEventListener('click', (e) => e.stopPropagation());
+      input.addEventListener('dblclick', (e) => e.stopPropagation());
       input.addEventListener('input', () => {
         if (this.store.renamingTab) {
           this.store.renamingTab.value = input.value;
@@ -633,6 +701,7 @@ export class GridGroupDom {
         this.store.commitTabRename();
       });
       input.addEventListener('keydown', (e) => {
+        e.stopPropagation();
         if (e.key === 'Enter') {
           e.preventDefault();
           this.store.commitTabRename();
@@ -649,31 +718,66 @@ export class GridGroupDom {
       }, 0);
     } else {
       const titleSpan = document.createElement('span');
-      titleSpan.className = 'rd-tab-title';
+      titleSpan.className = `rd-tab-title rd-tab__title${
+        viewSpec.preview ? ' rd-tab__title--preview' : ''
+      }`;
       titleSpan.textContent = viewSpec.title;
       tabDiv.appendChild(titleSpan);
     }
 
-    if (viewSpec.dirty) {
-      const dot = document.createElement('span');
-      dot.className = 'rd-tab-dirty-dot';
-      dot.title = localeStrings.dirtyTooltip;
-      tabDiv.appendChild(dot);
-    }
-
-    if (viewSpec.badge !== undefined) {
+    if (viewSpec.badge !== undefined && viewSpec.badge !== '') {
       const badge = document.createElement('span');
       badge.className = 'rd-tab-badge';
       badge.textContent = String(viewSpec.badge);
       tabDiv.appendChild(badge);
     }
 
-    if (isClosable) {
+    if (viewSpec.pinned) {
+      const pinBtn = document.createElement('button');
+      pinBtn.type = 'button';
+      pinBtn.className = 'rd-tab__btn rd-tab__btn--pin';
+      pinBtn.title =
+        localeStrings.pinnedTooltip || '고정됨 (클릭하여 고정 해제)';
+      const pinSvg = createSvgIconElement('Pin', 'rd-icon-xs rd-tab-pin-svg');
+      if (pinSvg) pinBtn.appendChild(pinSvg);
+      pinBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        togglePinThisTab();
+      });
+      tabDiv.appendChild(pinBtn);
+    } else if (viewSpec.dirty) {
+      if (isClosable) {
+        const dirtyBtn = document.createElement('button');
+        dirtyBtn.type = 'button';
+        dirtyBtn.className = 'rd-tab-close rd-tab__btn rd-tab__btn--dirty';
+        dirtyBtn.title =
+          localeStrings.dirtyClosableTooltip ||
+          '저장되지 않은 변경사항 (클릭하여 닫기)';
+        const dot = document.createElement('span');
+        dot.className = 'rd-tab-dirty-dot rd-tab__dirty-dot';
+        dirtyBtn.appendChild(dot);
+        const xSvg = createSvgIconElement('X', 'rd-tab__dirty-close-icon');
+        if (xSvg) dirtyBtn.appendChild(xSvg);
+        dirtyBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          closeThisTab();
+        });
+        tabDiv.appendChild(dirtyBtn);
+      } else {
+        const dotWrap = document.createElement('span');
+        dotWrap.className = 'rd-tab__btn';
+        dotWrap.title = localeStrings.dirtyTooltip || '저장되지 않은 변경사항';
+        const dot = document.createElement('span');
+        dot.className = 'rd-tab-dirty-dot rd-tab__dirty-dot';
+        dotWrap.appendChild(dot);
+        tabDiv.appendChild(dotWrap);
+      }
+    } else if (isClosable) {
       const closeBtn = document.createElement('button');
       closeBtn.type = 'button';
-      closeBtn.className = 'rd-tab-close';
+      closeBtn.className = 'rd-tab-close rd-tab__btn rd-tab__btn--close';
       closeBtn.title = localeStrings.closeTabTooltip;
-      const xSvg = createSvgIconElement('X', 'rd-tab-close-svg');
+      const xSvg = createSvgIconElement('X', 'rd-tab-close-svg rd-icon-sm');
       if (xSvg) closeBtn.appendChild(xSvg);
       closeBtn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -695,7 +799,7 @@ export class GridGroupDom {
     const localeStrings = this.store.getLocaleStrings();
     const viewsMap = this.store.getViewsMap();
     const showGroupHeaderActions =
-      this.store.options.showGroupHeaderActions ?? false;
+      this.store.options.showGroupHeaderActions ?? true;
     const isOverflowOpen = this.overflowDropdownGroupId === groupId;
 
     entry.actionsWrapEl.innerHTML = '';
@@ -776,8 +880,8 @@ export class GridGroupDom {
                 activeGroupId: groupId,
                 rootGrid: activateViewInGroupInTree(
                   prev.rootGrid,
-                  groupId,
-                  vid
+                  vid,
+                  groupId
                 ),
               }),
               { recordHistory: false }

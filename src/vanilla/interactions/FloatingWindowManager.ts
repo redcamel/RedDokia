@@ -152,6 +152,7 @@ export class FloatingWindowManager {
       this.store.floatingSnapGuides = { x: null, y: null };
       document.body.style.cursor = '';
       document.body.style.userSelect = '';
+      document.body.removeAttribute('data-reddokia-dragging');
       window.removeEventListener('pointermove', this.boundOnDragMove);
       window.removeEventListener('pointerup', this.boundOnDragUp);
       this.store.notify();
@@ -240,6 +241,7 @@ export class FloatingWindowManager {
       }
       document.body.style.cursor = '';
       document.body.style.userSelect = '';
+      document.body.removeAttribute('data-reddokia-dragging');
       window.removeEventListener('pointermove', this.boundOnResizeMove);
       window.removeEventListener('pointerup', this.boundOnResizeUp);
     };
@@ -284,6 +286,7 @@ export class FloatingWindowManager {
 
     document.body.style.cursor = 'grabbing';
     document.body.style.userSelect = 'none';
+    document.body.setAttribute('data-reddokia-dragging', 'true');
 
     window.addEventListener('pointermove', this.boundOnDragMove);
     window.addEventListener('pointerup', this.boundOnDragUp);
@@ -320,6 +323,7 @@ export class FloatingWindowManager {
     this.resizeMaxH = spec?.maxHeight ? spec.maxHeight + 32 : 9999;
 
     document.body.style.userSelect = 'none';
+    document.body.setAttribute('data-reddokia-dragging', 'true');
 
     window.addEventListener('pointermove', this.boundOnResizeMove);
     window.addEventListener('pointerup', this.boundOnResizeUp);

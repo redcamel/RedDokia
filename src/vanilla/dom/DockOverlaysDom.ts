@@ -18,7 +18,7 @@ export class DockOverlaysDom {
   private previewEl: HTMLDivElement | null = null;
   private pinEl: HTMLDivElement | null = null;
   private compassEl: HTMLDivElement | null = null;
-  private rootCompassEls: HTMLDivElement[] = [];
+  private rootCompassEl: HTMLDivElement | null = null;
   private ghostEl: HTMLDivElement | null = null;
   private toastEl: HTMLDivElement | null = null;
 
@@ -74,23 +74,66 @@ export class DockOverlaysDom {
   ): void {
     const hit = dragSession?.hitTarget;
 
-    // 1. Preview box
-    if (dragSession && hit && hit.kind !== 'none') {
+    // 1. Preview box (hidden during tab-bar insertion where pin is shown instead)
+    if (
+      dragSession &&
+      hit &&
+      hit.kind !== 'none' &&
+      hit.kind !== 'tab-bar'
+    ) {
       if (!this.previewEl) {
         this.previewEl = document.createElement('div');
-        this.previewEl.className = 'rd-dock-preview';
+        this.previewEl.className = 'rd-dock-preview rd-drop-preview';
         this.gridEl.appendChild(this.previewEl);
       }
+      const isSelfCenterNoOp =
+        hit.kind === 'group-zone' &&
+        hit.zone === 'center' &&
+        hit.groupId === dragSession.sourceGroupId;
       this.previewEl.style.top = `${hit.previewRect.top}px`;
       this.previewEl.style.left = `${hit.previewRect.left}px`;
       this.previewEl.style.width = `${hit.previewRect.width}px`;
       this.previewEl.style.height = `${hit.previewRect.height}px`;
       this.previewEl.style.borderStyle =
-        hit.kind === 'tear-off-float' ? 'dashed' : 'solid';
+        hit.kind === 'tear-off-float' || isSelfCenterNoOp ? 'dashed' : 'solid';
       this.previewEl.style.borderColor =
         hit.kind === 'root-zone'
           ? 'var(--rd-accent-teal)'
           : 'var(--rd-accent)';
+      this.previewEl.setAttribute(
+        'data-preview-mode',
+        isSelfCenterNoOp
+          ? 'noop'
+          : hit.kind === 'tear-off-float'
+            ? 'float'
+            : hit.kind === 'root-zone'
+              ? 'root'
+              : 'dock'
+      );
+
+      let labelEl = this.previewEl.querySelector(
+        '.rd-drop-preview__label'
+      ) as HTMLSpanElement | null;
+      if (!labelEl) {
+        labelEl = document.createElement('span');
+        labelEl.className = 'rd-drop-preview__label';
+        this.previewEl.appendChild(labelEl);
+      }
+      labelEl.textContent = isSelfCenterNoOp
+        ? 'NO-OP (SAME GROUP)'
+        : hit.kind === 'edge-slot'
+          ? `EDGE : ${hit.edgeSlot?.toUpperCase()}`
+          : hit.kind === 'root-zone'
+            ? `ROOT SPLIT : ${hit.zone?.toUpperCase()}`
+            : hit.kind === 'floating-group'
+              ? `FLOAT MERGE : ${hit.groupId}`
+              : hit.kind === 'tear-off-float'
+                ? 'DETACH FLOATING WINDOW'
+                : dragSession.mode === 'group'
+                  ? hit.zone === 'center'
+                    ? `SWAP GROUP : ${hit.groupId}`
+                    : `GROUP SPLIT : ${hit.zone?.toUpperCase()}`
+                  : `${hit.groupId} : ${hit.zone?.toUpperCase()}`;
     } else if (this.previewEl) {
       this.previewEl.remove();
       this.previewEl = null;
@@ -106,10 +149,20 @@ export class DockOverlaysDom {
       if (!this.pinEl) {
         this.pinEl = document.createElement('div');
         this.pinEl.className = 'rd-tab-insert-pin';
+        this.pinEl.style.position = 'absolute';
+        this.pinEl.style.zIndex = '210';
+        const capTop = document.createElement('span');
+        capTop.className = 'rd-tab-insert-pin__cap rd-tab-insert-pin__cap--top';
+        const capBottom = document.createElement('span');
+        capBottom.className =
+          'rd-tab-insert-pin__cap rd-tab-insert-pin__cap--bottom';
+        this.pinEl.appendChild(capTop);
+        this.pinEl.appendChild(capBottom);
         this.gridEl.appendChild(this.pinEl);
       }
       this.pinEl.style.left = `${dragSession.pinLeft}px`;
       this.pinEl.style.top = `${dragSession.pinTop}px`;
+      this.pinEl.style.height = `${hit.previewRect.height || 28}px`;
     } else if (this.pinEl) {
       this.pinEl.remove();
       this.pinEl = null;
@@ -121,41 +174,72 @@ export class DockOverlaysDom {
         hit?.groupId && geometry.groupRects[hit.groupId]
           ? geometry.groupRects[hit.groupId]
           : null;
+      const shouldShowCompass =
+        hoveredGroupRect &&
+        !hoveredGroupRect.collapsed &&
+        !hoveredGroupRect.node.locked &&
+        hit?.kind !== 'tear-off-float' &&
+        !(
+          dragSession.mode === 'group' &&
+          hit?.groupId === dragSession.sourceGroupId
+        );
 
-      if (hoveredGroupRect && !hoveredGroupRect.collapsed) {
+      if (shouldShowCompass && hoveredGroupRect) {
         if (!this.compassEl) {
           this.compassEl = document.createElement('div');
-          this.compassEl.className = 'rd-compass';
-          const zones: Array<{ zone: DockZone; label: string }> = [
-            { zone: 'top', label: '▲' },
-            { zone: 'left', label: '◀' },
-            { zone: 'center', label: '●' },
-            { zone: 'right', label: '▶' },
-            { zone: 'bottom', label: '▼' },
-          ];
-          for (let i = 0; i < zones.length; i++) {
-            const z = zones[i];
+          this.compassEl.className = 'rd-dock-compass rd-compass';
+          this.compassEl.style.position = 'absolute';
+          this.compassEl.style.zIndex = '210';
+          const buildCompassCell = (
+            zone: DockZone,
+            barClass: string
+          ): HTMLDivElement => {
             const cell = document.createElement('div');
-            cell.setAttribute('data-compass-zone', z.zone);
-            cell.className = `rd-compass-btn ${z.zone}`;
-            cell.textContent = z.label;
-            this.compassEl.appendChild(cell);
-          }
+            cell.setAttribute('data-compass-cell', zone);
+            cell.setAttribute('data-compass-zone', zone);
+            cell.className = `rd-compass-cell rd-compass-cell--${zone} rd-compass-btn ${zone}`;
+            const bar = document.createElement('span');
+            bar.className = barClass;
+            cell.appendChild(bar);
+            return cell;
+          };
+          this.compassEl.appendChild(document.createElement('div'));
+          this.compassEl.appendChild(
+            buildCompassCell('top', 'rd-compass-cell__bar-h')
+          );
+          this.compassEl.appendChild(document.createElement('div'));
+          this.compassEl.appendChild(
+            buildCompassCell('left', 'rd-compass-cell__bar-v')
+          );
+          this.compassEl.appendChild(
+            buildCompassCell('center', 'rd-compass-cell__bar-center')
+          );
+          this.compassEl.appendChild(
+            buildCompassCell('right', 'rd-compass-cell__bar-v')
+          );
+          this.compassEl.appendChild(document.createElement('div'));
+          this.compassEl.appendChild(
+            buildCompassCell('bottom', 'rd-compass-cell__bar-h')
+          );
+          this.compassEl.appendChild(document.createElement('div'));
           this.gridEl.appendChild(this.compassEl);
         }
-        this.compassEl.style.left = `${
-          hoveredGroupRect.left + hoveredGroupRect.width / 2
-        }px`;
-        this.compassEl.style.top = `${
-          hoveredGroupRect.top + hoveredGroupRect.height / 2
-        }px`;
+        const compassSize = 114;
+        this.compassEl.style.left = `${Math.round(
+          hoveredGroupRect.left + hoveredGroupRect.width / 2 - compassSize / 2
+        )}px`;
+        this.compassEl.style.top = `${Math.round(
+          hoveredGroupRect.top + hoveredGroupRect.height / 2 - compassSize / 2
+        )}px`;
 
-        const activeZone = hit?.kind === 'group-zone' ? hit.zone : null;
+        const activeZone =
+          hit?.kind === 'group-zone' && hit.zone ? hit.zone : 'none';
+        this.compassEl.setAttribute('data-active-zone', activeZone);
         const cells = this.compassEl.querySelectorAll('[data-compass-zone]');
         for (let i = 0; i < cells.length; i++) {
           const c = cells[i] as HTMLElement;
-          const z = c.getAttribute('data-compass-zone');
-          c.className = `rd-compass-btn ${z}${
+          const z = c.getAttribute('data-compass-zone') as DockZone;
+          c.className = `rd-compass-cell rd-compass-cell--${z} rd-compass-btn ${z}${
             activeZone === z ? ' active' : ''
           }`;
         }
@@ -164,28 +248,39 @@ export class DockOverlaysDom {
         this.compassEl = null;
       }
 
-      if (this.rootCompassEls.length === 0) {
-        const rootZones: Array<{ zone: DockZone; label: string }> = [
-          { zone: 'top', label: '▲ ROOT' },
-          { zone: 'bottom', label: '▼ ROOT' },
-          { zone: 'left', label: '◀' },
-          { zone: 'right', label: '▶' },
+      if (!this.rootCompassEl) {
+        this.rootCompassEl = document.createElement('div');
+        this.rootCompassEl.className = 'rd-root-compass';
+        const rootZones: Array<{
+          zone: Exclude<DockZone, 'center'>;
+          barClass: string;
+        }> = [
+          { zone: 'top', barClass: 'rd-root-pill__bar-h' },
+          { zone: 'bottom', barClass: 'rd-root-pill__bar-h' },
+          { zone: 'left', barClass: 'rd-root-pill__bar-v' },
+          { zone: 'right', barClass: 'rd-root-pill__bar-v' },
         ];
         for (let i = 0; i < rootZones.length; i++) {
           const rz = rootZones[i];
-          const el = document.createElement('div');
-          el.setAttribute('data-root-zone', rz.zone);
-          el.className = `rd-root-compass-btn ${rz.zone}`;
-          el.textContent = rz.label;
-          this.gridEl.appendChild(el);
-          this.rootCompassEls.push(el);
+          const pill = document.createElement('div');
+          pill.setAttribute('data-root-pill', rz.zone);
+          pill.setAttribute('data-root-zone', rz.zone);
+          pill.className = `rd-root-pill rd-root-pill--${rz.zone} rd-root-compass-btn ${rz.zone}`;
+          const bar = document.createElement('span');
+          bar.className = rz.barClass;
+          pill.appendChild(bar);
+          this.rootCompassEl.appendChild(pill);
         }
+        this.gridEl.appendChild(this.rootCompassEl);
       }
-      const activeRootZone = hit?.kind === 'root-zone' ? hit.zone : null;
-      for (let i = 0; i < this.rootCompassEls.length; i++) {
-        const el = this.rootCompassEls[i];
+      const activeRootZone =
+        hit?.kind === 'root-zone' && hit.zone ? hit.zone : 'none';
+      this.rootCompassEl.setAttribute('data-active-root-zone', activeRootZone);
+      const pills = this.rootCompassEl.querySelectorAll('[data-root-zone]');
+      for (let i = 0; i < pills.length; i++) {
+        const el = pills[i] as HTMLElement;
         const z = el.getAttribute('data-root-zone');
-        el.className = `rd-root-compass-btn ${z}${
+        el.className = `rd-root-pill rd-root-pill--${z} rd-root-compass-btn ${z}${
           activeRootZone === z ? ' active' : ''
         }`;
       }
@@ -250,11 +345,9 @@ export class DockOverlaysDom {
         this.compassEl.remove();
         this.compassEl = null;
       }
-      if (this.rootCompassEls.length > 0) {
-        for (let i = 0; i < this.rootCompassEls.length; i++) {
-          this.rootCompassEls[i].remove();
-        }
-        this.rootCompassEls = [];
+      if (this.rootCompassEl) {
+        this.rootCompassEl.remove();
+        this.rootCompassEl = null;
       }
       if (this.ghostEl) {
         this.ghostEl.remove();
@@ -293,10 +386,8 @@ export class DockOverlaysDom {
     this.previewEl?.remove();
     this.pinEl?.remove();
     this.compassEl?.remove();
-    for (let i = 0; i < this.rootCompassEls.length; i++) {
-      this.rootCompassEls[i].remove();
-    }
-    this.rootCompassEls = [];
+    this.rootCompassEl?.remove();
+    this.rootCompassEl = null;
     this.ghostEl?.remove();
     this.toastEl?.remove();
   }

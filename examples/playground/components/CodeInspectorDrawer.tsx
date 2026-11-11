@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Check, Code2, Copy, FileCode2, X } from 'lucide-react';
 
 export type PlaygroundLang = 'ko' | 'en';
+export type PlaygroundFramework = 'react' | 'vue' | 'svelte' | 'vanilla';
 
 export interface StepSourceFiles {
   layoutSchemaTs: string;
@@ -17,14 +18,26 @@ export interface CodeInspectorDrawerProps {
   stepTitle: string;
   lang: PlaygroundLang;
   files: StepSourceFiles | null;
+  framework?: PlaygroundFramework;
 }
 
 type FileTabKey =
+  | 'index'
   | 'layoutSchema.ts'
   | 'viewsSchema.ts'
-  | 'panels.tsx'
-  | 'index.tsx'
+  | 'panels'
   | 'panelStyles.ts';
+
+function getFileTabLabel(tab: FileTabKey, fw: PlaygroundFramework): string {
+  if (tab === 'index') {
+    if (fw === 'react') return 'index.tsx';
+    if (fw === 'vue') return 'App.vue';
+    if (fw === 'svelte') return 'App.svelte';
+    return 'index.ts';
+  }
+  if (tab === 'panels') return fw === 'react' ? 'panels.tsx' : 'panels.ts';
+  return tab;
+}
 
 const TS_KEYWORD_SET = new Set([
   'import',
@@ -127,17 +140,17 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
   onClose,
   stepTitle,
   lang,
-  files
+  files,
+  framework = 'react'
 }) => {
-  const [activeTab, setActiveTab] = useState<FileTabKey>('layoutSchema.ts');
+  const [activeTab, setActiveTab] = useState<FileTabKey>('index');
   const [copied, setCopied] = useState(false);
 
   const availableTabs = useMemo<FileTabKey[]>(() => {
-    const tabs: FileTabKey[] = ['layoutSchema.ts', 'viewsSchema.ts'];
+    const tabs: FileTabKey[] = ['index', 'layoutSchema.ts', 'viewsSchema.ts'];
     if (files?.panelsTsx) {
-      tabs.push('panels.tsx');
+      tabs.push('panels');
     }
-    tabs.push('index.tsx');
     if (files?.panelStylesTs) {
       tabs.push('panelStyles.ts');
     }
@@ -146,7 +159,7 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
 
   useEffect(() => {
     if (!availableTabs.includes(activeTab)) {
-      setActiveTab('layoutSchema.ts');
+      setActiveTab('index');
     }
   }, [availableTabs, activeTab]);
 
@@ -157,7 +170,7 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
         ? files.layoutSchemaTs
         : activeTab === 'viewsSchema.ts'
           ? files.viewsSchemaTs
-          : activeTab === 'panels.tsx'
+          : activeTab === 'panels'
             ? files.panelsTsx || ''
             : activeTab === 'panelStyles.ts'
               ? files.panelStylesTs || ''
@@ -237,6 +250,7 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
         <div className="pg-code-tabs">
           {availableTabs.map(tab => {
             const isTabActive = activeTab === tab;
+            const tabLabel = getFileTabLabel(tab, framework);
             return (
               <button
                 key={tab}
@@ -249,7 +263,7 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
                 {showTabIcons && (
                   <FileCode2 size={14} className="pg-shrink-0" />
                 )}
-                <span>{tab}</span>
+                <span>{tabLabel}</span>
               </button>
             );
           })}

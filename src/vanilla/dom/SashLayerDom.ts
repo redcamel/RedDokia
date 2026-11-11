@@ -1,11 +1,15 @@
-import type { SolvedGeometry } from '../../core/types';
+import type {
+  SashGeometry,
+  SashIntersectionGeometry,
+  SolvedGeometry,
+} from '../../core/types';
 import type { RedDokiaStore } from '../RedDokiaStore';
 import type { SashResizeManager } from '../interactions/SashResizeManager';
 
 /**
- * Vanilla DOM renderer for 1D split sashes (`.rd-sash`) and 2D orthogonal corner handles (`.rd-sash-corner`).
+ * Vanilla DOM renderer for 1D Split Sashes (`.rd-sash`) and 2D Orthogonal Corner Intersections (`.rd-corner-sash`).
  *
- * @ko 1축 분할 새시(`.rd-sash`)와 2D 직교 코너 교차점 핸들(`.rd-sash-corner`)을 키 기반 DOM 캐싱으로 렌더링하는 컨트롤러입니다.
+ * @ko 1축 분할 새시(`.rd-sash`)와 2D 직교 코너 교차점(`.rd-corner-sash`)을 키 기반 DOM 캐싱으로 렌더링하는 컨트롤러입니다.
  */
 export class SashLayerDom {
   private store: RedDokiaStore;
@@ -14,6 +18,8 @@ export class SashLayerDom {
 
   private sashElements: Map<string, HTMLDivElement> = new Map();
   private cornerElements: Map<string, HTMLDivElement> = new Map();
+  private latestSashes: Map<string, SashGeometry> = new Map();
+  private latestCorners: Map<string, SashIntersectionGeometry> = new Map();
   private latestGeometry: SolvedGeometry | null = null;
 
   constructor(
@@ -26,21 +32,63 @@ export class SashLayerDom {
     this.sashManager = sashManager;
   }
 
+  private bindDragHighlight(el: HTMLElement): void {
+    el.setAttribute('data-dragging', 'true');
+    const clear = () => {
+      el.removeAttribute('data-dragging');
+      window.removeEventListener('pointerup', clear);
+      window.removeEventListener('pointercancel', clear);
+    };
+    window.addEventListener('pointerup', clear);
+    window.addEventListener('pointercancel', clear);
+  }
+
   public sync(geometry: SolvedGeometry): void {
     this.latestGeometry = geometry;
     const localeStrings = this.store.getLocaleStrings();
 
+    // 1. Sync 1D Sashes
     const activeSashIds = new Set<string>();
+    this.latestSashes.clear();
+
     for (let i = 0; i < geometry.sashes.length; i++) {
       const sash = geometry.sashes[i];
       activeSashIds.add(sash.id);
+      this.latestSashes.set(sash.id, sash);
 
       let el = this.sashElements.get(sash.id);
       if (!el) {
         el = document.createElement('div');
         el.setAttribute('role', 'separator');
+        el.setAttribute('data-sash-id', sash.id);
         el.tabIndex = 0;
+
+        const lineEl = document.createElement('div');
+        lineEl.className = 'rd-sash__line';
+        const gripEl = document.createElement('span');
+        gripEl.className = 'rd-sash__grip';
+        lineEl.appendChild(gripEl);
+        el.appendChild(lineEl);
+
         const sashId = sash.id;
+        const targetEl = el;
+        el.addEventListener('pointerdown', (e) => {
+          const curSash = this.latestSashes.get(sashId);
+          if (curSash && this.latestGeometry) {
+            this.bindDragHighlight(targetEl);
+            this.sashManager.handleSashPointerDown(
+              e,
+              curSash,
+              this.latestGeometry
+            );
+          }
+        });
+        el.addEventListener('dblclick', () => {
+          const curSash = this.latestSashes.get(sashId);
+          if (curSash) {
+            this.sashManager.handleSashDoubleClick(curSash);
+          }
+        });
         el.addEventListener('focus', () => {
           this.store.focusedSashId = sashId;
         });
@@ -50,56 +98,35 @@ export class SashLayerDom {
           }
           if (this.store.keyboardResizingSashId === sashId) {
             this.store.keyboardResizingSashId = null;
-          }
-        });
-        el.addEventListener('pointerdown', (e) => {
-          const currentGeom = this.latestGeometry;
-          const currentSash = currentGeom?.sashes.find((s) => s.id === sashId);
-          if (currentGeom && currentSash) {
-            this.sashManager.handleSashPointerDown(e, currentSash, currentGeom);
-          }
-        });
-        el.addEventListener('dblclick', () => {
-          const currentSash = this.latestGeometry?.sashes.find(
-            (s) => s.id === sashId
-          );
-          if (currentSash) {
-            this.sashManager.handleSashDoubleClick(currentSash);
+            this.store.notify();
           }
         });
         el.addEventListener('keydown', (e) => {
-          const currentGeom = this.latestGeometry;
-          const currentSash = currentGeom?.sashes.find((s) => s.id === sashId);
-          if (currentGeom && currentSash) {
-            this.sashManager.handleSashKeyDown(e, currentSash, currentGeom);
+          const curSash = this.latestSashes.get(sashId);
+          if (curSash && this.latestGeometry) {
+            this.sashManager.handleSashKeyDown(e, curSash, this.latestGeometry);
           }
         });
-        this.sashElements.set(sash.id, el);
         this.gridEl.appendChild(el);
+        this.sashElements.set(sash.id, el);
       }
 
-      const isKbdActive =
-        this.store.keyboardResizingSashId === sash.id ||
-        this.store.focusedSashId === sash.id;
-      el.setAttribute('data-sash-id', sash.id);
-      el.setAttribute(
-        'aria-orientation',
-        sash.orientation === 'horizontal' ? 'vertical' : 'horizontal'
-      );
+      const isKbdActive = this.store.keyboardResizingSashId === sash.id;
+      const isHoriz = sash.orientation === 'horizontal';
+      el.setAttribute('aria-orientation', sash.orientation);
       el.setAttribute(
         'aria-label',
-        `Split resize sash (${sash.beforeId} / ${sash.afterId})`
+        `Resize ${sash.beforeId} and ${sash.afterId}`
       );
-      el.className = `rd-sash ${sash.orientation}${
+      el.className = `rd-sash ${isHoriz ? 'rd-sash--horiz' : 'rd-sash--vert'}${
         isKbdActive ? ' kbd-active' : ''
       }`;
-      el.title =
-        localeStrings.sashResizeTooltip ||
-        '드래그 또는 방향키(←→↑↓)로 크기 조절 · 더블클릭/Home 비율 초기화 · End 전체 균등 분할';
-      el.style.top = `${sash.rect.top}px`;
+      el.style.position = 'absolute';
       el.style.left = `${sash.rect.left}px`;
+      el.style.top = `${sash.rect.top}px`;
       el.style.width = `${sash.rect.width}px`;
       el.style.height = `${sash.rect.height}px`;
+      el.title = localeStrings.sashResizeTooltip;
     }
 
     for (const [id, el] of this.sashElements.entries()) {
@@ -109,48 +136,66 @@ export class SashLayerDom {
       }
     }
 
+    // 2. Sync 2D Corner Intersections
     const activeCornerIds = new Set<string>();
+    this.latestCorners.clear();
+
     for (let i = 0; i < geometry.intersections.length; i++) {
       const corner = geometry.intersections[i];
       activeCornerIds.add(corner.id);
+      this.latestCorners.set(corner.id, corner);
 
       let el = this.cornerElements.get(corner.id);
       if (!el) {
         el = document.createElement('div');
-        el.className = 'rd-sash-corner';
+        el.className = 'rd-corner-sash';
+        el.setAttribute('role', 'separator');
+        el.tabIndex = 0;
+        const dotEl = document.createElement('div');
+        dotEl.className = 'rd-corner-sash__dot';
+        el.appendChild(dotEl);
+
         const cornerId = corner.id;
+        const targetEl = el;
         el.addEventListener('pointerdown', (e) => {
-          const currentGeom = this.latestGeometry;
-          const currentCorner = currentGeom?.intersections.find(
-            (c) => c.id === cornerId
-          );
-          if (currentGeom && currentCorner) {
+          const curCorner = this.latestCorners.get(cornerId);
+          if (curCorner && this.latestGeometry) {
+            this.bindDragHighlight(targetEl);
             this.sashManager.handleCornerSashPointerDown(
               e,
-              currentCorner,
-              currentGeom
+              curCorner,
+              this.latestGeometry
             );
           }
         });
         el.addEventListener('dblclick', () => {
-          const currentCorner = this.latestGeometry?.intersections.find(
-            (c) => c.id === cornerId
-          );
-          if (currentCorner) {
-            this.sashManager.handleCornerSashDoubleClick(currentCorner);
+          const curCorner = this.latestCorners.get(cornerId);
+          if (curCorner) {
+            this.sashManager.handleCornerSashDoubleClick(curCorner);
           }
         });
-        this.cornerElements.set(corner.id, el);
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            e.stopPropagation();
+            const curCorner = this.latestCorners.get(cornerId);
+            if (curCorner) {
+              this.sashManager.handleCornerSashDoubleClick(curCorner);
+            }
+          }
+        });
         this.gridEl.appendChild(el);
+        this.cornerElements.set(corner.id, el);
       }
 
-      el.title =
-        localeStrings.cornerSashResizeTooltip ||
-        '2축 동시 리사이즈 (드래그: 가로+세로 동시 조절 · 더블클릭: 교차 분할 초기화)';
-      el.style.top = `${corner.rect.top}px`;
+      el.setAttribute('aria-label', `Resize corner ${corner.id}`);
+      el.style.position = 'absolute';
       el.style.left = `${corner.rect.left}px`;
+      el.style.top = `${corner.rect.top}px`;
       el.style.width = `${corner.rect.width}px`;
       el.style.height = `${corner.rect.height}px`;
+      el.style.zIndex = '25';
+      el.title = localeStrings.cornerSashResizeTooltip;
     }
 
     for (const [id, el] of this.cornerElements.entries()) {
@@ -162,9 +207,14 @@ export class SashLayerDom {
   }
 
   public destroy(): void {
-    for (const el of this.sashElements.values()) el.remove();
-    for (const el of this.cornerElements.values()) el.remove();
+    for (const el of this.sashElements.values()) {
+      el.remove();
+    }
     this.sashElements.clear();
+
+    for (const el of this.cornerElements.values()) {
+      el.remove();
+    }
     this.cornerElements.clear();
   }
 }

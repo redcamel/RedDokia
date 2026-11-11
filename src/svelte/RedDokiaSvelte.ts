@@ -194,7 +194,10 @@ function createSvelteActionWithPreset(gridPreset = false) {
       views: normalizeSvelteViews(p.views || []),
     });
 
-    const engine = new RedDokiaEngine(node, buildOpts(props));
+    const engine = new RedDokiaEngine(node, buildOpts(props), {
+      mountDynamicComponent: (comp, container, ctx) =>
+        mountSvelteViewComponent(comp, container, ctx),
+    });
 
     return {
       get controller() {
@@ -347,8 +350,15 @@ export function createRedDokiaSvelte(
   options: RedDokiaSvelteProps
 ): RedDokiaInstance {
   ensureRedDokiaStyles();
-  return new RedDokiaEngine(container, {
-    ...options,
-    views: normalizeSvelteViews(options.views || []),
-  });
+  return new RedDokiaEngine(
+    container,
+    {
+      ...options,
+      views: normalizeSvelteViews(options.views || []),
+    },
+    {
+      mountDynamicComponent: (comp, containerEl, ctx) =>
+        mountSvelteViewComponent(comp, containerEl, ctx),
+    }
+  );
 }

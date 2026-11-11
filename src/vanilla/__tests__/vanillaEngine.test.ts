@@ -148,6 +148,45 @@ describe('Universal Vanilla Engine & Headless Store (reddokia/vanilla)', () => {
     expect(mountCalls.length).toBe(0);
   });
 
+  it('auto-duplicates sole tab when splitting a single-tab group and switches tabs in multi-tab groups', () => {
+    const store = new RedDokiaStore({
+      views: [
+        { id: 'qs_welcome', title: 'Welcome', icon: 'Compass' },
+        { id: 'qs_live_bounds', title: 'Live Bounds', icon: 'Maximize2' },
+      ],
+      defaultLayout: {
+        type: 'row',
+        children: [
+          {
+            type: 'group',
+            id: 'qs-left',
+            views: ['qs_welcome'],
+            activeViewId: 'qs_welcome',
+          },
+          {
+            type: 'group',
+            id: 'qs-right',
+            views: ['qs_live_bounds'],
+            activeViewId: 'qs_live_bounds',
+          },
+        ],
+      },
+    });
+
+    expect(store.getAllGroups().length).toBe(2);
+
+    // Split 1-tab group without onDuplicateView -> should auto-duplicate and create 3rd group
+    store.controller.splitGroup('qs-right', 'vertical');
+    const groupsAfterSplit = store.getAllGroups();
+    expect(groupsAfterSplit.length).toBe(3);
+
+    // Merge a tab into qs-left and verify tab switching
+    store.controller.dockViewToGroup('qs_live_bounds', 'qs-left', 'center');
+    const leftGrp = store.getAllGroups().find((g) => g.id === 'qs-left');
+    expect(leftGrp?.views).toEqual(['qs_welcome', 'qs_live_bounds']);
+    expect(leftGrp?.activeViewId).toBe('qs_live_bounds');
+  });
+
   it('guarantees zero react, react-dom, and lucide-react runtime imports in dist/reddokia.js, dist/vanilla.js, and dist/core.js', async () => {
     const fsModuleName = 'fs';
     const fs = (await import(/* @vite-ignore */ fsModuleName)) as {

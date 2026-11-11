@@ -364,6 +364,42 @@ button:disabled,
   letter-spacing: -0.02em;
 }
 
+.pg-fw-switch {
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  background-color: #161A24;
+  border: 1px solid #282E3E;
+  flex-shrink: 0;
+}
+
+.pg-fw-btn {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #9DA6BA;
+  transition: all 0.14s ease;
+}
+
+.pg-fw-btn:hover {
+  color: #F0F3FA;
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+.pg-fw-btn-active {
+  background-color: #232C43;
+  color: #FFFFFF;
+  box-shadow: inset 0 0 0 1px rgba(253, 180, 141, 0.48), 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
 .pg-lang-switch {
   height: 34px;
   display: inline-flex;
