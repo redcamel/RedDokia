@@ -112,14 +112,6 @@ async function loadStepSourceFiles(
 
   if (step.supportedFrameworks) {
     const fwPrefix = `${prefix}/frameworks/${framework}`;
-    const panelsFile =
-      framework === 'react'
-        ? 'panels.tsx'
-        : framework === 'vue'
-          ? 'Panels.vue'
-          : framework === 'svelte'
-            ? 'Panels.svelte'
-            : 'panels.ts';
     const indexFile =
       framework === 'react'
         ? 'index.tsx'
@@ -128,20 +120,37 @@ async function loadStepSourceFiles(
           : framework === 'svelte'
             ? 'App.svelte'
             : 'index.ts';
-    const [layoutSchemaTs, viewsSchemaTs, panelsRaw, indexRaw] =
+    const ext =
+      framework === 'react'
+        ? 'tsx'
+        : framework === 'vue'
+          ? 'vue'
+          : framework === 'svelte'
+            ? 'svelte'
+            : 'ts';
+
+    const [layoutSchemaTs, viewsSchemaTs, welcomeRaw, liveBoundsRaw, indexRaw] =
       await Promise.all([
         loadRaw(`${prefix}/layoutSchema.ts`),
         loadRaw(`${fwPrefix}/viewsSchema.ts`),
-        loadRaw(`${fwPrefix}/${panelsFile}`),
+        loadRaw(`${fwPrefix}/WelcomePanel.${ext}`),
+        loadRaw(`${fwPrefix}/LiveBoundsPanel.${ext}`),
         loadRaw(`${fwPrefix}/${indexFile}`)
       ]);
 
     const resolvedFw: StepSourceFiles = {
       layoutSchemaTs,
       viewsSchemaTs,
-      ...(panelsRaw
-        ? { panelsTsx: panelsRaw.replace(/\.\.\/\.\.\/\.\.\//g, '../') }
-        : {}),
+      extraFiles: [
+        {
+          label: `WelcomePanel.${ext}`,
+          code: welcomeRaw.replace(/\.\.\/\.\.\/\.\.\//g, '../')
+        },
+        {
+          label: `LiveBoundsPanel.${ext}`,
+          code: liveBoundsRaw.replace(/\.\.\/\.\.\/\.\.\//g, '../')
+        }
+      ],
       indexTsx: indexRaw.replace(/\.\.\/\.\.\//g, './')
     };
     sourceFilesCache.set(cacheKey, resolvedFw);

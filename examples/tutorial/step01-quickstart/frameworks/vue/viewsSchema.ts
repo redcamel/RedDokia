@@ -1,5 +1,6 @@
 import type { RedDokiaViewSchema } from 'reddokia';
-import QuickstartPanel from './Panels.vue';
+import LiveBoundsPanel from './LiveBoundsPanel.vue';
+import WelcomePanel from './WelcomePanel.vue';
 
 export const step01ViewsSchema: RedDokiaViewSchema[] = [
   {
@@ -7,13 +8,13 @@ export const step01ViewsSchema: RedDokiaViewSchema[] = [
     title: 'Welcome.vue',
     icon: 'Sparkles',
     defaultRole: 'document',
-    component: QuickstartPanel,
+    component: WelcomePanel,
   },
   {
     id: 'qs-inspector',
     title: 'LiveBounds.vue',
     icon: 'Layers',
     defaultRole: 'document',
-    component: QuickstartPanel,
+    component: LiveBoundsPanel,
   },
 ];

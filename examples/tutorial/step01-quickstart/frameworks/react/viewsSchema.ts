@@ -1,5 +1,6 @@
 import type { RedDokiaViewSchema } from 'reddokia';
-import { LiveBoundsPanel, WelcomePanel } from './panels';
+import { LiveBoundsPanel } from './LiveBoundsPanel';
+import { WelcomePanel } from './WelcomePanel';
 
 export const step01ViewsSchema: RedDokiaViewSchema[] = [
   {

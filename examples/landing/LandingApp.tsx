@@ -382,7 +382,10 @@ export const layoutSchema: RedDokiaLayoutSchema = {
 
 const SHARED_VIEWS_SCHEMA_CODE = `// viewsSchema.ts — 100% identical structure across React, Vue, Svelte & Vanilla
 import type { RedDokiaViewSchema } from 'reddokia';
-import { HierarchyPanel, ViewportPanel, ShaderPanel, InspectorPanel } from './panels';
+import { HierarchyPanel } from './HierarchyPanel';
+import { InspectorPanel } from './InspectorPanel';
+import { ShaderPanel } from './ShaderPanel';
+import { ViewportPanel } from './ViewportPanel';
 
 export const viewsSchema: RedDokiaViewSchema[] = [
   { id: 'hierarchy', title: 'Hierarchy', icon: 'ListTree', component: HierarchyPanel },
@@ -410,16 +413,13 @@ export function StudioApp() {
 }`,
     'layoutSchema.ts': SHARED_LAYOUT_SCHEMA_CODE,
     'viewsSchema.ts': SHARED_VIEWS_SCHEMA_CODE,
-    panels: `// panels.tsx (React Components)
+    panels: `// ViewportPanel.tsx (React Component)
 import type React from 'react';
 import type { RedDokiaViewRenderProps } from 'reddokia';
 
-export const HierarchyPanel: React.FC<RedDokiaViewRenderProps> = () => <div>Hierarchy</div>;
 export const ViewportPanel: React.FC<RedDokiaViewRenderProps> = ({ width, height }) => (
   <div>Viewport ({Math.round(width)} × {Math.round(height)} px)</div>
-);
-export const ShaderPanel: React.FC<RedDokiaViewRenderProps> = () => <div>WGSL Editor</div>;
-export const InspectorPanel: React.FC<RedDokiaViewRenderProps> = () => <div>Inspector</div>;`
+);`
   },
   vue: {
     index: `<!-- App.vue (Vue 3) — Zero-Unmount <Teleport> view hosting -->
@@ -438,7 +438,19 @@ import { viewsSchema } from './viewsSchema';
   />
 </template>`,
     'layoutSchema.ts': SHARED_LAYOUT_SCHEMA_CODE,
-    'viewsSchema.ts': SHARED_VIEWS_SCHEMA_CODE,
+    'viewsSchema.ts': `// viewsSchema.ts — 100% identical structure across React, Vue, Svelte & Vanilla
+import type { RedDokiaViewSchema } from 'reddokia';
+import HierarchyPanel from './HierarchyPanel.vue';
+import InspectorPanel from './InspectorPanel.vue';
+import ShaderPanel from './ShaderPanel.vue';
+import ViewportPanel from './ViewportPanel.vue';
+
+export const viewsSchema: RedDokiaViewSchema[] = [
+  { id: 'hierarchy', title: 'Hierarchy', icon: 'ListTree', component: HierarchyPanel },
+  { id: 'viewport', title: '3D Viewport', icon: 'Frame', component: ViewportPanel },
+  { id: 'shader', title: 'Surface.wgsl', icon: 'Code2', component: ShaderPanel },
+  { id: 'inspector', title: 'Inspector', icon: 'Sliders', component: InspectorPanel }
+];`,
     panels: `<!-- ViewportPanel.vue (Vue 3 SFC) -->
 <script setup lang="ts">
 import type { RedDokiaViewRenderProps } from 'reddokia';
@@ -465,7 +477,19 @@ defineProps<RedDokiaViewRenderProps>();
   defaultLayout={layoutSchema}
 />`,
     'layoutSchema.ts': SHARED_LAYOUT_SCHEMA_CODE,
-    'viewsSchema.ts': SHARED_VIEWS_SCHEMA_CODE,
+    'viewsSchema.ts': `// viewsSchema.ts — 100% identical structure across React, Vue, Svelte & Vanilla
+import type { RedDokiaViewSchema } from 'reddokia';
+import HierarchyPanel from './HierarchyPanel.svelte';
+import InspectorPanel from './InspectorPanel.svelte';
+import ShaderPanel from './ShaderPanel.svelte';
+import ViewportPanel from './ViewportPanel.svelte';
+
+export const viewsSchema: RedDokiaViewSchema[] = [
+  { id: 'hierarchy', title: 'Hierarchy', icon: 'ListTree', component: HierarchyPanel },
+  { id: 'viewport', title: '3D Viewport', icon: 'Frame', component: ViewportPanel },
+  { id: 'shader', title: 'Surface.wgsl', icon: 'Code2', component: ShaderPanel },
+  { id: 'inspector', title: 'Inspector', icon: 'Sliders', component: InspectorPanel }
+];`,
     panels: `<!-- ViewportPanel.svelte (Svelte 5 Runes SFC) -->
 <script lang="ts">
   import type { RedDokiaViewRenderProps } from 'reddokia';
@@ -491,18 +515,17 @@ const instance = createRedDokia(container, {
 });`,
     'layoutSchema.ts': SHARED_LAYOUT_SCHEMA_CODE,
     'viewsSchema.ts': SHARED_VIEWS_SCHEMA_CODE,
-    panels: `// panels.ts (Pure DOM Mount Functions)
+    panels: `// ViewportPanel.ts (Pure DOM Mount Function)
 import type { RedDokiaViewMountHandler } from 'reddokia';
 
-export const HierarchyPanel: RedDokiaViewMountHandler = (el) => { el.textContent = 'Hierarchy'; };
 export const ViewportPanel: RedDokiaViewMountHandler = (el, { width, height }) => {
   el.textContent = \`Viewport (\${Math.round(width)} × \${Math.round(height)} px)\`;
   return {
-    update: ({ width: w, height: h }) => { el.textContent = \`Viewport (\${Math.round(w)} × \${Math.round(h)} px)\`; }
+    update: ({ width: w, height: h }) => {
+      el.textContent = \`Viewport (\${Math.round(w)} × \${Math.round(h)} px)\`;
+    }
   };
-};
-export const ShaderPanel: RedDokiaViewMountHandler = (el) => { el.textContent = 'WGSL Editor'; };
-export const InspectorPanel: RedDokiaViewMountHandler = (el) => { el.textContent = 'Inspector'; };`
+};`
   }
 };
 
@@ -521,10 +544,10 @@ function getTabLabel(tabId: QuickStartTabId, fw: TargetFramework): string {
     return 'index.ts';
   }
   if (tabId === 'panels') {
-    if (fw === 'react') return 'panels.tsx';
-    if (fw === 'vue') return 'Panels.vue';
-    if (fw === 'svelte') return 'Panels.svelte';
-    return 'panels.ts';
+    if (fw === 'react') return 'ViewportPanel.tsx';
+    if (fw === 'vue') return 'ViewportPanel.vue';
+    if (fw === 'svelte') return 'ViewportPanel.svelte';
+    return 'ViewportPanel.ts';
   }
   return tabId;
 }

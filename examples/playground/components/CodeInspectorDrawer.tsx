@@ -4,10 +4,16 @@ import { Check, Code2, Copy, FileCode2, X } from 'lucide-react';
 export type PlaygroundLang = 'ko' | 'en';
 export type PlaygroundFramework = 'react' | 'vue' | 'svelte' | 'vanilla';
 
+export interface StepExtraFile {
+  label: string;
+  code: string;
+}
+
 export interface StepSourceFiles {
   layoutSchemaTs: string;
   viewsSchemaTs: string;
   panelsTsx?: string;
+  extraFiles?: StepExtraFile[];
   indexTsx: string;
 }
 
@@ -24,9 +30,14 @@ type FileTabKey =
   | 'index'
   | 'layoutSchema.ts'
   | 'viewsSchema.ts'
-  | 'panels';
+  | 'panels'
+  | `extra:${number}`;
 
-function getFileTabLabel(tab: FileTabKey, fw: PlaygroundFramework): string {
+function getFileTabLabel(
+  tab: FileTabKey,
+  fw: PlaygroundFramework,
+  extraFiles?: StepExtraFile[]
+): string {
   if (tab === 'index') {
     if (fw === 'react') return 'index.tsx';
     if (fw === 'vue') return 'App.vue';
@@ -35,9 +46,11 @@ function getFileTabLabel(tab: FileTabKey, fw: PlaygroundFramework): string {
   }
   if (tab === 'panels') {
     if (fw === 'react') return 'panels.tsx';
-    if (fw === 'vue') return 'Panels.vue';
-    if (fw === 'svelte') return 'Panels.svelte';
     return 'panels.ts';
+  }
+  if (tab.startsWith('extra:')) {
+    const idx = Number(tab.slice('extra:'.length));
+    return extraFiles?.[idx]?.label ?? tab;
   }
   return tab;
 }
@@ -154,8 +167,13 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
     if (files?.panelsTsx) {
       tabs.push('panels');
     }
+    if (files?.extraFiles) {
+      for (let i = 0; i < files.extraFiles.length; i++) {
+        tabs.push(`extra:${i}`);
+      }
+    }
     return tabs;
-  }, [files?.panelsTsx]);
+  }, [files?.panelsTsx, files?.extraFiles]);
 
   useEffect(() => {
     if (!availableTabs.includes(activeTab)) {
@@ -165,6 +183,11 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
 
   const currentCode = useMemo(() => {
     if (!files) return '';
+    if (activeTab.startsWith('extra:')) {
+      const idx = Number(activeTab.slice('extra:'.length));
+      const found = files.extraFiles?.[idx];
+      return (found?.code || '').trim();
+    }
     const raw =
       activeTab === 'layoutSchema.ts'
         ? files.layoutSchemaTs
@@ -194,7 +217,7 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
     }
   };
 
-  const showTabIcons = availableTabs.length <= 4;
+  const showTabIcons = availableTabs.length <= 5;
 
   return (
     <div className="pg-code-drawer">
@@ -248,7 +271,7 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
         <div className="pg-code-tabs">
           {availableTabs.map(tab => {
             const isTabActive = activeTab === tab;
-            const tabLabel = getFileTabLabel(tab, framework);
+            const tabLabel = getFileTabLabel(tab, framework, files?.extraFiles);
             return (
               <button
                 key={tab}

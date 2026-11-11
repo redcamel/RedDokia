@@ -145,32 +145,39 @@ function reddokiaLibWatchPlugin() {
   };
 }
 
-/** Compiles demo `Panels.vue` and `Panels.svelte` imports at runtime when loaded without `?raw`. */
+/** Compiles demo `.vue` and `.svelte` panel SFC imports at runtime when loaded without `?raw`. */
 function reddokiaSfcDemoPlugin() {
   return {
     name: 'reddokia-sfc-demo',
     load(id: string) {
       if (id.includes('?')) return null;
       const normalized = id.replace(/\\/g, '/');
-      if (normalized.endsWith('/step01-quickstart/frameworks/vue/Panels.vue')) {
+      if (normalized.endsWith('/step01-quickstart/frameworks/vue/WelcomePanel.vue')) {
         return `
 import { h } from 'vue';
 import '../../../panelStyles.css';
 
-export default function QuickstartVuePanel({ viewId, groupId, width, height, controller }) {
-  if (viewId === 'qs-welcome') {
-    return h('div', { class: 'rd-panel-root rd-panel-root--between' }, [
-      h('div', { class: 'rd-panel-col' }, [
-        h('div', [h('span', { class: 'rd-panel-badge rd-panel-badge--accent' }, 'STEP 01 · QUICKSTART')]),
-        h('h3', { class: 'rd-panel-title' }, 'Declarative 2-Pane Workbench'),
-        h('p', { class: 'rd-panel-body' }, 'Drag the center sash to resize at 120fps, or drag tabs between groups to re-dock.'),
-      ]),
-      h('div', { class: 'rd-panel-row-between' }, [
-        h('code', { class: 'rd-panel-code-readout' }, \`\${Math.round(width)} × \${Math.round(height)}px\`),
-        h('button', { type: 'button', class: 'rd-panel-btn', onClick: () => controller.equalizeSplit('qs-root') }, 'Equalize 50:50'),
-      ]),
-    ]);
-  }
+export default function WelcomeVuePanel({ width, height, controller }) {
+  return h('div', { class: 'rd-panel-root rd-panel-root--between' }, [
+    h('div', { class: 'rd-panel-col' }, [
+      h('div', [h('span', { class: 'rd-panel-badge rd-panel-badge--accent' }, 'STEP 01 · QUICKSTART')]),
+      h('h3', { class: 'rd-panel-title' }, 'Declarative 2-Pane Workbench'),
+      h('p', { class: 'rd-panel-body' }, 'Drag the center sash to resize at 120fps, or drag tabs between groups to re-dock.'),
+    ]),
+    h('div', { class: 'rd-panel-row-between' }, [
+      h('code', { class: 'rd-panel-code-readout' }, \`\${Math.round(width)} × \${Math.round(height)}px\`),
+      h('button', { type: 'button', class: 'rd-panel-btn', onClick: () => controller.equalizeSplit('qs-root') }, 'Equalize 50:50'),
+    ]),
+  ]);
+}
+`;
+      }
+      if (normalized.endsWith('/step01-quickstart/frameworks/vue/LiveBoundsPanel.vue')) {
+        return `
+import { h } from 'vue';
+import '../../../panelStyles.css';
+
+export default function LiveBoundsVuePanel({ viewId, groupId, width, height, controller }) {
   return h('div', { class: 'rd-panel-root rd-panel-root--between' }, [
     h('div', { class: 'rd-panel-col' }, [
       h('div', [h('span', { class: 'rd-panel-badge rd-panel-badge--accent' }, 'LIVE GEOMETRY')]),
@@ -187,34 +194,39 @@ export default function QuickstartVuePanel({ viewId, groupId, width, height, con
 }
 `;
       }
-      if (normalized.endsWith('/step01-quickstart/frameworks/svelte/Panels.svelte')) {
+      if (normalized.endsWith('/step01-quickstart/frameworks/svelte/WelcomePanel.svelte')) {
         return `
 import '../../../panelStyles.css';
 
-export default function QuickstartSveltePanel(container, { viewId, groupId, width, height, controller }) {
-  if (viewId === 'qs-welcome') {
-    container.innerHTML = \`
-      <div class="rd-panel-root rd-panel-root--between">
-        <div class="rd-panel-col">
-          <div><span class="rd-panel-badge rd-panel-badge--accent">STEP 01 · QUICKSTART</span></div>
-          <h3 class="rd-panel-title">Declarative 2-Pane Workbench</h3>
-          <p class="rd-panel-body">Drag the center sash to resize at 120fps, or drag tabs between groups to re-dock.</p>
-        </div>
-        <div class="rd-panel-row-between">
-          <code class="rd-panel-code-readout" data-size>\${Math.round(width)} × \${Math.round(height)}px</code>
-          <button type="button" class="rd-panel-btn" data-eq>Equalize 50:50</button>
-        </div>
+export default function WelcomeSveltePanel(container, { width, height, controller }) {
+  container.innerHTML = \`
+    <div class="rd-panel-root rd-panel-root--between">
+      <div class="rd-panel-col">
+        <div><span class="rd-panel-badge rd-panel-badge--accent">STEP 01 · QUICKSTART</span></div>
+        <h3 class="rd-panel-title">Declarative 2-Pane Workbench</h3>
+        <p class="rd-panel-body">Drag the center sash to resize at 120fps, or drag tabs between groups to re-dock.</p>
       </div>
-    \`;
-    const sizeEl = container.querySelector('[data-size]');
-    container.querySelector('[data-eq]')?.addEventListener('click', () => controller.equalizeSplit('qs-root'));
-    return {
-      update: ({ width: w, height: h }) => {
-        if (sizeEl) sizeEl.textContent = \`\${Math.round(w)} × \${Math.round(h)}px\`;
-      },
-    };
-  }
+      <div class="rd-panel-row-between">
+        <code class="rd-panel-code-readout" data-size>\${Math.round(width)} × \${Math.round(height)}px</code>
+        <button type="button" class="rd-panel-btn" data-eq>Equalize 50:50</button>
+      </div>
+    </div>
+  \`;
+  const sizeEl = container.querySelector('[data-size]');
+  container.querySelector('[data-eq]')?.addEventListener('click', () => controller.equalizeSplit('qs-root'));
+  return {
+    update: ({ width: w, height: h }) => {
+      if (sizeEl) sizeEl.textContent = \`\${Math.round(w)} × \${Math.round(h)}px\`;
+    },
+  };
+}
+`;
+      }
+      if (normalized.endsWith('/step01-quickstart/frameworks/svelte/LiveBoundsPanel.svelte')) {
+        return `
+import '../../../panelStyles.css';
 
+export default function LiveBoundsSveltePanel(container, { viewId, groupId, width, height, controller }) {
   container.innerHTML = \`
     <div class="rd-panel-root rd-panel-root--between">
       <div class="rd-panel-col">

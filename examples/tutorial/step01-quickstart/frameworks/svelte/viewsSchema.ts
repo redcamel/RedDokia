@@ -1,5 +1,6 @@
 import type { RedDokiaViewSchema } from 'reddokia';
-import QuickstartPanel from './Panels.svelte';
+import LiveBoundsPanel from './LiveBoundsPanel.svelte';
+import WelcomePanel from './WelcomePanel.svelte';
 
 export const step01ViewsSchema: RedDokiaViewSchema[] = [
   {
@@ -7,13 +8,13 @@ export const step01ViewsSchema: RedDokiaViewSchema[] = [
     title: 'Welcome.svelte',
     icon: 'Sparkles',
     defaultRole: 'document',
-    component: QuickstartPanel,
+    component: WelcomePanel,
   },
   {
     id: 'qs-inspector',
     title: 'LiveBounds.svelte',
     icon: 'Layers',
     defaultRole: 'document',
-    component: QuickstartPanel,
+    component: LiveBoundsPanel,
   },
 ];
