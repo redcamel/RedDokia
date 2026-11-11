@@ -254,6 +254,79 @@ export default function LiveBoundsSveltePanel(container, { viewId, groupId, widt
 }
 `;
       }
+      const match = normalized.match(
+        /\/examples\/tutorial\/[^/]+\/frameworks\/(vue|svelte)\/([^/]+)\.(vue|svelte)$/
+      );
+      if (match) {
+        const [, fw, panelName] = match;
+        if (fw === 'vue') {
+          return `
+import { defineComponent, h, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import vanillaMount from '../vanilla/${panelName}';
+
+export default defineComponent({
+  name: '${panelName}Vue',
+  props: [
+    'viewId',
+    'viewSpec',
+    'groupId',
+    'isActive',
+    'visible',
+    'width',
+    'height',
+    'layoutState',
+    'geometry',
+    'controller',
+    'params',
+  ],
+  setup(props) {
+    const hostRef = ref(null);
+    let lifecycle = null;
+
+    onMounted(() => {
+      if (hostRef.value && typeof vanillaMount === 'function') {
+        lifecycle = vanillaMount(hostRef.value, { ...props });
+      }
+    });
+
+    watch(
+      () => [
+        props.width,
+        props.height,
+        props.groupId,
+        props.isActive,
+        props.visible,
+        props.layoutState,
+        props.params,
+      ],
+      () => {
+        if (lifecycle && typeof lifecycle === 'object' && typeof lifecycle.update === 'function') {
+          lifecycle.update({ ...props });
+        }
+      }
+    );
+
+    onBeforeUnmount(() => {
+      if (typeof lifecycle === 'function') {
+        lifecycle();
+      } else if (lifecycle && typeof lifecycle === 'object') {
+        lifecycle.unmount?.();
+        lifecycle.destroy?.();
+      }
+      lifecycle = null;
+    });
+
+    return () =>
+      h('div', {
+        ref: hostRef,
+        style: 'width:100%;height:100%;display:flex;flex-direction:column;flex:1 1 0%;min-width:0;min-height:0;',
+      });
+  },
+});
+`;
+        }
+        return `export { default } from '../vanilla/${panelName}';\n`;
+      }
       return null;
     }
   };

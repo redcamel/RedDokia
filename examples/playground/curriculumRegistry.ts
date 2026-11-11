@@ -120,37 +120,38 @@ async function loadStepSourceFiles(
           : framework === 'svelte'
             ? 'App.svelte'
             : 'index.ts';
-    const ext =
-      framework === 'react'
-        ? 'tsx'
-        : framework === 'vue'
-          ? 'vue'
-          : framework === 'svelte'
-            ? 'svelte'
-            : 'ts';
 
-    const [layoutSchemaTs, viewsSchemaTs, welcomeRaw, liveBoundsRaw, indexRaw] =
+    const panelKeys = Object.keys(rawSourceLoaders).filter(key => {
+      if (!key.startsWith(`${fwPrefix}/`)) return false;
+      const fileName = key.slice(fwPrefix.length + 1);
+      if (fileName.includes('/')) return false;
+      return fileName !== 'viewsSchema.ts' && fileName !== indexFile;
+    });
+
+    const [layoutSchemaTs, viewsSchemaTs, indexRaw, ...panelRaws] =
       await Promise.all([
         loadRaw(`${prefix}/layoutSchema.ts`),
         loadRaw(`${fwPrefix}/viewsSchema.ts`),
-        loadRaw(`${fwPrefix}/WelcomePanel.${ext}`),
-        loadRaw(`${fwPrefix}/LiveBoundsPanel.${ext}`),
-        loadRaw(`${fwPrefix}/${indexFile}`)
+        loadRaw(`${fwPrefix}/${indexFile}`),
+        ...panelKeys.map(k => loadRaw(k))
       ]);
+
+    const extraEntries = panelKeys.map((key, idx) => {
+      const fileName = key.slice(fwPrefix.length + 1);
+      const baseId = fileName.replace(/\.[^.]+$/, '');
+      const orderIdx = viewsSchemaTs.lastIndexOf(baseId);
+      return {
+        label: fileName,
+        code: (panelRaws[idx] || '').replace(/\.\.\/\.\.\/\.\.\//g, '../'),
+        orderIdx: orderIdx >= 0 ? orderIdx : 999999 + idx
+      };
+    });
+    extraEntries.sort((a, b) => a.orderIdx - b.orderIdx);
 
     const resolvedFw: StepSourceFiles = {
       layoutSchemaTs,
       viewsSchemaTs,
-      extraFiles: [
-        {
-          label: `WelcomePanel.${ext}`,
-          code: welcomeRaw.replace(/\.\.\/\.\.\/\.\.\//g, '../')
-        },
-        {
-          label: `LiveBoundsPanel.${ext}`,
-          code: liveBoundsRaw.replace(/\.\.\/\.\.\/\.\.\//g, '../')
-        }
-      ],
+      extraFiles: extraEntries.map(({ label, code }) => ({ label, code })),
       indexTsx: indexRaw.replace(/\.\.\/\.\.\//g, './')
     };
     sourceFilesCache.set(cacheKey, resolvedFw);
@@ -413,6 +414,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     trackId: 'track1',
     stepBadge: 'STEP 02',
     shortTitle: 'Row / Col Split & Equalize',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
       ko: '가로(row) · 세로(col) 분할 & Sash 더블클릭 균등 배분',
       en: 'Row / Col Split & Double-Click Sash Equalize'
