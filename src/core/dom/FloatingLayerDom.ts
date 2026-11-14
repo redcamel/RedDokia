@@ -11,6 +11,7 @@ import type { FloatingWindowManager } from '../interactions/FloatingWindowManage
 import type { CustomTabSlotRegistration } from './GridGroupDom';
 import {
   type CustomIconBridge,
+  invokeDomSlotHandler,
   renderIconIntoDom,
   safeMoveElement,
   scrollActiveTabIntoView,
@@ -404,6 +405,12 @@ export class FloatingLayerDom {
       };
 
       const existingInput = tabDiv.querySelector('.rd-tab-rename-input');
+      const tabSlotFn =
+        (!hasCustomRenderTab &&
+        typeof this.store.options.renderTab === 'function'
+          ? (this.store.options.renderTab as any)
+          : undefined) ?? this.store.options.mountTab;
+
       if (isRenamingThis && existingInput) {
         // Keep focus on active rename input
       } else if (hasCustomRenderTab && !isRenamingThis) {
@@ -414,9 +421,14 @@ export class FloatingLayerDom {
           hostEl: tabDiv,
           props: tabPropsBase,
         });
-      } else if (this.store.options.mountTab && !isRenamingThis) {
+      } else if (tabSlotFn && !isRenamingThis) {
         tabDiv.innerHTML = '';
-        const res = this.store.options.mountTab(tabDiv, tabPropsBase);
+        const res = invokeDomSlotHandler(
+          tabSlotFn,
+          tabDiv,
+          tabPropsBase,
+          tabPropsBase
+        );
         if (typeof res === 'function') {
           this.tabSlotCleanups.push(res);
         } else if (res && typeof res === 'object' && res.unmount) {

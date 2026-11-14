@@ -43,6 +43,6 @@ const customCommands: RedDokiaCommandItem[] = [
     :commands="customCommands"
     :showTopBar="true"
     :showStatusBar="true"
-    :onReady="(ctrl: RedDokiaController) => (controllerRef = ctrl)"
+    @ready="(ctrl: RedDokiaController) => (controllerRef = ctrl)"
   />
 </template>

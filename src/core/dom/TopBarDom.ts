@@ -3,7 +3,11 @@ import {
   findGroupOfViewInTree,
   type RedDokiaStore,
 } from '../RedDokiaStore';
-import { type CustomIconBridge, renderIconIntoDom } from './domUtils';
+import {
+  type CustomIconBridge,
+  invokeDomSlotHandler,
+  renderIconIntoDom,
+} from './domUtils';
 
 /**
  * Vanilla DOM renderer for the top workbench menu & command bar (`.rd-topbar`).
@@ -310,14 +314,22 @@ export class TopBarDom {
     if (this.rightClusterEl) {
       this.rightClusterEl.innerHTML = '';
 
-      if (hasCustomRightSlot || this.store.options.mountTopBarRight) {
+      const topRightSlotFn =
+        (!hasCustomRightSlot &&
+        typeof this.store.options.renderTopBarRight === 'function'
+          ? (this.store.options.renderTopBarRight as any)
+          : undefined) ?? this.store.options.mountTopBarRight;
+
+      if (hasCustomRightSlot || topRightSlotFn) {
         if (!this.customRightSlotEl) {
           this.customRightSlotEl = document.createElement('div');
           this.customRightSlotEl.className = 'rd-topbar__right';
-          if (this.store.options.mountTopBarRight) {
-            const res = this.store.options.mountTopBarRight(
+          if (topRightSlotFn) {
+            const res = invokeDomSlotHandler(
+              topRightSlotFn,
               this.customRightSlotEl,
-              this.store.controller
+              this.store.controller,
+              { controller: this.store.controller }
             );
             if (typeof res === 'function') {
               this.customSlotCleanup = res;

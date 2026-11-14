@@ -2,7 +2,11 @@ import { createSvgIconElement } from '../icons/svgRegistry';
 import type { RedDokiaPopoutWindow, RedDokiaViewSpec } from '../types';
 import type { RedDokiaStore } from '../RedDokiaStore';
 import type { DockDragManager } from '../interactions/DockDragManager';
-import { type CustomIconBridge, renderIconIntoDom } from './domUtils';
+import {
+  type CustomIconBridge,
+  invokeDomSlotHandler,
+  renderIconIntoDom,
+} from './domUtils';
 
 /**
  * Formats the display label for a pop-out window chip in the status bar, appending `(+N)` when the pop-out hosts multiple tabs.
@@ -286,14 +290,22 @@ export class StatusBarDom {
     if (this.rightClusterEl) {
       this.rightClusterEl.innerHTML = '';
 
-      if (hasCustomRightSlot || this.store.options.mountStatusBarRight) {
+      const statusRightSlotFn =
+        (!hasCustomRightSlot &&
+        typeof this.store.options.renderStatusBarRight === 'function'
+          ? (this.store.options.renderStatusBarRight as any)
+          : undefined) ?? this.store.options.mountStatusBarRight;
+
+      if (hasCustomRightSlot || statusRightSlotFn) {
         if (!this.customRightSlotEl) {
           this.customRightSlotEl = document.createElement('div');
           this.customRightSlotEl.className = 'rd-statusbar__right';
-          if (this.store.options.mountStatusBarRight) {
-            const res = this.store.options.mountStatusBarRight(
+          if (statusRightSlotFn) {
+            const res = invokeDomSlotHandler(
+              statusRightSlotFn,
               this.customRightSlotEl,
-              this.store.controller
+              this.store.controller,
+              { controller: this.store.controller }
             );
             if (typeof res === 'function') {
               this.customSlotCleanup = res;

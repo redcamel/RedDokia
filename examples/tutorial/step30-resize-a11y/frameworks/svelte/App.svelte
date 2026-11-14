@@ -3,21 +3,16 @@
    * [EN] Mounts the Step 30 120fps Direct-DOM Resize & WAI-ARIA Sash workspace in Svelte 5.
    * [KO] Svelte 5 환경에서 Step 30 120fps 직접 DOM 리사이즈 스트림 및 WAI-ARIA 접근성 워크스페이스를 렌더링합니다.
    */
-  import type { RedDokiaViewResizeEvent } from 'reddokia';
+  import type { RedDokiaResizeEvent } from 'reddokia';
   import { RedDokia } from 'reddokia/svelte';
   import { step30LayoutSchema } from '../../layoutSchema';
+  import { writeResizeStreamDom } from './RszStreamMonitorPanel.svelte';
   import { step30ViewsSchema } from './viewsSchema';
 
-  let resizeTickCount = 0;
-
-  // [EN] Stream 120fps resize coordinates directly to DOM `textContent`
-  // [KO] 120fps 리사이즈 좌표를 DOM `textContent`에 직접 스트리밍
-  function handleViewResize(event: RedDokiaViewResizeEvent) {
-    resizeTickCount += 1;
-    const el = document.querySelector<HTMLSpanElement>('[data-rsz-stream]');
-    if (el) {
-      el.textContent = `#${resizeTickCount} · ${event.viewId} → ${event.width | 0} × ${event.height | 0} px`;
-    }
+  // [EN] Stream 120fps resize coordinates directly to DOM `textContent` without reactive overhead
+  // [KO] 반응형 상태 리렌더링 없이 120fps 리사이즈 좌표를 DOM `textContent`에 직접 스트리밍
+  function handleViewResize(event: RedDokiaResizeEvent) {
+    writeResizeStreamDom(event.viewId, event.width, event.height);
   }
 </script>
 

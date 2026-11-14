@@ -102,7 +102,7 @@ const SECONDARY_BTN_STYLE: React.CSSProperties = {
   border: '1px solid var(--rd-border)',
 };
 
-const mountEmptyCenterDom = (
+const renderEmptyCenterDom = (
   emptyContainer: HTMLElement,
   controller: RedDokiaController
 ) => {
@@ -160,7 +160,7 @@ export function Step05CenterStageExample({
       showTopBar: false,
       showStatusBar: false,
       showEdgeBars: false,
-      mountEmptyCenter: mountEmptyCenterDom,
+      renderEmptyCenter: renderEmptyCenterDom,
       ...propsRef.current,
       onReady: (ctrl: RedDokiaController) => {
         controllerRef.current = ctrl;

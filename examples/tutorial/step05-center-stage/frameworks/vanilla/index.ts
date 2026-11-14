@@ -8,8 +8,8 @@ import '../../../panelStyles.css';
 const container = document.getElementById('app')!;
 
 /**
- * [EN] Mounts the CenterStage protection & custom `mountEmptyCenter` welcome screen demo directly into `container`.
- * [KO] `centerStage: true` 영역 보존 및 `mountEmptyCenter` 커스텀 웰컴 화면 워크스페이스를 `container`에 직접 마운트합니다.
+ * [EN] Mounts the CenterStage protection & custom `renderEmptyCenter` welcome screen demo directly into `container`.
+ * [KO] `centerStage: true` 영역 보존 및 `renderEmptyCenter` 커스텀 웰컴 화면 워크스페이스를 `container`에 직접 마운트합니다.
  */
 export const instance = createRedDokia(container, {
   views: step05ViewsSchema,
@@ -17,9 +17,9 @@ export const instance = createRedDokia(container, {
   showTopBar: false,
   showStatusBar: false,
   showEdgeBars: false,
-  // [EN] Custom welcome UI mounted when `centerStage` has zero open tabs
-  // [KO] `centerStage` 그룹의 모든 탭이 닫혔을 때 마운트할 커스텀 웰컴 화면
-  mountEmptyCenter: (emptyContainer, controller) => {
+  // [EN] Custom welcome UI rendered when `centerStage` has zero open tabs
+  // [KO] `centerStage` 그룹의 모든 탭이 닫혔을 때 렌더링할 커스텀 웰컴 화면
+  renderEmptyCenter: (emptyContainer, controller) => {
     emptyContainer.innerHTML = `
       <div style="height: 100%; padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; background: var(--rd-editor-bg); color: var(--rd-text-main);">
         <span class="rd-panel-badge rd-panel-badge--teal rd-panel-pill">CENTER STAGE PROTECTED</span>

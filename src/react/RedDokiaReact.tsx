@@ -112,6 +112,9 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
 
     const [, setSyncTick] = useState(0);
 
+    const isReactSlotCallback = (fn: unknown): boolean =>
+      typeof fn === 'function' && (fn as (...args: any[]) => any).length < 2;
+
     const buildEngineOptions = (p: RedDokiaProps): RedDokiaOptions => ({
       views: p.views,
       defaultLayout: p.defaultLayout,
@@ -138,6 +141,11 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
       edgeDrawerSlots: p.edgeDrawerSlots,
       className: p.className,
       style: p.style,
+      renderTab: p.renderTab,
+      renderGroupHeaderActions: p.renderGroupHeaderActions,
+      renderTopBarRight: p.renderTopBarRight,
+      renderStatusBarRight: p.renderStatusBarRight,
+      renderEmptyCenter: p.renderEmptyCenter,
       mountTab: (p as Partial<RedDokiaOptions>).mountTab,
       mountGroupHeaderActions: (p as Partial<RedDokiaOptions>)
         .mountGroupHeaderActions,
@@ -173,15 +181,18 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         container,
         buildEngineOptions(latestPropsRef.current),
         {
-          hasRenderTab: () => Boolean(latestPropsRef.current.renderTab),
+          hasRenderTab: () =>
+            isReactSlotCallback(latestPropsRef.current.renderTab),
           hasRenderGroupHeaderActions: () =>
-            Boolean(latestPropsRef.current.renderGroupHeaderActions),
+            isReactSlotCallback(
+              latestPropsRef.current.renderGroupHeaderActions
+            ),
           hasRenderTopBarRight: () =>
-            Boolean(latestPropsRef.current.renderTopBarRight),
+            isReactSlotCallback(latestPropsRef.current.renderTopBarRight),
           hasRenderStatusBarRight: () =>
-            Boolean(latestPropsRef.current.renderStatusBarRight),
+            isReactSlotCallback(latestPropsRef.current.renderStatusBarRight),
           hasRenderEmptyCenter: () =>
-            Boolean(latestPropsRef.current.renderEmptyCenter),
+            isReactSlotCallback(latestPropsRef.current.renderEmptyCenter),
           customIconBridge: (slotEl, iconValue, className) => {
             const id = nextIconSlotIdRef.current++;
             customIconSlotsRef.current.set(id, {
@@ -323,7 +334,10 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
       }
 
       // 2. Custom Tab Slots (`renderTab`)
-      if (props.renderTab) {
+      if (isReactSlotCallback(props.renderTab)) {
+        const renderTabFn = props.renderTab as (
+          props: RedDokiaTabRenderProps
+        ) => React.ReactNode;
         for (const { key, hostEl, props: tabBase } of engine
           .getCustomTabSlots()
           .values()) {
@@ -413,7 +427,7 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
           portals.push(
             createPortal(
               <TabRenderHost
-                renderTab={props.renderTab}
+                renderTab={renderTabFn}
                 tabProps={fullTabProps}
               />,
               hostEl,
@@ -424,13 +438,16 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
       }
 
       // 3. Custom Group Header Actions (`renderGroupHeaderActions`)
-      if (props.renderGroupHeaderActions) {
+      if (isReactSlotCallback(props.renderGroupHeaderActions)) {
+        const renderGroupHeaderFn = props.renderGroupHeaderActions as (
+          p: any
+        ) => React.ReactNode;
         for (const { groupId, hostEl, props: headerProps } of engine
           .getCustomHeaderSlots()
           .values()) {
           portals.push(
             createPortal(
-              props.renderGroupHeaderActions(headerProps),
+              renderGroupHeaderFn(headerProps),
               hostEl,
               `hdr:${groupId}`
             )
@@ -439,12 +456,15 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
       }
 
       // 4. Custom TopBar Right (`renderTopBarRight`)
-      if (props.renderTopBarRight) {
+      if (isReactSlotCallback(props.renderTopBarRight)) {
+        const renderTopRightFn = props.renderTopBarRight as (p: {
+          controller: RedDokiaController;
+        }) => React.ReactNode;
         const topRightEl = engine.getCustomTopBarRightElement();
         if (topRightEl) {
           portals.push(
             createPortal(
-              props.renderTopBarRight({ controller: engine.controller }),
+              renderTopRightFn({ controller: engine.controller }),
               topRightEl,
               'topbar-right'
             )
@@ -453,12 +473,15 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
       }
 
       // 5. Custom StatusBar Right (`renderStatusBarRight`)
-      if (props.renderStatusBarRight) {
+      if (isReactSlotCallback(props.renderStatusBarRight)) {
+        const renderStatusRightFn = props.renderStatusBarRight as (p: {
+          controller: RedDokiaController;
+        }) => React.ReactNode;
         const statusRightEl = engine.getCustomStatusBarRightElement();
         if (statusRightEl) {
           portals.push(
             createPortal(
-              props.renderStatusBarRight({ controller: engine.controller }),
+              renderStatusRightFn({ controller: engine.controller }),
               statusRightEl,
               'statusbar-right'
             )
@@ -467,13 +490,16 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
       }
 
       // 6. Custom Empty Center (`renderEmptyCenter`)
-      if (props.renderEmptyCenter) {
+      if (isReactSlotCallback(props.renderEmptyCenter)) {
+        const renderEmptyFn = props.renderEmptyCenter as (p: {
+          controller: RedDokiaController;
+        }) => React.ReactNode;
         for (const [groupId, hostEl] of engine
           .getCustomEmptyCenterSlots()
           .entries()) {
           portals.push(
             createPortal(
-              props.renderEmptyCenter({ controller: engine.controller }),
+              renderEmptyFn({ controller: engine.controller }),
               hostEl,
               `empty:${groupId}`
             )

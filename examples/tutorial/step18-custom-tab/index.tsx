@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import type { RedDokiaOptions } from 'reddokia';
+import type { RedDokiaTabHandler } from 'reddokia';
 import {
   RedDokia,
   type RedDokiaController,
@@ -75,7 +75,7 @@ function getStatusDotStyle(status?: string): React.CSSProperties {
   return DOT_SUCCESS_STYLE;
 }
 
-const bridgedMountTab: NonNullable<RedDokiaOptions['mountTab']> = (
+const bridgedRenderTab: RedDokiaTabHandler = (
   tabEl,
   { viewId, viewSpec, isActive, close }
 ) => {
@@ -130,7 +130,7 @@ export function Step18CustomTabExample({
       showTopBar: false,
       showStatusBar: false,
       showEdgeBars: false,
-      mountTab: bridgedMountTab,
+      renderTab: bridgedRenderTab,
       ...propsRef.current,
       onReady: (ctrl: RedDokiaController) => {
         controllerRef.current = ctrl;

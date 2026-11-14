@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import type { RedDokiaOptions } from 'reddokia';
+import type { RedDokiaGroupHeaderActionsHandler } from 'reddokia';
 import {
   RedDokia,
   type RedDokiaController,
@@ -65,9 +65,10 @@ export function Step19HeaderContextMenuExample({
     let cancelled = false;
     let cleanup: (() => void) | undefined;
 
-    const mountGroupHeaderActions: NonNullable<
-      RedDokiaOptions['mountGroupHeaderActions']
-    > = (slotEl, initialProps) => {
+    const renderGroupHeaderActionsDom: RedDokiaGroupHeaderActionsHandler = (
+      slotEl,
+      initialProps
+    ) => {
       let currentProps = initialProps;
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -99,7 +100,7 @@ export function Step19HeaderContextMenuExample({
       showTopBar: false,
       showStatusBar: false,
       showEdgeBars: false,
-      mountGroupHeaderActions,
+      renderGroupHeaderActions: renderGroupHeaderActionsDom,
       ...propsRef.current,
       getTabContextMenuItems: (
         ctx: Parameters<NonNullable<RedDokiaProps['getTabContextMenuItems']>>[0]

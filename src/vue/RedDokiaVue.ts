@@ -52,6 +52,7 @@ export interface RedDokiaVueComponent {
   setup(
     props: Record<string, any>,
     ctx: {
+      slots: Record<string, ((...args: any[]) => any) | undefined>;
       expose: (exposed: RedDokiaVueExpose) => void;
       emit: (event: string, ...args: any[]) => void;
     }
@@ -161,6 +162,11 @@ const VUE_PROP_KEYS = [
   'onDuplicateView',
   'onReady',
   'getTabContextMenuItems',
+  'renderTab',
+  'renderGroupHeaderActions',
+  'renderTopBarRight',
+  'renderStatusBarRight',
+  'renderEmptyCenter',
   'mountTab',
   'mountGroupHeaderActions',
   'mountTopBarRight',
@@ -198,19 +204,22 @@ function createRedDokiaVueComponent(
   return defineComponent({
     name: componentName,
     props: VUE_PROP_KEYS,
-    emits: ['ready', 'layoutChange', 'viewResize'],
+    emits: ['ready', 'layoutChange', 'viewResize', 'renameView'],
     setup(
       props: Record<string, any>,
       {
+        slots,
         expose,
         emit,
       }: {
+        slots: Record<string, ((...args: any[]) => any) | undefined>;
         expose: (exposed: RedDokiaVueExpose) => void;
         emit: (event: string, ...args: any[]) => void;
       }
     ) {
       const containerRef = ref<HTMLElement | null>(null);
       const engineRef = shallowRef<RedDokiaEngine | null>(null);
+      const syncTick = ref(0);
       const mountedEntries = shallowRef<
         Array<{
           viewId: string;
@@ -218,6 +227,9 @@ function createRedDokiaVueComponent(
           renderProps: RedDokiaViewRenderProps;
         }>
       >([]);
+
+      const getSlot = (kebab: string, camel?: string) =>
+        slots[kebab] ?? (camel ? slots[camel] : undefined);
 
       const buildOptions = (): RedDokiaOptions => {
         return {
@@ -247,6 +259,10 @@ function createRedDokiaVueComponent(
             props.onViewResize?.(evt);
             emit('viewResize', evt);
           },
+          onRenameView: (viewId: string, newTitle: string) => {
+            props.onRenameView?.(viewId, newTitle);
+            emit('renameView', viewId, newTitle);
+          },
         };
       };
 
@@ -256,14 +272,25 @@ function createRedDokiaVueComponent(
         if (!el) return;
 
         const engine = new RedDokiaEngine(el, buildOptions(), {
+          hasRenderTab: () => Boolean(getSlot('tab')),
+          hasRenderGroupHeaderActions: () =>
+            Boolean(getSlot('group-header-actions', 'groupHeaderActions')),
+          hasRenderTopBarRight: () =>
+            Boolean(getSlot('top-bar-right', 'topBarRight')),
+          hasRenderStatusBarRight: () =>
+            Boolean(getSlot('status-bar-right', 'statusBarRight')),
+          hasRenderEmptyCenter: () =>
+            Boolean(getSlot('empty-center', 'emptyCenter')),
           onSync: () => {
             if (engineRef.value) {
               mountedEntries.value = engineRef.value.getMountedViewEntries();
+              syncTick.value += 1;
             }
           },
         });
         engineRef.value = engine;
         mountedEntries.value = engine.getMountedViewEntries();
+        syncTick.value += 1;
       });
 
       watch(
@@ -311,6 +338,8 @@ function createRedDokiaVueComponent(
       });
 
       return () => {
+        // Track syncTick so scoped slot teleports re-evaluate when layout changes
+        void syncTick.value;
         const teleports: any[] = [];
         const entries = mountedEntries.value;
         for (let i = 0; i < entries.length; i++) {
@@ -328,6 +357,88 @@ function createRedDokiaVueComponent(
                 [h(comp, entry.renderProps)]
               )
             );
+          }
+        }
+
+        const engine = engineRef.value;
+        if (engine) {
+          const tabSlot = getSlot('tab');
+          if (tabSlot) {
+            for (const { key, hostEl, props: tabProps } of engine
+              .getCustomTabSlots()
+              .values()) {
+              teleports.push(
+                h(
+                  Teleport,
+                  { to: hostEl, key: `tab:${key}` },
+                  tabSlot(tabProps)
+                )
+              );
+            }
+          }
+
+          const headerSlot = getSlot(
+            'group-header-actions',
+            'groupHeaderActions'
+          );
+          if (headerSlot) {
+            for (const { groupId, hostEl, props: headerProps } of engine
+              .getCustomHeaderSlots()
+              .values()) {
+              teleports.push(
+                h(
+                  Teleport,
+                  { to: hostEl, key: `hdr:${groupId}` },
+                  headerSlot(headerProps)
+                )
+              );
+            }
+          }
+
+          const topRightSlot = getSlot('top-bar-right', 'topBarRight');
+          if (topRightSlot) {
+            const topRightEl = engine.getCustomTopBarRightElement();
+            if (topRightEl) {
+              teleports.push(
+                h(
+                  Teleport,
+                  { to: topRightEl, key: 'topbar-right' },
+                  topRightSlot({ controller: engine.controller })
+                )
+              );
+            }
+          }
+
+          const statusRightSlot = getSlot(
+            'status-bar-right',
+            'statusBarRight'
+          );
+          if (statusRightSlot) {
+            const statusRightEl = engine.getCustomStatusBarRightElement();
+            if (statusRightEl) {
+              teleports.push(
+                h(
+                  Teleport,
+                  { to: statusRightEl, key: 'statusbar-right' },
+                  statusRightSlot({ controller: engine.controller })
+                )
+              );
+            }
+          }
+
+          const emptyCenterSlot = getSlot('empty-center', 'emptyCenter');
+          if (emptyCenterSlot) {
+            for (const [groupId, hostEl] of engine
+              .getCustomEmptyCenterSlots()
+              .entries()) {
+              teleports.push(
+                h(
+                  Teleport,
+                  { to: hostEl, key: `empty:${groupId}` },
+                  emptyCenterSlot({ controller: engine.controller })
+                )
+              );
+            }
           }
         }
 

@@ -18,8 +18,8 @@ const lastRenamed = ref('None yet — double-click a shader tab or press F2');
     </div>
     <div style="flex: 1; min-height: 0">
       <!--
-        [EN] Listens to `onRenameView` when a tab is renamed via F2, double-click, or controller API
-        [KO] F2, 더블 클릭 또는 컨트롤러 API로 탭 이름이 변경될 때 `onRenameView` 수신
+        [EN] Listens to `@rename-view` when a tab is renamed via F2, double-click, or controller API
+        [KO] F2, 더블 클릭 또는 컨트롤러 API로 탭 이름이 변경될 때 `@rename-view` 이벤트 수신
       -->
       <RedDokia
         :views="step13ViewsSchema"
@@ -27,7 +27,7 @@ const lastRenamed = ref('None yet — double-click a shader tab or press F2');
         :showTopBar="false"
         :showStatusBar="false"
         :showEdgeBars="false"
-        :onRenameView="(viewId: string, newTitle: string) => (lastRenamed = `${viewId} -> ${newTitle}`)"
+        @rename-view="(viewId: string, newTitle: string) => (lastRenamed = `${viewId} -> ${newTitle}`)"
       />
     </div>
   </div>

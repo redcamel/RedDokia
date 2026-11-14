@@ -2809,55 +2809,170 @@ export interface RedDokiaDomSlotLifecycle<TContext = RedDokiaController> {
 }
 
 /**
+ * Function signature for rendering/mounting custom controls on the right side of the top bar.
+ * @ko 상단 툴바(TopBar) 우측 영역에 커스텀 DOM 요소를 렌더링/마운트하는 함수 시그니처입니다.
+ */
+export type RedDokiaTopBarRightMountHandler = (
+  container: HTMLElement,
+  controller: RedDokiaController
+) => void | (() => void) | RedDokiaDomSlotLifecycle<RedDokiaController>;
+
+/**
+ * Unified alias for {@link RedDokiaTopBarRightMountHandler}.
+ * @ko `renderTopBarRight` 슬롯 핸들러 타입 별칭입니다.
+ */
+export type RedDokiaTopBarRightHandler = RedDokiaTopBarRightMountHandler;
+
+/**
+ * Function signature for rendering/mounting custom indicators on the right side of the status bar.
+ * @ko 하단 상태 표시줄(StatusBar) 우측 영역에 커스텀 DOM 요소를 렌더링/마운트하는 함수 시그니처입니다.
+ */
+export type RedDokiaStatusBarRightMountHandler = (
+  container: HTMLElement,
+  controller: RedDokiaController
+) => void | (() => void) | RedDokiaDomSlotLifecycle<RedDokiaController>;
+
+/**
+ * Unified alias for {@link RedDokiaStatusBarRightMountHandler}.
+ * @ko `renderStatusBarRight` 슬롯 핸들러 타입 별칭입니다.
+ */
+export type RedDokiaStatusBarRightHandler = RedDokiaStatusBarRightMountHandler;
+
+/**
+ * Function signature for rendering/mounting custom DOM into the empty center document stage.
+ * @ko 중앙 문서 영역이 비어 있을 때 커스텀 빈 화면 DOM을 렌더링/마운트하는 함수 시그니처입니다.
+ */
+export type RedDokiaEmptyCenterMountHandler = (
+  container: HTMLElement,
+  controller: RedDokiaController
+) => void | (() => void) | RedDokiaDomSlotLifecycle<RedDokiaController>;
+
+/**
+ * Unified alias for {@link RedDokiaEmptyCenterMountHandler}.
+ * @ko `renderEmptyCenter` 슬롯 핸들러 타입 별칭입니다.
+ */
+export type RedDokiaEmptyCenterHandler = RedDokiaEmptyCenterMountHandler;
+
+/**
+ * Function signature for rendering/mounting custom action buttons in each group's header bar.
+ * @ko 각 탭 그룹 헤더 우측 액션 영역에 커스텀 DOM 버튼을 렌더링/마운트하는 함수 시그니처입니다.
+ */
+export type RedDokiaGroupHeaderActionsMountHandler = (
+  container: HTMLElement,
+  props: RedDokiaGroupHeaderActionsProps
+) => void | (() => void) | RedDokiaDomSlotLifecycle<RedDokiaGroupHeaderActionsProps>;
+
+/**
+ * Unified alias for {@link RedDokiaGroupHeaderActionsMountHandler}.
+ * @ko `renderGroupHeaderActions` 슬롯 핸들러 타입 별칭입니다.
+ */
+export type RedDokiaGroupHeaderActionsHandler =
+  RedDokiaGroupHeaderActionsMountHandler;
+
+/**
+ * Function signature for customizing individual tab header DOM elements.
+ * @ko 개별 탭 헤더 내부 DOM을 커스터마이징하는 렌더/마운트 함수 시그니처입니다.
+ */
+export type RedDokiaTabMountHandler = (
+  container: HTMLElement,
+  props: Omit<RedDokiaTabRenderProps, 'defaultTab'>
+) => void | (() => void) | RedDokiaDomSlotLifecycle<Omit<RedDokiaTabRenderProps, 'defaultTab'>>;
+
+/**
+ * Unified alias for {@link RedDokiaTabMountHandler}.
+ * @ko `renderTab` 슬롯 핸들러 타입 별칭입니다.
+ */
+export type RedDokiaTabHandler = RedDokiaTabMountHandler;
+
+/**
+ * Alias for {@link RedDokiaResizeEvent}.
+ * @ko {@link RedDokiaResizeEvent}의 타입 별칭입니다.
+ */
+export type RedDokiaViewResizeEvent = RedDokiaResizeEvent;
+
+/**
  * Universal options accepted by `RedDokiaEngine`, `createRedDokia(container, options)`, and framework adapters.
  * Supports all workbench features with zero external dependencies.
  * @ko `RedDokiaEngine`, `createRedDokia(container, options)` 및 모든 프레임워크 어댑터에서 공용으로 사용하는 설정 옵션 인터페이스입니다.
  */
-export interface RedDokiaOptions extends RedDokiaProps {
+export interface RedDokiaOptions
+  extends Omit<
+    RedDokiaProps,
+    | 'renderTab'
+    | 'renderEmptyCenter'
+    | 'renderGroupHeaderActions'
+    | 'renderTopBarRight'
+    | 'renderStatusBarRight'
+  > {
   /**
-   * Optional DOM slot mounter for custom controls on the right side of the top bar.
-   * @ko 상단 툴바(TopBar) 우측 영역에 커스텀 DOM 요소를 마운트하는 콜백.
+   * Unified custom slot handler for the right side of the top bar (`(container, controller) => ...` or `({ controller }) => ...`).
+   * @ko 상단 툴바(TopBar) 우측 영역에 커스텀 요소를 렌더링하거나 마운트하는 통합 슬롯 콜백.
    */
-  mountTopBarRight?: (
-    container: HTMLElement,
-    controller: RedDokiaController
-  ) => void | (() => void) | RedDokiaDomSlotLifecycle<RedDokiaController>;
+  renderTopBarRight?:
+    | RedDokiaTopBarRightMountHandler
+    | ((props: { controller: RedDokiaController }) => any);
 
   /**
-   * Optional DOM slot mounter for custom indicators on the right side of the status bar.
-   * @ko 하단 상태 표시줄(StatusBar) 우측 영역에 커스텀 DOM 요소를 마운트하는 콜백.
+   * Unified custom slot handler for the right side of the status bar (`(container, controller) => ...` or `({ controller }) => ...`).
+   * @ko 하단 상태 표시줄(StatusBar) 우측 영역에 커스텀 요소를 렌더링하거나 마운트하는 통합 슬롯 콜백.
    */
-  mountStatusBarRight?: (
-    container: HTMLElement,
-    controller: RedDokiaController
-  ) => void | (() => void) | RedDokiaDomSlotLifecycle<RedDokiaController>;
+  renderStatusBarRight?:
+    | RedDokiaStatusBarRightMountHandler
+    | ((props: { controller: RedDokiaController }) => any);
 
   /**
-   * Optional DOM slot mounter for the empty center document stage.
-   * @ko 중앙 문서 영역이 비어 있을 때 커스텀 빈 화면 DOM을 마운트하는 콜백.
+   * Unified custom slot handler for the empty center document stage (`(container, controller) => ...` or `({ controller }) => ...`).
+   * @ko 중앙 문서 영역이 비어 있을 때 커스텀 빈 화면을 렌더링하거나 마운트하는 통합 슬롯 콜백.
    */
-  mountEmptyCenter?: (
-    container: HTMLElement,
-    controller: RedDokiaController
-  ) => void | (() => void) | RedDokiaDomSlotLifecycle<RedDokiaController>;
+  renderEmptyCenter?:
+    | RedDokiaEmptyCenterMountHandler
+    | ((props: RedDokiaEmptyCenterRenderProps) => any);
 
   /**
-   * Optional DOM slot mounter for custom action buttons in each group's header bar.
-   * @ko 각 탭 그룹 헤더 우측 액션 영역에 커스텀 DOM 버튼을 마운트하는 콜백.
+   * Unified custom slot handler for group header actions (`(container, props) => ...` or `(props) => ...`).
+   * @ko 각 탭 그룹 헤더 우측 액션 영역에 커스텀 버튼을 렌더링하거나 마운트하는 통합 슬롯 콜백.
    */
-  mountGroupHeaderActions?: (
-    container: HTMLElement,
-    props: RedDokiaGroupHeaderActionsProps
-  ) => void | (() => void) | RedDokiaDomSlotLifecycle<RedDokiaGroupHeaderActionsProps>;
+  renderGroupHeaderActions?:
+    | RedDokiaGroupHeaderActionsMountHandler
+    | ((props: RedDokiaGroupHeaderRenderProps) => any);
 
   /**
-   * Optional DOM slot mounter for customizing individual tab header elements.
-   * @ko 개별 탭 헤더 내부 DOM을 커스터마이징하는 마운트 콜백.
+   * Unified custom slot handler for individual tab headers (`(container, props) => ...` or `(props) => ...`).
+   * @ko 개별 탭 헤더 내부를 커스텀 렌더링하거나 마운트하는 통합 슬롯 콜백.
    */
-  mountTab?: (
-    container: HTMLElement,
-    props: Omit<RedDokiaTabRenderProps, 'defaultTab'>
-  ) => void | (() => void) | RedDokiaDomSlotLifecycle<Omit<RedDokiaTabRenderProps, 'defaultTab'>>;
+  renderTab?:
+    | RedDokiaTabMountHandler
+    | ((props: RedDokiaTabRenderProps) => any);
+
+  /**
+   * Optional DOM slot mounter for custom controls on the right side of the top bar (alias of `renderTopBarRight`).
+   * @ko 상단 툴바(TopBar) 우측 영역에 커스텀 DOM 요소를 마운트하는 콜백 (`renderTopBarRight` 별칭).
+   */
+  mountTopBarRight?: RedDokiaTopBarRightMountHandler;
+
+  /**
+   * Optional DOM slot mounter for custom indicators on the right side of the status bar (alias of `renderStatusBarRight`).
+   * @ko 하단 상태 표시줄(StatusBar) 우측 영역에 커스텀 DOM 요소를 마운트하는 콜백 (`renderStatusBarRight` 별칭).
+   */
+  mountStatusBarRight?: RedDokiaStatusBarRightMountHandler;
+
+  /**
+   * Optional DOM slot mounter for the empty center document stage (alias of `renderEmptyCenter`).
+   * @ko 중앙 문서 영역이 비어 있을 때 커스텀 빈 화면 DOM을 마운트하는 콜백 (`renderEmptyCenter` 별칭).
+   */
+  mountEmptyCenter?: RedDokiaEmptyCenterMountHandler;
+
+  /**
+   * Optional DOM slot mounter for custom action buttons in each group's header bar (alias of `renderGroupHeaderActions`).
+   * @ko 각 탭 그룹 헤더 우측 액션 영역에 커스텀 DOM 버튼을 마운트하는 콜백 (`renderGroupHeaderActions` 별칭).
+   */
+  mountGroupHeaderActions?: RedDokiaGroupHeaderActionsMountHandler;
+
+  /**
+   * Optional DOM slot mounter for customizing individual tab header elements (alias of `renderTab`).
+   * @ko 개별 탭 헤더 내부 DOM을 커스터마이징하는 마운트 콜백 (`renderTab` 별칭).
+   */
+  mountTab?: RedDokiaTabMountHandler;
 }
 
 /**

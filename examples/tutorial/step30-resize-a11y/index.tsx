@@ -5,7 +5,8 @@ import {
   type RedDokiaProps,
 } from 'reddokia/react';
 import { step30LayoutSchema } from './layoutSchema';
-import { writeResizeStreamDom } from './frameworks/react/RszStreamMonitorPanel';
+import { writeResizeStreamDom as writeReactStreamDom } from './frameworks/react/RszStreamMonitorPanel';
+import { writeResizeStreamDom as writeVanillaStreamDom } from './frameworks/vanilla/RszStreamMonitorPanel';
 import { step30ViewsSchema as step30ReactViewsSchema } from './frameworks/react/viewsSchema';
 
 export type Step30TargetFramework = 'react' | 'vue' | 'svelte' | 'vanilla';
@@ -65,7 +66,7 @@ export function Step30ResizeA11yExample({
       onViewResize: (
         evt: Parameters<NonNullable<RedDokiaProps['onViewResize']>>[0]
       ) => {
-        writeResizeStreamDom(evt.viewId, evt.width, evt.height);
+        writeVanillaStreamDom(evt.viewId, evt.width, evt.height);
         propsRef.current.onViewResize?.(evt);
       },
     });
@@ -133,7 +134,7 @@ export function Step30ResizeA11yExample({
         showEdgeBars={false}
         {...props}
         onViewResize={event => {
-          writeResizeStreamDom(event.viewId, event.width, event.height);
+          writeReactStreamDom(event.viewId, event.width, event.height);
           props.onViewResize?.(event);
         }}
       />

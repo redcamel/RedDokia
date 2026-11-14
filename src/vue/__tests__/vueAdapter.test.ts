@@ -97,7 +97,9 @@ describe('reddokia/vue official adapter', () => {
       expect(code).not.toMatch(/lucide-react/);
       expect(code).toMatch(/from\s+['"]vue['"]/);
       // Verify no TDZ reference inside `onSync` callback
-      expect(code).toMatch(/onSync:\s*\(\)\s*=>\s*\{\s*f\.value\s*&&/);
+      expect(code).toMatch(
+        /onSync:\s*\(\)\s*=>\s*\{\s*[A-Za-z_$][\w$]*\.value\s*&&/
+      );
     }
   });
 });

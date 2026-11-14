@@ -1,42 +1,15 @@
 <script setup lang="ts">
 /**
- * [EN] Mounts the full workbench shell with TopBar, StatusBar, and custom right slots in Vue 3.
- * [KO] Vue 3 환경에서 내장 TopBar·StatusBar 및 우측 커스텀 액션 슬롯을 갖춘 풀 워크벤치 쉘을 렌더링합니다.
+ * [EN] Mounts the full workbench shell with TopBar, StatusBar, and custom `#top-bar-right` / `#status-bar-right` slots in Vue 3.
+ * [KO] Vue 3 환경에서 내장 TopBar·StatusBar 및 `#top-bar-right` / `#status-bar-right` 슬롯을 갖춘 풀 워크벤치 쉘을 렌더링합니다.
  */
-import type { RedDokiaController } from 'reddokia';
+import { ref } from 'vue';
 import { RedDokia } from 'reddokia/vue';
 import { step09LayoutSchema } from './layoutSchema';
 import { step09ViewsSchema } from './viewsSchema';
 import '../../../panelStyles.css';
 
-// [EN] Custom actions mounted into the right side of the TopBar
-// [KO] 상단 TopBar 우측 끝에 마운트되는 커스텀 액션 버튼
-const mountTopBarRight = (
-  container: HTMLElement,
-  controller: RedDokiaController
-) => {
-  let deploys = 1;
-  container.innerHTML = `
-    <div style="display: flex; align-items: center; gap: 8px; margin-right: 6px;">
-      <button type="button" class="rd-panel-btn" style="min-height: 30px; padding: 5px 12px;" data-zen>Zen</button>
-      <button type="button" class="rd-panel-btn rd-panel-btn--primary" style="min-height: 30px; padding: 5px 12px;" data-deploy>Deploy #1</button>
-    </div>
-  `;
-  const deployBtn = container.querySelector('[data-deploy]')!;
-  container.querySelector('[data-zen]')!.addEventListener('click', () => {
-    controller.toggleMaximizeGroup('chrome-center');
-  });
-  deployBtn.addEventListener('click', () => {
-    deploys += 1;
-    deployBtn.textContent = `Deploy #${deploys}`;
-  });
-};
-
-// [EN] Custom status indicator mounted into the right side of the StatusBar
-// [KO] 하단 StatusBar 우측 끝에 마운트되는 커스텀 상태 배지
-const mountStatusBarRight = (container: HTMLElement) => {
-  container.innerHTML = `<span class="rd-panel-badge rd-panel-badge--teal" style="min-height: 22px; padding: 2px 10px;">FPS: 120 · Branch: main</span>`;
-};
+const deploys = ref(1);
 </script>
 
 <template>
@@ -47,7 +20,43 @@ const mountStatusBarRight = (container: HTMLElement) => {
     :showStatusBar="true"
     title="RedDokia Cloud Studio"
     logoText="CS"
-    :mountTopBarRight="mountTopBarRight"
-    :mountStatusBarRight="mountStatusBarRight"
-  />
+  >
+    <!--
+      [EN] Custom actions injected into the right side of the TopBar via `#top-bar-right`
+      [KO] `#top-bar-right` 슬롯으로 상단 TopBar 우측 끝에 주입되는 커스텀 액션 버튼
+    -->
+    <template #top-bar-right="{ controller }">
+      <div style="display: flex; align-items: center; gap: 8px; margin-right: 6px">
+        <button
+          type="button"
+          class="rd-panel-btn"
+          style="min-height: 30px; padding: 5px 12px"
+          @click="controller.toggleMaximizeGroup('chrome-center')"
+        >
+          Zen
+        </button>
+        <button
+          type="button"
+          class="rd-panel-btn rd-panel-btn--primary"
+          style="min-height: 30px; padding: 5px 12px"
+          @click="deploys += 1"
+        >
+          Deploy #{{ deploys }}
+        </button>
+      </div>
+    </template>
+
+    <!--
+      [EN] Custom status indicator injected into the right side of the StatusBar via `#status-bar-right`
+      [KO] `#status-bar-right` 슬롯으로 하단 StatusBar 우측 끝에 주입되는 커스텀 상태 배지
+    -->
+    <template #status-bar-right>
+      <span
+        class="rd-panel-badge rd-panel-badge--teal"
+        style="min-height: 22px; padding: 2px 10px"
+      >
+        FPS: 120 · Branch: main
+      </span>
+    </template>
+  </RedDokia>
 </template>

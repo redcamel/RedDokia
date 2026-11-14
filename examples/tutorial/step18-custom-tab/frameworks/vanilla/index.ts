@@ -7,8 +7,8 @@ import { step18ViewsSchema } from './viewsSchema';
 const container = document.getElementById('app')!;
 
 /**
- * [EN] Mounts the Custom Tab Renderer workspace directly into `container` via `mountTab`.
- * [KO] `mountTab`으로 커스텀 탭 헤더를 구성하여 워크스페이스를 `container`에 직접 마운트합니다.
+ * [EN] Mounts the Custom Tab Renderer workspace directly into `container` via `renderTab`.
+ * [KO] `renderTab`으로 커스텀 탭 헤더를 구성하여 워크스페이스를 `container`에 직접 마운트합니다.
  */
 export const instance = createRedDokia(container, {
   views: step18ViewsSchema,
@@ -16,7 +16,7 @@ export const instance = createRedDokia(container, {
   showTopBar: false,
   showStatusBar: false,
   showEdgeBars: false,
-  mountTab: (tabEl, { viewId, viewSpec, isActive, close }) => {
+  renderTab: (tabEl, { viewId, viewSpec, isActive, close }) => {
     const status = String(viewSpec?.params?.status ?? 'healthy');
     const latency = String(viewSpec?.params?.latency ?? '');
     const dotColor =

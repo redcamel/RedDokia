@@ -9,7 +9,7 @@ let seq = 2;
 
 /**
  * [EN] Mounts the Group Header Actions & Tab Context Menu workspace directly into `container`.
- * [KO] 그룹 헤더 액션 및 탭 컨텍스트 메뉴 확장을 구성하여 `container`에 직접 마운트합니다.
+ * [KO] 그룹 헤더 액션(`renderGroupHeaderActions`) 및 탭 컨텍스트 메뉴 확장을 구성하여 `container`에 직접 마운트합니다.
  */
 export const instance = createRedDokia(container, {
   views: step19ViewsSchema,
@@ -17,7 +17,7 @@ export const instance = createRedDokia(container, {
   showTopBar: false,
   showStatusBar: false,
   showEdgeBars: false,
-  mountGroupHeaderActions: (slotEl, initialProps) => {
+  renderGroupHeaderActions: (slotEl, initialProps) => {
     let currentProps = initialProps;
     const btn = document.createElement('button');
     btn.type = 'button';

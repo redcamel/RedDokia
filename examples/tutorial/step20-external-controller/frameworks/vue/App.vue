@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * [EN] Mounts an external host toolbar above `<RedDokia />` in Vue 3 and controls it via `onReady(controller)`.
- * [KO] Vue 3 환경에서 `<RedDokia />` 상단 외부 툴바와 `onReady(controller)` 핸들을 연결합니다.
+ * [EN] Mounts an external host toolbar above `<RedDokia />` in Vue 3 and controls it via `@ready`.
+ * [KO] Vue 3 환경에서 `<RedDokia />` 상단 외부 툴바와 `@ready` 컨트롤러 핸들을 연결합니다.
  */
 import { ref } from 'vue';
 import type { RedDokiaController, RedDokiaLayoutState } from 'reddokia';
@@ -46,8 +46,8 @@ function handleLayoutChange(state: RedDokiaLayoutState) {
         :showTopBar="false"
         :showStatusBar="false"
         :showEdgeBars="false"
-        :onReady="handleReady"
-        :onLayoutChange="handleLayoutChange"
+        @ready="handleReady"
+        @layout-change="handleLayoutChange"
       />
     </div>
   </div>

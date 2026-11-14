@@ -71,7 +71,7 @@ const presetBtnActiveStyle = {
     </div>
 
     <div class="rd-panel-body">
-      Each tab header is customized via renderTab / mountTab, injecting a live health dot, latency pill, and active gradient underline. Click below to mutate viewSpec.params in real time:
+      Each tab header is customized via the #tab scoped slot, injecting a live health dot, latency pill, and active gradient underline. Click below to mutate viewSpec.params in real time:
     </div>
 
     <div class="rd-panel-row">

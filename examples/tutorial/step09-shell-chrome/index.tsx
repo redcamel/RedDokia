@@ -68,7 +68,7 @@ const STATUS_BADGE_STYLE: React.CSSProperties = {
   border: '1px solid var(--rd-border)',
 };
 
-const mountTopBarRightDom = (
+const renderTopBarRightDom = (
   slotEl: HTMLElement,
   controller: RedDokiaController
 ) => {
@@ -89,7 +89,7 @@ const mountTopBarRightDom = (
   });
 };
 
-const mountStatusBarRightDom = (slotEl: HTMLElement) => {
+const renderStatusBarRightDom = (slotEl: HTMLElement) => {
   slotEl.innerHTML = `<span class="rd-panel-badge rd-panel-badge--teal" style="min-height: 22px; padding: 2px 10px;">FPS: 120 · Branch: main</span>`;
 };
 
@@ -124,8 +124,8 @@ export function Step09ShellChromeExample({
       showStatusBar: true,
       title: 'RedDokia Cloud Studio',
       logoText: 'CS',
-      mountTopBarRight: mountTopBarRightDom,
-      mountStatusBarRight: mountStatusBarRightDom,
+      renderTopBarRight: renderTopBarRightDom,
+      renderStatusBarRight: renderStatusBarRightDom,
       ...propsRef.current,
       onReady: (ctrl: RedDokiaController) => {
         controllerRef.current = ctrl;

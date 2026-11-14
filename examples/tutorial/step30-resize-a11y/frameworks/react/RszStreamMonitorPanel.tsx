@@ -23,10 +23,6 @@ export function writeResizeStreamDom(
   if (streamSpanEl !== null) {
     streamSpanEl.textContent = text;
   }
-  const domSpan = document.querySelector<HTMLSpanElement>('[data-rsz-stream]');
-  if (domSpan !== null && domSpan !== streamSpanEl) {
-    domSpan.textContent = text;
-  }
 }
 
 const streamSpanStyle: React.CSSProperties = {

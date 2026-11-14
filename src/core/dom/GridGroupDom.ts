@@ -15,6 +15,7 @@ import type { DockDragManager } from '../interactions/DockDragManager';
 import type { DrawerResizeManager } from '../interactions/DrawerResizeManager';
 import {
   type CustomIconBridge,
+  invokeDomSlotHandler,
   renderIconIntoDom,
   safeMoveElement,
   scrollActiveTabIntoView,
@@ -512,6 +513,12 @@ export class GridGroupDom {
       };
 
       const existingInput = tabDiv.querySelector('.rd-tab-rename-input');
+      const tabSlotFn =
+        (!options.hasCustomRenderTab &&
+        typeof this.store.options.renderTab === 'function'
+          ? (this.store.options.renderTab as any)
+          : undefined) ?? this.store.options.mountTab;
+
       if (isRenamingThis && existingInput) {
         // Preserve active rename input focus
       } else if (options.hasCustomRenderTab && !isRenamingThis) {
@@ -522,9 +529,14 @@ export class GridGroupDom {
           hostEl: tabDiv,
           props: tabPropsBase,
         });
-      } else if (this.store.options.mountTab && !isRenamingThis) {
+      } else if (tabSlotFn && !isRenamingThis) {
         tabDiv.innerHTML = '';
-        const res = this.store.options.mountTab(tabDiv, tabPropsBase);
+        const res = invokeDomSlotHandler(
+          tabSlotFn,
+          tabDiv,
+          tabPropsBase,
+          tabPropsBase
+        );
         if (typeof res === 'function') {
           this.tabSlotCleanups.push(res);
         } else if (res && typeof res === 'object' && res.unmount) {
@@ -609,15 +621,23 @@ export class GridGroupDom {
         entry.emptyCenterEl.className = 'rd-empty-center';
         entry.bodyEl.appendChild(entry.emptyCenterEl);
       }
+      const emptyCenterSlotFn =
+        (!options.hasCustomRenderEmptyCenter &&
+        typeof this.store.options.renderEmptyCenter === 'function'
+          ? (this.store.options.renderEmptyCenter as any)
+          : undefined) ?? this.store.options.mountEmptyCenter;
+
       if (options.hasCustomRenderEmptyCenter) {
         entry.emptyCenterEl.innerHTML = '';
         this.customEmptyCenterSlots.set(groupId, entry.emptyCenterEl);
-      } else if (this.store.options.mountEmptyCenter) {
+      } else if (emptyCenterSlotFn) {
         if (!entry.customEmptyCleanup && !entry.customEmptyUpdate) {
           entry.emptyCenterEl.innerHTML = '';
-          const res = this.store.options.mountEmptyCenter(
+          const res = invokeDomSlotHandler(
+            emptyCenterSlotFn,
             entry.emptyCenterEl,
-            this.store.controller
+            this.store.controller,
+            { controller: this.store.controller }
           );
           if (typeof res === 'function') {
             entry.customEmptyCleanup = res;
@@ -910,6 +930,12 @@ export class GridGroupDom {
       controller: this.store.controller,
     };
 
+    const headerSlotFn =
+      (!hasCustomRenderGroupHeaderActions &&
+      typeof this.store.options.renderGroupHeaderActions === 'function'
+        ? (this.store.options.renderGroupHeaderActions as any)
+        : undefined) ?? this.store.options.mountGroupHeaderActions;
+
     if (hasCustomRenderGroupHeaderActions) {
       const slotSpan = document.createElement('span');
       slotSpan.style.display = 'inline-flex';
@@ -921,14 +947,16 @@ export class GridGroupDom {
         hostEl: slotSpan,
         props: headerProps,
       });
-    } else if (this.store.options.mountGroupHeaderActions) {
+    } else if (headerSlotFn) {
       if (!entry.customHeaderSlotEl) {
         entry.customHeaderSlotEl = document.createElement('span');
         entry.customHeaderSlotEl.style.display = 'inline-flex';
         entry.customHeaderSlotEl.style.alignItems = 'center';
         entry.customHeaderSlotEl.style.gap = '2px';
-        const res = this.store.options.mountGroupHeaderActions(
+        const res = invokeDomSlotHandler(
+          headerSlotFn,
           entry.customHeaderSlotEl,
+          headerProps,
           headerProps
         );
         if (typeof res === 'function') {
