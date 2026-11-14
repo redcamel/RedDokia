@@ -95,7 +95,7 @@ export function App() {
   const [telemetryOpen, setTelemetryOpen] = useState(false);
   const [pgLang, setPgLang] = useState<PlaygroundLang>(getInitialLang);
   const [activeFramework, setActiveFramework] =
-    useState<PlaygroundFramework>('vanilla');
+    useState<PlaygroundFramework>('react');
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
   const [resetNonce, setResetNonce] = useState(0);

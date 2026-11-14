@@ -165,7 +165,11 @@ export const TutorialGuideBanner: React.FC<TutorialGuideBannerProps> = ({
             role="tab"
             aria-selected={activeFramework === fw}
             onClick={() => onSelectFramework(fw)}
-            title={`Run live with reddokia/${fw}`}
+            title={
+              fw === 'vanilla'
+                ? 'Run live with reddokia'
+                : `Run live with reddokia/${fw}`
+            }
             className={`pg-fw-btn ${
               activeFramework === fw ? 'pg-fw-btn-active' : ''
             }`}
