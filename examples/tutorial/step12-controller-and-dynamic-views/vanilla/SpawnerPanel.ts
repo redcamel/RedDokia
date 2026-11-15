@@ -2,7 +2,6 @@ import type {
   RedDokiaViewMountHandler,
   RedDokiaViewRenderProps,
 } from 'reddokia';
-import '../../panelStyles.css';
 
 /**
  * [EN] Pure DOM spawner panel opening parameterized tabs via `controller.openView(id, { templateId, params })`.
@@ -13,22 +12,17 @@ const SpawnerPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   let seq = 2;
 
   container.innerHTML = `
-    <div class="rd-panel-root">
-      <div class="rd-panel-title rd-panel-title--teal">Step 12 · Controller &amp; Dynamic Views</div>
-      <div class="rd-panel-body">
-        Clone <code class="rd-panel-inline-code">entity-template</code> with custom
-        <code class="rd-panel-inline-code">params</code> or drive group focus:
-      </div>
-      <button type="button" class="rd-panel-btn rd-panel-btn--primary" data-dragon>
-        + Open "Dragon Boss" (HP 950)
-      </button>
-      <button type="button" class="rd-panel-btn" data-spawn></button>
-      <div class="rd-panel-row">
-        <button type="button" class="rd-panel-btn" data-focus-right>Focus Right →</button>
-        <button type="button" class="rd-panel-btn" data-max-center>Maximize Center</button>
-      </div>
-      <div class="rd-panel-mono-card">
-        runtimeViews: <strong data-count>0</strong>
+    <div style="padding: 20px">
+      <h3>Entity Spawner</h3>
+      <ul>
+        <li>Clone <code>entity-template</code> with custom <code>params</code> via <code>openView()</code></li>
+        <li>Active runtime views: <strong data-count>0</strong></li>
+      </ul>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap">
+        <button type="button" data-dragon>+ Open "Dragon Boss" (HP 950)</button>
+        <button type="button" data-spawn></button>
+        <button type="button" data-focus-right>Focus Right →</button>
+        <button type="button" data-max-center>Maximize Center</button>
       </div>
     </div>
   `;

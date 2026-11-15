@@ -1,6 +1,4 @@
-import React from 'react';
 import type { RedDokiaViewRenderProps } from 'reddokia';
-import '../../panelStyles.css';
 
 let streamSpanEl: HTMLSpanElement | null = null;
 let resizeTickCount = 0;
@@ -25,12 +23,6 @@ export function writeResizeStreamDom(
   }
 }
 
-const streamSpanStyle: React.CSSProperties = {
-  color: 'var(--rd-accent)',
-  fontWeight: 700,
-  fontSize: 13,
-};
-
 /**
  * [EN] Center viewport panel displaying live 120fps `onViewResize` telemetry and responsive sidebar controls.
  * [KO] 중앙 뷰포트에서 실시간 `onViewResize` 픽셀 좌표 스트림과 반응형 사이드바 토글을 시연하는 패널입니다.
@@ -41,18 +33,15 @@ export default function ResizeStreamPanel({
   controller,
 }: RedDokiaViewRenderProps) {
   return (
-    <div className="rd-panel-root">
-      <div className="rd-panel-title rd-panel-title--teal">
-        Step 16 · Responsive Collapse &amp; Live Resize
-      </div>
-      <div className="rd-panel-mono-card">
-        Live <code className="rd-panel-inline-code">onViewResize</code> Stream:
-        <br />
-        <span ref={bindStreamSpan} data-rsz-stream style={streamSpanStyle}>
-          Drag any splitter or resize the browser window...
-        </span>
-      </div>
-      <ul className="rd-panel-list">
+    <div style={{ padding: 20 }}>
+      <h3>Live Resize Viewport</h3>
+      <ul>
+        <li>
+          Live <code>onViewResize</code> stream:{' '}
+          <strong ref={bindStreamSpan} data-rsz-stream>
+            Drag any splitter or resize the browser window...
+          </strong>
+        </li>
         <li>
           Committed center size:{' '}
           <strong>
@@ -60,31 +49,15 @@ export default function ResizeStreamPanel({
           </strong>
         </li>
         <li>
-          <code className="rd-panel-inline-code">
-            rightCollapseWidth: 920
-          </code>{' '}
-          — Right sidebar folds first below 920px
-        </li>
-        <li>
-          <code className="rd-panel-inline-code">
-            leftCollapseWidth: 680
-          </code>{' '}
-          — Left sidebar folds below 680px
+          <code>responsiveCollapse</code> folds <code>right</code> (&lt;920px)
+          then <code>left</code> (&lt;680px)
         </li>
       </ul>
-      <div className="rd-panel-row">
-        <button
-          type="button"
-          className="rd-panel-btn"
-          onClick={() => controller.toggleLeftColumn()}
-        >
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <button type="button" onClick={() => controller.toggleLeftColumn()}>
           Toggle Left Sidebar
         </button>
-        <button
-          type="button"
-          className="rd-panel-btn"
-          onClick={() => controller.toggleRightColumn()}
-        >
+        <button type="button" onClick={() => controller.toggleRightColumn()}>
           Toggle Right Sidebar
         </button>
       </div>

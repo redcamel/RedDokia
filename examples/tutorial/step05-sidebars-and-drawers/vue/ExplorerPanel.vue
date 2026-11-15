@@ -1,26 +1,20 @@
 <script setup lang="ts">
 import type { RedDokiaViewRenderProps } from 'reddokia';
-import '../../panelStyles.css';
 
-// [EN] Receives live `width` and `height` props via `<Teleport>` portal
-// [KO] `<Teleport>` 포털을 통해 실시간 크기(`width`, `height`)를 주입받습니다
 defineProps<RedDokiaViewRenderProps>();
 </script>
 
 <template>
-  <div class="rd-panel-root rd-panel-root--between">
-    <div>
-      <div>
-        <span class="rd-panel-badge rd-panel-badge--teal">
-          PUSH SIDEBAR · left-top
-        </span>
-      </div>
-      <h4 class="rd-panel-title rd-panel-title--spaced">
-        Explorer ({{ Math.round(width) }} × {{ Math.round(height) }}px)
-      </h4>
-      <p class="rd-panel-body">
-        Collapsing or expanding this sidebar via the left EdgeBar rail resizes the main editor grid.
-      </p>
-    </div>
+  <!--
+    [EN] Left push sidebar panel ('explorer') docked in the `left-top` EdgeSlot.
+    [KO] `left-top` 슬롯에 배치되어 중앙 에디터 영역을 밀어내며 열리는 좌측 사이드바 패널입니다.
+  -->
+  <div style="padding: 20px">
+    <h3>Explorer</h3>
+    <ul>
+      <li>Slot: <code>left-top</code> (Push Sidebar)</li>
+      <li>Size: {{ Math.round(width) }} × {{ Math.round(height) }}px</li>
+      <li>Toggling via the left EdgeBar rail resizes the center grid</li>
+    </ul>
   </div>
 </template>

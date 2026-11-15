@@ -1,5 +1,4 @@
 import type { RedDokiaViewRenderProps } from 'reddokia';
-import '../../panelStyles.css';
 
 /**
  * [EN] Inspector panel displaying active group focus and providing quick navigation back to the center stage.
@@ -13,20 +12,22 @@ export default function InspectorPanel({
   const isActive = layoutState.activeGroupId === groupId;
 
   return (
-    <div className="rd-panel-root">
-      <strong className="rd-panel-subheading">Inspector Panel</strong>
-      <div className="rd-panel-mono-card">
-        activeGroupId: <strong>{layoutState.activeGroupId}</strong>
-        <br />
-        focused: <strong>{isActive ? 'YES' : 'NO'}</strong>
-      </div>
-      <div className="rd-panel-body">
-        Use the external <code className="rd-panel-inline-code">&lt;header&gt;</code> toolbar or{' '}
-        <code className="rd-panel-inline-code">focusAdjacentGroup()</code> to move focus across columns.
-      </div>
+    <div style={{ padding: 20 }}>
+      <h3>Inspector Panel</h3>
+      <ul>
+        <li>
+          <code>activeGroupId</code>: <strong>{layoutState.activeGroupId}</strong>
+        </li>
+        <li>
+          Group focused: <strong>{isActive ? 'YES' : 'NO'}</strong>
+        </li>
+        <li>
+          Use the external <code>&lt;header&gt;</code> toolbar or{' '}
+          <code>focusAdjacentGroup()</code> to move focus across columns
+        </li>
+      </ul>
       <button
         type="button"
-        className="rd-panel-btn"
         onClick={() => controller.focusAdjacentGroup('left')}
       >
         ← Focus Left Group

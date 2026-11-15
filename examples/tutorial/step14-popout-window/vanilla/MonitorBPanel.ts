@@ -1,5 +1,4 @@
 import type { RedDokiaViewMountHandler } from 'reddokia';
-import '../../panelStyles.css';
 
 /**
  * [EN] Pure DOM secondary Monitor B panel included during group popout.
@@ -7,11 +6,11 @@ import '../../panelStyles.css';
  */
 const MonitorBPanel: RedDokiaViewMountHandler = container => {
   container.innerHTML = `
-    <div class="rd-panel-root">
-      <strong class="rd-panel-subheading">Monitor B · Secondary Feed</strong>
-      <div class="rd-panel-body">
-        Included when <code class="rd-panel-inline-code">popoutGroup('right')</code> launches a multi-tab OS popout window.
-      </div>
+    <div style="padding: 20px">
+      <h3>Monitor B · Secondary Feed</h3>
+      <ul>
+        <li>Included when <code>popoutGroup('right')</code> launches a multi-tab OS popout window</li>
+      </ul>
     </div>
   `;
 };

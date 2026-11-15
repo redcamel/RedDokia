@@ -1,8 +1,7 @@
 import type { RedDokiaViewMountHandler } from 'reddokia';
-import '../../panelStyles.css';
 
 /**
- * [EN] Pure DOM panel mount handler for the main ShellApp editor ('editor').
+ * [EN] Main editor panel ('editor') demonstrating runtime theme & locale switching alongside custom TopBar and StatusBar slots.
  * [KO] 메인 에디터 패널('editor')의 순수 DOM 마운트 핸들러입니다.
  */
 const EditorPanel: RedDokiaViewMountHandler = (
@@ -13,25 +12,15 @@ const EditorPanel: RedDokiaViewMountHandler = (
   let nextLocale: 'ko' | 'en' = controller.getLocale() === 'ko' ? 'en' : 'ko';
 
   container.innerHTML = `
-    <div class="rd-panel-root rd-panel-root--between">
-      <div>
-        <div>
-          <span class="rd-panel-badge rd-panel-badge--accent">TOPBAR &amp; STATUSBAR SLOTS</span>
-        </div>
-        <h4 class="rd-panel-title rd-panel-title--spaced" data-title>
-          ShellApp.tsx (${Math.round(width)} × ${Math.round(height)}px)
-        </h4>
-        <p class="rd-panel-body">
-          Inspect the custom <code class="rd-panel-inline-code">logoText="RD"</code>, TopBar right actions, and StatusBar telemetry badge below.
-        </p>
-      </div>
-      <div class="rd-panel-row">
-        <button type="button" class="rd-panel-btn" data-theme>
-          Switch to ${nextTheme} theme
-        </button>
-        <button type="button" class="rd-panel-btn" data-locale>
-          Locale: ${controller.getLocale().toUpperCase()} → ${nextLocale.toUpperCase()}
-        </button>
+    <div style="padding: 20px">
+      <h3 data-title>ShellApp.tsx (${Math.round(width)} × ${Math.round(height)}px)</h3>
+      <ul>
+        <li><code>showTopBar</code> &amp; <code>showStatusBar</code> enable built-in workbench bars</li>
+        <li><code>renderTopBarRight</code> &amp; <code>renderStatusBarRight</code> inject custom host actions and status items</li>
+      </ul>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap">
+        <button type="button" data-theme>Switch to ${nextTheme} theme</button>
+        <button type="button" data-locale>Locale: ${controller.getLocale().toUpperCase()} → ${nextLocale.toUpperCase()}</button>
       </div>
     </div>
   `;

@@ -1,18 +1,21 @@
 <script lang="ts">
   import type { RedDokiaViewRenderProps } from 'reddokia';
-  import '../../panelStyles.css';
 
   let { viewId, viewSpec, width, height }: RedDokiaViewRenderProps = $props();
 </script>
 
-<div class="rd-panel-root">
-  <strong class="rd-panel-subheading">{viewSpec?.title ?? viewId}</strong>
-  <div class="rd-panel-mono-card">
-    {Math.round(width)} × {Math.round(height)} px
-  </div>
-  <div class="rd-panel-body">
-    {viewId === 'left-sidebar'
-      ? 'Auto-collapses when viewport width drops below 680px.'
-      : 'Auto-collapses first when viewport width drops below 920px.'}
-  </div>
+<div style="padding: 20px">
+  <h3>{viewSpec?.title ?? viewId}</h3>
+  <ul>
+    <li>
+      Size: <strong>{Math.round(width)} × {Math.round(height)} px</strong>
+    </li>
+    {#if viewId === 'left-sidebar'}
+      <li>Auto-collapses when viewport width drops below <code>680px</code></li>
+    {:else}
+      <li>
+        Auto-collapses first when viewport width drops below <code>920px</code>
+      </li>
+    {/if}
+  </ul>
 </div>

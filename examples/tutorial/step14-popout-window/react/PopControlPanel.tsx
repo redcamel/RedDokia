@@ -1,5 +1,4 @@
 import type { RedDokiaViewRenderProps } from 'reddokia';
-import '../../panelStyles.css';
 
 /**
  * [EN] Control deck panel ('control') demonstrating OS window popout and dock-back APIs (`popoutView`, `popoutGroup`, `dockBackPopoutView`).
@@ -11,42 +10,41 @@ export default function PopControlPanel({
   const popoutIds = controller.getPopoutViewIds();
 
   return (
-    <div className="rd-panel-root">
-      <div className="rd-panel-title rd-panel-title--teal">
-        Step 14 · Multi-Monitor Popout Window
-      </div>
-      <div className="rd-panel-body">
-        Detach tabs or groups into native OS browser windows via{' '}
-        <code className="rd-panel-inline-code">window.open</code> while preserving component state:
-      </div>
-      <button
-        type="button"
-        className="rd-panel-btn rd-panel-btn--primary"
-        onClick={() =>
-          controller.popoutView('monitor-a', { width: 540, height: 380 })
-        }
-      >
-        popoutView(&apos;monitor-a&apos;, &#123; width: 540, height: 380 &#125;)
-      </button>
-      <button
-        type="button"
-        className="rd-panel-btn"
-        onClick={() =>
-          controller.popoutGroup('right', { width: 620, height: 420 })
-        }
-      >
-        popoutGroup(&apos;right&apos;, &#123; width: 620, height: 420 &#125;)
-      </button>
-      <button
-        type="button"
-        className="rd-panel-btn"
-        onClick={() => controller.dockBackPopoutView('monitor-a')}
-      >
-        dockBackPopoutView(&apos;monitor-a&apos;)
-      </button>
-      <div className="rd-panel-mono-card">
-        Popped-out views: [
-        {popoutIds.length > 0 ? popoutIds.join(', ') : 'none'}]
+    <div style={{ padding: 20 }}>
+      <h3>Popout Window Control</h3>
+      <ul>
+        <li>
+          Detach tabs or groups into native OS browser windows via{' '}
+          <code>window.open</code> while preserving component state
+        </li>
+        <li>
+          Popped-out views:{' '}
+          <strong>[{popoutIds.length > 0 ? popoutIds.join(', ') : 'none'}]</strong>
+        </li>
+      </ul>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <button
+          type="button"
+          onClick={() =>
+            controller.popoutView('monitor-a', { width: 540, height: 380 })
+          }
+        >
+          popoutView(&apos;monitor-a&apos;, &#123; width: 540, height: 380 &#125;)
+        </button>
+        <button
+          type="button"
+          onClick={() =>
+            controller.popoutGroup('right', { width: 620, height: 420 })
+          }
+        >
+          popoutGroup(&apos;right&apos;, &#123; width: 620, height: 420 &#125;)
+        </button>
+        <button
+          type="button"
+          onClick={() => controller.dockBackPopoutView('monitor-a')}
+        >
+          dockBackPopoutView(&apos;monitor-a&apos;)
+        </button>
       </div>
     </div>
   );

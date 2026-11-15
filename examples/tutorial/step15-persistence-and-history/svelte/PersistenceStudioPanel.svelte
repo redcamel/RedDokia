@@ -1,6 +1,5 @@
 <script lang="ts">
   import type { RedDokiaViewRenderProps } from 'reddokia';
-  import '../../panelStyles.css';
 
   let { controller, layoutState }: RedDokiaViewRenderProps = $props();
   let jsonText = $state('');
@@ -27,14 +26,18 @@
   }
 </script>
 
-<div class="rd-panel-root">
-  <div class="rd-panel-title rd-panel-title--teal">
-    Step 15 · Persistence &amp; History
-  </div>
-  <div class="rd-panel-row">
+<div style="padding: 20px">
+  <h3>Persistence &amp; History</h3>
+  <ul>
+    <li>
+      <code>storageKey="reddokia-tutorial-step15"</code> auto-saves to
+      <code>localStorage</code>
+    </li>
+    <li>{status}</li>
+  </ul>
+  <div style="display: flex; gap: 8px; flex-wrap: wrap">
     <button
       type="button"
-      class="rd-panel-btn"
       disabled={!canUndo}
       onclick={() => controller.undoLayout()}
     >
@@ -42,36 +45,21 @@
     </button>
     <button
       type="button"
-      class="rd-panel-btn"
       disabled={!canRedo}
       onclick={() => controller.redoLayout()}
     >
       Redo (Alt+Shift+Z) →
     </button>
-  </div>
-  <div class="rd-panel-row">
-    <button
-      type="button"
-      class="rd-panel-btn rd-panel-btn--primary"
-      onclick={handleExport}
-    >
-      Export JSON
-    </button>
-    <button type="button" class="rd-panel-btn" onclick={handleImport}>
-      Import JSON
-    </button>
-    <button
-      type="button"
-      class="rd-panel-btn"
-      onclick={() => controller.resetLayout()}
-    >
+    <button type="button" onclick={handleExport}>Export JSON</button>
+    <button type="button" onclick={handleImport}>Import JSON</button>
+    <button type="button" onclick={() => controller.resetLayout()}>
       Reset Layout
     </button>
   </div>
-  <div class="rd-panel-mono-meta">{status}</div>
   <textarea
     bind:value={jsonText}
+    rows="6"
     placeholder='Click "Export JSON" to inspect serialized layout state...'
-    style="flex: 1; box-sizing: border-box; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--rd-border); background: var(--rd-panel-bg); color: var(--rd-text-main); font-family: var(--rd-font-mono); font-size: 12px; line-height: 1.5; resize: none; outline: none; min-height: 120px;"
+    style="width: 100%; box-sizing: border-box; margin-top: 10px"
   ></textarea>
 </div>

@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import type { RedDokiaViewRenderProps } from 'reddokia';
-import '../../panelStyles.css';
 
 /**
  * [EN] Spawner sidebar panel that opens parameterized tabs via `controller.openView(id, { templateId, params })` and controls group focus/maximize.
@@ -26,55 +25,48 @@ export default function SpawnerPanel({
   };
 
   return (
-    <div className="rd-panel-root">
-      <div className="rd-panel-title rd-panel-title--teal">
-        Step 12 · Controller &amp; Dynamic Views
-      </div>
-      <div className="rd-panel-body">
-        Clone <code className="rd-panel-inline-code">entity-template</code> with custom{' '}
-        <code className="rd-panel-inline-code">params</code> or drive group focus:
-      </div>
-      <button
-        type="button"
-        className="rd-panel-btn rd-panel-btn--primary"
-        onClick={() =>
-          controller.openView('entity-dragon', {
-            templateId: 'entity-template',
-            targetGroupId: 'center',
-            title: 'Dragon Boss',
-            badge: 'BOSS',
-            renamable: true,
-            params: { entityName: 'DragonBoss', hp: 950 },
-          })
-        }
-      >
-        + Open &quot;Dragon Boss&quot; (HP 950)
-      </button>
-      <button
-        type="button"
-        className="rd-panel-btn"
-        onClick={spawnCustomEntity}
-      >
-        + Spawn Entity #{seq} (params)
-      </button>
-      <div className="rd-panel-row">
+    <div style={{ padding: 20 }}>
+      <h3>Entity Spawner</h3>
+      <ul>
+        <li>
+          Clone <code>entity-template</code> with custom <code>params</code> via{' '}
+          <code>openView()</code>
+        </li>
+        <li>
+          Active runtime views: <strong>{runtimeCount}</strong>
+        </li>
+      </ul>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <button
           type="button"
-          className="rd-panel-btn"
+          onClick={() =>
+            controller.openView('entity-dragon', {
+              templateId: 'entity-template',
+              targetGroupId: 'center',
+              title: 'Dragon Boss',
+              badge: 'BOSS',
+              renamable: true,
+              params: { entityName: 'DragonBoss', hp: 950 },
+            })
+          }
+        >
+          + Open &quot;Dragon Boss&quot; (HP 950)
+        </button>
+        <button type="button" onClick={spawnCustomEntity}>
+          + Spawn Entity #{seq} (params)
+        </button>
+        <button
+          type="button"
           onClick={() => controller.focusAdjacentGroup('right')}
         >
           Focus Right →
         </button>
         <button
           type="button"
-          className="rd-panel-btn"
           onClick={() => controller.toggleMaximizeGroup('center')}
         >
           Maximize Center
         </button>
-      </div>
-      <div className="rd-panel-mono-card">
-        runtimeViews: <strong>{runtimeCount}</strong>
       </div>
     </div>
   );

@@ -72,7 +72,6 @@ export function Step10CloseGuardExample() {
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
               <button
                 type="button"
-                className="rd-panel-btn"
                 onClick={() => {
                   pending.resolve(false);
                   setPending(null);
@@ -82,7 +81,6 @@ export function Step10CloseGuardExample() {
               </button>
               <button
                 type="button"
-                className="rd-panel-btn rd-panel-btn--primary"
                 onClick={() => {
                   pending.resolve(true);
                   setPending(null);

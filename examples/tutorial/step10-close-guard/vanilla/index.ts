@@ -27,8 +27,8 @@ export const instance = new RedDokia(container, {
           <strong>Unsaved Changes in "${viewSpec.title || viewId}"</strong>
           <p style="margin:0;color:var(--rd-text-muted);font-size:14px;">This tab has unsaved edits (<code>dirty: true</code>). Discard changes and close?</p>
           <div style="display:flex;justify-content:flex-end;gap:10px;">
-            <button type="button" class="rd-panel-btn" data-cancel>Cancel (Keep Open)</button>
-            <button type="button" class="rd-panel-btn rd-panel-btn--primary" data-confirm>Discard &amp; Close</button>
+            <button type="button" data-cancel>Cancel (Keep Open)</button>
+            <button type="button" data-confirm>Discard &amp; Close</button>
           </div>
         </div>
       `;

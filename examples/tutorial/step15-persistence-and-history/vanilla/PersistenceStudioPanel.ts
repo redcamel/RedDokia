@@ -2,7 +2,6 @@ import type {
   RedDokiaViewMountHandler,
   RedDokiaViewRenderProps,
 } from 'reddokia';
-import '../../panelStyles.css';
 
 /**
  * [EN] Pure DOM studio panel combining layout Undo/Redo, JSON snapshot export/import, and `resetLayout()`.
@@ -15,22 +14,24 @@ const PersistenceStudioPanel: RedDokiaViewMountHandler = (
   let currentProps = initialProps;
 
   container.innerHTML = `
-    <div class="rd-panel-root">
-      <div class="rd-panel-title rd-panel-title--teal">Step 15 · Persistence &amp; History</div>
-      <div class="rd-panel-row">
-        <button type="button" class="rd-panel-btn" data-undo>← Undo (Alt+Z)</button>
-        <button type="button" class="rd-panel-btn" data-redo>Redo (Alt+Shift+Z) →</button>
+    <div style="padding: 20px">
+      <h3>Persistence &amp; History</h3>
+      <ul>
+        <li><code>storageKey="reddokia-tutorial-step15"</code> auto-saves to <code>localStorage</code></li>
+        <li data-status>Auto-saved via storageKey="reddokia-tutorial-step15".</li>
+      </ul>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap">
+        <button type="button" data-undo>← Undo (Alt+Z)</button>
+        <button type="button" data-redo>Redo (Alt+Shift+Z) →</button>
+        <button type="button" data-export>Export JSON</button>
+        <button type="button" data-import>Import JSON</button>
+        <button type="button" data-reset>Reset Layout</button>
       </div>
-      <div class="rd-panel-row">
-        <button type="button" class="rd-panel-btn rd-panel-btn--primary" data-export>Export JSON</button>
-        <button type="button" class="rd-panel-btn" data-import>Import JSON</button>
-        <button type="button" class="rd-panel-btn" data-reset>Reset Layout</button>
-      </div>
-      <div class="rd-panel-mono-meta" data-status>Auto-saved via storageKey="reddokia-tutorial-step15".</div>
       <textarea
         data-textarea
+        rows="6"
         placeholder='Click "Export JSON" to inspect serialized layout state...'
-        style="flex:1;box-sizing:border-box;padding:10px 12px;border-radius:8px;border:1px solid var(--rd-border);background:var(--rd-panel-bg);color:var(--rd-text-main);font-family:var(--rd-font-mono);font-size:12px;line-height:1.5;resize:none;outline:none;min-height:120px;"
+        style="width: 100%; box-sizing: border-box; margin-top: 10px"
       ></textarea>
     </div>
   `;

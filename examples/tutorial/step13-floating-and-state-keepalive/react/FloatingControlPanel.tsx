@@ -1,5 +1,4 @@
 import type { RedDokiaViewRenderProps } from 'reddokia';
-import '../../panelStyles.css';
 
 /**
  * [EN] Control deck panel to manage floating windows (`floatView`, `floatGroup`, `toggleFloatingCollapse`, `redockFloatingGroup`).
@@ -12,12 +11,11 @@ export default function FloatingControlPanel({
   const floatingGroups = layoutState.floatingGroups ?? [];
 
   return (
-    <div className="rd-panel-root">
-      <strong className="rd-panel-subheading">Floating Window Controls</strong>
-      <div className="rd-panel-row">
+    <div style={{ padding: 20 }}>
+      <h3>Floating Window Controls</h3>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <button
           type="button"
-          className="rd-panel-btn rd-panel-btn--primary"
           onClick={() =>
             controller.floatView('stateful-canvas', {
               left: 60,
@@ -31,7 +29,6 @@ export default function FloatingControlPanel({
         </button>
         <button
           type="button"
-          className="rd-panel-btn"
           onClick={() =>
             controller.floatGroup('right', {
               left: 110,
@@ -45,35 +42,32 @@ export default function FloatingControlPanel({
         </button>
       </div>
 
-      {floatingGroups.length > 0 ? (
-        floatingGroups.map(fg => (
-          <div key={fg.id} className="rd-panel-mono-card">
-            <div>
-              <strong>{fg.id}</strong> · [{fg.views.join(', ')}]
-            </div>
-            <div className="rd-panel-row" style={{ marginTop: 8 }}>
+      <ul>
+        {floatingGroups.length > 0 ? (
+          floatingGroups.map(fg => (
+            <li key={fg.id}>
+              <strong>{fg.id}</strong> · [{fg.views.join(', ')}]{' '}
               <button
                 type="button"
-                className="rd-panel-btn"
                 onClick={() => controller.toggleFloatingCollapse(fg.id)}
               >
                 {fg.collapsed ? 'Expand' : 'Roll-up'}
-              </button>
+              </button>{' '}
               <button
                 type="button"
-                className="rd-panel-btn"
                 onClick={() => controller.redockFloatingGroup(fg.id)}
               >
                 Redock
               </button>
-            </div>
-          </div>
-        ))
-      ) : (
-        <div className="rd-panel-body">
-          No active floating windows. Click a button above or <code className="rd-panel-inline-code">Alt + Drag</code> a tab!
-        </div>
-      )}
+            </li>
+          ))
+        ) : (
+          <li>
+            No active floating windows — click a button above or{' '}
+            <code>Alt + Drag</code> a tab
+          </li>
+        )}
+      </ul>
     </div>
   );
 }

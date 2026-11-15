@@ -1,6 +1,5 @@
 <script lang="ts">
   import type { RedDokiaViewRenderProps } from 'reddokia';
-  import '../../panelStyles.css';
 
   let { controller }: RedDokiaViewRenderProps = $props();
 
@@ -11,15 +10,21 @@
   ];
 </script>
 
-<div class="rd-panel-root rd-panel-root--alt">
-  <div class="rd-panel-mono-meta">
-    1-CLICK = PREVIEW · 2-CLICK = KEEP OPEN
-  </div>
-  <div class="rd-panel-col">
+<div style="padding: 20px">
+  <h3>Explorer</h3>
+  <ul>
+    <li>
+      <strong>1-Click</strong>: Open as italic preview (<code>preview: true</code>)
+    </li>
+    <li>
+      <strong>2-Click</strong>: Keep open permanently
+    </li>
+  </ul>
+  <div style="display: flex; flex-direction: column; gap: 8px">
     {#each FILES as file}
       <button
         type="button"
-        style="padding: 8px 14px; border-radius: 8px; font-size: 13px; cursor: pointer; background: var(--rd-group-header-bg); color: var(--rd-text-main); border: 1px solid var(--rd-border); font-family: var(--rd-font-mono); min-height: 36px; text-align: left; font-weight: 500"
+        style="text-align: left"
         onclick={() =>
           controller.openView(file.id, {
             targetGroupId: 'center',

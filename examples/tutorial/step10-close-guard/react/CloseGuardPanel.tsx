@@ -1,5 +1,4 @@
 import type { RedDokiaViewRenderProps } from 'reddokia';
-import '../../panelStyles.css';
 
 /**
  * [EN] Panel demonstrating async tab close interception (`onBeforeCloseView`) when `dirty: true`.
@@ -13,52 +12,33 @@ export default function CloseGuardPanel({
   const isDirty = Boolean(viewSpec?.dirty);
 
   return (
-    <div className="rd-panel-root">
-      <div className="rd-panel-row-between">
-        <span className="rd-panel-title">{viewSpec?.title ?? viewId}</span>
-        <span
-          className={`rd-panel-badge rd-panel-pill ${
-            isDirty ? 'rd-panel-badge--teal' : ''
-          }`}
-        >
-          {isDirty
-            ? 'dirty: true (Protected)'
-            : 'dirty: false (Immediate Close)'}
-        </span>
-      </div>
-
-      <ul className="rd-panel-list">
+    <div style={{ padding: 20 }}>
+      <h3>{viewSpec?.title ?? viewId}</h3>
+      <ul>
         <li>
-          Click the tab close button (● / ×), middle-click the tab, or click{' '}
-          <strong>Attempt Close Tab</strong> below
+          <code>dirty: {String(isDirty)}</code> —{' '}
+          {isDirty ? 'Protected by async close modal' : 'Closes immediately'}
         </li>
         <li>
-          Unsaved (<code className="rd-panel-inline-code">dirty: true</code>)
-          tabs intercept closure via an async{' '}
-          <code className="rd-panel-inline-code">Promise&lt;boolean&gt;</code>{' '}
-          in <code className="rd-panel-inline-code">onBeforeCloseView</code>
+          <code>onBeforeCloseView</code> returns a <code>Promise&lt;boolean&gt;</code> before closing the tab
         </li>
       </ul>
-
-      <div className="rd-panel-row">
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <button
           type="button"
           onClick={() => controller.setViewDirty(viewId, !isDirty)}
-          className="rd-panel-btn"
         >
           Toggle Dirty ({isDirty ? 'Mark Saved' : 'Mark Unsaved'})
         </button>
         <button
           type="button"
           onClick={() => controller.closeView(viewId)}
-          className="rd-panel-btn rd-panel-btn--primary"
         >
           Attempt Close Tab
         </button>
         <button
           type="button"
           onClick={() => controller.resetLayout()}
-          className="rd-panel-btn"
         >
           Reopen All
         </button>

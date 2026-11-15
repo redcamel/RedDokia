@@ -1,5 +1,4 @@
 import type { RedDokiaViewRenderProps } from 'reddokia';
-import '../../panelStyles.css';
 
 /**
  * [EN] Interactive panel controlling `pinned`, `dirty`, `badge`, and bulk tab close (`closeSavedViews`, `closeOtherViews`).
@@ -14,68 +13,43 @@ export default function TabStateControlPanel({
   const isPinned = Boolean(viewSpec?.pinned);
   const isDirty = Boolean(viewSpec?.dirty);
   const badge = viewSpec?.badge;
-  const hostGroupId = groupId ?? 'center';
+  const targetGroupId = groupId ?? 'center';
 
   return (
-    <div className="rd-panel-root">
-      <div className="rd-panel-row-between">
-        <span className="rd-panel-title">{viewSpec?.title ?? viewId}</span>
-        <div className="rd-panel-row">
-          <span
-            className={`rd-panel-badge rd-panel-pill ${
-              isPinned ? 'rd-panel-badge--accent' : ''
-            }`}
-          >
-            pinned: {String(isPinned)}
-          </span>
-          <span
-            className={`rd-panel-badge rd-panel-pill ${
-              isDirty ? 'rd-panel-badge--warning' : 'rd-panel-badge--teal'
-            }`}
-          >
-            dirty: {String(isDirty)}
-          </span>
+    <div style={{ padding: 20 }}>
+      <h3>{viewSpec?.title ?? viewId}</h3>
+      <ul>
+        <li>
+          <code>pinned: {String(isPinned)}</code> — Anchors the tab on the left of the tab bar
+        </li>
+        <li>
+          <code>dirty: {String(isDirty)}</code> — Displays an unsaved indicator dot (<code>●</code>)
           {badge !== undefined && (
-            <span className="rd-panel-badge rd-panel-pill rd-panel-badge--accent">
-              badge: {String(badge)}
-            </span>
+            <>
+              {' '}· <code>badge: {String(badge)}</code>
+            </>
           )}
-        </div>
-      </div>
-
-      <ul className="rd-panel-list">
-        <li>
-          <code className="rd-panel-inline-code">pinned: true</code> — Stays
-          anchored on the left of the tab strip
         </li>
         <li>
-          <code className="rd-panel-inline-code">dirty: true</code> — Displays
-          an unsaved indicator dot (●) on the tab
-        </li>
-        <li>
-          <code className="rd-panel-inline-code">closeSavedViews(groupId)</code>{' '}
-          — Closes clean tabs while protecting pinned and dirty tabs
+          <code>closeSavedViews(groupId)</code> — Closes clean tabs while protecting <code>pinned</code> and <code>dirty</code> tabs
         </li>
       </ul>
 
-      <div className="rd-panel-row">
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
         <button
           type="button"
-          className="rd-panel-btn"
           onClick={() => controller.togglePinView(viewId)}
         >
           Toggle Pin ({viewId})
         </button>
         <button
           type="button"
-          className="rd-panel-btn"
           onClick={() => controller.setViewDirty(viewId, !isDirty)}
         >
           Toggle Dirty ({viewId})
         </button>
         <button
           type="button"
-          className="rd-panel-btn"
           onClick={() =>
             controller.updateView(viewId, { badge: Number(badge ?? 0) + 1 })
           }
@@ -84,24 +58,21 @@ export default function TabStateControlPanel({
         </button>
       </div>
 
-      <div className="rd-panel-row">
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <button
           type="button"
-          className="rd-panel-btn rd-panel-btn--primary"
-          onClick={() => controller.closeSavedViews(hostGroupId)}
+          onClick={() => controller.closeSavedViews(targetGroupId)}
         >
           Close Saved Tabs (closeSavedViews)
         </button>
         <button
           type="button"
-          className="rd-panel-btn"
-          onClick={() => controller.closeOtherViews(hostGroupId, viewId)}
+          onClick={() => controller.closeOtherViews(targetGroupId, viewId)}
         >
           Close Others (closeOtherViews)
         </button>
         <button
           type="button"
-          className="rd-panel-btn"
           onClick={() => controller.resetLayout()}
         >
           Reopen All Tabs

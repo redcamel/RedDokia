@@ -35,25 +35,25 @@ function spawnFromToolbar() {
         background: var(--rd-group-header-bg);
       "
     >
-      <button type="button" class="rd-panel-btn" @click="dockRef?.focusAdjacentGroup('left')">
+      <button type="button" @click="dockRef?.focusAdjacentGroup('left')">
         ← Focus Left
       </button>
-      <button type="button" class="rd-panel-btn" @click="dockRef?.focusAdjacentGroup('right')">
+      <button type="button" @click="dockRef?.focusAdjacentGroup('right')">
         Focus Right →
       </button>
-      <button type="button" class="rd-panel-btn" @click="dockRef?.splitActiveGroup('horizontal')">
+      <button type="button" @click="dockRef?.splitActiveGroup('horizontal')">
         Split Right
       </button>
-      <button type="button" class="rd-panel-btn" @click="dockRef?.moveActiveViewToAdjacentGroup('right')">
+      <button type="button" @click="dockRef?.moveActiveViewToAdjacentGroup('right')">
         Move Tab ⇥
       </button>
-      <button type="button" class="rd-panel-btn" @click="dockRef?.toggleMaximizeGroup()">
+      <button type="button" @click="dockRef?.toggleMaximizeGroup()">
         Zen Maximize
       </button>
-      <button type="button" class="rd-panel-btn rd-panel-btn--primary" @click="spawnFromToolbar">
+      <button type="button" @click="spawnFromToolbar">
         + Spawn Tab from Toolbar
       </button>
-      <button type="button" class="rd-panel-btn" @click="dockRef?.resetLayout()">
+      <button type="button" @click="dockRef?.resetLayout()">
         Reset
       </button>
     </header>

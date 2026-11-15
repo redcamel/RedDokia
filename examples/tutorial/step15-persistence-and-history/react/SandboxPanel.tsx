@@ -1,5 +1,4 @@
 import type { RedDokiaViewRenderProps } from 'reddokia';
-import '../../panelStyles.css';
 
 /**
  * [EN] Sandbox panel that can split its group or move across columns to record layout history and test persistence.
@@ -12,27 +11,25 @@ export default function SandboxPanel({
   controller,
 }: RedDokiaViewRenderProps) {
   return (
-    <div className="rd-panel-root">
-      <div className="rd-panel-row">
-        <strong className="rd-panel-subheading">
-          {viewSpec?.title ?? viewId}
-        </strong>
-        <span className="rd-panel-badge">{groupId}</span>
-      </div>
-      <div className="rd-panel-body">
-        Drag this tab, resize splitters, or click below to record a layout snapshot in the Undo stack:
-      </div>
-      <div className="rd-panel-row">
+    <div style={{ padding: 20 }}>
+      <h3>
+        {viewSpec?.title ?? viewId} (<code>{groupId}</code>)
+      </h3>
+      <ul>
+        <li>
+          Drag this tab, resize splitters, or click below to record a layout
+          snapshot in the Undo stack
+        </li>
+      </ul>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <button
           type="button"
-          className="rd-panel-btn"
           onClick={() => groupId && controller.splitGroup(groupId, 'vertical')}
         >
           Split Vertical
         </button>
         <button
           type="button"
-          className="rd-panel-btn"
           onClick={() => controller.moveActiveViewToAdjacentGroup('right')}
         >
           Move Tab Right →

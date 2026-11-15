@@ -34,25 +34,25 @@
       background: var(--rd-group-header-bg);
     "
   >
-    <button type="button" class="rd-panel-btn" onclick={() => dock?.focusAdjacentGroup('left')}>
+    <button type="button" onclick={() => dock?.focusAdjacentGroup('left')}>
       ← Focus Left
     </button>
-    <button type="button" class="rd-panel-btn" onclick={() => dock?.focusAdjacentGroup('right')}>
+    <button type="button" onclick={() => dock?.focusAdjacentGroup('right')}>
       Focus Right →
     </button>
-    <button type="button" class="rd-panel-btn" onclick={() => dock?.splitActiveGroup('horizontal')}>
+    <button type="button" onclick={() => dock?.splitActiveGroup('horizontal')}>
       Split Right
     </button>
-    <button type="button" class="rd-panel-btn" onclick={() => dock?.moveActiveViewToAdjacentGroup('right')}>
+    <button type="button" onclick={() => dock?.moveActiveViewToAdjacentGroup('right')}>
       Move Tab ⇥
     </button>
-    <button type="button" class="rd-panel-btn" onclick={() => dock?.toggleMaximizeGroup()}>
+    <button type="button" onclick={() => dock?.toggleMaximizeGroup()}>
       Zen Maximize
     </button>
-    <button type="button" class="rd-panel-btn rd-panel-btn--primary" onclick={spawnFromToolbar}>
+    <button type="button" onclick={spawnFromToolbar}>
       + Spawn Tab from Toolbar
     </button>
-    <button type="button" class="rd-panel-btn" onclick={() => dock?.resetLayout()}>
+    <button type="button" onclick={() => dock?.resetLayout()}>
       Reset
     </button>
   </header>

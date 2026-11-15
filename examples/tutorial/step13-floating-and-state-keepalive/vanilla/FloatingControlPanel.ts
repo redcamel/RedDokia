@@ -2,7 +2,6 @@ import type {
   RedDokiaViewMountHandler,
   RedDokiaViewRenderProps,
 } from 'reddokia';
-import '../../panelStyles.css';
 
 /**
  * [EN] Pure DOM control deck panel for floating windows (`floatView`, `floatGroup`, `toggleFloatingCollapse`, `redockFloatingGroup`).
@@ -15,17 +14,13 @@ const FloatingControlPanel: RedDokiaViewMountHandler = (
   let currentProps = initialProps;
 
   container.innerHTML = `
-    <div class="rd-panel-root">
-      <strong class="rd-panel-subheading">Floating Window Controls</strong>
-      <div class="rd-panel-row">
-        <button type="button" class="rd-panel-btn rd-panel-btn--primary" data-float-view>
-          floatView('stateful-canvas')
-        </button>
-        <button type="button" class="rd-panel-btn" data-float-group>
-          floatGroup('right')
-        </button>
+    <div style="padding: 20px">
+      <h3>Floating Window Controls</h3>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap">
+        <button type="button" data-float-view>floatView('stateful-canvas')</button>
+        <button type="button" data-float-group>floatGroup('right')</button>
       </div>
-      <div data-list></div>
+      <ul data-list></ul>
     </div>
   `;
 
@@ -37,19 +32,17 @@ const FloatingControlPanel: RedDokiaViewMountHandler = (
     currentProps = props;
     const fgs = props.layoutState.floatingGroups ?? [];
     if (fgs.length === 0) {
-      listEl.innerHTML = `<div class="rd-panel-body">No active floating windows. Click a button above or <code class="rd-panel-inline-code">Alt + Drag</code> a tab!</div>`;
+      listEl.innerHTML = `<li>No active floating windows — click a button above or <code>Alt + Drag</code> a tab</li>`;
       return;
     }
     listEl.innerHTML = fgs
       .map(
         fg => `
-        <div class="rd-panel-mono-card" style="margin-bottom:8px;">
-          <div><strong>${fg.id}</strong> · [${fg.views.join(', ')}]</div>
-          <div class="rd-panel-row" style="margin-top:8px;">
-            <button type="button" class="rd-panel-btn" data-collapse="${fg.id}">${fg.collapsed ? 'Expand' : 'Roll-up'}</button>
-            <button type="button" class="rd-panel-btn" data-redock="${fg.id}">Redock</button>
-          </div>
-        </div>
+        <li>
+          <strong>${fg.id}</strong> · [${fg.views.join(', ')}]
+          <button type="button" data-collapse="${fg.id}">${fg.collapsed ? 'Expand' : 'Roll-up'}</button>
+          <button type="button" data-redock="${fg.id}">Redock</button>
+        </li>
       `
       )
       .join('');

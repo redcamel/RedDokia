@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import type { RedDokiaViewRenderProps } from 'reddokia';
-import '../../panelStyles.css';
 
 const props = defineProps<RedDokiaViewRenderProps>();
 const jsonText = ref('');
@@ -35,14 +34,18 @@ function handleImport() {
 </script>
 
 <template>
-  <div class="rd-panel-root">
-    <div class="rd-panel-title rd-panel-title--teal">
-      Step 15 · Persistence &amp; History
-    </div>
-    <div class="rd-panel-row">
+  <div style="padding: 20px">
+    <h3>Persistence &amp; History</h3>
+    <ul>
+      <li>
+        <code>storageKey="reddokia-tutorial-step15"</code> auto-saves to
+        <code>localStorage</code>
+      </li>
+      <li>{{ status }}</li>
+    </ul>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap">
       <button
         type="button"
-        class="rd-panel-btn"
         :disabled="!canUndo"
         @click="controller.undoLayout()"
       >
@@ -50,51 +53,22 @@ function handleImport() {
       </button>
       <button
         type="button"
-        class="rd-panel-btn"
         :disabled="!canRedo"
         @click="controller.redoLayout()"
       >
         Redo (Alt+Shift+Z) →
       </button>
-    </div>
-    <div class="rd-panel-row">
-      <button
-        type="button"
-        class="rd-panel-btn rd-panel-btn--primary"
-        @click="handleExport"
-      >
-        Export JSON
-      </button>
-      <button type="button" class="rd-panel-btn" @click="handleImport">
-        Import JSON
-      </button>
-      <button
-        type="button"
-        class="rd-panel-btn"
-        @click="controller.resetLayout()"
-      >
+      <button type="button" @click="handleExport">Export JSON</button>
+      <button type="button" @click="handleImport">Import JSON</button>
+      <button type="button" @click="controller.resetLayout()">
         Reset Layout
       </button>
     </div>
-    <div class="rd-panel-mono-meta">{{ status }}</div>
     <textarea
       v-model="jsonText"
+      rows="6"
       placeholder='Click "Export JSON" to inspect serialized layout state...'
-      style="
-        flex: 1;
-        box-sizing: border-box;
-        padding: 10px 12px;
-        border-radius: 8px;
-        border: 1px solid var(--rd-border);
-        background: var(--rd-panel-bg);
-        color: var(--rd-text-main);
-        font-family: var(--rd-font-mono);
-        font-size: 12px;
-        line-height: 1.5;
-        resize: none;
-        outline: none;
-        min-height: 120px;
-      "
+      style="width: 100%; box-sizing: border-box; margin-top: 10px"
     />
   </div>
 </template>

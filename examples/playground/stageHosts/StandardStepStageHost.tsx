@@ -86,6 +86,12 @@ const HOST_BAR_STYLE: React.CSSProperties = {
   flexShrink: 0,
 };
 
+const PRIMARY_BTN_STYLE: React.CSSProperties = {
+  background: 'var(--rd-accent)',
+  borderColor: 'var(--rd-accent)',
+  color: 'var(--rd-text-on-accent, #ffffff)',
+};
+
 const renderEmptyCenterDom = (
   emptyContainer: HTMLElement,
   controller: RedDokiaController
@@ -97,8 +103,8 @@ const renderEmptyCenterDom = (
         Unlike sidebars, <code>center</code> remains open when all document tabs are closed and renders <code>renderEmptyCenter</code>.
       </p>
       <div style="display: flex; gap: 8px; justify-content: center;">
-        <button type="button" class="rd-panel-btn rd-panel-btn--primary" data-reopen>Reopen MainScene.tsx</button>
-        <button type="button" class="rd-panel-btn" data-reset>Reset Layout</button>
+        <button type="button" style="background: var(--rd-accent); border-color: var(--rd-accent); color: var(--rd-text-on-accent, #fff);" data-reopen>Reopen MainScene.tsx</button>
+        <button type="button" data-reset>Reset Layout</button>
       </div>
     </div>
   `;
@@ -117,8 +123,8 @@ const renderStep06TopBarRightDom = (
   let deploys = 1;
   slotEl.innerHTML = `
     <div style="display: flex; align-items: center; gap: 8px; margin-right: 6px;">
-      <button type="button" class="rd-panel-btn" style="min-height: 28px; padding: 4px 10px;" data-zen>Zen</button>
-      <button type="button" class="rd-panel-btn rd-panel-btn--primary" style="min-height: 28px; padding: 4px 10px;" data-deploy>Deploy #1</button>
+      <button type="button" style="min-height: 28px; padding: 4px 10px;" data-zen>Zen</button>
+      <button type="button" style="min-height: 28px; padding: 4px 10px; background: var(--rd-accent); border-color: var(--rd-accent); color: var(--rd-text-on-accent, #fff);" data-deploy>Deploy #1</button>
     </div>
   `;
   const deployBtn = slotEl.querySelector('[data-deploy]')!;
@@ -132,7 +138,7 @@ const renderStep06TopBarRightDom = (
 };
 
 const renderStep06StatusBarRightDom = (slotEl: HTMLElement) => {
-  slotEl.innerHTML = `<span class="rd-panel-badge rd-panel-badge--teal">FPS: 120 · Branch: main</span>`;
+  slotEl.innerHTML = `<span style="font-family: var(--rd-font-mono); font-size: 11.5px; color: var(--rd-accent-teal);">FPS: 120 · Branch: main</span>`;
 };
 
 const renderStep11TabDom = ({
@@ -184,7 +190,7 @@ const renderStep11HeaderActionsDom = (
 ) => {
   const btn = document.createElement('button');
   btn.type = 'button';
-  btn.className = 'rd-panel-btn';
+  btn.style.minHeight = '24px';
   btn.style.height = '24px';
   btn.style.padding = '0 8px';
   btn.style.fontSize = '11px';
@@ -494,14 +500,13 @@ export function createStandardStepStageHost(
             <div style={{ display: 'flex', gap: 8, justifyContent: 'center' }}>
               <button
                 type="button"
-                className="rd-panel-btn rd-panel-btn--primary"
+                style={PRIMARY_BTN_STYLE}
                 onClick={() => controller.openView('main-doc', 'center')}
               >
                 Reopen MainScene.tsx
               </button>
               <button
                 type="button"
-                className="rd-panel-btn"
                 onClick={() => controller.resetLayout()}
               >
                 Reset Layout
@@ -525,7 +530,6 @@ export function createStandardStepStageHost(
           >
             <button
               type="button"
-              className="rd-panel-btn"
               style={{ minHeight: 28, padding: '4px 10px' }}
               onClick={() => controller.toggleMaximizeGroup('center')}
             >
@@ -533,8 +537,11 @@ export function createStandardStepStageHost(
             </button>
             <button
               type="button"
-              className="rd-panel-btn rd-panel-btn--primary"
-              style={{ minHeight: 28, padding: '4px 10px' }}
+              style={{
+                ...PRIMARY_BTN_STYLE,
+                minHeight: 28,
+                padding: '4px 10px',
+              }}
               onClick={() => setDeploys((n) => n + 1)}
             >
               Deploy #{deploys}
@@ -542,7 +549,13 @@ export function createStandardStepStageHost(
           </div>
         );
         extraReactProps.renderStatusBarRight = () => (
-          <span className="rd-panel-badge rd-panel-badge--teal">
+          <span
+            style={{
+              fontFamily: 'var(--rd-font-mono)',
+              fontSize: 11.5,
+              color: 'var(--rd-accent-teal)',
+            }}
+          >
             FPS: 120 · Branch: main
           </span>
         );
@@ -611,8 +624,7 @@ export function createStandardStepStageHost(
         extraReactProps.renderGroupHeaderActions = ({ group, controller }) => (
           <button
             type="button"
-            className="rd-panel-btn"
-            style={{ height: 24, padding: '0 8px', fontSize: 11 }}
+            style={{ minHeight: 24, height: 24, padding: '0 8px', fontSize: 11 }}
             onClick={(e) => {
               e.stopPropagation();
               step11SeqRef.current += 1;
@@ -752,7 +764,6 @@ export function createStandardStepStageHost(
                 >
                   <button
                     type="button"
-                    className="rd-panel-btn"
                     onClick={() => {
                       pendingClose.resolve(false);
                       setPendingClose(null);
@@ -762,7 +773,7 @@ export function createStandardStepStageHost(
                   </button>
                   <button
                     type="button"
-                    className="rd-panel-btn rd-panel-btn--primary"
+                    style={PRIMARY_BTN_STYLE}
                     onClick={() => {
                       pendingClose.resolve(true);
                       setPendingClose(null);
@@ -784,21 +795,18 @@ export function createStandardStepStageHost(
           <header style={HOST_BAR_STYLE}>
             <button
               type="button"
-              className="rd-panel-btn"
               onClick={() => controllerRef.current?.focusAdjacentGroup('left')}
             >
               ← Focus Left
             </button>
             <button
               type="button"
-              className="rd-panel-btn"
               onClick={() => controllerRef.current?.focusAdjacentGroup('right')}
             >
               Focus Right →
             </button>
             <button
               type="button"
-              className="rd-panel-btn"
               onClick={() =>
                 controllerRef.current?.splitActiveGroup('horizontal')
               }
@@ -807,7 +815,6 @@ export function createStandardStepStageHost(
             </button>
             <button
               type="button"
-              className="rd-panel-btn"
               onClick={() =>
                 controllerRef.current?.moveActiveViewToAdjacentGroup('right')
               }
@@ -816,14 +823,13 @@ export function createStandardStepStageHost(
             </button>
             <button
               type="button"
-              className="rd-panel-btn"
               onClick={() => controllerRef.current?.toggleMaximizeGroup()}
             >
               Zen Maximize
             </button>
             <button
               type="button"
-              className="rd-panel-btn rd-panel-btn--primary"
+              style={PRIMARY_BTN_STYLE}
               onClick={() => {
                 const n = extSeq;
                 setExtSeq(n + 1);
@@ -839,7 +845,6 @@ export function createStandardStepStageHost(
             </button>
             <button
               type="button"
-              className="rd-panel-btn"
               onClick={() => controllerRef.current?.resetLayout()}
             >
               Reset
@@ -863,33 +868,21 @@ export function createStandardStepStageHost(
             </span>
             <button
               type="button"
-              className={
-                simWidth === null
-                  ? 'rd-panel-btn rd-panel-btn--primary'
-                  : 'rd-panel-btn'
-              }
+              style={simWidth === null ? PRIMARY_BTN_STYLE : undefined}
               onClick={() => setSimWidth(null)}
             >
               100%
             </button>
             <button
               type="button"
-              className={
-                simWidth === 840
-                  ? 'rd-panel-btn rd-panel-btn--primary'
-                  : 'rd-panel-btn'
-              }
+              style={simWidth === 840 ? PRIMARY_BTN_STYLE : undefined}
               onClick={() => setSimWidth(840)}
             >
               840px (&lt;920px)
             </button>
             <button
               type="button"
-              className={
-                simWidth === 620
-                  ? 'rd-panel-btn rd-panel-btn--primary'
-                  : 'rd-panel-btn'
-              }
+              style={simWidth === 620 ? PRIMARY_BTN_STYLE : undefined}
               onClick={() => setSimWidth(620)}
             >
               620px (&lt;680px)

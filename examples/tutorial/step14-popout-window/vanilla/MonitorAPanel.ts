@@ -1,5 +1,4 @@
 import type { RedDokiaViewMountHandler } from 'reddokia';
-import '../../panelStyles.css';
 
 /**
  * [EN] Pure DOM stateful Monitor A panel proving state preservation across OS window portals.
@@ -9,14 +8,13 @@ const MonitorAPanel: RedDokiaViewMountHandler = container => {
   let count = 1;
 
   container.innerHTML = `
-    <div class="rd-panel-root">
-      <strong class="rd-panel-subheading">Monitor A · Stateful Counter</strong>
-      <div class="rd-panel-mono-card">
-        Live Counter: <strong data-count>1</strong>
-      </div>
-      <button type="button" class="rd-panel-btn" data-inc>
-        Increment (+1) — Preserved Across OS Window
-      </button>
+    <div style="padding: 20px">
+      <h3>Monitor A · Stateful Counter</h3>
+      <ul>
+        <li>Live counter: <strong data-count>1</strong></li>
+        <li>State stays intact when popped out via <code>popoutView()</code> and docked back</li>
+      </ul>
+      <button type="button" data-inc>Increment (+1) — Preserved Across OS Window</button>
     </div>
   `;
 

@@ -2,11 +2,10 @@ import type {
   RedDokiaViewMountHandler,
   RedDokiaViewRenderProps,
 } from 'reddokia';
-import '../../panelStyles.css';
 
 /**
- * [EN] Pure DOM panel mount handler controlling `pinned`, `dirty`, `badge`, and bulk tab close (`closeSavedViews`).
- * [KO] `pinned`, `dirty`, `badge` 상태 변경 및 일괄 닫기(`closeSavedViews`)를 제어하는 순수 DOM 마운트 핸들러입니다.
+ * [EN] Pure DOM panel mount handler controlling `pinned`, `dirty`, `badge`, and bulk tab close (`closeSavedViews`, `closeOtherViews`).
+ * [KO] `pinned`, `dirty`, `badge` 상태 변경 및 일괄 닫기(`closeSavedViews`, `closeOtherViews`)를 제어하는 순수 DOM 마운트 핸들러입니다.
  */
 const TabStateControlPanel: RedDokiaViewMountHandler = (
   container,
@@ -15,40 +14,28 @@ const TabStateControlPanel: RedDokiaViewMountHandler = (
   let currentProps: RedDokiaViewRenderProps = initialProps;
 
   container.innerHTML = `
-    <div class="rd-panel-root">
-      <div class="rd-panel-row-between">
-        <span class="rd-panel-title" data-title></span>
-        <div class="rd-panel-row">
-          <span class="rd-panel-badge rd-panel-pill" data-pin-pill></span>
-          <span class="rd-panel-badge rd-panel-pill" data-dirty-pill></span>
-          <span class="rd-panel-badge rd-panel-pill rd-panel-badge--accent" data-badge-pill></span>
-        </div>
-      </div>
-
-      <ul class="rd-panel-list">
-        <li><code class="rd-panel-inline-code">pinned: true</code> — Stays anchored on the left of the tab strip</li>
-        <li><code class="rd-panel-inline-code">dirty: true</code> — Displays an unsaved indicator dot (●) on the tab</li>
-        <li><code class="rd-panel-inline-code">closeSavedViews(groupId)</code> — Closes clean tabs while protecting pinned and dirty tabs</li>
+    <div style="padding: 20px">
+      <h3 data-title></h3>
+      <ul>
+        <li data-pin-item></li>
+        <li data-dirty-item></li>
+        <li><code>closeSavedViews(groupId)</code> — Closes clean tabs while protecting <code>pinned</code> and <code>dirty</code> tabs</li>
       </ul>
 
-      <div class="rd-panel-row">
-        <button type="button" class="rd-panel-btn" data-toggle-pin></button>
-        <button type="button" class="rd-panel-btn" data-toggle-dirty>
-          Toggle Dirty on Shader.wgsl
-        </button>
-        <button type="button" class="rd-panel-btn" data-inc-badge>
-          +1 Badge on Shader.wgsl
-        </button>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px">
+        <button type="button" data-toggle-pin></button>
+        <button type="button" data-toggle-dirty></button>
+        <button type="button" data-inc-badge></button>
       </div>
 
-      <div class="rd-panel-row">
-        <button type="button" class="rd-panel-btn rd-panel-btn--primary" data-close-saved>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap">
+        <button type="button" data-close-saved>
           Close Saved Tabs (closeSavedViews)
         </button>
-        <button type="button" class="rd-panel-btn" data-close-others>
+        <button type="button" data-close-others>
           Close Others (closeOtherViews)
         </button>
-        <button type="button" class="rd-panel-btn" data-reopen-all>
+        <button type="button" data-reopen-all>
           Reopen All Tabs
         </button>
       </div>
@@ -56,9 +43,8 @@ const TabStateControlPanel: RedDokiaViewMountHandler = (
   `;
 
   const titleEl = container.querySelector('[data-title]')!;
-  const pinPillEl = container.querySelector<HTMLElement>('[data-pin-pill]')!;
-  const dirtyPillEl = container.querySelector<HTMLElement>('[data-dirty-pill]')!;
-  const badgePillEl = container.querySelector<HTMLElement>('[data-badge-pill]')!;
+  const pinItemEl = container.querySelector('[data-pin-item]')!;
+  const dirtyItemEl = container.querySelector('[data-dirty-item]')!;
   const togglePinBtn = container.querySelector<HTMLButtonElement>('[data-toggle-pin]')!;
   const toggleDirtyBtn = container.querySelector<HTMLButtonElement>('[data-toggle-dirty]')!;
   const incBadgeBtn = container.querySelector<HTMLButtonElement>('[data-inc-badge]')!;
@@ -102,24 +88,13 @@ const TabStateControlPanel: RedDokiaViewMountHandler = (
     const badge = p.viewSpec?.badge;
 
     titleEl.textContent = p.viewSpec?.title ?? p.viewId;
-    pinPillEl.textContent = `pinned: ${String(isPinned)}`;
-    pinPillEl.className = `rd-panel-badge rd-panel-pill ${
-      isPinned ? 'rd-panel-badge--accent' : ''
+    pinItemEl.innerHTML = `<code>pinned: ${String(isPinned)}</code> — Anchors the tab on the left of the tab bar`;
+    dirtyItemEl.innerHTML = `<code>dirty: ${String(isDirty)}</code> — Displays an unsaved indicator dot (<code>●</code>)${
+      badge !== undefined ? ` · <code>badge: ${String(badge)}</code>` : ''
     }`;
-
-    dirtyPillEl.textContent = `dirty: ${String(isDirty)}`;
-    dirtyPillEl.className = `rd-panel-badge rd-panel-pill ${
-      isDirty ? 'rd-panel-badge--warning' : 'rd-panel-badge--teal'
-    }`;
-
-    if (badge !== undefined) {
-      badgePillEl.style.display = '';
-      badgePillEl.textContent = `badge: ${String(badge)}`;
-    } else {
-      badgePillEl.style.display = 'none';
-    }
-
     togglePinBtn.textContent = `Toggle Pin (${p.viewId})`;
+    toggleDirtyBtn.textContent = `Toggle Dirty (${p.viewId})`;
+    incBadgeBtn.textContent = `+1 Badge (${p.viewId})`;
   };
 
   syncDOM(initialProps);

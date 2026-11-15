@@ -1,23 +1,26 @@
 <script lang="ts">
   import type { RedDokiaViewRenderProps } from 'reddokia';
-  import '../../panelStyles.css';
 
   let { groupId, layoutState, controller }: RedDokiaViewRenderProps = $props();
 </script>
 
-<div class="rd-panel-root">
-  <strong class="rd-panel-subheading">Inspector Panel</strong>
-  <div class="rd-panel-mono-card">
-    activeGroupId: <strong>{layoutState.activeGroupId}</strong><br />
-    focused: <strong>{layoutState.activeGroupId === groupId ? 'YES' : 'NO'}</strong>
-  </div>
-  <div class="rd-panel-body">
-    Use the external <code class="rd-panel-inline-code">&lt;header&gt;</code> toolbar or
-    <code class="rd-panel-inline-code">focusAdjacentGroup()</code> to move focus across columns.
-  </div>
+<div style="padding: 20px">
+  <h3>Inspector Panel</h3>
+  <ul>
+    <li>
+      <code>activeGroupId</code>: <strong>{layoutState.activeGroupId}</strong>
+    </li>
+    <li>
+      Group focused:
+      <strong>{layoutState.activeGroupId === groupId ? 'YES' : 'NO'}</strong>
+    </li>
+    <li>
+      Use the external <code>&lt;header&gt;</code> toolbar or
+      <code>focusAdjacentGroup()</code> to move focus across columns
+    </li>
+  </ul>
   <button
     type="button"
-    class="rd-panel-btn"
     onclick={() => controller.focusAdjacentGroup('left')}
   >
     ← Focus Left Group

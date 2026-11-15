@@ -2,9 +2,8 @@ import type {
   RedDokiaViewMountHandler,
   RedDokiaViewRenderProps,
 } from 'reddokia';
-import '../../panelStyles.css';
 
-let streamSpanEl: HTMLSpanElement | null = null;
+let streamSpanEl: HTMLElement | null = null;
 let resizeTickCount = 0;
 
 /**
@@ -33,27 +32,29 @@ const ResizeStreamPanel: RedDokiaViewMountHandler = (
   let currentProps = initialProps;
 
   container.innerHTML = `
-    <div class="rd-panel-root">
-      <div class="rd-panel-title rd-panel-title--teal">Step 16 · Responsive Collapse &amp; Live Resize</div>
-      <div class="rd-panel-mono-card">
-        Live <code class="rd-panel-inline-code">onViewResize</code> Stream:<br />
-        <span data-rsz-stream style="color:var(--rd-accent);font-weight:700;font-size:13px;">
-          Drag any splitter or resize the browser window...
-        </span>
-      </div>
-      <ul class="rd-panel-list">
-        <li>Committed center size: <strong data-committed>${Math.round(initialProps.width)} × ${Math.round(initialProps.height)} px</strong></li>
-        <li><code class="rd-panel-inline-code">rightCollapseWidth: 920</code> — Right sidebar folds first below 920px</li>
-        <li><code class="rd-panel-inline-code">leftCollapseWidth: 680</code> — Left sidebar folds below 680px</li>
+    <div style="padding: 20px">
+      <h3>Live Resize Viewport</h3>
+      <ul>
+        <li>
+          Live <code>onViewResize</code> stream:
+          <strong data-rsz-stream>Drag any splitter or resize the browser window...</strong>
+        </li>
+        <li>
+          Committed center size:
+          <strong data-committed>${Math.round(initialProps.width)} × ${Math.round(initialProps.height)} px</strong>
+        </li>
+        <li>
+          <code>responsiveCollapse</code> folds <code>right</code> (&lt;920px) then <code>left</code> (&lt;680px)
+        </li>
       </ul>
-      <div class="rd-panel-row">
-        <button type="button" class="rd-panel-btn" data-toggle-left>Toggle Left Sidebar</button>
-        <button type="button" class="rd-panel-btn" data-toggle-right>Toggle Right Sidebar</button>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap">
+        <button type="button" data-toggle-left>Toggle Left Sidebar</button>
+        <button type="button" data-toggle-right>Toggle Right Sidebar</button>
       </div>
     </div>
   `;
 
-  streamSpanEl = container.querySelector<HTMLSpanElement>('[data-rsz-stream]');
+  streamSpanEl = container.querySelector<HTMLElement>('[data-rsz-stream]');
   const committedEl = container.querySelector<HTMLElement>('[data-committed]')!;
   const leftBtn = container.querySelector<HTMLButtonElement>('[data-toggle-left]')!;
   const rightBtn = container.querySelector<HTMLButtonElement>('[data-toggle-right]')!;

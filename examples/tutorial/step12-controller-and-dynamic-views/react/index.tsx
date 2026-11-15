@@ -35,25 +35,25 @@ export function Step12ControllerAndDynamicViewsExample() {
           background: 'var(--rd-group-header-bg)',
         }}
       >
-        <button type="button" className="rd-panel-btn" onClick={() => dockRef.current?.focusAdjacentGroup('left')}>
+        <button type="button" onClick={() => dockRef.current?.focusAdjacentGroup('left')}>
           ← Focus Left
         </button>
-        <button type="button" className="rd-panel-btn" onClick={() => dockRef.current?.focusAdjacentGroup('right')}>
+        <button type="button" onClick={() => dockRef.current?.focusAdjacentGroup('right')}>
           Focus Right →
         </button>
-        <button type="button" className="rd-panel-btn" onClick={() => dockRef.current?.splitActiveGroup('horizontal')}>
+        <button type="button" onClick={() => dockRef.current?.splitActiveGroup('horizontal')}>
           Split Right
         </button>
-        <button type="button" className="rd-panel-btn" onClick={() => dockRef.current?.moveActiveViewToAdjacentGroup('right')}>
+        <button type="button" onClick={() => dockRef.current?.moveActiveViewToAdjacentGroup('right')}>
           Move Tab ⇥
         </button>
-        <button type="button" className="rd-panel-btn" onClick={() => dockRef.current?.toggleMaximizeGroup()}>
+        <button type="button" onClick={() => dockRef.current?.toggleMaximizeGroup()}>
           Zen Maximize
         </button>
-        <button type="button" className="rd-panel-btn rd-panel-btn--primary" onClick={spawnFromToolbar}>
+        <button type="button" onClick={spawnFromToolbar}>
           + Spawn Tab from Toolbar
         </button>
-        <button type="button" className="rd-panel-btn" onClick={() => dockRef.current?.resetLayout()}>
+        <button type="button" onClick={() => dockRef.current?.resetLayout()}>
           Reset
         </button>
       </header>

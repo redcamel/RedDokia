@@ -2,7 +2,6 @@ import type {
   RedDokiaViewMountHandler,
   RedDokiaViewRenderProps,
 } from 'reddokia';
-import '../../panelStyles.css';
 
 /**
  * [EN] Pure DOM sandbox panel for testing layout mutations, Undo/Redo, and JSON snapshots.
@@ -12,17 +11,14 @@ const SandboxPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   let currentProps = initialProps;
 
   container.innerHTML = `
-    <div class="rd-panel-root">
-      <div class="rd-panel-row">
-        <strong class="rd-panel-subheading" data-title></strong>
-        <span class="rd-panel-badge" data-group></span>
-      </div>
-      <div class="rd-panel-body">
-        Drag this tab, resize splitters, or click below to record a layout snapshot in the Undo stack:
-      </div>
-      <div class="rd-panel-row">
-        <button type="button" class="rd-panel-btn" data-split>Split Vertical</button>
-        <button type="button" class="rd-panel-btn" data-move>Move Tab Right →</button>
+    <div style="padding: 20px">
+      <h3><span data-title></span> (<code data-group></code>)</h3>
+      <ul>
+        <li>Drag this tab, resize splitters, or click below to record a layout snapshot in the Undo stack</li>
+      </ul>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap">
+        <button type="button" data-split>Split Vertical</button>
+        <button type="button" data-move>Move Tab Right →</button>
       </div>
     </div>
   `;

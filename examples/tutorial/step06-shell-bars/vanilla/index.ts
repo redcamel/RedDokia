@@ -1,7 +1,6 @@
 import { RedDokia } from 'reddokia';
 import { step06LayoutSchema } from '../layoutSchema';
 import { step06ViewsSchema } from './viewsSchema';
-import '../../panelStyles.css';
 
 // [EN] Target DOM element to host the workspace
 // [KO] 워크스페이스를 마운트할 대상 DOM 컨테이너 엘리먼트
@@ -21,9 +20,9 @@ export const instance = new RedDokia(container, {
   renderTopBarRight: (slotEl, controller) => {
     let deploys = 1;
     slotEl.innerHTML = `
-      <div style="display: flex; align-items: center; gap: 8px; margin-right: 6px;">
-        <button type="button" class="rd-panel-btn" style="min-height: 30px; padding: 5px 12px;" data-zen>Zen</button>
-        <button type="button" class="rd-panel-btn rd-panel-btn--primary" style="min-height: 30px; padding: 5px 12px;" data-deploy>Deploy #1</button>
+      <div style="display: flex; align-items: center; gap: 8px">
+        <button type="button" data-zen>Zen</button>
+        <button type="button" data-deploy>Deploy #1</button>
       </div>
     `;
     const deployBtn = slotEl.querySelector('[data-deploy]')!;
@@ -36,6 +35,6 @@ export const instance = new RedDokia(container, {
     });
   },
   renderStatusBarRight: (slotEl) => {
-    slotEl.innerHTML = `<span class="rd-panel-badge rd-panel-badge--teal" style="min-height: 22px; padding: 2px 10px;">FPS: 120 · Branch: main</span>`;
+    slotEl.innerHTML = `<span>FPS: 120 · Branch: main</span>`;
   },
 });

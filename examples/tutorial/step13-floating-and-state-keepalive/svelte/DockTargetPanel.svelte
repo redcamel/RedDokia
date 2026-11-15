@@ -1,18 +1,23 @@
 <script lang="ts">
   import type { RedDokiaViewRenderProps } from 'reddokia';
-  import '../../panelStyles.css';
 
   let { controller }: RedDokiaViewRenderProps = $props();
 </script>
 
-<div class="rd-panel-root">
-  <strong class="rd-panel-subheading">Dock Target Column</strong>
-  <div class="rd-panel-body">
-    Drag <code class="rd-panel-inline-code">Stateful Counter &amp; Input</code> here or detach this entire right column into a floating window:
-  </div>
+<div style="padding: 20px">
+  <h3>Dock Target Column</h3>
+  <ul>
+    <li>
+      Drag <code>Stateful Counter &amp; Input</code> here to verify
+      zero-unmount across splits
+    </li>
+    <li>
+      Or detach this right column into a floating window via
+      <code>floatView()</code>
+    </li>
+  </ul>
   <button
     type="button"
-    class="rd-panel-btn"
     onclick={() =>
       controller.floatView('dock-target', {
         left: 140,

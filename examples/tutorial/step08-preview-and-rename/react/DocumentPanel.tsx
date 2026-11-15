@@ -1,5 +1,4 @@
 import type { RedDokiaViewRenderProps } from 'reddokia';
-import '../../panelStyles.css';
 
 /**
  * [EN] Document editor panel demonstrating both preview tab promotion (`promotePreviewView`) and inline tab rename (`F2` / `renameView`).
@@ -14,39 +13,23 @@ export default function DocumentPanel({
   const title = viewSpec?.title ?? viewId;
 
   return (
-    <div className="rd-panel-root">
-      <div className="rd-panel-row-between">
-        <span className="rd-panel-title">{title}</span>
-        <div className="rd-panel-row">
-          <span
-            className={`rd-panel-badge rd-panel-pill ${
-              isPreview ? 'rd-panel-badge--teal' : 'rd-panel-badge--accent'
-            }`}
-          >
-            {isPreview ? 'preview: true (Italic)' : 'Permanent Tab'}
-          </span>
-          <span className="rd-panel-badge rd-panel-pill">
-            renamable: true (F2)
-          </span>
-        </div>
-      </div>
-
-      <ul className="rd-panel-list">
+    <div style={{ padding: 20 }}>
+      <h3>{title}</h3>
+      <ul>
         <li>
+          <code>preview: {String(isPreview)}</code> —{' '}
           {isPreview
-            ? 'Preview tab (preview: true) — Single-click in Explorer reuses this italic slot; double-click to keep open'
-            : 'Permanent tab — Stays open while browsing other files in Explorer'}
+            ? 'Transient italic preview slot (reused on 1-click in Explorer)'
+            : 'Permanent tab (kept open when browsing other files)'}
         </li>
         <li>
-          Inline rename (<code className="rd-panel-inline-code">renamable: true</code>) — Press <code className="rd-panel-inline-code">F2</code> on the focused tab header or click Rename below
+          <code>renamable: true</code> — Press <code>F2</code> or double-click the tab header to rename inline
         </li>
       </ul>
-
-      <div className="rd-panel-row">
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         {isPreview && (
           <button
             type="button"
-            className="rd-panel-btn rd-panel-btn--primary"
             onClick={() => controller.promotePreviewView(viewId)}
           >
             Promote Preview Tab (promotePreviewView)
@@ -54,7 +37,6 @@ export default function DocumentPanel({
         )}
         <button
           type="button"
-          className="rd-panel-btn rd-panel-btn--mono"
           onClick={() => controller.renameView(viewId, 'RenamedFile.ts')}
         >
           Rename to &ldquo;RenamedFile.ts&rdquo;

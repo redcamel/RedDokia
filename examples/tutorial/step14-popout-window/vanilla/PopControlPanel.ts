@@ -2,7 +2,6 @@ import type {
   RedDokiaViewMountHandler,
   RedDokiaViewRenderProps,
 } from 'reddokia';
-import '../../panelStyles.css';
 
 /**
  * [EN] Pure DOM control deck panel demonstrating OS window popout and dock-back APIs.
@@ -12,22 +11,17 @@ const PopControlPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   let currentProps = initialProps;
 
   container.innerHTML = `
-    <div class="rd-panel-root">
-      <div class="rd-panel-title rd-panel-title--teal">Step 14 · Multi-Monitor Popout Window</div>
-      <div class="rd-panel-body">
-        Detach tabs or groups into native OS browser windows via
-        <code class="rd-panel-inline-code">window.open</code> while preserving component state:
+    <div style="padding: 20px">
+      <h3>Popout Window Control</h3>
+      <ul>
+        <li>Detach tabs or groups into native OS browser windows via <code>window.open</code> while preserving component state</li>
+        <li>Popped-out views: <strong data-status>[none]</strong></li>
+      </ul>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap">
+        <button type="button" data-pop-view>popoutView('monitor-a', { width: 540, height: 380 })</button>
+        <button type="button" data-pop-group>popoutGroup('right', { width: 620, height: 420 })</button>
+        <button type="button" data-dock-back>dockBackPopoutView('monitor-a')</button>
       </div>
-      <button type="button" class="rd-panel-btn rd-panel-btn--primary" data-pop-view>
-        popoutView('monitor-a', { width: 540, height: 380 })
-      </button>
-      <button type="button" class="rd-panel-btn" data-pop-group>
-        popoutGroup('right', { width: 620, height: 420 })
-      </button>
-      <button type="button" class="rd-panel-btn" data-dock-back>
-        dockBackPopoutView('monitor-a')
-      </button>
-      <div class="rd-panel-mono-card" data-status></div>
     </div>
   `;
 
@@ -39,7 +33,7 @@ const PopControlPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   const syncDom = (props: RedDokiaViewRenderProps) => {
     currentProps = props;
     const ids = props.controller.getPopoutViewIds();
-    statusEl.textContent = `Popped-out views: [${ids.length > 0 ? ids.join(', ') : 'none'}]`;
+    statusEl.textContent = `[${ids.length > 0 ? ids.join(', ') : 'none'}]`;
   };
 
   syncDom(initialProps);

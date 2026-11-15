@@ -1,17 +1,22 @@
 <script lang="ts">
   import type { RedDokiaViewRenderProps } from 'reddokia';
-  import '../../panelStyles.css';
 
   let _props: RedDokiaViewRenderProps = $props();
   let count = $state(1);
 </script>
 
-<div class="rd-panel-root">
-  <strong class="rd-panel-subheading">Monitor A · Stateful Counter</strong>
-  <div class="rd-panel-mono-card">
-    Live Counter: <strong>{count}</strong>
-  </div>
-  <button type="button" class="rd-panel-btn" onclick={() => (count += 1)}>
+<div style="padding: 20px">
+  <h3>Monitor A · Stateful Counter</h3>
+  <ul>
+    <li>
+      Live counter: <strong>{count}</strong>
+    </li>
+    <li>
+      State stays intact when popped out via <code>popoutView()</code> and
+      docked back
+    </li>
+  </ul>
+  <button type="button" onclick={() => (count += 1)}>
     Increment (+1) — Preserved Across OS Window
   </button>
 </div>

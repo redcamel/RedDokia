@@ -1250,9 +1250,9 @@ button:disabled,
   color: #fdb48d;
 }
 
-/* Default typography & element styles inside tutorial viewports (.rd-view-host / .rd-workbench__view-frame) */
-:where(.rd-view-host, .rd-workbench__view-frame) h3,
-:where(.rd-view-host, .rd-workbench__view-frame) h4 {
+/* Default typography & element styles inside tutorial stage (.pg-stage-viewport / .rd-view-host / .rd-workbench__view-frame) */
+:where(.rd-view-host, .rd-workbench__view-frame, .rd-empty-center) h3,
+:where(.rd-view-host, .rd-workbench__view-frame, .rd-empty-center) h4 {
   margin: 0 0 10px 0;
   font-size: 16px;
   font-weight: 700;
@@ -1261,18 +1261,18 @@ button:disabled,
   color: var(--rd-text-main);
 }
 
-:where(.rd-view-host, .rd-workbench__view-frame) p {
+:where(.rd-view-host, .rd-workbench__view-frame, .rd-empty-center) p {
   margin: 0 0 10px 0;
   font-size: 13.5px;
   line-height: 1.6;
   color: var(--rd-text-muted);
 }
 
-:where(.rd-view-host, .rd-workbench__view-frame) p:last-child {
+:where(.rd-view-host, .rd-workbench__view-frame, .rd-empty-center) p:last-child {
   margin-bottom: 0;
 }
 
-:where(.rd-view-host, .rd-workbench__view-frame) ul {
+:where(.rd-view-host, .rd-workbench__view-frame, .rd-empty-center) ul {
   margin: 0 0 12px 0;
   padding-left: 18px;
   display: flex;
@@ -1283,15 +1283,15 @@ button:disabled,
   color: var(--rd-text-muted);
 }
 
-:where(.rd-view-host, .rd-workbench__view-frame) ul:last-child {
+:where(.rd-view-host, .rd-workbench__view-frame, .rd-empty-center) ul:last-child {
   margin-bottom: 0;
 }
 
-:where(.rd-view-host, .rd-workbench__view-frame) li::marker {
+:where(.rd-view-host, .rd-workbench__view-frame, .rd-empty-center) li::marker {
   color: var(--rd-accent-teal, #2dd4bf);
 }
 
-:where(.rd-view-host, .rd-workbench__view-frame) code {
+:where(.pg-stage-viewport, .rd-view-host, .rd-workbench__view-frame) code {
   font-family: var(--rd-font-mono);
   font-size: 12.5px;
   padding: 1.5px 6px;
@@ -1301,21 +1301,50 @@ button:disabled,
   color: var(--rd-text-main);
 }
 
-:where(.rd-view-host, .rd-workbench__view-frame) button:not([class]) {
-  min-height: 34px;
-  padding: 7px 14px;
+:where(.pg-stage-viewport, .rd-view-host, .rd-workbench__view-frame) pre:not([class]) {
+  margin: 0;
+  padding: 12px 14px;
   border-radius: 8px;
+  background: var(--rd-panel-bg);
+  border: 1px solid var(--rd-border);
+  color: var(--rd-text-main);
+  font-family: var(--rd-font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  overflow: auto;
+}
+
+:where(.pg-stage-viewport, .rd-view-host, .rd-workbench__view-frame) input:not([class]),
+:where(.pg-stage-viewport, .rd-view-host, .rd-workbench__view-frame) textarea:not([class]) {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--rd-border);
+  background: var(--rd-panel-bg);
+  color: var(--rd-text-main);
+  font-family: var(--rd-font-mono);
   font-size: 13px;
+  outline: none;
+}
+
+:where(.pg-stage-viewport, .rd-view-host, .rd-workbench__view-frame) button:not([class]) {
+  min-height: 32px;
+  padding: 6px 12px;
+  border-radius: 7px;
+  font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
   background: var(--rd-group-header-bg);
   color: var(--rd-text-main);
   border: 1px solid var(--rd-border);
-  transition: background-color 140ms ease, border-color 140ms ease;
+  transition: background-color 140ms ease, border-color 140ms ease, opacity 140ms ease;
 }
 
-:where(.rd-view-host, .rd-workbench__view-frame) button:not([class]):hover {
+:where(.pg-stage-viewport, .rd-view-host, .rd-workbench__view-frame) button:not([class]):hover:not(:disabled) {
   border-color: color-mix(in srgb, var(--rd-accent) 60%, var(--rd-border));
+}
+
+:where(.pg-stage-viewport, .rd-view-host, .rd-workbench__view-frame) button:not([class]):disabled {
+  opacity: 0.45;
 }
 
 .pg-guide-api-row {

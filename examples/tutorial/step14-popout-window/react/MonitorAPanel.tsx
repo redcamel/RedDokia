@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import type { RedDokiaViewRenderProps } from 'reddokia';
-import '../../panelStyles.css';
 
 /**
  * [EN] Stateful Monitor A panel ('monitor-a') proving state preservation across OS window portals.
@@ -10,18 +9,18 @@ export default function MonitorAPanel(_props: RedDokiaViewRenderProps) {
   const [count, setCount] = useState(1);
 
   return (
-    <div className="rd-panel-root">
-      <strong className="rd-panel-subheading">
-        Monitor A · Stateful Counter
-      </strong>
-      <div className="rd-panel-mono-card">
-        Live Counter: <strong>{count}</strong>
-      </div>
-      <button
-        type="button"
-        className="rd-panel-btn"
-        onClick={() => setCount(c => c + 1)}
-      >
+    <div style={{ padding: 20 }}>
+      <h3>Monitor A · Stateful Counter</h3>
+      <ul>
+        <li>
+          Live counter: <strong>{count}</strong>
+        </li>
+        <li>
+          State stays intact when popped out via <code>popoutView()</code> and
+          docked back
+        </li>
+      </ul>
+      <button type="button" onClick={() => setCount(c => c + 1)}>
         Increment (+1) — Preserved Across OS Window
       </button>
     </div>

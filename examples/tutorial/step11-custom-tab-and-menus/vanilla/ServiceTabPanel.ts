@@ -2,7 +2,6 @@ import type {
   RedDokiaViewMountHandler,
   RedDokiaViewRenderProps,
 } from 'reddokia';
-import '../../panelStyles.css';
 
 const PRESETS = [
   { label: 'Healthy (9ms)', status: 'healthy', latency: '9ms' },
@@ -18,24 +17,19 @@ const ServiceTabPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   let currentProps: RedDokiaViewRenderProps = initialProps;
 
   container.innerHTML = `
-    <div class="rd-panel-root">
-      <div class="rd-panel-row-between">
-        <span class="rd-panel-title" data-title></span>
-        <span class="rd-panel-badge rd-panel-pill rd-panel-badge--teal" data-pill></span>
-      </div>
-
-      <ul class="rd-panel-list">
-        <li><code class="rd-panel-inline-code">renderTab</code> — Wraps <code class="rd-panel-inline-code">defaultTab</code> with a live status dot and latency badge</li>
-        <li><code class="rd-panel-inline-code">renderGroupHeaderActions</code> &amp; <code class="rd-panel-inline-code">onDuplicateView</code> — Adds <strong>+ New Tab</strong> and single-tab split cloning to group headers</li>
-        <li><code class="rd-panel-inline-code">getTabContextMenuItems</code> — Right-click any tab to run <strong>"Toggle [VERIFIED] Tag"</strong></li>
+    <div style="padding: 20px">
+      <h3 data-title></h3>
+      <ul>
+        <li><code>renderTab</code> — Renders a live status dot and latency badge on each tab header</li>
+        <li><code>renderGroupHeaderActions</code> — Adds the <code>+ New Tab</code> button to each group header</li>
+        <li><code>getTabContextMenuItems</code> — Right-click a tab to select <strong>Toggle [VERIFIED] Tag</strong></li>
       </ul>
 
-      <div class="rd-panel-row">
+      <div style="display: flex; gap: 8px; flex-wrap: wrap">
         ${PRESETS.map(
           (item) => `
           <button
             type="button"
-            class="rd-panel-btn rd-panel-btn--mono"
             data-status="${item.status}"
             data-latency="${item.latency}"
           >
@@ -48,7 +42,6 @@ const ServiceTabPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   `;
 
   const titleEl = container.querySelector('[data-title]')!;
-  const pillEl = container.querySelector('[data-pill]')!;
   const buttons = container.querySelectorAll<HTMLButtonElement>('[data-status]');
 
   for (const btn of Array.from(buttons)) {
@@ -66,15 +59,7 @@ const ServiceTabPanel: RedDokiaViewMountHandler = (container, initialProps) => {
     const status = String(p.viewSpec?.params?.status ?? 'healthy');
     const latency = String(p.viewSpec?.params?.latency ?? '10ms');
 
-    titleEl.textContent = p.viewSpec?.title ?? p.viewId;
-    pillEl.textContent = `${status.toUpperCase()} · ${latency}`;
-
-    for (const btn of Array.from(buttons)) {
-      const btnStatus = btn.getAttribute('data-status');
-      btn.className = `rd-panel-btn rd-panel-btn--mono ${
-        btnStatus === status ? 'rd-panel-btn--primary' : ''
-      }`;
-    }
+    titleEl.textContent = `${p.viewSpec?.title ?? p.viewId} (${status.toUpperCase()} · ${latency})`;
   };
 
   syncDOM(initialProps);

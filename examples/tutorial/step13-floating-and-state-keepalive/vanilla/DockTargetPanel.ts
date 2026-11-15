@@ -2,7 +2,6 @@ import type {
   RedDokiaViewMountHandler,
   RedDokiaViewRenderProps,
 } from 'reddokia';
-import '../../panelStyles.css';
 
 /**
  * [EN] Pure DOM dock target panel in the right column.
@@ -12,12 +11,13 @@ const DockTargetPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   let currentProps = initialProps;
 
   container.innerHTML = `
-    <div class="rd-panel-root">
-      <strong class="rd-panel-subheading">Dock Target Column</strong>
-      <div class="rd-panel-body">
-        Drag <code class="rd-panel-inline-code">Stateful Counter &amp; Input</code> here or detach this entire right column into a floating window:
-      </div>
-      <button type="button" class="rd-panel-btn" data-float-target>Float "Dock Target"</button>
+    <div style="padding: 20px">
+      <h3>Dock Target Column</h3>
+      <ul>
+        <li>Drag <code>Stateful Counter &amp; Input</code> here to verify zero-unmount across splits</li>
+        <li>Or detach this right column into a floating window via <code>floatView()</code></li>
+      </ul>
+      <button type="button" data-float-target>Float "Dock Target"</button>
     </div>
   `;
 

@@ -1,33 +1,33 @@
 <script lang="ts">
   import type { RedDokiaViewRenderProps } from 'reddokia';
-  import '../../panelStyles.css';
 
-  // [EN] Receives live `width`, `height`, `layoutState`, and `controller` props via Svelte 5 `$props()` Runes
-  // [KO] Svelte 5 `$props()` Runes로 크기(`width`, `height`), 레이아웃 상태(`layoutState`), 제어 API(`controller`)를 주입받습니다
   let { width, height, layoutState, controller }: RedDokiaViewRenderProps = $props();
 
   let nextTheme = $derived(layoutState.themeId === 'dark' ? 'light' : 'dark');
   let nextLocale = $derived(controller.getLocale() === 'ko' ? 'en' : 'ko');
 </script>
 
-<div class="rd-panel-root rd-panel-root--between">
-  <div>
-    <div>
-      <span class="rd-panel-badge rd-panel-badge--accent">TOPBAR &amp; STATUSBAR SLOTS</span>
-    </div>
-    <h4 class="rd-panel-title rd-panel-title--spaced">
-      ShellApp.tsx ({Math.round(width)} × {Math.round(height)}px)
-    </h4>
-    <p class="rd-panel-body">
-      Inspect the custom <code class="rd-panel-inline-code">logoText="RD"</code>, TopBar right actions,
-      and StatusBar telemetry badge below.
-    </p>
-  </div>
-  <div class="rd-panel-row">
-    <button type="button" class="rd-panel-btn" onclick={() => controller.setTheme(nextTheme)}>
+<!--
+  [EN] Main editor panel ('editor') demonstrating runtime theme & locale switching alongside custom TopBar and StatusBar slots.
+  [KO] 커스텀 TopBar/StatusBar 슬롯과 함께 런타임 테마(`setTheme`) 및 다국어(`setLocale`) 전환을 시연하는 메인 에디터 패널입니다.
+-->
+<div style="padding: 20px">
+  <h3>ShellApp.tsx ({Math.round(width)} × {Math.round(height)}px)</h3>
+  <ul>
+    <li>
+      <code>showTopBar</code> &amp; <code>showStatusBar</code> enable built-in
+      workbench bars
+    </li>
+    <li>
+      <code>renderTopBarRight</code> &amp; <code>renderStatusBarRight</code>
+      inject custom host actions and status items
+    </li>
+  </ul>
+  <div style="display: flex; gap: 8px; flex-wrap: wrap">
+    <button type="button" onclick={() => controller.setTheme(nextTheme)}>
       Switch to {nextTheme} theme
     </button>
-    <button type="button" class="rd-panel-btn" onclick={() => controller.setLocale(nextLocale)}>
+    <button type="button" onclick={() => controller.setLocale(nextLocale)}>
       Locale: {controller.getLocale().toUpperCase()} → {nextLocale.toUpperCase()}
     </button>
   </div>

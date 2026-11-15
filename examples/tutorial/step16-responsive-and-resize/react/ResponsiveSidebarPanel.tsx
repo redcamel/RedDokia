@@ -1,5 +1,4 @@
 import type { RedDokiaViewRenderProps } from 'reddokia';
-import '../../panelStyles.css';
 
 /**
  * [EN] Responsive sidebar panel displaying its live dimensions and auto-collapse breakpoint threshold.
@@ -14,18 +13,29 @@ export default function ResponsiveSidebarPanel({
   const isLeft = viewId === 'left-sidebar';
 
   return (
-    <div className="rd-panel-root">
-      <strong className="rd-panel-subheading">
-        {viewSpec?.title ?? viewId}
-      </strong>
-      <div className="rd-panel-mono-card">
-        {Math.round(width)} × {Math.round(height)} px
-      </div>
-      <div className="rd-panel-body">
-        {isLeft
-          ? 'Auto-collapses when viewport width drops below 680px.'
-          : 'Auto-collapses first when viewport width drops below 920px.'}
-      </div>
+    <div style={{ padding: 20 }}>
+      <h3>{viewSpec?.title ?? viewId}</h3>
+      <ul>
+        <li>
+          Size:{' '}
+          <strong>
+            {Math.round(width)} × {Math.round(height)} px
+          </strong>
+        </li>
+        <li>
+          {isLeft ? (
+            <>
+              Auto-collapses when viewport width drops below{' '}
+              <code>680px</code>
+            </>
+          ) : (
+            <>
+              Auto-collapses first when viewport width drops below{' '}
+              <code>920px</code>
+            </>
+          )}
+        </li>
+      </ul>
     </div>
   );
 }

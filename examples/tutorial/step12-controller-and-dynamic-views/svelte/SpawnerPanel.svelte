@@ -1,6 +1,5 @@
 <script lang="ts">
   import type { RedDokiaViewRenderProps } from 'reddokia';
-  import '../../panelStyles.css';
 
   let { controller, layoutState }: RedDokiaViewRenderProps = $props();
   let seq = $state(2);
@@ -30,41 +29,35 @@
   }
 </script>
 
-<div class="rd-panel-root">
-  <div class="rd-panel-title rd-panel-title--teal">
-    Step 12 · Controller &amp; Dynamic Views
-  </div>
-  <div class="rd-panel-body">
-    Clone <code class="rd-panel-inline-code">entity-template</code> with custom
-    <code class="rd-panel-inline-code">params</code> or drive group focus:
-  </div>
-  <button
-    type="button"
-    class="rd-panel-btn rd-panel-btn--primary"
-    onclick={spawnDragon}
-  >
-    + Open "Dragon Boss" (HP 950)
-  </button>
-  <button type="button" class="rd-panel-btn" onclick={spawnCustomEntity}>
-    + Spawn Entity #{seq} (params)
-  </button>
-  <div class="rd-panel-row">
+<div style="padding: 20px">
+  <h3>Entity Spawner</h3>
+  <ul>
+    <li>
+      Clone <code>entity-template</code> with custom <code>params</code> via
+      <code>openView()</code>
+    </li>
+    <li>
+      Active runtime views: <strong>{runtimeCount}</strong>
+    </li>
+  </ul>
+  <div style="display: flex; gap: 8px; flex-wrap: wrap">
+    <button type="button" onclick={spawnDragon}>
+      + Open "Dragon Boss" (HP 950)
+    </button>
+    <button type="button" onclick={spawnCustomEntity}>
+      + Spawn Entity #{seq} (params)
+    </button>
     <button
       type="button"
-      class="rd-panel-btn"
       onclick={() => controller.focusAdjacentGroup('right')}
     >
       Focus Right →
     </button>
     <button
       type="button"
-      class="rd-panel-btn"
       onclick={() => controller.toggleMaximizeGroup('center')}
     >
       Maximize Center
     </button>
-  </div>
-  <div class="rd-panel-mono-card">
-    runtimeViews: <strong>{runtimeCount}</strong>
   </div>
 </div>

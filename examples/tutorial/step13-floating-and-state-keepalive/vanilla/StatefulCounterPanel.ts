@@ -2,7 +2,6 @@ import type {
   RedDokiaViewMountHandler,
   RedDokiaViewRenderProps,
 } from 'reddokia';
-import '../../panelStyles.css';
 
 /**
  * [EN] Pure DOM stateful counter and text input panel demonstrating zero-unmount keep-alive across floating tear-offs.
@@ -16,26 +15,27 @@ const StatefulCounterPanel: RedDokiaViewMountHandler = (
   let count = 1;
 
   container.innerHTML = `
-    <div class="rd-panel-root">
-      <div class="rd-panel-title rd-panel-title--teal">Step 13 · Zero-Unmount &amp; Floating Tear-Off</div>
-      <div class="rd-panel-mono-card" data-status></div>
-      <input
-        type="text"
-        value="Draft shader parameters..."
-        placeholder="Type anything here before floating..."
-        style="padding:8px 12px;border-radius:8px;border:1px solid var(--rd-border);background:var(--rd-panel-bg);color:var(--rd-text-main);font-size:13px;outline:none;"
-      />
-      <div class="rd-panel-row">
-        <button type="button" class="rd-panel-btn" data-inc>Increment (+1)</button>
-        <button type="button" class="rd-panel-btn rd-panel-btn--primary" data-float></button>
-      </div>
-      <div class="rd-panel-body">
-        Tip: Hold <code class="rd-panel-inline-code">Alt</code> while dragging any tab to tear it off into a floating window!
+    <div style="padding: 20px">
+      <h3>Stateful Counter &amp; Input</h3>
+      <ul>
+        <li>Counter: <strong data-count>1</strong></li>
+        <li>Host group: <strong data-group></strong></li>
+        <li>Hold <code>Alt</code> while dragging any tab to tear it off into a floating window</li>
+      </ul>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap">
+        <input
+          type="text"
+          value="Draft shader parameters..."
+          placeholder="Type anything here before floating..."
+        />
+        <button type="button" data-inc>Increment (+1)</button>
+        <button type="button" data-float></button>
       </div>
     </div>
   `;
 
-  const statusEl = container.querySelector<HTMLElement>('[data-status]')!;
+  const countEl = container.querySelector<HTMLElement>('[data-count]')!;
+  const groupEl = container.querySelector<HTMLElement>('[data-group]')!;
   const incBtn = container.querySelector<HTMLButtonElement>('[data-inc]')!;
   const floatBtn = container.querySelector<HTMLButtonElement>('[data-float]')!;
 
@@ -44,7 +44,8 @@ const StatefulCounterPanel: RedDokiaViewMountHandler = (
     const fg = (props.layoutState.floatingGroups ?? []).find(g =>
       g.views.includes(props.viewId)
     );
-    statusEl.innerHTML = `Counter: <strong>${count}</strong> · Host Group: <strong>${fg ? `${fg.id} (Floating)` : props.groupId}</strong>`;
+    countEl.textContent = String(count);
+    groupEl.textContent = fg ? `${fg.id} (Floating)` : (props.groupId ?? '');
     floatBtn.textContent = fg
       ? 'Re-Dock to Grid (redockFloatingGroup)'
       : 'Float This Tab (floatView)';

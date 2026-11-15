@@ -1,18 +1,4 @@
-import React from 'react';
 import type { RedDokiaViewRenderProps } from 'reddokia';
-import '../../panelStyles.css';
-
-const paramsPreStyle: React.CSSProperties = {
-  padding: '12px 14px',
-  borderRadius: '8px',
-  background: 'var(--rd-panel-bg)',
-  border: '1px solid var(--rd-border)',
-  fontFamily: 'var(--rd-font-mono)',
-  fontSize: '12px',
-  lineHeight: 1.6,
-  margin: 0,
-  overflow: 'auto',
-};
 
 /**
  * [EN] Parameterized entity detail panel reading `params.entityName` and `params.hp` injected via `openView()`.
@@ -28,28 +14,25 @@ export default function EntityDetailPanel({
   const hp = Number(params?.hp ?? 100);
 
   return (
-    <div className="rd-panel-root">
-      <div className="rd-panel-row-between">
-        <div className="rd-panel-row">
-          <strong className="rd-panel-subheading">
-            {viewSpec?.title ?? viewId}
-          </strong>
-          <span className="rd-panel-badge">{viewId}</span>
-        </div>
-        <button
-          type="button"
-          className="rd-panel-btn"
-          onClick={() => controller.setViewDirty(viewId, !viewSpec?.dirty)}
-        >
-          Dirty: {viewSpec?.dirty ? 'ON' : 'OFF'}
-        </button>
-      </div>
-
-      <div className="rd-panel-mono-card">
-        entityName: <strong>{entityName}</strong> · HP: <strong>{hp}</strong>
-      </div>
-
-      <pre style={paramsPreStyle}>{JSON.stringify(params ?? {}, null, 2)}</pre>
+    <div style={{ padding: 20 }}>
+      <h3>
+        {viewSpec?.title ?? viewId} (<code>{viewId}</code>)
+      </h3>
+      <ul>
+        <li>
+          <code>params.entityName</code>: <strong>{entityName}</strong>
+        </li>
+        <li>
+          <code>params.hp</code>: <strong>{hp}</strong>
+        </li>
+      </ul>
+      <pre>{JSON.stringify(params ?? {}, null, 2)}</pre>
+      <button
+        type="button"
+        onClick={() => controller.setViewDirty(viewId, !viewSpec?.dirty)}
+      >
+        Dirty: {viewSpec?.dirty ? 'ON' : 'OFF'}
+      </button>
     </div>
   );
 }

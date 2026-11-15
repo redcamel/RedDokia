@@ -1,6 +1,5 @@
 <script lang="ts">
   import type { RedDokiaViewRenderProps } from 'reddokia';
-  import '../../panelStyles.css';
 
   let { viewId, groupId, layoutState, controller }: RedDokiaViewRenderProps = $props();
   let count = $state(1);
@@ -11,28 +10,33 @@
   );
 </script>
 
-<div class="rd-panel-root">
-  <div class="rd-panel-title rd-panel-title--teal">
-    Step 13 · Zero-Unmount &amp; Floating Tear-Off
-  </div>
-  <div class="rd-panel-mono-card">
-    Counter: <strong>{count}</strong> · Host Group:
-    <strong>{floatingGroup ? `${floatingGroup.id} (Floating)` : groupId}</strong>
-  </div>
-  <input
-    type="text"
-    bind:value={note}
-    placeholder="Type anything here before floating..."
-    style="padding: 8px 12px; border-radius: 8px; border: 1px solid var(--rd-border); background: var(--rd-panel-bg); color: var(--rd-text-main); font-size: 13px; outline: none;"
-  />
-  <div class="rd-panel-row">
-    <button type="button" class="rd-panel-btn" onclick={() => (count += 1)}>
+<div style="padding: 20px">
+  <h3>Stateful Counter &amp; Input</h3>
+  <ul>
+    <li>
+      Counter: <strong>{count}</strong>
+    </li>
+    <li>
+      Host group:
+      <strong>{floatingGroup ? `${floatingGroup.id} (Floating)` : groupId}</strong>
+    </li>
+    <li>
+      Hold <code>Alt</code> while dragging any tab to tear it off into a
+      floating window
+    </li>
+  </ul>
+  <div style="display: flex; gap: 8px; flex-wrap: wrap">
+    <input
+      type="text"
+      bind:value={note}
+      placeholder="Type anything here before floating..."
+    />
+    <button type="button" onclick={() => (count += 1)}>
       Increment (+1)
     </button>
     {#if floatingGroup}
       <button
         type="button"
-        class="rd-panel-btn rd-panel-btn--primary"
         onclick={() => controller.redockFloatingGroup(floatingGroup.id)}
       >
         Re-Dock to Grid (redockFloatingGroup)
@@ -40,7 +44,6 @@
     {:else}
       <button
         type="button"
-        class="rd-panel-btn rd-panel-btn--primary"
         onclick={() =>
           controller.floatView(viewId, {
             left: 60,
@@ -52,8 +55,5 @@
         Float This Tab (floatView)
       </button>
     {/if}
-  </div>
-  <div class="rd-panel-body">
-    Tip: Hold <code class="rd-panel-inline-code">Alt</code> while dragging any tab to tear it off into a floating window!
   </div>
 </div>

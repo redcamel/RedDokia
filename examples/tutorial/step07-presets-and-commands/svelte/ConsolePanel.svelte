@@ -1,19 +1,17 @@
 <script lang="ts">
   import type { RedDokiaViewRenderProps } from 'reddokia';
-  import '../../panelStyles.css';
 
-  // [EN] Receives live `width` and `height` props via Svelte 5 `$props()` Runes
-  // [KO] Svelte 5 `$props()` Runes로 실시간 크기(`width`, `height`)를 주입받습니다
   let { width, height }: RedDokiaViewRenderProps = $props();
 </script>
 
-<div class="rd-panel-root rd-panel-root--between">
-  <div class="rd-panel-mono-card">
-    <div style="color: var(--rd-color-success); font-weight: 600">
-      [build] 0 errors · 120fps solver active
-    </div>
-    <div style="margin-top: 4px; color: var(--rd-text-muted)">
-      Console viewport: {Math.round(width)} × {Math.round(height)}px
-    </div>
-  </div>
+<!--
+  [EN] Bottom build console panel ('console') displaying live viewport bounds.
+  [KO] 실시간 뷰포트 크기를 표시하는 하단 빌드 콘솔 패널입니다.
+-->
+<div style="padding: 20px">
+  <h3>Build Console</h3>
+  <ul>
+    <li>Status: 0 errors · 120fps solver active</li>
+    <li>Viewport: {Math.round(width)} × {Math.round(height)}px</li>
+  </ul>
 </div>

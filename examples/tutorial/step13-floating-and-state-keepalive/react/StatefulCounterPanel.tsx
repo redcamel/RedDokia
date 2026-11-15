@@ -1,16 +1,5 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import type { RedDokiaViewRenderProps } from 'reddokia';
-import '../../panelStyles.css';
-
-const inputStyle: React.CSSProperties = {
-  padding: '8px 12px',
-  borderRadius: '8px',
-  border: '1px solid var(--rd-border)',
-  background: 'var(--rd-panel-bg)',
-  color: 'var(--rd-text-main)',
-  fontSize: '13px',
-  outline: 'none',
-};
 
 /**
  * [EN] Stateful counter and text input panel that stays mounted (Zero-Unmount) when torn off into a floating window or redocked.
@@ -30,33 +19,36 @@ export default function StatefulCounterPanel({
   );
 
   return (
-    <div className="rd-panel-root">
-      <div className="rd-panel-title rd-panel-title--teal">
-        Step 13 · Zero-Unmount &amp; Floating Tear-Off
-      </div>
-      <div className="rd-panel-mono-card">
-        Counter: <strong>{count}</strong> · Host Group:{' '}
-        <strong>{floatingGroup ? `${floatingGroup.id} (Floating)` : groupId}</strong>
-      </div>
-      <input
-        type="text"
-        value={note}
-        onChange={e => setNote(e.target.value)}
-        placeholder="Type anything here before floating..."
-        style={inputStyle}
-      />
-      <div className="rd-panel-row">
-        <button
-          type="button"
-          className="rd-panel-btn"
-          onClick={() => setCount(c => c + 1)}
-        >
+    <div style={{ padding: 20 }}>
+      <h3>Stateful Counter &amp; Input</h3>
+      <ul>
+        <li>
+          Counter: <strong>{count}</strong>
+        </li>
+        <li>
+          Host group:{' '}
+          <strong>
+            {floatingGroup ? `${floatingGroup.id} (Floating)` : groupId}
+          </strong>
+        </li>
+        <li>
+          Hold <code>Alt</code> while dragging any tab to tear it off into a
+          floating window
+        </li>
+      </ul>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <input
+          type="text"
+          value={note}
+          onChange={e => setNote(e.target.value)}
+          placeholder="Type anything here before floating..."
+        />
+        <button type="button" onClick={() => setCount(c => c + 1)}>
           Increment (+1)
         </button>
         {floatingGroup ? (
           <button
             type="button"
-            className="rd-panel-btn rd-panel-btn--primary"
             onClick={() => controller.redockFloatingGroup(floatingGroup.id)}
           >
             Re-Dock to Grid (redockFloatingGroup)
@@ -64,7 +56,6 @@ export default function StatefulCounterPanel({
         ) : (
           <button
             type="button"
-            className="rd-panel-btn rd-panel-btn--primary"
             onClick={() =>
               controller.floatView(viewId, {
                 left: 60,
@@ -77,9 +68,6 @@ export default function StatefulCounterPanel({
             Float This Tab (floatView)
           </button>
         )}
-      </div>
-      <div className="rd-panel-body">
-        Tip: Hold <code className="rd-panel-inline-code">Alt</code> while dragging any tab to tear it off into a floating window!
       </div>
     </div>
   );

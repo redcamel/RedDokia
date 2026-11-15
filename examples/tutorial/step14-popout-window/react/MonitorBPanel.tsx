@@ -1,5 +1,4 @@
 import type { RedDokiaViewRenderProps } from 'reddokia';
-import '../../panelStyles.css';
 
 /**
  * [EN] Secondary Monitor B panel ('monitor-b') included during group popout.
@@ -7,17 +6,14 @@ import '../../panelStyles.css';
  */
 export default function MonitorBPanel(_props: RedDokiaViewRenderProps) {
   return (
-    <div className="rd-panel-root">
-      <strong className="rd-panel-subheading">
-        Monitor B · Secondary Feed
-      </strong>
-      <div className="rd-panel-body">
-        Included when{' '}
-        <code className="rd-panel-inline-code">
-          popoutGroup(&apos;right&apos;)
-        </code>{' '}
-        launches a multi-tab OS popout window.
-      </div>
+    <div style={{ padding: 20 }}>
+      <h3>Monitor B · Secondary Feed</h3>
+      <ul>
+        <li>
+          Included when <code>popoutGroup(&apos;right&apos;)</code> launches a
+          multi-tab OS popout window
+        </li>
+      </ul>
     </div>
   );
 }

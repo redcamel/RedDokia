@@ -2,7 +2,6 @@ import type {
   RedDokiaViewMountHandler,
   RedDokiaViewRenderProps,
 } from 'reddokia';
-import '../../panelStyles.css';
 
 /**
  * [EN] Pure DOM panel mount handler demonstrating async tab close interception (`onBeforeCloseView`).
@@ -12,23 +11,18 @@ const CloseGuardPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   let currentProps: RedDokiaViewRenderProps = initialProps;
 
   container.innerHTML = `
-    <div class="rd-panel-root">
-      <div class="rd-panel-row-between">
-        <span class="rd-panel-title" data-title></span>
-        <span class="rd-panel-badge rd-panel-pill" data-pill></span>
-      </div>
-
-      <ul class="rd-panel-list">
-        <li>Click the tab close button (● / ×), middle-click the tab, or click <strong>Attempt Close Tab</strong> below</li>
-        <li>Unsaved (<code class="rd-panel-inline-code">dirty: true</code>) tabs intercept closure via an async <code class="rd-panel-inline-code">Promise&lt;boolean&gt;</code> in <code class="rd-panel-inline-code">onBeforeCloseView</code></li>
+    <div style="padding: 20px">
+      <h3 data-title></h3>
+      <ul>
+        <li data-dirty-item></li>
+        <li><code>onBeforeCloseView</code> returns a <code>Promise&lt;boolean&gt;</code> before closing the tab</li>
       </ul>
-
-      <div class="rd-panel-row">
-        <button type="button" class="rd-panel-btn" data-toggle-dirty></button>
-        <button type="button" class="rd-panel-btn rd-panel-btn--primary" data-close-btn>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap">
+        <button type="button" data-toggle-dirty></button>
+        <button type="button" data-close-btn>
           Attempt Close Tab
         </button>
-        <button type="button" class="rd-panel-btn" data-reopen-btn>
+        <button type="button" data-reopen-btn>
           Reopen All
         </button>
       </div>
@@ -36,7 +30,7 @@ const CloseGuardPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   `;
 
   const titleEl = container.querySelector('[data-title]')!;
-  const pillEl = container.querySelector<HTMLElement>('[data-pill]')!;
+  const dirtyItemEl = container.querySelector('[data-dirty-item]')!;
   const toggleBtn = container.querySelector<HTMLButtonElement>('[data-toggle-dirty]')!;
   const closeBtn = container.querySelector<HTMLButtonElement>('[data-close-btn]')!;
   const reopenBtn = container.querySelector<HTMLButtonElement>('[data-reopen-btn]')!;
@@ -58,11 +52,8 @@ const CloseGuardPanel: RedDokiaViewMountHandler = (container, initialProps) => {
     currentProps = p;
     const isDirty = Boolean(p.viewSpec?.dirty);
     titleEl.textContent = p.viewSpec?.title ?? p.viewId;
-    pillEl.textContent = isDirty
-      ? 'dirty: true (Protected)'
-      : 'dirty: false (Immediate Close)';
-    pillEl.className = `rd-panel-badge rd-panel-pill ${
-      isDirty ? 'rd-panel-badge--teal' : ''
+    dirtyItemEl.innerHTML = `<code>dirty: ${String(isDirty)}</code> — ${
+      isDirty ? 'Protected by async close modal' : 'Closes immediately'
     }`;
     toggleBtn.textContent = `Toggle Dirty (${isDirty ? 'Mark Saved' : 'Mark Unsaved'})`;
   };

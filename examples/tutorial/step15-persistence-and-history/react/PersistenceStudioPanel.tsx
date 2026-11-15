@@ -1,22 +1,5 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import type { RedDokiaViewRenderProps } from 'reddokia';
-import '../../panelStyles.css';
-
-const textareaStyle: React.CSSProperties = {
-  flex: 1,
-  boxSizing: 'border-box',
-  padding: '10px 12px',
-  borderRadius: '8px',
-  border: '1px solid var(--rd-border)',
-  background: 'var(--rd-panel-bg)',
-  color: 'var(--rd-text-main)',
-  fontFamily: 'var(--rd-font-mono)',
-  fontSize: '12px',
-  lineHeight: 1.5,
-  resize: 'none',
-  outline: 'none',
-  minHeight: 120,
-};
 
 /**
  * [EN] Studio panel combining layout Undo/Redo (`undoLayout`, `redoLayout`), JSON snapshot export/import, and `resetLayout()`.
@@ -49,14 +32,18 @@ export default function PersistenceStudioPanel({
   };
 
   return (
-    <div className="rd-panel-root">
-      <div className="rd-panel-title rd-panel-title--teal">
-        Step 15 · Persistence &amp; History
-      </div>
-      <div className="rd-panel-row">
+    <div style={{ padding: 20 }}>
+      <h3>Persistence &amp; History</h3>
+      <ul>
+        <li>
+          <code>storageKey=&quot;reddokia-tutorial-step15&quot;</code> auto-saves
+          to <code>localStorage</code>
+        </li>
+        <li>{status}</li>
+      </ul>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <button
           type="button"
-          className="rd-panel-btn"
           disabled={!canUndo}
           onClick={() => controller.undoLayout()}
         >
@@ -64,42 +51,27 @@ export default function PersistenceStudioPanel({
         </button>
         <button
           type="button"
-          className="rd-panel-btn"
           disabled={!canRedo}
           onClick={() => controller.redoLayout()}
         >
           Redo (Alt+Shift+Z) →
         </button>
-      </div>
-      <div className="rd-panel-row">
-        <button
-          type="button"
-          className="rd-panel-btn rd-panel-btn--primary"
-          onClick={handleExport}
-        >
+        <button type="button" onClick={handleExport}>
           Export JSON
         </button>
-        <button
-          type="button"
-          className="rd-panel-btn"
-          onClick={handleImport}
-        >
+        <button type="button" onClick={handleImport}>
           Import JSON
         </button>
-        <button
-          type="button"
-          className="rd-panel-btn"
-          onClick={() => controller.resetLayout()}
-        >
+        <button type="button" onClick={() => controller.resetLayout()}>
           Reset Layout
         </button>
       </div>
-      <div className="rd-panel-mono-meta">{status}</div>
       <textarea
+        rows={6}
         value={jsonText}
         onChange={e => setJsonText(e.target.value)}
         placeholder='Click "Export JSON" to inspect serialized layout state...'
-        style={textareaStyle}
+        style={{ width: '100%', boxSizing: 'border-box', marginTop: 10 }}
       />
     </div>
   );

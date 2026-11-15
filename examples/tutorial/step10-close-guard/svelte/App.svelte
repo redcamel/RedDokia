@@ -76,10 +76,10 @@
           This tab has unsaved edits (<code>dirty: true</code>). Discard changes and close?
         </p>
         <div style="display: flex; justify-content: flex-end; gap: 10px">
-          <button type="button" class="rd-panel-btn" onclick={() => resolveClose(false)}>
+          <button type="button" onclick={() => resolveClose(false)}>
             Cancel (Keep Open)
           </button>
-          <button type="button" class="rd-panel-btn rd-panel-btn--primary" onclick={() => resolveClose(true)}>
+          <button type="button" onclick={() => resolveClose(true)}>
             Discard &amp; Close
           </button>
         </div>

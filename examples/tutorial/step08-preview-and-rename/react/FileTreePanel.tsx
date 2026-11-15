@@ -1,26 +1,10 @@
-import React from 'react';
 import type { RedDokiaViewRenderProps } from 'reddokia';
-import '../../panelStyles.css';
 
 const FILES = [
   { id: 'file-a', name: 'CameraRig.ts' },
   { id: 'file-b', name: 'PostProcess.wgsl' },
   { id: 'file-c', name: 'PhysicsWorld.ts' },
 ];
-
-const fileItemBtnStyle: React.CSSProperties = {
-  padding: '8px 14px',
-  borderRadius: '8px',
-  fontSize: '13px',
-  cursor: 'pointer',
-  background: 'var(--rd-group-header-bg)',
-  color: 'var(--rd-text-main)',
-  border: '1px solid var(--rd-border)',
-  fontFamily: 'var(--rd-font-mono)',
-  minHeight: 36,
-  textAlign: 'left',
-  fontWeight: 500,
-};
 
 /**
  * [EN] File explorer panel ('file-tree'): single-click opens in preview mode; double-click promotes to permanent.
@@ -30,15 +14,22 @@ export default function FileTreePanel({
   controller,
 }: RedDokiaViewRenderProps) {
   return (
-    <div className="rd-panel-root rd-panel-root--alt">
-      <div className="rd-panel-mono-meta">
-        1-CLICK = PREVIEW · 2-CLICK = KEEP OPEN
-      </div>
-      <div className="rd-panel-col">
+    <div style={{ padding: 20 }}>
+      <h3>Explorer</h3>
+      <ul>
+        <li>
+          <strong>1-Click</strong>: Open as italic preview (<code>preview: true</code>)
+        </li>
+        <li>
+          <strong>2-Click</strong>: Keep open permanently
+        </li>
+      </ul>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         {FILES.map((file) => (
           <button
             key={file.id}
             type="button"
+            style={{ textAlign: 'left' }}
             // [EN] Single-click reuses the transient italic preview tab slot in 'center'
             // [KO] 단일 클릭 시 'center'의 이탤릭체 임시 프리뷰 탭 슬롯을 교체하여 열기
             onClick={() =>
@@ -56,7 +47,6 @@ export default function FileTreePanel({
               });
               controller.promotePreviewView(file.id);
             }}
-            style={fileItemBtnStyle}
           >
             {file.name}
           </button>

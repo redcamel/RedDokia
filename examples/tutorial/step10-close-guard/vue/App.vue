@@ -78,10 +78,10 @@ function resolveClose(allow: boolean) {
           This tab has unsaved edits (<code>dirty: true</code>). Discard changes and close?
         </p>
         <div style="display: flex; justify-content: flex-end; gap: 10px">
-          <button type="button" class="rd-panel-btn" @click="resolveClose(false)">
+          <button type="button" @click="resolveClose(false)">
             Cancel (Keep Open)
           </button>
-          <button type="button" class="rd-panel-btn rd-panel-btn--primary" @click="resolveClose(true)">
+          <button type="button" @click="resolveClose(true)">
             Discard &amp; Close
           </button>
         </div>

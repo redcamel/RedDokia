@@ -1,8 +1,7 @@
 import type { RedDokiaViewMountHandler } from 'reddokia';
-import '../../panelStyles.css';
 
 /**
- * [EN] Pure DOM panel mount handler for the bottom build console ('console').
+ * [EN] Bottom build console panel ('console') displaying live viewport bounds.
  * [KO] 하단 빌드 콘솔 패널('console')을 위한 순수 DOM 마운트 핸들러입니다.
  */
 const ConsolePanel: RedDokiaViewMountHandler = (
@@ -10,15 +9,12 @@ const ConsolePanel: RedDokiaViewMountHandler = (
   { width, height }
 ) => {
   container.innerHTML = `
-    <div class="rd-panel-root rd-panel-root--between">
-      <div class="rd-panel-mono-card">
-        <div style="color: var(--rd-color-success); font-weight: 600">
-          [build] 0 errors · 120fps solver active
-        </div>
-        <div style="margin-top: 4px; color: var(--rd-text-muted)" data-size>
-          Console viewport: ${Math.round(width)} × ${Math.round(height)}px
-        </div>
-      </div>
+    <div style="padding: 20px">
+      <h3>Build Console</h3>
+      <ul>
+        <li>Status: 0 errors · 120fps solver active</li>
+        <li data-size>Viewport: ${Math.round(width)} × ${Math.round(height)}px</li>
+      </ul>
     </div>
   `;
 
@@ -26,7 +22,7 @@ const ConsolePanel: RedDokiaViewMountHandler = (
 
   return {
     update: ({ width: w, height: h }) => {
-      sizeEl.textContent = `Console viewport: ${Math.round(w)} × ${Math.round(h)}px`;
+      sizeEl.textContent = `Viewport: ${Math.round(w)} × ${Math.round(h)}px`;
     },
   };
 };
