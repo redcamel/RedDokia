@@ -1,0 +1,17 @@
+<script lang="ts">
+  /**
+   * [EN] Mounts the Headerless (`showHeader: false`) & Locked (`locked: true`) Kiosk group workspace in Svelte 5.
+   * [KO] Svelte 5 환경에서 헤더리스(`showHeader: false`) 및 잠금(`locked: true`) 그룹 옵션을 시연하는 워크스페이스를 렌더링합니다.
+   */
+  import { RedDokia } from 'reddokia/svelte';
+  import { step08LayoutSchema } from '../layoutSchema';
+  import { step08ViewsSchema } from './viewsSchema';
+</script>
+
+<RedDokia
+  views={step08ViewsSchema}
+  layout={step08LayoutSchema}
+  showTopBar={false}
+  showStatusBar={false}
+  showEdgeBars={false}
+/>

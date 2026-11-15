@@ -153,7 +153,7 @@ function reddokiaSfcDemoPlugin() {
       if (id.includes('?')) return null;
       const normalized = id.replace(/\\/g, '/');
       const match = normalized.match(
-        /\/examples\/tutorial\/[^/]+\/frameworks\/(vue|svelte)\/([^/]+)\.(vue|svelte)$/
+        /\/examples\/tutorial\/[^/]+\/(vue|svelte)\/([^/]+)\.(vue|svelte)$/
       );
       if (match) {
         const [, fw, panelName] = match;

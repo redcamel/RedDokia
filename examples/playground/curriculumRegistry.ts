@@ -5,21 +5,35 @@ import type {
   StepSourceFiles
 } from './components/CodeInspectorDrawer';
 import type { LocalizedText } from './components/TutorialGuideBanner';
+import { createStandardStepStageHost } from './stageHosts/StandardStepStageHost';
 
-const componentLoaders = import.meta.glob<{
+const customStageHostLoaders = import.meta.glob<{
   default: React.ComponentType<
     Partial<RedDokiaProps> & { framework?: PlaygroundFramework }
   >;
-}>(['../showcase/*/index.tsx', '../tutorial/*/index.tsx']);
+}>('./stageHosts/step*.tsx');
 
 const rawSourceLoaders = import.meta.glob<string>(
   [
-    '../showcase/*/*.{ts,tsx}',
-    '../tutorial/*/*.{ts,tsx}',
-    '../tutorial/*/frameworks/*/*.{ts,tsx,vue,svelte}'
+    '../tutorial/*/*.ts',
+    '../tutorial/*/*/*.{ts,tsx,vue,svelte}'
   ],
   { query: '?raw', import: 'default' }
 );
+
+const STANDARD_STEP_STATIC_PROPS: Record<string, Partial<RedDokiaProps>> = {
+  'step06-edge-slots': { showEdgeBars: true, showStatusBar: true },
+  'step07-slide-drawer': {
+    showEdgeBars: true,
+    edgeDrawerSlots: ['left-top', 'right-top']
+  },
+  'step27-time-machine': { showEdgeBars: true },
+  'step29-themes-i18n': {
+    showEdgeBars: true,
+    showTopBar: true,
+    showStatusBar: true
+  }
+};
 
 export type TrackId =
   | 'showcase'
@@ -76,12 +90,18 @@ const sourceFilesCache = new Map<string, StepSourceFiles>();
 function getLazyComponent(folderPath: string) {
   let comp = lazyComponentCache.get(folderPath);
   if (!comp) {
-    const relKey = `../${folderPath.replace(/^examples\//, '')}/index.tsx`;
-    const loader = componentLoaders[relKey];
-    if (!loader) {
-      throw new Error(`Missing example component loader for ${relKey}`);
+    const stepDirName = folderPath.replace(/^examples\/tutorial\//, '');
+    const customKey = `./stageHosts/${stepDirName}.tsx`;
+    const customLoader = customStageHostLoaders[customKey];
+    if (customLoader) {
+      comp = React.lazy(customLoader);
+    } else {
+      const Host = createStandardStepStageHost(
+        stepDirName,
+        STANDARD_STEP_STATIC_PROPS[stepDirName]
+      );
+      comp = React.lazy(async () => ({ default: Host }));
     }
-    comp = React.lazy(loader);
     lazyComponentCache.set(folderPath, comp);
   }
   return comp;
@@ -104,70 +124,51 @@ async function loadStepSourceFiles(
     return fn ? await fn() : '';
   };
 
-  if (step.supportedFrameworks) {
-    const fwPrefix = `${prefix}/frameworks/${framework}`;
-    const indexFile =
-      framework === 'react'
-        ? 'index.tsx'
-        : framework === 'vue'
-          ? 'App.vue'
-          : framework === 'svelte'
-            ? 'App.svelte'
-            : 'index.ts';
+  const fwPrefix = `${prefix}/${framework}`;
+  const indexFile =
+    framework === 'react'
+      ? 'index.tsx'
+      : framework === 'vue'
+        ? 'App.vue'
+        : framework === 'svelte'
+          ? 'App.svelte'
+          : 'index.ts';
 
-    const panelKeys = Object.keys(rawSourceLoaders).filter(key => {
-      if (!key.startsWith(`${fwPrefix}/`)) return false;
-      const fileName = key.slice(fwPrefix.length + 1);
-      if (fileName.includes('/')) return false;
-      return fileName !== 'viewsSchema.ts' && fileName !== indexFile;
-    });
+  const panelKeys = Object.keys(rawSourceLoaders).filter(key => {
+    if (!key.startsWith(`${fwPrefix}/`)) return false;
+    const fileName = key.slice(fwPrefix.length + 1);
+    if (fileName.includes('/')) return false;
+    return fileName !== 'viewsSchema.ts' && fileName !== indexFile;
+  });
 
-    const [layoutSchemaTs, viewsSchemaTs, indexRaw, ...panelRaws] =
-      await Promise.all([
-        loadRaw(`${prefix}/layoutSchema.ts`),
-        loadRaw(`${fwPrefix}/viewsSchema.ts`),
-        loadRaw(`${fwPrefix}/${indexFile}`),
-        ...panelKeys.map(k => loadRaw(k))
-      ]);
-
-    const extraEntries = panelKeys.map((key, idx) => {
-      const fileName = key.slice(fwPrefix.length + 1);
-      const baseId = fileName.replace(/\.[^.]+$/, '');
-      const orderIdx = viewsSchemaTs.lastIndexOf(baseId);
-      return {
-        label: fileName,
-        code: (panelRaws[idx] || '').replace(/\.\.\/\.\.\/\.\.\//g, '../'),
-        orderIdx: orderIdx >= 0 ? orderIdx : 999999 + idx
-      };
-    });
-    extraEntries.sort((a, b) => a.orderIdx - b.orderIdx);
-
-    const resolvedFw: StepSourceFiles = {
-      layoutSchemaTs,
-      viewsSchemaTs,
-      extraFiles: extraEntries.map(({ label, code }) => ({ label, code })),
-      indexTsx: indexRaw.replace(/\.\.\/\.\.\//g, './')
-    };
-    sourceFilesCache.set(cacheKey, resolvedFw);
-    return resolvedFw;
-  }
-
-  const [layoutSchemaTs, viewsSchemaTs, panelsTsx, indexTsx] =
+  const [layoutSchemaTs, viewsSchemaTs, indexRaw, ...panelRaws] =
     await Promise.all([
       loadRaw(`${prefix}/layoutSchema.ts`),
-      loadRaw(`${prefix}/viewsSchema.ts`),
-      loadRaw(`${prefix}/panels.tsx`),
-      loadRaw(`${prefix}/index.tsx`)
+      loadRaw(`${fwPrefix}/viewsSchema.ts`),
+      loadRaw(`${fwPrefix}/${indexFile}`),
+      ...panelKeys.map(k => loadRaw(k))
     ]);
 
-  const resolved: StepSourceFiles = {
+  const extraEntries = panelKeys.map((key, idx) => {
+    const fileName = key.slice(fwPrefix.length + 1);
+    const baseId = fileName.replace(/\.[^.]+$/, '');
+    const orderIdx = viewsSchemaTs.lastIndexOf(baseId);
+    return {
+      label: fileName,
+      code: (panelRaws[idx] || '').replace(/\.\.\/\.\.\//g, '../'),
+      orderIdx: orderIdx >= 0 ? orderIdx : 999999 + idx
+    };
+  });
+  extraEntries.sort((a, b) => a.orderIdx - b.orderIdx);
+
+  const resolvedFw: StepSourceFiles = {
     layoutSchemaTs,
     viewsSchemaTs,
-    ...(panelsTsx ? { panelsTsx } : {}),
-    indexTsx
+    extraFiles: extraEntries.map(({ label, code }) => ({ label, code })),
+    indexTsx: indexRaw.replace(/\.\.\//g, './')
   };
-  sourceFilesCache.set(cacheKey, resolved);
-  return resolved;
+  sourceFilesCache.set(cacheKey, resolvedFw);
+  return resolvedFw;
 }
 
 function defineCurriculumStep(def: CurriculumStepDefinition): CurriculumStepItem {

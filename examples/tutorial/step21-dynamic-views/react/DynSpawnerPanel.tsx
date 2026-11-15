@@ -1,0 +1,107 @@
+import React, { useState } from 'react';
+import type { RedDokiaViewRenderProps } from 'reddokia';
+import '../../panelStyles.css';
+
+const leftBtnPrimary: React.CSSProperties = {
+  minHeight: '34px',
+  padding: '8px 14px',
+  borderRadius: '8px',
+  fontSize: '13px',
+  fontWeight: 600,
+  cursor: 'pointer',
+  background: 'var(--rd-accent)',
+  borderColor: 'var(--rd-accent)',
+  color: 'var(--rd-text-on-accent, #ffffff)',
+  border: '1px solid var(--rd-accent)',
+  textAlign: 'left',
+  fontVariantNumeric: 'tabular-nums',
+};
+
+const leftBtnSecondary: React.CSSProperties = {
+  minHeight: '34px',
+  padding: '8px 14px',
+  borderRadius: '8px',
+  fontSize: '13px',
+  fontWeight: 600,
+  cursor: 'pointer',
+  background: 'var(--rd-group-header-bg)',
+  color: 'var(--rd-text-main)',
+  border: '1px solid var(--rd-border)',
+  textAlign: 'left',
+  fontVariantNumeric: 'tabular-nums',
+};
+
+/**
+ * [EN] Spawner sidebar panel that creates parameterized view instances at runtime via `openView(id, { templateId })` and `registerView()`.
+ * [KO] 런타임에 `openView(id, { templateId })` 및 `registerView()`로 파라미터화된 동적 탭을 생성하는 스포너 패널입니다.
+ */
+export default function DynSpawnerPanel({
+  controller,
+  layoutState,
+}: RedDokiaViewRenderProps) {
+  const [seq, setSeq] = useState(1);
+  const runtimeCount = Object.keys(layoutState.runtimeViews ?? {}).length;
+
+  // [EN] Spawn a new tab cloned from `templateId: 'dyn-template'` with custom `params`
+  // [KO] `templateId: 'dyn-template'`을 복제하여 커스텀 `params`를 주입한 새 탭 오픈
+  const spawnTemplateInstance = () => {
+    const n = seq;
+    setSeq(n + 1);
+    controller.openView(`dyn-inst-${n}`, {
+      templateId: 'dyn-template',
+      title: `Inspector #${n}`,
+      badge: `P${n}`,
+      renamable: true,
+      targetGroupId: 'center',
+      params: { instanceId: n, mode: 'templateId', lod: n % 4 },
+    });
+  };
+
+  // [EN] Register a full runtime view schema and open it immediately in `center`
+  // [KO] 런타임 뷰 스키마를 동적 등록(`registerView`)하고 `center` 그룹에 즉시 오픈
+  const registerDynamicSchema = () => {
+    const n = seq;
+    setSeq(n + 1);
+    controller.registerView(
+      {
+        id: `dyn-reg-${n}`,
+        templateId: 'dyn-template',
+        title: `Registered #${n}`,
+        badge: 'REG',
+        renamable: true,
+        params: { instanceId: n, mode: 'registerView', sampleRate: 60 * n },
+      },
+      { open: true, targetGroupId: 'center' }
+    );
+  };
+
+  return (
+    <div className="rd-panel-root">
+      <div className="rd-panel-title rd-panel-title--teal">
+        Step 21 · Dynamic Views
+      </div>
+      <div className="rd-panel-body">
+        Spawn parameterized tabs from{' '}
+        <code className="rd-panel-inline-code">templateId</code> or register
+        runtime view schemas.
+      </div>
+      <button
+        type="button"
+        style={leftBtnPrimary}
+        onClick={spawnTemplateInstance}
+      >
+        + openView(dyn-inst-{seq}, templateId)
+      </button>
+      <button
+        type="button"
+        style={leftBtnSecondary}
+        onClick={registerDynamicSchema}
+      >
+        + registerView(dyn-reg-{seq})
+      </button>
+      <div className="rd-panel-mono-card">
+        runtimeViews: <strong>{runtimeCount}</strong>
+      </div>
+    </div>
+  );
+}
