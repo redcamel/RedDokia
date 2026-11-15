@@ -45,9 +45,20 @@ function incrementBadge() {
       </div>
     </div>
 
-    <div class="rd-panel-body">
-      Pinned tabs stay anchored on the left and dirty tabs display an unsaved dot (●). Calling closeSavedViews(groupId) closes clean tabs while automatically protecting pinned and dirty tabs.
-    </div>
+    <ul class="rd-panel-list">
+      <li>
+        <code class="rd-panel-inline-code">pinned: true</code> — Stays anchored
+        on the left of the tab strip
+      </li>
+      <li>
+        <code class="rd-panel-inline-code">dirty: true</code> — Displays an
+        unsaved indicator dot (●) on the tab
+      </li>
+      <li>
+        <code class="rd-panel-inline-code">closeSavedViews(groupId)</code> —
+        Closes clean tabs while protecting pinned and dirty tabs
+      </li>
+    </ul>
 
     <div class="rd-panel-row">
       <button

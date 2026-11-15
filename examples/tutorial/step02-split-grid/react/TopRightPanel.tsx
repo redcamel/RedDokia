@@ -6,10 +6,12 @@ export default function TopRightPanel() {
   return (
     <div style={{ padding: 20 }}>
       <h3>Top-Right Pane</h3>
-      <p>
-        Mapped via <code>right: [&apos;top-right&apos;]</code>. Drag any horizontal
-        or vertical divider to adjust split ratios.
-      </p>
+      <ul>
+        <li>
+          Mapped via <code>right: [&apos;top-right&apos;]</code>
+        </li>
+        <li>Drag any horizontal or vertical divider to adjust split ratios</li>
+      </ul>
     </div>
   );
 }

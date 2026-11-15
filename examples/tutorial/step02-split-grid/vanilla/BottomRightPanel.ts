@@ -6,10 +6,10 @@ export default function BottomRightPanel(container: HTMLElement) {
   container.innerHTML = `
     <div style="padding: 20px">
       <h3>Bottom-Right Pane</h3>
-      <p>
-        Mapped via <code>rightBottom: ['bottom-right']</code>. Grab the center
-        <strong>(+)</strong> handle or double-click a divider to reset 50:50.
-      </p>
+      <ul>
+        <li>Mapped via <code>rightBottom: ['bottom-right']</code></li>
+        <li>Grab the center <strong>(+)</strong> handle or double-click a divider to reset 50:50</li>
+      </ul>
     </div>
   `;
 }

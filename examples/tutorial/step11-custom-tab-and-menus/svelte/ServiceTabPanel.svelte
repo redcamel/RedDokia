@@ -22,9 +22,23 @@
     </span>
   </div>
 
-  <div class="rd-panel-body">
-    Tab headers are customized with renderTab (status dot + latency pill), group headers include a + New Tab button via renderGroupHeaderActions, and right-clicking a tab shows &ldquo;Toggle [VERIFIED] Tag&rdquo; from getTabContextMenuItems.
-  </div>
+  <ul class="rd-panel-list">
+    <li>
+      <code class="rd-panel-inline-code">renderTab</code> — Wraps
+      <code class="rd-panel-inline-code">defaultTab</code> with a live status
+      dot and latency badge
+    </li>
+    <li>
+      <code class="rd-panel-inline-code">renderGroupHeaderActions</code> &amp;
+      <code class="rd-panel-inline-code">onDuplicateView</code> — Adds
+      <strong>+ New Tab</strong> and single-tab split cloning to group headers
+    </li>
+    <li>
+      <code class="rd-panel-inline-code">getTabContextMenuItems</code> —
+      Right-click any tab to run
+      <strong>&ldquo;Toggle [VERIFIED] Tag&rdquo;</strong>
+    </li>
+  </ul>
 
   <div class="rd-panel-row">
     {#each PRESETS as item}

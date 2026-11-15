@@ -11,10 +11,15 @@ export default function ElasticStagePanel({
   return (
     <div style={{ padding: 20 }}>
       <h3>Elastic Center ({Math.round(width)}px)</h3>
-      <p>
-        Configured with <code>minSize: 260</code>. Absorbs window resize changes
-        while the <code>fixed: true</code> left sidebar stays locked in width.
-      </p>
+      <ul>
+        <li>
+          <code>minSize: 260</code> — Minimum width floor
+        </li>
+        <li>
+          Absorbs window resize changes while the <code>fixed: true</code> left
+          sidebar stays locked
+        </li>
+      </ul>
       <button type="button" onClick={() => controller.resetLayout()}>
         Reset Layout
       </button>

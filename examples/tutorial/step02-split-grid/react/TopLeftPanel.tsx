@@ -6,10 +6,15 @@ export default function TopLeftPanel() {
   return (
     <div style={{ padding: 20 }}>
       <h3>Top-Left Pane</h3>
-      <p>
-        Mapped via <code>left: [&apos;top-left&apos;]</code>. Drag the center{' '}
-        <strong>(+)</strong> intersection to resize all 4 panes at once.
-      </p>
+      <ul>
+        <li>
+          Mapped via <code>left: [&apos;top-left&apos;]</code>
+        </li>
+        <li>
+          Drag the center <strong>(+)</strong> intersection to resize all 4
+          panes at once
+        </li>
+      </ul>
     </div>
   );
 }

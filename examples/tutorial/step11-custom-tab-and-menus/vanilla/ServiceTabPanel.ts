@@ -24,9 +24,11 @@ const ServiceTabPanel: RedDokiaViewMountHandler = (container, initialProps) => {
         <span class="rd-panel-badge rd-panel-pill rd-panel-badge--teal" data-pill></span>
       </div>
 
-      <div class="rd-panel-body">
-        Tab headers are customized with renderTab (status dot + latency pill), group headers include a + New Tab button via renderGroupHeaderActions, and right-clicking a tab shows "Toggle [VERIFIED] Tag" from getTabContextMenuItems.
-      </div>
+      <ul class="rd-panel-list">
+        <li><code class="rd-panel-inline-code">renderTab</code> — Wraps <code class="rd-panel-inline-code">defaultTab</code> with a live status dot and latency badge</li>
+        <li><code class="rd-panel-inline-code">renderGroupHeaderActions</code> &amp; <code class="rd-panel-inline-code">onDuplicateView</code> — Adds <strong>+ New Tab</strong> and single-tab split cloning to group headers</li>
+        <li><code class="rd-panel-inline-code">getTabContextMenuItems</code> — Right-click any tab to run <strong>"Toggle [VERIFIED] Tag"</strong></li>
+      </ul>
 
       <div class="rd-panel-row">
         ${PRESETS.map(

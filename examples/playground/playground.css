@@ -1231,8 +1231,91 @@ button:disabled,
 
 .pg-guide-summary {
   font-size: 13.5px;
-  line-height: 1.48;
+  line-height: 1.52;
   color: #CAD3E2;
+}
+
+.pg-guide-summary-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #CAD3E2;
+}
+
+.pg-guide-summary-list li::marker {
+  color: #fdb48d;
+}
+
+/* Default typography & element styles inside tutorial viewports (.rd-view-host / .rd-workbench__view-frame) */
+:where(.rd-view-host, .rd-workbench__view-frame) h3,
+:where(.rd-view-host, .rd-workbench__view-frame) h4 {
+  margin: 0 0 10px 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  color: var(--rd-text-main);
+}
+
+:where(.rd-view-host, .rd-workbench__view-frame) p {
+  margin: 0 0 10px 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--rd-text-muted);
+}
+
+:where(.rd-view-host, .rd-workbench__view-frame) p:last-child {
+  margin-bottom: 0;
+}
+
+:where(.rd-view-host, .rd-workbench__view-frame) ul {
+  margin: 0 0 12px 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--rd-text-muted);
+}
+
+:where(.rd-view-host, .rd-workbench__view-frame) ul:last-child {
+  margin-bottom: 0;
+}
+
+:where(.rd-view-host, .rd-workbench__view-frame) li::marker {
+  color: var(--rd-accent-teal, #2dd4bf);
+}
+
+:where(.rd-view-host, .rd-workbench__view-frame) code {
+  font-family: var(--rd-font-mono);
+  font-size: 12.5px;
+  padding: 1.5px 6px;
+  border-radius: 5px;
+  background: var(--rd-panel-bg);
+  border: 1px solid var(--rd-border);
+  color: var(--rd-text-main);
+}
+
+:where(.rd-view-host, .rd-workbench__view-frame) button:not([class]) {
+  min-height: 34px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--rd-group-header-bg);
+  color: var(--rd-text-main);
+  border: 1px solid var(--rd-border);
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+:where(.rd-view-host, .rd-workbench__view-frame) button:not([class]):hover {
+  border-color: color-mix(in srgb, var(--rd-accent) 60%, var(--rd-border));
 }
 
 .pg-guide-api-row {

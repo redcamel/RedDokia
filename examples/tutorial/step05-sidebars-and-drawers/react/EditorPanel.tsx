@@ -21,14 +21,20 @@ export default function EditorPanel({
         <h4 className="rd-panel-title rd-panel-title--spaced">
           Workspace.tsx ({Math.round(width)} × {Math.round(height)}px)
         </h4>
-        <p className="rd-panel-body">
-          Standard sidebars (<code className="rd-panel-inline-code">left-top</code>,{' '}
-          <code className="rd-panel-inline-code">bottom</code>) push and resize the center grid, while slots in{' '}
-          <code className="rd-panel-inline-code">
-            {"edgeDrawerSlots={['right-top']}"}
-          </code>{' '}
-          slide over as an overlay without resizing the editor.
-        </p>
+        <ul className="rd-panel-list">
+          <li>
+            Standard sidebars (
+            <code className="rd-panel-inline-code">left-top</code>,{' '}
+            <code className="rd-panel-inline-code">bottom</code>) — Push and
+            resize the center grid
+          </li>
+          <li>
+            <code className="rd-panel-inline-code">
+              {"edgeDrawerSlots: ['right-top']"}
+            </code>{' '}
+            — Slides over as an overlay without resizing the editor
+          </li>
+        </ul>
       </div>
       <div className="rd-panel-row">
         <button

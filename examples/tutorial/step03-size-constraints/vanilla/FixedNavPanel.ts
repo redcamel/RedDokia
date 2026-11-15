@@ -8,10 +8,10 @@ const FixedNavPanel: RedDokiaViewMountHandler = (container, { width }) => {
   container.innerHTML = `
     <div style="padding: 20px">
       <h3>Fixed Sidebar (<span data-width>${Math.round(width)}</span>px)</h3>
-      <p>
-        Configured with <code>fixed: true</code>, <code>minSize: 170</code>, and
-        <code>maxSize: 320</code>. Keeps its pixel width when the browser window resizes.
-      </p>
+      <ul>
+        <li><code>fixed: true</code> — Keeps pixel width on window resize</li>
+        <li><code>minSize: 170</code> · <code>maxSize: 320</code></li>
+      </ul>
     </div>
   `;
   const widthEl = container.querySelector('[data-width]')!;

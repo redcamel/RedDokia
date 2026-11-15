@@ -227,8 +227,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Hello World — Your First Workspace',
     },
     summary: {
-      ko: '일반 컴포넌트 2개를 등록하고 { left, center }로 배치하는 가장 단순한 Hello World 예제입니다.',
-      en: 'The simplest Hello World: register 2 plain components and place them in { left, center }.',
+      ko: '일반 컴포넌트 2개를 views 배열에 등록하고 { left, center } 슬롯으로 배치하는 가장 단순한 Hello World 예제입니다.\n탭 헤더를 드래그해 위치를 바꾸거나 경계선을 움직여 크기를 조절해 보세요.',
+      en: 'Register 2 plain components in views and place them in { left, center } with zero boilerplate.\nDrag tab headers to rearrange or drag the divider to resize.',
     },
     apiTags: ['RedDokia', 'views', '{ left, center }'],
     keywords: [
@@ -254,8 +254,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Multi-Split Grid — 2×2 Layout & Center (+) 4-Way Resize',
     },
     summary: {
-      ko: '{ left, leftBottom, right, rightBottom } 선언만으로 2×2 4분할 화면을 구성하고, 정중앙 십자(+) 교차점 드래그로 4개 패널을 동시에 조절하거나 구분선 더블클릭으로 50:50 균등 분할합니다.',
-      en: 'Declare { left, leftBottom, right, rightBottom } to form a 2×2 grid, drag the center (+) intersection to resize all 4 panes at once, or double-click any divider to equalize sizes.',
+      ko: '{ left, leftBottom, right, rightBottom } 선언만으로 2×2 4분할 그리드를 구성합니다.\n정중앙 십자(+) 교차점을 드래그해 4개 패널을 동시에 조절하거나, 구분선 더블클릭으로 50:50 균등 분할합니다.',
+      en: 'Declare { left, leftBottom, right, rightBottom } to form a 2×2 4-pane grid.\nDrag the center (+) intersection to resize all 4 panes at once, or double-click any divider to equalize 50:50.',
     },
     apiTags: ['left', 'leftBottom', 'right', 'rightBottom'],
     keywords: [
@@ -283,8 +283,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Size Constraints — Fixed Width, Min/Max Bounds & Snap Collapse',
     },
     summary: {
-      ko: '슬롯에 옵션 객체를 전달해 창 크기가 바뀌어도 좌측 사이드바 폭(fixed: true)을 유지하고, 최소·최대 크기(minSize/maxSize)와 끝까지 밀어 접기(snap: true)를 설정합니다.',
-      en: 'Pass a slot options object to keep sidebar width fixed on window resize (fixed: true), enforce minSize/maxSize bounds, and auto-collapse when dragged shut (snap: true).',
+      ko: 'fixed: true — 브라우저 창 크기가 바뀌어도 좌측 사이드바의 픽셀 폭(220px)을 고정합니다.\nminSize / maxSize — 드래그 리사이즈 허용 범위를 제한하며, snap: true 설정 시 최소 폭의 절반 이하로 밀면 자동으로 접힙니다.',
+      en: 'fixed: true — Locks sidebar pixel width (220px) when the browser window resizes.\nminSize / maxSize & snap: true — Clamps drag resize bounds and snaps shut when dragged past half of minSize.',
     },
     apiTags: ['size', 'minSize / maxSize', 'fixed: true', 'snap: true'],
     keywords: [
@@ -311,8 +311,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Protected Groups — Empty Center Screen & Headerless Locked Kiosk',
     },
     summary: {
-      ko: '모든 탭을 닫아도 사라지지 않는 중앙 영역(renderEmptyCenter)과, 탭 바를 숨기고(showHeader: false) 외부 탭 병합·분할을 차단(locked: true)한 고정 뷰포트를 비교합니다.',
-      en: 'Compare the protected center workspace (renderEmptyCenter when all tabs close) with a headerless, drop-locked preview pane (showHeader: false, locked: true).',
+      ko: 'renderEmptyCenter — 일반 사이드바와 달리 중앙(center) 영역은 모든 문서 탭을 닫아도 사라지지 않고 커스텀 시작 화면을 표시합니다.\nshowHeader: false & locked: true — 탭 바를 숨기고 외부 탭 병합·분할 드롭을 차단하여 고정 프리뷰/캔버스 영역을 보호합니다.',
+      en: 'renderEmptyCenter — Keeps the center stage open with a custom welcome screen when all document tabs are closed.\nshowHeader: false & locked: true — Hides the tab bar and blocks external tab drops/splits.',
     },
     apiTags: ['renderEmptyCenter', 'showHeader: false', 'locked: true'],
     keywords: [
@@ -345,8 +345,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'EdgeBar Sidebars & Slide-Over Overlay Drawers',
     },
     summary: {
-      ko: 'showEdgeBars로 좌·우·하단 사이드바 아이콘 바를 활성화하고, edgeDrawerSlots에 지정한 슬롯을 중앙 에디터 폭 변화 없이 부드럽게 열리는 오버레이 서랍으로 전환합니다.',
-      en: 'Enable peripheral EdgeBar icon rails with showEdgeBars, and list slots in edgeDrawerSlots to slide over the center workspace without shrinking it.',
+      ko: 'showEdgeBars: true — 좌·우·하단 외곽에 VS Code 스타일의 사이드바 토글 아이콘 레일(EdgeBar)을 표시합니다.\nedgeDrawerSlots: [\'right-top\'] — 지정한 슬롯을 중앙 에디터 폭 변화 없이 부드럽게 덮는 오버레이 서랍(Slide-Over Drawer)으로 전환합니다.',
+      en: 'showEdgeBars: true — Displays peripheral EdgeBar icon rails along the left, right, and bottom edges.\nedgeDrawerSlots: [\'right-top\'] — Turns specified slots into slide-over overlay drawers without shrinking the center stage.',
     },
     apiTags: [
       'showEdgeBars',
@@ -378,8 +378,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'TopBar, StatusBar & Custom Right Action Slots',
     },
     summary: {
-      ko: '내장 TopBar와 StatusBar를 켜면 View/Layout 메뉴와 테마 컨트롤이 자동 제공되며, renderTopBarRight / renderStatusBarRight로 앱 고유 버튼과 상태 배지를 주입합니다.',
-      en: 'Enable built-in TopBar and StatusBar menus, and inject custom host buttons or telemetry badges via renderTopBarRight & renderStatusBarRight.',
+      ko: 'showTopBar / showStatusBar — 내장 View·Layout 드롭다운 메뉴, 검색 트리거, 하단 상태바 카운터를 활성화합니다.\nrenderTopBarRight / renderStatusBarRight — 상단바와 상태바 우측 슬롯에 앱 고유 액션 버튼과 상태 배지를 주입합니다.',
+      en: 'showTopBar / showStatusBar — Enables built-in View/Layout menus, search trigger, and status bar counters.\nrenderTopBarRight / renderStatusBarRight — Injects custom host action buttons and telemetry badges into the right slots.',
     },
     apiTags: [
       'showTopBar',
@@ -402,8 +402,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Workspace Layout Presets & Command Palette (Ctrl+K)',
     },
     summary: {
-      ko: 'presets와 commands 배열을 전달하면 상단 Layout 메뉴와 Ctrl+K 팔레트에 자동 통합되어, 코딩·디버깅·집중 모드 레이아웃 전환과 커스텀 명령 실행을 즉시 제공합니다.',
-      en: 'Pass presets and commands to integrate one-click workspace switching and custom actions into the Layout menu and Ctrl+K Command Palette.',
+      ko: 'presets — 코딩·디버깅·집중 모드 등 사전 정의된 레이아웃 구성을 상단 Layout 메뉴와 팔레트에 등록합니다.\ncommands — Ctrl+K 커맨드 팔레트에 앱 고유 명령과 단축키를 통합하여 퍼지 검색으로 즉시 실행합니다.',
+      en: 'presets — Registers predefined workspace layouts into the TopBar Layout menu and Command Palette.\ncommands — Integrates custom host commands and shortcuts into the Ctrl+K fuzzy-search Command Palette.',
     },
     apiTags: ['presets', 'commands', 'applyPreset()', 'Ctrl+K'],
     keywords: [
@@ -433,8 +433,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Italic Preview Tab Promotion & Inline Tab Rename (F2)',
     },
     summary: {
-      ko: '파일 탐색 시 탭이 쌓이지 않도록 preview: true 탭이 단일 슬롯을 재사용하다가 더블클릭 시 일반 탭으로 승격되며, renamable: true 탭은 F2 키로 이름을 인라인 편집합니다.',
-      en: 'preview: true tabs reuse a single italic slot until promoted on double-click, while renamable: true tabs support inline title editing via F2 and onRenameView.',
+      ko: 'preview: true — 파일 탐색기 단일 클릭 시 이탤릭체 임시 탭 슬롯 1개를 재사용하며, 더블클릭 또는 promotePreviewView()로 일반 탭으로 승격합니다.\nrenamable: true & onRenameView — 활성 탭에서 F2 키를 눌러 탭 제목을 인라인 편집하고 변경 결과를 콜백으로 수신합니다.',
+      en: 'preview: true — Reuses a single italic preview slot on single-click, and promotes to a permanent tab on double-click or promotePreviewView().\nrenamable: true & onRenameView — Enables inline tab title editing via F2 with rename notifications.',
     },
     apiTags: [
       'preview: true',
@@ -465,8 +465,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Pinned Tabs, Dirty Dot (●), Live Badges & Bulk Close',
     },
     summary: {
-      ko: '고정 탭(pinned), 미저장 표시(dirty ●), 카운트 배지(badge)를 실시간으로 변경하고, 저장된 탭만 닫기(closeSavedViews) 호출 시 고정·미저장 탭이 자동 보호되는 동작을 확인합니다.',
-      en: 'Toggle pinned tabs, unsaved dirty dots (●), and live badges at runtime, and run closeSavedViews() while automatically protecting pinned and dirty tabs.',
+      ko: 'pinned / dirty (●) / badge — 탭 고정, 미저장 도트(●), 실시간 카운트 배지를 런타임에 토글합니다.\ncloseSavedViews(groupId) — 일반 저장 탭만 일괄 닫으면서 고정(pinned) 탭과 미저장(dirty) 탭은 자동으로 보호합니다.',
+      en: 'pinned / dirty (●) / badge — Toggles tab pinning, unsaved dirty indicators (●), and live count badges at runtime.\ncloseSavedViews(groupId) — Bulk-closes clean tabs while automatically protecting pinned and dirty tabs.',
     },
     apiTags: ['pinned: true', 'dirty: true', 'badge', 'closeSavedViews()'],
     keywords: [
@@ -495,8 +495,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Async Tab Close Guard (onBeforeCloseView Promise Interceptor)',
     },
     summary: {
-      ko: '미저장(dirty: true) 탭을 닫으려 할 때 onBeforeCloseView에서 Promise<boolean>을 반환하여 커스텀 확인 모달로 닫기를 보류·취소하거나 승인합니다.',
-      en: 'Intercept tab close requests on dirty tabs by returning a Promise<boolean> from onBeforeCloseView to show a custom confirmation modal.',
+      ko: 'onBeforeCloseView — 탭 닫기 버튼(×)이나 휠 클릭 시 호출되며, Promise<boolean>을 반환해 닫기 진행 여부를 비동기로 결정합니다.\ndirty: true 탭을 닫으려 할 때 커스텀 확인 모달을 띄워 닫기를 취소(false)하거나 변경사항 파기 후 승인(true)할 수 있습니다.',
+      en: 'onBeforeCloseView — Intercepts tab close actions and awaits a Promise<boolean> before removing the view.\nPrompts a custom confirmation modal on dirty: true tabs to cancel (false) or confirm discard (true).',
     },
     apiTags: ['onBeforeCloseView', 'Promise<boolean>'],
     keywords: [
@@ -522,8 +522,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Custom Tab Renderer (renderTab), Header Actions & Context Menus',
     },
     summary: {
-      ko: 'renderTab으로 기본 탭에 상태 도트·지연시간 배지를 합성하고, 그룹 헤더 우측의 단일 탭 복제 분할(onDuplicateView)·커스텀 버튼(renderGroupHeaderActions) 및 탭 우클릭 메뉴(getTabContextMenuItems)를 확장합니다.',
-      en: 'Compose status dots and latency pills around defaultTab via renderTab, customize single-tab split cloning (onDuplicateView) & per-group header buttons, and extend right-click menus.',
+      ko: 'renderTab — 기본 탭(defaultTab) 앞뒤에 상태 도트와 지연시간 배지를 합성합니다.\nrenderGroupHeaderActions & onDuplicateView — 그룹 헤더 우측에 커스텀 버튼을 추가하고 단일 탭 분할 시 사본을 복제합니다.\ngetTabContextMenuItems — 탭 우클릭 컨텍스트 메뉴에 커스텀 항목을 주입합니다.',
+      en: 'renderTab — Wraps defaultTab with custom status dots and latency badges.\nrenderGroupHeaderActions & onDuplicateView — Adds custom group header buttons and clones single-tab groups on split.\ngetTabContextMenuItems — Appends custom actions to the tab right-click menu.',
     },
     apiTags: [
       'renderTab',
@@ -557,8 +557,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'External Host Control (ref / onReady) & Runtime Dynamic Views',
     },
     summary: {
-      ko: '실무에서 가장 많이 쓰는 패턴입니다. ref / onReady 컨트롤러로 외부 헤더에서 포커스 이동·활성 그룹 분할(splitActiveGroup)·인접 그룹 탭 이동(moveActiveViewToAdjacentGroup)·Zen 최대화를 제어하고, templateId와 params로 동적 탭을 생성합니다.',
-      en: 'Drive spatial focus, active group split (splitActiveGroup), adjacent tab move (moveActiveViewToAdjacentGroup), and Zen maximize from an external toolbar, and spawn parameterized tabs via templateId + params.',
+      ko: 'ref / onReady — 외부 툴바에서 포커스 이동(focusAdjacentGroup), 활성 그룹 분할(splitActiveGroup), 인접 그룹 탭 이동(moveActiveViewToAdjacentGroup), Zen 최대화를 제어합니다.\nopenView(id, { templateId, params }) — 등록된 템플릿 뷰를 복제하고 커스텀 파라미터(params)를 주입해 동적 탭을 생성합니다.',
+      en: 'ref / onReady — Drive spatial focus, active group split (splitActiveGroup), adjacent tab move (moveActiveViewToAdjacentGroup), and Zen maximize from an external toolbar.\nopenView(id, { templateId, params }) — Clone a registered template view with custom runtime params.',
     },
     apiTags: [
       'ref / onReady',
@@ -590,8 +590,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Tear-Off Floating Windows & 100% Component State Preservation',
     },
     summary: {
-      ko: 'eagerMount: true로 백그라운드 탭까지 초기 즉시 마운트하고, floatView() 호출이나 Alt+드래그로 탭을 플로팅 창으로 분리·접기(Roll-up)·재도킹해도 컴포넌트가 언마운트되지 않아 상태가 100% 그대로 유지됩니다.',
-      en: 'Mount background tabs eagerly on startup (eagerMount: true), and detach tabs into floating windows (floatView or Alt+Drag) and re-dock them without ever unmounting or losing live component state.',
+      ko: 'eagerMount: true — 비활성 백그라운드 탭도 초기 로드 즉시 마운트하여 백그라운드 루프나 스트림을 유지합니다.\nfloatView() / Alt+Drag — 탭을 8방향 리사이즈 플로팅 창으로 분리·접기(Roll-up)·재도킹해도 언마운트 없이 컴포넌트 상태가 100% 보존됩니다.',
+      en: 'eagerMount: true — Mounts background tabs immediately on startup without waiting for first selection.\nfloatView() / Alt+Drag — Detach tabs into 8-way resizable floating windows and re-dock them with zero unmount.',
     },
     apiTags: [
       'floatView()',
@@ -622,8 +622,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Multi-Monitor OS Browser Pop-out (popoutView & dockBackPopoutView)',
     },
     summary: {
-      ko: '단일 탭 또는 그룹 전체를 네이티브 OS 브라우저 창(window.open)으로 분리해 서브 모니터에 배치하며, 테마 스타일시트가 실시간 동기화되고 언제든 본체로 복귀시킬 수 있습니다.',
-      en: 'Detach single tabs or groups into native OS browser windows for multi-monitor workflows with live stylesheet sync and instant recall.',
+      ko: 'popoutView() / popoutGroup() — 단일 탭 또는 그룹 전체를 네이티브 OS 브라우저 창(window.open)으로 분리하여 서브 모니터에 배치합니다.\ndockBackPopoutView() — 테마 스타일시트와 내부 상태가 실시간 동기화되며, 언제든 본체 그리드로 복귀시킬 수 있습니다.',
+      en: 'popoutView() / popoutGroup() — Detach single tabs or entire groups into native OS browser windows (window.open) for multi-monitor workflows.\ndockBackPopoutView() — Keeps theme stylesheets and component state synchronized with instant recall.',
     },
     apiTags: ['popoutView()', 'popoutGroup()', 'dockBackPopoutView()'],
     keywords: [
@@ -648,8 +648,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Auto Persistence (storageKey), JSON Snapshot & Layout Undo (Alt+Z)',
     },
     summary: {
-      ko: 'storageKey 자동 localStorage 영속화, 클라우드 저장을 위한 무손실 JSON 직렬화(exportLayoutJson / importLayoutJson), 그리고 Alt+Z 실행 취소(undoLayout / redoLayout)를 한곳에서 다룹니다.',
-      en: 'Combine automatic localStorage persistence (storageKey), lossless JSON export/import for cloud profiles, and Alt+Z layout Undo/Redo history.',
+      ko: 'storageKey & storageVersion — 레이아웃 변경 시 localStorage에 자동 저장하고 버전 호환성을 검증합니다.\nexportLayoutJson() / importLayoutJson() — 동적 탭(params)과 플로팅 창까지 포함한 전체 상태를 JSON으로 직렬화·복원합니다.\nundoLayout() / redoLayout() — 최대 50단계의 레이아웃 변경 이력을 Alt+Z / Alt+Shift+Z로 되돌립니다.',
+      en: 'storageKey & storageVersion — Automatically persists layout changes to localStorage with version migration safety.\nexportLayoutJson() / importLayoutJson() — Serializes and restores full workspace snapshots including dynamic views.\nundoLayout() / redoLayout() — Traverses up to 50 layout history steps via Alt+Z / Alt+Shift+Z.',
     },
     apiTags: [
       'storageKey',
@@ -684,8 +684,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Responsive Auto-Collapse & Real-Time Resize Callback (onViewResize)',
     },
     summary: {
-      ko: '커스텀 브레이크포인트({ rightCollapseWidth: 920, leftCollapseWidth: 680 })에 따라 우측 → 좌측 순서로 사이드바를 자동 접어 중앙 영역을 확보하고, 구분선 드래그 시 onViewResize로 실시간 픽셀 크기를 수신합니다.',
-      en: 'Automatically fold sidebars at custom pixel breakpoints ({ rightCollapseWidth, leftCollapseWidth }) and stream live pixel dimensions during divider drags via onViewResize.',
+      ko: 'responsiveCollapse: { rightCollapseWidth: 920, leftCollapseWidth: 680 } — 화면 폭이 줄어들면 우측(920px 미만) → 좌측(680px 미만) 순서로 사이드바를 자동 접어 중앙 영역을 확보합니다.\nonViewResize(event) — 구분선 드래그 및 창 크기 조절 시 120fps 실시간 픽셀 크기를 콜백으로 스트리밍합니다.',
+      en: 'responsiveCollapse: { rightCollapseWidth: 920, leftCollapseWidth: 680 } — Automatically folds right (<920px) then left (<680px) sidebars as the viewport narrows.\nonViewResize(event) — Streams 120fps real-time pixel dimensions during splitter drags and window resizes.',
     },
     apiTags: [
       'responsiveCollapse: { rightCollapseWidth, leftCollapseWidth }',
@@ -714,8 +714,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Built-in Themes (setTheme), Brand Tokens (customTheme) & Runtime i18n (locale)',
     },
     summary: {
-      ko: '내장 다크·라이트 테마 전환(setTheme), CSS 변수 디자인 토큰 오버라이드(customTheme), 그리고 한·영 실시간 언어 전환(setLocale) 및 부분 문구 커스터마이징(localeStrings)을 다룹니다.',
-      en: 'Switch built-in dark/light themes at runtime (setTheme), override brand CSS tokens (customTheme), and toggle Korean/English UI locales (setLocale & localeStrings).',
+      ko: 'setTheme(\'dark\' | \'light\') & customTheme — 내장 다크·라이트 테마를 즉시 전환하고, 브랜드 액센트 색상·라운드 등 개별 CSS 디자인 토큰을 오버라이드합니다.\nlocale / setLocale(\'ko\' | \'en\') & localeStrings — 상단 메뉴·컨텍스트 메뉴·커맨드 팔레트의 UI 언어를 실시간 전환하고 특정 문구를 커스터마이징합니다.',
+      en: 'setTheme(\'dark\' | \'light\') & customTheme — Switch built-in dark/light themes at runtime and override individual brand CSS tokens.\nlocale / setLocale(\'ko\' | \'en\') & localeStrings — Toggle Korean/English UI menus at runtime and customize specific dictionary strings.',
     },
     apiTags: [
       'setTheme()',

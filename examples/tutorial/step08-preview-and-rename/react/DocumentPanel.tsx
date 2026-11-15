@@ -31,11 +31,16 @@ export default function DocumentPanel({
         </div>
       </div>
 
-      <div className="rd-panel-body">
-        {isPreview
-          ? 'Single-clicking files in Explorer reuses one italic preview slot. Double-click the tab or click Promote below to keep it open permanently.'
-          : 'This tab is permanent and will stay open while browsing other files in Explorer. Press F2 on the tab header or click Rename below to change its title.'}
-      </div>
+      <ul className="rd-panel-list">
+        <li>
+          {isPreview
+            ? 'Preview tab (preview: true) — Single-click in Explorer reuses this italic slot; double-click to keep open'
+            : 'Permanent tab — Stays open while browsing other files in Explorer'}
+        </li>
+        <li>
+          Inline rename (<code className="rd-panel-inline-code">renamable: true</code>) — Press <code className="rd-panel-inline-code">F2</code> on the focused tab header or click Rename below
+        </li>
+      </ul>
 
       <div className="rd-panel-row">
         {isPreview && (

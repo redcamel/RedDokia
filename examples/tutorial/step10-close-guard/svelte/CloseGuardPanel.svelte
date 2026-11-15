@@ -18,9 +18,18 @@
     </span>
   </div>
 
-  <div class="rd-panel-body">
-    Click the tab close button (● / ×) or press middle-click. Unsaved tabs intercept closure via an async Promise&lt;boolean&gt; guard in onBeforeCloseView.
-  </div>
+  <ul class="rd-panel-list">
+    <li>
+      Click the tab close button (● / ×), middle-click the tab, or click
+      <strong>Attempt Close Tab</strong> below
+    </li>
+    <li>
+      Unsaved (<code class="rd-panel-inline-code">dirty: true</code>) tabs
+      intercept closure via an async
+      <code class="rd-panel-inline-code">Promise&lt;boolean&gt;</code> in
+      <code class="rd-panel-inline-code">onBeforeCloseView</code>
+    </li>
+  </ul>
 
   <div class="rd-panel-row">
     <button

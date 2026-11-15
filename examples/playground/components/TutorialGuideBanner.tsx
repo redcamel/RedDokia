@@ -248,7 +248,19 @@ export const TutorialGuideBanner: React.FC<TutorialGuideBannerProps> = ({
             </div>
           </div>
 
-          <p className="pg-guide-summary">{summary[lang]}</p>
+          {summary[lang].includes('\n') ? (
+            <ul className="pg-guide-summary-list">
+              {summary[lang]
+                .split('\n')
+                .map((line) => line.trim())
+                .filter(Boolean)
+                .map((line, idx) => (
+                  <li key={idx}>{line}</li>
+                ))}
+            </ul>
+          ) : (
+            <p className="pg-guide-summary">{summary[lang]}</p>
+          )}
 
           {apiTags.length > 0 && (
             <div className="pg-guide-api-row">

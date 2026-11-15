@@ -53,14 +53,20 @@ onUnmounted(() => {
         Drag any splitter or resize the browser window...
       </span>
     </div>
-    <div class="rd-panel-body">
-      Committed center size:
-      <strong>{{ Math.round(width) }} × {{ Math.round(height) }} px</strong>.
-      With <code class="rd-panel-inline-code">responsiveCollapse: true</code>,
-      narrowing the viewport automatically folds
-      <code class="rd-panel-inline-code">right</code> (&lt;920px) then
-      <code class="rd-panel-inline-code">left</code> (&lt;680px).
-    </div>
+    <ul class="rd-panel-list">
+      <li>
+        Committed center size:
+        <strong>{{ Math.round(width) }} × {{ Math.round(height) }} px</strong>
+      </li>
+      <li>
+        <code class="rd-panel-inline-code">rightCollapseWidth: 920</code> —
+        Right sidebar folds first below 920px
+      </li>
+      <li>
+        <code class="rd-panel-inline-code">leftCollapseWidth: 680</code> — Left
+        sidebar folds below 680px
+      </li>
+    </ul>
     <div class="rd-panel-row">
       <button
         type="button"

@@ -43,9 +43,20 @@ export default function TabStateControlPanel({
         </div>
       </div>
 
-      <div className="rd-panel-body">
-        Pinned tabs stay anchored on the left and dirty tabs display an unsaved dot (●). Calling closeSavedViews(groupId) closes clean tabs while automatically protecting pinned and dirty tabs.
-      </div>
+      <ul className="rd-panel-list">
+        <li>
+          <code className="rd-panel-inline-code">pinned: true</code> — Stays
+          anchored on the left of the tab strip
+        </li>
+        <li>
+          <code className="rd-panel-inline-code">dirty: true</code> — Displays
+          an unsaved indicator dot (●) on the tab
+        </li>
+        <li>
+          <code className="rd-panel-inline-code">closeSavedViews(groupId)</code>{' '}
+          — Closes clean tabs while protecting pinned and dirty tabs
+        </li>
+      </ul>
 
       <div className="rd-panel-row">
         <button

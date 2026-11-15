@@ -18,11 +18,10 @@ const EditorPanel: RedDokiaViewMountHandler = (
         <h4 class="rd-panel-title rd-panel-title--spaced" data-title>
           Workspace.tsx (${Math.round(width)} × ${Math.round(height)}px)
         </h4>
-        <p class="rd-panel-body">
-          Standard sidebars (<code class="rd-panel-inline-code">left-top</code>,
-          <code class="rd-panel-inline-code">bottom</code>) push and resize the center grid, while slots in
-          <code class="rd-panel-inline-code">edgeDrawerSlots=['right-top']</code> slide over as an overlay without resizing the editor.
-        </p>
+        <ul class="rd-panel-list">
+          <li>Standard sidebars (<code class="rd-panel-inline-code">left-top</code>, <code class="rd-panel-inline-code">bottom</code>) — Push and resize the center grid</li>
+          <li><code class="rd-panel-inline-code">edgeDrawerSlots: ['right-top']</code> — Slides over as an overlay without resizing the editor</li>
+        </ul>
       </div>
       <div class="rd-panel-row">
         <button type="button" class="rd-panel-btn" data-left>Toggle Left Sidebar</button>

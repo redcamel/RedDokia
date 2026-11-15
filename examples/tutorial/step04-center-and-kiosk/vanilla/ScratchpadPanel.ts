@@ -11,10 +11,10 @@ const ScratchpadPanel: RedDokiaViewMountHandler = (
   container.innerHTML = `
     <div style="padding: 20px">
       <h3>Scratchpad</h3>
-      <p>
-        Closing this tab collapses the <code>left</code> group automatically so
-        the center workspace expands.
-      </p>
+      <ul>
+        <li>Standard <code>left</code> sidebar group</li>
+        <li>Closing this tab collapses the group automatically so the center stage expands</li>
+      </ul>
       <button type="button" data-close>Close Scratchpad Tab</button>
     </div>
   `;

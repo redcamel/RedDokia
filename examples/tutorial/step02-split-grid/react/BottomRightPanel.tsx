@@ -6,10 +6,15 @@ export default function BottomRightPanel() {
   return (
     <div style={{ padding: 20 }}>
       <h3>Bottom-Right Pane</h3>
-      <p>
-        Mapped via <code>rightBottom: [&apos;bottom-right&apos;]</code>. Grab the
-        center <strong>(+)</strong> handle or double-click a divider to reset 50:50.
-      </p>
+      <ul>
+        <li>
+          Mapped via <code>rightBottom: [&apos;bottom-right&apos;]</code>
+        </li>
+        <li>
+          Grab the center <strong>(+)</strong> handle or double-click a divider
+          to reset 50:50
+        </li>
+      </ul>
     </div>
   );
 }

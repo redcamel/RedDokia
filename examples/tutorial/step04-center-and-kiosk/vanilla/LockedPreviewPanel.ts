@@ -6,11 +6,10 @@ export default function LockedPreviewPanel(container: HTMLElement) {
   container.innerHTML = `
     <div style="padding: 20px">
       <h3>Live Preview (Kiosk)</h3>
-      <p>
-        The <code>right</code> group sets <code>showHeader: false</code> (hides
-        the 36px tab bar for 100% canvas height) and <code>locked: true</code>
-        (blocks external tab drops and splits).
-      </p>
+      <ul>
+        <li><code>showHeader: false</code> — Hides the 36px tab bar for 100% canvas height</li>
+        <li><code>locked: true</code> — Blocks external tab drops and splits</li>
+      </ul>
     </div>
   `;
 }

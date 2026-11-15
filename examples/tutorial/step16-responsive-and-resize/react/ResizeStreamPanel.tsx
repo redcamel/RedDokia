@@ -52,13 +52,26 @@ export default function ResizeStreamPanel({
           Drag any splitter or resize the browser window...
         </span>
       </div>
-      <div className="rd-panel-body">
-        Committed center size:{' '}
-        <strong>
-          {Math.round(width)} × {Math.round(height)} px
-        </strong>
-        . With <code className="rd-panel-inline-code">responsiveCollapse: true</code>, narrowing the viewport automatically folds <code className="rd-panel-inline-code">right</code> (&lt;920px) then <code className="rd-panel-inline-code">left</code> (&lt;680px).
-      </div>
+      <ul className="rd-panel-list">
+        <li>
+          Committed center size:{' '}
+          <strong>
+            {Math.round(width)} × {Math.round(height)} px
+          </strong>
+        </li>
+        <li>
+          <code className="rd-panel-inline-code">
+            rightCollapseWidth: 920
+          </code>{' '}
+          — Right sidebar folds first below 920px
+        </li>
+        <li>
+          <code className="rd-panel-inline-code">
+            leftCollapseWidth: 680
+          </code>{' '}
+          — Left sidebar folds below 680px
+        </li>
+      </ul>
       <div className="rd-panel-row">
         <button
           type="button"

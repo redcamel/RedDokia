@@ -10,10 +10,13 @@
 -->
 <div style="padding: 20px">
   <h3>{viewSpec?.title || viewId}</h3>
-  <p>
-    Closing both document tabs in <code>center</code> keeps the center stage
-    open and reveals the custom <code>renderEmptyCenter</code> welcome screen.
-  </p>
+  <ul>
+    <li>Protected <code>center</code> document stage</li>
+    <li>
+      Closing both document tabs keeps <code>center</code> open and renders
+      <code>renderEmptyCenter</code>
+    </li>
+  </ul>
   <button type="button" onclick={() => controller.closeView(viewId)}>
     Close This Tab ({viewSpec?.title || viewId})
   </button>

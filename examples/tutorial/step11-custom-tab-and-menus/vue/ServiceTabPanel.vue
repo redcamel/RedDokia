@@ -24,9 +24,22 @@ const latency = computed(() => (props.viewSpec?.params?.latency as string) || '1
       </span>
     </div>
 
-    <div class="rd-panel-body">
-      Tab headers are customized with #tab (status dot + latency pill), group headers include a + New Tab button via #group-header-actions, and right-clicking a tab shows &ldquo;Toggle [VERIFIED] Tag&rdquo; from getTabContextMenuItems.
-    </div>
+    <ul class="rd-panel-list">
+      <li>
+        <code class="rd-panel-inline-code">#tab</code> — Wraps the default tab
+        with a live status dot and latency badge
+      </li>
+      <li>
+        <code class="rd-panel-inline-code">#group-header-actions</code> &amp;
+        <code class="rd-panel-inline-code">onDuplicateView</code> — Adds
+        <strong>+ New Tab</strong> and single-tab split cloning to group headers
+      </li>
+      <li>
+        <code class="rd-panel-inline-code">getTabContextMenuItems</code> —
+        Right-click any tab to run
+        <strong>&ldquo;Toggle [VERIFIED] Tag&rdquo;</strong>
+      </li>
+    </ul>
 
     <div class="rd-panel-row">
       <button

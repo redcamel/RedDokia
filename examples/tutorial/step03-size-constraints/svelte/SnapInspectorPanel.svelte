@@ -10,9 +10,13 @@
 -->
 <div style="padding: 20px">
   <h3>Snap Inspector ({Math.round(width)}px)</h3>
-  <p>
-    Configured with <code>snap: true</code>, <code>minSize: 180</code>, and
-    <code>maxSize: 360</code>. Drag the divider past half of
-    <code>minSize</code> (90px) to snap it shut.
-  </p>
+  <ul>
+    <li>
+      <code>snap: true</code> — Drag past 90px (half of <code>minSize</code>)
+      to snap shut
+    </li>
+    <li>
+      <code>minSize: 180</code> · <code>maxSize: 360</code>
+    </li>
+  </ul>
 </div>

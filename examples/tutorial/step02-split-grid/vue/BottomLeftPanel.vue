@@ -5,9 +5,9 @@
   -->
   <div style="padding: 20px">
     <h3>Bottom-Left Pane</h3>
-    <p>
-      Mapped via <code>leftBottom: ['bottom-left']</code>. Double-click any
-      divider to equalize sizes 50:50.
-    </p>
+    <ul>
+      <li>Mapped via <code>leftBottom: ['bottom-left']</code></li>
+      <li>Double-click any divider to equalize sizes 50:50</li>
+    </ul>
   </div>
 </template>
