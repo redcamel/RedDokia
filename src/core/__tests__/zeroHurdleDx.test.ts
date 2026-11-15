@@ -232,4 +232,28 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
       .rootGrid.children.map((c) => c.size);
     expect(rootSizes.every((s) => s === rootSizes[0])).toBe(true);
   });
+
+  it('defaults snap to false across all zones unless explicitly set to true', () => {
+    const store = new RedDokiaStore({
+      views: [
+        { id: 'v-left', title: 'Left' },
+        { id: 'v-center', title: 'Center' },
+        { id: 'v-right', title: 'Right' },
+      ],
+      defaultLayout: {
+        left: ['v-left'],
+        center: ['v-center'],
+        right: { views: ['v-right'], snap: true },
+      },
+    });
+
+    const children = store.controller.getLayoutState().rootGrid.children;
+    const leftGroup = children[0];
+    const centerGroup = children[1];
+    const rightGroup = children[2];
+
+    expect(leftGroup?.constraints?.snap).toBe(false);
+    expect(centerGroup?.constraints?.snap).toBe(false);
+    expect(rightGroup?.constraints?.snap).toBe(true);
+  });
 });

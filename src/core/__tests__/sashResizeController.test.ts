@@ -14,7 +14,7 @@ describe('sashResizeController (1D & 2D Cascade Push Sash Resize)', () => {
       orientation: 'horizontal',
       children: [
         { type: 'group', id: 'g1', views: ['v1'], size: 300, minSize: 200 },
-        { type: 'group', id: 'g2', views: ['v2'], size: 300, minSize: 250 },
+        { type: 'group', id: 'g2', views: ['v2'], size: 300, minSize: 250, snap: true },
         { type: 'group', id: 'g3', views: ['v3'], size: 400, minSize: 150 }
       ]
     };

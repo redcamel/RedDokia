@@ -121,8 +121,8 @@ export interface NodeConstraints {
   priority?: ConstraintPriority;
 
   /**
-   * Whether dragging past the minimum size threshold snaps the node into a collapsed state.
-   * @ko 최소 크기 임계값 이하로 드래그했을 때 자동으로 접힘(collapse) 상태로 스냅할지 여부.
+   * Whether dragging past the minimum size threshold snaps the node into a collapsed state (`false` by default).
+   * @ko 최소 크기 임계값 이하로 드래그했을 때 자동으로 접힘(collapse) 상태로 스냅할지 여부 (기본값 `false`).
    */
   snap?: boolean;
 
@@ -379,8 +379,8 @@ export interface RedDokiaGroupSchema {
   maxHeight?: number;
 
   /**
-   * Enables drag-to-collapse snapping when resized below `minSize`.
-   * @ko 최소 크기 이하로 리사이즈할 때 자동 접힘 스냅을 활성화할지 여부.
+   * Enables drag-to-collapse snapping when resized below `minSize` (`false` by default).
+   * @ko 최소 크기 이하로 리사이즈할 때 자동 접힘 스냅을 활성화할지 여부 (기본값 `false`).
    */
   snap?: boolean;
 
@@ -493,8 +493,8 @@ export interface RedDokiaSplitSchema {
   maxHeight?: number;
 
   /**
-   * Enables drag-to-collapse snapping below minimum size.
-   * @ko 최소 크기 미만 드래그 시 자동 접힘 스냅 활성화 여부.
+   * Enables drag-to-collapse snapping below minimum size (`false` by default).
+   * @ko 최소 크기 미만 드래그 시 자동 접힘 스냅 활성화 여부 (기본값 `false`).
    */
   snap?: boolean;
 

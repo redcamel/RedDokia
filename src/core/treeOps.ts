@@ -344,7 +344,7 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
           minHeight: s.minHeight,
           maxHeight: s.maxHeight,
           priority: isCenter ? 'high' : 'normal',
-          snap: s.snap !== undefined ? s.snap : !isCenter,
+          snap: s.snap ?? false,
           fixed: s.fixed
         },
         children: compiledChildren
@@ -397,7 +397,7 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
         minHeight: g.minHeight,
         maxHeight: g.maxHeight,
         priority: isCenterRoot ? 'high' : isEdge ? 'fixed' : 'normal',
-        snap: g.snap !== undefined ? g.snap : !isCenterRoot,
+        snap: g.snap ?? false,
         fixed: g.fixed
       },
       views,
@@ -1520,7 +1520,7 @@ export function dockViewToTargetInTree(
             collapsed: false,
             role: defaultRole,
             emptyBehavior: 'prune',
-            constraints: { minSize: 120, priority: 'normal', snap: true },
+            constraints: { minSize: 120, priority: 'normal', snap: false },
             views: [viewId],
             activeViewId: viewId
           };
@@ -1635,7 +1635,7 @@ export function dockViewToEdgeSlotInTree(
           minSize: slot === 'bottom' ? 110 : 160,
           maxSize: slot === 'bottom' ? 520 : 560,
           priority: 'fixed',
-          snap: true
+          snap: false
         },
         views: [viewId],
         activeViewId: viewId
@@ -1676,7 +1676,7 @@ export function dockViewToEdgeSlotInTree(
               size: existing.size || 240,
               cachedSize: existing.cachedSize || 240,
               collapsed: false,
-              constraints: { minSize: 170, maxSize: 520, priority: 'fixed', snap: true },
+              constraints: { minSize: 170, maxSize: 520, priority: 'fixed', snap: false },
               children:
                 slot === 'left-top'
                   ? [createdGroup, existing]
@@ -1713,7 +1713,7 @@ export function dockViewToEdgeSlotInTree(
               size: existing.size || 270,
               cachedSize: existing.cachedSize || 270,
               collapsed: false,
-              constraints: { minSize: 190, maxSize: 560, priority: 'fixed', snap: true },
+              constraints: { minSize: 190, maxSize: 560, priority: 'fixed', snap: false },
               children:
                 slot === 'right-top'
                   ? [createdGroup, existing]
@@ -1842,7 +1842,7 @@ export function dockViewToRootEdgeInTree(
     collapsed: false,
     role: defaultRole,
     emptyBehavior: 'prune',
-    constraints: { minSize: 120, priority: 'normal', snap: true },
+    constraints: { minSize: 120, priority: 'normal', snap: false },
     views: [viewId],
     activeViewId: viewId
   };
@@ -2290,7 +2290,7 @@ export function dockGroupToTargetInTree(
             collapsed: false,
             role: extractedRole,
             emptyBehavior: 'prune',
-            constraints: { minSize: 120, priority: 'normal', snap: true },
+            constraints: { minSize: 120, priority: 'normal', snap: false },
             views: extractedViews,
             activeViewId: extractedActive || extractedViews[0] || null
           };
@@ -2381,7 +2381,7 @@ export function dockGroupToRootEdgeInTree(
     collapsed: false,
     role: extractedRole,
     emptyBehavior: 'prune',
-    constraints: { minSize: 120, priority: 'normal', snap: true },
+    constraints: { minSize: 120, priority: 'normal', snap: false },
     views: extractedViews,
     activeViewId: extractedActive || extractedViews[0] || null
   };

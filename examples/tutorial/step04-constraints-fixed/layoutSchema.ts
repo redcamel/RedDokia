@@ -13,7 +13,6 @@ export const step04LayoutSchema: RedDokiaLayoutSchema = {
     minSize: 170,
     maxSize: 320,
     fixed: true,
-    snap: true,
   },
 
   // [EN] Elastic center workspace absorbing window resize (minimum 260px)
