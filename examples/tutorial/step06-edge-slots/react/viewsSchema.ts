@@ -1,10 +1,10 @@
 import type { RedDokiaViewSchema } from 'reddokia';
-import EdgeCanvasPanel from './EdgeCanvasPanel';
-import EdgeExplorerPanel from './EdgeExplorerPanel';
-import EdgeLayersPanel from './EdgeLayersPanel';
-import EdgeOutlinePanel from './EdgeOutlinePanel';
-import EdgePropsPanel from './EdgePropsPanel';
-import EdgeTerminalPanel from './EdgeTerminalPanel';
+import CanvasPanel from './CanvasPanel';
+import ExplorerPanel from './ExplorerPanel';
+import LayersPanel from './LayersPanel';
+import OutlinePanel from './OutlinePanel';
+import PropertiesPanel from './PropertiesPanel';
+import TerminalPanel from './TerminalPanel';
 
 /**
  * [EN] View registry mapping 5 peripheral `edgeSlot` tool views and 1 center canvas view to React components.
@@ -12,45 +12,45 @@ import EdgeTerminalPanel from './EdgeTerminalPanel';
  */
 export const step06ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'edge-explorer',
+    id: 'explorer',
     title: 'Explorer',
     icon: 'FolderTree',
     defaultRole: 'tool',
-    component: EdgeExplorerPanel,
+    component: ExplorerPanel,
   },
   {
-    id: 'edge-outline',
+    id: 'outline',
     title: 'Outline',
     icon: 'ListTree',
     defaultRole: 'tool',
-    component: EdgeOutlinePanel,
+    component: OutlinePanel,
   },
   {
-    id: 'edge-canvas',
+    id: 'canvas',
     title: 'MainStage.tsx',
     icon: 'Monitor',
     defaultRole: 'document',
-    component: EdgeCanvasPanel,
+    component: CanvasPanel,
   },
   {
-    id: 'edge-terminal',
+    id: 'terminal',
     title: 'Terminal',
     icon: 'Terminal',
     defaultRole: 'tool',
-    component: EdgeTerminalPanel,
+    component: TerminalPanel,
   },
   {
-    id: 'edge-props',
+    id: 'properties',
     title: 'Properties',
     icon: 'Sliders',
     defaultRole: 'tool',
-    component: EdgePropsPanel,
+    component: PropertiesPanel,
   },
   {
-    id: 'edge-layers',
+    id: 'layers',
     title: 'Layers',
     icon: 'Layers',
     defaultRole: 'tool',
-    component: EdgeLayersPanel,
+    component: LayersPanel,
   },
 ];

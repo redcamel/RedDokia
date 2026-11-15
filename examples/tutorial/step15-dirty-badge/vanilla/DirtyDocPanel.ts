@@ -5,8 +5,8 @@ import type {
 import '../../panelStyles.css';
 
 /**
- * [EN] Pure DOM panel mount handler for the dirty-tracked JSON document ('dirty-doc').
- * [KO] 미저장 표시(`●`)를 제어하는 JSON 문서 패널('dirty-doc')용 순수 DOM 마운트 핸들러입니다.
+ * [EN] Pure DOM panel mount handler for the dirty-tracked JSON document ('config-doc').
+ * [KO] 미저장 표시(`●`)를 제어하는 JSON 문서 패널('config-doc')용 순수 DOM 마운트 핸들러입니다.
  */
 const DirtyDocPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   let currentProps: RedDokiaViewRenderProps = initialProps;
@@ -28,16 +28,16 @@ const DirtyDocPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   const saveBtn = container.querySelector<HTMLButtonElement>('[data-save-btn]')!;
   const textareaEl = container.querySelector<HTMLTextAreaElement>('[data-textarea]')!;
 
-  // [EN] Clear the dirty indicator on the 'dirty-doc' tab
-  // [KO] 'dirty-doc' 탭의 미저장(dirty) 표시 해제
+  // [EN] Clear the dirty indicator on the 'config-doc' tab
+  // [KO] 'config-doc' 탭의 미저장(dirty) 표시 해제
   saveBtn.addEventListener('click', () => {
-    currentProps.controller.setViewDirty('dirty-doc', false);
+    currentProps.controller.setViewDirty('config-doc', false);
   });
 
   // [EN] Typing in the editor marks the tab as dirty (`dirty: true`)
   // [KO] 에디터 내용을 수정하면 즉시 탭을 미저장 상태(`dirty: true`)로 전환
   textareaEl.addEventListener('input', () => {
-    currentProps.controller.setViewDirty('dirty-doc', true);
+    currentProps.controller.setViewDirty('config-doc', true);
   });
 
   const syncDOM = (p: RedDokiaViewRenderProps) => {

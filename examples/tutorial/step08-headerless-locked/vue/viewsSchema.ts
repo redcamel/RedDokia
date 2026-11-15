@@ -1,7 +1,7 @@
 import type { RedDokiaViewSchema } from 'reddokia';
-import HlControlPanel from './HlControlPanel.vue';
-import HlExtraTabPanel from './HlExtraTabPanel.vue';
-import HlKioskTelemetryPanel from './HlKioskTelemetryPanel.vue';
+import ControlPanel from './ControlPanel.vue';
+import ExtraTabPanel from './ExtraTabPanel.vue';
+import KioskTelemetryPanel from './KioskTelemetryPanel.vue';
 
 /**
  * [EN] View registry mapping the control tab, draggable test tab, and non-closable kiosk telemetry view to Vue 3 SFCs (`.vue`).
@@ -9,22 +9,22 @@ import HlKioskTelemetryPanel from './HlKioskTelemetryPanel.vue';
  */
 export const step08ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'hl-control-view',
+    id: 'control',
     title: 'GroupOptions.tsx',
     icon: 'Sliders',
-    component: HlControlPanel,
+    component: ControlPanel,
   },
   {
-    id: 'hl-extra-tab',
+    id: 'extra-tab',
     title: 'DraggableTab.tsx',
     icon: 'Puzzle',
-    component: HlExtraTabPanel,
+    component: ExtraTabPanel,
   },
   {
-    id: 'hl-kiosk-telemetry',
+    id: 'kiosk-telemetry',
     title: 'KioskTelemetry',
     icon: 'Gauge',
     closable: false,
-    component: HlKioskTelemetryPanel,
+    component: KioskTelemetryPanel,
   },
 ];

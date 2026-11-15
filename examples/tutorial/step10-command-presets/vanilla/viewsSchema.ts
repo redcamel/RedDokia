@@ -1,7 +1,7 @@
 import type { RedDokiaViewSchema } from 'reddokia';
-import PresetConsolePanel from './PresetConsolePanel';
-import PresetDebuggerPanel from './PresetDebuggerPanel';
-import PresetEditorPanel from './PresetEditorPanel';
+import ConsolePanel from './ConsolePanel';
+import DebuggerPanel from './DebuggerPanel';
+import EditorPanel from './EditorPanel';
 
 /**
  * [EN] View registry mapping the 3 command/preset panels to Vanilla DOM mount handlers.
@@ -9,24 +9,24 @@ import PresetEditorPanel from './PresetEditorPanel';
  */
 export const step10ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'preset-editor',
+    id: 'editor',
     title: 'EngineLoop.ts',
     icon: 'Code2',
     defaultRole: 'document',
-    component: PresetEditorPanel,
+    component: EditorPanel,
   },
   {
-    id: 'preset-console',
+    id: 'console',
     title: 'Build Console',
     icon: 'Terminal',
     defaultRole: 'tool',
-    component: PresetConsolePanel,
+    component: ConsolePanel,
   },
   {
-    id: 'preset-debugger',
+    id: 'debugger',
     title: 'Watch & Callstack',
     icon: 'Bug',
     defaultRole: 'tool',
-    component: PresetDebuggerPanel,
+    component: DebuggerPanel,
   },
 ];

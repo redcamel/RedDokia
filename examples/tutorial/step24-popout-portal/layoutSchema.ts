@@ -7,12 +7,12 @@ import type { RedDokiaLayoutSchema } from 'reddokia';
 export const step24LayoutSchema: RedDokiaLayoutSchema = {
   // [EN] Primary stage hosting the popout portal controls
   // [KO] 팝아웃 컨트롤을 담는 중앙 영역
-  center: ['pop-control'],
+  center: ['control'],
 
   // [EN] Right group whose tabs or entire group can be popped out to native OS browser windows
   // [KO] 개별 탭 또는 그룹 전체(`popoutGroup('right')`)를 새 브라우저 창으로 분리할 수 있는 우측 그룹
   right: {
-    views: ['pop-monitor-a', 'pop-monitor-b'],
+    views: ['monitor-a', 'monitor-b'],
     size: 360,
   },
 };

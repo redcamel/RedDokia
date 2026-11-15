@@ -6,15 +6,15 @@ import type { RedDokiaLayoutSchema } from 'reddokia';
  */
 export const step17LayoutSchema: RedDokiaLayoutSchema = {
   // [EN] Initial tab order with Pinned Hub first and Unsaved_C.ts marked dirty
-  // [KO] 초기 탭 배열: 고정 탭(Pinned Hub)과 미저장 탭(Unsaved_C.ts) 포함, 시작 활성 탭은 'mru-tab-b'
+  // [KO] 초기 탭 배열: 고정 탭(Pinned Hub)과 미저장 탭(Unsaved_C.ts) 포함, 시작 활성 탭은 'tab-b'
   center: {
     views: [
-      'mru-pinned',
-      'mru-tab-a',
-      'mru-tab-b',
-      'mru-dirty-c',
-      'mru-tab-d',
+      'pinned-hub',
+      'tab-a',
+      'tab-b',
+      'dirty-c',
+      'tab-d',
     ],
-    activeViewId: 'mru-tab-b',
+    activeViewId: 'tab-b',
   },
 };

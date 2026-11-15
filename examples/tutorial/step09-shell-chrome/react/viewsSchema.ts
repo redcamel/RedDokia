@@ -1,6 +1,6 @@
 import type { RedDokiaViewSchema } from 'reddokia';
-import ChromeEditorPanel from './ChromeEditorPanel';
-import ChromeNavPanel from './ChromeNavPanel';
+import EditorPanel from './EditorPanel';
+import WorkspacePanel from './WorkspacePanel';
 
 /**
  * [EN] View registry mapping the Workspace sidebar and AppShell editor view to React components.
@@ -8,17 +8,17 @@ import ChromeNavPanel from './ChromeNavPanel';
  */
 export const step09ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'chrome-nav',
+    id: 'workspace',
     title: 'Workspace',
     icon: 'FolderTree',
     defaultRole: 'tool',
-    component: ChromeNavPanel,
+    component: WorkspacePanel,
   },
   {
-    id: 'chrome-editor',
+    id: 'editor',
     title: 'AppShell.tsx',
     icon: 'AppWindow',
     defaultRole: 'document',
-    component: ChromeEditorPanel,
+    component: EditorPanel,
   },
 ];

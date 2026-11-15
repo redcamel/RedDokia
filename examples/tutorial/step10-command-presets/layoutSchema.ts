@@ -7,31 +7,31 @@ import type { RedDokiaLayoutPreset, RedDokiaLayoutSchema } from 'reddokia';
 export const step10LayoutSchema: RedDokiaLayoutSchema = {
   // [EN] Main code editor
   // [KO] 중앙 코드 에디터
-  center: ['preset-editor'],
+  center: ['editor'],
 
   // [EN] Bottom console output
   // [KO] 하단 콘솔 출력창
-  bottom: ['preset-console'],
+  bottom: ['console'],
 
   // [EN] Right debugger sidebar
   // [KO] 우측 디버거 사이드바
-  right: ['preset-debugger'],
+  right: ['debugger'],
 };
 
 // [EN] Debug triage preset placing the debugger on the left with a 50:50 editor/console stack
 // [KO] 디버거를 좌측에 넓게 배치하고 에디터와 콘솔을 상하 50:50으로 나눈 디버그 프리셋
 const step10DebugPresetLayout: RedDokiaLayoutSchema = {
-  left: { views: ['preset-debugger'], size: 380 },
-  center: { views: ['preset-editor'], size: 500 },
-  bottom: { views: ['preset-console'], size: 500 },
+  left: { views: ['debugger'], size: 380 },
+  center: { views: ['editor'], size: 500 },
+  bottom: { views: ['console'], size: 500 },
 };
 
 // [EN] Deep focus preset collapsing peripheral panels into EdgeBars
 // [KO] 주변 도구 패널을 모두 접어(`collapsed: true`) 중앙 에디터에 집중하는 포커스 프리셋
 const step10FocusPresetLayout: RedDokiaLayoutSchema = {
-  center: ['preset-editor'],
-  right: { views: ['preset-debugger'], size: 240, collapsed: true },
-  bottom: { views: ['preset-console'], size: 180, collapsed: true },
+  center: ['editor'],
+  right: { views: ['debugger'], size: 240, collapsed: true },
+  bottom: { views: ['console'], size: 180, collapsed: true },
 };
 
 /**

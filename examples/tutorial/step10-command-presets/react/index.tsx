@@ -26,7 +26,7 @@ export function Step10CommandPresetsExample() {
         shortcut: 'Alt+P',
         icon: 'Zap',
         action: () => {
-          controllerRef.current?.activateView('preset-debugger');
+          controllerRef.current?.activateView('debugger');
           setLastCmd('Profiler Captured');
         },
       },
@@ -36,7 +36,7 @@ export function Step10CommandPresetsExample() {
         category: 'Build',
         icon: 'Terminal',
         action: () => {
-          controllerRef.current?.activateView('preset-console');
+          controllerRef.current?.activateView('console');
           setLastCmd('Console Focused');
         },
       },

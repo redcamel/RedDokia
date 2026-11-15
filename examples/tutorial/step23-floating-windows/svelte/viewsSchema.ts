@@ -1,7 +1,7 @@
 import type { RedDokiaViewSchema } from 'reddokia';
-import FltInspectorAPanel from './FltInspectorAPanel.svelte';
-import FltInspectorBPanel from './FltInspectorBPanel.svelte';
-import FltWorkspacePanel from './FltWorkspacePanel.svelte';
+import InspectorAPanel from './InspectorAPanel.svelte';
+import InspectorBPanel from './InspectorBPanel.svelte';
+import WorkspacePanel from './WorkspacePanel.svelte';
 
 /**
  * [EN] View registry mapping the Floating Control Deck and 2 Inspector panels to Svelte 5 components (`.svelte`).
@@ -9,19 +9,19 @@ import FltWorkspacePanel from './FltWorkspacePanel.svelte';
  */
 export const step23ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'flt-workspace',
+    id: 'workspace',
     title: 'Floating Control Deck',
     closable: false,
-    component: FltWorkspacePanel,
+    component: WorkspacePanel,
   },
   {
-    id: 'flt-inspector-a',
+    id: 'inspector-a',
     title: 'Inspector A',
-    component: FltInspectorAPanel,
+    component: InspectorAPanel,
   },
   {
-    id: 'flt-inspector-b',
+    id: 'inspector-b',
     title: 'Inspector B',
-    component: FltInspectorBPanel,
+    component: InspectorBPanel,
   },
 ];

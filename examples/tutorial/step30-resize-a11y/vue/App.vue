@@ -6,7 +6,7 @@
 import type { RedDokiaResizeEvent } from 'reddokia';
 import { RedDokia } from 'reddokia/vue';
 import { step30LayoutSchema } from '../layoutSchema';
-import { writeResizeStreamDom } from './RszStreamMonitorPanel.vue';
+import { writeResizeStreamDom } from './ResizeStreamPanel.vue';
 import { step30ViewsSchema } from './viewsSchema';
 
 // [EN] Stream 120fps resize coordinates directly to DOM `textContent` without triggering Vue reactive state

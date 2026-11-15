@@ -1,6 +1,6 @@
 import { RedDokia } from 'reddokia/react';
 import { step30LayoutSchema } from '../layoutSchema';
-import { writeResizeStreamDom } from './RszStreamMonitorPanel';
+import { writeResizeStreamDom } from './ResizeStreamPanel';
 import { step30ViewsSchema } from './viewsSchema';
 
 /**

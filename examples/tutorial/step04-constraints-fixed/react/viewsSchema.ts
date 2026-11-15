@@ -1,7 +1,7 @@
 import type { RedDokiaViewSchema } from 'reddokia';
-import ConstFixedNavPanel from './ConstFixedNavPanel';
-import ConstFlexStagePanel from './ConstFlexStagePanel';
-import ConstSnapInspectorPanel from './ConstSnapInspectorPanel';
+import FixedNavPanel from './FixedNavPanel';
+import ElasticStagePanel from './ElasticStagePanel';
+import SnapInspectorPanel from './SnapInspectorPanel';
 
 /**
  * [EN] View registry mapping the 3 constrained panels to React functional components.
@@ -9,24 +9,24 @@ import ConstSnapInspectorPanel from './ConstSnapInspectorPanel';
  */
 export const step04ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'const-fixed-nav',
+    id: 'fixed-nav',
     title: 'Fixed Nav',
     icon: 'Lock',
     defaultRole: 'tool',
-    component: ConstFixedNavPanel,
+    component: FixedNavPanel,
   },
   {
-    id: 'const-flex-stage',
+    id: 'elastic-stage',
     title: 'Elastic Stage',
     icon: 'Maximize2',
     defaultRole: 'document',
-    component: ConstFlexStagePanel,
+    component: ElasticStagePanel,
   },
   {
-    id: 'const-snap-inspector',
+    id: 'snap-inspector',
     title: 'Snap Inspector',
     icon: 'Sliders',
     defaultRole: 'tool',
-    component: ConstSnapInspectorPanel,
+    component: SnapInspectorPanel,
   },
 ];

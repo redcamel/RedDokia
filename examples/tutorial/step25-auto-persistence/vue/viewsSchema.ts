@@ -1,7 +1,7 @@
 import type { RedDokiaViewSchema } from 'reddokia';
-import PersEditorPanel from './PersEditorPanel.vue';
-import PersNotesPanel from './PersNotesPanel.vue';
-import PersSidebarPanel from './PersSidebarPanel.vue';
+import EditorPanel from './EditorPanel.vue';
+import NotesPanel from './NotesPanel.vue';
+import SidebarPanel from './SidebarPanel.vue';
 
 /**
  * [EN] View registry mapping the Step 25 auto-persistence panels to Vue 3 Single-File Components (`.vue`).
@@ -9,19 +9,19 @@ import PersSidebarPanel from './PersSidebarPanel.vue';
  */
 export const step25ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'pers-sidebar',
+    id: 'sidebar',
     title: 'Explorer',
     closable: false,
-    component: PersSidebarPanel,
+    component: SidebarPanel,
   },
   {
-    id: 'pers-editor',
+    id: 'editor',
     title: 'Persistence Guide',
-    component: PersEditorPanel,
+    component: EditorPanel,
   },
   {
-    id: 'pers-notes',
+    id: 'notes',
     title: 'Scratchpad',
-    component: PersNotesPanel,
+    component: NotesPanel,
   },
 ];

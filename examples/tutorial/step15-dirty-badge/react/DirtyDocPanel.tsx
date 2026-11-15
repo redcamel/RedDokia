@@ -16,7 +16,7 @@ const saveCleanBtnStyle: React.CSSProperties = {
 };
 
 /**
- * [EN] JSON document editor panel ('dirty-doc') toggling the tab's unsaved indicator (`●`) via `controller.setViewDirty()`.
+ * [EN] JSON document editor panel ('config-doc') toggling the tab's unsaved indicator (`●`) via `controller.setViewDirty()`.
  * [KO] 텍스트 편집 시 `controller.setViewDirty()`를 호출하여 탭 헤더의 미저장 표시(`●`)를 제어하는 JSON 문서 패널입니다.
  */
 export default function DirtyDocPanel({
@@ -41,12 +41,12 @@ export default function DirtyDocPanel({
           </span>
         </div>
         {/*
-          [EN] Clear the dirty indicator on the 'dirty-doc' tab
-          [KO] 'dirty-doc' 탭의 미저장(dirty) 표시 해제
+          [EN] Clear the dirty indicator on the 'config-doc' tab
+          [KO] 'config-doc' 탭의 미저장(dirty) 표시 해제
         */}
         <button
           type="button"
-          onClick={() => controller.setViewDirty('dirty-doc', false)}
+          onClick={() => controller.setViewDirty('config-doc', false)}
           className={
             isDirty ? 'rd-panel-btn rd-panel-btn--primary' : 'rd-panel-btn'
           }
@@ -64,7 +64,7 @@ export default function DirtyDocPanel({
         value={content}
         onChange={e => {
           setContent(e.target.value);
-          controller.setViewDirty('dirty-doc', true);
+          controller.setViewDirty('config-doc', true);
         }}
         className="rd-panel-textarea"
       />

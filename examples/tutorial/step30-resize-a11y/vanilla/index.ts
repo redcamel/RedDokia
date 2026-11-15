@@ -1,6 +1,6 @@
 import { RedDokia } from 'reddokia';
 import { step30LayoutSchema } from '../layoutSchema';
-import { writeResizeStreamDom } from './RszStreamMonitorPanel';
+import { writeResizeStreamDom } from './ResizeStreamPanel';
 import { step30ViewsSchema } from './viewsSchema';
 
 // [EN] Target DOM element to host the workspace

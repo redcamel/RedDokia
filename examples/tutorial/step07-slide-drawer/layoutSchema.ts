@@ -8,18 +8,18 @@ export const step07LayoutSchema: RedDokiaLayoutSchema = {
   // [EN] Left Assets drawer (260px width)
   // [KO] 좌측 에셋 브라우저 드로어 (폭 260px)
   left: {
-    views: ['drawer-assets'],
+    views: ['assets'],
     size: 260,
   },
 
   // [EN] Main viewport (width stays 100% stable when drawers slide open/closed)
   // [KO] 드로어를 열고 닫아도 크기가 변하지 않는 중앙 뷰포트
-  center: ['drawer-viewport'],
+  center: ['viewport'],
 
   // [EN] Right AI Copilot drawer (300px width)
   // [KO] 우측 AI 코파일럿 드로어 (폭 300px)
   right: {
-    views: ['drawer-copilot'],
+    views: ['copilot'],
     size: 300,
   },
 };

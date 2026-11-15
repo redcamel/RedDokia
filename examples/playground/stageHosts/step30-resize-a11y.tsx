@@ -5,8 +5,8 @@ import {
   type RedDokiaProps,
 } from 'reddokia/react';
 import { step30LayoutSchema } from '../../tutorial/step30-resize-a11y/layoutSchema';
-import { writeResizeStreamDom as writeReactStreamDom } from '../../tutorial/step30-resize-a11y/react/RszStreamMonitorPanel';
-import { writeResizeStreamDom as writeVanillaStreamDom } from '../../tutorial/step30-resize-a11y/vanilla/RszStreamMonitorPanel';
+import { writeResizeStreamDom as writeReactStreamDom } from '../../tutorial/step30-resize-a11y/react/ResizeStreamPanel';
+import { writeResizeStreamDom as writeVanillaStreamDom } from '../../tutorial/step30-resize-a11y/vanilla/ResizeStreamPanel';
 import { step30ViewsSchema as step30ReactViewsSchema } from '../../tutorial/step30-resize-a11y/react/viewsSchema';
 
 export type Step30TargetFramework = 'react' | 'vue' | 'svelte' | 'vanilla';

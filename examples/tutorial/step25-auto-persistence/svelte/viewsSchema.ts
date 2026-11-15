@@ -1,7 +1,7 @@
 import type { RedDokiaViewSchema } from 'reddokia';
-import PersEditorPanel from './PersEditorPanel.svelte';
-import PersNotesPanel from './PersNotesPanel.svelte';
-import PersSidebarPanel from './PersSidebarPanel.svelte';
+import EditorPanel from './EditorPanel.svelte';
+import NotesPanel from './NotesPanel.svelte';
+import SidebarPanel from './SidebarPanel.svelte';
 
 /**
  * [EN] View registry mapping the Step 25 auto-persistence panels to Svelte 5 components (`.svelte`).
@@ -9,19 +9,19 @@ import PersSidebarPanel from './PersSidebarPanel.svelte';
  */
 export const step25ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'pers-sidebar',
+    id: 'sidebar',
     title: 'Explorer',
     closable: false,
-    component: PersSidebarPanel,
+    component: SidebarPanel,
   },
   {
-    id: 'pers-editor',
+    id: 'editor',
     title: 'Persistence Guide',
-    component: PersEditorPanel,
+    component: EditorPanel,
   },
   {
-    id: 'pers-notes',
+    id: 'notes',
     title: 'Scratchpad',
-    component: PersNotesPanel,
+    component: NotesPanel,
   },
 ];

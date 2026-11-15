@@ -18,16 +18,16 @@ defineProps<RedDokiaViewRenderProps>();
       unmounting state.
     </div>
     <!--
-      [EN] Pop out a single tab ('pop-monitor-a') into an OS browser window
-      [KO] 단일 탭('pop-monitor-a')을 독립 OS 브라우저 창으로 팝아웃
+      [EN] Pop out a single tab ('monitor-a') into an OS browser window
+      [KO] 단일 탭('monitor-a')을 독립 OS 브라우저 창으로 팝아웃
     -->
     <button
       type="button"
       class="rd-panel-btn rd-panel-btn--primary"
       style="text-align: left"
-      @click="controller.popoutView('pop-monitor-a', { width: 540, height: 380 })"
+      @click="controller.popoutView('monitor-a', { width: 540, height: 380 })"
     >
-      popoutView('pop-monitor-a', { width: 540, height: 380 })
+      popoutView('monitor-a', { width: 540, height: 380 })
     </button>
     <!--
       [EN] Pop out all tabs in 'right' into a multi-tab OS window
@@ -42,16 +42,16 @@ defineProps<RedDokiaViewRenderProps>();
       popoutGroup('right', { width: 620, height: 420 })
     </button>
     <!--
-      [EN] Dock 'pop-monitor-a' back from the OS window into the main workspace
-      [KO] 팝아웃된 'pop-monitor-a' 뷰를 메인 워크스페이스로 다시 도킹
+      [EN] Dock 'monitor-a' back from the OS window into the main workspace
+      [KO] 팝아웃된 'monitor-a' 뷰를 메인 워크스페이스로 다시 도킹
     -->
     <button
       type="button"
       class="rd-panel-btn"
       style="text-align: left"
-      @click="controller.dockBackPopoutView('pop-monitor-a')"
+      @click="controller.dockBackPopoutView('monitor-a')"
     >
-      dockBackPopoutView('pop-monitor-a')
+      dockBackPopoutView('monitor-a')
     </button>
     <div class="rd-panel-mono-card">
       Popped-out views: [{{

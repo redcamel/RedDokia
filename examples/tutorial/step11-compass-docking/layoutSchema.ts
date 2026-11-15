@@ -8,14 +8,14 @@ export const step11LayoutSchema: RedDokiaLayoutSchema = {
   // [EN] Left/Center source group with 3 draggable tabs
   // [KO] 드래그할 3개의 탭을 담은 중앙(좌측) 그룹
   center: {
-    views: ['compass-tab-1', 'compass-tab-2', 'compass-tab-3'],
+    views: ['camera', 'light-rig', 'material-graph'],
     size: 500,
   },
 
   // [EN] Right target group for 5-Zone Compass drops and group swap
   // [KO] 5-Zone 나침반 드롭 및 그룹 스왑 대상인 우측 그룹
   right: {
-    views: ['compass-target-a', 'compass-target-b'],
+    views: ['target-a', 'target-b'],
     size: 500,
   },
 };

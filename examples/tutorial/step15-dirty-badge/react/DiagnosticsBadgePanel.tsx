@@ -2,8 +2,8 @@ import type { RedDokiaViewRenderProps } from 'reddokia';
 import '../../panelStyles.css';
 
 /**
- * [EN] Diagnostics panel ('dirty-problems') demonstrating live tab notification badges via `controller.updateView()`.
- * [KO] `controller.updateView()`를 통해 탭 알림 배지 숫자를 실시간으로 갱신하는 진단 패널('dirty-problems')입니다.
+ * [EN] Diagnostics panel ('diagnostics') demonstrating live tab notification badges via `controller.updateView()`.
+ * [KO] `controller.updateView()`를 통해 탭 알림 배지 숫자를 실시간으로 갱신하는 진단 패널('diagnostics')입니다.
  */
 export default function DiagnosticsBadgePanel({
   viewSpec,
@@ -28,7 +28,7 @@ export default function DiagnosticsBadgePanel({
         <button
           type="button"
           onClick={() =>
-            controller.updateView('dirty-problems', { badge: count + 1 })
+            controller.updateView('diagnostics', { badge: count + 1 })
           }
           className="rd-panel-btn"
         >
@@ -37,7 +37,7 @@ export default function DiagnosticsBadgePanel({
         <button
           type="button"
           onClick={() =>
-            controller.updateView('dirty-problems', { badge: count + 5 })
+            controller.updateView('diagnostics', { badge: count + 5 })
           }
           className="rd-panel-btn"
         >
@@ -45,7 +45,7 @@ export default function DiagnosticsBadgePanel({
         </button>
         <button
           type="button"
-          onClick={() => controller.updateView('dirty-problems', { badge: '' })}
+          onClick={() => controller.updateView('diagnostics', { badge: '' })}
           className="rd-panel-btn"
         >
           Clear Badge

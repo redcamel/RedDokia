@@ -6,7 +6,7 @@
   import type { RedDokiaResizeEvent } from 'reddokia';
   import { RedDokia } from 'reddokia/svelte';
   import { step30LayoutSchema } from '../layoutSchema';
-  import { writeResizeStreamDom } from './RszStreamMonitorPanel.svelte';
+  import { writeResizeStreamDom } from './ResizeStreamPanel.svelte';
   import { step30ViewsSchema } from './viewsSchema';
 
   // [EN] Stream 120fps resize coordinates directly to DOM `textContent` without reactive overhead

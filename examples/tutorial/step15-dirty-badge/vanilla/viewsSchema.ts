@@ -8,14 +8,14 @@ import DirtyDocPanel from './DirtyDocPanel';
  */
 export const step15ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'dirty-doc',
+    id: 'config-doc',
     title: 'AppConfig.json',
     icon: 'FileCode',
     dirty: true,
     component: DirtyDocPanel,
   },
   {
-    id: 'dirty-problems',
+    id: 'diagnostics',
     title: 'Diagnostics',
     icon: 'AlertCircle',
     badge: 3,

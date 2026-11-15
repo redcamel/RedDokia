@@ -8,28 +8,28 @@ import EphemeralToolPanel from './EphemeralToolPanel.svelte';
  */
 export const step05ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'cs-tool-a',
+    id: 'tool-a',
     title: 'Scratchpad A',
     icon: 'Wrench',
     defaultRole: 'tool',
     component: EphemeralToolPanel,
   },
   {
-    id: 'cs-tool-b',
+    id: 'tool-b',
     title: 'Scratchpad B',
     icon: 'Puzzle',
     defaultRole: 'tool',
     component: EphemeralToolPanel,
   },
   {
-    id: 'cs-doc-1',
+    id: 'doc-1',
     title: 'SceneGraph.tsx',
     icon: 'FileCode',
     defaultRole: 'document',
     component: CenterDocPanel,
   },
   {
-    id: 'cs-doc-2',
+    id: 'doc-2',
     title: 'ShaderPass.wgsl',
     icon: 'Code2',
     defaultRole: 'document',

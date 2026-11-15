@@ -23,7 +23,7 @@ const HOST_STAGE_STYLE = {
   minHeight: 0,
 } as const;
 
-const BASE_TEMPLATE_IDS = new Set(['hcm-task-1', 'hcm-task-2', 'hcm-logs']);
+const BASE_TEMPLATE_IDS = new Set(['stage-a', 'stage-b', 'runtime-logs']);
 
 const NEW_TAB_BTN_STYLE: React.CSSProperties = {
   height: 26,
@@ -80,7 +80,7 @@ export function Step19HeaderContextMenuExample({
         seqRef.current += 1;
         const nextNum = seqRef.current;
         currentProps.controller.openView(`hcm-dynamic-${nextNum}`, {
-          templateId: 'hcm-task-1',
+          templateId: 'stage-a',
           targetGroupId: currentProps.group.id,
           title: `Task #${nextNum}`,
           icon: 'Sparkles',
@@ -129,7 +129,7 @@ export function Step19HeaderContextMenuExample({
               const dupId = `${viewId}-copy-${seqRef.current}`;
               const templateId =
                 viewSpec?.templateId ||
-                (BASE_TEMPLATE_IDS.has(viewId) ? viewId : 'hcm-task-1');
+                (BASE_TEMPLATE_IDS.has(viewId) ? viewId : 'stage-a');
               controller.registerView(
                 {
                   id: dupId,
@@ -161,7 +161,7 @@ export function Step19HeaderContextMenuExample({
         const dupNum = seqRef.current;
         const templateId = BASE_TEMPLATE_IDS.has(sourceViewId)
           ? sourceViewId
-          : 'hcm-logs';
+          : 'runtime-logs';
         return {
           id: `${sourceViewId}-dup-${dupNum}`,
           templateId,
@@ -252,7 +252,7 @@ export function Step19HeaderContextMenuExample({
               seqRef.current += 1;
               const nextNum = seqRef.current;
               controller.openView(`hcm-dynamic-${nextNum}`, {
-                templateId: 'hcm-task-1',
+                templateId: 'stage-a',
                 targetGroupId: group.id,
                 title: `Task #${nextNum}`,
                 icon: 'Sparkles',
@@ -292,7 +292,7 @@ export function Step19HeaderContextMenuExample({
                 const dupId = `${viewId}-copy-${seqRef.current}`;
                 const templateId =
                   viewSpec?.templateId ||
-                  (BASE_TEMPLATE_IDS.has(viewId) ? viewId : 'hcm-task-1');
+                  (BASE_TEMPLATE_IDS.has(viewId) ? viewId : 'stage-a');
                 controller.registerView(
                   {
                     id: dupId,
@@ -316,7 +316,7 @@ export function Step19HeaderContextMenuExample({
           const dupNum = seqRef.current;
           const templateId = BASE_TEMPLATE_IDS.has(sourceViewId)
             ? sourceViewId
-            : 'hcm-logs';
+            : 'runtime-logs';
           return {
             id: `${sourceViewId}-dup-${dupNum}`,
             templateId,

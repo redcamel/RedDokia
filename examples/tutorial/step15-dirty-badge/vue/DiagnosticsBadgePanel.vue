@@ -18,7 +18,7 @@ const count = computed(() =>
   <div class="rd-panel-root">
     <div class="rd-panel-title">Live Tab Badge Count: {{ count }}</div>
     <div class="rd-panel-body">
-      Update tab notification badges dynamically via controller.updateView('dirty-problems', { badge }).
+      Update tab notification badges dynamically via controller.updateView('diagnostics', { badge }).
     </div>
     <div class="rd-panel-row">
       <!--
@@ -28,21 +28,21 @@ const count = computed(() =>
       <button
         type="button"
         class="rd-panel-btn"
-        @click="controller.updateView('dirty-problems', { badge: count + 1 })"
+        @click="controller.updateView('diagnostics', { badge: count + 1 })"
       >
         +1 Diagnostic
       </button>
       <button
         type="button"
         class="rd-panel-btn"
-        @click="controller.updateView('dirty-problems', { badge: count + 5 })"
+        @click="controller.updateView('diagnostics', { badge: count + 5 })"
       >
         +5 Warnings
       </button>
       <button
         type="button"
         class="rd-panel-btn"
-        @click="controller.updateView('dirty-problems', { badge: '' })"
+        @click="controller.updateView('diagnostics', { badge: '' })"
       >
         Clear Badge
       </button>

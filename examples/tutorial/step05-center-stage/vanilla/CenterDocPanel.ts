@@ -2,8 +2,8 @@ import type { RedDokiaViewMountHandler } from 'reddokia';
 import '../../panelStyles.css';
 
 /**
- * [EN] Pure DOM panel mount handler for the protected CenterStage document panel ('cs-doc-1', 'cs-doc-2').
- * [KO] 보호된 CenterStage 문서 패널('cs-doc-1', 'cs-doc-2')을 위한 순수 DOM 마운트 핸들러입니다.
+ * [EN] Pure DOM panel mount handler for the protected CenterStage document panel ('doc-1', 'doc-2').
+ * [KO] 보호된 CenterStage 문서 패널('doc-1', 'doc-2')을 위한 순수 DOM 마운트 핸들러입니다.
  */
 const CenterDocPanel: RedDokiaViewMountHandler = (
   container,

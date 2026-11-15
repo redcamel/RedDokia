@@ -7,9 +7,9 @@ import type { RedDokiaLayoutSchema } from 'reddokia';
 export const step19LayoutSchema: RedDokiaLayoutSchema = {
   // [EN] Center group with 2 tabs (`+ New Tab` action and right-click context menu)
   // [KO] 2개의 탭을 가진 중앙 그룹 (`+ New Tab` 버튼 및 우클릭 메뉴 테스트)
-  center: ['hcm-task-1', 'hcm-task-2'],
+  center: ['stage-a', 'stage-b'],
 
   // [EN] Single-tab right group to test `onDuplicateView` when splitting
   // [KO] 단일 탭 분할 시 `onDuplicateView` 복제 동작을 테스트하는 우측 그룹
-  right: ['hcm-logs'],
+  right: ['runtime-logs'],
 };

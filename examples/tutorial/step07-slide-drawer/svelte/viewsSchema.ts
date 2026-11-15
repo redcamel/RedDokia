@@ -1,7 +1,7 @@
 import type { RedDokiaViewSchema } from 'reddokia';
-import DrawerAssetsPanel from './DrawerAssetsPanel.svelte';
-import DrawerCopilotPanel from './DrawerCopilotPanel.svelte';
-import DrawerViewportPanel from './DrawerViewportPanel.svelte';
+import AssetsPanel from './AssetsPanel.svelte';
+import CopilotPanel from './CopilotPanel.svelte';
+import ViewportPanel from './ViewportPanel.svelte';
 
 /**
  * [EN] View registry mapping 2 Slide-Over Drawer tool panels and 1 CenterStage viewport to Svelte 5 components (`.svelte`).
@@ -9,24 +9,24 @@ import DrawerViewportPanel from './DrawerViewportPanel.svelte';
  */
 export const step07ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'drawer-assets',
+    id: 'assets',
     title: 'Asset Browser',
     icon: 'Package',
     defaultRole: 'tool',
-    component: DrawerAssetsPanel,
+    component: AssetsPanel,
   },
   {
-    id: 'drawer-viewport',
+    id: 'viewport',
     title: 'RenderViewport.tsx',
     icon: 'Monitor',
     defaultRole: 'document',
-    component: DrawerViewportPanel,
+    component: ViewportPanel,
   },
   {
-    id: 'drawer-copilot',
+    id: 'copilot',
     title: 'AI Copilot',
     icon: 'Bot',
     defaultRole: 'tool',
-    component: DrawerCopilotPanel,
+    component: CopilotPanel,
   },
 ];

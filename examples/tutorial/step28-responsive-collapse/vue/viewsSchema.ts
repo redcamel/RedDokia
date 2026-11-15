@@ -1,8 +1,8 @@
 import type { RedDokiaViewSchema } from 'reddokia';
-import RespBottomPanel from './RespBottomPanel.vue';
-import RespCenterPanel from './RespCenterPanel.vue';
-import RespLeftPanel from './RespLeftPanel.vue';
-import RespRightPanel from './RespRightPanel.vue';
+import BottomPanel from './BottomPanel.vue';
+import CenterPanel from './CenterPanel.vue';
+import LeftPanel from './LeftPanel.vue';
+import RightPanel from './RightPanel.vue';
 
 /**
  * [EN] View registry mapping the Step 28 responsive collapse panels to Vue 3 Single-File Components (`.vue`).
@@ -10,27 +10,27 @@ import RespRightPanel from './RespRightPanel.vue';
  */
 export const step28ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'resp-left-view',
+    id: 'left',
     title: 'Left (<680px)',
     icon: 'panel-left',
-    component: RespLeftPanel,
+    component: LeftPanel,
   },
   {
-    id: 'resp-center-view',
+    id: 'center',
     title: 'CenterStage',
     closable: false,
-    component: RespCenterPanel,
+    component: CenterPanel,
   },
   {
-    id: 'resp-bottom-view',
+    id: 'bottom',
     title: 'Bottom (<480px H)',
     icon: 'terminal',
-    component: RespBottomPanel,
+    component: BottomPanel,
   },
   {
-    id: 'resp-right-view',
+    id: 'right',
     title: 'Right (<920px)',
     icon: 'panel-right',
-    component: RespRightPanel,
+    component: RightPanel,
   },
 ];

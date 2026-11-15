@@ -1,7 +1,7 @@
 import type { RedDokiaViewSchema } from 'reddokia';
-import RszA11yBottomPanel from './RszA11yBottomPanel.vue';
-import RszA11yTopPanel from './RszA11yTopPanel.vue';
-import RszStreamMonitorPanel from './RszStreamMonitorPanel.vue';
+import CornerSashPanel from './CornerSashPanel.vue';
+import SashGuidePanel from './SashGuidePanel.vue';
+import ResizeStreamPanel from './ResizeStreamPanel.vue';
 
 /**
  * [EN] View registry mapping the Step 30 120fps resize & A11y panels to Vue 3 Single-File Components (`.vue`).
@@ -9,20 +9,20 @@ import RszStreamMonitorPanel from './RszStreamMonitorPanel.vue';
  */
 export const step30ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'rsz-stream-monitor',
+    id: 'resize-stream',
     title: '120fps Resize Stream',
     badge: '0-GC',
     closable: false,
-    component: RszStreamMonitorPanel,
+    component: ResizeStreamPanel,
   },
   {
-    id: 'rsz-a11y-top',
+    id: 'sash-guide',
     title: 'WAI-ARIA Sash Guide',
-    component: RszA11yTopPanel,
+    component: SashGuidePanel,
   },
   {
-    id: 'rsz-a11y-bottom',
+    id: 'corner-sash',
     title: 'Equalize & Corner Sash',
-    component: RszA11yBottomPanel,
+    component: CornerSashPanel,
   },
 ];

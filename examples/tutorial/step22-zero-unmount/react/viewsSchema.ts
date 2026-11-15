@@ -1,8 +1,8 @@
 import type { RedDokiaViewSchema } from 'reddokia';
-import ZuDropTargetPanel from './ZuDropTargetPanel';
-import ZuEagerProbePanel from './ZuEagerProbePanel';
-import ZuKeepAliveCanvasPanel from './ZuKeepAliveCanvasPanel';
-import ZuLazyProbePanel from './ZuLazyProbePanel';
+import DropTargetPanel from './DropTargetPanel';
+import EagerProbePanel from './EagerProbePanel';
+import KeepAliveCanvasPanel from './KeepAliveCanvasPanel';
+import LazyProbePanel from './LazyProbePanel';
 
 /**
  * [EN] View registry mapping the Keep-Alive, Lazy (`eagerMount: false`), Eager (`eagerMount: true`), and Drop Target views to React components.
@@ -10,27 +10,27 @@ import ZuLazyProbePanel from './ZuLazyProbePanel';
  */
 export const step22ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'zu-keepalive-canvas',
+    id: 'keepalive-canvas',
     title: 'Keep-Alive State',
     badge: 'LIVE',
-    component: ZuKeepAliveCanvasPanel,
+    component: KeepAliveCanvasPanel,
   },
   {
-    id: 'zu-lazy-probe',
+    id: 'lazy-probe',
     title: 'Lazy Probe',
     eagerMount: false,
-    component: ZuLazyProbePanel,
+    component: LazyProbePanel,
   },
   {
-    id: 'zu-eager-probe',
+    id: 'eager-probe',
     title: 'Eager Probe',
     badge: 'EAGER',
     eagerMount: true,
-    component: ZuEagerProbePanel,
+    component: EagerProbePanel,
   },
   {
-    id: 'zu-drop-target',
+    id: 'drop-target',
     title: 'Drop Target Zone',
-    component: ZuDropTargetPanel,
+    component: DropTargetPanel,
   },
 ];

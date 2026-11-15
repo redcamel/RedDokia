@@ -1,6 +1,6 @@
 import type { RedDokiaViewSchema } from 'reddokia';
-import ChromeEditorPanel from './ChromeEditorPanel.vue';
-import ChromeNavPanel from './ChromeNavPanel.vue';
+import EditorPanel from './EditorPanel.vue';
+import WorkspacePanel from './WorkspacePanel.vue';
 
 /**
  * [EN] View registry mapping the Workspace sidebar and AppShell editor view to Vue 3 SFCs (`.vue`).
@@ -8,17 +8,17 @@ import ChromeNavPanel from './ChromeNavPanel.vue';
  */
 export const step09ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'chrome-nav',
+    id: 'workspace',
     title: 'Workspace',
     icon: 'FolderTree',
     defaultRole: 'tool',
-    component: ChromeNavPanel,
+    component: WorkspacePanel,
   },
   {
-    id: 'chrome-editor',
+    id: 'editor',
     title: 'AppShell.tsx',
     icon: 'AppWindow',
     defaultRole: 'document',
-    component: ChromeEditorPanel,
+    component: EditorPanel,
   },
 ];

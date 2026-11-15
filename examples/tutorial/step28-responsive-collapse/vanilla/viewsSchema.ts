@@ -1,8 +1,8 @@
 import type { RedDokiaViewSchema } from 'reddokia';
-import RespBottomPanel from './RespBottomPanel';
-import RespCenterPanel from './RespCenterPanel';
-import RespLeftPanel from './RespLeftPanel';
-import RespRightPanel from './RespRightPanel';
+import BottomPanel from './BottomPanel';
+import CenterPanel from './CenterPanel';
+import LeftPanel from './LeftPanel';
+import RightPanel from './RightPanel';
 
 /**
  * [EN] View registry mapping the Step 28 responsive collapse panels to Vanilla DOM mount handlers.
@@ -10,27 +10,27 @@ import RespRightPanel from './RespRightPanel';
  */
 export const step28ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'resp-left-view',
+    id: 'left',
     title: 'Left (<680px)',
     icon: 'panel-left',
-    component: RespLeftPanel,
+    component: LeftPanel,
   },
   {
-    id: 'resp-center-view',
+    id: 'center',
     title: 'CenterStage',
     closable: false,
-    component: RespCenterPanel,
+    component: CenterPanel,
   },
   {
-    id: 'resp-bottom-view',
+    id: 'bottom',
     title: 'Bottom (<480px H)',
     icon: 'terminal',
-    component: RespBottomPanel,
+    component: BottomPanel,
   },
   {
-    id: 'resp-right-view',
+    id: 'right',
     title: 'Right (<920px)',
     icon: 'panel-right',
-    component: RespRightPanel,
+    component: RightPanel,
   },
 ];

@@ -7,12 +7,12 @@ import type { RedDokiaLayoutSchema } from 'reddokia';
 export const step23LayoutSchema: RedDokiaLayoutSchema = {
   // [EN] Main floating control deck
   // [KO] 중앙 플로팅 컨트롤 데크
-  center: ['flt-workspace'],
+  center: ['workspace'],
 
   // [EN] Right inspector tabs that can be detached into floating windows via `floatView` or `floatGroup('right')`
   // [KO] `floatView` 또는 `floatGroup('right')`으로 플로팅 창으로 분리할 수 있는 우측 탭 그룹
   right: {
-    views: ['flt-inspector-a', 'flt-inspector-b'],
+    views: ['inspector-a', 'inspector-b'],
     size: 360,
   },
 };

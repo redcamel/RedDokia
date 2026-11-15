@@ -1,7 +1,7 @@
 import type { RedDokiaViewSchema } from 'reddokia';
-import SnapSandboxAPanel from './SnapSandboxAPanel';
-import SnapSandboxBPanel from './SnapSandboxBPanel';
-import SnapSerializerPanel from './SnapSerializerPanel';
+import SandboxAPanel from './SandboxAPanel';
+import SandboxBPanel from './SandboxBPanel';
+import SerializerPanel from './SerializerPanel';
 
 /**
  * [EN] View registry mapping the Step 26 JSON snapshot panels to React functional components.
@@ -9,19 +9,19 @@ import SnapSerializerPanel from './SnapSerializerPanel';
  */
 export const step26ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'snap-serializer',
+    id: 'serializer',
     title: 'JSON Snapshot Studio',
     closable: false,
-    component: SnapSerializerPanel,
+    component: SerializerPanel,
   },
   {
-    id: 'snap-sandbox-a',
+    id: 'sandbox-a',
     title: 'Sandbox A',
-    component: SnapSandboxAPanel,
+    component: SandboxAPanel,
   },
   {
-    id: 'snap-sandbox-b',
+    id: 'sandbox-b',
     title: 'Sandbox B',
-    component: SnapSandboxBPanel,
+    component: SandboxBPanel,
   },
 ];

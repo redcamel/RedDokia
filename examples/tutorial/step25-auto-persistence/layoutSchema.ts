@@ -8,11 +8,11 @@ export const step25LayoutSchema: RedDokiaLayoutSchema = {
   // [EN] 240px Explorer sidebar
   // [KO] 240px 폭 탐색기 사이드바
   left: {
-    views: ['pers-sidebar'],
+    views: ['sidebar'],
     size: 240,
   },
 
   // [EN] Center stage hosting Persistence Guide and Scratchpad tabs
   // [KO] Persistence Guide와 Scratchpad 탭을 담는 중앙 작업 영역
-  center: ['pers-editor', 'pers-notes'],
+  center: ['editor', 'notes'],
 };

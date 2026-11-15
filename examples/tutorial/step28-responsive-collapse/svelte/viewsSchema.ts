@@ -1,8 +1,8 @@
 import type { RedDokiaViewSchema } from 'reddokia';
-import RespBottomPanel from './RespBottomPanel.svelte';
-import RespCenterPanel from './RespCenterPanel.svelte';
-import RespLeftPanel from './RespLeftPanel.svelte';
-import RespRightPanel from './RespRightPanel.svelte';
+import BottomPanel from './BottomPanel.svelte';
+import CenterPanel from './CenterPanel.svelte';
+import LeftPanel from './LeftPanel.svelte';
+import RightPanel from './RightPanel.svelte';
 
 /**
  * [EN] View registry mapping the Step 28 responsive collapse panels to Svelte 5 components (`.svelte`).
@@ -10,27 +10,27 @@ import RespRightPanel from './RespRightPanel.svelte';
  */
 export const step28ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'resp-left-view',
+    id: 'left',
     title: 'Left (<680px)',
     icon: 'panel-left',
-    component: RespLeftPanel,
+    component: LeftPanel,
   },
   {
-    id: 'resp-center-view',
+    id: 'center',
     title: 'CenterStage',
     closable: false,
-    component: RespCenterPanel,
+    component: CenterPanel,
   },
   {
-    id: 'resp-bottom-view',
+    id: 'bottom',
     title: 'Bottom (<480px H)',
     icon: 'terminal',
-    component: RespBottomPanel,
+    component: BottomPanel,
   },
   {
-    id: 'resp-right-view',
+    id: 'right',
     title: 'Right (<920px)',
     icon: 'panel-right',
-    component: RespRightPanel,
+    component: RightPanel,
   },
 ];

@@ -8,14 +8,14 @@ export const step12LayoutSchema: RedDokiaLayoutSchema = {
   // [EN] File explorer sidebar (250px)
   // [KO] 좌측 파일 탐색기 사이드바 (250px)
   left: {
-    views: ['prev-file-tree'],
+    views: ['file-tree'],
     size: 250,
   },
 
-  // [EN] Main editor stage starting with 1 permanent tab and 1 italic preview tab ('prev-file-a')
-  // [KO] 일반 탭('prev-pinned-readme') 1개와 이탤릭 프리뷰 탭('prev-file-a') 1개로 시작하는 중앙 에디터
+  // [EN] Main editor stage starting with 1 permanent tab and 1 italic preview tab ('file-a')
+  // [KO] 일반 탭('readme') 1개와 이탤릭 프리뷰 탭('file-a') 1개로 시작하는 중앙 에디터
   center: {
-    views: ['prev-pinned-readme', 'prev-file-a'],
-    activeViewId: 'prev-file-a',
+    views: ['readme', 'file-a'],
+    activeViewId: 'file-a',
   },
 };

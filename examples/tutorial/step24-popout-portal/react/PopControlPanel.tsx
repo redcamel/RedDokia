@@ -30,8 +30,8 @@ const leftBtn: React.CSSProperties = {
 };
 
 /**
- * [EN] Control deck panel ('pop-control') demonstrating OS window popout and dock-back APIs.
- * [KO] OS 윈도우 팝아웃 및 재도킹 API를 시연하는 컨트롤 데크 패널('pop-control')입니다.
+ * [EN] Control deck panel ('control') demonstrating OS window popout and dock-back APIs.
+ * [KO] OS 윈도우 팝아웃 및 재도킹 API를 시연하는 컨트롤 데크 패널('control')입니다.
  */
 export default function PopControlPanel({
   controller,
@@ -51,14 +51,14 @@ export default function PopControlPanel({
         without unmounting state.
       </div>
       {/*
-        [EN] Pop out a single tab ('pop-monitor-a') into an OS browser window
-        [KO] 단일 탭('pop-monitor-a')을 독립 OS 브라우저 창으로 팝아웃
+        [EN] Pop out a single tab ('monitor-a') into an OS browser window
+        [KO] 단일 탭('monitor-a')을 독립 OS 브라우저 창으로 팝아웃
       */}
       <button
         type="button"
         style={leftBtnPrimary}
         onClick={() =>
-          controller.popoutView('pop-monitor-a', { width: 540, height: 380 })
+          controller.popoutView('monitor-a', { width: 540, height: 380 })
         }
       >
         popoutView(&apos;pop-monitor-a&apos;, &#123; width: 540, height: 380 &#125;)
@@ -77,13 +77,13 @@ export default function PopControlPanel({
         popoutGroup(&apos;right&apos;, &#123; width: 620, height: 420 &#125;)
       </button>
       {/*
-        [EN] Dock 'pop-monitor-a' back from the OS window into the main workspace
-        [KO] 팝아웃된 'pop-monitor-a' 뷰를 메인 워크스페이스로 다시 도킹
+        [EN] Dock 'monitor-a' back from the OS window into the main workspace
+        [KO] 팝아웃된 'monitor-a' 뷰를 메인 워크스페이스로 다시 도킹
       */}
       <button
         type="button"
         style={leftBtn}
-        onClick={() => controller.dockBackPopoutView('pop-monitor-a')}
+        onClick={() => controller.dockBackPopoutView('monitor-a')}
       >
         dockBackPopoutView(&apos;pop-monitor-a&apos;)
       </button>

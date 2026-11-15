@@ -7,8 +7,8 @@ const BTN_STYLE =
   'min-height:34px;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;background:var(--rd-group-header-bg);color:var(--rd-text-main);border:1px solid var(--rd-border);text-align:left;';
 
 /**
- * [EN] Pure DOM panel mount handler for the Popout Portal Control deck ('pop-control').
- * [KO] 팝아웃 포털 컨트롤 데크('pop-control')를 위한 순수 DOM 마운트 핸들러입니다.
+ * [EN] Pure DOM panel mount handler for the Popout Portal Control deck ('control').
+ * [KO] 팝아웃 포털 컨트롤 데크('control')를 위한 순수 DOM 마운트 핸들러입니다.
  */
 const PopControlPanel: RedDokiaViewMountHandler = (container, { controller }) => {
   const formatPopoutIds = () => {
@@ -23,13 +23,13 @@ const PopControlPanel: RedDokiaViewMountHandler = (container, { controller }) =>
         Detach tabs into native OS browser windows via <code class="rd-panel-inline-code">window.open</code> Portals without unmounting state.
       </div>
       <button type="button" style="${BTN_PRIMARY_STYLE}" data-pop-view>
-        popoutView('pop-monitor-a', { width: 540, height: 380 })
+        popoutView('monitor-a', { width: 540, height: 380 })
       </button>
       <button type="button" style="${BTN_STYLE}" data-pop-group>
         popoutGroup('right', { width: 620, height: 420 })
       </button>
       <button type="button" style="${BTN_STYLE}" data-dock-back>
-        dockBackPopoutView('pop-monitor-a')
+        dockBackPopoutView('monitor-a')
       </button>
       <div class="rd-panel-mono-card" data-popout-readout>${formatPopoutIds()}</div>
     </div>
@@ -37,10 +37,10 @@ const PopControlPanel: RedDokiaViewMountHandler = (container, { controller }) =>
 
   const readoutEl = container.querySelector('[data-popout-readout]')!;
 
-  // [EN] Pop out 'pop-monitor-a' into a standalone OS window
-  // [KO] 'pop-monitor-a' 탭을 독립 OS 창으로 팝아웃
+  // [EN] Pop out 'monitor-a' into a standalone OS window
+  // [KO] 'monitor-a' 탭을 독립 OS 창으로 팝아웃
   container.querySelector('[data-pop-view]')!.addEventListener('click', () => {
-    controller.popoutView('pop-monitor-a', { width: 540, height: 380 });
+    controller.popoutView('monitor-a', { width: 540, height: 380 });
     readoutEl.textContent = formatPopoutIds();
   });
 
@@ -51,10 +51,10 @@ const PopControlPanel: RedDokiaViewMountHandler = (container, { controller }) =>
     readoutEl.textContent = formatPopoutIds();
   });
 
-  // [EN] Dock 'pop-monitor-a' back into the main workspace
-  // [KO] 팝아웃된 'pop-monitor-a' 뷰를 메인 워크스페이스로 다시 도킹
+  // [EN] Dock 'monitor-a' back into the main workspace
+  // [KO] 팝아웃된 'monitor-a' 뷰를 메인 워크스페이스로 다시 도킹
   container.querySelector('[data-dock-back]')!.addEventListener('click', () => {
-    controller.dockBackPopoutView('pop-monitor-a');
+    controller.dockBackPopoutView('monitor-a');
     readoutEl.textContent = formatPopoutIds();
   });
 

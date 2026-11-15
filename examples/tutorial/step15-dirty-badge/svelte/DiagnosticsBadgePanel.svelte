@@ -16,7 +16,7 @@
 <div class="rd-panel-root">
   <div class="rd-panel-title">Live Tab Badge Count: {count}</div>
   <div class="rd-panel-body">
-    Update tab notification badges dynamically via controller.updateView('dirty-problems', &#123; badge &#125;).
+    Update tab notification badges dynamically via controller.updateView('diagnostics', &#123; badge &#125;).
   </div>
   <div class="rd-panel-row">
     <!--
@@ -26,21 +26,21 @@
     <button
       type="button"
       class="rd-panel-btn"
-      onclick={() => controller.updateView('dirty-problems', { badge: count + 1 })}
+      onclick={() => controller.updateView('diagnostics', { badge: count + 1 })}
     >
       +1 Diagnostic
     </button>
     <button
       type="button"
       class="rd-panel-btn"
-      onclick={() => controller.updateView('dirty-problems', { badge: count + 5 })}
+      onclick={() => controller.updateView('diagnostics', { badge: count + 5 })}
     >
       +5 Warnings
     </button>
     <button
       type="button"
       class="rd-panel-btn"
-      onclick={() => controller.updateView('dirty-problems', { badge: '' })}
+      onclick={() => controller.updateView('diagnostics', { badge: '' })}
     >
       Clear Badge
     </button>

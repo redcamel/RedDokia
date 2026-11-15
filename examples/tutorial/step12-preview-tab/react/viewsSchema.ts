@@ -1,6 +1,6 @@
 import type { RedDokiaViewSchema } from 'reddokia';
-import PrevDocumentPanel from './PrevDocumentPanel';
-import PrevFileTreePanel from './PrevFileTreePanel';
+import DocumentPanel from './DocumentPanel';
+import FileTreePanel from './FileTreePanel';
 
 /**
  * [EN] View registry mapping the explorer and preview/permanent document tabs to React components.
@@ -8,49 +8,49 @@ import PrevFileTreePanel from './PrevFileTreePanel';
  */
 export const step12ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'prev-file-tree',
+    id: 'file-tree',
     title: 'Explorer',
     icon: 'FolderTree',
     defaultRole: 'tool',
     closable: false,
-    component: PrevFileTreePanel,
+    component: FileTreePanel,
   },
   {
-    id: 'prev-pinned-readme',
+    id: 'readme',
     title: 'README.md',
     icon: 'BookOpen',
     preview: false,
-    component: PrevDocumentPanel,
+    component: DocumentPanel,
     params: {
       snippet: '# RedDokia Preview Tabs\nPermanent tabs stay open while browsing files.',
     },
   },
   {
-    id: 'prev-file-a',
+    id: 'file-a',
     title: 'renderer.ts',
     icon: 'FileCode',
     preview: true,
-    component: PrevDocumentPanel,
+    component: DocumentPanel,
     params: {
       snippet: 'export function renderFrame(dt: number) {\n  return dt * 0.016;\n}',
     },
   },
   {
-    id: 'prev-file-b',
+    id: 'file-b',
     title: 'cameraRig.ts',
     icon: 'FileCode',
     preview: true,
-    component: PrevDocumentPanel,
+    component: DocumentPanel,
     params: {
       snippet: 'export const DEFAULT_FOV = 55;\nexport const NEAR_PLANE = 0.1;',
     },
   },
   {
-    id: 'prev-file-c',
+    id: 'file-c',
     title: 'lighting.wgsl',
     icon: 'Sparkles',
     preview: true,
-    component: PrevDocumentPanel,
+    component: DocumentPanel,
     params: {
       snippet: '@fragment fn fs_main() -> @location(0) vec4<f32> {\n  return vec4<f32>(1.0);\n}',
     },

@@ -1,7 +1,7 @@
 import type { RedDokiaViewSchema } from 'reddokia';
-import PresetConsolePanel from './PresetConsolePanel.svelte';
-import PresetDebuggerPanel from './PresetDebuggerPanel.svelte';
-import PresetEditorPanel from './PresetEditorPanel.svelte';
+import ConsolePanel from './ConsolePanel.svelte';
+import DebuggerPanel from './DebuggerPanel.svelte';
+import EditorPanel from './EditorPanel.svelte';
 
 /**
  * [EN] View registry mapping the 3 command/preset panels to Svelte 5 components (`.svelte`).
@@ -9,24 +9,24 @@ import PresetEditorPanel from './PresetEditorPanel.svelte';
  */
 export const step10ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'preset-editor',
+    id: 'editor',
     title: 'EngineLoop.ts',
     icon: 'Code2',
     defaultRole: 'document',
-    component: PresetEditorPanel,
+    component: EditorPanel,
   },
   {
-    id: 'preset-console',
+    id: 'console',
     title: 'Build Console',
     icon: 'Terminal',
     defaultRole: 'tool',
-    component: PresetConsolePanel,
+    component: ConsolePanel,
   },
   {
-    id: 'preset-debugger',
+    id: 'debugger',
     title: 'Watch & Callstack',
     icon: 'Bug',
     defaultRole: 'tool',
-    component: PresetDebuggerPanel,
+    component: DebuggerPanel,
   },
 ];

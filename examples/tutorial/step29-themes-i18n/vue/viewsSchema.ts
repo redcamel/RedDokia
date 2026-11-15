@@ -1,6 +1,6 @@
 import type { RedDokiaViewSchema } from 'reddokia';
-import ThmInspectorPanel from './ThmInspectorPanel.vue';
-import ThmSwitcherPanel from './ThmSwitcherPanel.vue';
+import TokenInspectorPanel from './TokenInspectorPanel.vue';
+import ThemeSwitcherPanel from './ThemeSwitcherPanel.vue';
 
 /**
  * [EN] View registry mapping the Step 29 theme & i18n panels to Vue 3 Single-File Components (`.vue`).
@@ -8,15 +8,15 @@ import ThmSwitcherPanel from './ThmSwitcherPanel.vue';
  */
 export const step29ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'thm-switcher',
+    id: 'theme-switcher',
     title: 'Theme & Locale Deck',
     closable: false,
-    component: ThmSwitcherPanel,
+    component: ThemeSwitcherPanel,
   },
   {
-    id: 'thm-inspector',
+    id: 'token-inspector',
     title: 'Live Token Inspector',
     badge: 'i18n',
-    component: ThmInspectorPanel,
+    component: TokenInspectorPanel,
   },
 ];

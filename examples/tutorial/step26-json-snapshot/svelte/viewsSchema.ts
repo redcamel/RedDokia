@@ -1,7 +1,7 @@
 import type { RedDokiaViewSchema } from 'reddokia';
-import SnapSandboxAPanel from './SnapSandboxAPanel.svelte';
-import SnapSandboxBPanel from './SnapSandboxBPanel.svelte';
-import SnapSerializerPanel from './SnapSerializerPanel.svelte';
+import SandboxAPanel from './SandboxAPanel.svelte';
+import SandboxBPanel from './SandboxBPanel.svelte';
+import SerializerPanel from './SerializerPanel.svelte';
 
 /**
  * [EN] View registry mapping the Step 26 JSON snapshot panels to Svelte 5 components (`.svelte`).
@@ -9,19 +9,19 @@ import SnapSerializerPanel from './SnapSerializerPanel.svelte';
  */
 export const step26ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'snap-serializer',
+    id: 'serializer',
     title: 'JSON Snapshot Studio',
     closable: false,
-    component: SnapSerializerPanel,
+    component: SerializerPanel,
   },
   {
-    id: 'snap-sandbox-a',
+    id: 'sandbox-a',
     title: 'Sandbox A',
-    component: SnapSandboxAPanel,
+    component: SandboxAPanel,
   },
   {
-    id: 'snap-sandbox-b',
+    id: 'sandbox-b',
     title: 'Sandbox B',
-    component: SnapSandboxBPanel,
+    component: SandboxBPanel,
   },
 ];

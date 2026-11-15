@@ -1,10 +1,10 @@
 import type { RedDokiaViewSchema } from 'reddokia';
-import EdgeCanvasPanel from './EdgeCanvasPanel.vue';
-import EdgeExplorerPanel from './EdgeExplorerPanel.vue';
-import EdgeLayersPanel from './EdgeLayersPanel.vue';
-import EdgeOutlinePanel from './EdgeOutlinePanel.vue';
-import EdgePropsPanel from './EdgePropsPanel.vue';
-import EdgeTerminalPanel from './EdgeTerminalPanel.vue';
+import CanvasPanel from './CanvasPanel.vue';
+import ExplorerPanel from './ExplorerPanel.vue';
+import LayersPanel from './LayersPanel.vue';
+import OutlinePanel from './OutlinePanel.vue';
+import PropertiesPanel from './PropertiesPanel.vue';
+import TerminalPanel from './TerminalPanel.vue';
 
 /**
  * [EN] View registry mapping 5 peripheral `edgeSlot` tool views and 1 center canvas view to Vue 3 SFCs (`.vue`).
@@ -12,45 +12,45 @@ import EdgeTerminalPanel from './EdgeTerminalPanel.vue';
  */
 export const step06ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'edge-explorer',
+    id: 'explorer',
     title: 'Explorer',
     icon: 'FolderTree',
     defaultRole: 'tool',
-    component: EdgeExplorerPanel,
+    component: ExplorerPanel,
   },
   {
-    id: 'edge-outline',
+    id: 'outline',
     title: 'Outline',
     icon: 'ListTree',
     defaultRole: 'tool',
-    component: EdgeOutlinePanel,
+    component: OutlinePanel,
   },
   {
-    id: 'edge-canvas',
+    id: 'canvas',
     title: 'MainStage.tsx',
     icon: 'Monitor',
     defaultRole: 'document',
-    component: EdgeCanvasPanel,
+    component: CanvasPanel,
   },
   {
-    id: 'edge-terminal',
+    id: 'terminal',
     title: 'Terminal',
     icon: 'Terminal',
     defaultRole: 'tool',
-    component: EdgeTerminalPanel,
+    component: TerminalPanel,
   },
   {
-    id: 'edge-props',
+    id: 'properties',
     title: 'Properties',
     icon: 'Sliders',
     defaultRole: 'tool',
-    component: EdgePropsPanel,
+    component: PropertiesPanel,
   },
   {
-    id: 'edge-layers',
+    id: 'layers',
     title: 'Layers',
     icon: 'Layers',
     defaultRole: 'tool',
-    component: EdgeLayersPanel,
+    component: LayersPanel,
   },
 ];

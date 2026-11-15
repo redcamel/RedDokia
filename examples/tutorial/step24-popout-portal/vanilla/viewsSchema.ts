@@ -1,7 +1,7 @@
 import type { RedDokiaViewSchema } from 'reddokia';
 import PopControlPanel from './PopControlPanel';
-import PopMonitorAPanel from './PopMonitorAPanel';
-import PopMonitorBPanel from './PopMonitorBPanel';
+import MonitorAPanel from './MonitorAPanel';
+import MonitorBPanel from './MonitorBPanel';
 
 /**
  * [EN] View registry mapping the Step 24 popout portal panels to Vanilla DOM mount handlers.
@@ -9,20 +9,20 @@ import PopMonitorBPanel from './PopMonitorBPanel';
  */
 export const step24ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'pop-control',
+    id: 'control',
     title: 'Popout Portal Control',
     closable: false,
     component: PopControlPanel,
   },
   {
-    id: 'pop-monitor-a',
+    id: 'monitor-a',
     title: 'Monitor A (Portal)',
     badge: 'SYNC',
-    component: PopMonitorAPanel,
+    component: MonitorAPanel,
   },
   {
-    id: 'pop-monitor-b',
+    id: 'monitor-b',
     title: 'Monitor B',
-    component: PopMonitorBPanel,
+    component: MonitorBPanel,
   },
 ];

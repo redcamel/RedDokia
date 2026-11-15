@@ -7,13 +7,13 @@ import type { RedDokiaLayoutSchema } from 'reddokia';
 export const step20LayoutSchema: RedDokiaLayoutSchema = {
   // [EN] Left navigation panel
   // [KO] 좌측 내비게이션 패널
-  left: ['ext-nav'],
+  left: ['nav'],
 
   // [EN] Main center editor panel
   // [KO] 중앙 에디터 패널
-  center: ['ext-editor'],
+  center: ['editor'],
 
   // [EN] Right preview panel
   // [KO] 우측 프리뷰 패널
-  right: ['ext-preview'],
+  right: ['preview'],
 };

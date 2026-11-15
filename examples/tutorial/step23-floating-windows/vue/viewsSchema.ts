@@ -1,7 +1,7 @@
 import type { RedDokiaViewSchema } from 'reddokia';
-import FltInspectorAPanel from './FltInspectorAPanel.vue';
-import FltInspectorBPanel from './FltInspectorBPanel.vue';
-import FltWorkspacePanel from './FltWorkspacePanel.vue';
+import InspectorAPanel from './InspectorAPanel.vue';
+import InspectorBPanel from './InspectorBPanel.vue';
+import WorkspacePanel from './WorkspacePanel.vue';
 
 /**
  * [EN] View registry mapping the Floating Control Deck and 2 Inspector panels to Vue 3 SFCs (`.vue`).
@@ -9,19 +9,19 @@ import FltWorkspacePanel from './FltWorkspacePanel.vue';
  */
 export const step23ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'flt-workspace',
+    id: 'workspace',
     title: 'Floating Control Deck',
     closable: false,
-    component: FltWorkspacePanel,
+    component: WorkspacePanel,
   },
   {
-    id: 'flt-inspector-a',
+    id: 'inspector-a',
     title: 'Inspector A',
-    component: FltInspectorAPanel,
+    component: InspectorAPanel,
   },
   {
-    id: 'flt-inspector-b',
+    id: 'inspector-b',
     title: 'Inspector B',
-    component: FltInspectorBPanel,
+    component: InspectorBPanel,
   },
 ];

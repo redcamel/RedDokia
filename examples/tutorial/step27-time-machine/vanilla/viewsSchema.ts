@@ -1,7 +1,7 @@
 import type { RedDokiaViewSchema } from 'reddokia';
-import TmDocBPanel from './TmDocBPanel';
-import TmMainPanel from './TmMainPanel';
-import TmSidebarPanel from './TmSidebarPanel';
+import DocBPanel from './DocBPanel';
+import MainPanel from './MainPanel';
+import SidebarPanel from './SidebarPanel';
 
 /**
  * [EN] View registry mapping the Step 27 Time Machine panels to Vanilla DOM mount handlers.
@@ -9,20 +9,20 @@ import TmSidebarPanel from './TmSidebarPanel';
  */
 export const step27ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'tm-sidebar',
+    id: 'sidebar',
     title: 'History Sidebar',
     icon: 'panel-left',
-    component: TmSidebarPanel,
+    component: SidebarPanel,
   },
   {
-    id: 'tm-main',
+    id: 'main',
     title: 'Layout Time Machine',
     closable: false,
-    component: TmMainPanel,
+    component: MainPanel,
   },
   {
-    id: 'tm-doc-b',
+    id: 'doc-b',
     title: 'Secondary Doc',
-    component: TmDocBPanel,
+    component: DocBPanel,
   },
 ];

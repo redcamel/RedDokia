@@ -1,7 +1,7 @@
 import type { RedDokiaViewSchema } from 'reddokia';
-import HlControlPanel from './HlControlPanel.svelte';
-import HlExtraTabPanel from './HlExtraTabPanel.svelte';
-import HlKioskTelemetryPanel from './HlKioskTelemetryPanel.svelte';
+import ControlPanel from './ControlPanel.svelte';
+import ExtraTabPanel from './ExtraTabPanel.svelte';
+import KioskTelemetryPanel from './KioskTelemetryPanel.svelte';
 
 /**
  * [EN] View registry mapping the control tab, draggable test tab, and non-closable kiosk telemetry view to Svelte 5 components (`.svelte`).
@@ -9,22 +9,22 @@ import HlKioskTelemetryPanel from './HlKioskTelemetryPanel.svelte';
  */
 export const step08ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'hl-control-view',
+    id: 'control',
     title: 'GroupOptions.tsx',
     icon: 'Sliders',
-    component: HlControlPanel,
+    component: ControlPanel,
   },
   {
-    id: 'hl-extra-tab',
+    id: 'extra-tab',
     title: 'DraggableTab.tsx',
     icon: 'Puzzle',
-    component: HlExtraTabPanel,
+    component: ExtraTabPanel,
   },
   {
-    id: 'hl-kiosk-telemetry',
+    id: 'kiosk-telemetry',
     title: 'KioskTelemetry',
     icon: 'Gauge',
     closable: false,
-    component: HlKioskTelemetryPanel,
+    component: KioskTelemetryPanel,
   },
 ];

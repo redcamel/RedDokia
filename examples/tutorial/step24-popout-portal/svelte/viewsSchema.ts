@@ -1,7 +1,7 @@
 import type { RedDokiaViewSchema } from 'reddokia';
 import PopControlPanel from './PopControlPanel.svelte';
-import PopMonitorAPanel from './PopMonitorAPanel.svelte';
-import PopMonitorBPanel from './PopMonitorBPanel.svelte';
+import MonitorAPanel from './MonitorAPanel.svelte';
+import MonitorBPanel from './MonitorBPanel.svelte';
 
 /**
  * [EN] View registry mapping the Step 24 popout portal panels to Svelte 5 components (`.svelte`).
@@ -9,20 +9,20 @@ import PopMonitorBPanel from './PopMonitorBPanel.svelte';
  */
 export const step24ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'pop-control',
+    id: 'control',
     title: 'Popout Portal Control',
     closable: false,
     component: PopControlPanel,
   },
   {
-    id: 'pop-monitor-a',
+    id: 'monitor-a',
     title: 'Monitor A (Portal)',
     badge: 'SYNC',
-    component: PopMonitorAPanel,
+    component: MonitorAPanel,
   },
   {
-    id: 'pop-monitor-b',
+    id: 'monitor-b',
     title: 'Monitor B',
-    component: PopMonitorBPanel,
+    component: MonitorBPanel,
   },
 ];

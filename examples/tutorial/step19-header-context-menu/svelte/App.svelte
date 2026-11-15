@@ -11,7 +11,7 @@
   import { step19LayoutSchema } from '../layoutSchema';
   import { step19ViewsSchema } from './viewsSchema';
 
-  const BASE_TEMPLATE_IDS = new Set(['hcm-task-1', 'hcm-task-2', 'hcm-logs']);
+  const BASE_TEMPLATE_IDS = new Set(['stage-a', 'stage-b', 'runtime-logs']);
   let seq = 2;
 
   // [EN] Append custom items (`[VERIFIED] Tag` and `Duplicate Right`) to the tab right-click menu
@@ -45,7 +45,7 @@
           const dupId = `${viewId}-copy-${seq}`;
           const templateId =
             viewSpec?.templateId ||
-            (BASE_TEMPLATE_IDS.has(viewId) ? viewId : 'hcm-task-1');
+            (BASE_TEMPLATE_IDS.has(viewId) ? viewId : 'stage-a');
           controller.registerView(
             {
               id: dupId,
@@ -68,7 +68,7 @@
     seq += 1;
     const templateId = BASE_TEMPLATE_IDS.has(sourceViewId)
       ? sourceViewId
-      : 'hcm-logs';
+      : 'runtime-logs';
     return {
       id: `${sourceViewId}-dup-${seq}`,
       templateId,
@@ -104,7 +104,7 @@
       e.stopPropagation();
       seq += 1;
       controller.openView(`hcm-dynamic-${seq}`, {
-        templateId: 'hcm-task-1',
+        templateId: 'stage-a',
         targetGroupId: group.id,
         title: `Task #${seq}`,
         icon: 'Sparkles',

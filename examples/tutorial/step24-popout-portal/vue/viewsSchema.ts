@@ -1,7 +1,7 @@
 import type { RedDokiaViewSchema } from 'reddokia';
 import PopControlPanel from './PopControlPanel.vue';
-import PopMonitorAPanel from './PopMonitorAPanel.vue';
-import PopMonitorBPanel from './PopMonitorBPanel.vue';
+import MonitorAPanel from './MonitorAPanel.vue';
+import MonitorBPanel from './MonitorBPanel.vue';
 
 /**
  * [EN] View registry mapping the Step 24 popout portal panels to Vue 3 Single-File Components (`.vue`).
@@ -9,20 +9,20 @@ import PopMonitorBPanel from './PopMonitorBPanel.vue';
  */
 export const step24ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'pop-control',
+    id: 'control',
     title: 'Popout Portal Control',
     closable: false,
     component: PopControlPanel,
   },
   {
-    id: 'pop-monitor-a',
+    id: 'monitor-a',
     title: 'Monitor A (Portal)',
     badge: 'SYNC',
-    component: PopMonitorAPanel,
+    component: MonitorAPanel,
   },
   {
-    id: 'pop-monitor-b',
+    id: 'monitor-b',
     title: 'Monitor B',
-    component: PopMonitorBPanel,
+    component: MonitorBPanel,
   },
 ];

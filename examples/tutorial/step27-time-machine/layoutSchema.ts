@@ -8,11 +8,11 @@ export const step27LayoutSchema: RedDokiaLayoutSchema = {
   // [EN] Left sidebar (230px)
   // [KO] 좌측 사이드바 (230px)
   left: {
-    views: ['tm-sidebar'],
+    views: ['sidebar'],
     size: 230,
   },
 
   // [EN] Center stage hosting Layout Time Machine and Secondary Doc tabs
   // [KO] Layout Time Machine 및 Secondary Doc 탭을 호스팅하는 중앙 영역
-  center: ['tm-main', 'tm-doc-b'],
+  center: ['main', 'doc-b'],
 };

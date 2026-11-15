@@ -7,19 +7,19 @@ import type { RedDokiaLayoutSchema } from 'reddokia';
 export const step06LayoutSchema: RedDokiaLayoutSchema = {
   // [EN] Left top & bottom sidebars
   // [KO] 좌측 상단 및 하단 사이드바
-  left: ['edge-explorer'],
-  leftBottom: ['edge-outline'],
+  left: ['explorer'],
+  leftBottom: ['outline'],
 
   // [EN] Main center stage
   // [KO] 중앙 메인 작업 영역
-  center: ['edge-canvas'],
+  center: ['canvas'],
 
   // [EN] Right top & bottom sidebars
   // [KO] 우측 상단 및 하단 사이드바
-  right: ['edge-props'],
-  rightBottom: ['edge-layers'],
+  right: ['properties'],
+  rightBottom: ['layers'],
 
   // [EN] Bottom panel
   // [KO] 하단 터미널/출력 영역
-  bottom: ['edge-terminal'],
+  bottom: ['terminal'],
 };

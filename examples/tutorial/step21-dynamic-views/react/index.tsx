@@ -9,8 +9,8 @@ import { step21ViewsSchema } from './viewsSchema';
 export function Step21DynamicViewsExample() {
   return (
     <RedDokia
-      // [EN] Static spawner + base template views (`templateId: 'dyn-template'`)
-      // [KO] 정적 스포너 및 기본 템플릿 뷰(`templateId: 'dyn-template'`) 목록
+      // [EN] Static spawner + base template views (`templateId: 'template'`)
+      // [KO] 정적 스포너 및 기본 템플릿 뷰(`templateId: 'template'`) 목록
       views={step21ViewsSchema}
       layout={step21LayoutSchema}
     />

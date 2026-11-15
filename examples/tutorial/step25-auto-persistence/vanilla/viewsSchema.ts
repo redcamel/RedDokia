@@ -1,7 +1,7 @@
 import type { RedDokiaViewSchema } from 'reddokia';
-import PersEditorPanel from './PersEditorPanel';
-import PersNotesPanel from './PersNotesPanel';
-import PersSidebarPanel from './PersSidebarPanel';
+import EditorPanel from './EditorPanel';
+import NotesPanel from './NotesPanel';
+import SidebarPanel from './SidebarPanel';
 
 /**
  * [EN] View registry mapping the Step 25 auto-persistence panels to Vanilla DOM mount handlers.
@@ -9,19 +9,19 @@ import PersSidebarPanel from './PersSidebarPanel';
  */
 export const step25ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'pers-sidebar',
+    id: 'sidebar',
     title: 'Explorer',
     closable: false,
-    component: PersSidebarPanel,
+    component: SidebarPanel,
   },
   {
-    id: 'pers-editor',
+    id: 'editor',
     title: 'Persistence Guide',
-    component: PersEditorPanel,
+    component: EditorPanel,
   },
   {
-    id: 'pers-notes',
+    id: 'notes',
     title: 'Scratchpad',
-    component: PersNotesPanel,
+    component: NotesPanel,
   },
 ];

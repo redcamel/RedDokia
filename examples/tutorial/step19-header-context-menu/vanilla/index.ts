@@ -25,7 +25,7 @@ export const instance = new RedDokia(container, {
       e.stopPropagation();
       seq += 1;
       currentProps.controller.openView(`hcm-dynamic-${seq}`, {
-        templateId: 'hcm-task-1',
+        templateId: 'stage-a',
         targetGroupId: currentProps.group.id,
         title: `Task #${seq}`,
         icon: 'Sparkles',

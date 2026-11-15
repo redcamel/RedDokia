@@ -1,7 +1,7 @@
 import type { RedDokiaViewSchema } from 'reddokia';
-import TmDocBPanel from './TmDocBPanel.vue';
-import TmMainPanel from './TmMainPanel.vue';
-import TmSidebarPanel from './TmSidebarPanel.vue';
+import DocBPanel from './DocBPanel.vue';
+import MainPanel from './MainPanel.vue';
+import SidebarPanel from './SidebarPanel.vue';
 
 /**
  * [EN] View registry mapping the Step 27 Time Machine panels to Vue 3 Single-File Components (`.vue`).
@@ -9,20 +9,20 @@ import TmSidebarPanel from './TmSidebarPanel.vue';
  */
 export const step27ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'tm-sidebar',
+    id: 'sidebar',
     title: 'History Sidebar',
     icon: 'panel-left',
-    component: TmSidebarPanel,
+    component: SidebarPanel,
   },
   {
-    id: 'tm-main',
+    id: 'main',
     title: 'Layout Time Machine',
     closable: false,
-    component: TmMainPanel,
+    component: MainPanel,
   },
   {
-    id: 'tm-doc-b',
+    id: 'doc-b',
     title: 'Secondary Doc',
-    component: TmDocBPanel,
+    component: DocBPanel,
   },
 ];

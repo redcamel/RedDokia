@@ -7,33 +7,33 @@ import BulkCloseMruPanel from './BulkCloseMruPanel.vue';
  */
 export const step17ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'mru-pinned',
+    id: 'pinned-hub',
     title: 'Pinned Hub',
     icon: 'Shield',
     pinned: true,
     component: BulkCloseMruPanel,
   },
   {
-    id: 'mru-tab-a',
+    id: 'tab-a',
     title: 'Module_A.ts',
     icon: 'FileCode',
     component: BulkCloseMruPanel,
   },
   {
-    id: 'mru-tab-b',
+    id: 'tab-b',
     title: 'Module_B.ts',
     icon: 'FileCode',
     component: BulkCloseMruPanel,
   },
   {
-    id: 'mru-dirty-c',
+    id: 'dirty-c',
     title: 'Unsaved_C.ts',
     icon: 'Flame',
     dirty: true,
     component: BulkCloseMruPanel,
   },
   {
-    id: 'mru-tab-d',
+    id: 'tab-d',
     title: 'Module_D.ts',
     icon: 'FileText',
     component: BulkCloseMruPanel,

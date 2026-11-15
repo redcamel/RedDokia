@@ -1,7 +1,7 @@
 import type { RedDokiaViewSchema } from 'reddokia';
-import PresetConsolePanel from './PresetConsolePanel.vue';
-import PresetDebuggerPanel from './PresetDebuggerPanel.vue';
-import PresetEditorPanel from './PresetEditorPanel.vue';
+import ConsolePanel from './ConsolePanel.vue';
+import DebuggerPanel from './DebuggerPanel.vue';
+import EditorPanel from './EditorPanel.vue';
 
 /**
  * [EN] View registry mapping the 3 command/preset panels to Vue 3 Single-File Components (`.vue`).
@@ -9,24 +9,24 @@ import PresetEditorPanel from './PresetEditorPanel.vue';
  */
 export const step10ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'preset-editor',
+    id: 'editor',
     title: 'EngineLoop.ts',
     icon: 'Code2',
     defaultRole: 'document',
-    component: PresetEditorPanel,
+    component: EditorPanel,
   },
   {
-    id: 'preset-console',
+    id: 'console',
     title: 'Build Console',
     icon: 'Terminal',
     defaultRole: 'tool',
-    component: PresetConsolePanel,
+    component: ConsolePanel,
   },
   {
-    id: 'preset-debugger',
+    id: 'debugger',
     title: 'Watch & Callstack',
     icon: 'Bug',
     defaultRole: 'tool',
-    component: PresetDebuggerPanel,
+    component: DebuggerPanel,
   },
 ];

@@ -7,7 +7,7 @@ import PinnedTabsPanel from './PinnedTabsPanel.vue';
  */
 export const step14ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'pin-home',
+    id: 'overview',
     title: 'Overview',
     icon: 'Layout',
     pinned: true,
@@ -15,44 +15,44 @@ export const step14ViewsSchema: RedDokiaViewSchema[] = [
     component: PinnedTabsPanel,
   },
   {
-    id: 'pin-metrics',
+    id: 'telemetry',
     title: 'GPU Telemetry',
     icon: 'Gauge',
     pinned: true,
     component: PinnedTabsPanel,
   },
   {
-    id: 'pin-tab-1',
+    id: 'tab-1',
     title: 'MeshLoader.ts',
     icon: 'FileCode',
     component: PinnedTabsPanel,
   },
   {
-    id: 'pin-tab-2',
+    id: 'tab-2',
     title: 'ShadowAtlas.ts',
     icon: 'Layers',
     component: PinnedTabsPanel,
   },
   {
-    id: 'pin-tab-3',
+    id: 'tab-3',
     title: 'PostProcess.ts',
     icon: 'Sparkles',
     component: PinnedTabsPanel,
   },
   {
-    id: 'pin-tab-4',
+    id: 'tab-4',
     title: 'FrameGraph.ts',
     icon: 'GitBranch',
     component: PinnedTabsPanel,
   },
   {
-    id: 'pin-tab-5',
+    id: 'tab-5',
     title: 'ComputeCull.wgsl',
     icon: 'Cpu',
     component: PinnedTabsPanel,
   },
   {
-    id: 'pin-tab-6',
+    id: 'tab-6',
     title: 'AudioMixer.ts',
     icon: 'Activity',
     component: PinnedTabsPanel,

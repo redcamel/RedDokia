@@ -1,6 +1,6 @@
 import type { RedDokiaViewSchema } from 'reddokia';
-import ChromeEditorPanel from './ChromeEditorPanel.svelte';
-import ChromeNavPanel from './ChromeNavPanel.svelte';
+import EditorPanel from './EditorPanel.svelte';
+import WorkspacePanel from './WorkspacePanel.svelte';
 
 /**
  * [EN] View registry mapping the Workspace sidebar and AppShell editor view to Svelte 5 components (`.svelte`).
@@ -8,17 +8,17 @@ import ChromeNavPanel from './ChromeNavPanel.svelte';
  */
 export const step09ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'chrome-nav',
+    id: 'workspace',
     title: 'Workspace',
     icon: 'FolderTree',
     defaultRole: 'tool',
-    component: ChromeNavPanel,
+    component: WorkspacePanel,
   },
   {
-    id: 'chrome-editor',
+    id: 'editor',
     title: 'AppShell.tsx',
     icon: 'AppWindow',
     defaultRole: 'document',
-    component: ChromeEditorPanel,
+    component: EditorPanel,
   },
 ];

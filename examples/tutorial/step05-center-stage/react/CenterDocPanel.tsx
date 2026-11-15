@@ -2,8 +2,8 @@ import type { RedDokiaViewRenderProps } from 'reddokia';
 import '../../panelStyles.css';
 
 /**
- * [EN] Protected CenterStage document panel ('cs-doc-1', 'cs-doc-2') that reveals `renderEmptyCenter` when all tabs close.
- * [KO] 모든 문서 탭을 닫아도 영역이 유지되며 `renderEmptyCenter` 웰컴 화면을 노출하는 중앙 문서 패널('cs-doc-1', 'cs-doc-2')입니다.
+ * [EN] Protected CenterStage document panel ('doc-1', 'doc-2') that reveals `renderEmptyCenter` when all tabs close.
+ * [KO] 모든 문서 탭을 닫아도 영역이 유지되며 `renderEmptyCenter` 웰컴 화면을 노출하는 중앙 문서 패널('doc-1', 'doc-2')입니다.
  */
 export default function CenterDocPanel({
   viewId,

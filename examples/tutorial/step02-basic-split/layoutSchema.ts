@@ -7,13 +7,13 @@ import type { RedDokiaLayoutSchema } from 'reddokia';
 export const step02LayoutSchema: RedDokiaLayoutSchema = {
   // [EN] Left panel
   // [KO] 왼쪽 영역 패널
-  left: ['split-alpha'],
+  left: ['left'],
 
   // [EN] Top-Right panel
   // [KO] 우측 상단 패널
-  right: ['split-beta'],
+  right: ['top-right'],
 
   // [EN] Bottom-Right panel
   // [KO] 우측 하단 패널
-  rightBottom: ['split-gamma'],
+  rightBottom: ['bottom-right'],
 };

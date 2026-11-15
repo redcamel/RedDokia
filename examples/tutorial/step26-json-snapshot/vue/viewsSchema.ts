@@ -1,7 +1,7 @@
 import type { RedDokiaViewSchema } from 'reddokia';
-import SnapSandboxAPanel from './SnapSandboxAPanel.vue';
-import SnapSandboxBPanel from './SnapSandboxBPanel.vue';
-import SnapSerializerPanel from './SnapSerializerPanel.vue';
+import SandboxAPanel from './SandboxAPanel.vue';
+import SandboxBPanel from './SandboxBPanel.vue';
+import SerializerPanel from './SerializerPanel.vue';
 
 /**
  * [EN] View registry mapping the Step 26 JSON snapshot panels to Vue 3 Single-File Components (`.vue`).
@@ -9,19 +9,19 @@ import SnapSerializerPanel from './SnapSerializerPanel.vue';
  */
 export const step26ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'snap-serializer',
+    id: 'serializer',
     title: 'JSON Snapshot Studio',
     closable: false,
-    component: SnapSerializerPanel,
+    component: SerializerPanel,
   },
   {
-    id: 'snap-sandbox-a',
+    id: 'sandbox-a',
     title: 'Sandbox A',
-    component: SnapSandboxAPanel,
+    component: SandboxAPanel,
   },
   {
-    id: 'snap-sandbox-b',
+    id: 'sandbox-b',
     title: 'Sandbox B',
-    component: SnapSandboxBPanel,
+    component: SandboxBPanel,
   },
 ];

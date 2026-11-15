@@ -7,7 +7,7 @@ import InlineRenamePanel from './InlineRenamePanel';
  */
 export const step13ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'ren-shader-a',
+    id: 'shader-a',
     title: 'Untitled_Pass.wgsl',
     icon: 'Sparkles',
     // [EN] Enables inline rename via double-click, F2, or context menu
@@ -16,14 +16,14 @@ export const step13ViewsSchema: RedDokiaViewSchema[] = [
     component: InlineRenamePanel,
   },
   {
-    id: 'ren-shader-b',
+    id: 'shader-b',
     title: 'PostFX_Bloom.wgsl',
     icon: 'Wand2',
     renamable: true,
     component: InlineRenamePanel,
   },
   {
-    id: 'ren-locked-config',
+    id: 'locked-config',
     title: 'readonly.lock',
     icon: 'Lock',
     // [EN] Locks the tab title against inline edits

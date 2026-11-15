@@ -1,7 +1,7 @@
 import type { RedDokiaViewSchema } from 'reddokia';
-import TmDocBPanel from './TmDocBPanel.svelte';
-import TmMainPanel from './TmMainPanel.svelte';
-import TmSidebarPanel from './TmSidebarPanel.svelte';
+import DocBPanel from './DocBPanel.svelte';
+import MainPanel from './MainPanel.svelte';
+import SidebarPanel from './SidebarPanel.svelte';
 
 /**
  * [EN] View registry mapping the Step 27 Time Machine panels to Svelte 5 components (`.svelte`).
@@ -9,20 +9,20 @@ import TmSidebarPanel from './TmSidebarPanel.svelte';
  */
 export const step27ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'tm-sidebar',
+    id: 'sidebar',
     title: 'History Sidebar',
     icon: 'panel-left',
-    component: TmSidebarPanel,
+    component: SidebarPanel,
   },
   {
-    id: 'tm-main',
+    id: 'main',
     title: 'Layout Time Machine',
     closable: false,
-    component: TmMainPanel,
+    component: MainPanel,
   },
   {
-    id: 'tm-doc-b',
+    id: 'doc-b',
     title: 'Secondary Doc',
-    component: TmDocBPanel,
+    component: DocBPanel,
   },
 ];

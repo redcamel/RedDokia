@@ -1,6 +1,6 @@
 import type { RedDokiaViewSchema } from 'reddokia';
-import ThmInspectorPanel from './ThmInspectorPanel.svelte';
-import ThmSwitcherPanel from './ThmSwitcherPanel.svelte';
+import TokenInspectorPanel from './TokenInspectorPanel.svelte';
+import ThemeSwitcherPanel from './ThemeSwitcherPanel.svelte';
 
 /**
  * [EN] View registry mapping the Step 29 theme & i18n panels to Svelte 5 components (`.svelte`).
@@ -8,15 +8,15 @@ import ThmSwitcherPanel from './ThmSwitcherPanel.svelte';
  */
 export const step29ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'thm-switcher',
+    id: 'theme-switcher',
     title: 'Theme & Locale Deck',
     closable: false,
-    component: ThmSwitcherPanel,
+    component: ThemeSwitcherPanel,
   },
   {
-    id: 'thm-inspector',
+    id: 'token-inspector',
     title: 'Live Token Inspector',
     badge: 'i18n',
-    component: ThmInspectorPanel,
+    component: TokenInspectorPanel,
   },
 ];

@@ -8,7 +8,7 @@ import DirtyDocPanel from './DirtyDocPanel';
  */
 export const step15ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'dirty-doc',
+    id: 'config-doc',
     title: 'AppConfig.json',
     icon: 'FileCode',
     // [EN] Displays an unsaved dot indicator (●) on the tab header
@@ -17,7 +17,7 @@ export const step15ViewsSchema: RedDokiaViewSchema[] = [
     component: DirtyDocPanel,
   },
   {
-    id: 'dirty-problems',
+    id: 'diagnostics',
     title: 'Diagnostics',
     icon: 'AlertCircle',
     // [EN] Displays a numeric or text notification pill on the tab header

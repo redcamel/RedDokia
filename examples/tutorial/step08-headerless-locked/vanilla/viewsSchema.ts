@@ -1,7 +1,7 @@
 import type { RedDokiaViewSchema } from 'reddokia';
-import HlControlPanel from './HlControlPanel';
-import HlExtraTabPanel from './HlExtraTabPanel';
-import HlKioskTelemetryPanel from './HlKioskTelemetryPanel';
+import ControlPanel from './ControlPanel';
+import ExtraTabPanel from './ExtraTabPanel';
+import KioskTelemetryPanel from './KioskTelemetryPanel';
 
 /**
  * [EN] View registry mapping the control tab, draggable test tab, and non-closable kiosk telemetry view to Vanilla DOM mount handlers.
@@ -9,22 +9,22 @@ import HlKioskTelemetryPanel from './HlKioskTelemetryPanel';
  */
 export const step08ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'hl-control-view',
+    id: 'control',
     title: 'GroupOptions.tsx',
     icon: 'Sliders',
-    component: HlControlPanel,
+    component: ControlPanel,
   },
   {
-    id: 'hl-extra-tab',
+    id: 'extra-tab',
     title: 'DraggableTab.tsx',
     icon: 'Puzzle',
-    component: HlExtraTabPanel,
+    component: ExtraTabPanel,
   },
   {
-    id: 'hl-kiosk-telemetry',
+    id: 'kiosk-telemetry',
     title: 'KioskTelemetry',
     icon: 'Gauge',
     closable: false,
-    component: HlKioskTelemetryPanel,
+    component: KioskTelemetryPanel,
   },
 ];

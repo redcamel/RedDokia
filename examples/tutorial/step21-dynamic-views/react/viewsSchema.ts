@@ -1,20 +1,20 @@
 import type { RedDokiaViewSchema } from 'reddokia';
-import DynSpawnerPanel from './DynSpawnerPanel';
-import DynTemplatePanel from './DynTemplatePanel';
+import SpawnerPanel from './SpawnerPanel';
+import TemplatePanel from './TemplatePanel';
 
 /**
- * [EN] View registry with the spawner panel and the base `dyn-template` view used by `templateId`.
- * [KO] 스포너 패널과 `templateId` 복제 원본으로 사용되는 `dyn-template` 뷰를 매핑하는 React 뷰 레지스트리입니다.
+ * [EN] View registry with the spawner panel and the base `template` view used by `templateId`.
+ * [KO] 스포너 패널과 `templateId` 복제 원본으로 사용되는 `template` 뷰를 매핑하는 React 뷰 레지스트리입니다.
  */
 export const step21ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'dyn-spawner',
+    id: 'spawner',
     title: 'Instance Spawner',
     closable: false,
-    component: DynSpawnerPanel,
+    component: SpawnerPanel,
   },
   {
-    id: 'dyn-template',
+    id: 'template',
     title: 'Template #0',
     badge: 'BASE',
     renamable: true,
@@ -23,6 +23,6 @@ export const step21ViewsSchema: RedDokiaViewSchema[] = [
       fov: 60,
       source: 'static-schema',
     },
-    component: DynTemplatePanel,
+    component: TemplatePanel,
   },
 ];

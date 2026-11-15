@@ -2,8 +2,8 @@ import type { RedDokiaViewMountHandler } from 'reddokia';
 import '../../panelStyles.css';
 
 /**
- * [EN] Pure DOM panel mount handler for the ephemeral tool panel ('cs-tool-a', 'cs-tool-b').
- * [KO] 자동 정리(Auto-Prune) 일반 도구 패널('cs-tool-a', 'cs-tool-b')을 위한 순수 DOM 마운트 핸들러입니다.
+ * [EN] Pure DOM panel mount handler for the ephemeral tool panel ('tool-a', 'tool-b').
+ * [KO] 자동 정리(Auto-Prune) 일반 도구 패널('tool-a', 'tool-b')을 위한 순수 DOM 마운트 핸들러입니다.
  */
 const EphemeralToolPanel: RedDokiaViewMountHandler = (
   container,

@@ -22,14 +22,14 @@
       </span>
     </div>
     <!--
-      [EN] Clear the dirty indicator on the 'dirty-doc' tab
-      [KO] 'dirty-doc' 탭의 미저장(dirty) 표시 해제
+      [EN] Clear the dirty indicator on the 'config-doc' tab
+      [KO] 'config-doc' 탭의 미저장(dirty) 표시 해제
     -->
     <button
       type="button"
       class={isDirty ? 'rd-panel-btn rd-panel-btn--primary' : 'rd-panel-btn'}
       style={isDirty ? undefined : 'border-color: var(--rd-border); color: var(--rd-text-muted)'}
-      onclick={() => controller.setViewDirty('dirty-doc', false)}
+      onclick={() => controller.setViewDirty('config-doc', false)}
     >
       Save Changes
     </button>
@@ -43,7 +43,7 @@
     value={content}
     oninput={e => {
       content = (e.currentTarget as HTMLTextAreaElement).value;
-      controller.setViewDirty('dirty-doc', true);
+      controller.setViewDirty('config-doc', true);
     }}
     class="rd-panel-textarea"
   ></textarea>

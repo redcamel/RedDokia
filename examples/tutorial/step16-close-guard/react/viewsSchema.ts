@@ -7,7 +7,7 @@ import CloseGuardPanel from './CloseGuardPanel';
  */
 export const step16ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'guard-unsaved-doc',
+    id: 'unsaved-doc',
     title: 'Unsaved_Draft.ts',
     icon: 'FileCode',
     // [EN] Starts dirty so closing this tab triggers the async confirmation modal
@@ -16,7 +16,7 @@ export const step16ViewsSchema: RedDokiaViewSchema[] = [
     component: CloseGuardPanel,
   },
   {
-    id: 'guard-clean-doc',
+    id: 'clean-doc',
     title: 'Saved_Notes.md',
     icon: 'FileText',
     dirty: false,

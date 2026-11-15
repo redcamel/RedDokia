@@ -7,14 +7,14 @@ import CloseGuardPanel from './CloseGuardPanel.vue';
  */
 export const step16ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'guard-unsaved-doc',
+    id: 'unsaved-doc',
     title: 'Unsaved_Draft.ts',
     icon: 'FileCode',
     dirty: true,
     component: CloseGuardPanel,
   },
   {
-    id: 'guard-clean-doc',
+    id: 'clean-doc',
     title: 'Saved_Notes.md',
     icon: 'FileText',
     dirty: false,

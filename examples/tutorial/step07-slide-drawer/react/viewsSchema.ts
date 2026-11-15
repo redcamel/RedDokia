@@ -1,7 +1,7 @@
 import type { RedDokiaViewSchema } from 'reddokia';
-import DrawerAssetsPanel from './DrawerAssetsPanel';
-import DrawerCopilotPanel from './DrawerCopilotPanel';
-import DrawerViewportPanel from './DrawerViewportPanel';
+import AssetsPanel from './AssetsPanel';
+import CopilotPanel from './CopilotPanel';
+import ViewportPanel from './ViewportPanel';
 
 /**
  * [EN] View registry mapping 2 Slide-Over Drawer tool panels and 1 CenterStage viewport to React components.
@@ -9,24 +9,24 @@ import DrawerViewportPanel from './DrawerViewportPanel';
  */
 export const step07ViewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'drawer-assets',
+    id: 'assets',
     title: 'Asset Browser',
     icon: 'Package',
     defaultRole: 'tool',
-    component: DrawerAssetsPanel,
+    component: AssetsPanel,
   },
   {
-    id: 'drawer-viewport',
+    id: 'viewport',
     title: 'RenderViewport.tsx',
     icon: 'Monitor',
     defaultRole: 'document',
-    component: DrawerViewportPanel,
+    component: ViewportPanel,
   },
   {
-    id: 'drawer-copilot',
+    id: 'copilot',
     title: 'AI Copilot',
     icon: 'Bot',
     defaultRole: 'tool',
-    component: DrawerCopilotPanel,
+    component: CopilotPanel,
   },
 ];

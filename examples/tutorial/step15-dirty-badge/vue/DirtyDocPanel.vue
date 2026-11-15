@@ -12,7 +12,7 @@ const isDirty = computed(() => Boolean(props.viewSpec?.dirty));
 
 function onInput(e: Event) {
   content.value = (e.target as HTMLTextAreaElement).value;
-  props.controller.setViewDirty('dirty-doc', true);
+  props.controller.setViewDirty('config-doc', true);
 }
 </script>
 
@@ -29,14 +29,14 @@ function onInput(e: Event) {
         </span>
       </div>
       <!--
-        [EN] Clear the dirty indicator on the 'dirty-doc' tab
-        [KO] 'dirty-doc' 탭의 미저장(dirty) 표시 해제
+        [EN] Clear the dirty indicator on the 'config-doc' tab
+        [KO] 'config-doc' 탭의 미저장(dirty) 표시 해제
       -->
       <button
         type="button"
         :class="isDirty ? 'rd-panel-btn rd-panel-btn--primary' : 'rd-panel-btn'"
         :style="isDirty ? undefined : { borderColor: 'var(--rd-border)', color: 'var(--rd-text-muted)' }"
-        @click="controller.setViewDirty('dirty-doc', false)"
+        @click="controller.setViewDirty('config-doc', false)"
       >
         Save Changes
       </button>

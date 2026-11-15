@@ -7,11 +7,11 @@ import type { RedDokiaLayoutSchema } from 'reddokia';
 export const step03LayoutSchema: RedDokiaLayoutSchema = {
   // [EN] Top-Left (NW) & Bottom-Left (SW)
   // [KO] 좌상단(NW) 및 좌하단(SW) 영역
-  left: ['quad-view-nw'],
-  leftBottom: ['quad-view-sw'],
+  left: ['top-left'],
+  leftBottom: ['bottom-left'],
 
   // [EN] Top-Right (NE) & Bottom-Right (SE)
   // [KO] 우상단(NE) 및 우하단(SE) 영역
-  right: ['quad-view-ne'],
-  rightBottom: ['quad-view-se'],
+  right: ['top-right'],
+  rightBottom: ['bottom-right'],
 };

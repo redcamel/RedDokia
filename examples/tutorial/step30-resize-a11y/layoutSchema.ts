@@ -7,10 +7,10 @@ import type { RedDokiaLayoutSchema } from 'reddokia';
 export const step30LayoutSchema: RedDokiaLayoutSchema = {
   // [EN] Real-time `onViewResize` pixel stream monitor
   // [KO] 실시간 `onViewResize` 픽셀 크기 스트림 모니터
-  center: ['rsz-stream-monitor'],
+  center: ['resize-stream'],
 
   // [EN] Top-Right & Bottom-Right panels
   // [KO] 우측 상단 및 하단 패널
-  right: ['rsz-a11y-top'],
-  rightBottom: ['rsz-a11y-bottom'],
+  right: ['sash-guide'],
+  rightBottom: ['corner-sash'],
 };
