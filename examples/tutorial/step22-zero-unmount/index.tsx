@@ -47,7 +47,7 @@ export function Step22ZeroUnmountExample({
     let cleanup: (() => void) | undefined;
 
     const getBridgedOptions = () => ({
-      defaultLayout: step22LayoutSchema,
+      layout: step22LayoutSchema,
       showTopBar: false,
       showStatusBar: false,
       showEdgeBars: false,
@@ -125,10 +125,7 @@ export function Step22ZeroUnmountExample({
     return (
       <RedDokia
         views={step22ReactViewsSchema}
-        defaultLayout={step22LayoutSchema}
-        showTopBar={false}
-        showStatusBar={false}
-        showEdgeBars={false}
+        layout={step22LayoutSchema}
         {...props}
       />
     );

@@ -13,10 +13,7 @@ const container = document.getElementById('app')!;
  */
 export const instance = createRedDokia(container, {
   views: step30ViewsSchema,
-  defaultLayout: step30LayoutSchema,
-  showTopBar: false,
-  showStatusBar: false,
-  showEdgeBars: false,
+  layout: step30LayoutSchema,
   onViewResize: event => {
     writeResizeStreamDom(event.viewId, event.width, event.height);
   },

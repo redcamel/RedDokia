@@ -96,7 +96,7 @@ export function Step19HeaderContextMenuExample({
     };
 
     const getBridgedOptions = () => ({
-      defaultLayout: step19LayoutSchema,
+      layout: step19LayoutSchema,
       showTopBar: false,
       showStatusBar: false,
       showEdgeBars: false,
@@ -246,10 +246,7 @@ export function Step19HeaderContextMenuExample({
     return (
       <RedDokia
         views={step19ReactViewsSchema}
-        defaultLayout={step19LayoutSchema}
-        showTopBar={false}
-        showStatusBar={false}
-        showEdgeBars={false}
+        layout={step19LayoutSchema}
         renderGroupHeaderActions={({ group, controller }) => (
           <button
             type="button"

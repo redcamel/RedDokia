@@ -47,7 +47,7 @@ export function Step12PreviewTabExample({
     let cleanup: (() => void) | undefined;
 
     const getBridgedOptions = () => ({
-      defaultLayout: step12LayoutSchema,
+      layout: step12LayoutSchema,
       showTopBar: false,
       showStatusBar: false,
       showEdgeBars: false,
@@ -125,10 +125,7 @@ export function Step12PreviewTabExample({
     return (
       <RedDokia
         views={step12ReactViewsSchema}
-        defaultLayout={step12LayoutSchema}
-        showTopBar={false}
-        showStatusBar={false}
-        showEdgeBars={false}
+        layout={step12LayoutSchema}
         {...props}
       />
     );

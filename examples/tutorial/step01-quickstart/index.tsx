@@ -46,7 +46,7 @@ export function Step01QuickstartExample({
     let cleanup: (() => void) | undefined;
 
     const getBridgedOptions = () => ({
-      defaultLayout: step01LayoutSchema,
+      layout: step01LayoutSchema,
       showTopBar: false,
       showStatusBar: false,
       showEdgeBars: false,
@@ -121,10 +121,7 @@ export function Step01QuickstartExample({
   return (
     <RedDokia
       views={step01ReactViewsSchema}
-      defaultLayout={step01LayoutSchema}
-      showTopBar={false}
-      showStatusBar={false}
-      showEdgeBars={false}
+      layout={step01LayoutSchema}
       {...props}
     />
   );

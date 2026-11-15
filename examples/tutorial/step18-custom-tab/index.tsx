@@ -126,7 +126,7 @@ export function Step18CustomTabExample({
     let cleanup: (() => void) | undefined;
 
     const getBridgedOptions = () => ({
-      defaultLayout: step18LayoutSchema,
+      layout: step18LayoutSchema,
       showTopBar: false,
       showStatusBar: false,
       showEdgeBars: false,
@@ -205,10 +205,7 @@ export function Step18CustomTabExample({
     return (
       <RedDokia
         views={step18ReactViewsSchema}
-        defaultLayout={step18LayoutSchema}
-        showTopBar={false}
-        showStatusBar={false}
-        showEdgeBars={false}
+        layout={step18LayoutSchema}
         renderTab={({ viewSpec, isActive, defaultTab }) => {
           const status = viewSpec?.params?.status as string | undefined;
           const latency = viewSpec?.params?.latency as string | undefined;

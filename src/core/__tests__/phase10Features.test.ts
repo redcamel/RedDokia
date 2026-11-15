@@ -88,7 +88,7 @@ describe('Phase 10: Multi-Tab Popout Lifecycle, Dynamic View GC Protection & Flo
         { id: 'v3', title: 'View 3' },
         { id: 'v4', title: 'View 4' }
       ],
-      defaultLayout: {
+      layout: {
         type: 'row',
         children: [
           {

@@ -36,7 +36,7 @@ export default function App() {
         </button>
       </header>
       <div style={{ flex: 1, minHeight: 0 }}>
-        <RedDokia ref={dockRef} defaultLayout={LAYOUT} views={VIEWS} />
+        <RedDokia ref={dockRef} layout={LAYOUT} views={VIEWS} />
       </div>
     </div>
   );
@@ -60,7 +60,7 @@ const dockRef = ref<RedDokiaVueExpose | null>(null);
       <button @click="dockRef?.resetLayout()">Reset</button>
     </header>
     <div style="flex: 1; min-height: 0">
-      <RedDokia ref="dockRef" :defaultLayout="LAYOUT" :views="VIEWS" />
+      <RedDokia ref="dockRef" :layout="LAYOUT" :views="VIEWS" />
     </div>
   </div>
 </template>
@@ -84,7 +84,7 @@ const dockRef = ref<RedDokiaVueExpose | null>(null);
     <button onclick={() => dockRef?.resetLayout()}>Reset</button>
   </header>
   <div style="flex: 1; min-height: 0;">
-    <RedDokia bind:this={dockRef} defaultLayout={LAYOUT} views={VIEWS} />
+    <RedDokia bind:this={dockRef} layout={LAYOUT} views={VIEWS} />
   </div>
 </div>
 ```
@@ -95,7 +95,7 @@ import { LAYOUT } from './layoutSchema';
 import { VIEWS } from './viewsSchema';
 
 const dock = createRedDokia(document.getElementById('app')!, {
-  defaultLayout: LAYOUT,
+  layout: LAYOUT,
   views: VIEWS,
 });
 
@@ -124,7 +124,7 @@ dock.resetLayout();
 | | `popoutView(viewId, rect?)` / `popoutGroup(groupId, rect?)` | 별도 OS 브라우저 창(`window.open`)으로 분리 |
 | **히스토리 & 스냅샷** | `undoLayout()` / `redoLayout()` | 레이아웃 구조 변경 실행 취소 / 다시 실행 |
 | | `exportLayoutJson()` / `importLayoutJson(json)` | 현재 레이아웃을 JSON 문자열로 내보내기 / 복원 |
-| | `resetLayout()` | 초기 `defaultLayout`으로 완전 초기화 |
+| | `resetLayout()` | 초기 `layout`으로 완전 초기화 |
 | **테마 & 로케일** | `setTheme(themeId)` / `setLocale('ko' \| 'en')` | 런타임 테마 및 표시 언어 즉시 변경 |
 
 ---
@@ -136,10 +136,10 @@ dock.resetLayout();
 
 ```tsx
 <RedDokia
-  defaultLayout={LAYOUT}
+  layout={LAYOUT}
   views={VIEWS}
   storageKey="my-studio-layout"
-  storageVersion={2} // 버전 변경 시 이전 스냅샷 대신 새 defaultLayout으로 안전하게 마이그레이션
+  storageVersion={2} // 버전 변경 시 이전 스냅샷 대신 새 layout으로 안전하게 마이그레이션
 />
 ```
 
@@ -190,7 +190,7 @@ presets: [
 
 ```tsx
 <RedDokia
-  defaultLayout={LAYOUT}
+  layout={LAYOUT}
   views={VIEWS}
   defaultThemeId="dark"
   customTheme={{
@@ -208,7 +208,7 @@ presets: [
 
 ```tsx
 <RedDokia
-  defaultLayout={LAYOUT}
+  layout={LAYOUT}
   views={VIEWS}
   locale="ko"
   localeStrings={{

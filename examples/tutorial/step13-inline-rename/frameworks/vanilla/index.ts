@@ -12,10 +12,7 @@ const container = document.getElementById('app')!;
  */
 export const instance = createRedDokia(container, {
   views: step13ViewsSchema,
-  defaultLayout: step13LayoutSchema,
-  showTopBar: false,
-  showStatusBar: false,
-  showEdgeBars: false,
+  layout: step13LayoutSchema,
   onRenameView: (viewId, newTitle) => {
     console.log(`[onRenameView] ${viewId} -> ${newTitle}`);
   },

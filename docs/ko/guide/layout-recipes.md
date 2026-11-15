@@ -146,7 +146,7 @@ export const FULL_IDE_LAYOUT: RedDokiaLayoutSchema = {
 
 ---
 
-### Recipe 4: 2×2 4분할 대시보드 그리드 (`<RedDokiaGrid />` + 정중앙 십자 리사이즈)
+### Recipe 4: 2×2 4분할 대시보드 그리드 (`<RedDokia />` + 정중앙 십자 리사이즈)
 `center`를 생략하고 `{ left, leftBottom, right, rightBottom }`만 선언하면 2×2 4분할 그리드가 즉시 완성됩니다. 정중앙 십자(+) 교차점을 드래그하면 **4개 패널의 크기가 동시에 조절**됩니다.
 
 ```ts
@@ -190,7 +190,7 @@ export const DASHBOARD_2X2_LAYOUT: RedDokiaLayoutSchema = {
 
 ```tsx [React]
 <RedDokia
-  defaultLayout={LAYOUT}
+  layout={LAYOUT}
   views={VIEWS}
   responsiveCollapse={{
     enabled: true,
@@ -203,7 +203,7 @@ export const DASHBOARD_2X2_LAYOUT: RedDokiaLayoutSchema = {
 
 ```vue [Vue 3]
 <RedDokia
-  :defaultLayout="LAYOUT"
+  :layout="LAYOUT"
   :views="VIEWS"
   :responsiveCollapse="{
     enabled: true,
@@ -216,7 +216,7 @@ export const DASHBOARD_2X2_LAYOUT: RedDokiaLayoutSchema = {
 
 ```svelte [Svelte 5]
 <RedDokia
-  defaultLayout={LAYOUT}
+  layout={LAYOUT}
   views={VIEWS}
   responsiveCollapse={{
     enabled: true,
@@ -229,7 +229,7 @@ export const DASHBOARD_2X2_LAYOUT: RedDokiaLayoutSchema = {
 
 ```ts [Vanilla TS]
 createRedDokia(container, {
-  defaultLayout: LAYOUT,
+  layout: LAYOUT,
   views: VIEWS,
   responsiveCollapse: {
     enabled: true,

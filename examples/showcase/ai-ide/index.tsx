@@ -31,7 +31,7 @@ export function ShowcaseAiIdeExample(
       responsiveCollapse
       edgeDrawerSlots={AI_IDE_EDGE_DRAWER_SLOTS}
       views={aiIdeViewsSchema}
-      defaultLayout={aiIdeLayoutSchema}
+      layout={aiIdeLayoutSchema}
       renderTab={({ group, isActive, defaultTab }) => (
         <>
           {defaultTab}

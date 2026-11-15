@@ -20,10 +20,7 @@ export function Step13InlineRenameExample() {
       <div style={{ flex: 1, minHeight: 0 }}>
         <RedDokia
           views={step13ViewsSchema}
-          defaultLayout={step13LayoutSchema}
-          showTopBar={false}
-          showStatusBar={false}
-          showEdgeBars={false}
+          layout={step13LayoutSchema}
           // [EN] Fired whenever a user or controller renames a tab
           // [KO] 사용자 또는 컨트롤러가 탭 이름을 변경할 때 호출되는 이벤트 콜백
           onRenameView={(viewId, newTitle) => {

@@ -12,8 +12,6 @@ const container = document.getElementById('app')!;
  */
 export const instance = createRedDokia(container, {
   views: step07ViewsSchema,
-  defaultLayout: step07LayoutSchema,
+  layout: step07LayoutSchema,
   edgeDrawerSlots: ['left-top', 'right-top'],
-  showTopBar: false,
-  showStatusBar: false,
 });

@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { RedDokiaGrid, type RedDokiaController } from 'reddokia/react';
+import { RedDokia, type RedDokiaController } from 'reddokia/react';
 import { step20LayoutSchema } from '../../layoutSchema';
 import { step20ViewsSchema } from './viewsSchema';
 
@@ -21,10 +21,10 @@ export function Step20ExternalControllerExample() {
       </header>
 
       <div style={{ flex: 1, minHeight: 0 }}>
-        <RedDokiaGrid
+        <RedDokia
           ref={dockRef}
           views={step20ViewsSchema}
-          defaultLayout={step20LayoutSchema}
+          layout={step20LayoutSchema}
         />
       </div>
     </div>

@@ -47,7 +47,7 @@ export function Step29ThemesI18nExample({
     let cleanup: (() => void) | undefined;
 
     const getBridgedOptions = () => ({
-      defaultLayout: step29LayoutSchema,
+      layout: step29LayoutSchema,
       showTopBar: true,
       showStatusBar: true,
       ...propsRef.current,
@@ -124,7 +124,7 @@ export function Step29ThemesI18nExample({
     return (
       <RedDokia
         views={step29ReactViewsSchema}
-        defaultLayout={step29LayoutSchema}
+        layout={step29LayoutSchema}
         showTopBar={true}
         showStatusBar={true}
         {...props}

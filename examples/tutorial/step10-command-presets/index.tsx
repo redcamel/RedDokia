@@ -89,7 +89,7 @@ export function Step10CommandPresetsExample({
     let cleanup: (() => void) | undefined;
 
     const getBridgedOptions = () => ({
-      defaultLayout: step10LayoutSchema,
+      layout: step10LayoutSchema,
       presets: step10Presets,
       commands: customCommands,
       showTopBar: true,
@@ -168,7 +168,7 @@ export function Step10CommandPresetsExample({
     return (
       <RedDokia
         views={step10ReactViewsSchema}
-        defaultLayout={step10LayoutSchema}
+        layout={step10LayoutSchema}
         presets={step10Presets}
         commands={customCommands}
         showTopBar={true}

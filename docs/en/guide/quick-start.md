@@ -4,7 +4,7 @@ This guide shows how to install `reddokia` and spin up your first workspace in *
 
 **Related Live Examples**
 - <a href="../../../examples/#step01-quickstart" target="_blank" rel="noopener">Run Live Example (`#step01-quickstart`) ↗</a>
-- <a href="../../../examples/#step02-grid-vs-workbench" target="_blank" rel="noopener">Compare `&lt;RedDokia /&gt;` vs `&lt;RedDokiaGrid /&gt;` (`#step02-grid-vs-workbench`) ↗</a>
+- <a href="../../../examples/#step02-grid-vs-workbench" target="_blank" rel="noopener">Compare `&lt;RedDokia /&gt;` vs `&lt;RedDokia /&gt;` (`#step02-grid-vs-workbench`) ↗</a>
 
 ---
 
@@ -18,10 +18,10 @@ Import the subpath entry matching your UI framework. **No manual CSS file import
 
 | Environment | Import Path | Primary Exports |
 | :--- | :--- | :--- |
-| **React 18 / 19** | `import { RedDokia, RedDokiaGrid } from 'reddokia/react'` | `<RedDokia />`, `<RedDokiaGrid />`, `ViewIcon` |
-| **Vue 3** | `import { RedDokia, RedDokiaGrid } from 'reddokia/vue'` | `<RedDokia />`, `<RedDokiaGrid />`, `createRedDokiaVue` |
-| **Svelte 4 / 5** | `import { RedDokia, RedDokiaGrid, redDokia } from 'reddokia/svelte'` | `<RedDokia />`, `<RedDokiaGrid />`, `use:redDokia` |
-| **Vanilla TS / JS** | `import { createRedDokia, createRedDokiaGrid } from 'reddokia'` | `createRedDokia()`, `createRedDokiaGrid()` |
+| **React 18 / 19** | `import { RedDokia, RedDokia } from 'reddokia/react'` | `<RedDokia />`, `<RedDokia />`, `ViewIcon` |
+| **Vue 3** | `import { RedDokia, RedDokia } from 'reddokia/vue'` | `<RedDokia />`, `<RedDokia />`, `createRedDokiaVue` |
+| **Svelte 4 / 5** | `import { RedDokia, RedDokia, redDokia } from 'reddokia/svelte'` | `<RedDokia />`, `<RedDokia />`, `use:redDokia` |
+| **Vanilla TS / JS** | `import { createRedDokia, createRedDokia } from 'reddokia'` | `createRedDokia()`, `createRedDokia()` |
 
 ---
 
@@ -55,7 +55,7 @@ Make sure the parent element has an **explicit height** (`height: 100vh` or `fle
 
 ## 3. Fastest Start: Single-File Workspace
 
-You don't need to write a nested layout tree to get started. Simply set `defaultSlot` (`'left' | 'center' | 'right' | 'bottom'`) on your views—or pass a flat `{ left, center, right, bottom }` object to `defaultLayout`—and RedDokia builds a multi-zone IDE layout automatically. (If `title` is omitted, it is humanized automatically from `id`, e.g. `'scene-explorer'` → `'Scene Explorer'`.)
+You don't need to write a nested layout tree to get started. Simply set `defaultSlot` (`'left' | 'center' | 'right' | 'bottom'`) on your views—or pass a flat `{ left, center, right, bottom }` object to `layout`—and RedDokia builds a multi-zone IDE layout automatically. (If `title` is omitted, it is humanized automatically from `id`, e.g. `'scene-explorer'` → `'Scene Explorer'`.)
 
 ::: code-group
 
@@ -324,7 +324,7 @@ import { VIEWS } from './viewsSchema';
 export default function App() {
   return (
     <div style={{ width: '100vw', height: '100vh' }}>
-      <RedDokia defaultLayout={LAYOUT} views={VIEWS} storageKey="my-ide-v1" />
+      <RedDokia layout={LAYOUT} views={VIEWS} storageKey="my-ide-v1" />
     </div>
   );
 }
@@ -356,7 +356,7 @@ import { VIEWS } from './viewsSchema';
 
 <template>
   <div style="width: 100vw; height: 100vh">
-    <RedDokia :defaultLayout="LAYOUT" :views="VIEWS" storageKey="my-ide-v1" />
+    <RedDokia :layout="LAYOUT" :views="VIEWS" storageKey="my-ide-v1" />
   </div>
 </template>
 ```
@@ -384,7 +384,7 @@ import { VIEWS } from './viewsSchema';
 </script>
 
 <div style="width: 100vw; height: 100vh;">
-  <RedDokia defaultLayout={LAYOUT} views={VIEWS} storageKey="my-ide-v1" />
+  <RedDokia layout={LAYOUT} views={VIEWS} storageKey="my-ide-v1" />
 </div>
 ```
 
@@ -424,7 +424,7 @@ import { LAYOUT } from './layoutSchema';
 import { VIEWS } from './viewsSchema';
 
 createRedDokia(document.getElementById('app')!, {
-  defaultLayout: LAYOUT,
+  layout: LAYOUT,
   views: VIEWS,
   storageKey: 'my-ide-v1',
 });

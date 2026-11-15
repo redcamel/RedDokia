@@ -13,10 +13,7 @@ const container = document.getElementById('app')!;
  */
 export const instance = createRedDokia(container, {
   views: step05ViewsSchema,
-  defaultLayout: step05LayoutSchema,
-  showTopBar: false,
-  showStatusBar: false,
-  showEdgeBars: false,
+  layout: step05LayoutSchema,
   // [EN] Custom welcome UI rendered when `centerStage` has zero open tabs
   // [KO] `centerStage` 그룹의 모든 탭이 닫혔을 때 렌더링할 커스텀 웰컴 화면
   renderEmptyCenter: (emptyContainer, controller) => {

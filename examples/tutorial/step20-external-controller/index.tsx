@@ -140,7 +140,7 @@ export function Step20ExternalControllerExample({
     let cleanup: (() => void) | undefined;
 
     const getBridgedOptions = () => ({
-      defaultLayout: step20LayoutSchema,
+      layout: step20LayoutSchema,
       showTopBar: false,
       showStatusBar: false,
       showEdgeBars: false,
@@ -268,10 +268,7 @@ export function Step20ExternalControllerExample({
         {framework === 'react' ? (
           <RedDokia
             views={step20ReactViewsSchema}
-            defaultLayout={step20LayoutSchema}
-            showTopBar={false}
-            showStatusBar={false}
-            showEdgeBars={false}
+            layout={step20LayoutSchema}
             {...props}
             onReady={(ctrl) => {
               setController(ctrl);

@@ -67,7 +67,7 @@ export class StatusBarDom {
   ): void {
     this.clearIconCleanups();
     const visible =
-      (this.store.options.showStatusBar ?? true) &&
+      (this.store.options.showStatusBar ?? false) &&
       this.store.layoutState.statusBarVisible;
 
     if (!visible) {
@@ -109,7 +109,7 @@ export class StatusBarDom {
     const openGroupsCount = allGroups.filter((g) => !g.collapsed).length;
     const activeTheme = this.store.getActiveTheme();
 
-    const showEdgeBars = this.store.options.showEdgeBars ?? true;
+    const showEdgeBars = this.store.options.showEdgeBars ?? false;
     const bottomBarEnabled = this.store.layoutState.edgeBars.bottom;
     const bottomGroup = edgeGroups.bottom;
     const isBottomOpen = Boolean(bottomGroup && !bottomGroup.collapsed);

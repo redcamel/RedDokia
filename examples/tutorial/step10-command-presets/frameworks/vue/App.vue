@@ -38,7 +38,7 @@ const customCommands: RedDokiaCommandItem[] = [
   -->
   <RedDokia
     :views="step10ViewsSchema"
-    :defaultLayout="step10LayoutSchema"
+    :layout="step10LayoutSchema"
     :presets="step10Presets"
     :commands="customCommands"
     :showTopBar="true"

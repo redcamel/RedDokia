@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   RedDokia,
-  RedDokiaGrid,
   createRedDokiaSvelte,
   redDokia,
-  redDokiaGrid,
   type RedDokiaViewRenderProps,
   type RedDokiaViewSchema,
 } from '../index';
@@ -91,7 +89,7 @@ describe('reddokia/svelte official adapter', () => {
 
     const store = new RedDokiaStore({
       views: normalized,
-      defaultLayout: {
+      layout: {
         type: 'row',
         children: [
           { id: 'left', views: ['hierarchy'] },
@@ -102,11 +100,9 @@ describe('reddokia/svelte official adapter', () => {
     expect(store.controller.getState().activeGroupId).toBe('left');
   });
 
-  it('exposes RedDokia, RedDokiaGrid, redDokia, redDokiaGrid, and createRedDokiaSvelte', () => {
+  it('exposes RedDokia, redDokia, and createRedDokiaSvelte', () => {
     expect(typeof RedDokia).toBe('function');
-    expect(typeof RedDokiaGrid).toBe('function');
     expect(typeof redDokia).toBe('function');
-    expect(typeof redDokiaGrid).toBe('function');
     expect(typeof createRedDokiaSvelte).toBe('function');
   });
 

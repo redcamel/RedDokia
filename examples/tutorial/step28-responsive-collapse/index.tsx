@@ -131,7 +131,7 @@ export function Step28ResponsiveCollapseExample({
     let cleanup: (() => void) | undefined;
 
     const getBridgedOptions = () => ({
-      defaultLayout: step28LayoutSchema,
+      layout: step28LayoutSchema,
       responsiveCollapse: true,
       showTopBar: false,
       showStatusBar: false,
@@ -259,10 +259,8 @@ export function Step28ResponsiveCollapseExample({
           {framework === 'react' ? (
             <RedDokia
               views={step28ReactViewsSchema}
-              defaultLayout={step28LayoutSchema}
+              layout={step28LayoutSchema}
               responsiveCollapse
-              showTopBar={false}
-              showStatusBar={false}
               {...props}
               onLayoutChange={state => {
                 setThemeId(state.themeId);

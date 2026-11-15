@@ -69,7 +69,7 @@
 
 <RedDokia
   views={step18ViewsSchema}
-  defaultLayout={step18LayoutSchema}
+  layout={step18LayoutSchema}
   showTopBar={false}
   showStatusBar={false}
   showEdgeBars={false}

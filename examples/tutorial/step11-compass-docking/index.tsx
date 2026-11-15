@@ -47,7 +47,7 @@ export function Step11CompassDockingExample({
     let cleanup: (() => void) | undefined;
 
     const getBridgedOptions = () => ({
-      defaultLayout: step11LayoutSchema,
+      layout: step11LayoutSchema,
       showTopBar: false,
       showStatusBar: false,
       showEdgeBars: false,
@@ -125,10 +125,7 @@ export function Step11CompassDockingExample({
     return (
       <RedDokia
         views={step11ReactViewsSchema}
-        defaultLayout={step11LayoutSchema}
-        showTopBar={false}
-        showStatusBar={false}
-        showEdgeBars={false}
+        layout={step11LayoutSchema}
         {...props}
       />
     );

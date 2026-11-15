@@ -294,7 +294,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       ko: '평범한 컴포넌트 2개를 등록하고 { left, center }로 배치하는 가장 단순한 Hello World 예제입니다.',
       en: 'The simplest Hello World: register 2 plain components and place them in { left, center }.'
     },
-    apiTags: ['RedDokiaGrid', 'views', '{ left, center }'],
+    apiTags: ['RedDokia', 'views', '{ left, center }'],
     keywords: ['quickstart', 'hello', 'world', 'install', 'zero-config', '입문', '설치']
   },
   {

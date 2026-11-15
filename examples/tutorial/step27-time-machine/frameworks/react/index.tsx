@@ -14,9 +14,7 @@ export function Step27TimeMachineExample() {
       views={step27ViewsSchema}
       // [EN] Two-column layout with edge-docked sidebar and center stage
       // [KO] 엣지 슬롯 사이드바와 센터 스테이지로 구성된 2단 레이아웃
-      defaultLayout={step27LayoutSchema}
-      showTopBar={false}
-      showStatusBar={false}
+      layout={step27LayoutSchema}
     />
   );
 }

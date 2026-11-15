@@ -1,4 +1,4 @@
-import { RedDokiaGrid } from 'reddokia/react';
+import { RedDokia } from 'reddokia/react';
 import { step02LayoutSchema } from '../../layoutSchema';
 import { step02ViewsSchema } from './viewsSchema';
 
@@ -8,9 +8,9 @@ import { step02ViewsSchema } from './viewsSchema';
  */
 export function Step02BasicSplitExample() {
   return (
-    <RedDokiaGrid
+    <RedDokia
       views={step02ViewsSchema}
-      defaultLayout={step02LayoutSchema}
+      layout={step02LayoutSchema}
     />
   );
 }

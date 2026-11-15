@@ -47,7 +47,7 @@ export function Step27TimeMachineExample({
     let cleanup: (() => void) | undefined;
 
     const getBridgedOptions = () => ({
-      defaultLayout: step27LayoutSchema,
+      layout: step27LayoutSchema,
       showTopBar: false,
       showStatusBar: false,
       ...propsRef.current,
@@ -124,9 +124,7 @@ export function Step27TimeMachineExample({
     return (
       <RedDokia
         views={step27ReactViewsSchema}
-        defaultLayout={step27LayoutSchema}
-        showTopBar={false}
-        showStatusBar={false}
+        layout={step27LayoutSchema}
         {...props}
       />
     );

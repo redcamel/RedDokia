@@ -23,7 +23,7 @@ const PersEditorPanel: RedDokiaViewMountHandler = (
       </div>
       <div class="rd-panel-body">
         1. Resize or split panels and click <strong>Remount (Simulate Page Reload)</strong> — <code class="rd-panel-inline-code">localStorage</code> restores your exact layout.<br />
-        2. Switch <code class="rd-panel-inline-code">storageVersion</code> between <code class="rd-panel-inline-code">v1</code> and <code class="rd-panel-inline-code">v2</code> — mismatched cache versions safely reset to <code class="rd-panel-inline-code">defaultLayout</code>!
+        2. Switch <code class="rd-panel-inline-code">storageVersion</code> between <code class="rd-panel-inline-code">v1</code> and <code class="rd-panel-inline-code">v2</code> — mismatched cache versions safely reset to <code class="rd-panel-inline-code">layout</code>!
       </div>
     </div>
   `;

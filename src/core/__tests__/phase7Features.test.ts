@@ -391,7 +391,7 @@ describe('Phase 7 Critical Architecture & Zero-Defect Audit Fixes', () => {
               render: () => React.createElement('div', null, 'Bottom Content')
             }
           ],
-          defaultLayout: {
+          layout: {
             type: 'row',
             children: [
               {

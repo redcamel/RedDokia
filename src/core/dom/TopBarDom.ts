@@ -47,7 +47,7 @@ export class TopBarDom {
     onCustomSlotHostChange?: () => void
   ): void {
     this.clearIconCleanups();
-    const showTopBar = this.store.options.showTopBar ?? true;
+    const showTopBar = this.store.options.showTopBar ?? false;
     if (!showTopBar) {
       if (this.headerEl) {
         this.teardownCustomSlot();

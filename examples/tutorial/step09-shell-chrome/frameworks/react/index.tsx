@@ -30,7 +30,7 @@ export function Step09ShellChromeExample() {
   return (
     <RedDokia
       views={step09ViewsSchema}
-      defaultLayout={step09LayoutSchema}
+      layout={step09LayoutSchema}
       showTopBar={true}
       showStatusBar={true}
       title="RedDokia Cloud Studio"

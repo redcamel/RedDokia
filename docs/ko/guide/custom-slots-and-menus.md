@@ -31,7 +31,7 @@ RedDokia는 모든 프레임워크에서 **동일한 `render*` 옵션 이름**�
 
 ```tsx [React (JSX 콜백)]
 <RedDokia
-  defaultLayout={LAYOUT}
+  layout={LAYOUT}
   views={VIEWS}
   renderTopBarRight={({ controller }) => (
     <button onClick={() => controller.openCommandPalette()}>
@@ -57,7 +57,7 @@ RedDokia는 모든 프레임워크에서 **동일한 `render*` 옵션 이름**�
 
 ```vue [Vue 3 (Scoped Slots)]
 <template>
-  <RedDokia :defaultLayout="LAYOUT" :views="VIEWS">
+  <RedDokia :layout="LAYOUT" :views="VIEWS">
     <template #top-bar-right="{ controller }">
       <button @click="controller.openCommandPalette()">Run Build</button>
     </template>
@@ -101,7 +101,7 @@ RedDokia는 모든 프레임워크에서 **동일한 `render*` 옵션 이름**�
 {/snippet}
 
 <RedDokia
-  defaultLayout={LAYOUT}
+  layout={LAYOUT}
   views={VIEWS}
   renderTopBarRight={(container, controller) => {
     container.innerHTML = `<button>Run Build</button>`;
@@ -128,7 +128,7 @@ RedDokia는 모든 프레임워크에서 **동일한 `render*` 옵션 이름**�
 
 ```ts [Vanilla TS (render*)]
 createRedDokia(container, {
-  defaultLayout: LAYOUT,
+  layout: LAYOUT,
   views: VIEWS,
   renderTopBarRight: (slotEl, controller) => {
     const btn = document.createElement('button');

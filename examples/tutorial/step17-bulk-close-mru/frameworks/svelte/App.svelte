@@ -14,7 +14,7 @@
 -->
 <RedDokia
   views={step17ViewsSchema}
-  defaultLayout={step17LayoutSchema}
+  layout={step17LayoutSchema}
   showTopBar={false}
   showStatusBar={false}
   showEdgeBars={false}

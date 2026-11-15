@@ -13,10 +13,7 @@ let seq = 2;
  */
 export const instance = createRedDokia(container, {
   views: step19ViewsSchema,
-  defaultLayout: step19LayoutSchema,
-  showTopBar: false,
-  showStatusBar: false,
-  showEdgeBars: false,
+  layout: step19LayoutSchema,
   renderGroupHeaderActions: (slotEl, initialProps) => {
     let currentProps = initialProps;
     const btn = document.createElement('button');

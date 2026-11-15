@@ -18,7 +18,7 @@ describe('Stage 1: Single Core Engine Stabilization (C-01 ~ C-05)', () => {
         { id: 'base_1', title: 'Base 1', icon: 'Box' },
         { id: 'base_2', title: 'Base 2', icon: 'Layers' },
       ],
-      defaultLayout: {
+      layout: {
         type: 'row',
         children: [
           {
@@ -111,7 +111,7 @@ describe('Stage 1: Single Core Engine Stabilization (C-01 ~ C-05)', () => {
         { id: 'editor', title: 'Editor', icon: 'Code2' },
       ],
       edgeDrawerSlots: ['left-top'],
-      defaultLayout: {
+      layout: {
         type: 'row',
         children: [
           {
@@ -204,7 +204,7 @@ describe('Stage 1: Single Core Engine Stabilization (C-01 ~ C-05)', () => {
         { id: 'qs-welcome', title: 'Welcome.ts', icon: 'Sparkles' },
         { id: 'qs-inspector', title: 'LiveBounds.ts', icon: 'Activity' },
       ],
-      defaultLayout: {
+      layout: {
         type: 'row',
         children: [
           {
@@ -260,7 +260,7 @@ describe('Stage 1: Single Core Engine Stabilization (C-01 ~ C-05)', () => {
         { id: 'v1', title: 'Alpha' },
         { id: 'v2', title: 'Beta' },
       ],
-      defaultLayout: {
+      layout: {
         type: 'row',
         children: [
           {

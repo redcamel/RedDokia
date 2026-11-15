@@ -30,10 +30,7 @@ export function Step19HeaderContextMenuExample() {
   return (
     <RedDokia
       views={step19ViewsSchema}
-      defaultLayout={step19LayoutSchema}
-      showTopBar={false}
-      showStatusBar={false}
-      showEdgeBars={false}
+      layout={step19LayoutSchema}
       // [EN] Inject a `+ New Tab` button into every group header action bar
       // [KO] 모든 그룹 헤더 우측 액션 바에 `+ New Tab` 버튼을 주입
       renderGroupHeaderActions={({ group, controller }) => (

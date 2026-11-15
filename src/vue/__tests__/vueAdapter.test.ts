@@ -24,7 +24,6 @@ vi.mock('vue', () => {
 
 import {
   RedDokia,
-  RedDokiaGrid,
   createRedDokiaVue,
 } from '../index';
 import {
@@ -65,7 +64,7 @@ describe('reddokia/vue official adapter', () => {
 
     const store = new RedDokiaStore({
       views: normalized,
-      defaultLayout: {
+      layout: {
         type: 'row',
         children: [
           { id: 'left', views: ['v-vue'] },
@@ -77,9 +76,8 @@ describe('reddokia/vue official adapter', () => {
     expect(store.getViewsMap().get('v-dom')?.mount).toBe(vanillaFn);
   });
 
-  it('exposes RedDokia, RedDokiaGrid, and createRedDokiaVue', () => {
+  it('exposes RedDokia and createRedDokiaVue', () => {
     expect(RedDokia.name).toBe('RedDokia');
-    expect(RedDokiaGrid.name).toBe('RedDokiaGrid');
     expect(typeof RedDokia.setup).toBe('function');
     expect(typeof createRedDokiaVue).toBe('function');
   });

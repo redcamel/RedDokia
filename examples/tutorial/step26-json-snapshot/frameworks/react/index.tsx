@@ -14,10 +14,7 @@ export function Step26JsonSnapshotExample() {
       views={step26ViewsSchema}
       // [EN] Two-column layout with serializer studio and sandbox group
       // [KO] 직렬화 스튜디오와 샌드박스 그룹으로 구성된 2단 레이아웃
-      defaultLayout={step26LayoutSchema}
-      showTopBar={false}
-      showStatusBar={false}
-      showEdgeBars={false}
+      layout={step26LayoutSchema}
     />
   );
 }

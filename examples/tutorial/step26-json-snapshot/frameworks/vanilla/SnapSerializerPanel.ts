@@ -55,8 +55,8 @@ const SnapSerializerPanel: RedDokiaViewMountHandler = (
       : 'Invalid snapshot JSON.';
   });
 
-  // [EN] Reset layout back to `defaultLayout`
-  // [KO] 기본 레이아웃(`defaultLayout`)으로 초기화
+  // [EN] Reset layout back to `layout`
+  // [KO] 기본 레이아웃(`layout`)으로 초기화
   container.querySelector('[data-reset]')!.addEventListener('click', () => {
     controller.resetLayout();
   });

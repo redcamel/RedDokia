@@ -10,7 +10,7 @@
 
 <RedDokia
   views={step08ViewsSchema}
-  defaultLayout={step08LayoutSchema}
+  layout={step08LayoutSchema}
   showTopBar={false}
   showStatusBar={false}
   showEdgeBars={false}

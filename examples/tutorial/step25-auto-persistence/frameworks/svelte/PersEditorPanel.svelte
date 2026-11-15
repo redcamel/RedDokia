@@ -47,6 +47,6 @@
     2. Switch <code class="rd-panel-inline-code">storageVersion</code> between
     <code class="rd-panel-inline-code">v1</code> and
     <code class="rd-panel-inline-code">v2</code> — mismatched cache versions
-    safely reset to <code class="rd-panel-inline-code">defaultLayout</code>!
+    safely reset to <code class="rd-panel-inline-code">layout</code>!
   </div>
 </div>

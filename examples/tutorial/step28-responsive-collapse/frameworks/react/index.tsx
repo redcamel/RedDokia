@@ -10,10 +10,8 @@ export function Step28ResponsiveCollapseExample() {
   return (
     <RedDokia
       views={step28ViewsSchema}
-      defaultLayout={step28LayoutSchema}
+      layout={step28LayoutSchema}
       responsiveCollapse
-      showTopBar={false}
-      showStatusBar={false}
     />
   );
 }

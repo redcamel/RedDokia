@@ -47,7 +47,7 @@ export function Step24PopoutPortalExample({
     let cleanup: (() => void) | undefined;
 
     const getBridgedOptions = () => ({
-      defaultLayout: step24LayoutSchema,
+      layout: step24LayoutSchema,
       showTopBar: false,
       showStatusBar: false,
       showEdgeBars: false,
@@ -125,10 +125,7 @@ export function Step24PopoutPortalExample({
     return (
       <RedDokia
         views={step24ReactViewsSchema}
-        defaultLayout={step24LayoutSchema}
-        showTopBar={false}
-        showStatusBar={false}
-        showEdgeBars={false}
+        layout={step24LayoutSchema}
         {...props}
       />
     );

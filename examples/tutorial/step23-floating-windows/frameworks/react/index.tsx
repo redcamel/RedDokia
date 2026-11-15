@@ -10,10 +10,7 @@ export function Step23FloatingWindowsExample() {
   return (
     <RedDokia
       views={step23ViewsSchema}
-      defaultLayout={step23LayoutSchema}
-      showTopBar={false}
-      showStatusBar={false}
-      showEdgeBars={false}
+      layout={step23LayoutSchema}
     />
   );
 }

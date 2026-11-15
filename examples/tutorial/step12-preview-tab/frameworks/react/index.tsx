@@ -14,10 +14,7 @@ export function Step12PreviewTabExample() {
       views={step12ViewsSchema}
       // [EN] Explorer + Center Editor Stage layout
       // [KO] 탐색기 + 중앙 에디터 스테이지 레이아웃
-      defaultLayout={step12LayoutSchema}
-      showTopBar={false}
-      showStatusBar={false}
-      showEdgeBars={false}
+      layout={step12LayoutSchema}
     />
   );
 }

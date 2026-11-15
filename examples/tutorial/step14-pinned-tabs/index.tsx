@@ -47,7 +47,7 @@ export function Step14PinnedTabsExample({
     let cleanup: (() => void) | undefined;
 
     const getBridgedOptions = () => ({
-      defaultLayout: step14LayoutSchema,
+      layout: step14LayoutSchema,
       showTopBar: false,
       showStatusBar: false,
       showEdgeBars: false,
@@ -125,10 +125,7 @@ export function Step14PinnedTabsExample({
     return (
       <RedDokia
         views={step14ReactViewsSchema}
-        defaultLayout={step14LayoutSchema}
-        showTopBar={false}
-        showStatusBar={false}
-        showEdgeBars={false}
+        layout={step14LayoutSchema}
         {...props}
       />
     );

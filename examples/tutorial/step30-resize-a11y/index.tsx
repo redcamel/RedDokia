@@ -49,7 +49,7 @@ export function Step30ResizeA11yExample({
     let cleanup: (() => void) | undefined;
 
     const getBridgedOptions = () => ({
-      defaultLayout: step30LayoutSchema,
+      layout: step30LayoutSchema,
       showTopBar: false,
       showStatusBar: false,
       showEdgeBars: false,
@@ -128,10 +128,7 @@ export function Step30ResizeA11yExample({
     return (
       <RedDokia
         views={step30ReactViewsSchema}
-        defaultLayout={step30LayoutSchema}
-        showTopBar={false}
-        showStatusBar={false}
-        showEdgeBars={false}
+        layout={step30LayoutSchema}
         {...props}
         onViewResize={event => {
           writeReactStreamDom(event.viewId, event.width, event.height);

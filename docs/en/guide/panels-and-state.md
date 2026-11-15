@@ -205,7 +205,7 @@ When a user clicks a tab's `×` button or presses the close shortcut, `onBeforeC
 
 ```tsx [React]
 <RedDokia
-  defaultLayout={LAYOUT}
+  layout={LAYOUT}
   views={VIEWS}
   onBeforeCloseView={async (viewId, viewSpec) => {
     if (!viewSpec?.dirty) return true;
@@ -218,7 +218,7 @@ When a user clicks a tab's `×` button or presses the close shortcut, `onBeforeC
 
 ```vue [Vue 3]
 <RedDokia
-  :defaultLayout="LAYOUT"
+  :layout="LAYOUT"
   :views="VIEWS"
   :onBeforeCloseView="async (viewId, viewSpec) => {
     if (!viewSpec?.dirty) return true;
@@ -229,7 +229,7 @@ When a user clicks a tab's `×` button or presses the close shortcut, `onBeforeC
 
 ```svelte [Svelte 5]
 <RedDokia
-  defaultLayout={LAYOUT}
+  layout={LAYOUT}
   views={VIEWS}
   onBeforeCloseView={async (viewId, viewSpec) => {
     if (!viewSpec?.dirty) return true;
@@ -240,7 +240,7 @@ When a user clicks a tab's `×` button or presses the close shortcut, `onBeforeC
 
 ```ts [Vanilla TS]
 createRedDokia(container, {
-  defaultLayout: LAYOUT,
+  layout: LAYOUT,
   views: VIEWS,
   onBeforeCloseView: async (viewId, viewSpec) => {
     if (!viewSpec?.dirty) return true;

@@ -59,7 +59,7 @@ export default function PersEditorPanel({
         between <code className="rd-panel-inline-code">v1</code> and{' '}
         <code className="rd-panel-inline-code">v2</code> — mismatched cache
         versions safely reset to{' '}
-        <code className="rd-panel-inline-code">defaultLayout</code>!
+        <code className="rd-panel-inline-code">layout</code>!
       </div>
     </div>
   );

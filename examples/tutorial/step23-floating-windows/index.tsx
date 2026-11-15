@@ -47,7 +47,7 @@ export function Step23FloatingWindowsExample({
     let cleanup: (() => void) | undefined;
 
     const getBridgedOptions = () => ({
-      defaultLayout: step23LayoutSchema,
+      layout: step23LayoutSchema,
       showTopBar: false,
       showStatusBar: false,
       showEdgeBars: false,
@@ -125,10 +125,7 @@ export function Step23FloatingWindowsExample({
     return (
       <RedDokia
         views={step23ReactViewsSchema}
-        defaultLayout={step23LayoutSchema}
-        showTopBar={false}
-        showStatusBar={false}
-        showEdgeBars={false}
+        layout={step23LayoutSchema}
         {...props}
       />
     );

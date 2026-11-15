@@ -19,8 +19,8 @@ export default function PersSidebarPanel({
         above.
       </div>
       {/*
-        [EN] Reset layout back to `defaultLayout` and clear persisted state
-        [KO] 저장된 상태를 초기화하고 기본 레이아웃(`defaultLayout`)으로 복원
+        [EN] Reset layout back to `layout` and clear persisted state
+        [KO] 저장된 상태를 초기화하고 기본 레이아웃(`layout`)으로 복원
       */}
       <button
         type="button"

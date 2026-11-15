@@ -38,7 +38,7 @@ export function ShowcaseWebGpuStudioExample(
       responsiveCollapse
       edgeDrawerSlots={WEBGPU_EDGE_DRAWER_SLOTS}
       views={webgpuStudioViewsSchema}
-      defaultLayout={webgpuStudioLayoutSchema}
+      layout={webgpuStudioLayoutSchema}
       renderGroupHeaderActions={({ group, controller }) =>
         group.role === 'document' ? (
           <button

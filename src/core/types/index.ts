@@ -290,8 +290,8 @@ export interface SplitNode {
 export type LayoutNode = GroupNode | SplitNode;
 
 /**
- * Declarative authoring schema for defining a tabbed group in `defaultLayout` or layout presets.
- * @ko 초기 레이아웃(`defaultLayout`)이나 프리셋 정의 시 탭 그룹을 선언적으로 작성하기 위한 스키마입니다.
+ * Declarative authoring schema for defining a tabbed group in `layout` or layout presets.
+ * @ko 초기 레이아웃(`layout`)이나 프리셋 정의 시 탭 그룹을 선언적으로 작성하기 위한 스키마입니다.
  */
 export interface RedDokiaGroupSchema {
   /**
@@ -422,8 +422,8 @@ export interface RedDokiaGroupSchema {
 }
 
 /**
- * Declarative authoring schema for defining a row/column split container in `defaultLayout`.
- * @ko 초기 레이아웃(`defaultLayout`)에서 가로(`'row'`) 또는 세로(`'col'`) 분할 컨테이너를 선언적으로 정의하는 스키마입니다.
+ * Declarative authoring schema for defining a row/column split container in `layout`.
+ * @ko 초기 레이아웃(`layout`)에서 가로(`'row'`) 또는 세로(`'col'`) 분할 컨테이너를 선언적으로 정의하는 스키마입니다.
  */
 export interface RedDokiaSplitSchema {
   /**
@@ -534,8 +534,8 @@ export type RedDokiaLayoutNodeSchema =
   | LayoutNode;
 
 /**
- * Preferred initial workspace zone or edge slot for a view when `defaultLayout` is omitted.
- * @ko `defaultLayout`을 생략했을 때 뷰가 자동 배치될 기본 영역 또는 외곽 슬롯 위치입니다 (`'left'`는 `'left-top'`, `'right'`는 `'right-top'`으로 매핑).
+ * Preferred initial workspace zone or edge slot for a view when `layout` is omitted.
+ * @ko `layout`을 생략했을 때 뷰가 자동 배치될 기본 영역 또는 외곽 슬롯 위치입니다 (`'left'`는 `'left-top'`, `'right'`는 `'right-top'`으로 매핑).
  */
 export type RedDokiaDefaultSlot = EdgeSlot | 'left' | 'right' | 'center';
 
@@ -549,8 +549,8 @@ export type RedDokiaZoneValue =
   | RedDokiaSplitSchema;
 
 /**
- * Concise flat zone map shorthand accepted by `defaultLayout` and layout presets in place of a nested split tree.
- * @ko 중첩 분할 트리 대신 `defaultLayout` 및 프리셋에 바로 전달할 수 있는 평면 영역(Zone) 축약 레이아웃 명세입니다.
+ * Concise flat zone map shorthand accepted by `layout` and layout presets in place of a nested split tree.
+ * @ko 중첩 분할 트리 대신 `layout` 및 프리셋에 바로 전달할 수 있는 평면 영역(Zone) 축약 레이아웃 명세입니다.
  */
 export interface RedDokiaZoneLayoutShorthand {
   /**
@@ -591,8 +591,8 @@ export interface RedDokiaZoneLayoutShorthand {
 }
 
 /**
- * Root layout tree definition or flat zone shorthand accepted by `defaultLayout` and layout presets.
- * @ko `defaultLayout` 및 레이아웃 프리셋의 최상위 루트로 전달되는 레이아웃 스키마(트리 또는 평면 영역 축약 객체) 타입입니다.
+ * Root layout tree definition or flat zone shorthand accepted by `layout` and layout presets.
+ * @ko `layout` 및 레이아웃 프리셋의 최상위 루트로 전달되는 레이아웃 스키마(트리 또는 평면 영역 축약 객체) 타입입니다.
  */
 export type RedDokiaLayoutSchema =
   | RedDokiaSplitSchema
@@ -1154,8 +1154,8 @@ export interface RedDokiaViewSpec<TParams = Record<string, any>> {
   defaultRole?: GroupRole;
 
   /**
-   * Preferred initial zone or edge slot (`'left'`, `'right'`, `'bottom'`, `'center'`, or any `EdgeSlot`) when `defaultLayout` is omitted.
-   * @ko `defaultLayout` 생략 시 이 뷰가 자동으로 배치될 기본 영역 또는 엣지 슬롯 (`'left'`, `'right'`, `'bottom'`, `'center'` 또는 `EdgeSlot`).
+   * Preferred initial zone or edge slot (`'left'`, `'right'`, `'bottom'`, `'center'`, or any `EdgeSlot`) when `layout` is omitted.
+   * @ko `layout` 생략 시 이 뷰가 자동으로 배치될 기본 영역 또는 엣지 슬롯 (`'left'`, `'right'`, `'bottom'`, `'center'` 또는 `EdgeSlot`).
    */
   defaultSlot?: RedDokiaDefaultSlot;
 
@@ -2085,8 +2085,8 @@ export interface RedDokiaController {
   equalizeSplit: (splitId: string) => void;
 
   /**
-   * Resets the workbench layout back to `defaultLayout` and clears persisted snapshot overrides.
-   * @ko 워크벤치 레이아웃을 초기 `defaultLayout` 상태로 복원합니다.
+   * Resets the workbench layout back to `layout` and clears persisted snapshot overrides.
+   * @ko 워크벤치 레이아웃을 초기 `layout` 상태로 복원합니다.
    */
   resetLayout: () => void;
 
@@ -2577,10 +2577,10 @@ export interface RedDokiaProps {
   views: RedDokiaViewSpec[] | Record<string, RedDokiaViewSpec>;
 
   /**
-   *Initial declarative layout tree schema used on first mount and when `resetLayout()` is invoked.
-   * @ko 최초 마운트 시점 및 `resetLayout()` 초기화 시 기준이 되는 기본 레이아웃 트리 스키마.
+   * Declarative layout schema used on initial mount and when `resetLayout()` is invoked.
+   * @ko 최초 마운트 시점 및 `resetLayout()` 초기화 시 기준이 되는 레이아웃 스키마.
    */
-  defaultLayout?: RedDokiaLayoutSchema;
+  layout?: RedDokiaLayoutSchema;
 
   /**
    * Optional CSS class name appended to `.reddokia-root`.
@@ -2696,14 +2696,14 @@ export interface RedDokiaProps {
   logoText?: string;
 
   /**
-   * Controls visibility of the top workbench menu/command bar (`true` by default).
-   * @ko 상단 툴바(TopBar) 표시 여부 (기본값 `true`).
+   * Controls visibility of the top workbench menu/command bar (`false` by default).
+   * @ko 상단 툴바(TopBar) 표시 여부 (기본값 `false`).
    */
   showTopBar?: boolean;
 
   /**
-   * Master visibility toggle for both left and right peripheral edge stripe bars (`true` by default).
-   * @ko 좌·우 외곽 엣지 스트라이프 바 전체 표시 여부 (기본값 `true`).
+   * Master visibility toggle for both left and right peripheral edge stripe bars (`false` by default).
+   * @ko 좌·우 외곽 엣지 스트라이프 바 전체 표시 여부 (기본값 `false`).
    */
   showEdgeBars?: boolean;
 
@@ -2720,8 +2720,8 @@ export interface RedDokiaProps {
   showRightEdgeBar?: boolean;
 
   /**
-   * Controls visibility of the bottom workbench status bar (`true` by default).
-   * @ko 하단 상태 표시줄(StatusBar) 표시 여부 (기본값 `true`).
+   * Controls visibility of the bottom workbench status bar (`false` by default).
+   * @ko 하단 상태 표시줄(StatusBar) 표시 여부 (기본값 `false`).
    */
   showStatusBar?: boolean;
 
@@ -2738,8 +2738,8 @@ export interface RedDokiaProps {
   storageKey?: string;
 
   /**
-   * Schema version tag paired with `storageKey`; mismatched stored snapshots fall back cleanly to `defaultLayout`.
-   * @ko `storageKey`와 함께 검증되는 스키마 버전 값 (버전 불일치 시 안전하게 `defaultLayout`으로 초기화).
+   * Schema version tag paired with `storageKey`; mismatched stored snapshots fall back cleanly to `layout`.
+   * @ko `storageKey`와 함께 검증되는 스키마 버전 값 (버전 불일치 시 안전하게 `layout`으로 초기화).
    */
   storageVersion?: string | number;
 
@@ -3118,41 +3118,9 @@ export interface RedDokiaOptions
 export type RedDokiaVanillaOptions = RedDokiaOptions;
 
 /**
- * Options accepted by `createRedDokiaGrid(container, options)`.
- * Configures a pure dockable split-grid container with outer workbench chrome hidden by default.
- * @ko `createRedDokiaGrid(container, options)` 팩토리 함수에 전달되는 순수 그리드 전용 설정 옵션입니다.
- */
-export type RedDokiaGridOptions = Omit<
-  RedDokiaOptions,
-  'showTopBar' | 'showEdgeBars' | 'showStatusBar'
-> & {
-  /**
-   * Whether to show the top bar (`false` by default in `createRedDokiaGrid`).
-   * @ko 상단 툴바 표시 여부 (`createRedDokiaGrid`에서는 기본값 `false`).
-   */
-  showTopBar?: boolean;
-  /**
-   * Whether to show the edge bars (`false` by default in `createRedDokiaGrid`).
-   * @ko 좌·우 엣지 바 표시 여부 (`createRedDokiaGrid`에서는 기본값 `false`).
-   */
-  showEdgeBars?: boolean;
-  /**
-   * Whether to show the status bar (`false` by default in `createRedDokiaGrid`).
-   * @ko 하단 상태 표시줄 표시 여부 (`createRedDokiaGrid`에서는 기본값 `false`).
-   */
-  showStatusBar?: boolean;
-};
-
-/**
- * Backward-compatible alias for {@link RedDokiaGridOptions}.
- * @ko {@link RedDokiaGridOptions}의 하위 호환 타입 별칭입니다.
- */
-export type RedDokiaVanillaGridOptions = RedDokiaGridOptions;
-
-/**
- * Active RedDokia workbench instance returned by `createRedDokia` and `createRedDokiaGrid`.
+ * Active RedDokia workbench instance returned by `createRedDokia`.
  * Directly exposes all {@link RedDokiaController} methods (`openView`, `closeView`, etc.) as well as `.controller`.
- * @ko `createRedDokia` 및 `createRedDokiaGrid` 호출 시 반환되는 활성 워크벤치 인스턴스 핸들입니다. 모든 {@link RedDokiaController} 메서드를 직접 호출할 수 있으며 `.controller` 참조도 함께 제공합니다.
+ * @ko `createRedDokia` 호출 시 반환되는 활성 워크벤치 인스턴스 핸들입니다. 모든 {@link RedDokiaController} 메서드를 직접 호출할 수 있으며 `.controller` 참조도 함께 제공합니다.
  */
 export interface RedDokiaInstance extends RedDokiaController {
   /**

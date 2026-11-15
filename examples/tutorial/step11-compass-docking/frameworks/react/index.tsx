@@ -14,10 +14,7 @@ export function Step11CompassDockingExample() {
       views={step11ViewsSchema}
       // [EN] Initial 2-group horizontal layout
       // [KO] 초기 2그룹 수평 분할 레이아웃
-      defaultLayout={step11LayoutSchema}
-      showTopBar={false}
-      showStatusBar={false}
-      showEdgeBars={false}
+      layout={step11LayoutSchema}
     />
   );
 }

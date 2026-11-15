@@ -10,10 +10,7 @@ export function Step08HeaderlessLockedExample() {
   return (
     <RedDokia
       views={step08ViewsSchema}
-      defaultLayout={step08LayoutSchema}
-      showTopBar={false}
-      showStatusBar={false}
-      showEdgeBars={false}
+      layout={step08LayoutSchema}
     />
   );
 }

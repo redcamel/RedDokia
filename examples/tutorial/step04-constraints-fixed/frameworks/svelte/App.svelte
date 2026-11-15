@@ -10,7 +10,7 @@
 
 <RedDokia
   views={step04ViewsSchema}
-  defaultLayout={step04LayoutSchema}
+  layout={step04LayoutSchema}
   showTopBar={false}
   showStatusBar={false}
 />

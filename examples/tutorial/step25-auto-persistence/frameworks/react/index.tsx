@@ -1,4 +1,4 @@
-import { RedDokiaGrid } from 'reddokia/react';
+import { RedDokia } from 'reddokia/react';
 import { step25LayoutSchema } from '../../layoutSchema';
 import { step25ViewsSchema } from './viewsSchema';
 
@@ -8,9 +8,9 @@ import { step25ViewsSchema } from './viewsSchema';
  */
 export function Step25AutoPersistenceExample() {
   return (
-    <RedDokiaGrid
+    <RedDokia
       views={step25ViewsSchema}
-      defaultLayout={step25LayoutSchema}
+      layout={step25LayoutSchema}
       storageKey="reddokia-tutorial-step25"
       storageVersion="v1"
     />

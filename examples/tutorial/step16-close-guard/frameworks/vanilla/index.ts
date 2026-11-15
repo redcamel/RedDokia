@@ -13,10 +13,7 @@ container.style.position = 'relative';
  */
 export const instance = createRedDokia(container, {
   views: step16ViewsSchema,
-  defaultLayout: step16LayoutSchema,
-  showTopBar: false,
-  showStatusBar: false,
-  showEdgeBars: false,
+  layout: step16LayoutSchema,
   // [EN] Intercept tab closure with an async Promise<boolean> confirmation modal
   // [KO] 탭이 닫히기 직전 비동기 Promise<boolean> 모달을 띄워 닫기 여부를 결정
   onBeforeCloseView: async (viewId, viewSpec) => {

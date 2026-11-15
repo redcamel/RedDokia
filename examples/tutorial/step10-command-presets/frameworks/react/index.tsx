@@ -47,7 +47,7 @@ export function Step10CommandPresetsExample() {
   return (
     <RedDokia
       views={step10ViewsSchema}
-      defaultLayout={step10LayoutSchema}
+      layout={step10LayoutSchema}
       // [EN] Named layout presets for one-click workspace switching
       // [KO] 원클릭 워크스페이스 전환을 위한 레이아웃 프리셋 등록
       presets={step10Presets}

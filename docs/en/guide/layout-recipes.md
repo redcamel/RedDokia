@@ -146,7 +146,7 @@ export const FULL_IDE_LAYOUT: RedDokiaLayoutSchema = {
 
 ---
 
-### Recipe 4: 2×2 Dashboard Grid (`<RedDokiaGrid />` + Center (+) Resize)
+### Recipe 4: 2×2 Dashboard Grid (`<RedDokia />` + Center (+) Resize)
 Omit `center` and declare `{ left, leftBottom, right, rightBottom }` to build a 2×2 quadrant dashboard in 4 lines. Dragging the center (+) intersection resizes **all 4 quadrants simultaneously**.
 
 ```ts
@@ -190,7 +190,7 @@ On narrower laptop or tablet viewports, RedDokia automatically folds tool sideba
 
 ```tsx [React]
 <RedDokia
-  defaultLayout={LAYOUT}
+  layout={LAYOUT}
   views={VIEWS}
   responsiveCollapse={{
     enabled: true,
@@ -203,7 +203,7 @@ On narrower laptop or tablet viewports, RedDokia automatically folds tool sideba
 
 ```vue [Vue 3]
 <RedDokia
-  :defaultLayout="LAYOUT"
+  :layout="LAYOUT"
   :views="VIEWS"
   :responsiveCollapse="{
     enabled: true,
@@ -216,7 +216,7 @@ On narrower laptop or tablet viewports, RedDokia automatically folds tool sideba
 
 ```svelte [Svelte 5]
 <RedDokia
-  defaultLayout={LAYOUT}
+  layout={LAYOUT}
   views={VIEWS}
   responsiveCollapse={{
     enabled: true,
@@ -229,7 +229,7 @@ On narrower laptop or tablet viewports, RedDokia automatically folds tool sideba
 
 ```ts [Vanilla TS]
 createRedDokia(container, {
-  defaultLayout: LAYOUT,
+  layout: LAYOUT,
   views: VIEWS,
   responsiveCollapse: {
     enabled: true,

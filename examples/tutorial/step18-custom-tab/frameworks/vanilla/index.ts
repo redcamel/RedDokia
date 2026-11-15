@@ -12,10 +12,7 @@ const container = document.getElementById('app')!;
  */
 export const instance = createRedDokia(container, {
   views: step18ViewsSchema,
-  defaultLayout: step18LayoutSchema,
-  showTopBar: false,
-  showStatusBar: false,
-  showEdgeBars: false,
+  layout: step18LayoutSchema,
   renderTab: (tabEl, { viewId, viewSpec, isActive, close }) => {
     const status = String(viewSpec?.params?.status ?? 'healthy');
     const latency = String(viewSpec?.params?.latency ?? '');

@@ -23,10 +23,10 @@ import type {
 import { RedDokiaEngine } from '../core/RedDokiaEngine';
 
 /**
- * Props accepted by the Vue `<RedDokia />` and `<RedDokiaGrid />` components.
+ * Props accepted by the Vue `<RedDokia />` component.
  * Matches the universal RedDokia options interface 1:1.
  *
- * @ko Vue `<RedDokia />` 및 `<RedDokiaGrid />` 컴포넌트가 수용하는 속성 인터페이스입니다. React 및 Vanilla 옵션과 100% 동일합니다.
+ * @ko Vue `<RedDokia />` 컴포넌트가 수용하는 속성 인터페이스입니다. React 및 Vanilla 옵션과 100% 동일합니다.
  */
 export interface RedDokiaVueProps extends RedDokiaOptions {}
 
@@ -44,7 +44,7 @@ export interface RedDokiaVueExpose extends RedDokiaController {
 /**
  * Type definition for the Vue 3 `<RedDokia />` component.
  *
- * @ko Vue 3 `<RedDokia />` 및 `<RedDokiaGrid />` 컴포넌트 타입 정의입니다.
+ * @ko Vue 3 `<RedDokia />` 컴포넌트 타입 정의입니다.
  */
 export interface RedDokiaVueComponent {
   name: string;
@@ -155,7 +155,7 @@ export function normalizeVueViews(
 
 const VUE_PROP_KEYS = [
   'views',
-  'defaultLayout',
+  'layout',
   'onLayoutChange',
   'onBeforeCloseView',
   'onViewResize',
@@ -204,8 +204,7 @@ const VUE_PROP_KEYS = [
 ];
 
 function createRedDokiaVueComponent(
-  componentName: string,
-  gridPreset = false
+  componentName: string
 ): RedDokiaVueComponent {
   return defineComponent({
     name: componentName,
@@ -252,16 +251,10 @@ function createRedDokiaVueComponent(
           views: normalizeVueViews(
             props.views as RedDokiaOptions['views']
           ),
-          defaultLayout: props.defaultLayout as RedDokiaLayoutSchema | undefined,
-          showTopBar:
-            (props.showTopBar as boolean | undefined) ??
-            (gridPreset ? false : undefined),
-          showEdgeBars:
-            (props.showEdgeBars as boolean | undefined) ??
-            (gridPreset ? false : undefined),
-          showStatusBar:
-            (props.showStatusBar as boolean | undefined) ??
-            (gridPreset ? false : undefined),
+          layout: props.layout as RedDokiaLayoutSchema | undefined,
+          showTopBar: props.showTopBar as boolean | undefined,
+          showEdgeBars: props.showEdgeBars as boolean | undefined,
+          showStatusBar: props.showStatusBar as boolean | undefined,
           onReady: (ctrl: RedDokiaController) => {
             Object.assign(exposedTarget, ctrl);
             props.onReady?.(ctrl);
@@ -317,7 +310,7 @@ function createRedDokiaVueComponent(
       watch(
         () => [
           props.views,
-          props.defaultLayout,
+          props.layout,
           props.defaultThemeId,
           props.customTheme,
           props.themes,
@@ -516,22 +509,12 @@ function createRedDokiaVueComponent(
 
 /**
  * Primary Vue 3 `<RedDokia />` component.
- * Accepts the exact same `defaultLayout` and `views` schemas as React, Svelte, and Vanilla.
+ * Accepts the exact same `layout` and `views` schemas as React, Svelte, and Vanilla.
  *
- * @ko Vue 3용 `<RedDokia />` 메인 컴포넌트입니다. React, Svelte, Vanilla와 100% 동일한 `defaultLayout` 및 `views` 스키마를 사용합니다.
+ * @ko Vue 3용 `<RedDokia />` 메인 컴포넌트입니다. React, Svelte, Vanilla와 100% 동일한 `layout` 및 `views` 스키마를 사용합니다.
  */
 export const RedDokia: RedDokiaVueComponent =
   createRedDokiaVueComponent('RedDokia');
-
-/**
- * Pure Grid preset Vue 3 `<RedDokiaGrid />` component (`chrome="none"` by default).
- *
- * @ko 상단바·상태바를 제외한 순수 그리드 프리셋(`chrome="none"`)이 기본 적용된 Vue 3 `<RedDokiaGrid />` 컴포넌트입니다.
- */
-export const RedDokiaGrid: RedDokiaVueComponent = createRedDokiaVueComponent(
-  'RedDokiaGrid',
-  true
-);
 
 /**
  * Imperative helper to mount a RedDokia instance inside a Vue ref element or DOM container.

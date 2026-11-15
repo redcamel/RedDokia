@@ -12,10 +12,7 @@ export function Step15DirtyBadgeExample() {
       // [EN] Registered views with `dirty` and `badge` metadata
       // [KO] `dirty` 및 `badge` 메타데이터가 설정된 뷰 목록
       views={step15ViewsSchema}
-      defaultLayout={step15LayoutSchema}
-      showTopBar={false}
-      showStatusBar={false}
-      showEdgeBars={false}
+      layout={step15LayoutSchema}
     />
   );
 }

@@ -36,10 +36,7 @@ export function Step16CloseGuardExample() {
     <div style={{ width: '100%', height: '100%', position: 'relative', display: 'flex' }}>
       <RedDokia
         views={step16ViewsSchema}
-        defaultLayout={step16LayoutSchema}
-        showTopBar={false}
-        showStatusBar={false}
-        showEdgeBars={false}
+        layout={step16LayoutSchema}
         onBeforeCloseView={handleBeforeCloseView}
       />
 

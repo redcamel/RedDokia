@@ -4,7 +4,7 @@
  * [KO] Vue 3에서 컴포넌트 `ref`로 외부 버튼에서 포커스 이동·탭 이동·최대화를 직접 호출합니다.
  */
 import { ref } from 'vue';
-import { RedDokiaGrid, type RedDokiaVueExpose } from 'reddokia/vue';
+import { RedDokia, type RedDokiaVueExpose } from 'reddokia/vue';
 import { step20LayoutSchema } from './layoutSchema';
 import { step20ViewsSchema } from './viewsSchema';
 
@@ -22,10 +22,10 @@ const dockRef = ref<RedDokiaVueExpose | null>(null);
     </header>
 
     <div style="flex: 1; min-height: 0">
-      <RedDokiaGrid
+      <RedDokia
         ref="dockRef"
         :views="step20ViewsSchema"
-        :defaultLayout="step20LayoutSchema"
+        :layout="step20LayoutSchema"
       />
     </div>
   </div>

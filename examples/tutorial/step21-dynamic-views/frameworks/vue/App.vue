@@ -15,7 +15,7 @@ import { step21ViewsSchema } from './viewsSchema';
   -->
   <RedDokia
     :views="step21ViewsSchema"
-    :defaultLayout="step21LayoutSchema"
+    :layout="step21LayoutSchema"
     :showTopBar="false"
     :showStatusBar="false"
     :showEdgeBars="false"

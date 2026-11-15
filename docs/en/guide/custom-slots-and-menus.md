@@ -31,7 +31,7 @@ RedDokia uses the **exact same `render*` option names** across all frameworks, a
 
 ```tsx [React (JSX Callbacks)]
 <RedDokia
-  defaultLayout={LAYOUT}
+  layout={LAYOUT}
   views={VIEWS}
   renderTopBarRight={({ controller }) => (
     <button onClick={() => controller.openCommandPalette()}>
@@ -57,7 +57,7 @@ RedDokia uses the **exact same `render*` option names** across all frameworks, a
 
 ```vue [Vue 3 (Scoped Slots)]
 <template>
-  <RedDokia :defaultLayout="LAYOUT" :views="VIEWS">
+  <RedDokia :layout="LAYOUT" :views="VIEWS">
     <template #top-bar-right="{ controller }">
       <button @click="controller.openCommandPalette()">Run Build</button>
     </template>
@@ -92,7 +92,7 @@ RedDokia uses the **exact same `render*` option names** across all frameworks, a
 </script>
 
 <RedDokia
-  defaultLayout={LAYOUT}
+  layout={LAYOUT}
   views={VIEWS}
   renderTopBarRight={(container, controller) => {
     container.innerHTML = `<button>Run Build</button>`;
@@ -119,7 +119,7 @@ RedDokia uses the **exact same `render*` option names** across all frameworks, a
 
 ```ts [Vanilla TS (render*)]
 createRedDokia(container, {
-  defaultLayout: LAYOUT,
+  layout: LAYOUT,
   views: VIEWS,
   renderTopBarRight: (slotEl, controller) => {
     const btn = document.createElement('button');

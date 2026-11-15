@@ -23,7 +23,7 @@ const lastRenamed = ref('None yet — double-click a shader tab or press F2');
       -->
       <RedDokia
         :views="step13ViewsSchema"
-        :defaultLayout="step13LayoutSchema"
+        :layout="step13LayoutSchema"
         :showTopBar="false"
         :showStatusBar="false"
         :showEdgeBars="false"

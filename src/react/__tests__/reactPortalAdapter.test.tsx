@@ -3,7 +3,6 @@ import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import {
   RedDokia,
-  RedDokiaGrid,
   type RedDokiaLayoutSchema,
   type RedDokiaViewRenderProps,
   type RedDokiaViewSchema,
@@ -63,7 +62,7 @@ describe('RedDokia React Portal Adapter (Unified Core Engine)', () => {
     };
 
     const html = renderToString(
-      <RedDokia views={views} defaultLayout={layout} />
+      <RedDokia views={views} layout={layout} />
     );
 
     expect(html).toContain('reddokia-react-host');
@@ -71,11 +70,6 @@ describe('RedDokia React Portal Adapter (Unified Core Engine)', () => {
     expect(html).toContain('Inspector Body');
     expect(html).toContain('WebGPU Viewport');
     expect(html).toContain('custom-jsx-icon');
-
-    const gridHtml = renderToString(
-      <RedDokiaGrid views={views} defaultLayout={layout} />
-    );
-    expect(gridHtml).toContain('Counter:42');
   });
 
   it('bundles dist/react.js via the unified RedDokiaEngine without duplicating legacy React DOM shell subcomponents', async () => {

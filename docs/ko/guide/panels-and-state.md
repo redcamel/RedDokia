@@ -205,7 +205,7 @@ controller.openView(`file-${Date.now()}`, {
 
 ```tsx [React]
 <RedDokia
-  defaultLayout={LAYOUT}
+  layout={LAYOUT}
   views={VIEWS}
   onBeforeCloseView={async (viewId, viewSpec) => {
     if (!viewSpec?.dirty) return true;
@@ -218,7 +218,7 @@ controller.openView(`file-${Date.now()}`, {
 
 ```vue [Vue 3]
 <RedDokia
-  :defaultLayout="LAYOUT"
+  :layout="LAYOUT"
   :views="VIEWS"
   :onBeforeCloseView="async (viewId, viewSpec) => {
     if (!viewSpec?.dirty) return true;
@@ -229,7 +229,7 @@ controller.openView(`file-${Date.now()}`, {
 
 ```svelte [Svelte 5]
 <RedDokia
-  defaultLayout={LAYOUT}
+  layout={LAYOUT}
   views={VIEWS}
   onBeforeCloseView={async (viewId, viewSpec) => {
     if (!viewSpec?.dirty) return true;
@@ -240,7 +240,7 @@ controller.openView(`file-${Date.now()}`, {
 
 ```ts [Vanilla TS]
 createRedDokia(container, {
-  defaultLayout: LAYOUT,
+  layout: LAYOUT,
   views: VIEWS,
   onBeforeCloseView: async (viewId, viewSpec) => {
     if (!viewSpec?.dirty) return true;

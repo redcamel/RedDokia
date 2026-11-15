@@ -43,7 +43,7 @@ function resolveClose(allow: boolean) {
   <div style="width: 100%; height: 100%; position: relative; display: flex">
     <RedDokia
       :views="step16ViewsSchema"
-      :defaultLayout="step16LayoutSchema"
+      :layout="step16LayoutSchema"
       :showTopBar="false"
       :showStatusBar="false"
       :showEdgeBars="false"

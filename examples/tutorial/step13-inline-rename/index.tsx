@@ -98,7 +98,7 @@ export function Step13InlineRenameExample({
     let cleanup: (() => void) | undefined;
 
     const getBridgedOptions = () => ({
-      defaultLayout: step13LayoutSchema,
+      layout: step13LayoutSchema,
       showTopBar: false,
       showStatusBar: false,
       showEdgeBars: false,
@@ -187,10 +187,7 @@ export function Step13InlineRenameExample({
         {framework === 'react' ? (
           <RedDokia
             views={step13ReactViewsSchema}
-            defaultLayout={step13LayoutSchema}
-            showTopBar={false}
-            showStatusBar={false}
-            showEdgeBars={false}
+            layout={step13LayoutSchema}
             {...props}
             onRenameView={(viewId, newTitle) => {
               setLastRenamed(`${viewId} -> ${newTitle}`);

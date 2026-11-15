@@ -3,7 +3,7 @@
    * [EN] Controls the workspace from external toolbar buttons in Svelte 5 using `bind:this`.
    * [KO] Svelte 5에서 `bind:this`로 외부 버튼에서 포커스 이동·탭 이동·최대화를 직접 호출합니다.
    */
-  import { RedDokiaGrid, type RedDokiaSvelteComponentInstance } from 'reddokia/svelte';
+  import { RedDokia, type RedDokiaSvelteComponentInstance } from 'reddokia/svelte';
   import { step20LayoutSchema } from './layoutSchema';
   import { step20ViewsSchema } from './viewsSchema';
 
@@ -20,10 +20,10 @@
   </header>
 
   <div style="flex: 1; min-height: 0">
-    <RedDokiaGrid
+    <RedDokia
       bind:this={dock}
       views={step20ViewsSchema}
-      defaultLayout={step20LayoutSchema}
+      layout={step20LayoutSchema}
     />
   </div>
 </div>

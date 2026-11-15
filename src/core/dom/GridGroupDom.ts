@@ -985,7 +985,7 @@ export class GridGroupDom {
     const isDrawerSlot = Boolean(
       edgeSlot && this.store.layoutState.edgeDrawerSlots?.[edgeSlot]
     );
-    const hasTopBar = this.store.options.showTopBar ?? true;
+    const hasTopBar = this.store.options.showTopBar ?? false;
     const edgeBars = this.store.layoutState.edgeBars;
     const canRestoreCollapsedEdge = Boolean(
       edgeSlot &&

@@ -11,10 +11,7 @@ export function Step30ResizeA11yExample() {
   return (
     <RedDokia
       views={step30ViewsSchema}
-      defaultLayout={step30LayoutSchema}
-      showTopBar={false}
-      showStatusBar={false}
-      showEdgeBars={false}
+      layout={step30LayoutSchema}
       // [EN] Stream 120fps resize coordinates directly to DOM without triggering React state
       // [KO] React 상태 리렌더링 없이 120fps 리사이즈 좌표를 DOM에 직접 스트리밍
       onViewResize={event => {

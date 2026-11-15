@@ -55,10 +55,7 @@ export function Step18CustomTabExample() {
   return (
     <RedDokia
       views={step18ViewsSchema}
-      defaultLayout={step18LayoutSchema}
-      showTopBar={false}
-      showStatusBar={false}
-      showEdgeBars={false}
+      layout={step18LayoutSchema}
       // [EN] Wrap `defaultTab` with a live status dot, latency badge, and active underline
       // [KO] 기본 탭(`defaultTab`) 앞뒤로 상태 점, 지연시간 배지, 활성 하단 바를 합성
       renderTab={({ viewSpec, isActive, defaultTab }) => {

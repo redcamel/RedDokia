@@ -69,7 +69,7 @@ export function App() {
     <RedDokia
       title="RedDokia"
       views={viewsSchema}
-      defaultLayout={layoutSchema}
+      layout={layoutSchema}
     />
   );
 }

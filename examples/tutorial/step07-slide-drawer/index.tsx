@@ -47,7 +47,7 @@ export function Step07SlideDrawerExample({
     let cleanup: (() => void) | undefined;
 
     const getBridgedOptions = () => ({
-      defaultLayout: step07LayoutSchema,
+      layout: step07LayoutSchema,
       edgeDrawerSlots: ['left-top', 'right-top'] as ('left-top' | 'right-top')[],
       showTopBar: false,
       showStatusBar: false,
@@ -125,10 +125,8 @@ export function Step07SlideDrawerExample({
     return (
       <RedDokia
         views={step07ReactViewsSchema}
-        defaultLayout={step07LayoutSchema}
+        layout={step07LayoutSchema}
         edgeDrawerSlots={['left-top', 'right-top']}
-        showTopBar={false}
-        showStatusBar={false}
         {...props}
       />
     );

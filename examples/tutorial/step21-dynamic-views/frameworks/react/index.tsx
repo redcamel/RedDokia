@@ -12,10 +12,7 @@ export function Step21DynamicViewsExample() {
       // [EN] Static spawner + base template views (`templateId: 'dyn-template'`)
       // [KO] 정적 스포너 및 기본 템플릿 뷰(`templateId: 'dyn-template'`) 목록
       views={step21ViewsSchema}
-      defaultLayout={step21LayoutSchema}
-      showTopBar={false}
-      showStatusBar={false}
-      showEdgeBars={false}
+      layout={step21LayoutSchema}
     />
   );
 }

@@ -12,10 +12,7 @@ export function Step14PinnedTabsExample() {
       // [EN] 8 registered tabs (2 pinned + 6 standard)
       // [KO] 등록된 8개 탭 (고정 탭 2개 + 일반 탭 6개)
       views={step14ViewsSchema}
-      defaultLayout={step14LayoutSchema}
-      showTopBar={false}
-      showStatusBar={false}
-      showEdgeBars={false}
+      layout={step14LayoutSchema}
     />
   );
 }

@@ -7,7 +7,6 @@ import {
 } from '../icons/svgRegistry';
 import {
   createRedDokia,
-  createRedDokiaGrid,
   RedDokiaVanilla,
 } from '../../index';
 import { RedDokiaStore } from '../RedDokiaStore';
@@ -36,7 +35,7 @@ describe('Universal Vanilla Engine & Headless Store (reddokia/vanilla)', () => {
         { id: 'inspector', title: 'Inspector', icon: 'Sliders' },
         { id: 'console', title: 'Console', icon: 'Terminal' },
       ],
-      defaultLayout: {
+      layout: {
         type: 'row',
         children: [
           {
@@ -114,9 +113,7 @@ describe('Universal Vanilla Engine & Headless Store (reddokia/vanilla)', () => {
     expect(stateChanges.length).toBeGreaterThan(0);
 
     expect(typeof createRedDokia).toBe('function');
-    expect(typeof createRedDokiaGrid).toBe('function');
     expect(typeof RedDokiaVanilla.create).toBe('function');
-    expect(typeof RedDokiaVanilla.grid).toBe('function');
   });
 
   it('supports universal viewsSchema with component property across Vanilla and framework environments', () => {
@@ -132,7 +129,7 @@ describe('Universal Vanilla Engine & Headless Store (reddokia/vanilla)', () => {
           },
         },
       ],
-      defaultLayout: {
+      layout: {
         type: 'row',
         children: [
           {
@@ -154,7 +151,7 @@ describe('Universal Vanilla Engine & Headless Store (reddokia/vanilla)', () => {
         { id: 'qs_welcome', title: 'Welcome', icon: 'Compass' },
         { id: 'qs_live_bounds', title: 'Live Bounds', icon: 'Maximize2' },
       ],
-      defaultLayout: {
+      layout: {
         type: 'row',
         children: [
           {

@@ -35,7 +35,7 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     );
   });
 
-  it('supports flat Zone Map shorthand in defaultLayout and presets ({ left, center, right, bottom })', () => {
+  it('supports flat Zone Map shorthand in layout and presets ({ left, center, right, bottom })', () => {
     const schema = expandZoneLayoutShorthand({
       left: ['explorer'],
       leftBottom: ['outline'],
@@ -47,7 +47,7 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     expect(schema.children.length).toBe(3);
 
     const store = new RedDokiaStore({
-      defaultLayout: {
+      layout: {
         left: ['explorer'],
         center: ['editor'],
         right: ['inspector'],
@@ -74,7 +74,7 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     expect(edgeScan.bottom?.views).toEqual(['terminal']);
   });
 
-  it('automatically arranges views by defaultSlot / defaultRole when defaultLayout is omitted', () => {
+  it('automatically arranges views by defaultSlot / defaultRole when layout is omitted', () => {
     const store = new RedDokiaStore({
       views: [
         { id: 'file-tree', defaultSlot: 'left' },
@@ -110,7 +110,7 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
   it('guarantees RedDokiaController method parity on RedDokiaInstance, RedDokiaVueExpose, and RedDokiaSvelteComponentInstance types', () => {
     const store = new RedDokiaStore({
       views: [{ id: 'tab-1' }, { id: 'tab-2' }],
-      defaultLayout: { center: ['tab-1'] },
+      layout: { center: ['tab-1'] },
     });
 
     // Type-level & runtime controller delegation check
@@ -197,7 +197,7 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
 
   it('resolves semantic zone aliases (left, leftBottom, center, right, rightBottom, bottom, root) in controller operations (SPEC 137)', () => {
     const store = new RedDokiaStore({
-      defaultLayout: {
+      layout: {
         left: ['nav'],
         center: ['doc-1', 'doc-2'],
         right: ['inspector'],
@@ -241,7 +241,7 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
         { id: 'v-center', title: 'Center' },
         { id: 'v-right', title: 'Right' },
       ],
-      defaultLayout: {
+      layout: {
         left: ['v-left'],
         center: ['v-center'],
         right: { views: ['v-right'], snap: true },
@@ -265,7 +265,7 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
         { id: 'v-center', title: 'Center' },
         { id: 'v-right', title: 'Right', renamable: true },
       ],
-      defaultLayout: {
+      layout: {
         left: ['v-left'],
         center: ['v-center'],
         right: ['v-right'],

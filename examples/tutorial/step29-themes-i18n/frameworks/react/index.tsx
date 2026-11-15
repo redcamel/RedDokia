@@ -10,7 +10,7 @@ export function Step29ThemesI18nExample() {
   return (
     <RedDokia
       views={step29ViewsSchema}
-      defaultLayout={step29LayoutSchema}
+      layout={step29LayoutSchema}
       // [EN] Enable TopBar and StatusBar to inspect localized chrome strings
       // [KO] 다국어 번역이 적용된 상단 바와 상태 표시줄을 확인하기 위해 활성화
       showTopBar={true}

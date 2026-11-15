@@ -47,7 +47,7 @@ export function Step02BasicSplitExample({
     let cleanup: (() => void) | undefined;
 
     const getBridgedOptions = () => ({
-      defaultLayout: step02LayoutSchema,
+      layout: step02LayoutSchema,
       showTopBar: false,
       showStatusBar: false,
       showEdgeBars: false,
@@ -125,10 +125,7 @@ export function Step02BasicSplitExample({
     return (
       <RedDokia
         views={step02ReactViewsSchema}
-        defaultLayout={step02LayoutSchema}
-        showTopBar={false}
-        showStatusBar={false}
-        showEdgeBars={false}
+        layout={step02LayoutSchema}
         {...props}
       />
     );

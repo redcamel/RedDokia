@@ -13,7 +13,7 @@ const container = document.getElementById('app')!;
  */
 export const instance = createRedDokia(container, {
   views: step09ViewsSchema,
-  defaultLayout: step09LayoutSchema,
+  layout: step09LayoutSchema,
   showTopBar: true,
   showStatusBar: true,
   title: 'RedDokia Cloud Studio',

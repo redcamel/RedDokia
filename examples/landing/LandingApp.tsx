@@ -17,7 +17,7 @@ import {
   Terminal
 } from 'lucide-react';
 import {
-  RedDokiaGrid,
+  RedDokia,
   type RedDokiaController,
   type RedDokiaLayoutSchema,
   type RedDokiaViewRenderProps,
@@ -418,7 +418,7 @@ export function StudioApp() {
       title="RedDokia Studio"
       storageKey="studio-layout-v1"
       views={viewsSchema}
-      defaultLayout={layoutSchema}
+      layout={layoutSchema}
     />
   );
 }`,
@@ -444,7 +444,7 @@ import { viewsSchema } from './viewsSchema';
     title="RedDokia Studio"
     storageKey="studio-layout-v1"
     :views="viewsSchema"
-    :defaultLayout="layoutSchema"
+    :layout="layoutSchema"
   />
 </template>`,
     'layoutSchema.ts': SHARED_LAYOUT_SCHEMA_CODE,
@@ -484,7 +484,7 @@ defineProps<RedDokiaViewRenderProps>();
   title="RedDokia Studio"
   storageKey="studio-layout-v1"
   views={viewsSchema}
-  defaultLayout={layoutSchema}
+  layout={layoutSchema}
 />`,
     'layoutSchema.ts': SHARED_LAYOUT_SCHEMA_CODE,
     'viewsSchema.ts': `// viewsSchema.ts — 100% identical structure across React, Vue, Svelte & Vanilla
@@ -521,7 +521,7 @@ const instance = createRedDokia(container, {
   title: 'RedDokia Studio',
   storageKey: 'studio-layout-v1',
   views: viewsSchema,
-  defaultLayout: layoutSchema
+  layout: layoutSchema
 });`,
     'layoutSchema.ts': SHARED_LAYOUT_SCHEMA_CODE,
     'viewsSchema.ts': SHARED_VIEWS_SCHEMA_CODE,
@@ -835,12 +835,12 @@ export function LandingApp() {
 
                 <div className="ld-preview-canvas">
                   <LandingLangContext.Provider value={lang}>
-                    <RedDokiaGrid
+                    <RedDokia
                       ref={demoCtrlRef}
                       locale={lang}
                       defaultThemeId={demoTheme}
                       views={LANDING_DEMO_VIEWS}
-                      defaultLayout={LANDING_DEMO_LAYOUT}
+                      layout={LANDING_DEMO_LAYOUT}
                     />
                   </LandingLangContext.Provider>
                 </div>

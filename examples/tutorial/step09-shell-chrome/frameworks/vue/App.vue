@@ -15,7 +15,7 @@ const deploys = ref(1);
 <template>
   <RedDokia
     :views="step09ViewsSchema"
-    :defaultLayout="step09LayoutSchema"
+    :layout="step09LayoutSchema"
     :showTopBar="true"
     :showStatusBar="true"
     title="RedDokia Cloud Studio"

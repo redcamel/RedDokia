@@ -47,7 +47,7 @@ controller.toggleEdgeSlot('left-top'); // 열기 / 접기 토글
 
 ```tsx [React]
 <RedDokia
-  defaultLayout={LAYOUT}
+  layout={LAYOUT}
   views={VIEWS}
   edgeDrawerSlots={['right-top', 'bottom']}
 />
@@ -55,7 +55,7 @@ controller.toggleEdgeSlot('left-top'); // 열기 / 접기 토글
 
 ```vue [Vue 3]
 <RedDokia
-  :defaultLayout="LAYOUT"
+  :layout="LAYOUT"
   :views="VIEWS"
   :edgeDrawerSlots="['right-top', 'bottom']"
 />
@@ -63,7 +63,7 @@ controller.toggleEdgeSlot('left-top'); // 열기 / 접기 토글
 
 ```svelte [Svelte 5]
 <RedDokia
-  defaultLayout={LAYOUT}
+  layout={LAYOUT}
   views={VIEWS}
   edgeDrawerSlots={['right-top', 'bottom']}
 />
@@ -71,7 +71,7 @@ controller.toggleEdgeSlot('left-top'); // 열기 / 접기 토글
 
 ```ts [Vanilla TS]
 createRedDokia(container, {
-  defaultLayout: LAYOUT,
+  layout: LAYOUT,
   views: VIEWS,
   edgeDrawerSlots: ['right-top', 'bottom'],
 });

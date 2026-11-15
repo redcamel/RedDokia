@@ -10,10 +10,7 @@ export function Step22ZeroUnmountExample() {
   return (
     <RedDokia
       views={step22ViewsSchema}
-      defaultLayout={step22LayoutSchema}
-      showTopBar={false}
-      showStatusBar={false}
-      showEdgeBars={false}
+      layout={step22LayoutSchema}
     />
   );
 }

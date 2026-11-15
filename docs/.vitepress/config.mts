@@ -53,10 +53,8 @@ function buildSidebar(prefix: '/en' | '/ko', isKo: boolean): DefaultTheme.Sideba
       collapsed: true,
       items: [
         { text: 'createRedDokia', link: `${p}/api/functions/createRedDokia` },
-        { text: 'createRedDokiaGrid', link: `${p}/api/functions/createRedDokiaGrid` },
         { text: 'RedDokiaEngine', link: `${p}/api/classes/RedDokiaEngine` },
         { text: 'RedDokia', link: `${p}/api/variables/RedDokia` },
-        { text: 'RedDokiaGrid', link: `${p}/api/variables/RedDokiaGrid` },
         { text: 'RedDokiaOptions', link: `${p}/api/interfaces/RedDokiaOptions` },
         { text: 'RedDokiaProps', link: `${p}/api/interfaces/RedDokiaProps` },
         { text: 'RedDokiaController', link: `${p}/api/interfaces/RedDokiaController` },

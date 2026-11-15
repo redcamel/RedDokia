@@ -24,10 +24,7 @@ export function Step05CenterStageExample() {
   return (
     <RedDokia
       views={step05ViewsSchema}
-      defaultLayout={step05LayoutSchema}
-      showTopBar={false}
-      showStatusBar={false}
-      showEdgeBars={false}
+      layout={step05LayoutSchema}
       // [EN] Custom welcome UI rendered when `centerStage` has zero open tabs
       // [KO] `centerStage` 그룹의 모든 탭이 닫혔을 때 표시할 커스텀 웰컴 화면
       renderEmptyCenter={({ controller }) => (

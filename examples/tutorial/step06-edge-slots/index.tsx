@@ -47,7 +47,7 @@ export function Step06EdgeSlotsExample({
     let cleanup: (() => void) | undefined;
 
     const getBridgedOptions = () => ({
-      defaultLayout: step06LayoutSchema,
+      layout: step06LayoutSchema,
       showTopBar: false,
       showStatusBar: true,
       ...propsRef.current,
@@ -124,8 +124,7 @@ export function Step06EdgeSlotsExample({
     return (
       <RedDokia
         views={step06ReactViewsSchema}
-        defaultLayout={step06LayoutSchema}
-        showTopBar={false}
+        layout={step06LayoutSchema}
         showStatusBar={true}
         {...props}
       />

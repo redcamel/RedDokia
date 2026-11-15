@@ -15,7 +15,7 @@ import { step15ViewsSchema } from './viewsSchema';
   -->
   <RedDokia
     :views="step15ViewsSchema"
-    :defaultLayout="step15LayoutSchema"
+    :layout="step15LayoutSchema"
     :showTopBar="false"
     :showStatusBar="false"
     :showEdgeBars="false"

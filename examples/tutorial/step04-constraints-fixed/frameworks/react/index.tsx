@@ -10,9 +10,7 @@ export function Step04ConstraintsFixedExample() {
   return (
     <RedDokia
       views={step04ViewsSchema}
-      defaultLayout={step04LayoutSchema}
-      showTopBar={false}
-      showStatusBar={false}
+      layout={step04LayoutSchema}
     />
   );
 }

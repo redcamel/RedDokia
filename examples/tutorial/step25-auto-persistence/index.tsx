@@ -112,7 +112,7 @@ export function Step25AutoPersistenceExample({
     let cleanup: (() => void) | undefined;
 
     const getBridgedOptions = () => ({
-      defaultLayout: step25LayoutSchema,
+      layout: step25LayoutSchema,
       storageKey: resolvedStorageKey,
       storageVersion: resolvedStorageVersion,
       showTopBar: false,
@@ -220,12 +220,9 @@ export function Step25AutoPersistenceExample({
           <RedDokia
             key={`${schemaVer}-${mountSeq}`}
             views={step25ReactViewsSchema}
-            defaultLayout={step25LayoutSchema}
+            layout={step25LayoutSchema}
             storageKey={resolvedStorageKey}
             storageVersion={resolvedStorageVersion}
-            showTopBar={false}
-            showStatusBar={false}
-            showEdgeBars={false}
             {...restProps}
             onLayoutChange={state => {
               setThemeId(state.themeId);

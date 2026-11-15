@@ -36,7 +36,7 @@ export default function App() {
         </button>
       </header>
       <div style={{ flex: 1, minHeight: 0 }}>
-        <RedDokia ref={dockRef} defaultLayout={LAYOUT} views={VIEWS} />
+        <RedDokia ref={dockRef} layout={LAYOUT} views={VIEWS} />
       </div>
     </div>
   );
@@ -60,7 +60,7 @@ const dockRef = ref<RedDokiaVueExpose | null>(null);
       <button @click="dockRef?.resetLayout()">Reset</button>
     </header>
     <div style="flex: 1; min-height: 0">
-      <RedDokia ref="dockRef" :defaultLayout="LAYOUT" :views="VIEWS" />
+      <RedDokia ref="dockRef" :layout="LAYOUT" :views="VIEWS" />
     </div>
   </div>
 </template>
@@ -84,7 +84,7 @@ const dockRef = ref<RedDokiaVueExpose | null>(null);
     <button onclick={() => dockRef?.resetLayout()}>Reset</button>
   </header>
   <div style="flex: 1; min-height: 0;">
-    <RedDokia bind:this={dockRef} defaultLayout={LAYOUT} views={VIEWS} />
+    <RedDokia bind:this={dockRef} layout={LAYOUT} views={VIEWS} />
   </div>
 </div>
 ```
@@ -95,7 +95,7 @@ import { LAYOUT } from './layoutSchema';
 import { VIEWS } from './viewsSchema';
 
 const dock = createRedDokia(document.getElementById('app')!, {
-  defaultLayout: LAYOUT,
+  layout: LAYOUT,
   views: VIEWS,
 });
 
@@ -124,7 +124,7 @@ dock.resetLayout();
 | | `popoutView(viewId, rect?)` / `popoutGroup(groupId, rect?)` | Detach into a separate OS browser window (`window.open`) |
 | **History & JSON** | `undoLayout()` / `redoLayout()` | Undo or redo layout structural changes |
 | | `exportLayoutJson()` / `importLayoutJson(json)` | Export current layout state to a JSON string or restore it |
-| | `resetLayout()` | Reset back to initial `defaultLayout` |
+| | `resetLayout()` | Reset back to initial `layout` |
 | **Theme & Locale** | `setTheme(themeId)` / `setLocale('ko' \| 'en')` | Switch active theme or UI language at runtime |
 
 ---
@@ -135,10 +135,10 @@ Provide `storageKey` to automatically persist user-adjusted split ratios, open t
 
 ```tsx
 <RedDokia
-  defaultLayout={LAYOUT}
+  layout={LAYOUT}
   views={VIEWS}
   storageKey="my-studio-layout"
-  storageVersion={2} // Safely migrates to the new defaultLayout when incremented
+  storageVersion={2} // Safely migrates to the new layout when incremented
 />
 ```
 
@@ -189,7 +189,7 @@ Choose from 6 built-in themes (`'dark'`, `'light'`, `'midnight'`, `'cyberpunk'`,
 
 ```tsx
 <RedDokia
-  defaultLayout={LAYOUT}
+  layout={LAYOUT}
   views={VIEWS}
   defaultThemeId="dark"
   customTheme={{
@@ -207,7 +207,7 @@ Set `locale: 'en' | 'ko'` to switch all built-in menus, tooltips, and toast noti
 
 ```tsx
 <RedDokia
-  defaultLayout={LAYOUT}
+  layout={LAYOUT}
   views={VIEWS}
   locale="en"
   localeStrings={{

@@ -47,7 +47,7 @@ Adding a slot to `edgeDrawerSlots` turns it into a **Slide-Over Drawer** that gl
 
 ```tsx [React]
 <RedDokia
-  defaultLayout={LAYOUT}
+  layout={LAYOUT}
   views={VIEWS}
   edgeDrawerSlots={['right-top', 'bottom']}
 />
@@ -55,7 +55,7 @@ Adding a slot to `edgeDrawerSlots` turns it into a **Slide-Over Drawer** that gl
 
 ```vue [Vue 3]
 <RedDokia
-  :defaultLayout="LAYOUT"
+  :layout="LAYOUT"
   :views="VIEWS"
   :edgeDrawerSlots="['right-top', 'bottom']"
 />
@@ -63,7 +63,7 @@ Adding a slot to `edgeDrawerSlots` turns it into a **Slide-Over Drawer** that gl
 
 ```svelte [Svelte 5]
 <RedDokia
-  defaultLayout={LAYOUT}
+  layout={LAYOUT}
   views={VIEWS}
   edgeDrawerSlots={['right-top', 'bottom']}
 />
@@ -71,7 +71,7 @@ Adding a slot to `edgeDrawerSlots` turns it into a **Slide-Over Drawer** that gl
 
 ```ts [Vanilla TS]
 createRedDokia(container, {
-  defaultLayout: LAYOUT,
+  layout: LAYOUT,
   views: VIEWS,
   edgeDrawerSlots: ['right-top', 'bottom'],
 });

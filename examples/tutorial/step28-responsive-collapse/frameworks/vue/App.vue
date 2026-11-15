@@ -11,7 +11,7 @@ import { step28ViewsSchema } from './viewsSchema';
 <template>
   <RedDokia
     :views="step28ViewsSchema"
-    :defaultLayout="step28LayoutSchema"
+    :layout="step28LayoutSchema"
     :responsiveCollapse="true"
     :showTopBar="false"
     :showStatusBar="false"

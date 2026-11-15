@@ -47,7 +47,7 @@ export function Step03NestedCornerExample({
     let cleanup: (() => void) | undefined;
 
     const getBridgedOptions = () => ({
-      defaultLayout: step03LayoutSchema,
+      layout: step03LayoutSchema,
       showTopBar: false,
       showStatusBar: false,
       showEdgeBars: false,
@@ -125,10 +125,7 @@ export function Step03NestedCornerExample({
     return (
       <RedDokia
         views={step03ReactViewsSchema}
-        defaultLayout={step03LayoutSchema}
-        showTopBar={false}
-        showStatusBar={false}
-        showEdgeBars={false}
+        layout={step03LayoutSchema}
         {...props}
       />
     );

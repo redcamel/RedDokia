@@ -47,7 +47,7 @@ export function Step26JsonSnapshotExample({
     let cleanup: (() => void) | undefined;
 
     const getBridgedOptions = () => ({
-      defaultLayout: step26LayoutSchema,
+      layout: step26LayoutSchema,
       showTopBar: false,
       showStatusBar: false,
       showEdgeBars: false,
@@ -125,10 +125,7 @@ export function Step26JsonSnapshotExample({
     return (
       <RedDokia
         views={step26ReactViewsSchema}
-        defaultLayout={step26LayoutSchema}
-        showTopBar={false}
-        showStatusBar={false}
-        showEdgeBars={false}
+        layout={step26LayoutSchema}
         {...props}
       />
     );

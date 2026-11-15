@@ -47,7 +47,7 @@ export function Step21DynamicViewsExample({
     let cleanup: (() => void) | undefined;
 
     const getBridgedOptions = () => ({
-      defaultLayout: step21LayoutSchema,
+      layout: step21LayoutSchema,
       showTopBar: false,
       showStatusBar: false,
       showEdgeBars: false,
@@ -125,10 +125,7 @@ export function Step21DynamicViewsExample({
     return (
       <RedDokia
         views={step21ReactViewsSchema}
-        defaultLayout={step21LayoutSchema}
-        showTopBar={false}
-        showStatusBar={false}
-        showEdgeBars={false}
+        layout={step21LayoutSchema}
         {...props}
       />
     );

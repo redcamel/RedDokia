@@ -6,10 +6,10 @@
 
 | 프레임워크 | 패키지 엔트리 | 메인 컴포넌트 / 팩토리 | 순수 그리드 전용 |
 | :--- | :--- | :--- | :--- |
-| **React 18 / 19** | `reddokia/react` | `<RedDokia />` | `<RedDokiaGrid />` |
-| **Vue 3** | `reddokia/vue` | `<RedDokia />` | `<RedDokiaGrid />` |
-| **Svelte 4 / 5** | `reddokia/svelte` | `<RedDokia />` / `use:redDokia` | `<RedDokiaGrid />` / `use:redDokiaGrid` |
-| **Vanilla TS / JS** | `reddokia` | `createRedDokia(el, options)` | `createRedDokiaGrid(el, options)` |
+| **React 18 / 19** | `reddokia/react` | `<RedDokia />` | `<RedDokia />` |
+| **Vue 3** | `reddokia/vue` | `<RedDokia />` | `<RedDokia />` |
+| **Svelte 4 / 5** | `reddokia/svelte` | `<RedDokia />` / `use:redDokia` | `<RedDokia />` / `use:redDokia` |
+| **Vanilla TS / JS** | `reddokia` | `createRedDokia(el, options)` | `createRedDokia(el, options)` |
 
 > **<a href="../../examples/" target="_blank" rel="noopener">라이브 플레이그라운드 열기 ↗</a>** — 2종의 프로덕션 쇼케이스와 30단계 인터랙티브 예제를 React · Vue · Svelte · Vanilla 4대 런타임으로 즉시 전환하며 실행할 수 있습니다.
 
@@ -25,7 +25,7 @@
 
 ### 2. 허들 없는 선언형 레이아웃 & 스마트 자동 배치
 복잡한 중첩 트리를 처음부터 작성할 필요가 없습니다.
-- **뷰만으로 자동 배치**: 각 뷰에 `defaultSlot: 'left' | 'center' | 'right' | 'bottom'`만 지정하면 `defaultLayout`을 생략해도 자동으로 IDE 워크스페이스가 구성됩니다.
+- **뷰만으로 자동 배치**: 각 뷰에 `defaultSlot: 'left' | 'center' | 'right' | 'bottom'`만 지정하면 `layout`을 생략해도 자동으로 IDE 워크스페이스가 구성됩니다.
 - **평면 영역 축약 문법(Zone Map Shorthand)**: `{ left: ['explorer'], center: ['editor'], right: ['inspector'], bottom: ['terminal'] }` 한 줄로 4영역 레이아웃을 선언할 수 있습니다.
 - **다단계 분할 트리(`RedDokiaSplitSchema`)**: 무제한 N-Way 중첩 분할, 고정 크기(`fixed`), 최소/최대 픽셀 제약, 2D 교차점 리사이즈까지 완벽히 제어할 수 있습니다.
 
@@ -35,11 +35,11 @@
 
 ---
 
-## 10초 컴포넌트 선택 가이드: `<RedDokia />` vs `<RedDokiaGrid />`
+## 10초 컴포넌트 선택 가이드: `<RedDokia />` vs `<RedDokia />`
 
-도입하려는 화면의 성격에 따라 두 컴포넌트 중 하나를 선택하세요. 사용하는 Props(`views`, `defaultLayout` 등)와 컨트롤러 API는 **100% 동일**합니다.
+도입하려는 화면의 성격에 따라 두 컴포넌트 중 하나를 선택하세요. 사용하는 Props(`views`, `layout` 등)와 컨트롤러 API는 **100% 동일**합니다.
 
-| 구분 | `<RedDokia />` (`createRedDokia`) | `<RedDokiaGrid />` (`createRedDokiaGrid`) |
+| 구분 | `<RedDokia />` (`createRedDokia`) | `<RedDokia />` (`createRedDokia`) |
 | :--- | :--- | :--- |
 | **용도** | **전체 애플리케이션 쉘 (Full Workbench)** | **기존 웹앱 내부의 분할 영역 (Pure Split Grid)** |
 | **상단 툴바 (`showTopBar`)** | 기본 표시 (`true`) | 기본 숨김 (`false`) |

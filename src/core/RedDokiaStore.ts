@@ -112,10 +112,10 @@ export function humanizeViewId(id: string): string {
 }
 
 /**
- * Builds a default IDE layout when `defaultLayout` is omitted.
+ * Builds a default IDE layout when `layout` is omitted.
  * Automatically arranges views into `left`, `center`, `right`, and `bottom` zones when `defaultSlot` or mixed `defaultRole` metadata is present.
  *
- * @ko `defaultLayout`이 생략되었을 때 기본 워크벤치 레이아웃 트리를 생성합니다. 뷰에 `defaultSlot` 또는 `defaultRole`이 지정된 경우 좌·중·우·하단 영역으로 자동 배치합니다.
+ * @ko `layout`이 생략되었을 때 기본 워크벤치 레이아웃 트리를 생성합니다. 뷰에 `defaultSlot` 또는 `defaultRole`이 지정된 경우 좌·중·우·하단 영역으로 자동 배치합니다.
  */
 export function createDefaultWorkbenchTree(views: RedDokiaViewSpec[]): SplitNode {
   if (views.length === 0) {
@@ -215,11 +215,11 @@ export function normalizeViewsInput(
  * @ko 옵션으로부터 초기 정규화된 `SplitNode` 레이아웃 트리를 생성합니다.
  */
 export function resolveInitialLayoutTree(
-  defaultLayout: RedDokiaLayoutSchema | undefined,
+  layout: RedDokiaLayoutSchema | undefined,
   views: RedDokiaViewSpec[] | Record<string, RedDokiaViewSpec>
 ): SplitNode {
-  if (defaultLayout) {
-    return compileLayoutSchema(defaultLayout);
+  if (layout) {
+    return compileLayoutSchema(layout);
   }
   return createDefaultWorkbenchTree(normalizeViewsInput(views));
 }
@@ -396,7 +396,7 @@ export class RedDokiaStore {
 
   public getFallbackTreeFactory(): () => SplitNode {
     return () =>
-      resolveInitialLayoutTree(this.options.defaultLayout, this.options.views);
+      resolveInitialLayoutTree(this.options.layout, this.options.views);
   }
 
   public getNormalizedViewsList(): RedDokiaViewSpec[] {
@@ -420,13 +420,13 @@ export class RedDokiaStore {
       opts.storageVersion !== undefined ? String(opts.storageVersion) : '1';
     const initialEdgeDrawers = normalizeEdgeDrawerSlots(opts.edgeDrawerSlots);
     const defaultThemeId = opts.defaultThemeId || DEFAULT_THEME_ID;
-    const showEdgeBars = opts.showEdgeBars ?? true;
+    const showEdgeBars = opts.showEdgeBars ?? false;
     const showLeftEdgeBar = opts.showLeftEdgeBar ?? showEdgeBars;
     const showRightEdgeBar = opts.showRightEdgeBar ?? showEdgeBars;
-    const showStatusBar = opts.showStatusBar ?? true;
+    const showStatusBar = opts.showStatusBar ?? false;
 
     const fallbackFactory = () =>
-      resolveInitialLayoutTree(opts.defaultLayout, opts.views);
+      resolveInitialLayoutTree(opts.layout, opts.views);
     const rootGrid = fallbackFactory();
     const allGroups = listAllGroupsInTree(rootGrid);
     const centerGrp =
@@ -520,6 +520,7 @@ export class RedDokiaStore {
 
     if (
       nextOptions.views !== prev.views ||
+      nextOptions.layout !== prev.layout ||
       nextOptions.customTheme !== prev.customTheme ||
       nextOptions.themes !== prev.themes ||
       nextOptions.locale !== prev.locale ||
@@ -1233,14 +1234,14 @@ export class RedDokiaStore {
     const initialEdgeDrawers = normalizeEdgeDrawerSlots(
       this.options.edgeDrawerSlots
     );
-    const showEdgeBars = this.options.showEdgeBars ?? true;
+    const showEdgeBars = this.options.showEdgeBars ?? false;
     const showLeftEdgeBar = this.options.showLeftEdgeBar ?? showEdgeBars;
     const showRightEdgeBar = this.options.showRightEdgeBar ?? showEdgeBars;
-    const showStatusBar = this.options.showStatusBar ?? true;
+    const showStatusBar = this.options.showStatusBar ?? false;
 
     this.setLayoutState((prev) => {
       const rootGrid = resolveInitialLayoutTree(
-        this.options.defaultLayout,
+        this.options.layout,
         this.options.views
       );
       const all = listAllGroupsInTree(rootGrid);
@@ -2620,7 +2621,7 @@ export class RedDokiaStore {
           baseViews: this.getBaseViewsRecord(),
           fallbackTreeFactory: this.getFallbackTreeFactory(),
           defaultThemeId: this.options.defaultThemeId || DEFAULT_THEME_ID,
-          showStatusBar: this.options.showStatusBar ?? true,
+          showStatusBar: this.options.showStatusBar ?? false,
           defaultActiveGroupId: this.layoutState.activeGroupId,
           existingState: this.layoutState,
           hasDirectDynamicComponent: (vid) =>

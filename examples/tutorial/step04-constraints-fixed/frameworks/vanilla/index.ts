@@ -10,7 +10,5 @@ const container = document.getElementById('app')!;
  */
 export const dock = createRedDokia(container, {
   views: step04ViewsSchema,
-  defaultLayout: step04LayoutSchema,
-  showTopBar: false,
-  showStatusBar: false,
+  layout: step04LayoutSchema,
 });

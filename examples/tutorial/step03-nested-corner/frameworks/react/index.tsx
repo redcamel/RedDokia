@@ -1,4 +1,4 @@
-import { RedDokiaGrid } from 'reddokia/react';
+import { RedDokia } from 'reddokia/react';
 import { step03LayoutSchema } from '../../layoutSchema';
 import { step03ViewsSchema } from './viewsSchema';
 
@@ -8,9 +8,9 @@ import { step03ViewsSchema } from './viewsSchema';
  */
 export function Step03NestedCornerExample() {
   return (
-    <RedDokiaGrid
+    <RedDokia
       views={step03ViewsSchema}
-      defaultLayout={step03LayoutSchema}
+      layout={step03LayoutSchema}
     />
   );
 }

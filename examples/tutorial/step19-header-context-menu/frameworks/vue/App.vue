@@ -83,7 +83,7 @@ function handleDuplicateView(sourceViewId: string) {
   -->
   <RedDokia
     :views="step19ViewsSchema"
-    :defaultLayout="step19LayoutSchema"
+    :layout="step19LayoutSchema"
     :showTopBar="false"
     :showStatusBar="false"
     :showEdgeBars="false"

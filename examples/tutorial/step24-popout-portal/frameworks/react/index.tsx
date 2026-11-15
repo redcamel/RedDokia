@@ -14,10 +14,7 @@ export function Step24PopoutPortalExample() {
       views={step24ViewsSchema}
       // [EN] Two-column layout with center stage and side monitor group
       // [KO] 센터 스테이지와 보조 모니터 그룹으로 구성된 2단 레이아웃
-      defaultLayout={step24LayoutSchema}
-      showTopBar={false}
-      showStatusBar={false}
-      showEdgeBars={false}
+      layout={step24LayoutSchema}
     />
   );
 }

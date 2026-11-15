@@ -14,10 +14,7 @@ export function Step17BulkCloseMruExample() {
       views={step17ViewsSchema}
       // [EN] Single group layout with 5 tabs (pinned, dirty, and saved)
       // [KO] 고정·미저장·일반 탭 5개가 배치된 단일 그룹 레이아웃
-      defaultLayout={step17LayoutSchema}
-      showTopBar={false}
-      showStatusBar={false}
-      showEdgeBars={false}
+      layout={step17LayoutSchema}
     />
   );
 }

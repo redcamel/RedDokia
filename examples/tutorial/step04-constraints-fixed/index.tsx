@@ -144,7 +144,7 @@ export function Step04ConstraintsFixedExample({
     let cleanup: (() => void) | undefined;
 
     const getBridgedOptions = () => ({
-      defaultLayout: step04LayoutSchema,
+      layout: step04LayoutSchema,
       showTopBar: false,
       showStatusBar: false,
       ...propsRef.current,
@@ -244,9 +244,7 @@ export function Step04ConstraintsFixedExample({
         {framework === 'react' ? (
           <RedDokia
             views={step04ReactViewsSchema}
-            defaultLayout={step04LayoutSchema}
-            showTopBar={false}
-            showStatusBar={false}
+            layout={step04LayoutSchema}
             {...props}
             onLayoutChange={(state) => {
               setThemeId(state.themeId);

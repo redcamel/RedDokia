@@ -34,7 +34,7 @@ describe('Phase 8: Edge-Case Hardening, Fiber Isolation, Headerless & Locked Gro
             }
           }
         ],
-        defaultLayout: {
+        layout: {
           type: 'row',
           children: [
             {

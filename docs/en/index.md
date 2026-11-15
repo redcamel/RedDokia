@@ -6,10 +6,10 @@ Powered by a single declarative schema and a zero-dependency core DOM engine, it
 
 | Framework | Package Entry | Full Workbench | Pure Split Grid |
 | :--- | :--- | :--- | :--- |
-| **React 18 / 19** | `reddokia/react` | `<RedDokia />` | `<RedDokiaGrid />` |
-| **Vue 3** | `reddokia/vue` | `<RedDokia />` | `<RedDokiaGrid />` |
-| **Svelte 4 / 5** | `reddokia/svelte` | `<RedDokia />` / `use:redDokia` | `<RedDokiaGrid />` / `use:redDokiaGrid` |
-| **Vanilla TS / JS** | `reddokia` | `createRedDokia(el, options)` | `createRedDokiaGrid(el, options)` |
+| **React 18 / 19** | `reddokia/react` | `<RedDokia />` | `<RedDokia />` |
+| **Vue 3** | `reddokia/vue` | `<RedDokia />` | `<RedDokia />` |
+| **Svelte 4 / 5** | `reddokia/svelte` | `<RedDokia />` / `use:redDokia` | `<RedDokia />` / `use:redDokia` |
+| **Vanilla TS / JS** | `reddokia` | `createRedDokia(el, options)` | `createRedDokia(el, options)` |
 
 > **<a href="../../examples/" target="_blank" rel="noopener">Open Live Playground ↗</a>** — Run 2 production showcases and 30 interactive steps live across React, Vue, Svelte, and Vanilla runtimes.
 
@@ -25,7 +25,7 @@ Splitting groups, dragging tabs between panes, detaching panels into floating wi
 
 ### 2. Zero-Hurdle Declarative Layouts & Smart Auto-Placement
 You never have to hand-write deeply nested layout trees just to get started:
-- **View-Driven Auto-Layout**: Set `defaultSlot: 'left' | 'center' | 'right' | 'bottom'` on your views and omit `defaultLayout`—RedDokia automatically builds a multi-zone IDE layout.
+- **View-Driven Auto-Layout**: Set `defaultSlot: 'left' | 'center' | 'right' | 'bottom'` on your views and omit `layout`—RedDokia automatically builds a multi-zone IDE layout.
 - **Flat Zone Map Shorthand**: Declare a 4-zone workspace in 5 lines: `{ left: ['explorer'], center: ['editor'], right: ['inspector'], bottom: ['terminal'] }`.
 - **Full Split Tree (`RedDokiaSplitSchema`)**: Scale up to arbitrary N-way nested splits, `fixed` pixel panes, min/max constraints, and 2D corner intersection resizing whenever needed.
 
@@ -35,11 +35,11 @@ You never have to hand-write deeply nested layout trees just to get started:
 
 ---
 
-## 10-Second Component Guide: `<RedDokia />` vs `<RedDokiaGrid />`
+## 10-Second Component Guide: `<RedDokia />` vs `<RedDokia />`
 
-Choose between the two entry components based on where the layout lives in your application. Both accept the exact same Props (`views`, `defaultLayout`, etc.) and expose the same `RedDokiaController` API.
+Choose between the two entry components based on where the layout lives in your application. Both accept the exact same Props (`views`, `layout`, etc.) and expose the same `RedDokiaController` API.
 
-| Feature | `<RedDokia />` (`createRedDokia`) | `<RedDokiaGrid />` (`createRedDokiaGrid`) |
+| Feature | `<RedDokia />` (`createRedDokia`) | `<RedDokia />` (`createRedDokia`) |
 | :--- | :--- | :--- |
 | **Role** | **Full Application Workbench Shell** | **Embeddable Pure Split-Grid Container** |
 | **Top Toolbar (`showTopBar`)** | Shown by default (`true`) | Hidden by default (`false`) |

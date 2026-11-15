@@ -47,7 +47,7 @@ export function Step17BulkCloseMruExample({
     let cleanup: (() => void) | undefined;
 
     const getBridgedOptions = () => ({
-      defaultLayout: step17LayoutSchema,
+      layout: step17LayoutSchema,
       showTopBar: false,
       showStatusBar: false,
       showEdgeBars: false,
@@ -125,10 +125,7 @@ export function Step17BulkCloseMruExample({
     return (
       <RedDokia
         views={step17ReactViewsSchema}
-        defaultLayout={step17LayoutSchema}
-        showTopBar={false}
-        showStatusBar={false}
-        showEdgeBars={false}
+        layout={step17LayoutSchema}
         {...props}
       />
     );

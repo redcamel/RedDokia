@@ -32,10 +32,10 @@ export interface RedDokiaSvelteActionReturn extends RedDokiaController {
 }
 
 /**
- * Instance interface for Svelte 4/5 `<RedDokia />` and `<RedDokiaGrid />` components.
+ * Instance interface for the Svelte 4/5 `<RedDokia />` component.
  * Directly exposes all {@link RedDokiaController} methods (`dockRef.openView(...)`) as well as `.controller`.
  *
- * @ko Svelte `<RedDokia />` 및 `<RedDokiaGrid />` 컴포넌트 인스턴스 인터페이스입니다. 모든 {@link RedDokiaController} 메서드를 직접 호출할 수 있으며 `.controller` 참조도 함께 제공합니다.
+ * @ko Svelte `<RedDokia />` 컴포넌트 인스턴스 인터페이스입니다. 모든 {@link RedDokiaController} 메서드를 직접 호출할 수 있으며 `.controller` 참조도 함께 제공합니다.
  */
 export interface RedDokiaSvelteComponentInstance extends RedDokiaController {
   readonly controller: RedDokiaController;
@@ -183,7 +183,7 @@ export function normalizeSvelteViews(
   return out;
 }
 
-function createSvelteActionWithPreset(gridPreset = false) {
+function createSvelteAction() {
   return function redDokiaAction(
     node: HTMLElement,
     props: RedDokiaSvelteProps
@@ -191,9 +191,6 @@ function createSvelteActionWithPreset(gridPreset = false) {
     ensureRedDokiaStyles();
     const buildOpts = (p: RedDokiaSvelteProps): RedDokiaOptions => ({
       ...p,
-      showTopBar: p.showTopBar ?? (gridPreset ? false : undefined),
-      showEdgeBars: p.showEdgeBars ?? (gridPreset ? false : undefined),
-      showStatusBar: p.showStatusBar ?? (gridPreset ? false : undefined),
       views: normalizeSvelteViews(p.views || []),
     });
 
@@ -221,22 +218,13 @@ function createSvelteActionWithPreset(gridPreset = false) {
 }
 
 /**
- * Svelte Action (`use:redDokia={options}`) that mounts a full RedDokia workbench into any DOM element.
+ * Svelte Action (`use:redDokia={options}`) that mounts a RedDokia docking layout into any DOM element.
  *
- * @ko `<div use:redDokia={{ defaultLayout: LAYOUT, views: VIEWS }} />` 형태로 사용하는 Svelte 공식 액션입니다.
+ * @ko `<div use:redDokia={{ layout: LAYOUT, views: VIEWS }} />` 형태로 사용하는 Svelte 공식 액션입니다.
  */
-export const redDokia = createSvelteActionWithPreset(false);
+export const redDokia = createSvelteAction();
 
-/**
- * Svelte Action (`use:redDokiaGrid={options}`) with pure grid preset (`showTopBar: false`, `showEdgeBars: false`, `showStatusBar: false`) by default.
- *
- * @ko 상단바·엣지바·상태바 없는 순수 그리드 프리셋이 기본 적용된 Svelte 액션입니다.
- */
-export const redDokiaGrid = createSvelteActionWithPreset(true);
-
-function createUniversalSvelteComponent(
-  gridPreset = false
-): RedDokiaSvelteComponent {
+function createUniversalSvelteComponent(): RedDokiaSvelteComponent {
   function SvelteRedDokiaComponent(
     this: any,
     firstArg:
@@ -290,7 +278,7 @@ function createUniversalSvelteComponent(
       );
     }
 
-    const actionHandle = createSvelteActionWithPreset(gridPreset)(
+    const actionHandle = redDokia(
       hostContainer,
       initialProps
     );
@@ -326,20 +314,12 @@ function createUniversalSvelteComponent(
 
 /**
  * Primary Svelte `<RedDokia />` component compatible with both Svelte 4 and Svelte 5.
- * Accepts the exact same `defaultLayout` and `views` schemas as React, Vue, and Vanilla.
+ * Accepts the exact same `layout` and `views` schemas as React, Vue, and Vanilla.
  *
  * @ko Svelte 4 및 Svelte 5와 모두 호환되는 `<RedDokia />` 메인 컴포넌트입니다. React, Vue, Vanilla와 100% 동일한 스키마를 사용합니다.
  */
 export const RedDokia: RedDokiaSvelteComponent =
-  createUniversalSvelteComponent(false);
-
-/**
- * Pure Grid preset Svelte `<RedDokiaGrid />` component (`showTopBar: false`, `showEdgeBars: false`, `showStatusBar: false` by default).
- *
- * @ko 상단바·엣지바·상태바를 제외한 순수 그리드 프리셋이 기본 적용된 Svelte `<RedDokiaGrid />` 컴포넌트입니다.
- */
-export const RedDokiaGrid: RedDokiaSvelteComponent =
-  createUniversalSvelteComponent(true);
+  createUniversalSvelteComponent();
 
 /**
  * Imperative helper to mount a RedDokia instance with Svelte view component support.

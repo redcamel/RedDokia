@@ -47,7 +47,7 @@ export function Step15DirtyBadgeExample({
     let cleanup: (() => void) | undefined;
 
     const getBridgedOptions = () => ({
-      defaultLayout: step15LayoutSchema,
+      layout: step15LayoutSchema,
       showTopBar: false,
       showStatusBar: false,
       showEdgeBars: false,
@@ -125,10 +125,7 @@ export function Step15DirtyBadgeExample({
     return (
       <RedDokia
         views={step15ReactViewsSchema}
-        defaultLayout={step15LayoutSchema}
-        showTopBar={false}
-        showStatusBar={false}
-        showEdgeBars={false}
+        layout={step15LayoutSchema}
         {...props}
       />
     );

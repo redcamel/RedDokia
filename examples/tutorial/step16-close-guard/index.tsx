@@ -154,7 +154,7 @@ export function Step16CloseGuardExample({
     let cleanup: (() => void) | undefined;
 
     const getBridgedOptions = () => ({
-      defaultLayout: step16LayoutSchema,
+      layout: step16LayoutSchema,
       showTopBar: false,
       showStatusBar: false,
       showEdgeBars: false,
@@ -242,10 +242,7 @@ export function Step16CloseGuardExample({
       {framework === 'react' ? (
         <RedDokia
           views={step16ReactViewsSchema}
-          defaultLayout={step16LayoutSchema}
-          showTopBar={false}
-          showStatusBar={false}
-          showEdgeBars={false}
+          layout={step16LayoutSchema}
           {...props}
           onBeforeCloseView={handleBeforeCloseView}
           onLayoutChange={state => {

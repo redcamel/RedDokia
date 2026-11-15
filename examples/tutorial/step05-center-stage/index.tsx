@@ -156,7 +156,7 @@ export function Step05CenterStageExample({
     let cleanup: (() => void) | undefined;
 
     const getBridgedOptions = () => ({
-      defaultLayout: step05LayoutSchema,
+      layout: step05LayoutSchema,
       showTopBar: false,
       showStatusBar: false,
       showEdgeBars: false,
@@ -235,10 +235,7 @@ export function Step05CenterStageExample({
     return (
       <RedDokia
         views={step05ReactViewsSchema}
-        defaultLayout={step05LayoutSchema}
-        showTopBar={false}
-        showStatusBar={false}
-        showEdgeBars={false}
+        layout={step05LayoutSchema}
         renderEmptyCenter={({ controller }) => (
           <div style={EMPTY_STAGE_STYLE}>
             <span style={EMPTY_BADGE_STYLE}>CENTER STAGE PROTECTED</span>

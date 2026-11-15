@@ -34,7 +34,7 @@ export class EdgeBarDom {
   public sync(anchorBefore?: Node | null): void {
     this.clearIconCleanups();
     const isLeft = this.side === 'left';
-    const showEdgeBars = this.store.options.showEdgeBars ?? true;
+    const showEdgeBars = this.store.options.showEdgeBars ?? false;
     const showSide = isLeft
       ? (this.store.options.showLeftEdgeBar ?? showEdgeBars) &&
         this.store.layoutState.edgeBars.left
