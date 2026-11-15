@@ -221,10 +221,16 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
   let assignedCenterRoot = false;
 
   function compileNode(
-    node: RedDokiaLayoutNodeSchema,
+    rawNode: RedDokiaLayoutNodeSchema,
     inCenterStage: boolean,
     isRoot: boolean
   ): LayoutNode {
+    const node: Exclude<RedDokiaLayoutNodeSchema, string[]> = Array.isArray(
+      rawNode
+    )
+      ? { views: rawNode }
+      : rawNode;
+
     if ('children' in node && Array.isArray(node.children)) {
       const s = node as RedDokiaSplitSchema;
       const runtimeSplit = node as Partial<SplitNode>;
@@ -237,7 +243,7 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
             : s.orientation || 'horizontal';
       const isCenter = Boolean(s.centerStage || runtimeSplit.isCenterStage);
       const nextInCenter = inCenterStage || isCenter;
-      const size = s.size ?? s.weight ?? 1000;
+      const size = s.size ?? s.weight ?? (isRoot || isCenter ? 1000 : 500);
       const id =
         s.id ||
         (isRoot
@@ -285,7 +291,8 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
       assignedCenterRoot = true;
     }
 
-    const size = g.size ?? g.weight ?? (isCenterRoot ? 700 : 240);
+    const size =
+      g.size ?? g.weight ?? (isCenterRoot ? 700 : isEdge ? 240 : 500);
     const id =
       g.id ||
       (isCenterRoot

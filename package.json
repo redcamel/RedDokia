@@ -1,7 +1,7 @@
 {
   "name": "reddokia",
   "private": true,
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "Modern Docking Layout Engine for Web Workspaces",
   "license": "MIT",
   "homepage": "https://redcamel.github.io/RedDokia/",

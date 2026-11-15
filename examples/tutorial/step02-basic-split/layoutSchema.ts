@@ -1,25 +1,30 @@
 import type { RedDokiaLayoutSchema } from 'reddokia';
 
 /**
- * [EN] 2-level nested split layout: horizontal root ('row') containing a left group and a vertical right split ('col').
- * [KO] 2단계 중첩 분할 스키마: 좌우 분할 루트('row') 안에 좌측 그룹과 우측 상하 분할('col')을 배치합니다.
+ * [EN] Combine `type: 'row'` (left/right) and `type: 'col'` (top/bottom) to split the screen freely.
+ * [KO] `type: 'row'`(좌우 분할)와 `type: 'col'`(상하 분할)을 조합해 원하는 구조로 화면을 나눕니다.
  */
 export const step02LayoutSchema: RedDokiaLayoutSchema = {
-  id: 'basic-root',
-  // [EN] Root split along the horizontal axis (left 45% : right 55%)
-  // [KO] 루트 수평 분할 (좌측 45% : 우측 55% 비율)
+  // [EN] 'row': split children horizontally (Left | Right)
+  // [KO] 'row': 자식들을 좌우(가로 방향)로 나란히 분할합니다
   type: 'row',
   children: [
-    { id: 'basic-left', views: ['split-alpha'], weight: 45 },
+    // [EN] 1st child (Left): tab group containing 'split-alpha'
+    // [KO] 왼쪽 영역: 'split-alpha' 뷰를 담는 탭 그룹
+    ['split-alpha'],
+
+    // [EN] 2nd child (Right): nested 'col' split dividing Top / Bottom
+    // [KO] 오른쪽 영역: 'col'(상하 분할)을 중첩해 위·아래로 한 번 더 나눕니다
     {
-      id: 'basic-right-col',
-      // [EN] Nested vertical split inside the right column (top 55% : bottom 45%)
-      // [KO] 우측 영역 내부의 상하 수직 분할 (상단 55% : 하단 45% 비율)
       type: 'col',
-      weight: 55,
       children: [
-        { id: 'basic-top', views: ['split-beta'], weight: 55 },
-        { id: 'basic-bottom', views: ['split-gamma'], weight: 45 },
+        // [EN] Top-Right tab group
+        // [KO] 우측 상단 탭 그룹
+        ['split-beta'],
+
+        // [EN] Bottom-Right tab group
+        // [KO] 우측 하단 탭 그룹
+        ['split-gamma'],
       ],
     },
   ],

@@ -524,10 +524,14 @@ export interface RedDokiaSplitSchema {
 }
 
 /**
- * Union of declarative schema nodes or normalized runtime nodes accepted inside a layout tree.
- * @ko 레이아웃 트리 내부 자식으로 허용되는 선언형 스키마 노드 또는 정규화된 런타임 노드의 유니온 타입입니다.
+ * Union of declarative schema nodes, view-ID array shorthand (`string[]`), or normalized runtime nodes accepted inside a layout tree.
+ * @ko 레이아웃 트리 내부 자식으로 허용되는 선언형 스키마 노드, 뷰 ID 배열 단축 표기(`string[]`), 또는 정규화된 런타임 노드의 유니온 타입입니다.
  */
-export type RedDokiaLayoutNodeSchema = RedDokiaSplitSchema | RedDokiaGroupSchema | LayoutNode;
+export type RedDokiaLayoutNodeSchema =
+  | RedDokiaSplitSchema
+  | RedDokiaGroupSchema
+  | string[]
+  | LayoutNode;
 
 /**
  * Preferred initial workspace zone or edge slot for a view when `defaultLayout` is omitted.

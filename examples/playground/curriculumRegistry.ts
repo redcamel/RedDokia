@@ -446,13 +446,16 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         id: 'eq-root',
         label: { ko: '좌/우 50:50 균등 분할', en: 'Equalize Root 50:50' },
         tone: 'primary',
-        run: ctrl => ctrl.equalizeSplit('basic-root')
+        run: ctrl => ctrl.equalizeSplit(ctrl.getLayoutState().rootGrid.id)
       },
       {
         id: 'eq-col',
         label: { ko: '우측 상/하 균등 분할', en: 'Equalize Right Col' },
         tone: 'teal',
-        run: ctrl => ctrl.equalizeSplit('basic-right-col')
+        run: ctrl => {
+          const rightCol = ctrl.getLayoutState().rootGrid.children[1];
+          if (rightCol?.type === 'split') ctrl.equalizeSplit(rightCol.id);
+        }
       }
     ]
   },
@@ -495,16 +498,24 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         id: 'quad-swap',
         label: { ko: 'NW ↔ SE 대각 스왑', en: 'Swap NW ↔ SE' },
         tone: 'primary',
-        run: ctrl => ctrl.swapGroups('quad-nw', 'quad-se')
+        run: ctrl => {
+          const root = ctrl.getLayoutState().rootGrid;
+          const nw = root.children[0]?.type === 'split' ? root.children[0].children[0] : null;
+          const se = root.children[1]?.type === 'split' ? root.children[1].children[1] : null;
+          if (nw?.type === 'group' && se?.type === 'group') {
+            ctrl.swapGroups(nw.id, se.id);
+          }
+        }
       },
       {
         id: 'quad-eq',
         label: { ko: '4분할 정중앙 정렬', en: 'Equalize All Quadrants' },
         tone: 'teal',
         run: ctrl => {
-          ctrl.equalizeSplit('quad-root');
-          ctrl.equalizeSplit('quad-left-col');
-          ctrl.equalizeSplit('quad-right-col');
+          const root = ctrl.getLayoutState().rootGrid;
+          ctrl.equalizeSplit(root.id);
+          if (root.children[0]?.type === 'split') ctrl.equalizeSplit(root.children[0].id);
+          if (root.children[1]?.type === 'split') ctrl.equalizeSplit(root.children[1].id);
         }
       }
     ]

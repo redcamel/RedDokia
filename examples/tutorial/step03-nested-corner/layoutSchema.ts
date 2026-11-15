@@ -1,36 +1,26 @@
 import type { RedDokiaLayoutSchema } from 'reddokia';
 
 /**
- * [EN] 2×2 Quad Grid layout: a horizontal root ('row') dividing two vertical columns ('col') that meet at a 2D corner (+).
- * [KO] 2×2 4분할 그리드 스키마: 가로 루트('row') 아래에 좌·우 두 개의 세로 컬럼('col')을 배치해 4방향 교차점(+)을 형성합니다.
+ * [EN] 2×2 Grid: a horizontal `row` containing two vertical `col` splits.
+ * [KO] 2×2 4분할 그리드: 좌우 `row` 안에 좌·우 두 개의 상하 `col` 분할을 넣으면 중앙 십자(+) 교차점이 자동 생성됩니다.
  */
 export const step03LayoutSchema: RedDokiaLayoutSchema = {
-  id: 'quad-root',
-  // [EN] Root horizontal split (left column 50% : right column 50%)
-  // [KO] 루트 좌우 수평 분할 (좌측 컬럼 50% : 우측 컬럼 50% 비율)
+  // [EN] Root horizontal split (Left Column | Right Column)
+  // [KO] 최상위 좌우 분할 (왼쪽 컬럼 | 오른쪽 컬럼)
   type: 'row',
   children: [
+    // [EN] Left column split (Top-Left NW / Bottom-Left SW)
+    // [KO] 왼쪽 컬럼 상하 분할 (좌상단 NW / 좌하단 SW)
     {
-      id: 'quad-left-col',
-      // [EN] Left vertical split (Top-Left NW 50% : Bottom-Left SW 50%)
-      // [KO] 좌측 컬럼 상하 수직 분할 (좌상단 NW 50% : 좌하단 SW 50%)
       type: 'col',
-      weight: 50,
-      children: [
-        { id: 'quad-nw', views: ['quad-view-nw'], weight: 50 },
-        { id: 'quad-sw', views: ['quad-view-sw'], weight: 50 },
-      ],
+      children: [['quad-view-nw'], ['quad-view-sw']],
     },
+
+    // [EN] Right column split (Top-Right NE / Bottom-Right SE)
+    // [KO] 오른쪽 컬럼 상하 분할 (우상단 NE / 우하단 SE)
     {
-      id: 'quad-right-col',
-      // [EN] Right vertical split (Top-Right NE 50% : Bottom-Right SE 50%)
-      // [KO] 우측 컬럼 상하 수직 분할 (우상단 NE 50% : 우하단 SE 50%)
       type: 'col',
-      weight: 50,
-      children: [
-        { id: 'quad-ne', views: ['quad-view-ne'], weight: 50 },
-        { id: 'quad-se', views: ['quad-view-se'], weight: 50 },
-      ],
+      children: [['quad-view-ne'], ['quad-view-se']],
     },
   ],
 };

@@ -1,36 +1,16 @@
 import type { RedDokiaViewSchema } from 'reddokia';
-import QuadNePanel from './QuadNePanel';
 import QuadNwPanel from './QuadNwPanel';
-import QuadSePanel from './QuadSePanel';
+import QuadNePanel from './QuadNePanel';
 import QuadSwPanel from './QuadSwPanel';
+import QuadSePanel from './QuadSePanel';
 
 /**
- * [EN] View registry mapping the 4 quadrant panels to React functional components.
- * [KO] 4분할 사분면 뷰 ID를 각각의 React 함수 컴포넌트와 매핑하는 뷰 레지스트리입니다.
+ * [EN] Register the 4 quadrant views (NW, NE, SW, SE).
+ * [KO] 4분할 사분면(NW, NE, SW, SE)에 들어갈 4개의 뷰를 등록합니다.
  */
 export const step03ViewsSchema: RedDokiaViewSchema[] = [
-  {
-    id: 'quad-view-nw',
-    title: 'Top-Left [NW]',
-    icon: 'Compass',
-    component: QuadNwPanel,
-  },
-  {
-    id: 'quad-view-ne',
-    title: 'Top-Right [NE]',
-    icon: 'Compass',
-    component: QuadNePanel,
-  },
-  {
-    id: 'quad-view-sw',
-    title: 'Bottom-Left [SW]',
-    icon: 'Compass',
-    component: QuadSwPanel,
-  },
-  {
-    id: 'quad-view-se',
-    title: 'Bottom-Right [SE]',
-    icon: 'Compass',
-    component: QuadSePanel,
-  },
+  { id: 'quad-view-nw', title: 'Top-Left (NW)', component: QuadNwPanel },
+  { id: 'quad-view-ne', title: 'Top-Right (NE)', component: QuadNePanel },
+  { id: 'quad-view-sw', title: 'Bottom-Left (SW)', component: QuadSwPanel },
+  { id: 'quad-view-se', title: 'Bottom-Right (SE)', component: QuadSePanel },
 ];
