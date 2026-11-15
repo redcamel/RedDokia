@@ -20,21 +20,24 @@ export interface RedDokiaSvelteProps extends RedDokiaOptions {}
 
 /**
  * Return value of the `use:redDokia` Svelte Action.
+ * Directly exposes all {@link RedDokiaController} methods as well as `.controller`.
  *
- * @ko Svelte `use:redDokia` 액션이 반환하는 생명주기 및 컨트롤러 핸들 인터페이스입니다.
+ * @ko Svelte `use:redDokia` 액션이 반환하는 생명주기 및 컨트롤러 핸들 인터페이스입니다. 모든 {@link RedDokiaController} 메서드를 직접 호출할 수 있습니다.
  */
-export interface RedDokiaSvelteActionReturn {
+export interface RedDokiaSvelteActionReturn extends RedDokiaController {
   readonly controller: RedDokiaController;
+  getController(): RedDokiaController;
   update(nextProps: RedDokiaSvelteProps): void;
   destroy(): void;
 }
 
 /**
  * Instance interface for Svelte 4/5 `<RedDokia />` and `<RedDokiaGrid />` components.
+ * Directly exposes all {@link RedDokiaController} methods (`dockRef.openView(...)`) as well as `.controller`.
  *
- * @ko Svelte `<RedDokia />` 및 `<RedDokiaGrid />` 컴포넌트 인스턴스 인터페이스입니다.
+ * @ko Svelte `<RedDokia />` 및 `<RedDokiaGrid />` 컴포넌트 인스턴스 인터페이스입니다. 모든 {@link RedDokiaController} 메서드를 직접 호출할 수 있으며 `.controller` 참조도 함께 제공합니다.
  */
-export interface RedDokiaSvelteComponentInstance {
+export interface RedDokiaSvelteComponentInstance extends RedDokiaController {
   readonly controller: RedDokiaController;
   getController(): RedDokiaController;
   $set(nextProps: Partial<RedDokiaSvelteProps>): void;
@@ -200,7 +203,11 @@ function createSvelteActionWithPreset(gridPreset = false) {
     });
 
     return {
+      ...engine.controller,
       get controller() {
+        return engine.controller;
+      },
+      getController() {
         return engine.controller;
       },
       update(nextProps: RedDokiaSvelteProps) {
@@ -289,6 +296,7 @@ function createUniversalSvelteComponent(
     );
 
     const instance: RedDokiaSvelteComponentInstance = {
+      ...actionHandle.controller,
       get controller() {
         return actionHandle.controller;
       },

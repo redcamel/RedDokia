@@ -12,6 +12,7 @@ import type {
   RedDokiaLayoutSchema,
   RedDokiaSplitSchema,
   RedDokiaViewSpec,
+  RedDokiaZoneLayoutShorthand,
   SplitNode
 } from './types';
 
@@ -20,6 +21,177 @@ let _treeNodeUidCounter = 0;
 function createUniqueTreeId(prefix: string): string {
   _treeNodeUidCounter = (_treeNodeUidCounter + 1) & 0x7fffffff;
   return `${prefix}-${Date.now().toString(36).slice(-4)}-${_treeNodeUidCounter.toString(36)}`;
+}
+
+/**
+ * Expands a flat {@link RedDokiaZoneLayoutShorthand} object (`{ left, center, right, bottom }`) into a standard `RedDokiaSplitSchema` tree.
+ * @ko 평면 영역 축약 객체(`{ left, center, right, bottom }`)를 표준 `RedDokiaSplitSchema` 트리로 확장합니다.
+ */
+export function expandZoneLayoutShorthand(
+  zone: RedDokiaZoneLayoutShorthand
+): RedDokiaSplitSchema {
+  const leftTopViews = zone.left ?? [];
+  const leftBottomViews = zone.leftBottom ?? [];
+  const centerViews = zone.center ?? [];
+  const rightTopViews = zone.right ?? [];
+  const rightBottomViews = zone.rightBottom ?? [];
+  const bottomViews = zone.bottom ?? [];
+
+  const hasLeft = leftTopViews.length > 0 || leftBottomViews.length > 0;
+  const hasRight = rightTopViews.length > 0 || rightBottomViews.length > 0;
+  const hasBottom = bottomViews.length > 0;
+
+  const leftSize = hasLeft ? 220 : 0;
+  const rightSize = hasRight ? 240 : 0;
+  const centerSize = Math.max(200, 1000 - leftSize - rightSize);
+
+  const rootChildren: RedDokiaLayoutNodeSchema[] = [];
+
+  if (hasLeft) {
+    if (leftTopViews.length > 0 && leftBottomViews.length > 0) {
+      rootChildren.push({
+        type: 'col',
+        id: 'split-left',
+        size: leftSize,
+        minSize: 180,
+        children: [
+          {
+            type: 'group',
+            id: 'group-left-top',
+            role: 'tool',
+            edgeSlot: 'left-top',
+            size: 500,
+            views: leftTopViews.slice(),
+            activeViewId: leftTopViews[0] || null,
+          },
+          {
+            type: 'group',
+            id: 'group-left-bottom',
+            role: 'tool',
+            edgeSlot: 'left-bottom',
+            size: 500,
+            views: leftBottomViews.slice(),
+            activeViewId: leftBottomViews[0] || null,
+          },
+        ],
+      });
+    } else if (leftTopViews.length > 0) {
+      rootChildren.push({
+        type: 'group',
+        id: 'group-left-top',
+        role: 'tool',
+        edgeSlot: 'left-top',
+        size: leftSize,
+        minSize: 180,
+        views: leftTopViews.slice(),
+        activeViewId: leftTopViews[0] || null,
+      });
+    } else {
+      rootChildren.push({
+        type: 'group',
+        id: 'group-left-bottom',
+        role: 'tool',
+        edgeSlot: 'left-bottom',
+        size: leftSize,
+        minSize: 180,
+        views: leftBottomViews.slice(),
+        activeViewId: leftBottomViews[0] || null,
+      });
+    }
+  }
+
+  const centerDocGroup: RedDokiaGroupSchema = {
+    type: 'group',
+    id: 'group-editor-1',
+    role: 'document',
+    centerStage: true,
+    size: hasBottom ? 720 : centerSize,
+    views: centerViews.slice(),
+    activeViewId: centerViews[0] || null,
+  };
+
+  if (hasBottom) {
+    rootChildren.push({
+      type: 'col',
+      id: 'split-center',
+      centerStage: true,
+      size: centerSize,
+      children: [
+        centerDocGroup,
+        {
+          type: 'group',
+          id: 'group-bottom',
+          role: 'tool',
+          edgeSlot: 'bottom',
+          size: 280,
+          minSize: 120,
+          views: bottomViews.slice(),
+          activeViewId: bottomViews[0] || null,
+        },
+      ],
+    });
+  } else {
+    rootChildren.push(centerDocGroup);
+  }
+
+  if (hasRight) {
+    if (rightTopViews.length > 0 && rightBottomViews.length > 0) {
+      rootChildren.push({
+        type: 'col',
+        id: 'split-right',
+        size: rightSize,
+        minSize: 180,
+        children: [
+          {
+            type: 'group',
+            id: 'group-right-top',
+            role: 'tool',
+            edgeSlot: 'right-top',
+            size: 500,
+            views: rightTopViews.slice(),
+            activeViewId: rightTopViews[0] || null,
+          },
+          {
+            type: 'group',
+            id: 'group-right-bottom',
+            role: 'tool',
+            edgeSlot: 'right-bottom',
+            size: 500,
+            views: rightBottomViews.slice(),
+            activeViewId: rightBottomViews[0] || null,
+          },
+        ],
+      });
+    } else if (rightTopViews.length > 0) {
+      rootChildren.push({
+        type: 'group',
+        id: 'group-right-top',
+        role: 'tool',
+        edgeSlot: 'right-top',
+        size: rightSize,
+        minSize: 180,
+        views: rightTopViews.slice(),
+        activeViewId: rightTopViews[0] || null,
+      });
+    } else {
+      rootChildren.push({
+        type: 'group',
+        id: 'group-right-bottom',
+        role: 'tool',
+        edgeSlot: 'right-bottom',
+        size: rightSize,
+        minSize: 180,
+        views: rightBottomViews.slice(),
+        activeViewId: rightBottomViews[0] || null,
+      });
+    }
+  }
+
+  return {
+    type: 'row',
+    id: 'root-split',
+    children: rootChildren,
+  };
 }
 
 /**
@@ -37,6 +209,13 @@ function createUniqueTreeId(prefix: string): string {
  * @ko @returns 컴파일된 런타임 루트 분할 노드.
  */
 export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
+  const resolvedSchema: RedDokiaSplitSchema | SplitNode =
+    schema && typeof schema === 'object' && 'children' in schema
+      ? (schema as RedDokiaSplitSchema | SplitNode)
+      : expandZoneLayoutShorthand(
+          (schema || {}) as RedDokiaZoneLayoutShorthand
+        );
+
   let splitSeq = 0;
   let groupSeq = 0;
   let assignedCenterRoot = false;
@@ -150,7 +329,7 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
     };
   }
 
-  const root = compileNode(schema, false, true) as SplitNode;
+  const root = compileNode(resolvedSchema, false, true) as SplitNode;
 
   // Guarantee a protected CenterRootGroup when the schema omits explicit centerStage flags
   if (!assignedCenterRoot) {

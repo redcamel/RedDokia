@@ -530,10 +530,61 @@ export interface RedDokiaSplitSchema {
 export type RedDokiaLayoutNodeSchema = RedDokiaSplitSchema | RedDokiaGroupSchema | LayoutNode;
 
 /**
- * Root layout tree definition accepted by `defaultLayout` and layout presets.
- * @ko `defaultLayout` 및 레이아웃 프리셋의 최상위 루트로 전달되는 레이아웃 스키마 타입입니다.
+ * Preferred initial workspace zone or edge slot for a view when `defaultLayout` is omitted.
+ * @ko `defaultLayout`을 생략했을 때 뷰가 자동 배치될 기본 영역 또는 외곽 슬롯 위치입니다 (`'left'`는 `'left-top'`, `'right'`는 `'right-top'`으로 매핑).
  */
-export type RedDokiaLayoutSchema = RedDokiaSplitSchema | SplitNode;
+export type RedDokiaDefaultSlot = EdgeSlot | 'left' | 'right' | 'center';
+
+/**
+ * Concise flat zone map shorthand accepted by `defaultLayout` and layout presets in place of a nested split tree.
+ * @ko 중첩 분할 트리 대신 `defaultLayout` 및 프리셋에 바로 전달할 수 있는 평면 영역(Zone) 축약 레이아웃 명세입니다.
+ */
+export interface RedDokiaZoneLayoutShorthand {
+  /**
+   * View IDs placed in the primary left sidebar (`edgeSlot: 'left-top'`).
+   * @ko 좌측 상단 사이드바(`edgeSlot: 'left-top'`)에 배치할 뷰 ID 목록.
+   */
+  left?: string[];
+
+  /**
+   * View IDs placed in the secondary lower-left sidebar (`edgeSlot: 'left-bottom'`).
+   * @ko 좌측 하단 사이드바(`edgeSlot: 'left-bottom'`)에 배치할 뷰 ID 목록.
+   */
+  leftBottom?: string[];
+
+  /**
+   * View IDs placed in the central document workspace (`centerStage: true`).
+   * @ko 중앙 메인 문서 영역(`centerStage: true`)에 배치할 뷰 ID 목록.
+   */
+  center?: string[];
+
+  /**
+   * View IDs placed in the primary right sidebar (`edgeSlot: 'right-top'`).
+   * @ko 우측 상단 사이드바(`edgeSlot: 'right-top'`)에 배치할 뷰 ID 목록.
+   */
+  right?: string[];
+
+  /**
+   * View IDs placed in the secondary lower-right sidebar (`edgeSlot: 'right-bottom'`).
+   * @ko 우측 하단 사이드바(`edgeSlot: 'right-bottom'`)에 배치할 뷰 ID 목록.
+   */
+  rightBottom?: string[];
+
+  /**
+   * View IDs placed in the bottom tool panel (`edgeSlot: 'bottom'`).
+   * @ko 하단 도구 패널(`edgeSlot: 'bottom'`)에 배치할 뷰 ID 목록.
+   */
+  bottom?: string[];
+}
+
+/**
+ * Root layout tree definition or flat zone shorthand accepted by `defaultLayout` and layout presets.
+ * @ko `defaultLayout` 및 레이아웃 프리셋의 최상위 루트로 전달되는 레이아웃 스키마(트리 또는 평면 영역 축약 객체) 타입입니다.
+ */
+export type RedDokiaLayoutSchema =
+  | RedDokiaSplitSchema
+  | SplitNode
+  | RedDokiaZoneLayoutShorthand;
 
 /**
  * Computed pixel bounding box and render metadata for a docked or slide-over group.
@@ -1072,10 +1123,10 @@ export interface RedDokiaViewSpec<TParams = Record<string, any>> {
   templateId?: string;
 
   /**
-   * Display title shown on the tab, edge bar button, and command palette.
-   * @ko 탭 헤더, 엣지 바 버튼 및 커맨드 팔레트에 표시되는 뷰 제목.
+   * Display title shown on the tab, edge bar button, and command palette (defaults to a humanized label derived from `id` when omitted).
+   * @ko 탭 헤더, 엣지 바 버튼 및 커맨드 팔레트에 표시되는 뷰 제목 (생략 시 `id`로부터 자동 생성).
    */
-  title: string;
+  title?: string;
 
   /**
    * Icon rendered alongside the view title (built-in icon name, React node, or icon component).
@@ -1088,6 +1139,12 @@ export interface RedDokiaViewSpec<TParams = Record<string, any>> {
    * @ko 대상 그룹 지정 없이 뷰를 열 때 우선 배치될 기본 그룹 역할 (`'tool'`, `'document'`, `'any'`).
    */
   defaultRole?: GroupRole;
+
+  /**
+   * Preferred initial zone or edge slot (`'left'`, `'right'`, `'bottom'`, `'center'`, or any `EdgeSlot`) when `defaultLayout` is omitted.
+   * @ko `defaultLayout` 생략 시 이 뷰가 자동으로 배치될 기본 영역 또는 엣지 슬롯 (`'left'`, `'right'`, `'bottom'`, `'center'` 또는 `EdgeSlot`).
+   */
+  defaultSlot?: RedDokiaDefaultSlot;
 
   /**
    * Optional counter or status badge displayed on the tab and edge-bar button.
@@ -2736,6 +2793,39 @@ export interface RedDokiaProps {
     groupId: string,
     direction: LayoutOrientation
   ) => string | RedDokiaViewSpec | null | undefined;
+
+  /**
+   * Lowercase event callback alias for `onReady` (Svelte 5 / HTML convention).
+   * @ko `onReady`의 소문자 이벤트 콜백 별칭 (Svelte 5 및 표준 HTML 이벤트 컨벤션 호환).
+   */
+  onready?: (controller: RedDokiaController) => void;
+
+  /**
+   * Lowercase event callback alias for `onLayoutChange` (Svelte 5 / HTML convention).
+   * @ko `onLayoutChange`의 소문자 이벤트 콜백 별칭 (Svelte 5 및 표준 HTML 이벤트 컨벤션 호환).
+   */
+  onlayoutchange?: (state: RedDokiaLayoutState) => void;
+
+  /**
+   * Lowercase event callback alias for `onViewResize` (Svelte 5 / HTML convention).
+   * @ko `onViewResize`의 소문자 이벤트 콜백 별칭 (Svelte 5 및 표준 HTML 이벤트 컨벤션 호환).
+   */
+  onviewresize?: (event: RedDokiaResizeEvent) => void;
+
+  /**
+   * Lowercase event callback alias for `onRenameView` (Svelte 5 / HTML convention).
+   * @ko `onRenameView`의 소문자 이벤트 콜백 별칭 (Svelte 5 및 표준 HTML 이벤트 컨벤션 호환).
+   */
+  onrenameview?: (viewId: string, newTitle: string) => void;
+
+  /**
+   * Lowercase event callback alias for `onBeforeCloseView` (Svelte 5 / HTML convention).
+   * @ko `onBeforeCloseView`의 소문자 이벤트 콜백 별칭 (Svelte 5 및 표준 HTML 이벤트 컨벤션 호환).
+   */
+  onbeforecloseview?: (
+    viewId: string,
+    viewSpec?: RedDokiaViewSpec
+  ) => boolean | void | Promise<boolean>;
 }
 
 /**
@@ -2973,6 +3063,39 @@ export interface RedDokiaOptions
    * @ko 개별 탭 헤더 내부 DOM을 커스터마이징하는 마운트 콜백 (`renderTab` 별칭).
    */
   mountTab?: RedDokiaTabMountHandler;
+
+  /**
+   * Lowercase event callback alias for `onReady` (Svelte 5 / HTML convention).
+   * @ko `onReady`의 소문자 이벤트 콜백 별칭 (Svelte 5 및 표준 HTML 이벤트 컨벤션 호환).
+   */
+  onready?: (controller: RedDokiaController) => void;
+
+  /**
+   * Lowercase event callback alias for `onLayoutChange` (Svelte 5 / HTML convention).
+   * @ko `onLayoutChange`의 소문자 이벤트 콜백 별칭 (Svelte 5 및 표준 HTML 이벤트 컨벤션 호환).
+   */
+  onlayoutchange?: (state: RedDokiaLayoutState) => void;
+
+  /**
+   * Lowercase event callback alias for `onViewResize` (Svelte 5 / HTML convention).
+   * @ko `onViewResize`의 소문자 이벤트 콜백 별칭 (Svelte 5 및 표준 HTML 이벤트 컨벤션 호환).
+   */
+  onviewresize?: (event: RedDokiaResizeEvent) => void;
+
+  /**
+   * Lowercase event callback alias for `onRenameView` (Svelte 5 / HTML convention).
+   * @ko `onRenameView`의 소문자 이벤트 콜백 별칭 (Svelte 5 및 표준 HTML 이벤트 컨벤션 호환).
+   */
+  onrenameview?: (viewId: string, newTitle: string) => void;
+
+  /**
+   * Lowercase event callback alias for `onBeforeCloseView` (Svelte 5 / HTML convention).
+   * @ko `onBeforeCloseView`의 소문자 이벤트 콜백 별칭 (Svelte 5 및 표준 HTML 이벤트 컨벤션 호환).
+   */
+  onbeforecloseview?: (
+    viewId: string,
+    viewSpec?: RedDokiaViewSpec
+  ) => boolean | void | Promise<boolean>;
 }
 
 /**
@@ -3015,14 +3138,21 @@ export type RedDokiaVanillaGridOptions = RedDokiaGridOptions;
 
 /**
  * Active RedDokia workbench instance returned by `createRedDokia` and `createRedDokiaGrid`.
- * @ko `createRedDokia` 및 `createRedDokiaGrid` 호출 시 반환되는 활성 워크벤치 인스턴스 핸들입니다.
+ * Directly exposes all {@link RedDokiaController} methods (`openView`, `closeView`, etc.) as well as `.controller`.
+ * @ko `createRedDokia` 및 `createRedDokiaGrid` 호출 시 반환되는 활성 워크벤치 인스턴스 핸들입니다. 모든 {@link RedDokiaController} 메서드를 직접 호출할 수 있으며 `.controller` 참조도 함께 제공합니다.
  */
-export interface RedDokiaInstance {
+export interface RedDokiaInstance extends RedDokiaController {
   /**
    * Imperative controller API for inspecting and mutating the workbench state.
    * @ko 워크벤치 상태를 조회하고 제어하는 명령형 컨트롤러 API.
    */
   readonly controller: RedDokiaController;
+
+  /**
+   * Returns the imperative {@link RedDokiaController} instance.
+   * @ko 명령형 {@link RedDokiaController} 인스턴스를 반환합니다.
+   */
+  getController?: () => RedDokiaController;
 
   /**
    * Root `.reddokia-root` DOM element created inside the host container.

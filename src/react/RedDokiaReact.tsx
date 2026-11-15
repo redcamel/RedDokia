@@ -152,16 +152,28 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
       mountTopBarRight: (p as Partial<RedDokiaOptions>).mountTopBarRight,
       mountStatusBarRight: (p as Partial<RedDokiaOptions>).mountStatusBarRight,
       mountEmptyCenter: (p as Partial<RedDokiaOptions>).mountEmptyCenter,
-      onReady: (ctrl) => latestPropsRef.current.onReady?.(ctrl),
-      onLayoutChange: (nextState) =>
-        latestPropsRef.current.onLayoutChange?.(nextState),
-      onViewResize: (evt) => latestPropsRef.current.onViewResize?.(evt),
-      onBeforeCloseView: (viewId) =>
-        latestPropsRef.current.onBeforeCloseView
-          ? latestPropsRef.current.onBeforeCloseView(viewId)
-          : true,
-      onRenameView: (viewId, newTitle) =>
-        latestPropsRef.current.onRenameView?.(viewId, newTitle),
+      onReady: (ctrl) => {
+        latestPropsRef.current.onReady?.(ctrl);
+        latestPropsRef.current.onready?.(ctrl);
+      },
+      onLayoutChange: (nextState) => {
+        latestPropsRef.current.onLayoutChange?.(nextState);
+        latestPropsRef.current.onlayoutchange?.(nextState);
+      },
+      onViewResize: (evt) => {
+        latestPropsRef.current.onViewResize?.(evt);
+        latestPropsRef.current.onviewresize?.(evt);
+      },
+      onBeforeCloseView: (viewId, spec) => {
+        const guard =
+          latestPropsRef.current.onBeforeCloseView ??
+          latestPropsRef.current.onbeforecloseview;
+        return guard ? guard(viewId, spec) : true;
+      },
+      onRenameView: (viewId, newTitle) => {
+        latestPropsRef.current.onRenameView?.(viewId, newTitle);
+        latestPropsRef.current.onrenameview?.(viewId, newTitle);
+      },
       onDuplicateView: (sourceViewId, groupId, direction) =>
         latestPropsRef.current.onDuplicateView?.(
           sourceViewId,

@@ -59,6 +59,31 @@ interface MountedVanillaViewEntry {
 }
 
 /**
+ * Emits a developer warning when a mounted host container has a positive width but `0px` height.
+ *
+ * @ko 호스트 컨테이너에 너비는 있으나 높이가 `0px`일 때 해결 방법을 안내하는 개발자 경고를 출력합니다.
+ */
+export function checkZeroHeightContainerWarning(
+  width: number,
+  height: number
+): boolean {
+  if (width > 0 && height === 0) {
+    console.warn(
+      `[RedDokia] Host container has 0px height (width: ${Math.round(width)}px, height: 0px). Ensure the parent element has an explicit height (e.g., style="height: 100vh" or flex: 1).`
+    );
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Declaration merging so `RedDokiaEngine` directly exposes all {@link RedDokiaController} methods at the top level.
+ *
+ * @ko `RedDokiaEngine` 인스턴스에서 모든 {@link RedDokiaController} 메서드를 직접 호출할 수 있도록 선언 병합합니다.
+ */
+export interface RedDokiaEngine extends RedDokiaController {}
+
+/**
  * Complete Zero-Dependency Vanilla TypeScript DOM Engine for RedDokia.
  * Manages the workbench shell, persistent view host DOM nodes, 120fps interactions, and lifecycle callbacks.
  *
@@ -120,6 +145,7 @@ export class RedDokiaEngine implements RedDokiaInstance {
     this.bridge = bridge;
     this.store = new RedDokiaStore(options);
     this.controller = this.store.controller;
+    Object.assign(this, this.controller);
 
     // Build root DOM skeleton
     this.rootElement = document.createElement('div');
@@ -309,8 +335,36 @@ export class RedDokiaEngine implements RedDokiaInstance {
     // Initial full render pass
     this.syncAll();
 
-    // Notify onReady
+    // Notify onReady / onready
     this.store.options.onReady?.(this.controller);
+    this.store.options.onready?.(this.controller);
+
+    // Emit dev diagnostic warning if host container rendered with 0px height in browser layout
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => {
+        if (this.destroyed) return;
+        const hostRect = this.hostContainer.getBoundingClientRect();
+        this.checkContainerHeightWarning(hostRect.width, hostRect.height);
+      });
+    }
+  }
+
+  /**
+   * Returns the imperative {@link RedDokiaController} handle.
+   *
+   * @ko 명령형 {@link RedDokiaController} 핸들을 반환합니다.
+   */
+  public getController(): RedDokiaController {
+    return this.controller;
+  }
+
+  /**
+   * Logs a developer warning when the host container has a non-zero width but `0px` height.
+   *
+   * @ko 호스트 컨테이너에 너비는 있으나 높이가 `0px`일 때 해결 방법을 안내하는 개발자 경고를 출력합니다.
+   */
+  public checkContainerHeightWarning(width: number, height: number): boolean {
+    return checkZeroHeightContainerWarning(width, height);
   }
 
   private setupResizeObserver(): void {
@@ -585,21 +639,25 @@ export class RedDokiaEngine implements RedDokiaInstance {
     this.commandPaletteDom.sync();
     this.statusBarDom.sync(Boolean(this.bridge?.hasRenderStatusBarRight?.()));
 
-    // 8. Emit onViewResize for visible views whose solved dimensions changed
-    if (this.store.options.onViewResize) {
+    // 8. Emit onViewResize / onviewresize for visible views whose solved dimensions changed
+    const onResizeCb =
+      this.store.options.onViewResize ?? this.store.options.onviewresize;
+    if (onResizeCb) {
       for (const [vid, vRect] of Object.entries(geometry.viewRects)) {
         if (!vRect.visible) continue;
         const key = `${vRect.groupId}:${vRect.width}x${vRect.height}`;
         if (this.prevViewSizes.get(vid) !== key) {
           this.prevViewSizes.set(vid, key);
-          this.store.options.onViewResize({
+          const payload = {
             viewId: vid,
             groupId: vRect.groupId,
             top: vRect.top,
             left: vRect.left,
             width: vRect.width,
             height: vRect.height,
-          });
+          };
+          this.store.options.onViewResize?.(payload);
+          this.store.options.onviewresize?.(payload);
         }
       }
     }

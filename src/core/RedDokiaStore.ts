@@ -97,15 +97,75 @@ export function normalizeEdgeDrawerSlots(
 }
 
 /**
- * Builds a default 3-column IDE layout when `defaultLayout` is omitted.
+ * Converts a view ID (e.g. `'scene-explorer'`, `'sceneExplorer'`, `'file_tree'`) into a human-readable title (`'Scene Explorer'`, `'File Tree'`).
  *
- * @ko `defaultLayout`이 생략되었을 때 기본 워크벤치 레이아웃 트리를 생성합니다.
+ * @ko 뷰 ID 문자열(예: `'scene-explorer'`, `'sceneExplorer'`)을 사람이 읽기 좋은 탭 제목(`'Scene Explorer'`)으로 자동 변환합니다.
+ */
+export function humanizeViewId(id: string): string {
+  if (!id) return 'View';
+  return id
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/[-_]+/g, ' ')
+    .trim()
+    .replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
+
+/**
+ * Builds a default IDE layout when `defaultLayout` is omitted.
+ * Automatically arranges views into `left`, `center`, `right`, and `bottom` zones when `defaultSlot` or mixed `defaultRole` metadata is present.
+ *
+ * @ko `defaultLayout`이 생략되었을 때 기본 워크벤치 레이아웃 트리를 생성합니다. 뷰에 `defaultSlot` 또는 `defaultRole`이 지정된 경우 좌·중·우·하단 영역으로 자동 배치합니다.
  */
 export function createDefaultWorkbenchTree(views: RedDokiaViewSpec[]): SplitNode {
-  const viewIds = views.map((v) => v.id);
-  if (viewIds.length === 0) {
+  if (views.length === 0) {
     return createFallbackCenterTree();
   }
+
+  const hasExplicitSlot = views.some((v) => Boolean(v.defaultSlot));
+  const hasToolRole = views.some((v) => v.defaultRole === 'tool');
+  const hasNonToolRole = views.some((v) => v.defaultRole !== 'tool');
+
+  if (hasExplicitSlot || (hasToolRole && hasNonToolRole)) {
+    const left: string[] = [];
+    const leftBottom: string[] = [];
+    const center: string[] = [];
+    const right: string[] = [];
+    const rightBottom: string[] = [];
+    const bottom: string[] = [];
+
+    for (let i = 0; i < views.length; i++) {
+      const v = views[i];
+      const slot = v.defaultSlot;
+      if (slot === 'left' || slot === 'left-top') {
+        left.push(v.id);
+      } else if (slot === 'left-bottom') {
+        leftBottom.push(v.id);
+      } else if (slot === 'right' || slot === 'right-top') {
+        right.push(v.id);
+      } else if (slot === 'right-bottom') {
+        rightBottom.push(v.id);
+      } else if (slot === 'bottom') {
+        bottom.push(v.id);
+      } else if (slot === 'center') {
+        center.push(v.id);
+      } else if (v.defaultRole === 'tool') {
+        left.push(v.id);
+      } else {
+        center.push(v.id);
+      }
+    }
+
+    return compileLayoutSchema({
+      left,
+      leftBottom,
+      center,
+      right,
+      rightBottom,
+      bottom,
+    });
+  }
+
+  const viewIds = views.map((v) => v.id);
   return compileLayoutSchema({
     type: 'row',
     children: [
@@ -123,16 +183,29 @@ export function createDefaultWorkbenchTree(views: RedDokiaViewSpec[]): SplitNode
 }
 
 /**
- * Normalizes the `views` option (array or record) into a `RedDokiaViewSpec[]` array.
+ * Normalizes the `views` option (array or record) into a `RedDokiaViewSpec[]` array with resolved fallback titles.
  *
- * @ko `views` 옵션(배열 또는 레코드 맵)을 `RedDokiaViewSpec[]` 배열로 정규화합니다.
+ * @ko `views` 옵션(배열 또는 레코드 맵)을 `title`이 보장된 `RedDokiaViewSpec[]` 배열로 정규화합니다.
  */
 export function normalizeViewsInput(
   views: RedDokiaViewSpec[] | Record<string, RedDokiaViewSpec> | undefined
 ): RedDokiaViewSpec[] {
   if (!views) return [];
-  if (Array.isArray(views)) return views;
-  return Object.values(views);
+  const rawList = Array.isArray(views) ? views : Object.values(views);
+  return rawList.map((v) => {
+    const needsTitle = !v.title;
+    const isToolSlot =
+      v.defaultSlot &&
+      v.defaultSlot !== 'center' &&
+      v.defaultRole === undefined;
+    if (!needsTitle && !isToolSlot) return v;
+    return {
+      ...v,
+      title: v.title || humanizeViewId(v.id),
+      defaultRole:
+        v.defaultRole ?? (isToolSlot ? 'tool' : undefined),
+    };
+  });
 }
 
 /**
@@ -823,6 +896,7 @@ export class RedDokiaStore {
     this.persistStateIfNeeded(next);
 
     this.options.onLayoutChange?.(next);
+    this.options.onlayoutchange?.(next);
     this.notify();
   }
 
@@ -866,6 +940,7 @@ export class RedDokiaStore {
       };
       this.syncEverMountedViews();
       this.options.onLayoutChange?.(this.layoutState);
+      this.options.onlayoutchange?.(this.layoutState);
     }
     this.notify();
   }
@@ -958,13 +1033,15 @@ export class RedDokiaStore {
       });
     };
 
-    if (!this.options.onBeforeCloseView) {
+    const beforeCloseGuard =
+      this.options.onBeforeCloseView ?? this.options.onbeforecloseview;
+    if (!beforeCloseGuard) {
       executeClose();
       return;
     }
 
     try {
-      const res = this.options.onBeforeCloseView(viewId);
+      const res = beforeCloseGuard(viewId, spec);
       if (res && typeof (res as Promise<boolean>).then === 'function') {
         (res as Promise<boolean>)
           .then((allowed) => {
@@ -2014,6 +2091,7 @@ export class RedDokiaStore {
         if (!trimmed) return;
         this.controller.updateView(viewId, { title: trimmed });
         this.options.onRenameView?.(viewId, trimmed);
+        this.options.onrenameview?.(viewId, trimmed);
       },
 
       promotePreviewView: (viewId: string) => {

@@ -32,10 +32,11 @@ export interface RedDokiaVueProps extends RedDokiaOptions {}
 
 /**
  * Exposed public instance methods on `<RedDokia ref="dockRef" />` in Vue 3.
+ * Directly exposes all {@link RedDokiaController} methods (`dockRef.value?.openView(...)`) as well as `.controller`.
  *
- * @ko Vue 3에서 `<RedDokia ref="dockRef" />`를 통해 접근할 수 있는 컨트롤러 노출 인터페이스입니다.
+ * @ko Vue 3에서 `<RedDokia ref="dockRef" />`를 통해 접근할 수 있는 컨트롤러 노출 인터페이스입니다. 모든 {@link RedDokiaController} 메서드를 직접 호출할 수 있으며 `.controller` 참조도 함께 제공합니다.
  */
-export interface RedDokiaVueExpose {
+export interface RedDokiaVueExpose extends RedDokiaController {
   readonly controller: RedDokiaController | null;
   getController(): RedDokiaController | null;
 }
@@ -161,6 +162,11 @@ const VUE_PROP_KEYS = [
   'onRenameView',
   'onDuplicateView',
   'onReady',
+  'onready',
+  'onlayoutchange',
+  'onviewresize',
+  'onrenameview',
+  'onbeforecloseview',
   'getTabContextMenuItems',
   'renderTab',
   'renderGroupHeaderActions',
@@ -228,6 +234,15 @@ function createRedDokiaVueComponent(
         }>
       >([]);
 
+      const exposedTarget: Record<string, any> = {
+        get controller() {
+          return engineRef.value?.controller ?? null;
+        },
+        getController() {
+          return engineRef.value?.controller ?? null;
+        },
+      };
+
       const getSlot = (kebab: string, camel?: string) =>
         slots[kebab] ?? (camel ? slots[camel] : undefined);
 
@@ -248,19 +263,24 @@ function createRedDokiaVueComponent(
             (props.showStatusBar as boolean | undefined) ??
             (gridPreset ? false : undefined),
           onReady: (ctrl: RedDokiaController) => {
+            Object.assign(exposedTarget, ctrl);
             props.onReady?.(ctrl);
+            props.onready?.(ctrl);
             emit('ready', ctrl);
           },
           onLayoutChange: (nextState: RedDokiaLayoutState) => {
             props.onLayoutChange?.(nextState);
+            props.onlayoutchange?.(nextState);
             emit('layoutChange', nextState);
           },
           onViewResize: (evt: RedDokiaResizeEvent) => {
             props.onViewResize?.(evt);
+            props.onviewresize?.(evt);
             emit('viewResize', evt);
           },
           onRenameView: (viewId: string, newTitle: string) => {
             props.onRenameView?.(viewId, newTitle);
+            props.onrenameview?.(viewId, newTitle);
             emit('renameView', viewId, newTitle);
           },
         };
@@ -288,6 +308,7 @@ function createRedDokiaVueComponent(
             }
           },
         });
+        Object.assign(exposedTarget, engine.controller);
         engineRef.value = engine;
         mountedEntries.value = engine.getMountedViewEntries();
         syncTick.value += 1;
@@ -328,14 +349,29 @@ function createRedDokiaVueComponent(
         mountedEntries.value = [];
       });
 
-      expose({
-        get controller() {
-          return engineRef.value?.controller ?? null;
-        },
-        getController() {
-          return engineRef.value?.controller ?? null;
-        },
-      });
+      expose(
+        new Proxy(exposedTarget, {
+          get(target, prop, receiver) {
+            if (prop in target) {
+              return Reflect.get(target, prop, receiver);
+            }
+            const ctrl = engineRef.value?.controller as
+              | Record<string | symbol, any>
+              | undefined;
+            if (ctrl && prop in ctrl) {
+              return ctrl[prop];
+            }
+            return Reflect.get(target, prop, receiver);
+          },
+          has(target, prop) {
+            if (prop in target) return true;
+            const ctrl = engineRef.value?.controller as
+              | Record<string | symbol, any>
+              | undefined;
+            return Boolean(ctrl && prop in ctrl);
+          },
+        }) as unknown as RedDokiaVueExpose
+      );
 
       return () => {
         // Track syncTick so scoped slot teleports re-evaluate when layout changes
