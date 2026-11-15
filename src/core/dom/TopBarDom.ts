@@ -85,15 +85,19 @@ export class TopBarDom {
     if (this.leftClusterEl) {
       this.leftClusterEl.innerHTML = '';
 
-      const logo = document.createElement('div');
-      logo.className = 'rd-topbar__logo';
-      logo.textContent = this.store.options.logoText ?? 'RD';
-      this.leftClusterEl.appendChild(logo);
+      if (this.store.options.logoText) {
+        const logo = document.createElement('div');
+        logo.className = 'rd-topbar__logo';
+        logo.textContent = this.store.options.logoText;
+        this.leftClusterEl.appendChild(logo);
+      }
 
-      const titleSpan = document.createElement('span');
-      titleSpan.className = 'rd-topbar__title';
-      titleSpan.textContent = this.store.options.title ?? 'RedDokia';
-      this.leftClusterEl.appendChild(titleSpan);
+      if (this.store.options.title) {
+        const titleSpan = document.createElement('span');
+        titleSpan.className = 'rd-topbar__title';
+        titleSpan.textContent = this.store.options.title;
+        this.leftClusterEl.appendChild(titleSpan);
+      }
 
       const menuNav = document.createElement('nav');
       menuNav.className = 'rd-topbar__nav';

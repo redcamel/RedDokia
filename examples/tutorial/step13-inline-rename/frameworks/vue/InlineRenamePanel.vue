@@ -7,7 +7,7 @@ import '../../../panelStyles.css';
 // [KO] `<Teleport>` 포털을 통해 실시간 뷰 스펙(`viewSpec`)과 제어 API(`controller`)를 주입받습니다
 const props = defineProps<RedDokiaViewRenderProps>();
 
-const isRenamable = computed(() => props.viewSpec?.renamable !== false);
+const isRenamable = computed(() => Boolean(props.viewSpec?.renamable));
 const draft = ref(props.viewSpec?.title ?? props.viewId);
 
 // [EN] Keep input field synchronized when the user renames the tab via F2 or double-click

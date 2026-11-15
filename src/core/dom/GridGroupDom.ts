@@ -398,7 +398,7 @@ export class GridGroupDom {
           this.store.controller.promotePreviewView(vid);
           return;
         }
-        if (viewSpec.renamable !== false) {
+        if (viewSpec.renamable) {
           this.store.renamingTab = {
             groupId,
             viewId: vid,
@@ -475,7 +475,7 @@ export class GridGroupDom {
           e.preventDefault();
           e.stopPropagation();
           closeThisTab();
-        } else if (e.key === 'F2' && viewSpec.renamable !== false) {
+        } else if (e.key === 'F2' && viewSpec.renamable) {
           e.preventDefault();
           e.stopPropagation();
           this.store.renamingTab = {
@@ -985,6 +985,17 @@ export class GridGroupDom {
     const isDrawerSlot = Boolean(
       edgeSlot && this.store.layoutState.edgeDrawerSlots?.[edgeSlot]
     );
+    const hasTopBar = this.store.options.showTopBar ?? true;
+    const edgeBars = this.store.layoutState.edgeBars;
+    const canRestoreCollapsedEdge = Boolean(
+      edgeSlot &&
+        ((edgeSlot.startsWith('left') && (edgeBars.left || hasTopBar)) ||
+          (edgeSlot.startsWith('right') && (edgeBars.right || hasTopBar)) ||
+          (edgeSlot === 'bottom' &&
+            (edgeBars.bottom ||
+              this.store.layoutState.statusBarVisible ||
+              hasTopBar)))
+    );
 
     if (edgeSlot && (showGroupHeaderActions || isDrawerSlot)) {
       const dBtn = this.createActionBtn(
@@ -1049,17 +1060,6 @@ export class GridGroupDom {
 
     // Show '-' (Collapse Panel) button by default ONLY on restorable peripheral edge/tool groups
     // (where an EdgeBar, TopBar, or StatusBar exists to reopen the collapsed panel), or when showGroupHeaderActions is explicitly enabled for a tool group.
-    const hasTopBar = this.store.options.showTopBar ?? true;
-    const edgeBars = this.store.layoutState.edgeBars;
-    const canRestoreCollapsedEdge = Boolean(
-      edgeSlot &&
-        ((edgeSlot.startsWith('left') && (edgeBars.left || hasTopBar)) ||
-          (edgeSlot.startsWith('right') && (edgeBars.right || hasTopBar)) ||
-          (edgeSlot === 'bottom' &&
-            (edgeBars.bottom ||
-              this.store.layoutState.statusBarVisible ||
-              hasTopBar)))
-    );
     const shouldShowCollapseBtn =
       !isLocked &&
       !gRect.node.isCenterRootGroup &&

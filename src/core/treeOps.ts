@@ -129,7 +129,7 @@ export function expandZoneLayoutShorthand(
     extractZoneExplicitSize(zone.rightBottom);
 
   const leftSize = hasLeft
-    ? (explicitLeftSize ?? (omitCenter ? 500 : 220))
+    ? (explicitLeftSize ?? (omitCenter ? 500 : 240))
     : 0;
   const rightSize = hasRight
     ? (explicitRightSize ?? (omitCenter ? 500 : 240))
@@ -146,7 +146,7 @@ export function expandZoneLayoutShorthand(
         type: 'col',
         id: 'split-left',
         size: leftSize,
-        minSize: 180,
+        minSize: 120,
         children: [
           buildZoneNodeSchema(zone.left, {
             id: 'group-left-top',
@@ -169,7 +169,7 @@ export function expandZoneLayoutShorthand(
           role: 'tool',
           edgeSlot: 'left-top',
           size: leftSize,
-          minSize: 180,
+          minSize: 120,
         })
       );
     } else {
@@ -179,7 +179,7 @@ export function expandZoneLayoutShorthand(
           role: 'tool',
           edgeSlot: 'left-bottom',
           size: leftSize,
-          minSize: 180,
+          minSize: 120,
         })
       );
     }
@@ -219,7 +219,7 @@ export function expandZoneLayoutShorthand(
         type: 'col',
         id: 'split-right',
         size: rightSize,
-        minSize: 180,
+        minSize: 120,
         children: [
           buildZoneNodeSchema(zone.right, {
             id: 'group-right-top',
@@ -242,7 +242,7 @@ export function expandZoneLayoutShorthand(
           role: 'tool',
           edgeSlot: 'right-top',
           size: rightSize,
-          minSize: 180,
+          minSize: 120,
         })
       );
     } else {
@@ -252,7 +252,7 @@ export function expandZoneLayoutShorthand(
           role: 'tool',
           edgeSlot: 'right-bottom',
           size: rightSize,
-          minSize: 180,
+          minSize: 120,
         })
       );
     }
@@ -337,13 +337,13 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
         collapsed: s.collapsed ?? false,
         isCenterStage: isCenter || undefined,
         constraints: runtimeSplit.constraints || {
-          minSize: s.minSize ?? (isCenter ? 180 : 150),
+          minSize: s.minSize ?? (isCenter ? 180 : 120),
           maxSize: s.maxSize,
           minWidth: s.minWidth,
           maxWidth: s.maxWidth,
           minHeight: s.minHeight,
           maxHeight: s.maxHeight,
-          priority: isCenter ? 'high' : 'normal',
+          priority: s.fixed ? 'fixed' : isCenter ? 'high' : 'normal',
           snap: s.snap ?? false,
           fixed: s.fixed
         },
@@ -390,13 +390,13 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
       emptyBehavior: g.emptyBehavior ?? (isCenterRoot ? 'keep' : 'prune'),
       edgeSlot: g.edgeSlot,
       constraints: g.constraints || {
-        minSize: g.minSize ?? (isCenterRoot ? 180 : 100),
+        minSize: g.minSize ?? (isCenterRoot ? 180 : 120),
         maxSize: g.maxSize,
         minWidth: g.minWidth,
         maxWidth: g.maxWidth,
         minHeight: g.minHeight,
         maxHeight: g.maxHeight,
-        priority: isCenterRoot ? 'high' : isEdge ? 'fixed' : 'normal',
+        priority: g.fixed ? 'fixed' : isCenterRoot ? 'high' : 'normal',
         snap: g.snap ?? false,
         fixed: g.fixed
       },
@@ -1632,9 +1632,9 @@ export function dockViewToEdgeSlotInTree(
         emptyBehavior: 'keep',
         edgeSlot: slot,
         constraints: {
-          minSize: slot === 'bottom' ? 110 : 160,
+          minSize: 120,
           maxSize: slot === 'bottom' ? 520 : 560,
-          priority: 'fixed',
+          priority: 'normal',
           snap: false
         },
         views: [viewId],
@@ -1676,7 +1676,7 @@ export function dockViewToEdgeSlotInTree(
               size: existing.size || 240,
               cachedSize: existing.cachedSize || 240,
               collapsed: false,
-              constraints: { minSize: 170, maxSize: 520, priority: 'fixed', snap: false },
+              constraints: { minSize: 120, maxSize: 520, priority: 'normal', snap: false },
               children:
                 slot === 'left-top'
                   ? [createdGroup, existing]
@@ -1713,7 +1713,7 @@ export function dockViewToEdgeSlotInTree(
               size: existing.size || 270,
               cachedSize: existing.cachedSize || 270,
               collapsed: false,
-              constraints: { minSize: 190, maxSize: 560, priority: 'fixed', snap: false },
+              constraints: { minSize: 120, maxSize: 560, priority: 'normal', snap: false },
               children:
                 slot === 'right-top'
                   ? [createdGroup, existing]

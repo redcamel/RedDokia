@@ -14,7 +14,7 @@ const InlineRenamePanel: RedDokiaViewMountHandler = (
 ) => {
   let currentProps: RedDokiaViewRenderProps = initialProps;
   let lastSyncedTitle = initialProps.viewSpec?.title ?? initialProps.viewId;
-  const isRenamable = initialProps.viewSpec?.renamable !== false;
+  const isRenamable = Boolean(initialProps.viewSpec?.renamable);
 
   container.innerHTML = `
     <div class="rd-panel-root">

@@ -6,7 +6,7 @@
   // [KO] Svelte 5 `$props()` Runes로 실시간 뷰 스펙(`viewSpec`)과 제어 API(`controller`)를 주입받습니다
   let { viewId, viewSpec, controller }: RedDokiaViewRenderProps = $props();
 
-  const isRenamable = $derived(viewSpec?.renamable !== false);
+  const isRenamable = $derived(Boolean(viewSpec?.renamable));
   let draft = $state(viewSpec?.title ?? viewId);
 
   // [EN] Keep input field synchronized when the user renames the tab via F2 or double-click

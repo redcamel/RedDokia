@@ -56,7 +56,7 @@ describe('evaluateResponsiveCollapse', () => {
     let tree = createStudioTree();
     let autoSet = new Set<AutoCollapseTarget>();
 
-    const step1 = evaluateResponsiveCollapse(tree, 850, 700, true, autoSet);
+    const step1 = evaluateResponsiveCollapse(tree, 760, 700, true, autoSet);
     expect(step1.changed).toBe(true);
     tree = step1.nextRoot;
     autoSet = step1.nextAutoCollapsed;
@@ -64,7 +64,7 @@ describe('evaluateResponsiveCollapse', () => {
     expect(scanEdgeGroups(tree).rightVisible).toBe(false);
     expect(scanEdgeGroups(tree).leftVisible).toBe(true);
 
-    const step2 = evaluateResponsiveCollapse(tree, 620, 440, true, autoSet);
+    const step2 = evaluateResponsiveCollapse(tree, 600, 440, true, autoSet);
     expect(step2.changed).toBe(true);
     tree = step2.nextRoot;
     autoSet = step2.nextAutoCollapsed;
@@ -72,7 +72,7 @@ describe('evaluateResponsiveCollapse', () => {
     expect(scanned2.leftVisible).toBe(false);
     expect(scanned2.bottom?.collapsed).toBe(true);
 
-    const step3 = evaluateResponsiveCollapse(tree, 930, 600, true, autoSet);
+    const step3 = evaluateResponsiveCollapse(tree, 810, 600, true, autoSet);
     tree = step3.nextRoot;
     autoSet = step3.nextAutoCollapsed;
     const scanned3 = scanEdgeGroups(tree);
@@ -80,7 +80,7 @@ describe('evaluateResponsiveCollapse', () => {
     expect(scanned3.bottom?.collapsed).toBe(false);
     expect(scanned3.rightVisible).toBe(false);
 
-    const step4 = evaluateResponsiveCollapse(tree, 960, 600, true, autoSet);
+    const step4 = evaluateResponsiveCollapse(tree, 840, 600, true, autoSet);
     tree = step4.nextRoot;
     autoSet = step4.nextAutoCollapsed;
     expect(scanEdgeGroups(tree).rightVisible).toBe(true);

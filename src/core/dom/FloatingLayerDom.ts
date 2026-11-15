@@ -324,7 +324,7 @@ export class FloatingLayerDom {
           this.store.controller.promotePreviewView(vid);
           return;
         }
-        if (spec.renamable !== false) {
+        if (spec.renamable) {
           this.store.renamingTab = {
             groupId: win.id,
             viewId: vid,
@@ -368,7 +368,7 @@ export class FloatingLayerDom {
           e.preventDefault();
           e.stopPropagation();
           closeFloatingTab();
-        } else if (e.key === 'F2' && spec.renamable !== false) {
+        } else if (e.key === 'F2' && spec.renamable) {
           e.preventDefault();
           e.stopPropagation();
           this.store.renamingTab = {

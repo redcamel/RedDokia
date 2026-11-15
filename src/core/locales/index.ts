@@ -277,18 +277,18 @@ export const REDDOKIA_LOCALES: Record<RedDokiaLocale, RedDokiaLocaleStrings> = {
  * Resolves a complete {@link RedDokiaLocaleStrings} dictionary for the given locale with optional string overrides.
  * @ko 지정된 로케일의 기본 문자열 사전에 선택적 사용자 정의 문자열 오버라이드를 병합하여 반환합니다.
  *
- * @param locale - Target locale code (`'ko'` or `'en'`). Defaults to `'ko'`.
- * @ko @param locale - 대상 로케일 코드 (`'ko'` 또는 `'en'`). 기본값은 `'ko'`.
+ * @param locale - Target locale code (`'en'` or `'ko'`). Defaults to `'en'`.
+ * @ko @param locale - 대상 로케일 코드 (`'en'` 또는 `'ko'`). 기본값은 `'en'`.
  * @param overrides - Partial dictionary of custom UI strings to override the base locale.
  * @ko @param overrides - 기본 로케일 문자열 위에 덮어쓸 부분 문자열 객체.
  * @returns Merged locale string dictionary.
  * @ko @returns 병합이 완료된 전체 로케일 문자열 사전.
  */
 export function resolveRedDokiaLocale(
-  locale: RedDokiaLocale = 'ko',
+  locale: RedDokiaLocale = 'en',
   overrides?: Partial<RedDokiaLocaleStrings>
 ): RedDokiaLocaleStrings {
-  const base = REDDOKIA_LOCALES[locale] || REDDOKIA_LOCALE_KO;
+  const base = REDDOKIA_LOCALES[locale] || REDDOKIA_LOCALE_EN;
   if (!overrides) return base;
   return {
     ...base,

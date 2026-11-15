@@ -1184,8 +1184,8 @@ export interface RedDokiaViewSpec<TParams = Record<string, any>> {
   pinned?: boolean;
 
   /**
-   * Allows inline double-click/context-menu tab title renaming by the user.
-   * @ko 사용자가 탭 제목을 인라인 편집으로 변경할 수 있는지 여부.
+   * Allows inline double-click/context-menu tab title renaming by the user (`false` by default).
+   * @ko 사용자가 탭 제목을 인라인 편집으로 변경할 수 있는지 여부 (기본값 `false`).
    */
   renamable?: boolean;
 
@@ -2786,8 +2786,8 @@ export interface RedDokiaProps {
   showGroupHeaderActions?: boolean;
 
   /**
-   * Active UI language locale (`'ko'` or `'en'`).
-   * @ko 워크벤치 UI 언어 로케일 설정 (`'ko'` 또는 `'en'`).
+   * Active UI language locale (`'en'` or `'ko'`, `'en'` by default).
+   * @ko 워크벤치 UI 언어 로케일 설정 (`'en'` 또는 `'ko'`, 기본값 `'en'`).
    */
   locale?: RedDokiaLocale;
 

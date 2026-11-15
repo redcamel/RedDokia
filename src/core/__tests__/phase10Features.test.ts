@@ -128,15 +128,15 @@ describe('Phase 10: Multi-Tab Popout Lifecycle, Dynamic View GC Protection & Flo
     );
     const floatingLabels = floatingItems.map(i => i.label).join(' | ');
 
-    expect(floatingLabels).toContain('Re-dock');
-    expect(floatingLabels).toContain('Re-dock All');
-    expect(floatingLabels).toContain('Pop-out Group');
+    expect(floatingLabels).toContain('Re-dock to Grid');
+    expect(floatingLabels).toContain('Re-dock All Tabs to Grid');
+    expect(floatingLabels).toContain('Pop-out Entire Group');
 
     const gridItems = buildTabContextMenuItems(store, 'v1', 'grid_editor_1');
     const gridLabels = gridItems.map(i => i.label).join(' | ');
 
-    expect(gridLabels).toContain('Float Group');
-    expect(gridLabels).toContain('Pop-out Group');
-    expect(gridLabels).toContain('그룹 최대화 / 복원');
+    expect(gridLabels).toContain('Float Entire Group');
+    expect(gridLabels).toContain('Pop-out Entire Group');
+    expect(gridLabels).toContain('Maximize / Restore Group');
   });
 });

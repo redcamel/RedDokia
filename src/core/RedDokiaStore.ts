@@ -552,7 +552,7 @@ export class RedDokiaStore {
   }
 
   public getActiveLocale(): RedDokiaLocale {
-    return this.localeOverride ?? this.options.locale ?? 'ko';
+    return this.localeOverride ?? this.options.locale ?? 'en';
   }
 
   public getLocaleStrings(): RedDokiaLocaleStrings {

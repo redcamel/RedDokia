@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { buildTabContextMenuItems } from '../dom/TabContextMenuDom';
 import { checkZeroHeightContainerWarning } from '../RedDokiaEngine';
 import {
   createDefaultWorkbenchTree,
@@ -255,5 +256,41 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     expect(leftGroup?.constraints?.snap).toBe(false);
     expect(centerGroup?.constraints?.snap).toBe(false);
     expect(rightGroup?.constraints?.snap).toBe(true);
+  });
+
+  it('enforces standardized intuitive defaults across locale, renamable, zone sizes, minSize, and priority (SPEC 138)', () => {
+    const store = new RedDokiaStore({
+      views: [
+        { id: 'v-left', title: 'Left' },
+        { id: 'v-center', title: 'Center' },
+        { id: 'v-right', title: 'Right', renamable: true },
+      ],
+      defaultLayout: {
+        left: ['v-left'],
+        center: ['v-center'],
+        right: ['v-right'],
+      },
+    });
+
+    // 1. Default locale is 'en'
+    expect(store.getActiveLocale()).toBe('en');
+
+    // 2. Symmetric left/right sizes (240 / 240), unified minSize (120 for sidebars, 180 for center), and normal priority unless fixed: true
+    const [leftNode, centerNode, rightNode] =
+      store.controller.getLayoutState().rootGrid.children;
+    expect(leftNode.size).toBe(240);
+    expect(rightNode.size).toBe(240);
+    expect(leftNode.constraints?.minSize).toBe(120);
+    expect(rightNode.constraints?.minSize).toBe(120);
+    expect(centerNode.constraints?.minSize).toBe(180);
+    expect(leftNode.constraints?.priority).toBe('normal');
+    expect(rightNode.constraints?.priority).toBe('normal');
+    expect(centerNode.constraints?.priority).toBe('high');
+
+    // 3. renamable is false by default in context menu unless renamable: true
+    const leftMenu = buildTabContextMenuItems(store, 'v-left', leftNode.id);
+    const rightMenu = buildTabContextMenuItems(store, 'v-right', rightNode.id);
+    expect(leftMenu.some((i) => i.id === 'rename-tab')).toBe(false);
+    expect(rightMenu.some((i) => i.id === 'rename-tab')).toBe(true);
   });
 });

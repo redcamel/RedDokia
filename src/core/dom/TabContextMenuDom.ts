@@ -102,7 +102,7 @@ export function buildTabContextMenuItems(
     });
   }
 
-  if (targetViewSpec?.renamable !== false) {
+  if (targetViewSpec?.renamable) {
     items.push({
       id: 'rename-tab',
       label: localeStrings.renameTab,

@@ -59,8 +59,8 @@ export function resolveResponsiveCollapsePolicy(
   if (!input) {
     return {
       enabled: false,
-      rightCollapseWidth: 920,
-      leftCollapseWidth: 680,
+      rightCollapseWidth: 800,
+      leftCollapseWidth: 640,
       bottomCollapseHeight: 480,
       hysteresisPx: 32
     };
@@ -68,16 +68,16 @@ export function resolveResponsiveCollapsePolicy(
   if (input === true) {
     return {
       enabled: true,
-      rightCollapseWidth: 920,
-      leftCollapseWidth: 680,
+      rightCollapseWidth: 800,
+      leftCollapseWidth: 640,
       bottomCollapseHeight: 480,
       hysteresisPx: 32
     };
   }
   return {
     enabled: input.enabled ?? true,
-    rightCollapseWidth: input.rightCollapseWidth ?? 920,
-    leftCollapseWidth: input.leftCollapseWidth ?? 680,
+    rightCollapseWidth: input.rightCollapseWidth ?? 800,
+    leftCollapseWidth: input.leftCollapseWidth ?? 640,
     bottomCollapseHeight: input.bottomCollapseHeight ?? 480,
     hysteresisPx: input.hysteresisPx ?? 32
   };
@@ -106,10 +106,10 @@ function setNodeCollapsedById(
         return true;
       }
       if (collapsed) {
-        node.cachedSize = node.size || 220;
+        node.cachedSize = node.size || 240;
         node.collapsed = true;
       } else {
-        node.size = node.cachedSize || 220;
+        node.size = node.cachedSize || 240;
         node.collapsed = false;
         if (parentSplit) parentSplit.collapsed = false;
         if (

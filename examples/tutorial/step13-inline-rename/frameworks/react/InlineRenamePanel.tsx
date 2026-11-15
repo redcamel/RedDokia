@@ -79,7 +79,7 @@ export default function InlineRenamePanel({
   viewSpec,
   controller,
 }: RedDokiaViewRenderProps) {
-  const isRenamable = viewSpec?.renamable !== false;
+  const isRenamable = Boolean(viewSpec?.renamable);
   const [draft, setDraft] = React.useState(viewSpec?.title ?? viewId);
 
   // [EN] Keep input field synchronized when the user renames the tab via F2 or double-click
