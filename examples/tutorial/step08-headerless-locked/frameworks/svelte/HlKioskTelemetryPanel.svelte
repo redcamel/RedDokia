@@ -4,14 +4,14 @@
 
   // [EN] Receives live `width`, `height`, and `geometry` props via Svelte 5 `$props()` Runes
   // [KO] Svelte 5 `$props()` Runes로 실시간 크기(`width`, `height`)와 지오메트리(`geometry`)를 주입받습니다
-  let { width, height, geometry }: RedDokiaViewRenderProps = $props();
+  let { width, height, groupId, geometry }: RedDokiaViewRenderProps = $props();
 </script>
 
 <div class="rd-panel-root rd-panel-root--between rd-panel-root--alt">
   <div class="rd-panel-row-between">
     <span class="rd-panel-badge rd-panel-badge--success">● KIOSK TELEMETRY FEED</span>
     <span class="rd-panel-badge rd-panel-badge--warning">
-      {geometry.groupRects['hl-kiosk-group']?.node?.locked ? 'LOCKED' : 'UNLOCKED'}
+      {geometry.groupRects[groupId]?.node?.locked ? 'LOCKED' : 'UNLOCKED'}
     </span>
   </div>
   <div>

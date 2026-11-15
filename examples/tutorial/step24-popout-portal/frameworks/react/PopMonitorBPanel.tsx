@@ -14,7 +14,7 @@ export default function PopMonitorBPanel(_props: RedDokiaViewRenderProps) {
       <div className="rd-panel-body">
         Included when{' '}
         <code className="rd-panel-inline-code">
-          popoutGroup(&apos;pop-side-group&apos;)
+          popoutGroup(&apos;right&apos;)
         </code>{' '}
         launches a multi-tab OS popout window.
       </div>

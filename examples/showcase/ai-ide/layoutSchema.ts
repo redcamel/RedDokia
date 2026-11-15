@@ -1,58 +1,44 @@
 import type { RedDokiaLayoutSchema } from 'reddokia';
 
+/**
+ * [EN] AI Code IDE layout declared via the Unified Zone Schema (`{ left, center, bottom, right }`).
+ * [KO] 통합 Zone 스키마(`{ left, center, bottom, right }`)로 선언한 AI 코드 에디터 워크벤치 레이아웃입니다.
+ */
 export const aiIdeLayoutSchema: RedDokiaLayoutSchema = {
-  type: 'row',
-  children: [
-    {
-      type: 'group',
-      id: 'ide-explorer',
-      role: 'tool',
-      edgeSlot: 'left-top',
-      size: 250,
-      minSize: 190,
-      maxSize: 400,
-      snap: true,
-      views: ['file-tree'],
-      activeView: 'file-tree'
-    },
-    {
-      type: 'col',
-      weight: 1,
-      minSize: 380,
-      children: [
-        {
-          type: 'group',
-          id: 'ide-editor-stage',
-          role: 'document',
-          centerStage: true,
-          weight: 72,
-          views: ['file-index-ts', 'file-readme-md'],
-          activeView: 'file-index-ts'
-        },
-        {
-          type: 'group',
-          id: 'ide-terminal-dock',
-          role: 'tool',
-          edgeSlot: 'bottom',
-          weight: 28,
-          minSize: 120,
-          snap: true,
-          views: ['ide-terminal', 'ide-problems'],
-          activeView: 'ide-terminal'
-        }
-      ]
-    },
-    {
-      type: 'group',
-      id: 'ide-ai-copilot',
-      role: 'tool',
-      edgeSlot: 'right-top',
-      size: 320,
-      minSize: 240,
-      maxSize: 520,
-      snap: true,
-      views: ['ai-copilot-chat'],
-      activeView: 'ai-copilot-chat'
-    }
-  ]
+  // [EN] Left: File Explorer (250px)
+  // [KO] 좌측: 파일 탐색기 (250px)
+  left: {
+    views: ['file-tree'],
+    size: 250,
+    minSize: 190,
+    maxSize: 400,
+    snap: true,
+  },
+
+  // [EN] Center: Code Editor tabs
+  // [KO] 중앙: 코드 에디터 탭 그룹
+  center: {
+    views: ['file-index-ts', 'file-readme-md'],
+    activeView: 'file-index-ts',
+    minSize: 380,
+  },
+
+  // [EN] Bottom: Terminal & Workspace Diagnostics
+  // [KO] 하단: 터미널 및 워크스페이스 진단 패널
+  bottom: {
+    views: ['ide-terminal', 'ide-problems'],
+    activeView: 'ide-terminal',
+    minSize: 120,
+    snap: true,
+  },
+
+  // [EN] Right: Slide-Over AI Copilot Chat (320px)
+  // [KO] 우측: 슬라이드 오버 AI 코파일럿 챗 (320px)
+  right: {
+    views: ['ai-copilot-chat'],
+    size: 320,
+    minSize: 240,
+    maxSize: 520,
+    snap: true,
+  },
 };

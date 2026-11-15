@@ -168,4 +168,68 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
 
     warnSpy.mockRestore();
   });
+
+  it('supports Unified Zone Schema with 2x2 grid (center omitted), group options, and nested splits (SPEC 137)', () => {
+    const grid2x2 = compileLayoutSchema({
+      left: ['nw'],
+      leftBottom: ['sw'],
+      right: ['ne'],
+      rightBottom: ['se'],
+    });
+    expect(grid2x2.children.length).toBe(2);
+    expect(grid2x2.children[0].type).toBe('split');
+    expect(grid2x2.children[1].type).toBe('split');
+
+    const richZone = compileLayoutSchema({
+      left: { views: ['nav'], size: 220, fixed: true, minSize: 160 },
+      center: {
+        type: 'row',
+        children: [['doc-a'], ['doc-b']],
+      },
+      right: { views: ['inspector'], size: 260, fixed: true },
+      bottom: { views: ['console'], size: 200, minSize: 120 },
+    });
+    expect(richZone.children.length).toBe(3);
+    expect(richZone.children[0].constraints?.minSize).toBe(160);
+    expect(richZone.children[0].constraints?.priority).toBe('fixed');
+  });
+
+  it('resolves semantic zone aliases (left, leftBottom, center, right, rightBottom, bottom, root) in controller operations (SPEC 137)', () => {
+    const store = new RedDokiaStore({
+      defaultLayout: {
+        left: ['nav'],
+        center: ['doc-1', 'doc-2'],
+        right: ['inspector'],
+        bottom: ['console'],
+      },
+      views: [
+        { id: 'nav' },
+        { id: 'doc-1' },
+        { id: 'doc-2' },
+        { id: 'doc-3' },
+        { id: 'inspector' },
+        { id: 'console' },
+      ],
+    });
+
+    store.controller.openView('doc-3', 'center');
+    const centerGrp = store
+      .getAllGroups()
+      .find((g) => g.isCenterRootGroup || g.role === 'document');
+    expect(centerGrp?.views).toContain('doc-3');
+
+    store.controller.setGroupOptions('left', { locked: true });
+    expect(store.getEdgeGroups().leftTop?.locked).toBe(true);
+    store.controller.setGroupOptions('left', { locked: false });
+
+    store.controller.swapGroups('left', 'right');
+    expect(store.getEdgeGroups().leftTop?.views).toEqual(['inspector']);
+    expect(store.getEdgeGroups().rightTop?.views).toEqual(['nav']);
+
+    store.controller.equalizeSplit('root');
+    const rootSizes = store.controller
+      .getLayoutState()
+      .rootGrid.children.map((c) => c.size);
+    expect(rootSizes.every((s) => s === rootSizes[0])).toBe(true);
+  });
 });

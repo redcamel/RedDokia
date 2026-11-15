@@ -45,7 +45,7 @@ function spawnTemplateInstance() {
     title: `Inspector #${n}`,
     badge: `P${n}`,
     renamable: true,
-    targetGroupId: 'dyn-stage',
+    targetGroupId: 'center',
     params: { instanceId: n, mode: 'templateId', lod: n % 4 },
   });
 }
@@ -62,7 +62,7 @@ function registerDynamicSchema() {
       renamable: true,
       params: { instanceId: n, mode: 'registerView', sampleRate: 60 * n },
     },
-    { open: true, targetGroupId: 'dyn-stage' }
+    { open: true, targetGroupId: 'center' }
   );
 }
 </script>

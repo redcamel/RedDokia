@@ -109,7 +109,7 @@ export function Step20ExternalControllerExample({
   ...props
 }: Step20ExternalControllerProps = {}) {
   const [controller, setController] = useState<RedDokiaController | null>(null);
-  const [activeGroupId, setActiveGroupId] = useState<string>('ext-center');
+  const [activeGroupId, setActiveGroupId] = useState<string>('center');
   const [isZen, setIsZen] = useState<boolean>(false);
   const [themeId, setThemeId] = useState<string>(
     props.defaultThemeId ?? 'dark'

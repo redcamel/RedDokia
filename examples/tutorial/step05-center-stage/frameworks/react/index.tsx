@@ -45,7 +45,7 @@ export function Step05CenterStageExample() {
             <button
               type="button"
               className="rd-panel-btn rd-panel-btn--primary"
-              onClick={() => controller.openView('cs-doc-1', 'cs-main-stage')}
+              onClick={() => controller.openView('cs-doc-1', 'center')}
             >
               Reopen SceneGraph.tsx
             </button>

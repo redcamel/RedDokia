@@ -26,13 +26,13 @@ export default function SnapSandboxAPanel({
     <div className="rd-panel-root">
       <strong className="rd-panel-subheading">Sandbox A</strong>
       {/*
-        [EN] Split 'snap-right' vertically to mutate the layout tree
-        [KO] 레이아웃 트리를 변경하기 위해 'snap-right' 그룹을 수직 분할
+        [EN] Split 'right' vertically to mutate the layout tree
+        [KO] 레이아웃 트리를 변경하기 위해 'right' 그룹을 수직 분할
       */}
       <button
         type="button"
         style={startBtnStyle}
-        onClick={() => controller.splitGroup('snap-right', 'vertical')}
+        onClick={() => controller.splitGroup('right', 'vertical')}
       >
         Split Vertical
       </button>

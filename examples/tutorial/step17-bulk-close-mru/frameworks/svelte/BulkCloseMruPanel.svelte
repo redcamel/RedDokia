@@ -33,28 +33,28 @@
     <button
       type="button"
       class="rd-panel-btn rd-panel-btn--mono"
-      onclick={() => controller.closeOtherViews(groupId ?? 'mru-group', viewId)}
+      onclick={() => controller.closeOtherViews(groupId ?? 'center', viewId)}
     >
       closeOtherViews
     </button>
     <button
       type="button"
       class="rd-panel-btn rd-panel-btn--mono"
-      onclick={() => controller.closeViewsToRight(groupId ?? 'mru-group', viewId)}
+      onclick={() => controller.closeViewsToRight(groupId ?? 'center', viewId)}
     >
       closeViewsToRight
     </button>
     <button
       type="button"
       class="rd-panel-btn rd-panel-btn--mono"
-      onclick={() => controller.closeSavedViews(groupId ?? 'mru-group')}
+      onclick={() => controller.closeSavedViews(groupId ?? 'center')}
     >
       closeSavedViews
     </button>
     <button
       type="button"
       class="rd-panel-btn rd-panel-btn--mono"
-      onclick={() => controller.closeAllViews(groupId ?? 'mru-group')}
+      onclick={() => controller.closeAllViews(groupId ?? 'center')}
     >
       closeAllViews
     </button>

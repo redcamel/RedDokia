@@ -19,10 +19,10 @@ const SnapSandboxAPanel: RedDokiaViewMountHandler = (
     </div>
   `;
 
-  // [EN] Split 'snap-right' vertically
-  // [KO] 'snap-right' 그룹을 수직 분할
+  // [EN] Split 'right' vertically
+  // [KO] 'right' 그룹을 수직 분할
   container.querySelector('[data-split]')!.addEventListener('click', () => {
-    controller.splitGroup('snap-right', 'vertical');
+    controller.splitGroup('right', 'vertical');
   });
 };
 

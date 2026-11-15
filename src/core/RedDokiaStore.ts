@@ -33,6 +33,7 @@ import {
   findAdjacentGroupId,
   openViewInDocumentGroupInTree,
   reorderGroupViewInTree,
+  resolveGroupIdInTree,
   scanEdgeGroups,
   swapGroupsInTree,
   toggleEdgeSlotInTree,
@@ -242,12 +243,23 @@ export function findGroupByIdInTree(
   node: LayoutNode,
   groupId: string
 ): GroupNode | null {
-  if (node.type === 'group') {
-    return node.id === groupId ? node : null;
+  function searchExact(n: LayoutNode, id: string): GroupNode | null {
+    if (n.type === 'group') {
+      return n.id === id ? n : null;
+    }
+    for (let i = 0; i < n.children.length; i++) {
+      const found = searchExact(n.children[i], id);
+      if (found) return found;
+    }
+    return null;
   }
-  for (let i = 0; i < node.children.length; i++) {
-    const found = findGroupByIdInTree(node.children[i], groupId);
-    if (found) return found;
+  const exact = searchExact(node, groupId);
+  if (exact) return exact;
+  if (node.type === 'split') {
+    const resolvedId = resolveGroupIdInTree(node, groupId);
+    if (resolvedId !== groupId) {
+      return searchExact(node, resolvedId);
+    }
   }
   return null;
 }
@@ -702,6 +714,7 @@ export class RedDokiaStore {
     this.setLayoutState(
       (prev) => {
         const clickedGrp = findGroupByIdInTree(prev.rootGrid, groupId);
+        const resolvedGroupId = clickedGrp ? clickedGrp.id : groupId;
         const isClickedDrawer = Boolean(
           clickedGrp?.edgeSlot && prev.edgeDrawerSlots?.[clickedGrp.edgeSlot]
         );
@@ -732,12 +745,12 @@ export class RedDokiaStore {
           }
         }
 
-        if (prev.activeGroupId === groupId && nextRoot === prev.rootGrid) {
+        if (prev.activeGroupId === resolvedGroupId && nextRoot === prev.rootGrid) {
           return prev;
         }
         return {
           ...prev,
-          activeGroupId: groupId,
+          activeGroupId: resolvedGroupId,
           rootGrid: nextRoot,
         };
       },
@@ -1191,14 +1204,16 @@ export class RedDokiaStore {
   }
 
   public toggleMaximizeGroup(groupId?: string): void {
-    const targetId = groupId || this.layoutState.activeGroupId;
+    const rawId = groupId || this.layoutState.activeGroupId;
     const isFloatingTarget = (this.layoutState.floatingGroups || []).some(
-      (fg) => fg.id === targetId
+      (fg) => fg.id === rawId
     );
     if (isFloatingTarget) {
-      this.controller.toggleFloatingMaximize(targetId);
+      this.controller.toggleFloatingMaximize(rawId);
       return;
     }
+    const resolvedGrp = findGroupByIdInTree(this.layoutState.rootGrid, rawId);
+    const targetId = resolvedGrp ? resolvedGrp.id : rawId;
     this.setLayoutState((prev) => ({
       ...prev,
       activeGroupId: targetId,

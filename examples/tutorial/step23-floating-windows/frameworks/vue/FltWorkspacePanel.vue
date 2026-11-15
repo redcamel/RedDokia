@@ -43,9 +43,9 @@ const monoReadoutStyle = {
       <button
         type="button"
         class="rd-panel-btn"
-        @click="controller.floatGroup('flt-tool-dock', { left: 90, top: 70, width: 360, height: 240 })"
+        @click="controller.floatGroup('right', { left: 90, top: 70, width: 360, height: 240 })"
       >
-        floatGroup('flt-tool-dock')
+        floatGroup('right')
       </button>
     </div>
 

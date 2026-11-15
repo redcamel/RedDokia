@@ -7,10 +7,10 @@
   let { geometry, controller }: RedDokiaViewRenderProps = $props();
 
   let showHeader = $derived(
-    geometry.groupRects['hl-kiosk-group']?.node?.showHeader !== false
+    geometry.groupRects['group-right-top']?.node?.showHeader !== false
   );
   let locked = $derived(
-    Boolean(geometry.groupRects['hl-kiosk-group']?.node?.locked)
+    Boolean(geometry.groupRects['group-right-top']?.node?.locked)
   );
 </script>
 
@@ -29,14 +29,14 @@
     <button
       type="button"
       class="rd-panel-btn rd-panel-btn--mono"
-      onclick={() => controller.setGroupOptions('hl-kiosk-group', { showHeader: !showHeader })}
+      onclick={() => controller.setGroupOptions('right', { showHeader: !showHeader })}
     >
       showHeader: {String(showHeader)}
     </button>
     <button
       type="button"
       class="rd-panel-btn rd-panel-btn--mono"
-      onclick={() => controller.setGroupOptions('hl-kiosk-group', { locked: !locked })}
+      onclick={() => controller.setGroupOptions('right', { locked: !locked })}
     >
       locked: {String(locked)}
     </button>

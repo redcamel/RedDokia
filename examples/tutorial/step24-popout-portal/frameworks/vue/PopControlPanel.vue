@@ -30,16 +30,16 @@ defineProps<RedDokiaViewRenderProps>();
       popoutView('pop-monitor-a', { width: 540, height: 380 })
     </button>
     <!--
-      [EN] Pop out all tabs in 'pop-side-group' into a multi-tab OS window
-      [KO] 'pop-side-group'의 모든 탭을 다중 탭 OS 창으로 팝아웃
+      [EN] Pop out all tabs in 'right' into a multi-tab OS window
+      [KO] 'right'의 모든 탭을 다중 탭 OS 창으로 팝아웃
     -->
     <button
       type="button"
       class="rd-panel-btn"
       style="text-align: left"
-      @click="controller.popoutGroup('pop-side-group', { width: 620, height: 420 })"
+      @click="controller.popoutGroup('right', { width: 620, height: 420 })"
     >
-      popoutGroup('pop-side-group', { width: 620, height: 420 })
+      popoutGroup('right', { width: 620, height: 420 })
     </button>
     <!--
       [EN] Dock 'pop-monitor-a' back from the OS window into the main workspace

@@ -49,7 +49,7 @@ import '../../../panelStyles.css';
           <button
             type="button"
             class="rd-panel-btn rd-panel-btn--primary"
-            @click="controller.openView('cs-doc-1', 'cs-main-stage')"
+            @click="controller.openView('cs-doc-1', 'center')"
           >
             Reopen SceneGraph.tsx
           </button>

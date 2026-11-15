@@ -29,16 +29,16 @@
     popoutView('pop-monitor-a', &#123; width: 540, height: 380 &#125;)
   </button>
   <!--
-    [EN] Pop out all tabs in 'pop-side-group' into a multi-tab OS window
-    [KO] 'pop-side-group'의 모든 탭을 다중 탭 OS 창으로 팝아웃
+    [EN] Pop out all tabs in 'right' into a multi-tab OS window
+    [KO] 'right'의 모든 탭을 다중 탭 OS 창으로 팝아웃
   -->
   <button
     type="button"
     class="rd-panel-btn"
     style="text-align: left"
-    onclick={() => controller.popoutGroup('pop-side-group', { width: 620, height: 420 })}
+    onclick={() => controller.popoutGroup('right', { width: 620, height: 420 })}
   >
-    popoutGroup('pop-side-group', &#123; width: 620, height: 420 &#125;)
+    popoutGroup('right', &#123; width: 620, height: 420 &#125;)
   </button>
   <!--
     [EN] Dock 'pop-monitor-a' back from the OS window into the main workspace

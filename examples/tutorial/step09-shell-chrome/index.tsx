@@ -81,7 +81,7 @@ const renderTopBarRightDom = (
   `;
   const deployBtn = slotEl.querySelector('[data-deploy]')!;
   slotEl.querySelector('[data-zen]')!.addEventListener('click', () => {
-    controller.toggleMaximizeGroup('chrome-center');
+    controller.toggleMaximizeGroup('center');
   });
   deployBtn.addEventListener('click', () => {
     deploys += 1;
@@ -209,7 +209,7 @@ export function Step09ShellChromeExample({
           <div style={TOP_ACTIONS_STYLE}>
             <button
               type="button"
-              onClick={() => controller.toggleMaximizeGroup('chrome-center')}
+              onClick={() => controller.toggleMaximizeGroup('center')}
               style={ZEN_BTN_STYLE}
             >
               Zen

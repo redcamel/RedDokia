@@ -40,7 +40,7 @@ export default function BulkCloseMruPanel({
   groupId,
   controller,
 }: RedDokiaViewRenderProps) {
-  const targetGroup = groupId ?? 'mru-group';
+  const targetGroup = groupId ?? 'center';
 
   return (
     <div className="rd-panel-root">

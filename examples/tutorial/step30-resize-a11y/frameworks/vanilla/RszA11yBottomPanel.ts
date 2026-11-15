@@ -16,15 +16,15 @@ const RszA11yBottomPanel: RedDokiaViewMountHandler = (
     <div class="rd-panel-root">
       <strong class="rd-panel-subheading">2D Corner Sash &amp; Equalize</strong>
       <button type="button" style="${MONO_BTN_STYLE}" data-eq>
-        equalizeSplit('rsz-right-col')
+        equalizeSplit('right')
       </button>
     </div>
   `;
 
-  // [EN] Equalize the vertical split in 'rsz-right-col' to 50:50
-  // [KO] 'rsz-right-col' 수직 분할 영역의 비율을 50:50으로 균등 배분
+  // [EN] Equalize the vertical split in 'right' to 50:50
+  // [KO] 'right' 수직 분할 영역의 비율을 50:50으로 균등 배분
   container.querySelector('[data-eq]')!.addEventListener('click', () => {
-    controller.equalizeSplit('rsz-right-col');
+    controller.equalizeSplit('right');
   });
 };
 

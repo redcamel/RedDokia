@@ -2,14 +2,14 @@ import type { RedDokiaViewRenderProps } from 'reddokia';
 import '../../../panelStyles.css';
 
 /**
- * [EN] Interactive group options controller panel ('hl-control-view') toggling `showHeader` and `locked` on 'hl-kiosk-group' at runtime.
- * [KO] 런타임에 `setGroupOptions`로 우측 키오스크 그룹('hl-kiosk-group')의 `showHeader` 및 `locked` 상태를 제어하는 패널('hl-control-view')입니다.
+ * [EN] Interactive group options controller panel ('hl-control-view') toggling `showHeader` and `locked` on the `'right'` kiosk group at runtime.
+ * [KO] 런타임에 `setGroupOptions('right', ...)`로 우측 키오스크 그룹의 `showHeader` 및 `locked` 상태를 제어하는 패널입니다.
  */
 export default function HlControlPanel({
   geometry,
   controller,
 }: RedDokiaViewRenderProps) {
-  const kioskNode = geometry.groupRects['hl-kiosk-group']?.node;
+  const kioskNode = geometry.groupRects['group-right-top']?.node;
   const showHeader = kioskNode?.showHeader !== false;
   const locked = Boolean(kioskNode?.locked);
 
@@ -37,7 +37,7 @@ export default function HlControlPanel({
           type="button"
           className="rd-panel-btn rd-panel-btn--mono"
           onClick={() =>
-            controller.setGroupOptions('hl-kiosk-group', {
+            controller.setGroupOptions('right', {
               showHeader: !showHeader,
             })
           }
@@ -48,7 +48,7 @@ export default function HlControlPanel({
           type="button"
           className="rd-panel-btn rd-panel-btn--mono"
           onClick={() =>
-            controller.setGroupOptions('hl-kiosk-group', { locked: !locked })
+            controller.setGroupOptions('right', { locked: !locked })
           }
         >
           locked: {String(locked)}

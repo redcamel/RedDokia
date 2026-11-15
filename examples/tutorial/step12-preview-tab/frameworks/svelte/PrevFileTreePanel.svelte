@@ -28,12 +28,12 @@
         style="padding: 8px 14px; border-radius: 8px; font-size: 13px; cursor: pointer; background: var(--rd-group-header-bg); color: var(--rd-text-main); border: 1px solid var(--rd-border); font-family: var(--rd-font-mono); min-height: 36px; text-align: left; font-weight: 500"
         onclick={() =>
           controller.openView(file.id, {
-            targetGroupId: 'prev-editor-stage',
+            targetGroupId: 'center',
             preview: true,
           })}
         ondblclick={() => {
           controller.openView(file.id, {
-            targetGroupId: 'prev-editor-stage',
+            targetGroupId: 'center',
             preview: false,
           });
           controller.promotePreviewView(file.id);

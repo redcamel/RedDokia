@@ -42,7 +42,7 @@
       <button
         type="button"
         class="rd-panel-btn rd-panel-btn--primary"
-        onclick={() => controller.openView('cs-doc-1', 'cs-main-stage')}
+        onclick={() => controller.openView('cs-doc-1', 'center')}
       >
         Reopen SceneGraph.tsx
       </button>

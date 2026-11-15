@@ -43,7 +43,7 @@ export function Step09ShellChromeExample() {
             type="button"
             className="rd-panel-btn"
             style={TOP_BTN_STYLE}
-            onClick={() => controller.toggleMaximizeGroup('chrome-center')}
+            onClick={() => controller.toggleMaximizeGroup('center')}
           >
             Zen
           </button>

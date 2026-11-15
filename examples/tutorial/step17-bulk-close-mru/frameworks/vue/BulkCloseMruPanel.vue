@@ -60,28 +60,28 @@ const restoreBtnStyle = {
       <button
         type="button"
         class="rd-panel-btn rd-panel-btn--mono"
-        @click="controller.closeOtherViews(groupId ?? 'mru-group', viewId)"
+        @click="controller.closeOtherViews(groupId ?? 'center', viewId)"
       >
         closeOtherViews
       </button>
       <button
         type="button"
         class="rd-panel-btn rd-panel-btn--mono"
-        @click="controller.closeViewsToRight(groupId ?? 'mru-group', viewId)"
+        @click="controller.closeViewsToRight(groupId ?? 'center', viewId)"
       >
         closeViewsToRight
       </button>
       <button
         type="button"
         class="rd-panel-btn rd-panel-btn--mono"
-        @click="controller.closeSavedViews(groupId ?? 'mru-group')"
+        @click="controller.closeSavedViews(groupId ?? 'center')"
       >
         closeSavedViews
       </button>
       <button
         type="button"
         class="rd-panel-btn rd-panel-btn--mono"
-        @click="controller.closeAllViews(groupId ?? 'mru-group')"
+        @click="controller.closeAllViews(groupId ?? 'center')"
       >
         closeAllViews
       </button>

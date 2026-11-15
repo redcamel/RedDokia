@@ -64,17 +64,17 @@ export default function PopControlPanel({
         popoutView(&apos;pop-monitor-a&apos;, &#123; width: 540, height: 380 &#125;)
       </button>
       {/*
-        [EN] Pop out all tabs in 'pop-side-group' into a multi-tab OS window
-        [KO] 'pop-side-group'의 모든 탭을 다중 탭 OS 창으로 팝아웃
+        [EN] Pop out all tabs in 'right' into a multi-tab OS window
+        [KO] 'right'의 모든 탭을 다중 탭 OS 창으로 팝아웃
       */}
       <button
         type="button"
         style={leftBtn}
         onClick={() =>
-          controller.popoutGroup('pop-side-group', { width: 620, height: 420 })
+          controller.popoutGroup('right', { width: 620, height: 420 })
         }
       >
-        popoutGroup(&apos;pop-side-group&apos;, &#123; width: 620, height: 420 &#125;)
+        popoutGroup(&apos;right&apos;, &#123; width: 620, height: 420 &#125;)
       </button>
       {/*
         [EN] Dock 'pop-monitor-a' back from the OS window into the main workspace

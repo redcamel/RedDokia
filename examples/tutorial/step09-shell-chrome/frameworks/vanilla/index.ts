@@ -28,7 +28,7 @@ export const instance = createRedDokia(container, {
     `;
     const deployBtn = slotEl.querySelector('[data-deploy]')!;
     slotEl.querySelector('[data-zen]')!.addEventListener('click', () => {
-      controller.toggleMaximizeGroup('chrome-center');
+      controller.toggleMaximizeGroup('center');
     });
     deployBtn.addEventListener('click', () => {
       deploys += 1;

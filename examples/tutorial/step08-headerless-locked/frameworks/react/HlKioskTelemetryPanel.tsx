@@ -17,9 +17,10 @@ const KIOSK_BODY_STYLE = {
 export default function HlKioskTelemetryPanel({
   width,
   height,
+  groupId,
   geometry,
 }: RedDokiaViewRenderProps) {
-  const kioskNode = geometry.groupRects['hl-kiosk-group']?.node;
+  const locked = Boolean(geometry.groupRects[groupId]?.node?.locked);
 
   return (
     <div className="rd-panel-root rd-panel-root--between rd-panel-root--alt">
@@ -28,7 +29,7 @@ export default function HlKioskTelemetryPanel({
           ● KIOSK TELEMETRY FEED
         </span>
         <span className="rd-panel-badge rd-panel-badge--warning">
-          {kioskNode?.locked ? 'LOCKED' : 'UNLOCKED'}
+          {locked ? 'LOCKED' : 'UNLOCKED'}
         </span>
       </div>
       <div>

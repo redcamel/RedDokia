@@ -36,7 +36,7 @@ export const instance = createRedDokia(container, {
     emptyContainer
       .querySelector('[data-reopen]')!
       .addEventListener('click', () => {
-        controller.openView('cs-doc-1', 'cs-main-stage');
+        controller.openView('cs-doc-1', 'center');
       });
     emptyContainer
       .querySelector('[data-reset]')!

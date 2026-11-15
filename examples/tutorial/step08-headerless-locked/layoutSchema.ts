@@ -1,28 +1,23 @@
 import type { RedDokiaLayoutSchema } from 'reddokia';
 
 /**
- * [EN] 2-column layout pairing a standard interactive tab group ('hl-interactive-group') with a headerless & locked kiosk group ('hl-kiosk-group').
- * [KO] 일반 대화형 탭 그룹('hl-interactive-group')과 36px 탭 바를 숨기고 외부 드롭을 차단한 키오스크 그룹('hl-kiosk-group')을 나란히 배치한 스키마입니다.
+ * [EN] Pair an interactive `center` tab group with a headerless & locked `right` kiosk group (`showHeader: false`, `locked: true`).
+ * [KO] 일반 탭 그룹(`center`) 옆에 36px 탭 바를 숨기고(`showHeader: false`) 외부 드롭·분할을 잠근(`locked: true`) 키오스크 그룹(`right`)을 배치합니다.
  */
 export const step08LayoutSchema: RedDokiaLayoutSchema = {
-  id: 'hl-root',
-  type: 'row',
-  children: [
-    {
-      id: 'hl-interactive-group',
-      // [EN] Normal group with visible tab header and draggable tabs
-      // [KO] 탭 헤더가 표시되고 자유로운 탭 드래그가 가능한 일반 그룹
-      views: ['hl-control-view', 'hl-extra-tab'],
-      weight: 50,
-    },
-    {
-      id: 'hl-kiosk-group',
-      views: ['hl-kiosk-telemetry'],
-      weight: 50,
-      // [EN] Hide the 36px tab bar (`showHeader: false`) and block external tab drops/splits (`locked: true`)
-      // [KO] 36px 탭 헤더 바를 숨기고(`showHeader: false`) 외부 탭 드롭 병합·분할을 차단(`locked: true`)
-      showHeader: false,
-      locked: true,
-    },
-  ],
+  // [EN] Interactive control group with visible tab header
+  // [KO] 탭 헤더가 표시되고 드래그가 가능한 중앙 컨트롤 그룹
+  center: {
+    views: ['hl-control-view', 'hl-extra-tab'],
+    size: 500,
+  },
+
+  // [EN] Headerless & locked kiosk group (`showHeader: false`, `locked: true`)
+  // [KO] 탭 헤더를 숨기고(`showHeader: false`) 외부 탭 병합·분할을 차단(`locked: true`)한 우측 키오스크 그룹
+  right: {
+    views: ['hl-kiosk-telemetry'],
+    size: 500,
+    showHeader: false,
+    locked: true,
+  },
 };

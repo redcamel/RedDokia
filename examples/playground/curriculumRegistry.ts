@@ -187,7 +187,13 @@ function defineCurriculumStep(def: CurriculumStepDefinition): CurriculumStepItem
 
 function findGroupInNode(node: any, groupId: string): any | null {
   if (!node) return null;
-  if (node.type === 'group' && node.id === groupId) return node;
+  if (node.type === 'group') {
+    if (node.id === groupId) return node;
+    if (groupId === 'center' && (node.isCenterRootGroup || node.role === 'document')) return node;
+    if (groupId === 'left' && node.edgeSlot === 'left-top') return node;
+    if (groupId === 'right' && node.edgeSlot === 'right-top') return node;
+    if (groupId === 'bottom' && node.edgeSlot === 'bottom') return node;
+  }
   if (Array.isArray(node.children)) {
     for (let i = 0; i < node.children.length; i++) {
       const found = findGroupInNode(node.children[i], groupId);
@@ -416,14 +422,14 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     shortTitle: 'Row / Col Splits',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '화면 가로·세로 분할하기 — row / col 조합 & 균등 정렬',
-      en: 'Splitting Horizontally & Vertically — row / col & Equalize'
+      ko: '화면 가로·세로 분할하기 — { left, right, rightBottom } & 균등 정렬',
+      en: 'Splitting Horizontally & Vertically — { left, right, rightBottom } & Equalize'
     },
     summary: {
-      ko: "type: 'row'(좌우)와 type: 'col'(상하)을 조합해 화면을 나누고, 구분선 더블클릭으로 비율을 똑같이 맞춥니다.",
-      en: "Combine type: 'row' (left/right) and type: 'col' (top/bottom) splits, and double-click any divider to equalize sizes."
+      ko: '{ left, right, rightBottom } 선언만으로 좌측 패널과 우측 상·하단 3분할 화면을 만들고, 구분선 더블클릭으로 비율을 똑같이 맞춥니다.',
+      en: 'Declare { left, right, rightBottom } to split left and right top/bottom panels, and double-click any divider to equalize sizes.'
     },
-    apiTags: ["type: 'row' | 'col'", 'weight', 'equalizeSplit(splitId)'],
+    apiTags: ['{ left, right, rightBottom }', 'equalizeSplit()'],
     keywords: ['row', 'col', 'split', 'equalize', '분할', '균등'],
     quests: [
       {
@@ -559,13 +565,13 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         id: 'const-toggle-left',
         label: { ko: '좌측 Fixed 패널 접기/펼치기', en: 'Toggle Fixed Sidebar' },
         tone: 'primary',
-        run: ctrl => ctrl.toggleGroupCollapse('const-fixed-left')
+        run: ctrl => ctrl.toggleGroupCollapse('left')
       },
       {
         id: 'const-toggle-right',
         label: { ko: '우측 Snap 패널 접기/펼치기', en: 'Toggle Snap Inspector' },
         tone: 'teal',
-        run: ctrl => ctrl.toggleGroupCollapse('const-snap-right')
+        run: ctrl => ctrl.toggleGroupCollapse('right')
       }
     ]
   },
@@ -617,13 +623,13 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         id: 'cs-close-center',
         label: { ko: 'CenterStage 탭 모두 닫기', en: 'Empty CenterStage' },
         tone: 'primary',
-        run: ctrl => ctrl.closeAllViews('cs-main-stage')
+        run: ctrl => ctrl.closeAllViews('center')
       },
       {
         id: 'cs-reopen',
         label: { ko: '문서 다시 열기', en: 'Reopen Document' },
         tone: 'teal',
-        run: ctrl => ctrl.openView('cs-doc-1', 'cs-main-stage')
+        run: ctrl => ctrl.openView('cs-doc-1', 'center')
       }
     ]
   },
@@ -766,7 +772,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         label: { ko: '우측 헤더 표시 + 잠금 해제', en: 'Show Header & Unlock' },
         tone: 'primary',
         run: ctrl =>
-          ctrl.setGroupOptions('hl-kiosk-group', {
+          ctrl.setGroupOptions('right', {
             showHeader: true,
             locked: false
           })
@@ -776,7 +782,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         label: { ko: '다시 키오스크 잠금 모드', en: 'Re-Lock Headerless Kiosk' },
         tone: 'amber',
         run: ctrl =>
-          ctrl.setGroupOptions('hl-kiosk-group', {
+          ctrl.setGroupOptions('right', {
             showHeader: false,
             locked: true
           })
@@ -915,7 +921,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         id: 'cmp-swap',
         label: { ko: '좌/우 그룹 1:1 스왑', en: 'Swap Left ↔ Right Groups' },
         tone: 'primary',
-        run: ctrl => ctrl.swapGroups('compass-group-alpha', 'compass-group-beta')
+        run: ctrl => ctrl.swapGroups('center', 'right')
       },
       {
         id: 'cmp-root-bot',
@@ -966,7 +972,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         tone: 'primary',
         run: ctrl => {
           const st = ctrl.getLayoutState();
-          const g = findGroupInNode(st.rootGrid, 'prev-editor-stage');
+          const g = findGroupInNode(st.rootGrid, 'center');
           if (g?.activeViewId) ctrl.promotePreviewView(g.activeViewId);
         }
       }
@@ -1161,13 +1167,13 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         id: 'mru-saved',
         label: { ko: '저장된 탭만 닫기 (closeSavedViews)', en: 'Close Saved Tabs' },
         tone: 'primary',
-        run: ctrl => ctrl.closeSavedViews('mru-group')
+        run: ctrl => ctrl.closeSavedViews('center')
       },
       {
         id: 'mru-right',
         label: { ko: 'Tab B 우측 닫기 (closeViewsToRight)', en: 'Close Tabs to Right' },
         tone: 'teal',
-        run: ctrl => ctrl.closeViewsToRight('mru-group', 'mru-tab-b')
+        run: ctrl => ctrl.closeViewsToRight('center', 'mru-tab-b')
       }
     ]
   },
@@ -1204,7 +1210,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         id: 'ctab-split',
         label: { ko: '커스텀 탭 우측 분할', en: 'Split Custom Tab Right' },
         tone: 'primary',
-        run: ctrl => ctrl.splitGroup('ctab-stage', 'horizontal')
+        run: ctrl => ctrl.splitGroup('center', 'horizontal')
       }
     ]
   },
@@ -1240,7 +1246,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         id: 'hcm-dup',
         label: { ko: '단일 탭 그룹 분할 복제 테스트', en: 'Split Single-Tab Group' },
         tone: 'primary',
-        run: ctrl => ctrl.splitGroup('hcm-right', 'vertical')
+        run: ctrl => ctrl.splitGroup('right', 'vertical')
       }
     ]
   },
@@ -1331,7 +1337,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
             templateId: 'dyn-template',
             title: `Kernel_${id.slice(-3).toUpperCase()}.wgsl`,
             badge: 'GPU',
-            targetGroupId: 'dyn-stage',
+            targetGroupId: 'center',
             params: { kernel: id, workgroupSize: [64, 1, 1], fp16: true }
           });
         }
@@ -1421,7 +1427,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         label: { ko: '우측 그룹 멀티탭 플로팅 (floatGroup)', en: 'Float Multi-Tab Group' },
         tone: 'primary',
         run: ctrl =>
-          ctrl.floatGroup('flt-tool-dock', {
+          ctrl.floatGroup('right', {
             left: 180,
             top: 70,
             width: 440,
@@ -1479,7 +1485,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         label: { ko: '우측 멀티탭 그룹 OS 팝아웃', en: 'Pop-out Multi-Tab Group' },
         tone: 'teal',
         run: ctrl =>
-          ctrl.popoutGroup('pop-side-group', { width: 620, height: 420 })
+          ctrl.popoutGroup('right', { width: 620, height: 420 })
       }
     ]
   },
@@ -1516,7 +1522,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         id: 'pers-split',
         label: { ko: '에디터 상하 분할 (상태 변경)', en: 'Split Editor Vertically' },
         tone: 'primary',
-        run: ctrl => ctrl.splitGroup('pers-center', 'vertical')
+        run: ctrl => ctrl.splitGroup('center', 'vertical')
       }
     ]
   },
@@ -1553,7 +1559,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         label: { ko: '우측 그룹 플로팅으로 변형', en: 'Float Right Group' },
         tone: 'primary',
         run: ctrl =>
-          ctrl.floatGroup('snap-right', {
+          ctrl.floatGroup('right', {
             left: 160,
             top: 90,
             width: 420,
@@ -1601,7 +1607,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         id: 'tm-mutate',
         label: { ko: '1. 우측 분할 생성', en: '1. Split Center Group' },
         tone: 'primary',
-        run: ctrl => ctrl.splitGroup('tm-center', 'horizontal')
+        run: ctrl => ctrl.splitGroup('center', 'horizontal')
       },
       {
         id: 'tm-undo',
@@ -1734,8 +1740,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
         label: { ko: '전체 분할 균등 정렬', en: 'Equalize Splits' },
         tone: 'primary',
         run: ctrl => {
-          ctrl.equalizeSplit('rsz-root');
-          ctrl.equalizeSplit('rsz-right-col');
+          ctrl.equalizeSplit('root');
+          ctrl.equalizeSplit('right');
         }
       }
     ]

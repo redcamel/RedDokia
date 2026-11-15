@@ -55,7 +55,7 @@ const ZuKeepAliveCanvasPanel: RedDokiaViewMountHandler = (
   container.querySelector('[data-move]')!.addEventListener('click', () => {
     currentProps.controller.dockViewToGroup(
       'zu-keepalive-canvas',
-      'zu-right-group',
+      'right',
       'center'
     );
   });

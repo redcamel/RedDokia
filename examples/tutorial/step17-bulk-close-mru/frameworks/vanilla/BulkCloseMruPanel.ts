@@ -56,7 +56,7 @@ const BulkCloseMruPanel: RedDokiaViewMountHandler = (container, initialProps) =>
     .querySelector('[data-action="other"]')!
     .addEventListener('click', () => {
       currentProps.controller.closeOtherViews(
-        currentProps.groupId ?? 'mru-group',
+        currentProps.groupId ?? 'center',
         currentProps.viewId
       );
     });
@@ -64,7 +64,7 @@ const BulkCloseMruPanel: RedDokiaViewMountHandler = (container, initialProps) =>
     .querySelector('[data-action="right"]')!
     .addEventListener('click', () => {
       currentProps.controller.closeViewsToRight(
-        currentProps.groupId ?? 'mru-group',
+        currentProps.groupId ?? 'center',
         currentProps.viewId
       );
     });
@@ -72,14 +72,14 @@ const BulkCloseMruPanel: RedDokiaViewMountHandler = (container, initialProps) =>
     .querySelector('[data-action="saved"]')!
     .addEventListener('click', () => {
       currentProps.controller.closeSavedViews(
-        currentProps.groupId ?? 'mru-group'
+        currentProps.groupId ?? 'center'
       );
     });
   container
     .querySelector('[data-action="all"]')!
     .addEventListener('click', () => {
       currentProps.controller.closeAllViews(
-        currentProps.groupId ?? 'mru-group'
+        currentProps.groupId ?? 'center'
       );
     });
   container

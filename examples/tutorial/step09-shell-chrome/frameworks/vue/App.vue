@@ -31,7 +31,7 @@ const deploys = ref(1);
           type="button"
           class="rd-panel-btn"
           style="min-height: 30px; padding: 5px 12px"
-          @click="controller.toggleMaximizeGroup('chrome-center')"
+          @click="controller.toggleMaximizeGroup('center')"
         >
           Zen
         </button>

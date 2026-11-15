@@ -13,6 +13,7 @@ import type {
   RedDokiaSplitSchema,
   RedDokiaViewSpec,
   RedDokiaZoneLayoutShorthand,
+  RedDokiaZoneValue,
   SplitNode
 } from './types';
 
@@ -23,167 +24,237 @@ function createUniqueTreeId(prefix: string): string {
   return `${prefix}-${Date.now().toString(36).slice(-4)}-${_treeNodeUidCounter.toString(36)}`;
 }
 
+function hasZoneValueContent(spec: RedDokiaZoneValue | undefined): boolean {
+  if (!spec) return false;
+  if (Array.isArray(spec)) return spec.length > 0;
+  if ('children' in spec && Array.isArray(spec.children)) {
+    return spec.children.length > 0;
+  }
+  const g = spec as RedDokiaGroupSchema;
+  return Array.isArray(g.views) && g.views.length > 0;
+}
+
+function extractZoneExplicitSize(
+  spec: RedDokiaZoneValue | undefined
+): number | undefined {
+  if (!spec || Array.isArray(spec)) return undefined;
+  return spec.size ?? spec.weight;
+}
+
+function buildZoneNodeSchema(
+  spec: RedDokiaZoneValue | undefined,
+  defaults: {
+    id: string;
+    role: GroupRole;
+    edgeSlot?: EdgeSlot;
+    centerStage?: boolean;
+    size: number;
+    minSize?: number;
+  }
+): RedDokiaLayoutNodeSchema {
+  if (!spec || Array.isArray(spec)) {
+    const views = Array.isArray(spec) ? spec.slice() : [];
+    return {
+      type: 'group',
+      id: defaults.id,
+      role: defaults.role,
+      edgeSlot: defaults.edgeSlot,
+      centerStage: defaults.centerStage,
+      size: defaults.size,
+      minSize: defaults.minSize,
+      views,
+      activeViewId: views[0] || null,
+    };
+  }
+
+  if ('children' in spec && Array.isArray(spec.children)) {
+    return {
+      ...spec,
+      id: spec.id ?? defaults.id,
+      size: spec.size ?? spec.weight ?? defaults.size,
+      minSize: spec.minSize ?? defaults.minSize,
+      centerStage:
+        spec.centerStage !== undefined
+          ? spec.centerStage
+          : defaults.centerStage,
+    };
+  }
+
+  const g = spec as RedDokiaGroupSchema;
+  const views = Array.isArray(g.views) ? g.views.slice() : [];
+  return {
+    ...g,
+    type: 'group',
+    id: g.id ?? defaults.id,
+    role: g.role ?? defaults.role,
+    edgeSlot: g.edgeSlot !== undefined ? g.edgeSlot : defaults.edgeSlot,
+    centerStage:
+      g.centerStage !== undefined ? g.centerStage : defaults.centerStage,
+    size: g.size ?? g.weight ?? defaults.size,
+    minSize: g.minSize ?? defaults.minSize,
+    views,
+    activeViewId:
+      g.activeViewId !== undefined
+        ? g.activeViewId
+        : g.activeView !== undefined
+          ? g.activeView
+          : views[0] || null,
+  };
+}
+
 /**
- * Expands a flat {@link RedDokiaZoneLayoutShorthand} object (`{ left, center, right, bottom }`) into a standard `RedDokiaSplitSchema` tree.
- * @ko 평면 영역 축약 객체(`{ left, center, right, bottom }`)를 표준 `RedDokiaSplitSchema` 트리로 확장합니다.
+ * Expands a flat {@link RedDokiaZoneLayoutShorthand} object (`{ left, leftBottom, center, right, rightBottom, bottom }`) into a standard `RedDokiaSplitSchema` tree.
+ * @ko 평면 영역 스키마 객체(`{ left, leftBottom, center, right, rightBottom, bottom }`)를 표준 `RedDokiaSplitSchema` 트리로 확장합니다.
  */
 export function expandZoneLayoutShorthand(
   zone: RedDokiaZoneLayoutShorthand
 ): RedDokiaSplitSchema {
-  const leftTopViews = zone.left ?? [];
-  const leftBottomViews = zone.leftBottom ?? [];
-  const centerViews = zone.center ?? [];
-  const rightTopViews = zone.right ?? [];
-  const rightBottomViews = zone.rightBottom ?? [];
-  const bottomViews = zone.bottom ?? [];
+  const hasLeftTop = hasZoneValueContent(zone.left);
+  const hasLeftBottom = hasZoneValueContent(zone.leftBottom);
+  const hasLeft = hasLeftTop || hasLeftBottom;
 
-  const hasLeft = leftTopViews.length > 0 || leftBottomViews.length > 0;
-  const hasRight = rightTopViews.length > 0 || rightBottomViews.length > 0;
-  const hasBottom = bottomViews.length > 0;
+  const hasRightTop = hasZoneValueContent(zone.right);
+  const hasRightBottom = hasZoneValueContent(zone.rightBottom);
+  const hasRight = hasRightTop || hasRightBottom;
 
-  const leftSize = hasLeft ? 220 : 0;
-  const rightSize = hasRight ? 240 : 0;
-  const centerSize = Math.max(200, 1000 - leftSize - rightSize);
+  const hasBottom = hasZoneValueContent(zone.bottom);
+  const omitCenter =
+    zone.center === undefined && hasLeft && hasRight && !hasBottom;
+
+  const explicitLeftSize =
+    extractZoneExplicitSize(zone.left) ??
+    extractZoneExplicitSize(zone.leftBottom);
+  const explicitRightSize =
+    extractZoneExplicitSize(zone.right) ??
+    extractZoneExplicitSize(zone.rightBottom);
+
+  const leftSize = hasLeft
+    ? (explicitLeftSize ?? (omitCenter ? 500 : 220))
+    : 0;
+  const rightSize = hasRight
+    ? (explicitRightSize ?? (omitCenter ? 500 : 240))
+    : 0;
+  const explicitCenterSize = extractZoneExplicitSize(zone.center);
+  const centerSize =
+    explicitCenterSize ?? Math.max(200, 1000 - leftSize - rightSize);
 
   const rootChildren: RedDokiaLayoutNodeSchema[] = [];
 
   if (hasLeft) {
-    if (leftTopViews.length > 0 && leftBottomViews.length > 0) {
+    if (hasLeftTop && hasLeftBottom) {
       rootChildren.push({
         type: 'col',
         id: 'split-left',
         size: leftSize,
         minSize: 180,
         children: [
-          {
-            type: 'group',
+          buildZoneNodeSchema(zone.left, {
             id: 'group-left-top',
             role: 'tool',
             edgeSlot: 'left-top',
             size: 500,
-            views: leftTopViews.slice(),
-            activeViewId: leftTopViews[0] || null,
-          },
-          {
-            type: 'group',
+          }),
+          buildZoneNodeSchema(zone.leftBottom, {
             id: 'group-left-bottom',
             role: 'tool',
             edgeSlot: 'left-bottom',
             size: 500,
-            views: leftBottomViews.slice(),
-            activeViewId: leftBottomViews[0] || null,
-          },
+          }),
         ],
       });
-    } else if (leftTopViews.length > 0) {
-      rootChildren.push({
-        type: 'group',
-        id: 'group-left-top',
-        role: 'tool',
-        edgeSlot: 'left-top',
-        size: leftSize,
-        minSize: 180,
-        views: leftTopViews.slice(),
-        activeViewId: leftTopViews[0] || null,
-      });
+    } else if (hasLeftTop) {
+      rootChildren.push(
+        buildZoneNodeSchema(zone.left, {
+          id: 'group-left-top',
+          role: 'tool',
+          edgeSlot: 'left-top',
+          size: leftSize,
+          minSize: 180,
+        })
+      );
     } else {
-      rootChildren.push({
-        type: 'group',
-        id: 'group-left-bottom',
-        role: 'tool',
-        edgeSlot: 'left-bottom',
-        size: leftSize,
-        minSize: 180,
-        views: leftBottomViews.slice(),
-        activeViewId: leftBottomViews[0] || null,
-      });
+      rootChildren.push(
+        buildZoneNodeSchema(zone.leftBottom, {
+          id: 'group-left-bottom',
+          role: 'tool',
+          edgeSlot: 'left-bottom',
+          size: leftSize,
+          minSize: 180,
+        })
+      );
     }
   }
 
-  const centerDocGroup: RedDokiaGroupSchema = {
-    type: 'group',
-    id: 'group-editor-1',
-    role: 'document',
-    centerStage: true,
-    size: hasBottom ? 720 : centerSize,
-    views: centerViews.slice(),
-    activeViewId: centerViews[0] || null,
-  };
-
-  if (hasBottom) {
-    rootChildren.push({
-      type: 'col',
-      id: 'split-center',
+  if (!omitCenter) {
+    const centerNode = buildZoneNodeSchema(zone.center, {
+      id: 'group-editor-1',
+      role: 'document',
       centerStage: true,
-      size: centerSize,
-      children: [
-        centerDocGroup,
-        {
-          type: 'group',
-          id: 'group-bottom',
-          role: 'tool',
-          edgeSlot: 'bottom',
-          size: 280,
-          minSize: 120,
-          views: bottomViews.slice(),
-          activeViewId: bottomViews[0] || null,
-        },
-      ],
+      size: hasBottom ? 720 : centerSize,
     });
-  } else {
-    rootChildren.push(centerDocGroup);
+
+    if (hasBottom) {
+      const bottomNode = buildZoneNodeSchema(zone.bottom, {
+        id: 'group-bottom',
+        role: 'tool',
+        edgeSlot: 'bottom',
+        size: 280,
+        minSize: 120,
+      });
+      rootChildren.push({
+        type: 'col',
+        id: 'split-center',
+        centerStage: true,
+        size: centerSize,
+        children: [centerNode, bottomNode],
+      });
+    } else {
+      rootChildren.push(centerNode);
+    }
   }
 
   if (hasRight) {
-    if (rightTopViews.length > 0 && rightBottomViews.length > 0) {
+    if (hasRightTop && hasRightBottom) {
       rootChildren.push({
         type: 'col',
         id: 'split-right',
         size: rightSize,
         minSize: 180,
         children: [
-          {
-            type: 'group',
+          buildZoneNodeSchema(zone.right, {
             id: 'group-right-top',
             role: 'tool',
             edgeSlot: 'right-top',
             size: 500,
-            views: rightTopViews.slice(),
-            activeViewId: rightTopViews[0] || null,
-          },
-          {
-            type: 'group',
+          }),
+          buildZoneNodeSchema(zone.rightBottom, {
             id: 'group-right-bottom',
             role: 'tool',
             edgeSlot: 'right-bottom',
             size: 500,
-            views: rightBottomViews.slice(),
-            activeViewId: rightBottomViews[0] || null,
-          },
+          }),
         ],
       });
-    } else if (rightTopViews.length > 0) {
-      rootChildren.push({
-        type: 'group',
-        id: 'group-right-top',
-        role: 'tool',
-        edgeSlot: 'right-top',
-        size: rightSize,
-        minSize: 180,
-        views: rightTopViews.slice(),
-        activeViewId: rightTopViews[0] || null,
-      });
+    } else if (hasRightTop) {
+      rootChildren.push(
+        buildZoneNodeSchema(zone.right, {
+          id: 'group-right-top',
+          role: 'tool',
+          edgeSlot: 'right-top',
+          size: rightSize,
+          minSize: 180,
+        })
+      );
     } else {
-      rootChildren.push({
-        type: 'group',
-        id: 'group-right-bottom',
-        role: 'tool',
-        edgeSlot: 'right-bottom',
-        size: rightSize,
-        minSize: 180,
-        views: rightBottomViews.slice(),
-        activeViewId: rightBottomViews[0] || null,
-      });
+      rootChildren.push(
+        buildZoneNodeSchema(zone.rightBottom, {
+          id: 'group-right-bottom',
+          role: 'tool',
+          edgeSlot: 'right-bottom',
+          size: rightSize,
+          minSize: 180,
+        })
+      );
     }
   }
 
@@ -340,8 +411,8 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
 
   // Guarantee a protected CenterRootGroup when the schema omits explicit centerStage flags
   if (!assignedCenterRoot) {
-    function markFirstDocGroup(node: LayoutNode): boolean {
-      if (node.type === 'group' && !node.edgeSlot) {
+    function markFirstDocGroup(node: LayoutNode, allowEdgeFallback: boolean): boolean {
+      if (node.type === 'group' && (allowEdgeFallback || !node.edgeSlot)) {
         node.isCenterRootGroup = true;
         node.emptyBehavior = 'keep';
         if (!node.id || node.id === 'group-1') node.id = 'group-editor-1';
@@ -349,7 +420,7 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
       }
       if (node.type === 'split') {
         for (let i = 0; i < node.children.length; i++) {
-          if (markFirstDocGroup(node.children[i])) {
+          if (markFirstDocGroup(node.children[i], allowEdgeFallback)) {
             if (node.children[i].type === 'group') {
               node.isCenterStage = true;
             }
@@ -359,10 +430,119 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
       }
       return false;
     }
-    markFirstDocGroup(root);
+    if (!markFirstDocGroup(root, false)) {
+      markFirstDocGroup(root, true);
+    }
   }
 
   return root;
+}
+
+/**
+ * Resolves a group identifier or zone alias (`'left'`, `'leftBottom'`, `'center'`, `'right'`, `'rightBottom'`, `'bottom'`) to an actual `GroupNode.id` in `root`.
+ * @ko 그룹 ID 또는 영역 별칭(`'left'`, `'leftBottom'`, `'center'`, `'right'`, `'rightBottom'`, `'bottom'`)을 트리 내 실제 `GroupNode.id`로 해석합니다.
+ */
+export function resolveGroupIdInTree(
+  root: LayoutNode,
+  groupIdOrAlias: string
+): string {
+  if (!groupIdOrAlias) return groupIdOrAlias;
+
+  let exactMatch = false;
+  let centerGroup: GroupNode | null = null;
+  let leftTopGroup: GroupNode | null = null;
+  let leftBottomGroup: GroupNode | null = null;
+  let rightTopGroup: GroupNode | null = null;
+  let rightBottomGroup: GroupNode | null = null;
+  let bottomGroup: GroupNode | null = null;
+  const allGroups: GroupNode[] = [];
+
+  function scan(n: LayoutNode) {
+    if (n.type === 'group') {
+      allGroups.push(n);
+      if (n.id === groupIdOrAlias) exactMatch = true;
+      if (n.isCenterRootGroup && !centerGroup) centerGroup = n;
+      if (n.edgeSlot === 'left-top' && !leftTopGroup) leftTopGroup = n;
+      else if (n.edgeSlot === 'left-bottom' && !leftBottomGroup)
+        leftBottomGroup = n;
+      else if (n.edgeSlot === 'right-top' && !rightTopGroup) rightTopGroup = n;
+      else if (n.edgeSlot === 'right-bottom' && !rightBottomGroup)
+        rightBottomGroup = n;
+      else if (n.edgeSlot === 'bottom' && !bottomGroup) bottomGroup = n;
+    } else {
+      for (let i = 0; i < n.children.length; i++) {
+        scan(n.children[i]);
+      }
+    }
+  }
+
+  scan(root);
+  if (exactMatch) return groupIdOrAlias;
+
+  switch (groupIdOrAlias) {
+    case 'left':
+    case 'left-top':
+      return (leftTopGroup as GroupNode | null)?.id ?? allGroups[0]?.id ?? groupIdOrAlias;
+    case 'leftBottom':
+    case 'left-bottom':
+      return (leftBottomGroup as GroupNode | null)?.id ?? groupIdOrAlias;
+    case 'center':
+      return (centerGroup as GroupNode | null)?.id ?? allGroups[0]?.id ?? groupIdOrAlias;
+    case 'right':
+    case 'right-top':
+      return (
+        (rightTopGroup as GroupNode | null)?.id ??
+        allGroups[allGroups.length - 1]?.id ??
+        groupIdOrAlias
+      );
+    case 'rightBottom':
+    case 'right-bottom':
+      return (rightBottomGroup as GroupNode | null)?.id ?? groupIdOrAlias;
+    case 'bottom':
+      return (bottomGroup as GroupNode | null)?.id ?? groupIdOrAlias;
+    default:
+      return groupIdOrAlias;
+  }
+}
+
+/**
+ * Resolves a split identifier or zone alias (`'root'`, `'left'`, `'center'`, `'right'`) to an actual `SplitNode.id` in `root`.
+ * @ko 분할 노드 ID 또는 영역 별칭(`'root'`, `'left'`, `'center'`, `'right'`)을 트리 내 실제 `SplitNode.id`로 해석합니다.
+ */
+export function resolveSplitIdInTree(
+  root: SplitNode,
+  splitIdOrAlias: string
+): string {
+  if (!splitIdOrAlias) return splitIdOrAlias;
+  if (splitIdOrAlias === 'root') return root.id;
+
+  let exactMatch = false;
+  function checkExact(n: LayoutNode) {
+    if (n.type === 'split') {
+      if (n.id === splitIdOrAlias) exactMatch = true;
+      for (let i = 0; i < n.children.length; i++) {
+        checkExact(n.children[i]);
+      }
+    }
+  }
+  checkExact(root);
+  if (exactMatch) return splitIdOrAlias;
+
+  const scanned = scanEdgeGroups(root);
+  if (splitIdOrAlias === 'left') {
+    if (scanned.leftCol) return scanned.leftCol.id;
+    if (root.children[0]?.type === 'split') return root.children[0].id;
+  } else if (splitIdOrAlias === 'right') {
+    if (scanned.rightCol) return scanned.rightCol.id;
+    const last = root.children[root.children.length - 1];
+    if (last?.type === 'split') return last.id;
+  } else if (splitIdOrAlias === 'center') {
+    for (let i = 0; i < root.children.length; i++) {
+      const c = root.children[i];
+      if (c.type === 'split' && c.isCenterStage) return c.id;
+    }
+  }
+  return splitIdOrAlias;
 }
 
 /**
@@ -626,11 +806,11 @@ export function normalizeTree(
       };
     }
     if (node.views.length === 0) {
-      if (node.edgeSlot) {
-        return { ...node, collapsed: true, activeViewId: null };
-      }
       if (node.emptyBehavior === 'prune' && !isRoot) {
         return null;
+      }
+      if (node.edgeSlot) {
+        return { ...node, collapsed: true, activeViewId: null };
       }
     }
     const validActive =
@@ -725,10 +905,15 @@ export function normalizeTree(
  * @ko @returns 접힘 상태가 갱신된 복제 루트 분할 노드.
  */
 export function toggleNodeCollapseInTree(root: SplitNode, targetId: string): SplitNode {
+  const grpResolved = resolveGroupIdInTree(root, targetId);
+  const resolvedTargetId =
+    grpResolved !== targetId
+      ? grpResolved
+      : resolveSplitIdInTree(root, targetId);
   const clone = cloneLayoutTree(root);
 
   function walk(node: LayoutNode, parentSplit: SplitNode | null = null): boolean {
-    if (node.id === targetId) {
+    if (node.id === resolvedTargetId) {
       if (
         (node.type === 'group' && node.isCenterRootGroup) ||
         (node.type === 'split' && node.isCenterStage)
@@ -814,10 +999,11 @@ export function activateOrToggleEdgeViewInTree(
   groupId: string,
   viewId: string
 ): SplitNode {
+  const resolvedGroupId = resolveGroupIdInTree(root, groupId);
   const clone = cloneLayoutTree(root);
 
   function walk(node: LayoutNode, parentSplit: SplitNode | null = null): boolean {
-    if (node.type === 'group' && node.id === groupId) {
+    if (node.type === 'group' && node.id === resolvedGroupId) {
       if (!node.views.includes(viewId)) return true;
       const isCurrentlyCollapsed =
         Boolean(node.collapsed) || Boolean(parentSplit?.collapsed);
@@ -877,6 +1063,9 @@ export function openViewInDocumentGroupInTree(
   activeGroupId: string | null;
   replacedViewId?: string | null;
 } {
+  const resolvedPreferredGroupId = preferredGroupId
+    ? resolveGroupIdInTree(root, preferredGroupId)
+    : undefined;
   const clone = cloneLayoutTree(root);
   let existingGroup: GroupNode | null = null;
   let existingParent: SplitNode | null = null;
@@ -890,7 +1079,7 @@ export function openViewInDocumentGroupInTree(
         existingGroup = node;
         existingParent = parent;
       }
-      if (preferredGroupId && node.id === preferredGroupId) {
+      if (resolvedPreferredGroupId && node.id === resolvedPreferredGroupId) {
         preferredGroup = node;
         preferredParent = parent;
       }
@@ -1052,10 +1241,11 @@ export function closeOtherViewsInGroupInTree(
   fallbackFactory?: () => SplitNode,
   protectedViewIds?: ReadonlySet<string>
 ): SplitNode {
+  const resolvedGroupId = resolveGroupIdInTree(root, groupId);
   const clone = cloneLayoutTree(root);
 
   function walk(node: LayoutNode): boolean {
-    if (node.type === 'group' && node.id === groupId) {
+    if (node.type === 'group' && node.id === resolvedGroupId) {
       if (node.views.includes(keepViewId)) {
         const nextViews: string[] = [];
         for (let i = 0; i < node.views.length; i++) {
@@ -1108,10 +1298,11 @@ export function closeViewsToRightInGroupInTree(
   protectedViewIds?: ReadonlySet<string>,
   mruViewIds?: readonly string[]
 ): SplitNode {
+  const resolvedGroupId = resolveGroupIdInTree(root, groupId);
   const clone = cloneLayoutTree(root);
 
   function walk(node: LayoutNode): boolean {
-    if (node.type === 'group' && node.id === groupId) {
+    if (node.type === 'group' && node.id === resolvedGroupId) {
       const pivotIdx = node.views.indexOf(pivotViewId);
       if (pivotIdx !== -1) {
         const nextViews: string[] = [];
@@ -1169,10 +1360,11 @@ export function closeSavedViewsInGroupInTree(
   keepViewIds?: ReadonlySet<string>,
   mruViewIds?: readonly string[]
 ): SplitNode {
+  const resolvedGroupId = resolveGroupIdInTree(root, groupId);
   const clone = cloneLayoutTree(root);
 
   function walk(node: LayoutNode): boolean {
-    if (node.type === 'group' && node.id === groupId) {
+    if (node.type === 'group' && node.id === resolvedGroupId) {
       const nextViews: string[] = [];
       for (let i = 0; i < node.views.length; i++) {
         const vId = node.views[i];
@@ -1262,6 +1454,7 @@ export function dockViewToTargetInTree(
   defaultRole: GroupRole = 'any',
   fallbackFactory?: () => SplitNode
 ): { rootGrid: SplitNode; activeGroupId: string } {
+  targetGroupId = resolveGroupIdInTree(root, targetGroupId);
   const clone = cloneLayoutTree(root);
 
   function removeView(node: LayoutNode) {
@@ -1436,7 +1629,7 @@ export function dockViewToEdgeSlotInTree(
         cachedSize: slot === 'bottom' ? 210 : 250,
         collapsed: false,
         role: 'tool',
-        emptyBehavior: 'prune',
+        emptyBehavior: 'keep',
         edgeSlot: slot,
         constraints: {
           minSize: slot === 'bottom' ? 110 : 160,
@@ -1722,6 +1915,7 @@ export function reorderGroupViewInTree(
   fallbackFactory?: () => SplitNode,
   pinnedViewIds?: ReadonlySet<string>
 ): SplitNode {
+  targetGroupId = resolveGroupIdInTree(root, targetGroupId);
   const clone = cloneLayoutTree(root);
 
   function removeExisting(node: LayoutNode) {
@@ -1791,6 +1985,7 @@ export function reorderGroupViewInTree(
  * @ko @returns 자식 비율이 균등화된 복제 루트 분할 노드.
  */
 export function equalizeSplitChildrenInTree(root: SplitNode, splitId: string): SplitNode {
+  splitId = resolveSplitIdInTree(root, splitId);
   const clone = cloneLayoutTree(root);
 
   function walk(node: LayoutNode): boolean {
@@ -1971,6 +2166,8 @@ export function swapGroupsInTree(
   sourceGroupId: string,
   targetGroupId: string
 ): SplitNode {
+  sourceGroupId = resolveGroupIdInTree(root, sourceGroupId);
+  targetGroupId = resolveGroupIdInTree(root, targetGroupId);
   if (!sourceGroupId || !targetGroupId || sourceGroupId === targetGroupId) {
     return root;
   }
@@ -2033,6 +2230,8 @@ export function dockGroupToTargetInTree(
   zone: DockZone,
   fallbackFactory?: () => SplitNode
 ): { rootGrid: SplitNode; activeGroupId: string } {
+  sourceGroupId = resolveGroupIdInTree(root, sourceGroupId);
+  targetGroupId = resolveGroupIdInTree(root, targetGroupId);
   if (!sourceGroupId || !targetGroupId || sourceGroupId === targetGroupId) {
     return { rootGrid: root, activeGroupId: targetGroupId || sourceGroupId };
   }
@@ -2142,6 +2341,7 @@ export function dockGroupToRootEdgeInTree(
   zone: Exclude<DockZone, 'center'>,
   fallbackFactory?: () => SplitNode
 ): { rootGrid: SplitNode; activeGroupId: string } {
+  sourceGroupId = resolveGroupIdInTree(root, sourceGroupId);
   const clone = cloneLayoutTree(root);
   let extractedViews: string[] = [];
   let extractedActive: string | null = null;
@@ -2248,6 +2448,7 @@ export function extractGroupViewsForFloatingInTree(
   extractedViews: string[];
   extractedActiveViewId: string | null;
 } {
+  groupId = resolveGroupIdInTree(root, groupId);
   const clone = cloneLayoutTree(root);
   let extractedViews: string[] = [];
   let extractedActiveViewId: string | null = null;

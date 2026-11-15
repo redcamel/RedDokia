@@ -42,7 +42,7 @@ onUnmounted(() => {
       <button
         type="button"
         class="rd-panel-btn"
-        @click="controller.dockViewToGroup('zu-keepalive-canvas', 'zu-right-group', 'center')"
+        @click="controller.dockViewToGroup('zu-keepalive-canvas', 'right', 'center')"
       >
         Move Right
       </button>

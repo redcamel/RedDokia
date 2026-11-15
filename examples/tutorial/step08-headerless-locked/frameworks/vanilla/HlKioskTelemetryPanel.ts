@@ -7,9 +7,9 @@ import '../../../panelStyles.css';
  */
 const HlKioskTelemetryPanel: RedDokiaViewMountHandler = (
   container,
-  { width, height, geometry }
+  { width, height, groupId, geometry }
 ) => {
-  const locked = Boolean(geometry.groupRects['hl-kiosk-group']?.node?.locked);
+  const locked = Boolean(geometry.groupRects[groupId]?.node?.locked);
 
   container.innerHTML = `
     <div class="rd-panel-root rd-panel-root--between rd-panel-root--alt">
@@ -30,10 +30,8 @@ const HlKioskTelemetryPanel: RedDokiaViewMountHandler = (
   const sizeEl = container.querySelector('[data-size]')!;
 
   return {
-    update: ({ width: w, height: h, geometry: nextGeo }) => {
-      const isLocked = Boolean(
-        nextGeo.groupRects['hl-kiosk-group']?.node?.locked
-      );
+    update: ({ width: w, height: h, groupId: gid, geometry: nextGeo }) => {
+      const isLocked = Boolean(nextGeo.groupRects[gid]?.node?.locked);
       lockBadgeEl.textContent = isLocked ? 'LOCKED' : 'UNLOCKED';
       sizeEl.textContent = `${Math.round(w)} × ${Math.round(h)}px`;
     },

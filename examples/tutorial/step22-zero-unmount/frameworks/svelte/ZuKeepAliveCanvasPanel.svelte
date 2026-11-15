@@ -39,7 +39,7 @@
     <button
       type="button"
       class="rd-panel-btn"
-      onclick={() => controller.dockViewToGroup('zu-keepalive-canvas', 'zu-right-group', 'center')}
+      onclick={() => controller.dockViewToGroup('zu-keepalive-canvas', 'right', 'center')}
     >
       Move Right
     </button>

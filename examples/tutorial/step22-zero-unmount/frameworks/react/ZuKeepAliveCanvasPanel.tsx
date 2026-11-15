@@ -60,7 +60,7 @@ export default function ZuKeepAliveCanvasPanel({
           onClick={() =>
             controller.dockViewToGroup(
               'zu-keepalive-canvas',
-              'zu-right-group',
+              'right',
               'center'
             )
           }

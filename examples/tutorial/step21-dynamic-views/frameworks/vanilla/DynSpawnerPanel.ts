@@ -57,7 +57,7 @@ const DynSpawnerPanel: RedDokiaViewMountHandler = (container, initialProps) => {
       title: `Inspector #${n}`,
       badge: `P${n}`,
       renamable: true,
-      targetGroupId: 'dyn-stage',
+      targetGroupId: 'center',
       params: { instanceId: n, mode: 'templateId', lod: n % 4 },
     });
     syncDom(currentProps);
@@ -77,7 +77,7 @@ const DynSpawnerPanel: RedDokiaViewMountHandler = (container, initialProps) => {
         renamable: true,
         params: { instanceId: n, mode: 'registerView', sampleRate: 60 * n },
       },
-      { open: true, targetGroupId: 'dyn-stage' }
+      { open: true, targetGroupId: 'center' }
     );
     syncDom(currentProps);
   });

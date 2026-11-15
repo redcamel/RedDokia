@@ -10,14 +10,14 @@
 <div class="rd-panel-root">
   <strong class="rd-panel-subheading">Sandbox A</strong>
   <!--
-    [EN] Split 'snap-right' vertically to mutate the layout tree
-    [KO] 레이아웃 트리를 변경하기 위해 'snap-right' 그룹을 수직 분할
+    [EN] Split 'right' vertically to mutate the layout tree
+    [KO] 레이아웃 트리를 변경하기 위해 'right' 그룹을 수직 분할
   -->
   <button
     type="button"
     class="rd-panel-btn"
     style="align-self: flex-start"
-    onclick={() => controller.splitGroup('snap-right', 'vertical')}
+    onclick={() => controller.splitGroup('right', 'vertical')}
   >
     Split Vertical
   </button>

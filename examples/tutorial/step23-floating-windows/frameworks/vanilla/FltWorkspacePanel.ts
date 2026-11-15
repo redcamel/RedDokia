@@ -28,7 +28,7 @@ const FltWorkspacePanel: RedDokiaViewMountHandler = (
           floatView('flt-inspector-a')
         </button>
         <button type="button" class="rd-panel-btn" data-float-group>
-          floatGroup('flt-tool-dock')
+          floatGroup('right')
         </button>
       </div>
       <div data-floating-list style="display:flex;flex-direction:column;gap:10px;"></div>
@@ -51,7 +51,7 @@ const FltWorkspacePanel: RedDokiaViewMountHandler = (
   container
     .querySelector('[data-float-group]')!
     .addEventListener('click', () => {
-      currentProps.controller.floatGroup('flt-tool-dock', {
+      currentProps.controller.floatGroup('right', {
         left: 90,
         top: 70,
         width: 360,

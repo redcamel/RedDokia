@@ -8,10 +8,10 @@ import '../../../panelStyles.css';
 const props = defineProps<RedDokiaViewRenderProps>();
 
 const showHeader = computed(
-  () => props.geometry.groupRects['hl-kiosk-group']?.node?.showHeader !== false
+  () => props.geometry.groupRects['group-right-top']?.node?.showHeader !== false
 );
 const locked = computed(() =>
-  Boolean(props.geometry.groupRects['hl-kiosk-group']?.node?.locked)
+  Boolean(props.geometry.groupRects['group-right-top']?.node?.locked)
 );
 </script>
 
@@ -31,14 +31,14 @@ const locked = computed(() =>
       <button
         type="button"
         class="rd-panel-btn rd-panel-btn--mono"
-        @click="controller.setGroupOptions('hl-kiosk-group', { showHeader: !showHeader })"
+        @click="controller.setGroupOptions('right', { showHeader: !showHeader })"
       >
         showHeader: {{ String(showHeader) }}
       </button>
       <button
         type="button"
         class="rd-panel-btn rd-panel-btn--mono"
-        @click="controller.setGroupOptions('hl-kiosk-group', { locked: !locked })"
+        @click="controller.setGroupOptions('right', { locked: !locked })"
       >
         locked: {{ String(locked) }}
       </button>

@@ -22,7 +22,7 @@
       type="button"
       class="rd-panel-btn"
       style="min-height: 30px; padding: 5px 12px"
-      onclick={() => controller.toggleMaximizeGroup('chrome-center')}
+      onclick={() => controller.toggleMaximizeGroup('center')}
     >
       Zen
     </button>

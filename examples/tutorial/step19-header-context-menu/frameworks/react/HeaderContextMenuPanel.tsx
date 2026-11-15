@@ -68,7 +68,7 @@ export default function HeaderContextMenuPanel({
         </div>
         <div>
           3. Click the Split icon on a single-tab group like{' '}
-          <code className="rd-panel-inline-code">hcm-right</code> to trigger{' '}
+          <code className="rd-panel-inline-code">right</code> to trigger{' '}
           <code className="rd-panel-inline-code">onDuplicateView</code>.
         </div>
       </div>

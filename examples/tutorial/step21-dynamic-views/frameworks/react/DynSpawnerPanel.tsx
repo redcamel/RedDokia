@@ -52,13 +52,13 @@ export default function DynSpawnerPanel({
       title: `Inspector #${n}`,
       badge: `P${n}`,
       renamable: true,
-      targetGroupId: 'dyn-stage',
+      targetGroupId: 'center',
       params: { instanceId: n, mode: 'templateId', lod: n % 4 },
     });
   };
 
-  // [EN] Register a full runtime view schema and open it immediately in `dyn-stage`
-  // [KO] 런타임 뷰 스키마를 동적 등록(`registerView`)하고 `dyn-stage` 그룹에 즉시 오픈
+  // [EN] Register a full runtime view schema and open it immediately in `center`
+  // [KO] 런타임 뷰 스키마를 동적 등록(`registerView`)하고 `center` 그룹에 즉시 오픈
   const registerDynamicSchema = () => {
     const n = seq;
     setSeq(n + 1);
@@ -71,7 +71,7 @@ export default function DynSpawnerPanel({
         renamable: true,
         params: { instanceId: n, mode: 'registerView', sampleRate: 60 * n },
       },
-      { open: true, targetGroupId: 'dyn-stage' }
+      { open: true, targetGroupId: 'center' }
     );
   };
 

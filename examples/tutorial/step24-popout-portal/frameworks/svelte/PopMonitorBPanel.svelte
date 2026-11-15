@@ -11,7 +11,7 @@
   <strong class="rd-panel-subheading">Monitor B · Secondary Feed</strong>
   <div class="rd-panel-body">
     Included when
-    <code class="rd-panel-inline-code">popoutGroup('pop-side-group')</code>
+    <code class="rd-panel-inline-code">popoutGroup('right')</code>
     launches a multi-tab OS popout window.
   </div>
 </div>

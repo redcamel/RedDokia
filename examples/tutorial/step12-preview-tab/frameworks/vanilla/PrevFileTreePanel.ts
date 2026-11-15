@@ -41,7 +41,7 @@ const PrevFileTreePanel: RedDokiaViewMountHandler = (
     // [KO] 단일 클릭 시 이탤릭체 임시 프리뷰 탭 슬롯을 재사용하여 열기
     btn.addEventListener('click', () => {
       controller.openView(fileId, {
-        targetGroupId: 'prev-editor-stage',
+        targetGroupId: 'center',
         preview: true,
       });
     });
@@ -49,7 +49,7 @@ const PrevFileTreePanel: RedDokiaViewMountHandler = (
     // [KO] 더블 클릭 시 해당 뷰를 영구 탭으로 즉시 승격
     btn.addEventListener('dblclick', () => {
       controller.openView(fileId, {
-        targetGroupId: 'prev-editor-stage',
+        targetGroupId: 'center',
         preview: false,
       });
       controller.promotePreviewView(fileId);

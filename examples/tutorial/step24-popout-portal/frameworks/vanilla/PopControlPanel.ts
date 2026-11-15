@@ -26,7 +26,7 @@ const PopControlPanel: RedDokiaViewMountHandler = (container, { controller }) =>
         popoutView('pop-monitor-a', { width: 540, height: 380 })
       </button>
       <button type="button" style="${BTN_STYLE}" data-pop-group>
-        popoutGroup('pop-side-group', { width: 620, height: 420 })
+        popoutGroup('right', { width: 620, height: 420 })
       </button>
       <button type="button" style="${BTN_STYLE}" data-dock-back>
         dockBackPopoutView('pop-monitor-a')
@@ -44,10 +44,10 @@ const PopControlPanel: RedDokiaViewMountHandler = (container, { controller }) =>
     readoutEl.textContent = formatPopoutIds();
   });
 
-  // [EN] Pop out all tabs in 'pop-side-group' into a multi-tab OS window
-  // [KO] 'pop-side-group'의 모든 탭을 다중 탭 OS 창으로 팝아웃
+  // [EN] Pop out all tabs in 'right' into a multi-tab OS window
+  // [KO] 'right'의 모든 탭을 다중 탭 OS 창으로 팝아웃
   container.querySelector('[data-pop-group]')!.addEventListener('click', () => {
-    controller.popoutGroup('pop-side-group', { width: 620, height: 420 });
+    controller.popoutGroup('right', { width: 620, height: 420 });
     readoutEl.textContent = formatPopoutIds();
   });
 

@@ -58,7 +58,7 @@ export default function FltWorkspacePanel({
           type="button"
           className="rd-panel-btn"
           onClick={() =>
-            controller.floatGroup('flt-tool-dock', {
+            controller.floatGroup('right', {
               left: 90,
               top: 70,
               width: 360,
@@ -66,7 +66,7 @@ export default function FltWorkspacePanel({
             })
           }
         >
-          floatGroup(&apos;flt-tool-dock&apos;)
+          floatGroup(&apos;right&apos;)
         </button>
       </div>
 

@@ -27,7 +27,7 @@
       2. Right-click any tab to run <strong style="color: var(--rd-text-main)">[VERIFIED] Tag</strong> or <strong style="color: var(--rd-text-main)">Duplicate Right</strong> (<code class="rd-panel-inline-code">getTabContextMenuItems</code>).
     </div>
     <div>
-      3. Click the Split icon on a single-tab group like <code class="rd-panel-inline-code">hcm-right</code> to trigger <code class="rd-panel-inline-code">onDuplicateView</code>.
+      3. Click the Split icon on a single-tab group like <code class="rd-panel-inline-code">right</code> to trigger <code class="rd-panel-inline-code">onDuplicateView</code>.
     </div>
   </div>
 

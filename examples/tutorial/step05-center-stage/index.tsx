@@ -122,7 +122,7 @@ const renderEmptyCenterDom = (
   emptyContainer
     .querySelector('[data-reopen]')!
     .addEventListener('click', () => {
-      controller.openView('cs-doc-1', 'cs-main-stage');
+      controller.openView('cs-doc-1', 'center');
     });
   emptyContainer
     .querySelector('[data-reset]')!
@@ -251,7 +251,7 @@ export function Step05CenterStageExample({
             <div style={EMPTY_ACTIONS_STYLE}>
               <button
                 type="button"
-                onClick={() => controller.openView('cs-doc-1', 'cs-main-stage')}
+                onClick={() => controller.openView('cs-doc-1', 'center')}
                 style={PRIMARY_BTN_STYLE}
               >
                 Reopen SceneGraph.tsx

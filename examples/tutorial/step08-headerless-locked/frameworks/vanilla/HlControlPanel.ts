@@ -10,8 +10,8 @@ const HlControlPanel: RedDokiaViewMountHandler = (
   { geometry, controller }
 ) => {
   let showHeader =
-    geometry.groupRects['hl-kiosk-group']?.node?.showHeader !== false;
-  let locked = Boolean(geometry.groupRects['hl-kiosk-group']?.node?.locked);
+    geometry.groupRects['group-right-top']?.node?.showHeader !== false;
+  let locked = Boolean(geometry.groupRects['group-right-top']?.node?.locked);
 
   container.innerHTML = `
     <div class="rd-panel-root rd-panel-root--between">
@@ -39,15 +39,15 @@ const HlControlPanel: RedDokiaViewMountHandler = (
   const lockBtn = container.querySelector('[data-lock]')!;
 
   headerBtn.addEventListener('click', () => {
-    controller.setGroupOptions('hl-kiosk-group', { showHeader: !showHeader });
+    controller.setGroupOptions('right', { showHeader: !showHeader });
   });
   lockBtn.addEventListener('click', () => {
-    controller.setGroupOptions('hl-kiosk-group', { locked: !locked });
+    controller.setGroupOptions('right', { locked: !locked });
   });
 
   return {
     update: ({ geometry: nextGeo }) => {
-      const node = nextGeo.groupRects['hl-kiosk-group']?.node;
+      const node = nextGeo.groupRects['group-right-top']?.node;
       showHeader = node?.showHeader !== false;
       locked = Boolean(node?.locked);
       headerBtn.textContent = `showHeader: ${String(showHeader)}`;
