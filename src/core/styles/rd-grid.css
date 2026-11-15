@@ -1357,6 +1357,8 @@ body[data-reddokia-dragging='true'] .rd-workbench__view-frame canvas {
   color: var(--rd-text-main);
   font-size: 13px;
   font-weight: 600;
+  user-select: text;
+  -webkit-user-select: text;
 }
 
 .rd-empty-center-svg {
@@ -1400,6 +1402,10 @@ body[data-reddokia-dragging='true'] .rd-workbench__view-frame canvas {
   height: 100%;
   overflow: auto;
   box-sizing: border-box;
+  user-select: text;
+  -webkit-user-select: text;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--rd-text-muted) 35%, transparent) transparent;
 }
 
 .rd-floating-layer {

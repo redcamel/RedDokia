@@ -95,6 +95,9 @@ describe('ensureRedDokiaStyles', () => {
     expect(injected?.id).toBe(REDDOKIA_STYLE_ELEMENT_ID);
     expect(injected?.textContent).toContain('.reddokia-root');
     expect(injected?.textContent).toContain('.rd-group');
+    expect(injected?.textContent).toContain('.rd-view-host');
+    expect(injected?.textContent).toContain('user-select: text');
+    expect(injected?.textContent).toContain('scrollbar-width: thin');
     expect(injected?.textContent).toContain('--rd-panel-bg');
 
     expect(children.length).toBe(2);
