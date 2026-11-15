@@ -169,12 +169,12 @@ button:disabled,
 
 .pg-header-rail {
   width: 296px;
-  padding: 0 12px;
+  padding: 0 10px;
   border-right: 1px solid #232834;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   flex-shrink: 0;
   box-sizing: border-box;
 }
@@ -188,7 +188,7 @@ button:disabled,
 .pg-header-brand-wrap {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 6px;
   min-width: 0;
 }
 
@@ -259,9 +259,9 @@ button:disabled,
 .pg-brand {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 4px 6px;
-  margin-left: -4px;
+  gap: 6px;
+  padding: 4px 4px;
+  margin-left: -2px;
   border-radius: 7px;
   font-family: var(--pg-font-sans);
   font-size: 15px;
@@ -275,6 +275,22 @@ button:disabled,
 .pg-brand:hover {
   background-color: rgba(255, 255, 255, 0.06);
   color: #FFFFFF;
+}
+
+.pg-version-pill {
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--pg-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: #C4CCDC;
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid #2B3142;
+  flex-shrink: 0;
+  letter-spacing: -0.01em;
 }
 
 .pg-breadcrumb {
@@ -318,7 +334,7 @@ button:disabled,
 }
 
 .pg-stepper {
-  height: 34px;
+  height: 32px;
   display: inline-flex;
   align-items: center;
   background-color: #161A24;
@@ -329,8 +345,8 @@ button:disabled,
 }
 
 .pg-stepper-btn {
-  width: 26px;
-  height: 28px;
+  width: 22px;
+  height: 26px;
   border-radius: 6px;
   display: inline-flex;
   align-items: center;
@@ -345,13 +361,13 @@ button:disabled,
 }
 
 .pg-stepper-count {
-  min-width: 50px;
+  min-width: 40px;
   text-align: center;
   font-family: var(--pg-font-mono);
-  font-size: 12.5px;
+  font-size: 11.5px;
   font-weight: 600;
   color: #DCE4F2;
-  padding: 0 5px;
+  padding: 0 3px;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
 }

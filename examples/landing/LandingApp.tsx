@@ -24,6 +24,7 @@ import {
   type RedDokiaViewSchema
 } from 'reddokia/react';
 import { RedDokiaLogo } from '../common/RedDokiaLogo';
+import pkg from '../../package.json';
 import {
   getCachedHighlightedLines,
   highlightCodeLines,
@@ -651,7 +652,7 @@ export function LandingApp() {
             <a href={baseUrl} className="ld-brand" aria-label="RedDokia">
               <RedDokiaLogo height={24} />
             </a>
-            <span className="ld-version-pill">v1.0</span>
+            <span className="ld-version-pill">v{pkg.version}</span>
           </div>
 
           <nav className="ld-nav" aria-label="Global navigation">

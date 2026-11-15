@@ -40,6 +40,7 @@ import {
   type ExampleCategory
 } from './curriculumRegistry';
 import { RedDokiaLogo } from '../common/RedDokiaLogo';
+import pkg from '../../package.json';
 
 const PG_LANG_STORAGE_KEY = 'reddokia-pg-lang';
 const PG_CODE_WIDTH_STORAGE_KEY = 'reddokia-pg-code-width';
@@ -415,8 +416,10 @@ export function App() {
               }
               className="pg-brand"
             >
-              <RedDokiaLogo height={22} />
+              <RedDokiaLogo height={20} />
             </a>
+
+            <span className="pg-version-pill">v{pkg.version}</span>
           </div>
 
           <div className="pg-stepper">
