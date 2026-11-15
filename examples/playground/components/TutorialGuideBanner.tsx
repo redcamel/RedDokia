@@ -2,7 +2,8 @@ import React from 'react';
 import {
   Activity,
   ChevronDown,
-  ChevronUp
+  ChevronUp,
+  RotateCcw
 } from 'lucide-react';
 import type { RedDokiaController, RedDokiaLayoutState } from 'reddokia/react';
 import type { PlaygroundFramework, PlaygroundLang } from './CodeInspectorDrawer';
@@ -82,6 +83,7 @@ export interface TutorialGuideBannerProps {
   supportedFrameworks?: PlaygroundFramework[];
   activeFramework: PlaygroundFramework;
   onSelectFramework: (fw: PlaygroundFramework) => void;
+  onReset: () => void;
 }
 
 function countTreeGroups(node: any): { groups: number; views: number } {
@@ -120,7 +122,8 @@ export const TutorialGuideBanner: React.FC<TutorialGuideBannerProps> = ({
   lang,
   supportedFrameworks,
   activeFramework,
-  onSelectFramework
+  onSelectFramework,
+  onReset
 }) => {
   const treeStats = layoutState
     ? countTreeGroups(layoutState.rootGrid)
@@ -162,6 +165,20 @@ export const TutorialGuideBanner: React.FC<TutorialGuideBannerProps> = ({
 
   const utilityControls = (
     <div className="pg-guide-util-btns">
+      <button
+        type="button"
+        onClick={onReset}
+        title={
+          lang === 'ko'
+            ? '현재 예제 레이아웃(스토리지 포함)을 초기 상태로 리셋'
+            : 'Reset current example layout (including storage)'
+        }
+        className="pg-btn pg-guide-reset-btn"
+      >
+        <RotateCcw size={13} className="pg-key-icon" />
+        <span className="pg-hide-xs">Reset</span>
+      </button>
+
       <button
         type="button"
         onClick={onToggleTelemetry}

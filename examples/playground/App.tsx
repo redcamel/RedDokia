@@ -14,7 +14,6 @@ import {
   GraduationCap,
   PanelLeftClose,
   PanelLeftOpen,
-  RotateCcw,
   Search,
   Sparkles,
   X
@@ -497,20 +496,6 @@ export function App() {
                 EN
               </button>
             </div>
-
-            <button
-              type="button"
-              onClick={handleResetCurrentStep}
-              title={
-                pgLang === 'ko'
-                  ? '현재 예제 레이아웃(스토리지 포함)을 초기 상태로 리셋'
-                  : 'Reset current example layout (including storage)'
-              }
-              className="pg-btn"
-            >
-              <RotateCcw size={14} className="pg-key-icon" />
-              <span className="pg-hide-xs">Reset</span>
-            </button>
           </div>
         </div>
 
@@ -733,6 +718,7 @@ export function App() {
             supportedFrameworks={currentStep.supportedFrameworks}
             activeFramework={effectiveFramework}
             onSelectFramework={setActiveFramework}
+            onReset={handleResetCurrentStep}
           />
 
           <div className="pg-stage-viewport">

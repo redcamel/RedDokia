@@ -186,48 +186,48 @@ export const CURRICULUM_TRACKS: CurriculumTrackMeta[] = [
     id: 'track1',
     category: 'tutorial',
     title: {
-      ko: '🌱 Track 1 · 5분 입문 필수 코스 (01–05)',
-      en: '🌱 Track 1 · 5-Min Beginner Essentials (01–05)'
+      ko: '🌱 Track 1 · 5분 입문 필수 코스',
+      en: '🌱 Track 1 · 5-Min Beginner Essentials'
     }
   },
   {
     id: 'track2',
     category: 'tutorial',
     title: {
-      ko: '🛠️ Track 2 · 사이드바 · 드로어 & 쉘 바 (06–10)',
-      en: '🛠️ Track 2 · Sidebars, Drawers & Shell Bars (06–10)'
+      ko: '🛠️ Track 2 · 사이드바 · 드로어 & 쉘 바',
+      en: '🛠️ Track 2 · Sidebars, Drawers & Shell Bars'
     }
   },
   {
     id: 'track3',
     category: 'tutorial',
     title: {
-      ko: '🛠️ Track 3 · 탭 기능 & 닫기 보호 (11–17)',
-      en: '🛠️ Track 3 · Tab Features & Close Guard (11–17)'
+      ko: '🛠️ Track 3 · 탭 기능 & 닫기 보호',
+      en: '🛠️ Track 3 · Tab Features & Close Guard'
     }
   },
   {
     id: 'track4',
     category: 'tutorial',
     title: {
-      ko: '🛠️ Track 4 · 커스텀 UI & 외부 버튼 제어 (18–21)',
-      en: '🛠️ Track 4 · Custom UI & External Control (18–21)'
+      ko: '🛠️ Track 4 · 커스텀 UI & 외부 버튼 제어',
+      en: '🛠️ Track 4 · Custom UI & External Control'
     }
   },
   {
     id: 'track5',
     category: 'tutorial',
     title: {
-      ko: '🚀 Track 5 · 플로팅 창 & 듀얼 모니터 팝아웃 (22–24)',
-      en: '🚀 Track 5 · Floating & Multi-Monitor Pop-out (22–24)'
+      ko: '🚀 Track 5 · 플로팅 창 & 듀얼 모니터 팝아웃',
+      en: '🚀 Track 5 · Floating & Multi-Monitor Pop-out'
     }
   },
   {
     id: 'track6',
     category: 'tutorial',
     title: {
-      ko: '🚀 Track 6 · 자동 저장 · 실행 취소 & 테마 (25–30)',
-      en: '🚀 Track 6 · Auto-Save, Undo/Redo & Themes (25–30)'
+      ko: '🚀 Track 6 · 자동 저장 · 실행 취소 & 테마',
+      en: '🚀 Track 6 · Auto-Save, Undo/Redo & Themes'
     }
   },
   {
