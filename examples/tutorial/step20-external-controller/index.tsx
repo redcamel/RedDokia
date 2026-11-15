@@ -141,9 +141,6 @@ export function Step20ExternalControllerExample({
 
     const getBridgedOptions = () => ({
       layout: step20LayoutSchema,
-      showTopBar: false,
-      showStatusBar: false,
-      showEdgeBars: false,
       ...propsRef.current,
       onReady: (ctrl: RedDokiaController) => {
         controllerRef.current = ctrl;

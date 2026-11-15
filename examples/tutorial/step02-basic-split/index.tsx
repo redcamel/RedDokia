@@ -48,9 +48,6 @@ export function Step02BasicSplitExample({
 
     const getBridgedOptions = () => ({
       layout: step02LayoutSchema,
-      showTopBar: false,
-      showStatusBar: false,
-      showEdgeBars: false,
       ...propsRef.current,
       onReady: (ctrl: RedDokiaController) => {
         controllerRef.current = ctrl;

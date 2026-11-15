@@ -48,9 +48,6 @@ export function Step11CompassDockingExample({
 
     const getBridgedOptions = () => ({
       layout: step11LayoutSchema,
-      showTopBar: false,
-      showStatusBar: false,
-      showEdgeBars: false,
       ...propsRef.current,
       onReady: (ctrl: RedDokiaController) => {
         controllerRef.current = ctrl;

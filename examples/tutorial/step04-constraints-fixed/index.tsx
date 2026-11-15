@@ -145,8 +145,7 @@ export function Step04ConstraintsFixedExample({
 
     const getBridgedOptions = () => ({
       layout: step04LayoutSchema,
-      showTopBar: false,
-      showStatusBar: false,
+      showEdgeBars: true,
       ...propsRef.current,
       onReady: (ctrl: RedDokiaController) => {
         controllerRef.current = ctrl;

@@ -69,6 +69,34 @@ describe('reddokia/svelte official adapter', () => {
     }
   });
 
+  it('mounts 1-argument and 2-argument DOM mount functions and { mount } objects into host container', () => {
+    const fakeHost = { innerHTML: '' } as unknown as HTMLElement;
+    const fakeProps = {
+      viewId: 'welcome',
+      groupId: 'left',
+      isActive: true,
+      visible: true,
+      width: 300,
+      height: 400,
+    } as RedDokiaViewRenderProps;
+
+    function OneArgPanel(container: HTMLElement) {
+      container.innerHTML = '<h3>Hello Svelte Panel</h3>';
+    }
+
+    mountSvelteViewComponent(OneArgPanel, fakeHost, fakeProps);
+    expect(fakeHost.innerHTML).toBe('<h3>Hello Svelte Panel</h3>');
+
+    const fakeHost2 = { innerHTML: '' } as unknown as HTMLElement;
+    const sfcModule = {
+      mount(container: HTMLElement, ctx: RedDokiaViewRenderProps) {
+        container.innerHTML = `<span>${ctx.viewId}:${ctx.width}</span>`;
+      },
+    };
+    mountSvelteViewComponent(sfcModule, fakeHost2, fakeProps);
+    expect(fakeHost2.innerHTML).toBe('<span>welcome:300</span>');
+  });
+
   it('normalizes viewsSchema with Svelte components and integrates with RedDokiaStore', () => {
     const views: RedDokiaViewSchema[] = [
       {

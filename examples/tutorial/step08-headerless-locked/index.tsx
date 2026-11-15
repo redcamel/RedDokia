@@ -48,9 +48,6 @@ export function Step08HeaderlessLockedExample({
 
     const getBridgedOptions = () => ({
       layout: step08LayoutSchema,
-      showTopBar: false,
-      showStatusBar: false,
-      showEdgeBars: false,
       ...propsRef.current,
       onReady: (ctrl: RedDokiaController) => {
         controllerRef.current = ctrl;

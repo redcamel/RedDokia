@@ -99,9 +99,6 @@ export function Step13InlineRenameExample({
 
     const getBridgedOptions = () => ({
       layout: step13LayoutSchema,
-      showTopBar: false,
-      showStatusBar: false,
-      showEdgeBars: false,
       ...propsRef.current,
       onReady: (ctrl: RedDokiaController) => {
         controllerRef.current = ctrl;

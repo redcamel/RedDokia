@@ -97,9 +97,6 @@ export function Step19HeaderContextMenuExample({
 
     const getBridgedOptions = () => ({
       layout: step19LayoutSchema,
-      showTopBar: false,
-      showStatusBar: false,
-      showEdgeBars: false,
       renderGroupHeaderActions: renderGroupHeaderActionsDom,
       ...propsRef.current,
       getTabContextMenuItems: (

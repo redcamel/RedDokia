@@ -115,9 +115,6 @@ export function Step25AutoPersistenceExample({
       layout: step25LayoutSchema,
       storageKey: resolvedStorageKey,
       storageVersion: resolvedStorageVersion,
-      showTopBar: false,
-      showStatusBar: false,
-      showEdgeBars: false,
       ...restPropsRef.current,
       onReady: (ctrl: RedDokiaController) => {
         controllerRef.current = ctrl;

@@ -157,9 +157,6 @@ export function Step05CenterStageExample({
 
     const getBridgedOptions = () => ({
       layout: step05LayoutSchema,
-      showTopBar: false,
-      showStatusBar: false,
-      showEdgeBars: false,
       renderEmptyCenter: renderEmptyCenterDom,
       ...propsRef.current,
       onReady: (ctrl: RedDokiaController) => {

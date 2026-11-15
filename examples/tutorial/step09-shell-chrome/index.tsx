@@ -120,6 +120,7 @@ export function Step09ShellChromeExample({
 
     const getBridgedOptions = () => ({
       layout: step09LayoutSchema,
+      showEdgeBars: true,
       showTopBar: true,
       showStatusBar: true,
       title: 'RedDokia Cloud Studio',

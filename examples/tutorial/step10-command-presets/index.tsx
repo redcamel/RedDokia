@@ -90,6 +90,7 @@ export function Step10CommandPresetsExample({
 
     const getBridgedOptions = () => ({
       layout: step10LayoutSchema,
+      showEdgeBars: true,
       presets: step10Presets,
       commands: customCommands,
       showTopBar: true,

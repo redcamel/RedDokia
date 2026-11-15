@@ -48,8 +48,7 @@ export function Step27TimeMachineExample({
 
     const getBridgedOptions = () => ({
       layout: step27LayoutSchema,
-      showTopBar: false,
-      showStatusBar: false,
+      showEdgeBars: true,
       ...propsRef.current,
       onReady: (ctrl: RedDokiaController) => {
         controllerRef.current = ctrl;

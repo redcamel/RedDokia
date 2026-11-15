@@ -223,7 +223,14 @@ export default defineComponent({
 });
 `;
         }
-        return `export { default } from '../vanilla/${panelName}';\n`;
+        return `
+import vanillaMount from '../vanilla/${panelName}';
+export default {
+  mount(container, ctx) {
+    return vanillaMount(container, ctx);
+  }
+};
+`;
       }
       return null;
     }

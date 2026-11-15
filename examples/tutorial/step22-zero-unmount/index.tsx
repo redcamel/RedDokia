@@ -48,9 +48,6 @@ export function Step22ZeroUnmountExample({
 
     const getBridgedOptions = () => ({
       layout: step22LayoutSchema,
-      showTopBar: false,
-      showStatusBar: false,
-      showEdgeBars: false,
       ...propsRef.current,
       onReady: (ctrl: RedDokiaController) => {
         controllerRef.current = ctrl;

@@ -47,9 +47,6 @@ export function Step01QuickstartExample({
 
     const getBridgedOptions = () => ({
       layout: step01LayoutSchema,
-      showTopBar: false,
-      showStatusBar: false,
-      showEdgeBars: false,
       ...propsRef.current,
       onReady: (ctrl: RedDokiaController) => {
         controllerRef.current = ctrl;

@@ -50,9 +50,6 @@ export function Step30ResizeA11yExample({
 
     const getBridgedOptions = () => ({
       layout: step30LayoutSchema,
-      showTopBar: false,
-      showStatusBar: false,
-      showEdgeBars: false,
       ...propsRef.current,
       onReady: (ctrl: RedDokiaController) => {
         controllerRef.current = ctrl;

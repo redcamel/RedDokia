@@ -132,9 +132,8 @@ export function Step28ResponsiveCollapseExample({
 
     const getBridgedOptions = () => ({
       layout: step28LayoutSchema,
+      showEdgeBars: true,
       responsiveCollapse: true,
-      showTopBar: false,
-      showStatusBar: false,
       ...propsRef.current,
       onReady: (ctrl: RedDokiaController) => {
         controllerRef.current = ctrl;

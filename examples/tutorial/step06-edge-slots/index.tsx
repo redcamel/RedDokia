@@ -48,7 +48,7 @@ export function Step06EdgeSlotsExample({
 
     const getBridgedOptions = () => ({
       layout: step06LayoutSchema,
-      showTopBar: false,
+      showEdgeBars: true,
       showStatusBar: true,
       ...propsRef.current,
       onReady: (ctrl: RedDokiaController) => {

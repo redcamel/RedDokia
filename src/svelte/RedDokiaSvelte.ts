@@ -83,9 +83,10 @@ export function mountSvelteViewComponent(
   if (typeof comp === 'function') {
     // 2. Svelte 4 Class Component (`class extends SvelteComponent` or prototype with `$set` / `$destroy`)
     const proto = comp.prototype;
+    const fnStr = Function.prototype.toString.call(comp);
     const isClassOrSvelte4 =
       Boolean(proto && (proto.$set || proto.$destroy)) ||
-      /^class\s/.test(Function.prototype.toString.call(comp));
+      /^class\s/.test(fnStr);
 
     if (isClassOrSvelte4) {
       const instance = new comp({
@@ -102,12 +103,14 @@ export function mountSvelteViewComponent(
       };
     }
 
-    // 3. Standard 2-argument Vanilla/Svelte mount callback `(container, ctx) => ...`
-    if (comp.length >= 2) {
+    // 3. Explicit `{ target, props }` factory function (destructures `{ target }` or `{ props }` in first parameter)
+    const expectsOptionsObject =
+      /^\s*(?:function\b[^(]*|\()?\s*\(\s*\{/.test(fnStr);
+    if (!expectsOptionsObject) {
       return (comp as RedDokiaViewMountHandler)(container, initialProps);
     }
 
-    // 4. 1-argument factory or Svelte 5 wrapper function `comp({ target, props })`
+    // 4. 1-argument `{ target, props }` factory function `comp({ target, props })`
     try {
       const instance = comp({ target: container, props: initialProps });
       if (typeof instance === 'function') {
@@ -127,19 +130,7 @@ export function mountSvelteViewComponent(
         };
       }
     } catch {
-      // Fallback: invoke as `new comp({ target, props })`
-      const instance = new comp({
-        target: container,
-        props: initialProps,
-      });
-      return {
-        update(nextProps: RedDokiaViewRenderProps) {
-          instance.$set?.(nextProps);
-        },
-        unmount() {
-          instance.$destroy?.();
-        },
-      };
+      return (comp as RedDokiaViewMountHandler)(container, initialProps);
     }
   }
 }

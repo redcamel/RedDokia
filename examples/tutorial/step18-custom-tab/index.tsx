@@ -127,9 +127,6 @@ export function Step18CustomTabExample({
 
     const getBridgedOptions = () => ({
       layout: step18LayoutSchema,
-      showTopBar: false,
-      showStatusBar: false,
-      showEdgeBars: false,
       renderTab: bridgedRenderTab,
       ...propsRef.current,
       onReady: (ctrl: RedDokiaController) => {

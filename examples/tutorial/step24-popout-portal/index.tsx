@@ -48,9 +48,6 @@ export function Step24PopoutPortalExample({
 
     const getBridgedOptions = () => ({
       layout: step24LayoutSchema,
-      showTopBar: false,
-      showStatusBar: false,
-      showEdgeBars: false,
       ...propsRef.current,
       onReady: (ctrl: RedDokiaController) => {
         controllerRef.current = ctrl;

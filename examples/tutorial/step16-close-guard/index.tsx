@@ -155,9 +155,6 @@ export function Step16CloseGuardExample({
 
     const getBridgedOptions = () => ({
       layout: step16LayoutSchema,
-      showTopBar: false,
-      showStatusBar: false,
-      showEdgeBars: false,
       ...propsRef.current,
       onReady: (ctrl: RedDokiaController) => {
         controllerRef.current = ctrl;

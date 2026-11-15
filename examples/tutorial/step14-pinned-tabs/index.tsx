@@ -48,9 +48,6 @@ export function Step14PinnedTabsExample({
 
     const getBridgedOptions = () => ({
       layout: step14LayoutSchema,
-      showTopBar: false,
-      showStatusBar: false,
-      showEdgeBars: false,
       ...propsRef.current,
       onReady: (ctrl: RedDokiaController) => {
         controllerRef.current = ctrl;

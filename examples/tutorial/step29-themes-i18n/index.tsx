@@ -48,6 +48,7 @@ export function Step29ThemesI18nExample({
 
     const getBridgedOptions = () => ({
       layout: step29LayoutSchema,
+      showEdgeBars: true,
       showTopBar: true,
       showStatusBar: true,
       ...propsRef.current,

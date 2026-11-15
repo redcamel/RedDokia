@@ -48,9 +48,6 @@ export function Step23FloatingWindowsExample({
 
     const getBridgedOptions = () => ({
       layout: step23LayoutSchema,
-      showTopBar: false,
-      showStatusBar: false,
-      showEdgeBars: false,
       ...propsRef.current,
       onReady: (ctrl: RedDokiaController) => {
         controllerRef.current = ctrl;

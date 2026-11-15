@@ -48,9 +48,6 @@ export function Step21DynamicViewsExample({
 
     const getBridgedOptions = () => ({
       layout: step21LayoutSchema,
-      showTopBar: false,
-      showStatusBar: false,
-      showEdgeBars: false,
       ...propsRef.current,
       onReady: (ctrl: RedDokiaController) => {
         controllerRef.current = ctrl;

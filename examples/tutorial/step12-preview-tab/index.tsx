@@ -48,9 +48,6 @@ export function Step12PreviewTabExample({
 
     const getBridgedOptions = () => ({
       layout: step12LayoutSchema,
-      showTopBar: false,
-      showStatusBar: false,
-      showEdgeBars: false,
       ...propsRef.current,
       onReady: (ctrl: RedDokiaController) => {
         controllerRef.current = ctrl;

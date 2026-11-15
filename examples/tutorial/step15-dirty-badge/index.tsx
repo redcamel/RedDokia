@@ -48,9 +48,6 @@ export function Step15DirtyBadgeExample({
 
     const getBridgedOptions = () => ({
       layout: step15LayoutSchema,
-      showTopBar: false,
-      showStatusBar: false,
-      showEdgeBars: false,
       ...propsRef.current,
       onReady: (ctrl: RedDokiaController) => {
         controllerRef.current = ctrl;

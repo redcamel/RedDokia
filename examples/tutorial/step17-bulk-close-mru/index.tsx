@@ -48,9 +48,6 @@ export function Step17BulkCloseMruExample({
 
     const getBridgedOptions = () => ({
       layout: step17LayoutSchema,
-      showTopBar: false,
-      showStatusBar: false,
-      showEdgeBars: false,
       ...propsRef.current,
       onReady: (ctrl: RedDokiaController) => {
         controllerRef.current = ctrl;

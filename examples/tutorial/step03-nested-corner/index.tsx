@@ -48,9 +48,6 @@ export function Step03NestedCornerExample({
 
     const getBridgedOptions = () => ({
       layout: step03LayoutSchema,
-      showTopBar: false,
-      showStatusBar: false,
-      showEdgeBars: false,
       ...propsRef.current,
       onReady: (ctrl: RedDokiaController) => {
         controllerRef.current = ctrl;

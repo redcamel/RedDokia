@@ -48,9 +48,6 @@ export function Step26JsonSnapshotExample({
 
     const getBridgedOptions = () => ({
       layout: step26LayoutSchema,
-      showTopBar: false,
-      showStatusBar: false,
-      showEdgeBars: false,
       ...propsRef.current,
       onReady: (ctrl: RedDokiaController) => {
         controllerRef.current = ctrl;

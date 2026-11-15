@@ -48,9 +48,8 @@ export function Step07SlideDrawerExample({
 
     const getBridgedOptions = () => ({
       layout: step07LayoutSchema,
+      showEdgeBars: true,
       edgeDrawerSlots: ['left-top', 'right-top'] as ('left-top' | 'right-top')[],
-      showTopBar: false,
-      showStatusBar: false,
       ...propsRef.current,
       onReady: (ctrl: RedDokiaController) => {
         controllerRef.current = ctrl;
