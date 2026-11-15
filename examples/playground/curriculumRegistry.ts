@@ -210,48 +210,48 @@ export const CURRICULUM_TRACKS: CurriculumTrackMeta[] = [
     id: 'track1',
     category: 'tutorial',
     title: {
-      ko: 'Track 1 · 입문 및 코어 그리드',
-      en: 'Track 1 · Getting Started & Core Grid'
+      ko: '🌱 Track 1 · 5분 입문 필수 코스 (01–05)',
+      en: '🌱 Track 1 · 5-Min Beginner Essentials (01–05)'
     }
   },
   {
     id: 'track2',
     category: 'tutorial',
     title: {
-      ko: 'Track 2 · 워크벤치 쉘 & 크롬',
-      en: 'Track 2 · Workbench Shell & Chrome'
+      ko: '🛠️ Track 2 · 사이드바 · 드로어 & 쉘 바 (06–10)',
+      en: '🛠️ Track 2 · Sidebars, Drawers & Shell Bars (06–10)'
     }
   },
   {
     id: 'track3',
     category: 'tutorial',
     title: {
-      ko: 'Track 3 · 도킹 UX & 탭 생명주기',
-      en: 'Track 3 · Docking UX & Tab Lifecycle'
+      ko: '🛠️ Track 3 · 탭 기능 & 닫기 보호 (11–17)',
+      en: '🛠️ Track 3 · Tab Features & Close Guard (11–17)'
     }
   },
   {
     id: 'track4',
     category: 'tutorial',
     title: {
-      ko: 'Track 4 · 커스텀 확장 & 외부 제어',
-      en: 'Track 4 · Customization & External Control'
+      ko: '🛠️ Track 4 · 커스텀 UI & 외부 버튼 제어 (18–21)',
+      en: '🛠️ Track 4 · Custom UI & External Control (18–21)'
     }
   },
   {
     id: 'track5',
     category: 'tutorial',
     title: {
-      ko: 'Track 5 · 포털 · 플로팅 & 멀티 모니터',
-      en: 'Track 5 · Portal, Floating & Multi-Monitor'
+      ko: '🚀 Track 5 · 플로팅 창 & 듀얼 모니터 팝아웃 (22–24)',
+      en: '🚀 Track 5 · Floating & Multi-Monitor Pop-out (22–24)'
     }
   },
   {
     id: 'track6',
     category: 'tutorial',
     title: {
-      ko: 'Track 6 · 상태 저장 · 히스토리 & 리사이즈',
-      en: 'Track 6 · Persistence, History & Resize'
+      ko: '🚀 Track 6 · 자동 저장 · 실행 취소 & 테마 (25–30)',
+      en: '🚀 Track 6 · Auto-Save, Undo/Redo & Themes (25–30)'
     }
   }
 ];
@@ -370,17 +370,17 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     folderPath: 'examples/tutorial/step01-quickstart',
     trackId: 'track1',
     stepBadge: 'STEP 01',
-    shortTitle: 'Quickstart (Zero-Config 2-Panel)',
+    shortTitle: 'Quickstart (2-Pane Split)',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '최소 구성 입문 — Zero-Config 자동 스타일 & 2-패널 구동',
-      en: 'Minimal Quickstart — Zero-Config Styles & 2-Panel Setup'
+      ko: '첫 워크스페이스 띄우기 — 패널 2개 연결하기',
+      en: 'Your First Workspace — Connecting 2 Panels'
     },
     summary: {
-      ko: '별도의 CSS 파일 import 없이 views와 defaultLayout만 전달하면 기본 스타일이 자동 적용되어 바로 동작합니다.',
-      en: 'No manual CSS import needed — RedDokia auto-injects its scoped styles and renders from views + defaultLayout.'
+      ko: '별도의 CSS 설정 없이 패널 목록(views)과 초기 배치(defaultLayout)만 전달하면 즉시 분할 화면이 완성됩니다.',
+      en: 'Pass views and defaultLayout to render a resizable split workspace with automatic scoped styles.'
     },
-    apiTags: ['RedDokia', 'views', 'defaultLayout'],
+    apiTags: ['RedDokiaGrid', 'views', 'defaultLayout'],
     keywords: ['quickstart', 'hello', 'install', 'zero-config', '입문', '설치'],
     quests: [
       {
@@ -413,15 +413,15 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     folderPath: 'examples/tutorial/step02-basic-split',
     trackId: 'track1',
     stepBadge: 'STEP 02',
-    shortTitle: 'Row / Col Split & Equalize',
+    shortTitle: 'Row / Col Splits',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '가로(row) · 세로(col) 분할 & Sash 더블클릭 균등 배분',
-      en: 'Row / Col Split & Double-Click Sash Equalize'
+      ko: '화면 가로·세로 분할하기 — row / col 조합 & 균등 정렬',
+      en: 'Splitting Horizontally & Vertically — row / col & Equalize'
     },
     summary: {
-      ko: "type: 'row'(좌우)와 type: 'col'(상하) 노드를 조합해 원하는 비율(weight)로 분할하며, 분할선(Sash) 더블클릭 또는 equalizeSplit()으로 자식 크기를 즉시 균등 배분합니다.",
-      en: "Combine type: 'row' and type: 'col' nodes with weight ratios, and double-click any sash or call equalizeSplit() to equalize sibling sizes."
+      ko: "type: 'row'(좌우)와 type: 'col'(상하)을 조합해 화면을 나누고, 구분선 더블클릭으로 비율을 똑같이 맞춥니다.",
+      en: "Combine type: 'row' (left/right) and type: 'col' (top/bottom) splits, and double-click any divider to equalize sizes."
     },
     apiTags: ["type: 'row' | 'col'", 'weight', 'equalizeSplit(splitId)'],
     keywords: ['row', 'col', 'split', 'equalize', '분할', '균등'],
@@ -462,17 +462,17 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     folderPath: 'examples/tutorial/step03-nested-corner',
     trackId: 'track1',
     stepBadge: 'STEP 03',
-    shortTitle: '2×2 Nested Grid & 2D Corner (+)',
+    shortTitle: '2×2 Grid & Center (+) Resize',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '2×2 중첩 쿼드 그리드 & 2D 십자(+) 코너 동시 리사이즈',
-      en: '2×2 Quad Grid & 2D Orthogonal Corner (+) Resize'
+      ko: '4분할 대시보드 & 정중앙 십자(+) 동시 리사이즈',
+      en: '2×2 Dashboard Grid & Center (+) 4-Way Resize'
     },
     summary: {
-      ko: '수평 Sash와 수직 Sash가 만나는 중심 교차점에 14×14px 2D 코너 핸들(+)이 자동 생성되어, 한 번의 대각선 드래그로 4개 뷰포트를 120fps로 동시에 리사이즈합니다.',
-      en: 'Where horizontal and vertical sashes intersect, a 14×14px 2D corner handle (+) lets you resize all 4 quadrants simultaneously in a single diagonal drag.'
+      ko: '가로·세로 구분선이 만나는 정중앙 십자(+) 지점을 드래그하면 4개 화면 크기가 한 번에 조절됩니다.',
+      en: 'Drag the center (+) intersection where horizontal and vertical dividers meet to resize all 4 panes at once.'
     },
-    apiTags: ['2D Corner Sash (+)', 'SashIntersectionGeometry', 'Quad Grid'],
+    apiTags: ['2×2 Grid', 'Center (+) Resize', 'swapGroups()'],
     keywords: ['nested', 'quad', 'corner', 'intersection', '코너', '중첩'],
     quests: [
       {
@@ -515,17 +515,17 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     folderPath: 'examples/tutorial/step04-constraints-fixed',
     trackId: 'track1',
     stepBadge: 'STEP 04',
-    shortTitle: 'Constraints, Fixed & Snap',
+    shortTitle: 'Fixed Width & Min/Max Limits',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '크기 제약(min/max) · 고정 픽셀(fixed) 사이드바 · 스냅 접기(snap)',
-      en: 'Size Constraints (min/max), Fixed-Pixel Sidebar & Snap-to-Close'
+      ko: '사이드바 폭 고정(fixed) · 최소/최대 크기 제한 · 끝까지 밀어 접기(snap)',
+      en: 'Fixed Sidebar Width, Min/Max Size Limits & Snap Collapse'
     },
     summary: {
-      ko: '2-Pass 클램핑으로 minSize/maxSize를 보장하며, fixed: true 사이드바는 컨테이너 창 크기가 변해도 현재 픽셀 폭(220px)을 유지합니다. snap: true 패널은 끝까지 밀면 0px로 자동 접힙니다.',
-      en: '2-Pass clamping enforces minSize/maxSize, fixed: true preserves exact pixel width during window resizes, and snap: true collapses panels cleanly at half-minSize.'
+      ko: '브라우저 창 크기가 바뀌어도 좌측 사이드바 폭(fixed: true)을 유지하고, 최소·최대 크기(minSize/maxSize)와 드래그 접힘(snap: true)을 지정합니다.',
+      en: 'Keep sidebar width fixed on window resize (fixed: true), enforce minSize/maxSize bounds, and auto-collapse when dragged shut (snap: true).'
     },
-    apiTags: ['minSize / maxSize', 'fixed: true', 'snap: true'],
+    apiTags: ['fixed: true', 'minSize / maxSize', 'snap: true'],
     keywords: ['minsize', 'maxsize', 'fixed', 'snap', 'constraint', '고정', '스냅'],
     quests: [
       {
@@ -564,17 +564,17 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     folderPath: 'examples/tutorial/step05-center-stage',
     trackId: 'track1',
     stepBadge: 'STEP 05',
-    shortTitle: 'CenterStage & renderEmptyCenter',
+    shortTitle: 'Empty Editor Welcome Screen',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '중앙 작업 영역(CenterStage) 유지 · 빈 그룹 자동 정리 · 웰컴 화면',
-      en: 'Protected CenterStage, Auto-Prune & renderEmptyCenter Welcome'
+      ko: '빈 에디터 시작 화면 꾸미기 — centerStage & renderEmptyCenter',
+      en: 'Custom Empty Editor Screen — centerStage & renderEmptyCenter'
     },
     summary: {
-      ko: '일반 그룹은 마지막 탭이 닫히면 트리에서 자동 정리(Auto-Prune)되지만, centerStage: true 그룹은 모든 탭을 닫아도 영역이 유지되며 renderEmptyCenter 웰컴 화면을 표시합니다.',
-      en: 'Normal groups auto-prune when empty, whereas centerStage: true stays alive and renders your custom renderEmptyCenter welcome screen.'
+      ko: '중앙 작업 영역(centerStage: true)은 모든 탭을 닫아도 사라지지 않고 커스텀 시작 화면(renderEmptyCenter)을 보여줍니다.',
+      en: 'A centerStage: true group stays open even when all its tabs are closed and displays your custom renderEmptyCenter welcome screen.'
     },
-    apiTags: ['centerStage: true', 'renderEmptyCenter', 'Auto-Prune'],
+    apiTags: ['centerStage: true', 'renderEmptyCenter'],
     keywords: ['centerstage', 'empty', 'welcome', 'prune', '보호', '웰컴'],
     quests: [
       {
@@ -623,17 +623,17 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     folderPath: 'examples/tutorial/step06-edge-slots',
     trackId: 'track2',
     stepBadge: 'STEP 06',
-    shortTitle: '5-Corner EdgeBar Slots',
+    shortTitle: 'Left / Right / Bottom Sidebars',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '5-Corner 외곽 슬롯 (left-top/bottom · right-top/bottom · bottom)',
-      en: '5-Corner EdgeBar Slots (JetBrains / VS Code Rail Mapping)'
+      ko: '좌·우·하단 사이드바 배치하기 — { left, center, right, bottom }',
+      en: 'Left, Right & Bottom Sidebars — { left, center, right, bottom }'
     },
     summary: {
-      ko: '그룹에 edgeSlot 속성만 부여하면 좌/우 외곽 EdgeBar 스트라이프 및 하단 상태바 토글 아이콘과 양방향으로 자동 바인딩됩니다.',
-      en: 'Assigning edgeSlot to a group automatically binds it to the left/right EdgeBar rails and bottom dock toggles.'
+      ko: '{ left, leftBottom, center, right, rightBottom, bottom } 평면 객체만 선언하면 외곽 사이드바와 토글 아이콘 바가 자동 연결됩니다.',
+      en: 'Declare { left, leftBottom, center, right, rightBottom, bottom } to automatically wire peripheral sidebars and EdgeBar toggle rails.'
     },
-    apiTags: ['edgeSlot (5 Corners)', 'toggleEdgeSlot(slot)', 'toggleLeftColumn()'],
+    apiTags: ['{ left, center, right, bottom }', 'edgeSlot', 'toggleEdgeSlot()'],
     keywords: ['edgeslot', 'sidebar', 'rail', 'bottom', '슬롯', '사이드바'],
     quests: [
       {
@@ -672,17 +672,17 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     folderPath: 'examples/tutorial/step07-slide-drawer',
     trackId: 'track2',
     stepBadge: 'STEP 07',
-    shortTitle: 'Slide-Over Overlay Drawer',
+    shortTitle: 'Slide-Over Drawers',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: 'Slide-Over 오버레이 드로어 (CenterStage 0px 레이아웃 시프트)',
-      en: 'Slide-Over Overlay Drawer (0px CenterStage Layout Shift)'
+      ko: '슬라이드 오버 드로어 — 중앙 화면을 가리지 않고 열리는 서랍 패널',
+      en: 'Slide-Over Drawers — Overlay Sidebars Without Resizing Center'
     },
     summary: {
-      ko: 'edgeDrawerSlots로 지정된 슬롯은 그리드를 밀어내지 않고 오버레이 드로어로 열려, 중앙 캔버스나 에디터의 레이아웃 크기에 영향을 주지 않고 자연스럽게 열립니다.',
-      en: 'Slots in edgeDrawerSlots open as slide-over drawers above the stage without shifting or resizing CenterStage.'
+      ko: 'edgeDrawerSlots에 지정한 사이드바는 중앙 에디터 폭을 줄이지 않고 화면 위로 부드럽게 미끄러져 나오며 바깥을 클릭하면 자동으로 닫힙니다.',
+      en: 'Slots listed in edgeDrawerSlots glide over the workspace without shrinking the center editor and auto-close on outside click.'
     },
-    apiTags: ['edgeDrawerSlots', 'toggleEdgeSlotDrawer(slot)', 'isEdgeSlotDrawer'],
+    apiTags: ['edgeDrawerSlots', 'toggleEdgeSlotDrawer(slot)'],
     keywords: ['drawer', 'slide-over', 'overlay', '드로어', '오버레이'],
     quests: [
       {
@@ -1334,17 +1334,17 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     folderPath: 'examples/tutorial/step22-zero-unmount',
     trackId: 'track5',
     stepBadge: 'STEP 22',
-    shortTitle: 'Zero-Unmount & Lazy/Eager Mount',
+    shortTitle: 'State Preservation Across Moves',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: 'Zero-Unmount 포털 Keep-Alive & Lazy / Eager 마운트 전략',
-      en: 'Zero-Unmount Portal Keep-Alive & Lazy vs Eager Mounting'
+      ko: '패널 이동 시 상태 100% 보존 — 분할·플로팅 시에도 초기화 없음',
+      en: '100% State Preservation — Never Resets on Split or Float'
     },
     summary: {
-      ko: '모든 뷰는 영구 React Portal 호스트에 마운트되므로 탭을 다른 그룹으로 옮기거나 플로팅 창으로 분리해도 WebGPU 컨텍스트·타이머·입력 상태가 언마운트 없이 그대로 유지됩니다.',
-      en: 'Views mount once inside a persistent React Portal Host: moving across splits or detaching into floating windows keeps DOM nodes intact.'
+      ko: '탭을 다른 그룹으로 옮기거나 플로팅 창으로 분리해도 컴포넌트가 다시 마운트되지 않아 3D 캔버스·타이머·입력값이 그대로 유지됩니다.',
+      en: 'Moving tabs across splits or detaching into floating windows never unmounts your component, preserving 3D canvases, timers, and inputs.'
     },
-    apiTags: ['DOM Unmount = 0', 'Lazy Mount (Default)', 'eagerMount: true'],
+    apiTags: ['Zero-Unmount', 'eagerMount: true'],
     keywords: ['zero-unmount', 'portal', 'keep-alive', 'lazy', 'eagermount', '포털'],
     quests: [
       {
@@ -1615,14 +1615,14 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     shortTitle: 'Responsive Auto-Collapse',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '반응형 자동 축소 엔진 (우선순위 폴딩 & +32px 히스테리시스 복원)',
-      en: 'Responsive Auto-Collapse Engine (+32px Anti-Flicker Hysteresis)'
+      ko: '좁은 화면 반응형 자동 접힘 — 우측 → 좌측 → 하단 순서로 자동 정리',
+      en: 'Responsive Auto-Collapse — Folds Sidebars on Narrow Screens'
     },
     summary: {
-      ko: '컨테이너 폭이 좁아지면 우측(<920px) → 좌측(<680px) → 하단(<480px) 순서로 외곽 패널을 자동 접어 CenterStage를 보호하고, 다시 넓어질 때 +32px 히스테리시스 여유 폭을 거쳐 떨림 없이 자동 복원합니다.',
-      en: 'Automatically folds right (<920px) → left (<680px) → bottom (<480px) sidebars to protect CenterStage, restoring smoothly with +32px hysteresis.'
+      ko: '창 폭이 좁아지면 우측 → 좌측 → 하단 순서로 사이드바를 자동으로 접어 중앙 화면을 확보하고, 창이 넓어지면 다시 펼쳐집니다.',
+      en: 'Automatically folds right → left → bottom sidebars as the screen narrows, and restores them when widened.'
     },
-    apiTags: ['responsiveCollapse', 'ResponsiveCollapsePolicy', 'hysteresisPx: 32'],
+    apiTags: ['responsiveCollapse'],
     keywords: ['responsive', 'collapse', 'hysteresis', 'mobile', '반응형', '자동축소'],
     quests: [
       {
@@ -1641,15 +1641,15 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     folderPath: 'examples/tutorial/step29-themes-i18n',
     trackId: 'track6',
     stepBadge: 'STEP 29',
-    shortTitle: 'CSS Themes & i18n (ko/en)',
+    shortTitle: 'Themes & Localization (ko/en)',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: 'Zero-Bleed CSS 테마 아키텍처 (--rd-*) & 런타임 다국어(ko / en)',
-      en: 'Zero-Bleed CSS Themes (--rd-*) & Runtime i18n (ko / en)'
+      ko: '다크/라이트 테마 전환 & 한국어/영어 다국어 설정',
+      en: 'Dark/Light Themes & Korean/English Localization'
     },
     summary: {
-      ko: '모든 스타일은 .reddokia-root 스코프 내부로 격리되어 호스트 앱 스타일에 영향을 주지 않으며, setTheme으로 다크/라이트 테마를, setLocale로 컨텍스트 메뉴·팔레트·툴팁 언어를 실시간 전환합니다.',
-      en: 'Styles are strictly scoped to .reddokia-root with zero global bleed; switch Dark/Light themes via setTheme and built-in UI language via setLocale.'
+      ko: 'setTheme으로 다크·라이트 테마와 커스텀 색상을 바꾸고, setLocale로 내장 메뉴와 툴팁 언어를 실시간 전환합니다.',
+      en: 'Switch Dark/Light themes and custom brand tokens via setTheme, and toggle Korean/English UI labels via setLocale.'
     },
     apiTags: ["setTheme('dark' | 'light')", "setLocale('ko' | 'en')", 'customTheme'],
     keywords: ['theme', 'dark', 'light', 'css', 'locale', 'i18n', '테마', '다국어'],
@@ -1696,17 +1696,17 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     folderPath: 'examples/tutorial/step30-resize-a11y',
     trackId: 'track6',
     stepBadge: 'STEP 30',
-    shortTitle: '120fps Resize & Sash A11y',
+    shortTitle: 'Real-Time Resize & Keyboard Shortcuts',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '120fps Zero-Allocation onViewResize 스트림 & 키보드 Sash 접근성',
-      en: '120fps Zero-Allocation onViewResize Stream & WAI-ARIA Sash A11y'
+      ko: '실시간 패널 리사이즈 콜백(onViewResize) & 키보드 분할선 제어',
+      en: 'Real-Time Panel Resize Callback (onViewResize) & Keyboard Control'
     },
     summary: {
-      ko: 'Sash 드래그 중 React 리렌더링 없이 120fps로 onViewResize 이벤트를 전달하여 WebGPU/WebGL 뷰포트 해상도를 즉시 동기화하며, 분할선 포커스 후 화살표/Home/End/Enter 키보드 리사이징을 지원합니다.',
-      en: 'Broadcasts 120fps onViewResize events during sash drags with zero React re-renders, alongside full WAI-ARIA keyboard sash navigation.'
+      ko: '구분선을 드래그할 때마다 onViewResize로 실시간 픽셀 크기를 전달받아 3D 캔버스·차트 해상도를 맞추고, 화살표 키로 분할선을 조절합니다.',
+      en: 'Receive live pixel dimensions during divider drags via onViewResize to sync 3D canvases or charts, and resize dividers with Arrow keys.'
     },
-    apiTags: ['onViewResize(event)', 'Zero-Allocation', 'WAI-ARIA separator'],
+    apiTags: ['onViewResize(event)', 'Keyboard Arrow Resize'],
     keywords: ['resize', '120fps', 'onviewresize', 'a11y', 'keyboard', '접근성', '리사이즈'],
     quests: [
       {

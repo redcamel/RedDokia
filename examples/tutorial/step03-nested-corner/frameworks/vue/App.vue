@@ -1,23 +1,16 @@
 <script setup lang="ts">
 /**
- * [EN] Mounts the 2×2 quad grid with 2D corner intersection resize in Vue 3.
- * [KO] Vue 3 환경에서 2D 교차점(+) 동시 리사이즈를 지원하는 2×2 4분할 워크스페이스를 렌더링합니다.
+ * [EN] Mounts a 2×2 quad grid in Vue 3 with 2D center intersection (+) resizing.
+ * [KO] Vue 3에서 중앙 십자(+) 교차점으로 4개 패널을 동시에 조절하는 2×2 4분할 그리드를 렌더링합니다.
  */
-import { RedDokia } from 'reddokia/vue';
+import { RedDokiaGrid } from 'reddokia/vue';
 import { step03LayoutSchema } from './layoutSchema';
 import { step03ViewsSchema } from './viewsSchema';
 </script>
 
 <template>
-  <!--
-    [EN] Pure 2×2 quad grid mode with 2D corner intersection
-    [KO] 2D 중앙 교차점(+)을 갖춘 순수 2×2 4분할 그리드 구동
-  -->
-  <RedDokia
+  <RedDokiaGrid
     :views="step03ViewsSchema"
     :defaultLayout="step03LayoutSchema"
-    :showTopBar="false"
-    :showStatusBar="false"
-    :showEdgeBars="false"
   />
 </template>

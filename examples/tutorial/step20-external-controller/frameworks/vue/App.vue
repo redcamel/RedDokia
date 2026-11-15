@@ -1,53 +1,31 @@
 <script setup lang="ts">
 /**
- * [EN] Mounts an external host toolbar above `<RedDokia />` in Vue 3 and controls it via `@ready`.
- * [KO] Vue 3 환경에서 `<RedDokia />` 상단 외부 툴바와 `@ready` 컨트롤러 핸들을 연결합니다.
+ * [EN] Controls the workspace from external toolbar buttons in Vue 3 using `ref`.
+ * [KO] Vue 3에서 컴포넌트 `ref`로 외부 버튼에서 포커스 이동·탭 이동·최대화를 직접 호출합니다.
  */
 import { ref } from 'vue';
-import type { RedDokiaController, RedDokiaLayoutState } from 'reddokia';
-import { RedDokia } from 'reddokia/vue';
+import { RedDokiaGrid, type RedDokiaVueExpose } from 'reddokia/vue';
 import { step20LayoutSchema } from './layoutSchema';
 import { step20ViewsSchema } from './viewsSchema';
 
-const controller = ref<RedDokiaController | null>(null);
-const activeGroupId = ref('ext-center');
-const isZen = ref(false);
-
-function handleReady(ctrl: RedDokiaController) {
-  controller.value = ctrl;
-}
-
-function handleLayoutChange(state: RedDokiaLayoutState) {
-  activeGroupId.value = state.activeGroupId;
-  isZen.value = Boolean(state.maximizedGroupId);
-}
+const dockRef = ref<RedDokiaVueExpose | null>(null);
 </script>
 
 <template>
-  <!--
-    [EN] External Host Toolbar + Pure Grid Stage
-    [KO] 외부 호스트 툴바 및 도킹 그리드 스테이지 구성
-  -->
   <div style="width: 100%; height: 100%; display: flex; flex-direction: column">
-    <div>
-      <button type="button" @click="controller?.focusAdjacentGroup('left')">← Focus Left</button>
-      <button type="button" @click="controller?.focusAdjacentGroup('right')">Focus Right →</button>
-      <button type="button" @click="controller?.moveActiveViewToAdjacentGroup('right')">Move Tab Right ⇥</button>
-      <button type="button" @click="controller?.toggleMaximizeGroup()">
-        {{ isZen ? 'Exit Zen Mode' : 'Zen Mode' }}
-      </button>
-      <button type="button" @click="controller?.resetLayout()">Reset</button>
-      <span>activeGroup: {{ activeGroupId }}</span>
-    </div>
+    <header style="display: flex; gap: 8px; padding: 8px">
+      <button @click="dockRef?.focusAdjacentGroup('left')">← Focus Left</button>
+      <button @click="dockRef?.focusAdjacentGroup('right')">Focus Right →</button>
+      <button @click="dockRef?.moveActiveViewToAdjacentGroup('right')">Move Tab ⇥</button>
+      <button @click="dockRef?.toggleMaximizeGroup()">Zen Maximize</button>
+      <button @click="dockRef?.resetLayout()">Reset</button>
+    </header>
+
     <div style="flex: 1; min-height: 0">
-      <RedDokia
+      <RedDokiaGrid
+        ref="dockRef"
         :views="step20ViewsSchema"
         :defaultLayout="step20LayoutSchema"
-        :showTopBar="false"
-        :showStatusBar="false"
-        :showEdgeBars="false"
-        @ready="handleReady"
-        @layout-change="handleLayoutChange"
       />
     </div>
   </div>

@@ -1,45 +1,29 @@
 <script lang="ts">
   /**
-   * [EN] Mounts an external host toolbar above `<RedDokia />` in Svelte 5 and controls it via `onReady(controller)`.
-   * [KO] Svelte 5 환경에서 `<RedDokia />` 상단 외부 툴바와 `onReady(controller)` 핸들을 연결합니다.
+   * [EN] Controls the workspace from external toolbar buttons in Svelte 5 using `bind:this`.
+   * [KO] Svelte 5에서 `bind:this`로 외부 버튼에서 포커스 이동·탭 이동·최대화를 직접 호출합니다.
    */
-  import type { RedDokiaController } from 'reddokia';
-  import { RedDokia } from 'reddokia/svelte';
+  import { RedDokiaGrid, type RedDokiaSvelteComponentInstance } from 'reddokia/svelte';
   import { step20LayoutSchema } from './layoutSchema';
   import { step20ViewsSchema } from './viewsSchema';
 
-  let controller = $state<RedDokiaController | null>(null);
-  let activeGroupId = $state('ext-center');
-  let isZen = $state(false);
+  let dock: RedDokiaSvelteComponentInstance | undefined = $state();
 </script>
 
-<!--
-  [EN] External Host Toolbar + Pure Grid Stage
-  [KO] 외부 호스트 툴바 및 도킹 그리드 스테이지 구성
--->
 <div style="width: 100%; height: 100%; display: flex; flex-direction: column">
-  <div>
-    <button type="button" onclick={() => controller?.focusAdjacentGroup('left')}>← Focus Left</button>
-    <button type="button" onclick={() => controller?.focusAdjacentGroup('right')}>Focus Right →</button>
-    <button type="button" onclick={() => controller?.moveActiveViewToAdjacentGroup('right')}>Move Tab Right ⇥</button>
-    <button type="button" onclick={() => controller?.toggleMaximizeGroup()}>
-      {isZen ? 'Exit Zen Mode' : 'Zen Mode'}
-    </button>
-    <button type="button" onclick={() => controller?.resetLayout()}>Reset</button>
-    <span>activeGroup: {activeGroupId}</span>
-  </div>
+  <header style="display: flex; gap: 8px; padding: 8px">
+    <button onclick={() => dock?.focusAdjacentGroup('left')}>← Focus Left</button>
+    <button onclick={() => dock?.focusAdjacentGroup('right')}>Focus Right →</button>
+    <button onclick={() => dock?.moveActiveViewToAdjacentGroup('right')}>Move Tab ⇥</button>
+    <button onclick={() => dock?.toggleMaximizeGroup()}>Zen Maximize</button>
+    <button onclick={() => dock?.resetLayout()}>Reset</button>
+  </header>
+
   <div style="flex: 1; min-height: 0">
-    <RedDokia
+    <RedDokiaGrid
+      bind:this={dock}
       views={step20ViewsSchema}
       defaultLayout={step20LayoutSchema}
-      showTopBar={false}
-      showStatusBar={false}
-      showEdgeBars={false}
-      onReady={(ctrl) => (controller = ctrl)}
-      onLayoutChange={(state) => {
-        activeGroupId = state.activeGroupId;
-        isZen = Boolean(state.maximizedGroupId);
-      }}
     />
   </div>
 </div>
