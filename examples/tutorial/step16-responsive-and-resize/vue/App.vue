@@ -19,7 +19,7 @@ function handleViewResize(event: RedDokiaResizeEvent) {
     :views="step16ViewsSchema"
     :layout="step16LayoutSchema"
     :showEdgeBars="true"
-    :responsiveCollapse="true"
+    :responsiveCollapse="{ rightCollapseWidth: 920, leftCollapseWidth: 680 }"
     @view-resize="handleViewResize"
   />
 </template>

@@ -113,10 +113,18 @@
 <RedDokia
   views={step11ViewsSchema}
   layout={step11LayoutSchema}
+  showGroupHeaderActions={true}
   showTopBar={false}
   showStatusBar={false}
   showEdgeBars={false}
   renderTab={customTab}
   renderGroupHeaderActions={headerActions}
   {getTabContextMenuItems}
+  onDuplicateView={(sourceViewId) => ({
+    id: `${sourceViewId}-dup-${++seq}`,
+    templateId: 'api-gateway',
+    title: `Replica #${seq}`,
+    icon: 'Activity',
+    params: { status: 'healthy', latency: '6ms' },
+  })}
 />

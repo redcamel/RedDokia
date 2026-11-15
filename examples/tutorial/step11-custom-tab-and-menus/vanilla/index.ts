@@ -14,6 +14,14 @@ let seq = 1;
 export const instance = new RedDokia(container, {
   views: step11ViewsSchema,
   layout: step11LayoutSchema,
+  showGroupHeaderActions: true,
+  onDuplicateView: (sourceViewId) => ({
+    id: `${sourceViewId}-dup-${++seq}`,
+    templateId: 'api-gateway',
+    title: `Replica #${seq}`,
+    icon: 'Activity',
+    params: { status: 'healthy', latency: '6ms' },
+  }),
   renderTab: (tabEl, { viewId, viewSpec, close }) => {
     const status = String(viewSpec?.params?.status ?? 'healthy');
     const latency = String(viewSpec?.params?.latency ?? '');

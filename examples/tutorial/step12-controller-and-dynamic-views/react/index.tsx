@@ -41,6 +41,12 @@ export function Step12ControllerAndDynamicViewsExample() {
         <button type="button" className="rd-panel-btn" onClick={() => dockRef.current?.focusAdjacentGroup('right')}>
           Focus Right →
         </button>
+        <button type="button" className="rd-panel-btn" onClick={() => dockRef.current?.splitActiveGroup('horizontal')}>
+          Split Right
+        </button>
+        <button type="button" className="rd-panel-btn" onClick={() => dockRef.current?.moveActiveViewToAdjacentGroup('right')}>
+          Move Tab ⇥
+        </button>
         <button type="button" className="rd-panel-btn" onClick={() => dockRef.current?.toggleMaximizeGroup()}>
           Zen Maximize
         </button>

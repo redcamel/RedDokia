@@ -1235,7 +1235,7 @@ export function LandingApp() {
           </div>
         </section>
 
-        {/* Section: Editorial Index for Showcases & 30-Step Guide (Box-Free Hairline Layout) */}
+        {/* Section: Editorial Index for Showcases & 17-Step Guide (Box-Free Hairline Layout) */}
         <section className="ld-section">
           <div className="ld-container">
             <div className="ld-editorial-layout">
@@ -1243,13 +1243,13 @@ export function LandingApp() {
                 <span className="ld-sub-eyebrow">LIVE PLAYGROUND</span>
                 <h2 className="ld-section-title">
                   {lang === 'ko'
-                    ? '실전 쇼케이스 & 30단계 가이드'
-                    : 'Showcases & 30-Step Guide'}
+                    ? '단계별 실전 가이드 커리큘럼'
+                    : 'Progressive Interactive Curriculum'}
                 </h2>
                 <p className="ld-section-desc">
                   {lang === 'ko'
-                    ? '완성형 애플리케이션 데모 2종과 6개 트랙(30단계) 기능 예제를 브라우저에서 직접 조작하고 전체 4-File 소스를 확인하세요.'
-                    : 'Run complete production demos and 30 focused feature steps with live controls and full 4-File source code.'}
+                    ? '기초부터 실무 핵심 패턴까지 체계적으로 구성된 4개 트랙(17단계) 인터랙티브 예제를 브라우저에서 직접 조작하고 React · Vue · Svelte · Vanilla 소스를 확인하세요.'
+                    : 'Run 17 progressive feature steps across 4 focused tracks with live controls and idiomatic React, Vue, Svelte, and Vanilla source code.'}
                 </p>
                 <a href={examplesUrl} className="ld-editorial-cta">
                   <span>
@@ -1264,8 +1264,8 @@ export function LandingApp() {
               <div className="ld-editorial-list">
                 <div className="ld-index-group-label">
                   {lang === 'ko'
-                    ? '16-STEP CURRICULUM (4 TRACKS)'
-                    : '16-STEP CURRICULUM (4 TRACKS)'}
+                    ? '17-STEP CURRICULUM (4 TRACKS)'
+                    : '17-STEP CURRICULUM (4 TRACKS)'}
                 </div>
 
                 <a
@@ -1332,17 +1332,17 @@ export function LandingApp() {
                   href={`${examplesUrl}#step12-controller-and-dynamic-views`}
                   className="ld-index-row"
                 >
-                  <span className="ld-index-num">12–16</span>
+                  <span className="ld-index-num">12–17</span>
                   <div className="ld-index-main">
                     <strong className="ld-index-title">
                       {lang === 'ko'
-                        ? '외부 제어 · 멀티 윈도우 & 레이아웃 영속화'
-                        : 'External Control, Multi-Window & Persistence'}
+                        ? '외부 제어 · 멀티 윈도우 · 영속화 & 테마/다국어'
+                        : 'External Control, Multi-Window, Persistence & Themes'}
                     </strong>
                     <span className="ld-index-summary">
                       {lang === 'ko'
-                        ? '외부 컨트롤러 & 동적 파라미터 탭, 플로팅 창(상태 보존), 멀티 모니터 팝아웃, 자동 저장·JSON·Undo/Redo, 반응형 & 리사이즈'
-                        : 'Controller & dynamic views, floating windows (keep-alive), OS pop-out, storage/JSON/Undo, responsive & resize'}
+                        ? '외부 컨트롤러 & 동적 탭, 플로팅 창(상태 보존), 멀티 모니터 팝아웃, 자동 저장·JSON·Undo/Redo, 반응형 & 리사이즈, 테마·디자인 토큰 & 다국어'
+                        : 'Controller & dynamic views, floating windows (keep-alive), OS pop-out, storage/JSON/Undo, responsive & resize, themes/tokens & i18n'}
                     </span>
                   </div>
                   <ArrowRight size={15} className="ld-index-arrow" />

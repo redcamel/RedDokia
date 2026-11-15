@@ -363,7 +363,8 @@ export function App() {
   const ActiveComponent = currentStep.Component;
   const activeStepDisplayTitle = getStepNavTitle(currentStep, pgLang);
 
-  const bridgedLocale = pgLang;
+  const bridgedLocale =
+    currentStep.id === 'step17-themes-and-i18n' ? undefined : pgLang;
 
   return (
     <div

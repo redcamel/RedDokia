@@ -13,12 +13,14 @@ export const step13ViewsSchema: RedDokiaViewSchema[] = [
     title: 'Stateful Counter & Input',
     icon: 'Activity',
     closable: false,
+    eagerMount: true,
     component: StatefulCounterPanel,
   },
   {
     id: 'floating-deck',
     title: 'Floating Controls',
     icon: 'Layers',
+    eagerMount: true,
     component: FloatingControlPanel,
   },
   {

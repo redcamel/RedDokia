@@ -59,6 +59,7 @@ export function Step11CustomTabAndMenusExample() {
     <RedDokia
       views={step11ViewsSchema}
       layout={step11LayoutSchema}
+      showGroupHeaderActions={true}
       // [EN] 1. Wrap `defaultTab` with a live status dot and latency badge
       // [KO] 1. 기본 탭(`defaultTab`) 앞뒤로 실시간 상태 점과 지연시간 배지를 합성
       renderTab={({ viewSpec, defaultTab }) => {
@@ -112,6 +113,19 @@ export function Step11CustomTabAndMenusExample() {
           },
         },
       ]}
+      // [EN] 4. Clone a single-tab group when the user clicks Split Right/Down on its header
+      // [KO] 4. 탭이 1개인 그룹 헤더에서 분할 버튼을 눌렀을 때 복제할 뷰 스키마 반환
+      onDuplicateView={(sourceViewId) => {
+        seqRef.current += 1;
+        const n = seqRef.current;
+        return {
+          id: `${sourceViewId}-dup-${n}`,
+          templateId: 'api-gateway',
+          title: `Replica #${n}`,
+          icon: 'Activity',
+          params: { status: 'healthy', latency: '6ms' },
+        };
+      }}
     />
   );
 }

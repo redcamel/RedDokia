@@ -15,5 +15,7 @@ export const dock = new RedDokia(container, {
 
 // Example external controller calls:
 // dock.focusAdjacentGroup('right');
+// dock.splitActiveGroup('horizontal');
+// dock.moveActiveViewToAdjacentGroup('right');
 // dock.toggleMaximizeGroup('center');
 // dock.openView('entity-dragon', { templateId: 'entity-template', params: { entityName: 'DragonBoss', hp: 950 } });

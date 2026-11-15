@@ -13,7 +13,7 @@ export const dock = new RedDokia(container, {
   views: step16ViewsSchema,
   layout: step16LayoutSchema,
   showEdgeBars: true,
-  responsiveCollapse: true,
+  responsiveCollapse: { rightCollapseWidth: 920, leftCollapseWidth: 680 },
   onViewResize: event => {
     writeResizeStreamDom(event.viewId, event.width, event.height);
   },

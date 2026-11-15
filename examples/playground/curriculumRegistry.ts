@@ -27,7 +27,10 @@ const STANDARD_STEP_STATIC_PROPS: Record<string, Partial<RedDokiaProps>> = {
   },
   'step16-responsive-and-resize': {
     showEdgeBars: true,
-    responsiveCollapse: true,
+    responsiveCollapse: {
+      rightCollapseWidth: 920,
+      leftCollapseWidth: 680,
+    },
   },
 };
 
@@ -519,12 +522,13 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Custom Tab Renderer (renderTab), Header Actions & Context Menus',
     },
     summary: {
-      ko: 'renderTab으로 기본 탭에 상태 도트·지연시간 배지를 합성하고, 각 그룹 헤더 우측에 + New Tab 버튼(renderGroupHeaderActions)과 탭 우클릭 커스텀 메뉴(getTabContextMenuItems)를 추가합니다.',
-      en: 'Compose status dots and latency pills around defaultTab via renderTab, add per-group header buttons via renderGroupHeaderActions, and extend right-click menus.',
+      ko: 'renderTab으로 기본 탭에 상태 도트·지연시간 배지를 합성하고, 그룹 헤더 우측의 단일 탭 복제 분할(onDuplicateView)·커스텀 버튼(renderGroupHeaderActions) 및 탭 우클릭 메뉴(getTabContextMenuItems)를 확장합니다.',
+      en: 'Compose status dots and latency pills around defaultTab via renderTab, customize single-tab split cloning (onDuplicateView) & per-group header buttons, and extend right-click menus.',
     },
     apiTags: [
       'renderTab',
       'renderGroupHeaderActions',
+      'onDuplicateView',
       'getTabContextMenuItems',
     ],
     keywords: [
@@ -553,13 +557,14 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'External Host Control (ref / onReady) & Runtime Dynamic Views',
     },
     summary: {
-      ko: '실무에서 가장 많이 쓰는 패턴입니다. ref / onReady 컨트롤러로 외부 헤더에서 포커스 이동·Zen 최대화를 제어하고, templateId와 params로 엔티티별 동적 탭을 런타임에 생성합니다.',
-      en: 'Drive spatial focus and Zen maximize from an external toolbar via ref/onReady, and spawn parameterized tab instances at runtime using templateId and params.',
+      ko: '실무에서 가장 많이 쓰는 패턴입니다. ref / onReady 컨트롤러로 외부 헤더에서 포커스 이동·활성 그룹 분할(splitActiveGroup)·인접 그룹 탭 이동(moveActiveViewToAdjacentGroup)·Zen 최대화를 제어하고, templateId와 params로 동적 탭을 생성합니다.',
+      en: 'Drive spatial focus, active group split (splitActiveGroup), adjacent tab move (moveActiveViewToAdjacentGroup), and Zen maximize from an external toolbar, and spawn parameterized tabs via templateId + params.',
     },
     apiTags: [
       'ref / onReady',
       'openView(id, { templateId, params })',
-      'toggleMaximizeGroup()',
+      'splitActiveGroup()',
+      'moveActiveViewToAdjacentGroup()',
     ],
     keywords: [
       'controller',
@@ -585,13 +590,13 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Tear-Off Floating Windows & 100% Component State Preservation',
     },
     summary: {
-      ko: 'floatView() 호출이나 Alt+드래그로 탭을 플로팅 창으로 분리·접기(Roll-up)·재도킹해도 컴포넌트가 언마운트되지 않아 카운터와 입력값 상태가 100% 그대로 유지됩니다.',
-      en: 'Detach tabs into 8-way resizable floating windows (floatView or Alt+Drag) and re-dock them without ever unmounting or losing live component state.',
+      ko: 'eagerMount: true로 백그라운드 탭까지 초기 즉시 마운트하고, floatView() 호출이나 Alt+드래그로 탭을 플로팅 창으로 분리·접기(Roll-up)·재도킹해도 컴포넌트가 언마운트되지 않아 상태가 100% 그대로 유지됩니다.',
+      en: 'Mount background tabs eagerly on startup (eagerMount: true), and detach tabs into floating windows (floatView or Alt+Drag) and re-dock them without ever unmounting or losing live component state.',
     },
     apiTags: [
       'floatView()',
       'redockFloatingGroup()',
-      'Alt + Drag',
+      'eagerMount: true',
       'Zero-Unmount',
     ],
     keywords: [
@@ -679,10 +684,13 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Responsive Auto-Collapse & Real-Time Resize Callback (onViewResize)',
     },
     summary: {
-      ko: '화면 폭이 좁아지면 우측 → 좌측 순서로 사이드바를 자동 접어 중앙 영역을 확보(responsiveCollapse)하고, 구분선 드래그 시 onViewResize로 실시간 픽셀 크기를 수신합니다.',
-      en: 'Automatically fold sidebars as the viewport narrows (responsiveCollapse) and stream live pixel dimensions during divider drags via onViewResize.',
+      ko: '커스텀 브레이크포인트({ rightCollapseWidth: 920, leftCollapseWidth: 680 })에 따라 우측 → 좌측 순서로 사이드바를 자동 접어 중앙 영역을 확보하고, 구분선 드래그 시 onViewResize로 실시간 픽셀 크기를 수신합니다.',
+      en: 'Automatically fold sidebars at custom pixel breakpoints ({ rightCollapseWidth, leftCollapseWidth }) and stream live pixel dimensions during divider drags via onViewResize.',
     },
-    apiTags: ['responsiveCollapse', 'onViewResize(event)'],
+    apiTags: [
+      'responsiveCollapse: { rightCollapseWidth, leftCollapseWidth }',
+      'onViewResize(event)',
+    ],
     keywords: [
       'responsive',
       'collapse',
@@ -691,6 +699,42 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       '120fps',
       '반응형',
       '리사이즈',
+    ],
+  },
+  {
+    id: 'step17-themes-and-i18n',
+    category: 'tutorial',
+    folderPath: 'examples/tutorial/step17-themes-and-i18n',
+    trackId: 'track4',
+    stepBadge: 'STEP 17',
+    shortTitle: 'Themes, Brand Tokens & i18n',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
+    title: {
+      ko: '내장 테마 전환(setTheme) · 브랜드 디자인 토큰(customTheme) & 다국어(locale / localeStrings)',
+      en: 'Built-in Themes (setTheme), Brand Tokens (customTheme) & Runtime i18n (locale)',
+    },
+    summary: {
+      ko: '내장 다크·라이트 테마 전환(setTheme), CSS 변수 디자인 토큰 오버라이드(customTheme), 그리고 한·영 실시간 언어 전환(setLocale) 및 부분 문구 커스터마이징(localeStrings)을 다룹니다.',
+      en: 'Switch built-in dark/light themes at runtime (setTheme), override brand CSS tokens (customTheme), and toggle Korean/English UI locales (setLocale & localeStrings).',
+    },
+    apiTags: [
+      'setTheme()',
+      'customTheme',
+      'locale / setLocale()',
+      'localeStrings',
+    ],
+    keywords: [
+      'theme',
+      'dark',
+      'light',
+      'customtheme',
+      'token',
+      'locale',
+      'i18n',
+      'localestrings',
+      '테마',
+      '다국어',
+      '디자인토큰',
     ],
   },
 ];

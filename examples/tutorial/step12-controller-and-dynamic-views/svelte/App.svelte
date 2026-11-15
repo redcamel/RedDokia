@@ -40,6 +40,12 @@
     <button type="button" class="rd-panel-btn" onclick={() => dock?.focusAdjacentGroup('right')}>
       Focus Right →
     </button>
+    <button type="button" class="rd-panel-btn" onclick={() => dock?.splitActiveGroup('horizontal')}>
+      Split Right
+    </button>
+    <button type="button" class="rd-panel-btn" onclick={() => dock?.moveActiveViewToAdjacentGroup('right')}>
+      Move Tab ⇥
+    </button>
     <button type="button" class="rd-panel-btn" onclick={() => dock?.toggleMaximizeGroup()}>
       Zen Maximize
     </button>

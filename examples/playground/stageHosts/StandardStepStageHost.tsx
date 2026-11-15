@@ -324,6 +324,16 @@ export function createStandardStepStageHost(
       }
       if (stepDirName === 'step11-custom-tab-and-menus') {
         return {
+          showGroupHeaderActions: true,
+          onDuplicateView: (sourceViewId: string) => {
+            step11DomSeq += 1;
+            const n = step11DomSeq;
+            return {
+              id: `${sourceViewId}-clone-${n}`,
+              title: `Gateway Clone #${n}`,
+              params: { status: 'healthy', latency: '9ms' },
+            };
+          },
           renderTab: renderStep11TabDom,
           renderGroupHeaderActions: renderStep11HeaderActionsDom,
           getTabContextMenuItems: ({
@@ -349,6 +359,19 @@ export function createStandardStepStageHost(
               },
             },
           ],
+        };
+      }
+      if (stepDirName === 'step17-themes-and-i18n') {
+        return {
+          showTopBar: true,
+          showStatusBar: true,
+          customTheme: {
+            accent: '#6366f1',
+            islandRadius: '10px',
+          },
+          localeStrings: {
+            searchCommandPlaceholder: '명령어 또는 탭 검색 (Ctrl+K)...',
+          },
         };
       }
       return {};
@@ -538,6 +561,16 @@ export function createStandardStepStageHost(
       } else if (stepDirName === 'step10-close-guard') {
         extraReactProps.onBeforeCloseView = handleBeforeCloseView;
       } else if (stepDirName === 'step11-custom-tab-and-menus') {
+        extraReactProps.showGroupHeaderActions = true;
+        extraReactProps.onDuplicateView = (sourceViewId) => {
+          step11SeqRef.current += 1;
+          const n = step11SeqRef.current;
+          return {
+            id: `${sourceViewId}-clone-${n}`,
+            title: `Gateway Clone #${n}`,
+            params: { status: 'healthy', latency: '9ms' },
+          };
+        };
         extraReactProps.renderTab = ({ viewSpec, defaultTab }) => {
           const status = viewSpec?.params?.status as string | undefined;
           const latency = viewSpec?.params?.latency as string | undefined;
@@ -615,6 +648,16 @@ export function createStandardStepStageHost(
             },
           },
         ];
+      } else if (stepDirName === 'step17-themes-and-i18n') {
+        extraReactProps.showTopBar = true;
+        extraReactProps.showStatusBar = true;
+        extraReactProps.customTheme = {
+          accent: '#6366f1',
+          islandRadius: '10px',
+        };
+        extraReactProps.localeStrings = {
+          searchCommandPlaceholder: '명령어 또는 탭 검색 (Ctrl+K)...',
+        };
       }
 
       return (
@@ -752,6 +795,24 @@ export function createStandardStepStageHost(
               onClick={() => controllerRef.current?.focusAdjacentGroup('right')}
             >
               Focus Right →
+            </button>
+            <button
+              type="button"
+              className="rd-panel-btn"
+              onClick={() =>
+                controllerRef.current?.splitActiveGroup('horizontal')
+              }
+            >
+              Split Right
+            </button>
+            <button
+              type="button"
+              className="rd-panel-btn"
+              onClick={() =>
+                controllerRef.current?.moveActiveViewToAdjacentGroup('right')
+              }
+            >
+              Move Tab ⇥
             </button>
             <button
               type="button"
