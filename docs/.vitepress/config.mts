@@ -15,59 +15,37 @@ function buildSidebar(prefix: '/en' | '/ko', isKo: boolean): DefaultTheme.Sideba
       collapsed: false,
       items: [
         { text: isKo ? '개요' : 'Overview', link: `${p}/` },
-        { text: isKo ? '설치 및 빠른 시작' : 'Quick Start', link: `${p}/guide/quick-start` }
+        { text: isKo ? '3분 빠른 시작' : '3-Minute Quick Start', link: `${p}/guide/quick-start` }
       ]
     },
     {
-      text: isKo ? '레이아웃 & 패널' : 'Layout & Panels',
+      text: isKo ? '핵심 가이드' : 'Core Guide',
       collapsed: false,
       items: [
         {
-          text: isKo ? '분할 그리드 & 크기 제약' : 'Splits & Constraints',
-          link: `${p}/guide/splits-and-constraints`
+          text: isKo ? '실전 레이아웃 레시피' : 'Layout Recipes',
+          link: `${p}/guide/layout-recipes`
         },
         {
-          text: isKo ? '패널 뷰 & 탭 제어' : 'Views & Tabs',
-          link: `${p}/guide/views-and-tabs`
+          text: isKo ? '패널 작성 & 상태 공유' : 'Panels & State Sharing',
+          link: `${p}/guide/panels-and-state`
         },
         {
-          text: isKo ? '사이드 슬롯 & 드로어' : 'Edge Slots & Drawers',
-          link: `${p}/guide/edge-slots-and-drawers`
+          text: isKo ? '엣지 드로어 · 플로팅 · 팝아웃' : 'Docking, Drawers & Pop-out',
+          link: `${p}/guide/docking-and-windows`
         },
         {
-          text: isKo ? '플로팅 & 멀티 모니터 팝아웃' : 'Floating & Popout',
-          link: `${p}/guide/floating-and-popout`
+          text: isKo ? '쉘 · 탭 · 메뉴 커스터마이징' : 'Custom Slots, Tabs & Menus',
+          link: `${p}/guide/custom-slots-and-menus`
+        },
+        {
+          text: isKo ? '컨트롤러 · 자동 저장 · 테마' : 'Controller, Persistence & Theming',
+          link: `${p}/guide/controller-and-theming`
+        },
+        {
+          text: isKo ? 'API 레퍼런스 목차' : 'API Overview',
+          link: `${p}/api/`
         }
-      ]
-    },
-    {
-      text: isKo ? '제어 & 커스터마이징' : 'Control & Customization',
-      collapsed: false,
-      items: [
-        {
-          text: isKo ? '워크벤치 쉘 & 커맨드' : 'Workbench Shell & Commands',
-          link: `${p}/guide/workbench-shell`
-        },
-        {
-          text: isKo ? '컨트롤러 · 저장 · 리사이즈' : 'Controller & Persistence',
-          link: `${p}/guide/controller-and-persistence`
-        },
-        {
-          text: isKo ? '테마 & 다국어' : 'Theming & Localization',
-          link: `${p}/guide/theming-and-i18n`
-        },
-        {
-          text: isKo ? '단축키 & 접근성' : 'Shortcuts & Accessibility',
-          link: `${p}/guide/shortcuts-and-a11y`
-        }
-      ]
-    },
-    {
-      text: isKo ? '심화 & 레퍼런스' : 'Deep Dive & Reference',
-      collapsed: false,
-      items: [
-        { text: isKo ? '엔진 아키텍처' : 'Architecture', link: `${p}/guide/architecture` },
-        { text: isKo ? 'API 레퍼런스 목차' : 'API Overview', link: `${p}/api/` }
       ]
     },
     {
@@ -84,6 +62,7 @@ function buildSidebar(prefix: '/en' | '/ko', isKo: boolean): DefaultTheme.Sideba
         { text: 'RedDokiaController', link: `${p}/api/interfaces/RedDokiaController` },
         { text: 'RedDokiaViewSchema', link: `${p}/api/interfaces/RedDokiaViewSchema` },
         { text: 'RedDokiaViewSpec', link: `${p}/api/interfaces/RedDokiaViewSpec` },
+        { text: 'RedDokiaPanelContext', link: `${p}/api/interfaces/RedDokiaPanelContext` },
         { text: 'RedDokiaViewRenderProps', link: `${p}/api/interfaces/RedDokiaViewRenderProps` },
         { text: 'RedDokiaResizeEvent', link: `${p}/api/interfaces/RedDokiaResizeEvent` },
         { text: 'ViewIcon', link: `${p}/api/functions/ViewIcon` }
@@ -94,6 +73,7 @@ function buildSidebar(prefix: '/en' | '/ko', isKo: boolean): DefaultTheme.Sideba
       collapsed: true,
       items: [
         { text: 'RedDokiaLayoutSchema', link: `${p}/api/type-aliases/RedDokiaLayoutSchema` },
+        { text: 'RedDokiaZoneLayoutShorthand', link: `${p}/api/interfaces/RedDokiaZoneLayoutShorthand` },
         { text: 'RedDokiaSplitSchema', link: `${p}/api/interfaces/RedDokiaSplitSchema` },
         { text: 'RedDokiaGroupSchema', link: `${p}/api/interfaces/RedDokiaGroupSchema` },
         { text: 'RedDokiaLayoutState', link: `${p}/api/interfaces/RedDokiaLayoutState` },
@@ -113,6 +93,9 @@ export default defineConfig({
   base: `${rootBase}docs/`,
   outDir: customOutDir,
   title: 'RedDokia',
+  ignoreDeadLinks: [
+    /\/examples(\/|$)/
+  ],
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: `${rootBase}favicon.svg` }]
   ],

@@ -45,6 +45,31 @@ import { RedDokiaLogo } from '../common/RedDokiaLogo';
 type CategoryFilter = 'all' | ExampleCategory;
 
 const PG_LANG_STORAGE_KEY = 'reddokia-pg-lang';
+const PG_CODE_WIDTH_STORAGE_KEY = 'reddokia-pg-code-width';
+const PG_CODE_DRAWER_DEFAULT_WIDTH = 580;
+const PG_CODE_DRAWER_MIN_WIDTH = 360;
+const PG_CODE_DRAWER_MAX_WIDTH = 1200;
+
+function clampCodeDrawerWidth(width: number): number {
+  const maxByViewport =
+    typeof window !== 'undefined'
+      ? Math.max(PG_CODE_DRAWER_MIN_WIDTH, Math.min(PG_CODE_DRAWER_MAX_WIDTH, Math.floor(window.innerWidth * 0.62)))
+      : PG_CODE_DRAWER_MAX_WIDTH;
+  return Math.max(PG_CODE_DRAWER_MIN_WIDTH, Math.min(maxByViewport, Math.round(width)));
+}
+
+function getInitialCodeDrawerWidth(): number {
+  if (typeof window === 'undefined') return PG_CODE_DRAWER_DEFAULT_WIDTH;
+  try {
+    const saved = Number(window.localStorage.getItem(PG_CODE_WIDTH_STORAGE_KEY));
+    if (Number.isFinite(saved) && saved >= PG_CODE_DRAWER_MIN_WIDTH) {
+      return clampCodeDrawerWidth(saved);
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return clampCodeDrawerWidth(PG_CODE_DRAWER_DEFAULT_WIDTH);
+}
 
 function getInitialLang(): PlaygroundLang {
   if (typeof window === 'undefined') return 'ko';
@@ -109,6 +134,54 @@ export function App() {
   const controllerRef = useRef<RedDokiaController | null>(null);
   const resizeCountRef = useRef<number>(0);
   const resizeDomRef = useRef<HTMLSpanElement | null>(null);
+  const shellRef = useRef<HTMLDivElement | null>(null);
+  const codeDrawerWidthRef = useRef<number>(getInitialCodeDrawerWidth());
+
+  const applyCodeDrawerWidth = useCallback((width: number, persist: boolean) => {
+    const clamped = clampCodeDrawerWidth(width);
+    codeDrawerWidthRef.current = clamped;
+    shellRef.current?.style.setProperty('--pg-code-drawer-width', `${clamped}px`);
+    if (persist) {
+      try {
+        window.localStorage.setItem(PG_CODE_WIDTH_STORAGE_KEY, String(clamped));
+      } catch {
+        // ignore storage errors
+      }
+    }
+  }, []);
+
+  const handleCodeDrawerResizeStart = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      const startX = e.clientX;
+      const startWidth = codeDrawerWidthRef.current;
+      const shellEl = shellRef.current;
+      shellEl?.classList.add('pg-shell-resizing');
+
+      const onPointerMove = (moveEvt: PointerEvent) => {
+        const deltaX = startX - moveEvt.clientX;
+        applyCodeDrawerWidth(startWidth + deltaX, false);
+      };
+
+      const onPointerUp = () => {
+        shellEl?.classList.remove('pg-shell-resizing');
+        applyCodeDrawerWidth(codeDrawerWidthRef.current, true);
+        window.removeEventListener('pointermove', onPointerMove);
+        window.removeEventListener('pointerup', onPointerUp);
+        window.removeEventListener('pointercancel', onPointerUp);
+      };
+
+      window.addEventListener('pointermove', onPointerMove);
+      window.addEventListener('pointerup', onPointerUp);
+      window.addEventListener('pointercancel', onPointerUp);
+    },
+    [applyCodeDrawerWidth]
+  );
+
+  const handleCodeDrawerResizeReset = useCallback(() => {
+    applyCodeDrawerWidth(PG_CODE_DRAWER_DEFAULT_WIDTH, true);
+  }, [applyCodeDrawerWidth]);
 
   const changeLang = (next: PlaygroundLang) => {
     setPgLang(next);
@@ -302,7 +375,15 @@ export function App() {
     currentStep.id === 'step29-themes-i18n' ? undefined : pgLang;
 
   return (
-    <div className="pg-shell">
+    <div
+      ref={shellRef}
+      className="pg-shell"
+      style={
+        {
+          '--pg-code-drawer-width': `${codeDrawerWidthRef.current}px`
+        } as React.CSSProperties
+      }
+    >
 
       <header className="pg-header">
         <div
@@ -697,6 +778,8 @@ export function App() {
           lang={pgLang}
           files={activeFiles}
           framework={effectiveFramework}
+          onResizePointerDown={handleCodeDrawerResizeStart}
+          onResizeDoubleClick={handleCodeDrawerResizeReset}
         />
       </div>
     </div>

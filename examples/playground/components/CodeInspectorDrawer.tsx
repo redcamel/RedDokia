@@ -30,6 +30,8 @@ export interface CodeInspectorDrawerProps {
   lang: PlaygroundLang;
   files: StepSourceFiles | null;
   framework?: PlaygroundFramework;
+  onResizePointerDown?: (e: React.PointerEvent<HTMLDivElement>) => void;
+  onResizeDoubleClick?: () => void;
 }
 
 type FileTabKey =
@@ -121,7 +123,9 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
   stepTitle,
   lang,
   files,
-  framework = 'react'
+  framework = 'react',
+  onResizePointerDown,
+  onResizeDoubleClick
 }) => {
   const [activeTab, setActiveTab] = useState<FileTabKey>('index');
   const [copied, setCopied] = useState(false);
@@ -252,6 +256,18 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
 
   return (
     <div className="pg-code-drawer">
+      <div
+        className="pg-code-resizer"
+        role="separator"
+        aria-orientation="vertical"
+        title={
+          lang === 'ko'
+            ? '드래그하여 코드 창 폭 조절 (더블클릭: 기본 크기 복원)'
+            : 'Drag to resize code drawer (Double-click to reset width)'
+        }
+        onPointerDown={onResizePointerDown}
+        onDoubleClick={onResizeDoubleClick}
+      />
 
       <div className="pg-code-header">
         <div className="pg-code-header-left">
