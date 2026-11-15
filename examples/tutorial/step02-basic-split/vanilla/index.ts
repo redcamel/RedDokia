@@ -5,8 +5,8 @@ import { step02ViewsSchema } from './viewsSchema';
 const container = document.getElementById('app')!;
 
 /**
- * [EN] Mounts a horizontal (`row`) and vertical (`col`) split grid.
- * [KO] 가로(`row`)와 세로(`col`) 분할을 조합한 워크스페이스를 마운트합니다.
+ * [EN] Mounts a 3-pane horizontal & vertical split workspace.
+ * [KO] `{ left, right, rightBottom }` 3분할 워크스페이스를 마운트합니다.
  */
 export const dock = new RedDokia(container, {
   views: step02ViewsSchema,

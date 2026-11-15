@@ -266,18 +266,18 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     folderPath: 'examples/tutorial/step02-basic-split',
     trackId: 'track1',
     stepBadge: 'STEP 02',
-    shortTitle: 'Row / Col Splits',
+    shortTitle: '3-Pane Split & Equalize',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '화면 가로·세로 분할하기 — { left, right, rightBottom } & 균등 정렬',
-      en: 'Splitting Horizontally & Vertically — { left, right, rightBottom } & Equalize'
+      ko: '3분할 레이아웃 — 좌·우 분할과 상·하 중첩 분할',
+      en: '3-Pane Split Layout — Left, Top-Right & Bottom-Right'
     },
     summary: {
-      ko: '{ left, right, rightBottom } 선언만으로 좌측 패널과 우측 상·하단 3분할 화면을 만들고, 구분선 더블클릭으로 비율을 똑같이 맞춥니다.',
-      en: 'Declare { left, right, rightBottom } to split left and right top/bottom panels, and double-click any divider to equalize sizes.'
+      ko: 'Step 01의 2분할에서 나아가 { left, right, rightBottom }으로 우측 영역을 상·하로 한 번 더 나누고, 구분선 드래그 및 더블클릭(50:50 균등 분할)을 체험합니다.',
+      en: 'Build a 3-pane layout with { left, right, rightBottom } and resize or double-click any divider to equalize sizes 50:50.'
     },
-    apiTags: ['{ left, right, rightBottom }', 'equalizeSplit()'],
-    keywords: ['row', 'col', 'split', 'equalize', '분할', '균등']
+    apiTags: ['left', 'right', 'rightBottom'],
+    keywords: ['split', 'equalize', 'left', 'right', 'rightBottom', '분할', '균등']
   },
   {
     id: 'step03-nested-corner',
