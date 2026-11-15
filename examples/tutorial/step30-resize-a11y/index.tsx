@@ -103,9 +103,9 @@ export function Step30ResizeA11yExample({
       void Promise.all([
         import('reddokia'),
         import('./frameworks/vanilla/viewsSchema'),
-      ]).then(([{ createRedDokia }, { step30ViewsSchema }]) => {
+      ]).then(([{ RedDokia: RedDokiaVanilla }, { step30ViewsSchema }]) => {
         if (cancelled) return;
-        const inst = createRedDokia(el, {
+        const inst = new RedDokiaVanilla(el, {
           views: step30ViewsSchema,
           ...getBridgedOptions(),
         });

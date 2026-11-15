@@ -1,22 +1,12 @@
 import { ensureRedDokiaStyles } from '../core/styles/ensureRedDokiaStyles';
 import type {
   RedDokiaController,
-  RedDokiaInstance,
   RedDokiaOptions,
   RedDokiaViewLifecycle,
   RedDokiaViewMountHandler,
   RedDokiaViewRenderProps,
-  RedDokiaViewSpec,
 } from '../core/types';
-import { RedDokiaEngine } from '../core/RedDokiaEngine';
-
-/**
- * Props accepted by the Svelte `<RedDokia />` component and `use:redDokia` action.
- * Matches the universal RedDokia options interface 1:1.
- *
- * @ko Svelte `<RedDokia />` 컴포넌트 및 `use:redDokia` 액션이 수용하는 속성 인터페이스입니다. React, Vue, Vanilla와 100% 동일합니다.
- */
-export interface RedDokiaSvelteProps extends RedDokiaOptions {}
+import { RedDokia as RedDokiaCore } from '../core/RedDokiaEngine';
 
 /**
  * Return value of the `use:redDokia` Svelte Action.
@@ -26,8 +16,7 @@ export interface RedDokiaSvelteProps extends RedDokiaOptions {}
  */
 export interface RedDokiaSvelteActionReturn extends RedDokiaController {
   readonly controller: RedDokiaController;
-  getController(): RedDokiaController;
-  update(nextProps: RedDokiaSvelteProps): void;
+  update(nextProps: RedDokiaOptions): void;
   destroy(): void;
 }
 
@@ -39,8 +28,7 @@ export interface RedDokiaSvelteActionReturn extends RedDokiaController {
  */
 export interface RedDokiaSvelteComponentInstance extends RedDokiaController {
   readonly controller: RedDokiaController;
-  getController(): RedDokiaController;
-  $set(nextProps: Partial<RedDokiaSvelteProps>): void;
+  $set(nextProps: Partial<RedDokiaOptions>): void;
   $destroy(): void;
   destroy(): void;
 }
@@ -54,11 +42,11 @@ export interface RedDokiaSvelteComponent {
   new (options: {
     target: HTMLElement;
     anchor?: Node | null;
-    props?: RedDokiaSvelteProps;
+    props?: RedDokiaOptions;
   }): RedDokiaSvelteComponentInstance;
   (
     targetOrAnchor: HTMLElement | Comment | Node,
-    props?: RedDokiaSvelteProps
+    props?: RedDokiaOptions
   ): RedDokiaSvelteComponentInstance;
 }
 
@@ -135,57 +123,14 @@ export function mountSvelteViewComponent(
   }
 }
 
-/**
- * Normalizes `RedDokiaViewSchema[]` so any Svelte component assigned to `spec.component`
- * is automatically bridged into `spec.mount` with reactive prop updates and Zero-Unmount preservation.
- *
- * @ko `viewsSchema.ts`의 `spec.component`에 지정된 Svelte 컴포넌트를 영구 DOM 호스트(`hostEl`)의 `spec.mount` 브릿지로 정규화합니다.
- */
-export function normalizeSvelteViews(
-  views: RedDokiaOptions['views'] | undefined
-): RedDokiaOptions['views'] {
-  if (!views) return [];
-  if (Array.isArray(views)) {
-    return views.map((spec) => {
-      if (spec.mount || !spec.component) {
-        return spec;
-      }
-      const rawComp = spec.component;
-      return {
-        ...spec,
-        mount: (container: HTMLElement, ctx: RedDokiaViewRenderProps) =>
-          mountSvelteViewComponent(rawComp, container, ctx),
-      };
-    });
-  }
-  const out: Record<string, RedDokiaViewSpec> = {};
-  for (const [key, spec] of Object.entries(views)) {
-    if (spec.mount || !spec.component) {
-      out[key] = spec;
-    } else {
-      const rawComp = spec.component;
-      out[key] = {
-        ...spec,
-        mount: (container: HTMLElement, ctx: RedDokiaViewRenderProps) =>
-          mountSvelteViewComponent(rawComp, container, ctx),
-      };
-    }
-  }
-  return out;
-}
-
 function createSvelteAction() {
   return function redDokiaAction(
     node: HTMLElement,
-    props: RedDokiaSvelteProps
+    props: RedDokiaOptions
   ): RedDokiaSvelteActionReturn {
     ensureRedDokiaStyles();
-    const buildOpts = (p: RedDokiaSvelteProps): RedDokiaOptions => ({
-      ...p,
-      views: normalizeSvelteViews(p.views || []),
-    });
 
-    const engine = new RedDokiaEngine(node, buildOpts(props), {
+    const engine = new RedDokiaCore(node, props, {
       mountDynamicComponent: (comp, container, ctx) =>
         mountSvelteViewComponent(comp, container, ctx),
     });
@@ -195,11 +140,8 @@ function createSvelteAction() {
       get controller() {
         return engine.controller;
       },
-      getController() {
-        return engine.controller;
-      },
-      update(nextProps: RedDokiaSvelteProps) {
-        engine.setOptions(buildOpts(nextProps));
+      update(nextProps: RedDokiaOptions) {
+        engine.setOptions(nextProps);
       },
       destroy() {
         engine.destroy();
@@ -222,17 +164,17 @@ function createUniversalSvelteComponent(): RedDokiaSvelteComponent {
       | {
           target: HTMLElement;
           anchor?: Node | null;
-          props?: RedDokiaSvelteProps;
+          props?: RedDokiaOptions;
         }
       | HTMLElement
       | Comment
       | Node,
-    secondArg?: RedDokiaSvelteProps
+    secondArg?: RedDokiaOptions
   ): RedDokiaSvelteComponentInstance {
     ensureRedDokiaStyles();
 
     let hostContainer: HTMLElement;
-    let initialProps: RedDokiaSvelteProps;
+    let initialProps: RedDokiaOptions;
     let ownsWrapper = false;
 
     // Detect Svelte 4 `new RedDokia({ target, anchor, props })` vs Svelte 5 `RedDokia(anchor, props)`
@@ -243,10 +185,10 @@ function createUniversalSvelteComponent(): RedDokiaSvelteComponent {
       firstArg.target instanceof HTMLElement
     ) {
       hostContainer = firstArg.target;
-      initialProps = firstArg.props ?? ({ views: [] } as RedDokiaSvelteProps);
+      initialProps = firstArg.props ?? ({ views: [] } as RedDokiaOptions);
     } else if (firstArg instanceof HTMLElement) {
       hostContainer = firstArg;
-      initialProps = secondArg ?? ({ views: [] } as RedDokiaSvelteProps);
+      initialProps = secondArg ?? ({ views: [] } as RedDokiaOptions);
     } else if (
       firstArg instanceof Node &&
       firstArg.parentNode instanceof HTMLElement
@@ -262,7 +204,7 @@ function createUniversalSvelteComponent(): RedDokiaSvelteComponent {
       firstArg.parentNode.insertBefore(wrapper, firstArg);
       hostContainer = wrapper;
       ownsWrapper = true;
-      initialProps = secondArg ?? ({ views: [] } as RedDokiaSvelteProps);
+      initialProps = secondArg ?? ({ views: [] } as RedDokiaOptions);
     } else {
       throw new Error(
         '[RedDokia Svelte] Invalid target container passed to RedDokia component.'
@@ -279,10 +221,7 @@ function createUniversalSvelteComponent(): RedDokiaSvelteComponent {
       get controller() {
         return actionHandle.controller;
       },
-      getController() {
-        return actionHandle.controller;
-      },
-      $set(nextProps: Partial<RedDokiaSvelteProps>) {
+      $set(nextProps: Partial<RedDokiaOptions>) {
         initialProps = { ...initialProps, ...nextProps };
         actionHandle.update(initialProps);
       },
@@ -311,26 +250,3 @@ function createUniversalSvelteComponent(): RedDokiaSvelteComponent {
  */
 export const RedDokia: RedDokiaSvelteComponent =
   createUniversalSvelteComponent();
-
-/**
- * Imperative helper to mount a RedDokia instance with Svelte view component support.
- *
- * @ko Svelte 뷰 컴포넌트를 포함한 `viewsSchema.ts`를 지정된 DOM 컨테이너에 마운트하는 헬퍼 함수입니다.
- */
-export function createRedDokiaSvelte(
-  container: HTMLElement,
-  options: RedDokiaSvelteProps
-): RedDokiaInstance {
-  ensureRedDokiaStyles();
-  return new RedDokiaEngine(
-    container,
-    {
-      ...options,
-      views: normalizeSvelteViews(options.views || []),
-    },
-    {
-      mountDynamicComponent: (comp, containerEl, ctx) =>
-        mountSvelteViewComponent(comp, containerEl, ctx),
-    }
-  );
-}

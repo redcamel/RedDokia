@@ -100,9 +100,9 @@ export function Step12PreviewTabExample({
       void Promise.all([
         import('reddokia'),
         import('./frameworks/vanilla/viewsSchema'),
-      ]).then(([{ createRedDokia }, { step12ViewsSchema }]) => {
+      ]).then(([{ RedDokia: RedDokiaVanilla }, { step12ViewsSchema }]) => {
         if (cancelled) return;
-        const inst = createRedDokia(el, {
+        const inst = new RedDokiaVanilla(el, {
           views: step12ViewsSchema,
           ...getBridgedOptions(),
         });

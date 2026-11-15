@@ -11,7 +11,7 @@ import {
 import type { RedDokiaFloatingGroup, RedDokiaLayoutSchema } from '../types';
 
 describe('Phase 8: Edge-Case Hardening, Fiber Isolation, Headerless & Locked Groups', () => {
-  it('isolates stateful spec.render(props) callbacks inside independent React Fibers (<ViewRenderHost />)', () => {
+  it('isolates stateful spec.component(props) callbacks inside independent React Fibers', () => {
     const html = renderToString(
       React.createElement(RedDokia, {
         views: [
@@ -19,7 +19,7 @@ describe('Phase 8: Edge-Case Hardening, Fiber Isolation, Headerless & Locked Gro
             id: 'hook_view_1',
             title: 'Stateful Hook View 1',
             eagerMount: true,
-            render: () => {
+            component: () => {
               const [count] = useState(42);
               return React.createElement('div', null, `HookCount1:${count}`);
             }
@@ -28,7 +28,7 @@ describe('Phase 8: Edge-Case Hardening, Fiber Isolation, Headerless & Locked Gro
             id: 'hook_view_2',
             title: 'Stateful Hook View 2',
             eagerMount: true,
-            render: () => {
+            component: () => {
               const [label] = useState('IsolatedFiber');
               return React.createElement('div', null, `HookLabel2:${label}`);
             }
@@ -39,7 +39,7 @@ describe('Phase 8: Edge-Case Hardening, Fiber Isolation, Headerless & Locked Gro
           children: [
             {
               views: ['hook_view_1', 'hook_view_2'],
-              activeView: 'hook_view_1'
+              activeViewId: 'hook_view_1'
             }
           ]
         }

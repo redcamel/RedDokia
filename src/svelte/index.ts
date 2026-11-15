@@ -1,6 +1,6 @@
 /**
  * Official Svelte 4 & Svelte 5 Adapter Entrypoint (`reddokia/svelte`).
- * Provides `<RedDokia />`, `use:redDokia`, and `createRedDokiaSvelte` with Zero-Unmount view hosting.
+ * Provides `<RedDokia />` and `use:redDokia` with Zero-Unmount view hosting.
  *
  * @packageDocumentation
  */
@@ -13,8 +13,6 @@ ensureRedDokiaStyles();
 export {
   RedDokia,
   redDokia,
-  createRedDokiaSvelte,
-  type RedDokiaSvelteProps,
   type RedDokiaSvelteActionReturn,
   type RedDokiaSvelteComponentInstance,
   type RedDokiaSvelteComponent,

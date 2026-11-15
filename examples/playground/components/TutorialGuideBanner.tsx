@@ -127,8 +127,8 @@ export const TutorialGuideBanner: React.FC<TutorialGuideBannerProps> = ({
     : { groups: 0, views: 0 };
   const floatingCount = layoutState?.floatingGroups?.length ?? 0;
   const popoutCount = controller ? controller.getPopoutViewIds().length : 0;
-  const canUndo = controller ? controller.canUndoLayout() : false;
-  const canRedo = controller ? controller.canRedoLayout() : false;
+  const canUndo = controller ? controller.canUndo() : false;
+  const canRedo = controller ? controller.canRedo() : false;
 
   const frameworkSwitch =
     supportedFrameworks && supportedFrameworks.length > 0 ? (

@@ -100,9 +100,9 @@ export function Step02BasicSplitExample({
       void Promise.all([
         import('reddokia'),
         import('./frameworks/vanilla/viewsSchema'),
-      ]).then(([{ createRedDokia }, { step02ViewsSchema }]) => {
+      ]).then(([{ RedDokia: RedDokiaVanilla }, { step02ViewsSchema }]) => {
         if (cancelled) return;
-        const inst = createRedDokia(el, {
+        const inst = new RedDokiaVanilla(el, {
           views: step02ViewsSchema,
           ...getBridgedOptions(),
         });

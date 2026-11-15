@@ -199,9 +199,9 @@ export function Step04ConstraintsFixedExample({
       void Promise.all([
         import('reddokia'),
         import('./frameworks/vanilla/viewsSchema'),
-      ]).then(([{ createRedDokia }, { step04ViewsSchema }]) => {
+      ]).then(([{ RedDokia: RedDokiaVanilla }, { step04ViewsSchema }]) => {
         if (cancelled) return;
-        const inst = createRedDokia(el, {
+        const inst = new RedDokiaVanilla(el, {
           views: step04ViewsSchema,
           ...getBridgedOptions(),
         });
@@ -244,6 +244,7 @@ export function Step04ConstraintsFixedExample({
           <RedDokia
             views={step04ReactViewsSchema}
             layout={step04LayoutSchema}
+            showEdgeBars={true}
             {...props}
             onLayoutChange={(state) => {
               setThemeId(state.themeId);

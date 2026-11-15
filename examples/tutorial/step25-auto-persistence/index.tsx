@@ -168,9 +168,9 @@ export function Step25AutoPersistenceExample({
       void Promise.all([
         import('reddokia'),
         import('./frameworks/vanilla/viewsSchema'),
-      ]).then(([{ createRedDokia }, { step25ViewsSchema }]) => {
+      ]).then(([{ RedDokia: RedDokiaVanilla }, { step25ViewsSchema }]) => {
         if (cancelled) return;
-        const inst = createRedDokia(el, {
+        const inst = new RedDokiaVanilla(el, {
           views: step25ViewsSchema,
           ...getBridgedOptions(),
         });

@@ -1,4 +1,4 @@
-import { createRedDokia } from 'reddokia';
+import { RedDokia } from 'reddokia';
 import { step18LayoutSchema } from '../../layoutSchema';
 import { step18ViewsSchema } from './viewsSchema';
 
@@ -10,7 +10,7 @@ const container = document.getElementById('app')!;
  * [EN] Mounts the Custom Tab Renderer workspace directly into `container` via `renderTab`.
  * [KO] `renderTab`으로 커스텀 탭 헤더를 구성하여 워크스페이스를 `container`에 직접 마운트합니다.
  */
-export const instance = createRedDokia(container, {
+export const instance = new RedDokia(container, {
   views: step18ViewsSchema,
   layout: step18LayoutSchema,
   renderTab: (tabEl, { viewId, viewSpec, isActive, close }) => {

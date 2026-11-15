@@ -5,13 +5,10 @@ import {
   REDDOKIA_SVG_ICONS,
   REDDOKIA_VIEW_ICON_NAMES,
 } from '../icons/svgRegistry';
-import {
-  createRedDokia,
-  RedDokiaVanilla,
-} from '../../index';
+import { RedDokia } from '../../index';
 import { RedDokiaStore } from '../RedDokiaStore';
 
-describe('Universal Vanilla Engine & Headless Store (reddokia/vanilla)', () => {
+describe('Universal Vanilla Engine & Headless Store (reddokia)', () => {
   it('provides all 74 vector icons (57 public view icons + 17 chrome icons) in REDDOKIA_SVG_ICONS with zero external icon dependency', () => {
     expect(REDDOKIA_VIEW_ICON_NAMES.length).toBeGreaterThanOrEqual(57);
     expect(Object.keys(REDDOKIA_SVG_ICONS).length).toBeGreaterThanOrEqual(74);
@@ -59,7 +56,7 @@ describe('Universal Vanilla Engine & Headless Store (reddokia/vanilla)', () => {
     });
 
     const ctrl = store.controller;
-    expect(ctrl.getState().activeGroupId).toBe('grp_main');
+    expect(ctrl.getLayoutState().activeGroupId).toBe('grp_main');
 
     // 1. Dynamic view registration & opening with params
     ctrl.registerView({
@@ -86,20 +83,20 @@ describe('Universal Vanilla Engine & Headless Store (reddokia/vanilla)', () => {
       width: 480,
       height: 340,
     });
-    expect(ctrl.getState().floatingGroups?.length).toBe(1);
-    expect(ctrl.getState().floatingGroups?.[0].views).toContain('shader_graph');
+    expect(ctrl.getLayoutState().floatingGroups?.length).toBe(1);
+    expect(ctrl.getLayoutState().floatingGroups?.[0].views).toContain('shader_graph');
 
     ctrl.redockFloatingView('shader_graph');
-    expect(ctrl.getState().floatingGroups?.length ?? 0).toBe(0);
+    expect(ctrl.getLayoutState().floatingGroups?.length ?? 0).toBe(0);
 
     // 3. Split & Maximize
     ctrl.splitActiveGroup('horizontal');
     expect(ctrl.canUndo()).toBe(true);
 
     ctrl.toggleMaximizeGroup('grp_main');
-    expect(ctrl.getState().maximizedGroupId).toBe('grp_main');
+    expect(ctrl.getLayoutState().maximizedGroupId).toBe('grp_main');
     ctrl.toggleMaximizeGroup('grp_main');
-    expect(ctrl.getState().maximizedGroupId).toBeNull();
+    expect(ctrl.getLayoutState().maximizedGroupId).toBeNull();
 
     // 4. Undo / Redo
     ctrl.undoLayout();
@@ -112,8 +109,7 @@ describe('Universal Vanilla Engine & Headless Store (reddokia/vanilla)', () => {
     expect(ctrl.importLayoutJson(exportedJson)).toBe(true);
     expect(stateChanges.length).toBeGreaterThan(0);
 
-    expect(typeof createRedDokia).toBe('function');
-    expect(typeof RedDokiaVanilla.create).toBe('function');
+    expect(typeof RedDokia).toBe('function');
   });
 
   it('supports universal viewsSchema with component property across Vanilla and framework environments', () => {

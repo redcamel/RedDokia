@@ -100,9 +100,9 @@ export function Step17BulkCloseMruExample({
       void Promise.all([
         import('reddokia'),
         import('./frameworks/vanilla/viewsSchema'),
-      ]).then(([{ createRedDokia }, { step17ViewsSchema }]) => {
+      ]).then(([{ RedDokia: RedDokiaVanilla }, { step17ViewsSchema }]) => {
         if (cancelled) return;
-        const inst = createRedDokia(el, {
+        const inst = new RedDokiaVanilla(el, {
           views: step17ViewsSchema,
           ...getBridgedOptions(),
         });

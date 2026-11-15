@@ -8,7 +8,7 @@ import type {
   RedDokiaLayoutSchema,
   RedDokiaLayoutState,
   RedDokiaPopoutWindow,
-  RedDokiaViewSpec
+  RedDokiaViewSchema
 } from '../types';
 
 describe('Phase 11: Popout-Layout Reconciliation, Atomic Multi-Tab Dock-Back & Status Bar Badge', () => {
@@ -50,8 +50,7 @@ describe('Phase 11: Popout-Layout Reconciliation, Atomic Multi-Tab Dock-Back & S
 
     const reconciled = reconcilePopoutWindowsWithLayout(
       popouts,
-      rootGrid,
-      floatingGroups,
+      { rootGrid, floatingGroups },
       ['v_still_popped']
     );
 
@@ -62,8 +61,7 @@ describe('Phase 11: Popout-Layout Reconciliation, Atomic Multi-Tab Dock-Back & S
 
     const secondPass = reconcilePopoutWindowsWithLayout(
       reconciled,
-      rootGrid,
-      floatingGroups
+      { rootGrid, floatingGroups }
     );
     expect(secondPass).toBe(reconciled);
   });
@@ -116,7 +114,7 @@ describe('Phase 11: Popout-Layout Reconciliation, Atomic Multi-Tab Dock-Back & S
   });
 
   it('displays (+N) multi-tab badge in StatusBarDom for multi-tab popout windows', () => {
-    const viewsMap = new Map<string, RedDokiaViewSpec>([
+    const viewsMap = new Map<string, RedDokiaViewSchema>([
       ['v1', { id: 'v1', title: 'Shader Editor' }],
       ['v2', { id: 'v2', title: 'Uniform Inspector' }],
       ['v3', { id: 'v3', title: 'Frame Profiler' }]

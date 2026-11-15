@@ -1,4 +1,4 @@
-import { createRedDokia } from 'reddokia';
+import { RedDokia } from 'reddokia';
 import { step14LayoutSchema } from '../../layoutSchema';
 import { step14ViewsSchema } from './viewsSchema';
 
@@ -10,7 +10,7 @@ const container = document.getElementById('app')!;
  * [EN] Mounts the Pinned Tabs & Horizontal Wheel-Scroll Tab Strip workspace directly into `container`.
  * [KO] 고정 탭(Pinned Tabs) 및 가로 휠 스크롤 탭바 워크스페이스를 `container`에 직접 마운트합니다.
  */
-export const instance = createRedDokia(container, {
+export const instance = new RedDokia(container, {
   views: step14ViewsSchema,
   layout: step14LayoutSchema,
 });

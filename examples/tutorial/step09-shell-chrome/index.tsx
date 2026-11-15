@@ -179,9 +179,9 @@ export function Step09ShellChromeExample({
       void Promise.all([
         import('reddokia'),
         import('./frameworks/vanilla/viewsSchema'),
-      ]).then(([{ createRedDokia }, { step09ViewsSchema }]) => {
+      ]).then(([{ RedDokia: RedDokiaVanilla }, { step09ViewsSchema }]) => {
         if (cancelled) return;
-        const inst = createRedDokia(el, {
+        const inst = new RedDokiaVanilla(el, {
           views: step09ViewsSchema,
           ...getBridgedOptions(),
         });
@@ -202,6 +202,7 @@ export function Step09ShellChromeExample({
       <RedDokia
         views={step09ReactViewsSchema}
         layout={step09LayoutSchema}
+        showEdgeBars={true}
         showTopBar={true}
         showStatusBar={true}
         title="RedDokia Cloud Studio"

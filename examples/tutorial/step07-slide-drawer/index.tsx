@@ -102,9 +102,9 @@ export function Step07SlideDrawerExample({
       void Promise.all([
         import('reddokia'),
         import('./frameworks/vanilla/viewsSchema'),
-      ]).then(([{ createRedDokia }, { step07ViewsSchema }]) => {
+      ]).then(([{ RedDokia: RedDokiaVanilla }, { step07ViewsSchema }]) => {
         if (cancelled) return;
-        const inst = createRedDokia(el, {
+        const inst = new RedDokiaVanilla(el, {
           views: step07ViewsSchema,
           ...getBridgedOptions(),
         });
@@ -125,6 +125,7 @@ export function Step07SlideDrawerExample({
       <RedDokia
         views={step07ReactViewsSchema}
         layout={step07LayoutSchema}
+        showEdgeBars={true}
         edgeDrawerSlots={['left-top', 'right-top']}
         {...props}
       />

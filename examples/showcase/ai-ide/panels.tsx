@@ -405,8 +405,8 @@ export const IdeCodeEditorPanel: React.FC<RedDokiaViewRenderProps> = ({
         ? REPO_FILES[4].snippet
         : '// Select a file from Explorer';
   const snippet = (params?.snippet as string) || fallbackSnippet;
-  const canUndo = controller.canUndoLayout();
-  const canRedo = controller.canRedoLayout();
+  const canUndo = controller.canUndo();
+  const canRedo = controller.canRedo();
 
   return (
     <div style={CODE_EDITOR_SURFACE_STYLE}>

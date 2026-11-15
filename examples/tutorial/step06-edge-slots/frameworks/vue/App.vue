@@ -12,7 +12,7 @@ import { step06ViewsSchema } from './viewsSchema';
   <RedDokia
     :views="step06ViewsSchema"
     :layout="step06LayoutSchema"
-    :showTopBar="false"
+    :showEdgeBars="true"
     :showStatusBar="true"
   />
 </template>

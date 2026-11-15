@@ -1,11 +1,6 @@
 import React from 'react';
-import {
-  REDDOKIA_SVG_ICONS,
-  isValidViewIconValue,
-} from '../core/icons/svgRegistry';
+import { REDDOKIA_SVG_ICONS } from '../core/icons/svgRegistry';
 import type { RedDokiaIconValue } from '../core/types';
-
-export { isValidViewIconValue };
 
 /**
  * Props for the {@link ViewIcon} component.

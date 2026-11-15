@@ -1,4 +1,4 @@
-import { createRedDokia } from 'reddokia';
+import { RedDokia } from 'reddokia';
 import { step26LayoutSchema } from '../../layoutSchema';
 import { step26ViewsSchema } from './viewsSchema';
 
@@ -10,7 +10,7 @@ const container = document.getElementById('app')!;
  * [EN] Mounts the Step 26 Lossless JSON Snapshot workspace directly into `container`.
  * [KO] Step 26 무손실 JSON 스냅샷 워크스페이스를 `container`에 직접 마운트합니다.
  */
-export const instance = createRedDokia(container, {
+export const instance = new RedDokia(container, {
   views: step26ViewsSchema,
   layout: step26LayoutSchema,
 });

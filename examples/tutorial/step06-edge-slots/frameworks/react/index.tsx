@@ -11,6 +11,7 @@ export function Step06EdgeSlotsExample() {
     <RedDokia
       views={step06ViewsSchema}
       layout={step06LayoutSchema}
+      showEdgeBars={true}
       showStatusBar={true}
     />
   );

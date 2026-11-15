@@ -47,7 +47,7 @@ export class TopBarDom {
     onCustomSlotHostChange?: () => void
   ): void {
     this.clearIconCleanups();
-    const showTopBar = this.store.options.showTopBar ?? false;
+    const showTopBar = this.store.isTopBarEnabled();
     if (!showTopBar) {
       if (this.headerEl) {
         this.teardownCustomSlot();
@@ -319,10 +319,10 @@ export class TopBarDom {
       this.rightClusterEl.innerHTML = '';
 
       const topRightSlotFn =
-        (!hasCustomRightSlot &&
+        !hasCustomRightSlot &&
         typeof this.store.options.renderTopBarRight === 'function'
           ? (this.store.options.renderTopBarRight as any)
-          : undefined) ?? this.store.options.mountTopBarRight;
+          : undefined;
 
       if (hasCustomRightSlot || topRightSlotFn) {
         if (!this.customRightSlotEl) {

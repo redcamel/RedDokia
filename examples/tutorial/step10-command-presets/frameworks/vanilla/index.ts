@@ -1,4 +1,4 @@
-import { createRedDokia, type RedDokiaController } from 'reddokia';
+import { RedDokia, type RedDokiaController } from 'reddokia';
 import { step10LayoutSchema, step10Presets } from '../../layoutSchema';
 import { step10ViewsSchema } from './viewsSchema';
 
@@ -12,7 +12,7 @@ let controllerRef: RedDokiaController | null = null;
  * [EN] Mounts the Command Palette (`Ctrl+K`) and Layout Presets workspace directly into `container`.
  * [KO] 커맨드 팔레트(`Ctrl+K`) 및 레이아웃 프리셋 워크스페이스를 `container`에 직접 마운트합니다.
  */
-export const instance = createRedDokia(container, {
+export const instance = new RedDokia(container, {
   views: step10ViewsSchema,
   layout: step10LayoutSchema,
   presets: step10Presets,

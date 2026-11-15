@@ -147,9 +147,9 @@ export function Step10CommandPresetsExample({
       void Promise.all([
         import('reddokia'),
         import('./frameworks/vanilla/viewsSchema'),
-      ]).then(([{ createRedDokia }, { step10ViewsSchema }]) => {
+      ]).then(([{ RedDokia: RedDokiaVanilla }, { step10ViewsSchema }]) => {
         if (cancelled) return;
-        const inst = createRedDokia(el, {
+        const inst = new RedDokiaVanilla(el, {
           views: step10ViewsSchema,
           ...getBridgedOptions(),
         });
@@ -172,6 +172,7 @@ export function Step10CommandPresetsExample({
         layout={step10LayoutSchema}
         presets={step10Presets}
         commands={customCommands}
+        showEdgeBars={true}
         showTopBar={true}
         showStatusBar={true}
         renderStatusBarRight={() => (

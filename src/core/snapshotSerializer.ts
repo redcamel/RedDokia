@@ -4,7 +4,7 @@ import type {
   RedDokiaLayoutState,
   RedDokiaSerializedSnapshot,
   RedDokiaViewMetadataPatch,
-  RedDokiaViewSpec,
+  RedDokiaViewSchema,
   SplitNode
 } from './types';
 import {
@@ -36,7 +36,7 @@ export function pruneClosedDynamicViews(
   nextRoot: SplitNode,
   currentRuntimeViews: Record<string, RedDokiaViewMetadataPatch> | undefined,
   nextFloatingGroups: RedDokiaFloatingGroup[] | undefined,
-  baseViews: Record<string, RedDokiaViewSpec>,
+  baseViews: Record<string, RedDokiaViewSchema>,
   onCleanupViewId?: (viewId: string) => void,
   popoutViewIds?: readonly string[]
 ): Record<string, RedDokiaViewMetadataPatch> | undefined {
@@ -180,7 +180,7 @@ export interface ParseSnapshotOptions {
    * Registered static base view specifications keyed by view ID.
    * @ko 뷰 ID를 키로 하는 정적 기본 뷰 명세 맵.
    */
-  baseViews: Record<string, RedDokiaViewSpec>;
+  baseViews: Record<string, RedDokiaViewSchema>;
   /**
    * Factory returning a clean fallback root split tree when restoration empties the grid.
    * @ko 복원 결과가 비어 있을 때 기본 루트 분할 트리를 생성하는 팩토리 함수.

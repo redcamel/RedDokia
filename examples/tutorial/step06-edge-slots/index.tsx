@@ -102,9 +102,9 @@ export function Step06EdgeSlotsExample({
       void Promise.all([
         import('reddokia'),
         import('./frameworks/vanilla/viewsSchema'),
-      ]).then(([{ createRedDokia }, { step06ViewsSchema }]) => {
+      ]).then(([{ RedDokia: RedDokiaVanilla }, { step06ViewsSchema }]) => {
         if (cancelled) return;
-        const inst = createRedDokia(el, {
+        const inst = new RedDokiaVanilla(el, {
           views: step06ViewsSchema,
           ...getBridgedOptions(),
         });
@@ -125,6 +125,7 @@ export function Step06EdgeSlotsExample({
       <RedDokia
         views={step06ReactViewsSchema}
         layout={step06LayoutSchema}
+        showEdgeBars={true}
         showStatusBar={true}
         {...props}
       />

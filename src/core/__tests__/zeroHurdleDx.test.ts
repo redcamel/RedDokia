@@ -129,31 +129,31 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     checkControllerMethods(store.controller);
   });
 
-  it('invokes lowercase event callback aliases (onlayoutchange, onrenameview, onbeforecloseview)', () => {
-    const onlayoutchange = vi.fn();
-    const onrenameview = vi.fn();
-    const onbeforecloseview = vi.fn(() => false);
+  it('invokes event callbacks (onLayoutChange, onRenameView, onBeforeCloseView)', () => {
+    const onLayoutChange = vi.fn();
+    const onRenameView = vi.fn();
+    const onBeforeCloseView = vi.fn(() => false);
 
     const store = new RedDokiaStore({
       views: [
         { id: 'doc-1', renamable: true },
         { id: 'doc-2', closable: true },
       ],
-      onlayoutchange,
-      onrenameview,
-      onbeforecloseview,
+      onLayoutChange,
+      onRenameView,
+      onBeforeCloseView,
     });
 
     store.controller.renameView('doc-1', 'Renamed Doc');
-    expect(onrenameview).toHaveBeenCalledWith('doc-1', 'Renamed Doc');
-    expect(onlayoutchange).toHaveBeenCalled();
+    expect(onRenameView).toHaveBeenCalledWith('doc-1', 'Renamed Doc');
+    expect(onLayoutChange).toHaveBeenCalled();
 
     store.controller.closeView('doc-2');
-    expect(onbeforecloseview).toHaveBeenCalledWith(
+    expect(onBeforeCloseView).toHaveBeenCalledWith(
       'doc-2',
       expect.objectContaining({ id: 'doc-2', title: 'Doc 2' })
     );
-    // Because onbeforecloseview returned false, doc-2 remains open
+    // Because onBeforeCloseView returned false, doc-2 remains open
     expect(store.getAllGroups()[0].views).toContain('doc-2');
   });
 

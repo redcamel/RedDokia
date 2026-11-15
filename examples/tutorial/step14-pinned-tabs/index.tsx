@@ -100,9 +100,9 @@ export function Step14PinnedTabsExample({
       void Promise.all([
         import('reddokia'),
         import('./frameworks/vanilla/viewsSchema'),
-      ]).then(([{ createRedDokia }, { step14ViewsSchema }]) => {
+      ]).then(([{ RedDokia: RedDokiaVanilla }, { step14ViewsSchema }]) => {
         if (cancelled) return;
-        const inst = createRedDokia(el, {
+        const inst = new RedDokiaVanilla(el, {
           views: step14ViewsSchema,
           ...getBridgedOptions(),
         });

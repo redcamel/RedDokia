@@ -1,4 +1,4 @@
-import { createRedDokia } from 'reddokia';
+import { RedDokia } from 'reddokia';
 import { step29LayoutSchema } from '../../layoutSchema';
 import { step29ViewsSchema } from './viewsSchema';
 
@@ -10,7 +10,7 @@ const container = document.getElementById('app')!;
  * [EN] Mounts the Step 29 CSS-First Themes & Runtime i18n workspace directly into `container`.
  * [KO] Step 29 CSS 변수 기반 테마 및 런타임 다국어(i18n) 워크스페이스를 `container`에 마운트합니다.
  */
-export const instance = createRedDokia(container, {
+export const instance = new RedDokia(container, {
   views: step29ViewsSchema,
   layout: step29LayoutSchema,
   showTopBar: true,

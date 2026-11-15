@@ -11,6 +11,7 @@ export function Step07SlideDrawerExample() {
     <RedDokia
       views={step07ViewsSchema}
       layout={step07LayoutSchema}
+      showEdgeBars={true}
       // [EN] Configure `left-top` and `right-top` to open as Slide-Over Drawers instead of pushing the grid
       // [KO] `left-top`과 `right-top` 슬롯이 그리드를 밀어내지 않고 오버레이 드로어로 열리도록 설정
       edgeDrawerSlots={['left-top', 'right-top']}

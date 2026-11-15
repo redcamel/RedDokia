@@ -258,31 +258,31 @@ describe('Phase 5 Deep-Tech Features', () => {
         }
       ];
 
-      const snapStage = computeMagneticFloatingSnap(
-        6,
-        8,
-        300,
-        200,
-        1200,
-        800,
-        siblings,
-        'float-b',
-        10
-      );
+      const snapStage = computeMagneticFloatingSnap({
+        rawLeft: 6,
+        rawTop: 8,
+        width: 300,
+        height: 200,
+        containerWidth: 1200,
+        containerHeight: 800,
+        otherWindows: siblings,
+        selfId: 'float-b',
+        threshold: 10
+      });
       expect(snapStage.left).toBe(0);
       expect(snapStage.top).toBe(0);
 
-      const snapSibling = computeMagneticFloatingSnap(
-        407,
-        104,
-        300,
-        200,
-        1200,
-        800,
-        siblings,
-        'float-b',
-        10
-      );
+      const snapSibling = computeMagneticFloatingSnap({
+        rawLeft: 407,
+        rawTop: 104,
+        width: 300,
+        height: 200,
+        containerWidth: 1200,
+        containerHeight: 800,
+        otherWindows: siblings,
+        selfId: 'float-b',
+        threshold: 10
+      });
       expect(snapSibling.left).toBe(400);
       expect(snapSibling.top).toBe(100);
     });

@@ -107,8 +107,7 @@ export class CommandPaletteDom {
           e.preventDefault();
           const item = this.filteredCommands[this.store.commandIndex];
           this.store.commandPaletteOpen = false;
-          if (item.run) item.run(this.store.controller);
-          else item.action?.();
+          item.action(this.store.controller);
           this.store.notify();
         } else if (e.key === 'Escape') {
           e.preventDefault();
@@ -259,8 +258,7 @@ export class CommandPaletteDom {
       });
       itemBtn.addEventListener('click', () => {
         this.store.commandPaletteOpen = false;
-        if (cmd.run) cmd.run(this.store.controller);
-        else cmd.action?.();
+        cmd.action(this.store.controller);
         this.store.notify();
       });
 

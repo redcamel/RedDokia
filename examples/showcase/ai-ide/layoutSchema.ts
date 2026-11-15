@@ -19,7 +19,7 @@ export const aiIdeLayoutSchema: RedDokiaLayoutSchema = {
   // [KO] 중앙: 코드 에디터 탭 그룹
   center: {
     views: ['file-index-ts', 'file-readme-md'],
-    activeView: 'file-index-ts',
+    activeViewId: 'file-index-ts',
     minSize: 380,
   },
 
@@ -27,7 +27,7 @@ export const aiIdeLayoutSchema: RedDokiaLayoutSchema = {
   // [KO] 하단: 터미널 및 워크스페이스 진단 패널
   bottom: {
     views: ['ide-terminal', 'ide-problems'],
-    activeView: 'ide-terminal',
+    activeViewId: 'ide-terminal',
     minSize: 120,
     snap: true,
   },

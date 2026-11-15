@@ -1,4 +1,4 @@
-import { createRedDokia } from 'reddokia';
+import { RedDokia } from 'reddokia';
 import { step24LayoutSchema } from '../../layoutSchema';
 import { step24ViewsSchema } from './viewsSchema';
 
@@ -10,7 +10,7 @@ const container = document.getElementById('app')!;
  * [EN] Mounts the Step 24 Multi-Monitor Popout Portal workspace directly into `container`.
  * [KO] Step 24 다중 모니터 팝아웃 포털 워크스페이스를 `container`에 직접 마운트합니다.
  */
-export const instance = createRedDokia(container, {
+export const instance = new RedDokia(container, {
   views: step24ViewsSchema,
   layout: step24LayoutSchema,
 });

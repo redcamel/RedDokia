@@ -100,9 +100,9 @@ export function Step23FloatingWindowsExample({
       void Promise.all([
         import('reddokia'),
         import('./frameworks/vanilla/viewsSchema'),
-      ]).then(([{ createRedDokia }, { step23ViewsSchema }]) => {
+      ]).then(([{ RedDokia: RedDokiaVanilla }, { step23ViewsSchema }]) => {
         if (cancelled) return;
-        const inst = createRedDokia(el, {
+        const inst = new RedDokiaVanilla(el, {
           views: step23ViewsSchema,
           ...getBridgedOptions(),
         });

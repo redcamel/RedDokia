@@ -11,7 +11,6 @@
 <RedDokia
   views={step07ViewsSchema}
   layout={step07LayoutSchema}
+  showEdgeBars={true}
   edgeDrawerSlots={['left-top', 'right-top']}
-  showTopBar={false}
-  showStatusBar={false}
 />

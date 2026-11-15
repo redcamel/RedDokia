@@ -2,7 +2,7 @@ import type {
   EdgeSlot,
   LayoutNode,
   Rect,
-  RedDokiaViewSpec,
+  RedDokiaViewSchema,
   SashGeometry,
   SplitNode
 } from './types';
@@ -124,7 +124,7 @@ export function prepareSashAxisSession(
   sash: SashGeometry,
   nodeRects: Record<string, Rect>,
   axisSlot: 0 | 1 = 0,
-  viewsMap?: Record<string, RedDokiaViewSpec>,
+  viewsMap?: Record<string, RedDokiaViewSchema>,
   edgeDrawerSlots?: Partial<Record<EdgeSlot, boolean>>
 ): PreparedSashAxisSession | null {
   const targetSplit = findSplitById(workingTree, sash.splitId);

@@ -141,7 +141,7 @@ export function buildTabContextMenuItems(
       danger: true,
       onClick: () => {
         store.contextMenu = null;
-        store.requestCloseView(viewId, groupId);
+        store.requestCloseView(viewId);
         closeMenu();
       },
     });
@@ -156,7 +156,7 @@ export function buildTabContextMenuItems(
         dividerBefore: true,
         onClick: () => {
           store.contextMenu = null;
-          store.controller.closeOtherViews(viewId, groupId);
+          store.controller.closeOtherViews(groupId, viewId);
           closeMenu();
         },
       },
@@ -166,7 +166,7 @@ export function buildTabContextMenuItems(
         icon: 'ArrowRightToLine',
         onClick: () => {
           store.contextMenu = null;
-          store.controller.closeViewsToRight(viewId, groupId);
+          store.controller.closeViewsToRight(groupId, viewId);
           closeMenu();
         },
       },
@@ -187,7 +187,7 @@ export function buildTabContextMenuItems(
         danger: true,
         onClick: () => {
           store.contextMenu = null;
-          store.controller.closeAllViewsInGroup(groupId);
+          store.controller.closeAllViews(groupId);
           closeMenu();
         },
       }

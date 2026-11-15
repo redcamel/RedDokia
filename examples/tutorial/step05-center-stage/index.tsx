@@ -210,9 +210,9 @@ export function Step05CenterStageExample({
       void Promise.all([
         import('reddokia'),
         import('./frameworks/vanilla/viewsSchema'),
-      ]).then(([{ createRedDokia }, { step05ViewsSchema }]) => {
+      ]).then(([{ RedDokia: RedDokiaVanilla }, { step05ViewsSchema }]) => {
         if (cancelled) return;
-        const inst = createRedDokia(el, {
+        const inst = new RedDokiaVanilla(el, {
           views: step05ViewsSchema,
           ...getBridgedOptions(),
         });

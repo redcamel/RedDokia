@@ -26,6 +26,7 @@ import {
   applyThemeCssVars,
   safeMoveElement,
 } from './dom/domUtils';
+import { ensureRedDokiaStyles } from './styles/ensureRedDokiaStyles';
 import { DockDragManager } from './interactions/DockDragManager';
 import { DrawerResizeManager } from './interactions/DrawerResizeManager';
 import { FloatingWindowManager } from './interactions/FloatingWindowManager';
@@ -77,11 +78,11 @@ export function checkZeroHeightContainerWarning(
 }
 
 /**
- * Declaration merging so `RedDokiaEngine` directly exposes all {@link RedDokiaController} methods at the top level.
+ * Declaration merging so `RedDokia` directly exposes all {@link RedDokiaController} methods at the top level.
  *
- * @ko `RedDokiaEngine` 인스턴스에서 모든 {@link RedDokiaController} 메서드를 직접 호출할 수 있도록 선언 병합합니다.
+ * @ko `RedDokia` 인스턴스에서 모든 {@link RedDokiaController} 메서드를 직접 호출할 수 있도록 선언 병합합니다.
  */
-export interface RedDokiaEngine extends RedDokiaController {}
+export interface RedDokia extends RedDokiaController {}
 
 /**
  * Complete Zero-Dependency Vanilla TypeScript DOM Engine for RedDokia.
@@ -89,7 +90,7 @@ export interface RedDokiaEngine extends RedDokiaController {}
  *
  * @ko 외부 프레임워크 의존성 없이 전체 RedDokia 워크벤치 DOM 트리, 영구 뷰 호스트 컨테이너(`hostEl`), 120fps 인터랙션 및 생명주기를 통합 관리하는 코어 엔진 클래스입니다.
  */
-export class RedDokiaEngine implements RedDokiaInstance {
+export class RedDokia implements RedDokiaInstance {
   /** @internal */
   public readonly store: RedDokiaStore;
   public readonly controller: RedDokiaController;
@@ -141,6 +142,7 @@ export class RedDokiaEngine implements RedDokiaInstance {
     options: RedDokiaOptions,
     bridge?: RedDokiaAdapterBridge
   ) {
+    ensureRedDokiaStyles(container?.ownerDocument);
     this.hostContainer = container;
     this.bridge = bridge;
     this.store = new RedDokiaStore(options);
@@ -335,9 +337,8 @@ export class RedDokiaEngine implements RedDokiaInstance {
     // Initial full render pass
     this.syncAll();
 
-    // Notify onReady / onready
+    // Notify onReady
     this.store.options.onReady?.(this.controller);
-    this.store.options.onready?.(this.controller);
 
     // Emit dev diagnostic warning if host container rendered with 0px height in browser layout
     if (typeof requestAnimationFrame === 'function') {
@@ -347,15 +348,6 @@ export class RedDokiaEngine implements RedDokiaInstance {
         this.checkContainerHeightWarning(hostRect.width, hostRect.height);
       });
     }
-  }
-
-  /**
-   * Returns the imperative {@link RedDokiaController} handle.
-   *
-   * @ko 명령형 {@link RedDokiaController} 핸들을 반환합니다.
-   */
-  public getController(): RedDokiaController {
-    return this.controller;
   }
 
   /**
@@ -370,10 +362,10 @@ export class RedDokiaEngine implements RedDokiaInstance {
   private setupResizeObserver(): void {
     const rect = this.gridElement.getBoundingClientRect();
     if (rect.width > 0 && rect.height > 0) {
-      this.store.containerSize = {
-        width: Math.round(rect.width),
-        height: Math.round(rect.height),
-      };
+      this.store.setContainerSize(
+        Math.round(rect.width),
+        Math.round(rect.height)
+      );
     }
 
     if (typeof ResizeObserver !== 'undefined') {
@@ -495,6 +487,28 @@ export class RedDokiaEngine implements RedDokiaInstance {
       this.store.options.style as Record<string, unknown> | undefined
     );
 
+    // 1. Sync TopBar
+    this.topBarDom.sync(
+      Boolean(this.bridge?.hasRenderTopBarRight?.()),
+      () => this.commandPaletteDom.focusInput()
+    );
+
+    // 2. Sync Left & Right EdgeBars around gridElement before solving geometry
+    this.leftEdgeBarDom.sync(this.gridElement);
+    this.rightEdgeBarDom.sync(null);
+    this.statusBarDom.sync(Boolean(this.bridge?.hasRenderStatusBarRight?.()));
+
+    const gridW = this.gridElement.clientWidth;
+    const gridH = this.gridElement.clientHeight;
+    if (
+      gridW > 0 &&
+      gridH > 0 &&
+      (this.store.containerSize.width !== gridW ||
+        this.store.containerSize.height !== gridH)
+    ) {
+      this.store.containerSize = { width: gridW, height: gridH };
+    }
+
     const geometry = this.store.solveGeometry();
 
     // Ensure every ever-mounted view has a persistent hostEl
@@ -522,16 +536,6 @@ export class RedDokiaEngine implements RedDokiaInstance {
     }
 
     const hasCustomRenderTab = Boolean(this.bridge?.hasRenderTab?.());
-
-    // 1. Sync TopBar
-    this.topBarDom.sync(
-      Boolean(this.bridge?.hasRenderTopBarRight?.()),
-      () => this.commandPaletteDom.focusInput()
-    );
-
-    // 2. Sync Left & Right EdgeBars around gridElement
-    this.leftEdgeBarDom.sync(this.gridElement);
-    this.rightEdgeBarDom.sync(null);
 
     // 3. Sync Docked & Drawer Groups (moves active docked/drawer view hostEls into their group bodies)
     this.gridGroupDom.sync(geometry, {
@@ -602,15 +606,14 @@ export class RedDokiaEngine implements RedDokiaInstance {
       };
       this.viewRenderContexts.set(vid, renderProps);
 
-      // If view provides a Vanilla `mount(container, ctx)` or `component(container, ctx)` callback, invoke/update it
+      // If view provides a `component(container, ctx)` callback or adapter dynamic mounter, invoke/update it
       const mountHandler: RedDokiaViewMountHandler | undefined =
-        spec?.mount ??
-        (spec?.component && this.bridge?.mountDynamicComponent
+        spec?.component && this.bridge?.mountDynamicComponent
           ? (container, ctx) =>
               this.bridge!.mountDynamicComponent!(spec.component, container, ctx)
           : !this.bridge && typeof spec?.component === 'function'
             ? (spec.component as RedDokiaViewMountHandler)
-            : undefined);
+            : undefined;
       if (mountHandler) {
         let mountedEntry = this.mountedVanillaViews.get(vid);
         if (!mountedEntry) {
@@ -639,25 +642,22 @@ export class RedDokiaEngine implements RedDokiaInstance {
     this.commandPaletteDom.sync();
     this.statusBarDom.sync(Boolean(this.bridge?.hasRenderStatusBarRight?.()));
 
-    // 8. Emit onViewResize / onviewresize for visible views whose solved dimensions changed
-    const onResizeCb =
-      this.store.options.onViewResize ?? this.store.options.onviewresize;
+    // 8. Emit onViewResize for visible views whose solved dimensions changed
+    const onResizeCb = this.store.options.onViewResize;
     if (onResizeCb) {
       for (const [vid, vRect] of Object.entries(geometry.viewRects)) {
         if (!vRect.visible) continue;
         const key = `${vRect.groupId}:${vRect.width}x${vRect.height}`;
         if (this.prevViewSizes.get(vid) !== key) {
           this.prevViewSizes.set(vid, key);
-          const payload = {
+          onResizeCb({
             viewId: vid,
             groupId: vRect.groupId,
             top: vRect.top,
             left: vRect.left,
             width: vRect.width,
             height: vRect.height,
-          };
-          this.store.options.onViewResize?.(payload);
-          this.store.options.onviewresize?.(payload);
+          });
         }
       }
     }

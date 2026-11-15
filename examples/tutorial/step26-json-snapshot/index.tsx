@@ -100,9 +100,9 @@ export function Step26JsonSnapshotExample({
       void Promise.all([
         import('reddokia'),
         import('./frameworks/vanilla/viewsSchema'),
-      ]).then(([{ createRedDokia }, { step26ViewsSchema }]) => {
+      ]).then(([{ RedDokia: RedDokiaVanilla }, { step26ViewsSchema }]) => {
         if (cancelled) return;
-        const inst = createRedDokia(el, {
+        const inst = new RedDokiaVanilla(el, {
           views: step26ViewsSchema,
           ...getBridgedOptions(),
         });

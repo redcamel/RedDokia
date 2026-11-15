@@ -9,7 +9,7 @@ export const webgpuStudioLayoutSchema: RedDokiaLayoutSchema = {
   // [KO] 좌상단: 씬 계층 구조 및 프리팹 탭
   left: {
     views: ['scene-hierarchy', 'entity-prefabs'],
-    activeView: 'scene-hierarchy',
+    activeViewId: 'scene-hierarchy',
     size: 250,
     minSize: 180,
     maxSize: 420,
@@ -24,7 +24,7 @@ export const webgpuStudioLayoutSchema: RedDokiaLayoutSchema = {
   // [KO] 중앙: 실시간 3D 뷰포트 및 WGSL 셰이더 에디터
   center: {
     views: ['viewport-webgpu', 'shader-pbr-main'],
-    activeView: 'viewport-webgpu',
+    activeViewId: 'viewport-webgpu',
     minSize: 360,
   },
 
@@ -32,7 +32,7 @@ export const webgpuStudioLayoutSchema: RedDokiaLayoutSchema = {
   // [KO] 하단: 에셋 브라우저 드로어 및 GPU 프로파일러
   bottom: {
     views: ['asset-drawer', 'gpu-profiler'],
-    activeView: 'asset-drawer',
+    activeViewId: 'asset-drawer',
     minSize: 130,
     snap: true,
   },
@@ -41,7 +41,7 @@ export const webgpuStudioLayoutSchema: RedDokiaLayoutSchema = {
   // [KO] 우측: PBR 머티리얼 인스펙터 및 환경광 설정
   right: {
     views: ['material-inspector', 'lighting-env'],
-    activeView: 'material-inspector',
+    activeViewId: 'material-inspector',
     size: 280,
     minSize: 210,
     maxSize: 450,

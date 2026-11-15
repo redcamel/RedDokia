@@ -1,4 +1,4 @@
-import { createRedDokia } from 'reddokia';
+import { RedDokia } from 'reddokia';
 import { step05LayoutSchema } from '../../layoutSchema';
 import { step05ViewsSchema } from './viewsSchema';
 import '../../../panelStyles.css';
@@ -11,7 +11,7 @@ const container = document.getElementById('app')!;
  * [EN] Mounts the CenterStage protection & custom `renderEmptyCenter` welcome screen demo directly into `container`.
  * [KO] `centerStage: true` 영역 보존 및 `renderEmptyCenter` 커스텀 웰컴 화면 워크스페이스를 `container`에 직접 마운트합니다.
  */
-export const instance = createRedDokia(container, {
+export const instance = new RedDokia(container, {
   views: step05ViewsSchema,
   layout: step05LayoutSchema,
   // [EN] Custom welcome UI rendered when `centerStage` has zero open tabs

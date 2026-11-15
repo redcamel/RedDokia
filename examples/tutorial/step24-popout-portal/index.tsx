@@ -100,9 +100,9 @@ export function Step24PopoutPortalExample({
       void Promise.all([
         import('reddokia'),
         import('./frameworks/vanilla/viewsSchema'),
-      ]).then(([{ createRedDokia }, { step24ViewsSchema }]) => {
+      ]).then(([{ RedDokia: RedDokiaVanilla }, { step24ViewsSchema }]) => {
         if (cancelled) return;
-        const inst = createRedDokia(el, {
+        const inst = new RedDokiaVanilla(el, {
           views: step24ViewsSchema,
           ...getBridgedOptions(),
         });

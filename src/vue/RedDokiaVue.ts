@@ -11,24 +11,15 @@ import {
 import { ensureRedDokiaStyles } from '../core/styles/ensureRedDokiaStyles';
 import type {
   RedDokiaController,
-  RedDokiaInstance,
   RedDokiaLayoutSchema,
   RedDokiaLayoutState,
   RedDokiaOptions,
   RedDokiaResizeEvent,
   RedDokiaViewMountHandler,
   RedDokiaViewRenderProps,
-  RedDokiaViewSpec,
+  RedDokiaViewSchema,
 } from '../core/types';
-import { RedDokiaEngine } from '../core/RedDokiaEngine';
-
-/**
- * Props accepted by the Vue `<RedDokia />` component.
- * Matches the universal RedDokia options interface 1:1.
- *
- * @ko Vue `<RedDokia />` 컴포넌트가 수용하는 속성 인터페이스입니다. React 및 Vanilla 옵션과 100% 동일합니다.
- */
-export interface RedDokiaVueProps extends RedDokiaOptions {}
+import { RedDokia as RedDokiaCore } from '../core/RedDokiaEngine';
 
 /**
  * Exposed public instance methods on `<RedDokia ref="dockRef" />` in Vue 3.
@@ -38,7 +29,6 @@ export interface RedDokiaVueProps extends RedDokiaOptions {}
  */
 export interface RedDokiaVueExpose extends RedDokiaController {
   readonly controller: RedDokiaController | null;
-  getController(): RedDokiaController | null;
 }
 
 /**
@@ -104,11 +94,10 @@ function ensureVueViewComponentProps<T>(comp: T): T {
 }
 
 /**
- * Normalizes `RedDokiaViewSchema[]` for the Vue adapter so that:
- * - Standard 2-arg Vanilla mount functions `(container, ctx) => ...` in `spec.component` are routed to `spec.mount`.
- * - Vue component definitions remain on `spec.component` to be rendered via Vue `<Teleport>` into the persistent `hostEl`.
+ * Normalizes `RedDokiaViewSchema[]` for the Vue adapter so that Vue component definitions
+ * accept standard `RedDokiaViewRenderProps` without triggering extraneous attribute warnings.
  *
- * @ko `viewsSchema.ts` 배열을 정규화하여, 2인자 Vanilla 마운트 함수는 `spec.mount`로 연결하고 Vue 컴포넌트는 영구 `hostEl` 내부로 `<Teleport>` 렌더링되도록 분류합니다.
+ * @ko `viewsSchema.ts` 배열의 Vue 컴포넌트가 표준 `RedDokiaViewRenderProps`를 수용하도록 정규화합니다.
  */
 export function normalizeVueViews(
   views: RedDokiaOptions['views'] | undefined
@@ -116,39 +105,18 @@ export function normalizeVueViews(
   if (!views) return [];
   if (Array.isArray(views)) {
     return views.map((spec) => {
-      if (
-        !spec.mount &&
-        typeof spec.component === 'function' &&
-        spec.component.length >= 2
-      ) {
-        return {
-          ...spec,
-          mount: spec.component as RedDokiaViewMountHandler,
-        };
-      }
-      if (spec.component) {
+      if (spec.component && isVueComponentDefinition(spec.component)) {
         ensureVueViewComponentProps(spec.component);
       }
       return spec;
     });
   }
-  const out: Record<string, RedDokiaViewSpec> = {};
+  const out: Record<string, RedDokiaViewSchema> = {};
   for (const [key, spec] of Object.entries(views)) {
-    if (
-      !spec.mount &&
-      typeof spec.component === 'function' &&
-      spec.component.length >= 2
-    ) {
-      out[key] = {
-        ...spec,
-        mount: spec.component as RedDokiaViewMountHandler,
-      };
-    } else {
-      if (spec.component) {
-        ensureVueViewComponentProps(spec.component);
-      }
-      out[key] = spec;
+    if (spec.component && isVueComponentDefinition(spec.component)) {
+      ensureVueViewComponentProps(spec.component);
     }
+    out[key] = spec;
   }
   return out;
 }
@@ -162,22 +130,12 @@ const VUE_PROP_KEYS = [
   'onRenameView',
   'onDuplicateView',
   'onReady',
-  'onready',
-  'onlayoutchange',
-  'onviewresize',
-  'onrenameview',
-  'onbeforecloseview',
   'getTabContextMenuItems',
   'renderTab',
   'renderGroupHeaderActions',
   'renderTopBarRight',
   'renderStatusBarRight',
   'renderEmptyCenter',
-  'mountTab',
-  'mountGroupHeaderActions',
-  'mountTopBarRight',
-  'mountStatusBarRight',
-  'mountEmptyCenter',
   'defaultThemeId',
   'defaultActiveGroupId',
   'themes',
@@ -223,7 +181,7 @@ function createRedDokiaVueComponent(
       }
     ) {
       const containerRef = ref<HTMLElement | null>(null);
-      const engineRef = shallowRef<RedDokiaEngine | null>(null);
+      const engineRef = shallowRef<RedDokiaCore | null>(null);
       const syncTick = ref(0);
       const mountedEntries = shallowRef<
         Array<{
@@ -235,9 +193,6 @@ function createRedDokiaVueComponent(
 
       const exposedTarget: Record<string, any> = {
         get controller() {
-          return engineRef.value?.controller ?? null;
-        },
-        getController() {
           return engineRef.value?.controller ?? null;
         },
       };
@@ -252,28 +207,28 @@ function createRedDokiaVueComponent(
             props.views as RedDokiaOptions['views']
           ),
           layout: props.layout as RedDokiaLayoutSchema | undefined,
-          showTopBar: props.showTopBar as boolean | undefined,
+          showTopBar:
+            (props.showTopBar as boolean | undefined) ??
+            (getSlot('top-bar-right', 'topBarRight') ? true : undefined),
           showEdgeBars: props.showEdgeBars as boolean | undefined,
-          showStatusBar: props.showStatusBar as boolean | undefined,
+          showStatusBar:
+            (props.showStatusBar as boolean | undefined) ??
+            (getSlot('status-bar-right', 'statusBarRight') ? true : undefined),
           onReady: (ctrl: RedDokiaController) => {
             Object.assign(exposedTarget, ctrl);
             props.onReady?.(ctrl);
-            props.onready?.(ctrl);
             emit('ready', ctrl);
           },
           onLayoutChange: (nextState: RedDokiaLayoutState) => {
             props.onLayoutChange?.(nextState);
-            props.onlayoutchange?.(nextState);
             emit('layoutChange', nextState);
           },
           onViewResize: (evt: RedDokiaResizeEvent) => {
             props.onViewResize?.(evt);
-            props.onviewresize?.(evt);
             emit('viewResize', evt);
           },
           onRenameView: (viewId: string, newTitle: string) => {
             props.onRenameView?.(viewId, newTitle);
-            props.onrenameview?.(viewId, newTitle);
             emit('renameView', viewId, newTitle);
           },
         };
@@ -284,7 +239,7 @@ function createRedDokiaVueComponent(
         const el = containerRef.value;
         if (!el) return;
 
-        const engine = new RedDokiaEngine(el, buildOptions(), {
+        const engine = new RedDokiaCore(el, buildOptions(), {
           hasRenderTab: () => Boolean(getSlot('tab')),
           hasRenderGroupHeaderActions: () =>
             Boolean(getSlot('group-header-actions', 'groupHeaderActions')),
@@ -294,6 +249,11 @@ function createRedDokiaVueComponent(
             Boolean(getSlot('status-bar-right', 'statusBarRight')),
           hasRenderEmptyCenter: () =>
             Boolean(getSlot('empty-center', 'emptyCenter')),
+          mountDynamicComponent: (comp, containerEl, ctx) => {
+            if (typeof comp === 'function' && !isVueComponentDefinition(comp)) {
+              return (comp as RedDokiaViewMountHandler)(containerEl, ctx);
+            }
+          },
           onSync: () => {
             if (engineRef.value) {
               mountedEntries.value = engineRef.value.getMountedViewEntries();
@@ -374,11 +334,8 @@ function createRedDokiaVueComponent(
         for (let i = 0; i < entries.length; i++) {
           const entry = entries[i];
           const comp = entry.renderProps.viewSpec?.component;
-          if (
-            comp &&
-            !entry.renderProps.viewSpec?.mount &&
-            isVueComponentDefinition(comp)
-          ) {
+          if (comp && isVueComponentDefinition(comp)) {
+            ensureVueViewComponentProps(comp);
             teleports.push(
               h(
                 Teleport,
@@ -515,19 +472,3 @@ function createRedDokiaVueComponent(
  */
 export const RedDokia: RedDokiaVueComponent =
   createRedDokiaVueComponent('RedDokia');
-
-/**
- * Imperative helper to mount a RedDokia instance inside a Vue ref element or DOM container.
- *
- * @ko Vue 템플릿 ref 엘리먼트 또는 일반 DOM 컨테이너에 RedDokia 인스턴스를 직접 마운트하는 헬퍼 함수입니다.
- */
-export function createRedDokiaVue(
-  container: HTMLElement,
-  options: RedDokiaVueProps
-): RedDokiaInstance {
-  ensureRedDokiaStyles();
-  return new RedDokiaEngine(container, {
-    ...options,
-    views: normalizeVueViews(options.views || []),
-  });
-}

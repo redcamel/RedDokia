@@ -42,7 +42,7 @@ describe('RedDokia React Portal Adapter (Unified Core Engine)', () => {
         icon: 'Sliders',
         pinned: true,
         eagerMount: true,
-        render: ({ viewId }) => (
+        component: ({ viewId }) => (
           <div data-testid={`panel-${viewId}`}>Inspector Body</div>
         ),
       },
@@ -56,7 +56,7 @@ describe('RedDokia React Portal Adapter (Unified Core Engine)', () => {
           id: 'main-group',
           centerStage: true,
           views: ['canvas-1', 'inspector-1'],
-          activeView: 'canvas-1',
+          activeViewId: 'canvas-1',
         },
       ],
     };

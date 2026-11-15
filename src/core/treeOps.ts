@@ -11,7 +11,7 @@ import type {
   RedDokiaLayoutNodeSchema,
   RedDokiaLayoutSchema,
   RedDokiaSplitSchema,
-  RedDokiaViewSpec,
+  RedDokiaViewSchema,
   RedDokiaZoneLayoutShorthand,
   RedDokiaZoneValue,
   SplitNode
@@ -38,7 +38,7 @@ function extractZoneExplicitSize(
   spec: RedDokiaZoneValue | undefined
 ): number | undefined {
   if (!spec || Array.isArray(spec)) return undefined;
-  return spec.size ?? spec.weight;
+  return spec.size;
 }
 
 function buildZoneNodeSchema(
@@ -71,7 +71,7 @@ function buildZoneNodeSchema(
     return {
       ...spec,
       id: spec.id ?? defaults.id,
-      size: spec.size ?? spec.weight ?? defaults.size,
+      size: spec.size ?? defaults.size,
       minSize: spec.minSize ?? defaults.minSize,
       centerStage:
         spec.centerStage !== undefined
@@ -90,15 +90,13 @@ function buildZoneNodeSchema(
     edgeSlot: g.edgeSlot !== undefined ? g.edgeSlot : defaults.edgeSlot,
     centerStage:
       g.centerStage !== undefined ? g.centerStage : defaults.centerStage,
-    size: g.size ?? g.weight ?? defaults.size,
+    size: g.size ?? defaults.size,
     minSize: g.minSize ?? defaults.minSize,
     views,
     activeViewId:
       g.activeViewId !== undefined
         ? g.activeViewId
-        : g.activeView !== undefined
-          ? g.activeView
-          : views[0] || null,
+        : views[0] || null,
   };
 }
 
@@ -314,7 +312,7 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
             : s.orientation || 'horizontal';
       const isCenter = Boolean(s.centerStage || runtimeSplit.isCenterStage);
       const nextInCenter = inCenterStage || isCenter;
-      const size = s.size ?? s.weight ?? (isRoot || isCenter ? 1000 : 500);
+      const size = s.size ?? (isRoot || isCenter ? 1000 : 500);
       const id =
         s.id ||
         (isRoot
@@ -363,7 +361,7 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
     }
 
     const size =
-      g.size ?? g.weight ?? (isCenterRoot ? 700 : isEdge ? 240 : 500);
+      g.size ?? (isCenterRoot ? 700 : isEdge ? 240 : 500);
     const id =
       g.id ||
       (isCenterRoot
@@ -375,9 +373,7 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
     const activeViewId =
       g.activeViewId !== undefined
         ? g.activeViewId
-        : g.activeView !== undefined
-          ? g.activeView
-          : views[0] ?? null;
+        : views[0] ?? null;
 
     return {
       id,
@@ -627,7 +623,7 @@ export function isSubtreeCollapsed(
 export function getEffectiveMinSize(
   node: LayoutNode,
   parentOrientation: 'horizontal' | 'vertical',
-  viewsMap?: Record<string, RedDokiaViewSpec>,
+  viewsMap?: Record<string, RedDokiaViewSchema>,
   edgeDrawerSlots?: Partial<Record<EdgeSlot, boolean>>
 ): number {
   const c = node.constraints;
@@ -691,7 +687,7 @@ export function getEffectiveMinSize(
 export function getEffectiveMaxSize(
   node: LayoutNode,
   parentOrientation: 'horizontal' | 'vertical',
-  viewsMap?: Record<string, RedDokiaViewSpec>,
+  viewsMap?: Record<string, RedDokiaViewSchema>,
   edgeDrawerSlots?: Partial<Record<EdgeSlot, boolean>>
 ): number {
   const c = node.constraints;
@@ -1446,6 +1442,22 @@ export function closeAllViewsInGroupInTree(
  * @returns Normalized root grid and the resulting active group ID.
  * @ko @returns 정규화된 루트 그리드와 도킹 결과 활성 그룹 ID.
  */
+function removeViewFromTreeInPlace(node: LayoutNode, viewId: string): void {
+  if (node.type === 'group') {
+    const idx = node.views.indexOf(viewId);
+    if (idx !== -1) {
+      node.views.splice(idx, 1);
+      if (node.activeViewId === viewId) {
+        node.activeViewId = node.views[0] || null;
+      }
+    }
+  } else {
+    for (let i = 0; i < node.children.length; i++) {
+      removeViewFromTreeInPlace(node.children[i], viewId);
+    }
+  }
+}
+
 export function dockViewToTargetInTree(
   root: SplitNode,
   viewId: string,
@@ -1457,23 +1469,7 @@ export function dockViewToTargetInTree(
   targetGroupId = resolveGroupIdInTree(root, targetGroupId);
   const clone = cloneLayoutTree(root);
 
-  function removeView(node: LayoutNode) {
-    if (node.type === 'group') {
-      const idx = node.views.indexOf(viewId);
-      if (idx !== -1) {
-        node.views.splice(idx, 1);
-        if (node.activeViewId === viewId) {
-          node.activeViewId = node.views[0] || null;
-        }
-      }
-    } else {
-      for (let i = 0; i < node.children.length; i++) {
-        removeView(node.children[i]);
-      }
-    }
-  }
-
-  removeView(clone);
+  removeViewFromTreeInPlace(clone, viewId);
 
   if (zone === 'center') {
     let matched = false;
@@ -1573,23 +1569,7 @@ export function dockViewToEdgeSlotInTree(
 ): { rootGrid: SplitNode; activeGroupId: string } {
   const clone = cloneLayoutTree(root);
 
-  function removeView(node: LayoutNode) {
-    if (node.type === 'group') {
-      const idx = node.views.indexOf(viewId);
-      if (idx !== -1) {
-        node.views.splice(idx, 1);
-        if (node.activeViewId === viewId) {
-          node.activeViewId = node.views[0] || null;
-        }
-      }
-    } else {
-      for (let i = 0; i < node.children.length; i++) {
-        removeView(node.children[i]);
-      }
-    }
-  }
-
-  removeView(clone);
+  removeViewFromTreeInPlace(clone, viewId);
 
   let targetGroupId = '';
 
@@ -1815,23 +1795,7 @@ export function dockViewToRootEdgeInTree(
 
   const clone = cloneLayoutTree(root);
 
-  function removeView(node: LayoutNode) {
-    if (node.type === 'group') {
-      const idx = node.views.indexOf(viewId);
-      if (idx !== -1) {
-        node.views.splice(idx, 1);
-        if (node.activeViewId === viewId) {
-          node.activeViewId = node.views[0] || null;
-        }
-      }
-    } else {
-      for (let i = 0; i < node.children.length; i++) {
-        removeView(node.children[i]);
-      }
-    }
-  }
-
-  removeView(clone);
+  removeViewFromTreeInPlace(clone, viewId);
 
   const newGroupId = createUniqueTreeId(`group-root-${zone}`);
   const newGroup: GroupNode = {

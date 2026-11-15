@@ -4,7 +4,6 @@ import type {
   RedDokiaFloatingGroup,
   RedDokiaLayoutState,
   RedDokiaPopoutWindow,
-  SplitNode,
 } from '../types';
 
 /**
@@ -38,36 +37,12 @@ export interface MagneticSnapResult {
 
 /**
  * Computes magnetic edge/sibling snapping for a dragged floating window.
- * Supports both positional arguments and a single options object.
  *
  * @ko 드래그 중인 플로팅 창이 컨테이너 가장자리 및 다른 플로팅 창 테두리에 자석처럼 달라붙는 스냅 좌표와 가이드라인 위치를 계산합니다.
  */
 export function computeMagneticFloatingSnap(
-  inputOrRawLeft: MagneticSnapInput | number,
-  rawTopArg?: number,
-  widthArg?: number,
-  heightArg?: number,
-  containerWidthArg?: number,
-  containerHeightArg?: number,
-  otherWindowsArg?: RedDokiaFloatingGroup[],
-  selfIdArg?: string,
-  thresholdArg = 8
+  input: MagneticSnapInput
 ): MagneticSnapResult {
-  const input: MagneticSnapInput =
-    typeof inputOrRawLeft === 'number'
-      ? {
-          rawLeft: inputOrRawLeft,
-          rawTop: rawTopArg ?? 0,
-          width: widthArg ?? 0,
-          height: heightArg ?? 0,
-          containerWidth: containerWidthArg ?? 0,
-          containerHeight: containerHeightArg ?? 0,
-          otherWindows: otherWindowsArg ?? [],
-          selfId: selfIdArg ?? '',
-          threshold: thresholdArg,
-        }
-      : inputOrRawLeft;
-
   const {
     rawLeft,
     rawTop,
@@ -233,25 +208,19 @@ function treeContainsView(node: LayoutNode, viewId: string): boolean {
 }
 
 /**
- * Reconciles active pop-out windows against a newly applied layout state or `(rootGrid, floatingGroups)` pair so views now present in the grid or floating windows are automatically removed from pop-outs.
+ * Reconciles active pop-out windows against a newly applied layout state so views now present in the grid or floating windows are automatically removed from pop-outs.
  *
  * @ko 새 레이아웃 상태(프리셋 전환, Undo/Redo, JSON 복원 등)에서 그리드나 플로팅 창에 배치된 뷰를 팝아웃 목록에서 자동 정리합니다.
  */
 export function reconcilePopoutWindowsWithLayout(
   prev: RedDokiaPopoutWindow[],
-  rootGridOrLayoutState: SplitNode | RedDokiaLayoutState,
-  floatingGroupsArg?: RedDokiaFloatingGroup[],
+  layoutState: Pick<RedDokiaLayoutState, 'rootGrid' | 'floatingGroups'>,
   mruViewIds?: readonly string[]
 ): RedDokiaPopoutWindow[] {
   if (prev.length === 0) return prev;
 
-  const isLayoutState = 'rootGrid' in rootGridOrLayoutState;
-  const rootGrid: SplitNode = isLayoutState
-    ? (rootGridOrLayoutState as RedDokiaLayoutState).rootGrid
-    : (rootGridOrLayoutState as SplitNode);
-  const floatingGroups: RedDokiaFloatingGroup[] = isLayoutState
-    ? (rootGridOrLayoutState as RedDokiaLayoutState).floatingGroups || []
-    : floatingGroupsArg || [];
+  const rootGrid = layoutState.rootGrid;
+  const floatingGroups = layoutState.floatingGroups || [];
 
   const occupiedInMain = new Set<string>();
 

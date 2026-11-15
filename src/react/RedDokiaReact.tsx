@@ -17,15 +17,9 @@ import type {
   RedDokiaViewMountHandler,
   RedDokiaViewRenderProps,
 } from '../core/types';
-import { RedDokiaEngine } from '../core/RedDokiaEngine';
+import { RedDokia as RedDokiaCore } from '../core/RedDokiaEngine';
 import { RedDokiaStore } from '../core/RedDokiaStore';
 import { ViewIcon } from './ViewIcon';
-
-// Isolates hook state inside render-callback views across layout updates
-const ViewRenderHost: React.FC<{
-  renderFn: (props: any) => React.ReactNode;
-  renderProps: any;
-}> = ({ renderFn, renderProps }) => <>{renderFn(renderProps)}</>;
 
 // Isolates hook state inside custom renderTab callbacks
 const TabRenderHost: React.FC<{
@@ -101,7 +95,7 @@ interface CustomIconSlotEntry {
 export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
   function RedDokia(props, ref) {
     const hostRef = useRef<HTMLDivElement | null>(null);
-    const engineRef = useRef<RedDokiaEngine | null>(null);
+    const engineRef = useRef<RedDokiaCore | null>(null);
     const latestPropsRef = useRef<RedDokiaProps>(props);
     latestPropsRef.current = props;
 
@@ -146,33 +140,21 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
       renderTopBarRight: p.renderTopBarRight,
       renderStatusBarRight: p.renderStatusBarRight,
       renderEmptyCenter: p.renderEmptyCenter,
-      mountTab: (p as Partial<RedDokiaOptions>).mountTab,
-      mountGroupHeaderActions: (p as Partial<RedDokiaOptions>)
-        .mountGroupHeaderActions,
-      mountTopBarRight: (p as Partial<RedDokiaOptions>).mountTopBarRight,
-      mountStatusBarRight: (p as Partial<RedDokiaOptions>).mountStatusBarRight,
-      mountEmptyCenter: (p as Partial<RedDokiaOptions>).mountEmptyCenter,
       onReady: (ctrl) => {
         latestPropsRef.current.onReady?.(ctrl);
-        latestPropsRef.current.onready?.(ctrl);
       },
       onLayoutChange: (nextState) => {
         latestPropsRef.current.onLayoutChange?.(nextState);
-        latestPropsRef.current.onlayoutchange?.(nextState);
       },
       onViewResize: (evt) => {
         latestPropsRef.current.onViewResize?.(evt);
-        latestPropsRef.current.onviewresize?.(evt);
       },
       onBeforeCloseView: (viewId, spec) => {
-        const guard =
-          latestPropsRef.current.onBeforeCloseView ??
-          latestPropsRef.current.onbeforecloseview;
+        const guard = latestPropsRef.current.onBeforeCloseView;
         return guard ? guard(viewId, spec) : true;
       },
       onRenameView: (viewId, newTitle) => {
         latestPropsRef.current.onRenameView?.(viewId, newTitle);
-        latestPropsRef.current.onrenameview?.(viewId, newTitle);
       },
       onDuplicateView: (sourceViewId, groupId, direction) =>
         latestPropsRef.current.onDuplicateView?.(
@@ -189,7 +171,7 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
       const container = hostRef.current;
       if (!container) return;
 
-      const engine = new RedDokiaEngine(
+      const engine = new RedDokiaCore(
         container,
         buildEngineOptions(latestPropsRef.current),
         {
@@ -317,27 +299,6 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
           );
         } else if (ReactViewComponent) {
           viewNode = <ReactViewComponent {...renderProps} />;
-        } else if (spec?.render) {
-          viewNode = (
-            <ViewRenderHost
-              renderFn={spec.render}
-              renderProps={renderProps}
-            />
-          );
-        } else if (spec?.mount) {
-          viewNode = (
-            <ViewMountHost
-              mountFn={spec.mount}
-              renderProps={renderProps}
-            />
-          );
-        } else if (props.renderView) {
-          viewNode = (
-            <ViewRenderHost
-              renderFn={props.renderView}
-              renderProps={renderProps}
-            />
-          );
         }
 
         if (viewNode !== null) {
@@ -587,22 +548,6 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
               <ReactViewComponent
                 key={`ssr-view:${viewId}`}
                 {...renderProps}
-              />
-            );
-          } else if (spec.render) {
-            ssrFallbackNodes.push(
-              <ViewRenderHost
-                key={`ssr-view:${viewId}`}
-                renderFn={spec.render}
-                renderProps={renderProps}
-              />
-            );
-          } else if (props.renderView) {
-            ssrFallbackNodes.push(
-              <ViewRenderHost
-                key={`ssr-view:${viewId}`}
-                renderFn={props.renderView}
-                renderProps={renderProps}
               />
             );
           }

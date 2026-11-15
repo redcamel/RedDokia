@@ -100,9 +100,9 @@ export function Step11CompassDockingExample({
       void Promise.all([
         import('reddokia'),
         import('./frameworks/vanilla/viewsSchema'),
-      ]).then(([{ createRedDokia }, { step11ViewsSchema }]) => {
+      ]).then(([{ RedDokia: RedDokiaVanilla }, { step11ViewsSchema }]) => {
         if (cancelled) return;
-        const inst = createRedDokia(el, {
+        const inst = new RedDokiaVanilla(el, {
           views: step11ViewsSchema,
           ...getBridgedOptions(),
         });

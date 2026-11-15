@@ -18,21 +18,21 @@ const TEST_SCHEMA: RedDokiaLayoutSchema = {
       edgeSlot: 'left-top',
       size: 250,
       views: ['explorer'],
-      activeView: 'explorer'
+      activeViewId: 'explorer'
     },
     {
       id: 'group-editor-1',
       centerStage: true,
       size: 600,
       views: ['main.ts', 'preview-1.ts'],
-      activeView: 'preview-1.ts'
+      activeViewId: 'preview-1.ts'
     },
     {
       id: 'group-right',
       edgeSlot: 'right-top',
       size: 250,
       views: ['inspector'],
-      activeView: 'inspector'
+      activeViewId: 'inspector'
     }
   ]
 };

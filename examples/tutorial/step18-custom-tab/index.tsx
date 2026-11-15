@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import type { RedDokiaTabHandler } from 'reddokia';
+import type { RedDokiaTabMountHandler } from 'reddokia';
 import {
   RedDokia,
   type RedDokiaController,
@@ -75,7 +75,7 @@ function getStatusDotStyle(status?: string): React.CSSProperties {
   return DOT_SUCCESS_STYLE;
 }
 
-const bridgedRenderTab: RedDokiaTabHandler = (
+const bridgedRenderTab: RedDokiaTabMountHandler = (
   tabEl,
   { viewId, viewSpec, isActive, close }
 ) => {
@@ -180,9 +180,9 @@ export function Step18CustomTabExample({
       void Promise.all([
         import('reddokia'),
         import('./frameworks/vanilla/viewsSchema'),
-      ]).then(([{ createRedDokia }, { step18ViewsSchema }]) => {
+      ]).then(([{ RedDokia: RedDokiaVanilla }, { step18ViewsSchema }]) => {
         if (cancelled) return;
-        const inst = createRedDokia(el, {
+        const inst = new RedDokiaVanilla(el, {
           views: step18ViewsSchema,
           ...getBridgedOptions(),
         });

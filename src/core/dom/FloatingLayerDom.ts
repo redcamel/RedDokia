@@ -285,7 +285,7 @@ export class FloatingLayerDom {
       };
 
       const closeFloatingTab = () => {
-        this.store.requestCloseView(vid, win.id);
+        this.store.requestCloseView(vid);
       };
 
       tabDiv.onpointerdown = (e) => {
@@ -383,10 +383,8 @@ export class FloatingLayerDom {
       const tabPropsBase: Omit<RedDokiaTabRenderProps, 'defaultTab'> = {
         viewId: vid,
         viewSpec: spec,
-        view: spec,
         groupId: win.id,
         isActive: isTabActive,
-        active: isTabActive,
         focused: isFocused,
         isPreview: Boolean(spec.preview),
         isRenaming: isRenamingThis,
@@ -406,10 +404,10 @@ export class FloatingLayerDom {
 
       const existingInput = tabDiv.querySelector('.rd-tab-rename-input');
       const tabSlotFn =
-        (!hasCustomRenderTab &&
+        !hasCustomRenderTab &&
         typeof this.store.options.renderTab === 'function'
           ? (this.store.options.renderTab as any)
-          : undefined) ?? this.store.options.mountTab;
+          : undefined;
 
       if (isRenamingThis && existingInput) {
         // Keep focus on active rename input
@@ -616,7 +614,7 @@ export class FloatingLayerDom {
           ? localeStrings.expandFloatingTooltip
           : localeStrings.rollupFloatingTooltip,
         undefined,
-        () => this.store.controller.toggleFloatingMinimize(win.id)
+        () => this.store.controller.toggleFloatingCollapse(win.id)
       )
     );
 

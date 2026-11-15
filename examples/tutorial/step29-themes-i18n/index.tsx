@@ -103,9 +103,9 @@ export function Step29ThemesI18nExample({
       void Promise.all([
         import('reddokia'),
         import('./frameworks/vanilla/viewsSchema'),
-      ]).then(([{ createRedDokia }, { step29ViewsSchema }]) => {
+      ]).then(([{ RedDokia: RedDokiaVanilla }, { step29ViewsSchema }]) => {
         if (cancelled) return;
-        const inst = createRedDokia(el, {
+        const inst = new RedDokiaVanilla(el, {
           views: step29ViewsSchema,
           ...getBridgedOptions(),
         });
@@ -126,6 +126,7 @@ export function Step29ThemesI18nExample({
       <RedDokia
         views={step29ReactViewsSchema}
         layout={step29LayoutSchema}
+        showEdgeBars={true}
         showTopBar={true}
         showStatusBar={true}
         {...props}

@@ -15,6 +15,6 @@ export const step17LayoutSchema: RedDokiaLayoutSchema = {
       'mru-dirty-c',
       'mru-tab-d',
     ],
-    activeView: 'mru-tab-b',
+    activeViewId: 'mru-tab-b',
   },
 };

@@ -225,10 +225,7 @@ export class ShortcutManager {
           e.preventDefault();
           const activeId = this.store.getActiveViewId();
           if (activeId) {
-            this.store.requestCloseView(
-              activeId,
-              this.store.layoutState.activeGroupId
-            );
+            this.store.requestCloseView(activeId);
           }
           return;
         }

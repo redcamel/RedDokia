@@ -209,9 +209,9 @@ export function Step16CloseGuardExample({
       void Promise.all([
         import('reddokia'),
         import('./frameworks/vanilla/viewsSchema'),
-      ]).then(([{ createRedDokia }, { step16ViewsSchema }]) => {
+      ]).then(([{ RedDokia: RedDokiaVanilla }, { step16ViewsSchema }]) => {
         if (cancelled) return;
-        const inst = createRedDokia(el, {
+        const inst = new RedDokiaVanilla(el, {
           views: step16ViewsSchema,
           ...getBridgedOptions(),
         });

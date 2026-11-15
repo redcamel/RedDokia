@@ -1,4 +1,4 @@
-import { createRedDokia } from 'reddokia';
+import { RedDokia } from 'reddokia';
 import { step11LayoutSchema } from '../../layoutSchema';
 import { step11ViewsSchema } from './viewsSchema';
 
@@ -10,7 +10,7 @@ const container = document.getElementById('app')!;
  * [EN] Mounts the 5-Zone Compass Docking & Root-Edge Split workspace directly into `container`.
  * [KO] 5-Zone 나침반 도킹 및 루트 외곽 분할 워크스페이스를 `container`에 직접 마운트합니다.
  */
-export const instance = createRedDokia(container, {
+export const instance = new RedDokia(container, {
   views: step11ViewsSchema,
   layout: step11LayoutSchema,
 });

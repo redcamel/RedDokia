@@ -100,9 +100,9 @@ export function Step08HeaderlessLockedExample({
       void Promise.all([
         import('reddokia'),
         import('./frameworks/vanilla/viewsSchema'),
-      ]).then(([{ createRedDokia }, { step08ViewsSchema }]) => {
+      ]).then(([{ RedDokia: RedDokiaVanilla }, { step08ViewsSchema }]) => {
         if (cancelled) return;
-        const inst = createRedDokia(el, {
+        const inst = new RedDokiaVanilla(el, {
           views: step08ViewsSchema,
           ...getBridgedOptions(),
         });

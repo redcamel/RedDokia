@@ -1,4 +1,4 @@
-import { createRedDokia } from 'reddokia';
+import { RedDokia } from 'reddokia';
 import { step06LayoutSchema } from '../../layoutSchema';
 import { step06ViewsSchema } from './viewsSchema';
 
@@ -10,8 +10,9 @@ const container = document.getElementById('app')!;
  * [EN] Mounts the 5-Corner peripheral EdgeSlot IDE shell directly into `container`.
  * [KO] 좌·우 EdgeBar 레일 및 하단 상태바와 연동되는 5-Corner 외곽 슬롯 워크스페이스를 `container`에 직접 마운트합니다.
  */
-export const instance = createRedDokia(container, {
+export const instance = new RedDokia(container, {
   views: step06ViewsSchema,
   layout: step06LayoutSchema,
+  showEdgeBars: true,
   showStatusBar: true,
 });

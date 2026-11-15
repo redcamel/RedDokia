@@ -18,7 +18,7 @@ const TmMainPanel: RedDokiaViewMountHandler = (
     <div class="rd-panel-root">
       <div class="rd-panel-title rd-panel-title--teal">Step 27 · Layout Time Machine (Undo / Redo)</div>
       <div class="rd-panel-mono-card">
-        canUndoLayout(): <strong data-can-undo>false</strong> · canRedoLayout(): <strong data-can-redo>false</strong>
+        canUndo(): <strong data-can-undo>false</strong> · canRedo(): <strong data-can-redo>false</strong>
       </div>
       <div class="rd-panel-row">
         <button type="button" class="rd-panel-btn" data-split>splitGroup('horizontal')</button>
@@ -37,8 +37,8 @@ const TmMainPanel: RedDokiaViewMountHandler = (
   const redoBtn = container.querySelector<HTMLButtonElement>('[data-redo]')!;
 
   const syncHistoryState = () => {
-    const canUndo = controller.canUndoLayout();
-    const canRedo = controller.canRedoLayout();
+    const canUndo = controller.canUndo();
+    const canRedo = controller.canRedo();
     canUndoEl.textContent = String(canUndo);
     canRedoEl.textContent = String(canRedo);
     undoBtn.disabled = !canUndo;

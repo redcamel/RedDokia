@@ -1,4 +1,4 @@
-import { createRedDokia } from 'reddokia';
+import { RedDokia } from 'reddokia';
 import { step19LayoutSchema } from '../../layoutSchema';
 import { step19ViewsSchema } from './viewsSchema';
 
@@ -11,7 +11,7 @@ let seq = 2;
  * [EN] Mounts the Group Header Actions & Tab Context Menu workspace directly into `container`.
  * [KO] 그룹 헤더 액션(`renderGroupHeaderActions`) 및 탭 컨텍스트 메뉴 확장을 구성하여 `container`에 직접 마운트합니다.
  */
-export const instance = createRedDokia(container, {
+export const instance = new RedDokia(container, {
   views: step19ViewsSchema,
   layout: step19LayoutSchema,
   renderGroupHeaderActions: (slotEl, initialProps) => {

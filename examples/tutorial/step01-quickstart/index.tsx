@@ -93,9 +93,9 @@ export function Step01QuickstartExample({
       void Promise.all([
         import('reddokia'),
         import('./frameworks/vanilla/viewsSchema'),
-      ]).then(([{ createRedDokia }, { step01ViewsSchema }]) => {
+      ]).then(([{ RedDokia: RedDokiaVanilla }, { step01ViewsSchema }]) => {
         if (cancelled) return;
-        const inst = createRedDokia(el, {
+        const inst = new RedDokiaVanilla(el, {
           views: step01ViewsSchema,
           ...getBridgedOptions(),
         });

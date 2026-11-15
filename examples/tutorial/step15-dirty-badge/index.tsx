@@ -100,9 +100,9 @@ export function Step15DirtyBadgeExample({
       void Promise.all([
         import('reddokia'),
         import('./frameworks/vanilla/viewsSchema'),
-      ]).then(([{ createRedDokia }, { step15ViewsSchema }]) => {
+      ]).then(([{ RedDokia: RedDokiaVanilla }, { step15ViewsSchema }]) => {
         if (cancelled) return;
-        const inst = createRedDokia(el, {
+        const inst = new RedDokiaVanilla(el, {
           views: step15ViewsSchema,
           ...getBridgedOptions(),
         });

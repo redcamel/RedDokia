@@ -8,7 +8,6 @@ import {
 } from '../../vue/RedDokiaVue';
 import {
   mountSvelteViewComponent,
-  normalizeSvelteViews,
 } from '../../svelte/RedDokiaSvelte';
 
 describe('Stage 1: Single Core Engine Stabilization (C-01 ~ C-05)', () => {
@@ -305,10 +304,8 @@ describe('Stage 2: Framework Adapter Bridge Verification (Vue 3 & Svelte 4/5)', 
       { id: 'v_vue_fn', title: 'Vue Fn', component: vueFuncComp as any },
     ]) as any[];
 
-    expect(typeof normalized[0].mount).toBe('function');
-    expect(normalized[1].mount).toBeUndefined();
+    expect(normalized[0].component).toBe(vanillaMount);
     expect(normalized[1].component).toBe(vueObjectComp);
-    expect(normalized[2].mount).toBeUndefined();
     expect(normalized[2].component).toBe(vueFuncComp);
   });
 
@@ -340,22 +337,6 @@ describe('Stage 2: Framework Adapter Bridge Verification (Vue 3 & Svelte 4/5)', 
         },
       };
     };
-
-    const normalized = normalizeSvelteViews([
-      {
-        id: 'svelte4_view',
-        title: 'Svelte 4',
-        component: MockSvelte4Component as any,
-      },
-      {
-        id: 'svelte5_view',
-        title: 'Svelte 5',
-        component: mockSvelte5Factory as any,
-      },
-    ]) as any[];
-
-    expect(typeof normalized[0].mount).toBe('function');
-    expect(typeof normalized[1].mount).toBe('function');
 
     const fakeContainer = {} as HTMLElement;
     const lc4 = mountSvelteViewComponent(MockSvelte4Component, fakeContainer, {

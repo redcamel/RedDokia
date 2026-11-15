@@ -100,9 +100,9 @@ export function Step21DynamicViewsExample({
       void Promise.all([
         import('reddokia'),
         import('./frameworks/vanilla/viewsSchema'),
-      ]).then(([{ createRedDokia }, { step21ViewsSchema }]) => {
+      ]).then(([{ RedDokia: RedDokiaVanilla }, { step21ViewsSchema }]) => {
         if (cancelled) return;
-        const inst = createRedDokia(el, {
+        const inst = new RedDokiaVanilla(el, {
           views: step21ViewsSchema,
           ...getBridgedOptions(),
         });

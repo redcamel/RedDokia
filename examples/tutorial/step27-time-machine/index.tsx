@@ -101,9 +101,9 @@ export function Step27TimeMachineExample({
       void Promise.all([
         import('reddokia'),
         import('./frameworks/vanilla/viewsSchema'),
-      ]).then(([{ createRedDokia }, { step27ViewsSchema }]) => {
+      ]).then(([{ RedDokia: RedDokiaVanilla }, { step27ViewsSchema }]) => {
         if (cancelled) return;
-        const inst = createRedDokia(el, {
+        const inst = new RedDokiaVanilla(el, {
           views: step27ViewsSchema,
           ...getBridgedOptions(),
         });
@@ -124,6 +124,7 @@ export function Step27TimeMachineExample({
       <RedDokia
         views={step27ReactViewsSchema}
         layout={step27LayoutSchema}
+        showEdgeBars={true}
         {...props}
       />
     );

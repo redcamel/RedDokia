@@ -159,13 +159,13 @@ export function applyThemeCssVars(
 }
 
 /**
- * Invokes a unified custom slot callback (`render*` or `mount*`) into a DOM `container`.
+ * Invokes a unified custom slot callback (`render*`) into a DOM `container`.
  * Supports:
  * 1. Standard 2-argument DOM mount callbacks `(container, domArg) => cleanup | lifecycle`
  * 2. Svelte 5 compiled `{#snippet ...}` functions `($$anchor, () => svelteArg)`
  * 3. 1-argument callbacks `(singleArg) => Node | string | cleanup`
  *
- * @ko 통합 슬롯 콜백(`render*` 또는 `mount*`)을 대상 `container`에 실행합니다. 2-인자 DOM 마운트 함수, Svelte 5 `{#snippet}`, 1-인자 렌더 함수를 모두 지원합니다.
+ * @ko 통합 슬롯 콜백(`render*`)을 대상 `container`에 실행합니다. 2-인자 DOM 마운트 함수, Svelte 5 `{#snippet}`, 1-인자 렌더 함수를 모두 지원합니다.
  */
 export function invokeDomSlotHandler<TDomArg, TSingleArg = TDomArg>(
   fn: ((...args: any[]) => any) | undefined,

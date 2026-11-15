@@ -511,13 +511,13 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   },
   vanilla: {
     index: `// index.ts (Vanilla TS/JS) — Zero external dependencies
-import { createRedDokia } from 'reddokia';
+import { RedDokia } from 'reddokia';
 import { layoutSchema } from './layoutSchema';
 import { viewsSchema } from './viewsSchema';
 
 const container = document.getElementById('app')!;
 
-const instance = createRedDokia(container, {
+const instance = new RedDokia(container, {
   title: 'RedDokia Studio',
   storageKey: 'studio-layout-v1',
   views: viewsSchema,
@@ -841,6 +841,7 @@ export function LandingApp() {
                       defaultThemeId={demoTheme}
                       views={LANDING_DEMO_VIEWS}
                       layout={LANDING_DEMO_LAYOUT}
+                      showEdgeBars
                     />
                   </LandingLangContext.Provider>
                 </div>
@@ -968,8 +969,8 @@ export function LandingApp() {
                 </div>
                 <p className="ld-export-desc">
                   {lang === 'ko'
-                    ? '외부 프레임워크 의존성 없이 동작하는 순수 DOM 코어 엔진으로, createRedDokia() 한 줄로 모든 웹 환경에 즉시 마운트합니다.'
-                    : 'Zero-dependency pure DOM core engine—mount a full workspace into any web environment with a single createRedDokia() call.'}
+                    ? '외부 프레임워크 의존성 없이 동작하는 순수 DOM 코어 엔진으로, new RedDokia() 한 줄로 모든 웹 환경에 즉시 마운트합니다.'
+                    : 'Zero-dependency pure DOM core engine—mount a full workspace into any web environment with a single new RedDokia() call.'}
                 </p>
               </div>
             </div>

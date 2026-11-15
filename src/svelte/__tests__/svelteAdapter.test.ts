@@ -1,14 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   RedDokia,
-  createRedDokiaSvelte,
   redDokia,
   type RedDokiaViewRenderProps,
   type RedDokiaViewSchema,
 } from '../index';
 import {
   mountSvelteViewComponent,
-  normalizeSvelteViews,
 } from '../RedDokiaSvelte';
 import { RedDokiaStore } from '../../core/RedDokiaStore';
 
@@ -97,7 +95,7 @@ describe('reddokia/svelte official adapter', () => {
     expect(fakeHost2.innerHTML).toBe('<span>welcome:300</span>');
   });
 
-  it('normalizes viewsSchema with Svelte components and integrates with RedDokiaStore', () => {
+  it('accepts viewsSchema with Svelte components and integrates with RedDokiaStore', () => {
     const views: RedDokiaViewSchema[] = [
       {
         id: 'hierarchy',
@@ -111,12 +109,8 @@ describe('reddokia/svelte official adapter', () => {
       },
     ];
 
-    const normalized = normalizeSvelteViews(views) as RedDokiaViewSchema[];
-    expect(typeof normalized[0].mount).toBe('function');
-    expect(typeof normalized[1].mount).toBe('function');
-
     const store = new RedDokiaStore({
-      views: normalized,
+      views,
       layout: {
         type: 'row',
         children: [
@@ -125,13 +119,12 @@ describe('reddokia/svelte official adapter', () => {
         ],
       },
     });
-    expect(store.controller.getState().activeGroupId).toBe('left');
+    expect(store.controller.getLayoutState().activeGroupId).toBe('left');
   });
 
-  it('exposes RedDokia, redDokia, and createRedDokiaSvelte', () => {
+  it('exposes RedDokia and redDokia', () => {
     expect(typeof RedDokia).toBe('function');
     expect(typeof redDokia).toBe('function');
-    expect(typeof createRedDokiaSvelte).toBe('function');
   });
 
   it('guarantees zero external runtime dependencies in dist/svelte.js', async () => {

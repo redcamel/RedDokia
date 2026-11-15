@@ -1,4 +1,4 @@
-import { createRedDokia } from 'reddokia';
+import { RedDokia } from 'reddokia';
 import { step09LayoutSchema } from '../../layoutSchema';
 import { step09ViewsSchema } from './viewsSchema';
 import '../../../panelStyles.css';
@@ -11,7 +11,7 @@ const container = document.getElementById('app')!;
  * [EN] Mounts the full workbench shell with TopBar, StatusBar, and custom right slots directly into `container`.
  * [KO] 내장 TopBar·StatusBar 및 우측 커스텀 액션 슬롯(`renderTopBarRight`, `renderStatusBarRight`)을 갖춘 풀 워크벤치 쉘을 `container`에 직접 마운트합니다.
  */
-export const instance = createRedDokia(container, {
+export const instance = new RedDokia(container, {
   views: step09ViewsSchema,
   layout: step09LayoutSchema,
   showTopBar: true,

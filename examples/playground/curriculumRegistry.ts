@@ -793,7 +793,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       ko: '분할, 도킹, 패널 접기, 플로팅 등 모든 구조적 변경이 30단계 히스토리 버퍼에 자동 기록되어 Alt+Z / Alt+Shift+Z 단축키로 즉시 되돌리거나 다시 실행할 수 있습니다.',
       en: 'Structural layout changes are recorded in a 30-step ring buffer for instant Alt+Z Undo and Alt+Shift+Z Redo.'
     },
-    apiTags: ['undoLayout() / Alt+Z', 'redoLayout()', 'canUndoLayout', 'canRedoLayout'],
+    apiTags: ['undoLayout() / Alt+Z', 'redoLayout()', 'canUndo()', 'canRedo()'],
     keywords: ['undo', 'redo', 'history', 'alt+z', 'timemachine', '타임머신', '히스토리']
   },
   {

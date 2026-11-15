@@ -4,7 +4,7 @@ import type {
   LayoutNode,
   Rect,
   RedDokiaFloatingGroup,
-  RedDokiaViewSpec,
+  RedDokiaViewSchema,
   SashGeometry,
   SashIntersectionGeometry,
   SolvedGeometry,
@@ -118,7 +118,7 @@ export function solveLayoutGeometry(
   islandGap = 0,
   floatingGroups?: RedDokiaFloatingGroup[],
   edgeDrawerSlots?: Partial<Record<EdgeSlot, boolean>>,
-  viewsMap?: Record<string, RedDokiaViewSpec>
+  viewsMap?: Record<string, RedDokiaViewSchema>
 ): SolvedGeometry {
   const reuseInPlace = Boolean(targetBuffer);
   const out: SolvedGeometry = targetBuffer || {

@@ -187,9 +187,9 @@ export function Step28ResponsiveCollapseExample({
       void Promise.all([
         import('reddokia'),
         import('./frameworks/vanilla/viewsSchema'),
-      ]).then(([{ createRedDokia }, { step28ViewsSchema }]) => {
+      ]).then(([{ RedDokia: RedDokiaVanilla }, { step28ViewsSchema }]) => {
         if (cancelled) return;
-        const inst = createRedDokia(el, {
+        const inst = new RedDokiaVanilla(el, {
           views: step28ViewsSchema,
           ...getBridgedOptions(),
         });
@@ -259,6 +259,7 @@ export function Step28ResponsiveCollapseExample({
             <RedDokia
               views={step28ReactViewsSchema}
               layout={step28LayoutSchema}
+              showEdgeBars={true}
               responsiveCollapse
               {...props}
               onLayoutChange={state => {

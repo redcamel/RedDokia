@@ -1,5 +1,5 @@
 import { createSvgIconElement } from '../icons/svgRegistry';
-import type { RedDokiaPopoutWindow, RedDokiaViewSpec } from '../types';
+import type { RedDokiaPopoutWindow, RedDokiaViewSchema } from '../types';
 import type { RedDokiaStore } from '../RedDokiaStore';
 import type { DockDragManager } from '../interactions/DockDragManager';
 import {
@@ -18,7 +18,7 @@ import {
  */
 export function formatPopoutStatusLabel(
   popWin: RedDokiaPopoutWindow,
-  viewsMap: Map<string, RedDokiaViewSpec>
+  viewsMap: Map<string, RedDokiaViewSchema>
 ): string {
   const title = viewsMap.get(popWin.viewId)?.title || popWin.viewId;
   const tabCount =
@@ -66,9 +66,7 @@ export class StatusBarDom {
     onCustomSlotHostChange?: () => void
   ): void {
     this.clearIconCleanups();
-    const visible =
-      (this.store.options.showStatusBar ?? false) &&
-      this.store.layoutState.statusBarVisible;
+    const visible = this.store.layoutState.statusBarVisible;
 
     if (!visible) {
       if (this.barEl) {
@@ -109,7 +107,7 @@ export class StatusBarDom {
     const openGroupsCount = allGroups.filter((g) => !g.collapsed).length;
     const activeTheme = this.store.getActiveTheme();
 
-    const showEdgeBars = this.store.options.showEdgeBars ?? false;
+    const showEdgeBars = this.store.isEdgeBarsEnabled();
     const bottomBarEnabled = this.store.layoutState.edgeBars.bottom;
     const bottomGroup = edgeGroups.bottom;
     const isBottomOpen = Boolean(bottomGroup && !bottomGroup.collapsed);
@@ -123,7 +121,10 @@ export class StatusBarDom {
     if (this.leftClusterEl) {
       this.leftClusterEl.innerHTML = '';
 
-      if (showEdgeBars && bottomBarEnabled) {
+      if (
+        bottomBarEnabled &&
+        (showEdgeBars || Boolean(bottomGroup && bottomGroup.views.length > 0))
+      ) {
         const bottomBtn = document.createElement('button');
         bottomBtn.type = 'button';
         bottomBtn.setAttribute('aria-expanded', String(isBottomOpen));
@@ -291,10 +292,10 @@ export class StatusBarDom {
       this.rightClusterEl.innerHTML = '';
 
       const statusRightSlotFn =
-        (!hasCustomRightSlot &&
+        !hasCustomRightSlot &&
         typeof this.store.options.renderStatusBarRight === 'function'
           ? (this.store.options.renderStatusBarRight as any)
-          : undefined) ?? this.store.options.mountStatusBarRight;
+          : undefined;
 
       if (hasCustomRightSlot || statusRightSlotFn) {
         if (!this.customRightSlotEl) {

@@ -18,8 +18,8 @@ export default function TmMainPanel({
 }: RedDokiaViewRenderProps) {
   // [EN] Query live undo/redo stack availability
   // [KO] 실행 취소/다시 실행 히스토리 스택 가능 여부 조회
-  const canUndo = controller.canUndoLayout();
-  const canRedo = controller.canRedoLayout();
+  const canUndo = controller.canUndo();
+  const canRedo = controller.canRedo();
 
   return (
     <div className="rd-panel-root">
@@ -27,7 +27,7 @@ export default function TmMainPanel({
         Step 27 · Layout Time Machine (Undo / Redo)
       </div>
       <div className="rd-panel-mono-card">
-        canUndoLayout(): <strong>{String(canUndo)}</strong> · canRedoLayout():{' '}
+        canUndo(): <strong>{String(canUndo)}</strong> · canRedo():{' '}
         <strong>{String(canRedo)}</strong>
       </div>
       <div className="rd-panel-row">

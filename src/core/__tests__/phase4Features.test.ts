@@ -16,7 +16,7 @@ import {
 } from '../sashResizeController';
 import { hitTestDockTarget } from '../hitTester';
 import { resolveRedDokiaLocale } from '../locales';
-import type { RedDokiaViewSpec } from '../types';
+import type { RedDokiaViewSchema } from '../types';
 
 describe('Phase 4 Roadmap Features', () => {
   describe('MRU Tab Focus History & Bulk Close Actions', () => {
@@ -27,7 +27,7 @@ describe('Phase 4 Roadmap Features', () => {
           {
             id: 'group-editor-1',
             views: ['tab-a', 'tab-b', 'tab-c', 'tab-d'],
-            activeView: 'tab-c',
+            activeViewId: 'tab-c',
             centerStage: true
           }
         ]
@@ -62,7 +62,7 @@ describe('Phase 4 Roadmap Features', () => {
           {
             id: 'group-editor-1',
             views: ['tab-1', 'tab-2', 'tab-3', 'tab-4-pinned', 'tab-5'],
-            activeView: 'tab-5',
+            activeViewId: 'tab-5',
             centerStage: true
           }
         ]
@@ -93,7 +93,7 @@ describe('Phase 4 Roadmap Features', () => {
           {
             id: 'group-editor-1',
             views: ['saved-1', 'dirty-2', 'saved-3', 'pinned-4'],
-            activeView: 'saved-3',
+            activeViewId: 'saved-3',
             centerStage: true
           }
         ]
@@ -123,7 +123,7 @@ describe('Phase 4 Roadmap Features', () => {
           {
             id: 'group-editor-1',
             views: ['pinned-1', 'doc-2', 'doc-3'],
-            activeView: 'doc-3',
+            activeViewId: 'doc-3',
             centerStage: true
           }
         ]
@@ -148,7 +148,7 @@ describe('Phase 4 Roadmap Features', () => {
 
   describe('Axis-Aware Per-Panel & Per-View Min/Max Pixel Constraints', () => {
     it('evaluates axis-specific minWidth/maxWidth and active view minWidth/maxWidth in geometrySolver and sashResizeController', () => {
-      const viewsMap: Record<string, RedDokiaViewSpec> = {
+      const viewsMap: Record<string, RedDokiaViewSchema> = {
         inspector: {
           id: 'inspector',
           title: 'Inspector',

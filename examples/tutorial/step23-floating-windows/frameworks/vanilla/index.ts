@@ -1,4 +1,4 @@
-import { createRedDokia } from 'reddokia';
+import { RedDokia } from 'reddokia';
 import { step23LayoutSchema } from '../../layoutSchema';
 import { step23ViewsSchema } from './viewsSchema';
 
@@ -10,7 +10,7 @@ const container = document.getElementById('app')!;
  * [EN] Mounts the Floating Windows workspace directly into `container`.
  * [KO] 플로팅 윈도우 분리 및 재도킹 워크스페이스를 `container`에 직접 마운트합니다.
  */
-export const instance = createRedDokia(container, {
+export const instance = new RedDokia(container, {
   views: step23ViewsSchema,
   layout: step23LayoutSchema,
 });

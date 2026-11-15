@@ -2,7 +2,7 @@ import { createSvgIconElement } from '../icons/svgRegistry';
 import { syncTabListScrollIndicators } from '../tabScrollErgonomics';
 import type {
   GroupGeometry,
-  RedDokiaGroupHeaderActionsProps,
+  RedDokiaGroupHeaderRenderProps,
   RedDokiaTabRenderProps,
   SolvedGeometry,
 } from '../types';
@@ -30,7 +30,7 @@ export interface CustomTabSlotRegistration {
 export interface CustomGroupHeaderSlotRegistration {
   groupId: string;
   hostEl: HTMLElement;
-  props: RedDokiaGroupHeaderActionsProps;
+  props: RedDokiaGroupHeaderRenderProps;
 }
 
 interface GroupDomEntry {
@@ -42,7 +42,7 @@ interface GroupDomEntry {
   actionsWrapEl: HTMLDivElement;
   customHeaderSlotEl: HTMLSpanElement | null;
   customHeaderCleanup: (() => void) | null;
-  customHeaderUpdate: ((props: RedDokiaGroupHeaderActionsProps) => void) | null;
+  customHeaderUpdate: ((props: RedDokiaGroupHeaderRenderProps) => void) | null;
   bodyEl: HTMLDivElement;
   emptyCenterEl: HTMLDivElement | null;
   customEmptyCleanup: (() => void) | null;
@@ -358,7 +358,7 @@ export class GridGroupDom {
       };
 
       const closeThisTab = () => {
-        this.store.requestCloseView(vid, groupId);
+        this.store.requestCloseView(vid);
       };
 
       tabDiv.onpointerdown = (e) => {
@@ -490,11 +490,9 @@ export class GridGroupDom {
       const tabPropsBase: Omit<RedDokiaTabRenderProps, 'defaultTab'> = {
         viewId: vid,
         viewSpec,
-        view: viewSpec,
         group: gRect.node,
         groupId,
         isActive,
-        active: isActive,
         focused: isFocused,
         isPreview: Boolean(viewSpec.preview),
         isRenaming: isRenamingThis,
@@ -514,10 +512,10 @@ export class GridGroupDom {
 
       const existingInput = tabDiv.querySelector('.rd-tab-rename-input');
       const tabSlotFn =
-        (!options.hasCustomRenderTab &&
+        !options.hasCustomRenderTab &&
         typeof this.store.options.renderTab === 'function'
           ? (this.store.options.renderTab as any)
-          : undefined) ?? this.store.options.mountTab;
+          : undefined;
 
       if (isRenamingThis && existingInput) {
         // Preserve active rename input focus
@@ -622,10 +620,10 @@ export class GridGroupDom {
         entry.bodyEl.appendChild(entry.emptyCenterEl);
       }
       const emptyCenterSlotFn =
-        (!options.hasCustomRenderEmptyCenter &&
+        !options.hasCustomRenderEmptyCenter &&
         typeof this.store.options.renderEmptyCenter === 'function'
           ? (this.store.options.renderEmptyCenter as any)
-          : undefined) ?? this.store.options.mountEmptyCenter;
+          : undefined;
 
       if (options.hasCustomRenderEmptyCenter) {
         entry.emptyCenterEl.innerHTML = '';
@@ -918,7 +916,7 @@ export class GridGroupDom {
     }
 
     // 2. Custom Group Header Actions Slot
-    const headerProps: RedDokiaGroupHeaderActionsProps = {
+    const headerProps: RedDokiaGroupHeaderRenderProps = {
       groupId,
       group: gRect.node,
       activeViewId: gRect.node.activeViewId,
@@ -931,10 +929,10 @@ export class GridGroupDom {
     };
 
     const headerSlotFn =
-      (!hasCustomRenderGroupHeaderActions &&
+      !hasCustomRenderGroupHeaderActions &&
       typeof this.store.options.renderGroupHeaderActions === 'function'
         ? (this.store.options.renderGroupHeaderActions as any)
-        : undefined) ?? this.store.options.mountGroupHeaderActions;
+        : undefined;
 
     if (hasCustomRenderGroupHeaderActions) {
       const slotSpan = document.createElement('span');
@@ -985,7 +983,7 @@ export class GridGroupDom {
     const isDrawerSlot = Boolean(
       edgeSlot && this.store.layoutState.edgeDrawerSlots?.[edgeSlot]
     );
-    const hasTopBar = this.store.options.showTopBar ?? false;
+    const hasTopBar = this.store.isTopBarEnabled();
     const edgeBars = this.store.layoutState.edgeBars;
     const canRestoreCollapsedEdge = Boolean(
       edgeSlot &&

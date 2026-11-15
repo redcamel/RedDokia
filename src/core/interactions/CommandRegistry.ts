@@ -23,7 +23,7 @@ export function buildWorkbenchCommands(
       label: `${localeStrings.cmdOpenViewPrefix || '뷰 열기 / 이동:'} ${v.title}`,
       category: 'View',
       icon: v.icon,
-      run: () => controller.openView(v.id),
+      action: () => controller.openView(v.id),
     })),
     {
       id: 'focus:mru-view',
@@ -33,7 +33,7 @@ export function buildWorkbenchCommands(
       category: 'Navigation',
       shortcut: 'Shift+Esc',
       icon: 'History',
-      run: () => {
+      action: () => {
         store.quickSwitchOpen = true;
         store.quickSwitchIndex = store.mruViewIds.length > 1 ? 1 : 0;
         store.notify();
@@ -45,7 +45,7 @@ export function buildWorkbenchCommands(
       category: 'Navigation',
       shortcut: 'Alt+←',
       icon: 'Columns',
-      run: () => controller.focusAdjacentGroup('left'),
+      action: () => controller.focusAdjacentGroup('left'),
     },
     {
       id: 'focus:adjacent-right',
@@ -53,7 +53,7 @@ export function buildWorkbenchCommands(
       category: 'Navigation',
       shortcut: 'Alt+→',
       icon: 'Columns',
-      run: () => controller.focusAdjacentGroup('right'),
+      action: () => controller.focusAdjacentGroup('right'),
     },
     {
       id: 'focus:adjacent-up',
@@ -61,7 +61,7 @@ export function buildWorkbenchCommands(
       category: 'Navigation',
       shortcut: 'Alt+↑',
       icon: 'Rows',
-      run: () => controller.focusAdjacentGroup('up'),
+      action: () => controller.focusAdjacentGroup('up'),
     },
     {
       id: 'focus:adjacent-down',
@@ -69,14 +69,14 @@ export function buildWorkbenchCommands(
       category: 'Navigation',
       shortcut: 'Alt+↓',
       icon: 'Rows',
-      run: () => controller.focusAdjacentGroup('down'),
+      action: () => controller.focusAdjacentGroup('down'),
     },
     {
       id: 'sash:keyboard-resize',
       label: localeStrings.sashResizeTooltip,
       category: 'Accessibility',
       icon: 'Sliders',
-      run: () => onStartKeyboardResizeSash(),
+      action: () => onStartKeyboardResizeSash(),
     },
     {
       id: 'toggle:left',
@@ -85,7 +85,7 @@ export function buildWorkbenchCommands(
       category: 'Layout',
       shortcut: 'Ctrl+B',
       icon: 'PanelLeft',
-      run: () => store.toggleSidePanel('left'),
+      action: () => store.toggleSidePanel('left'),
     },
     {
       id: 'toggle:bottom',
@@ -93,7 +93,7 @@ export function buildWorkbenchCommands(
       category: 'Layout',
       shortcut: 'Ctrl+J',
       icon: 'PanelBottom',
-      run: () => store.toggleSidePanel('bottom'),
+      action: () => store.toggleSidePanel('bottom'),
     },
     {
       id: 'toggle:right',
@@ -101,7 +101,7 @@ export function buildWorkbenchCommands(
         localeStrings.cmdToggleRightSidebar || '우측 사이드바 전체 열기 / 닫기',
       category: 'Layout',
       icon: 'PanelRight',
-      run: () => store.toggleSidePanel('right'),
+      action: () => store.toggleSidePanel('right'),
     },
     {
       id: 'drawer:toggle-left-top',
@@ -110,7 +110,7 @@ export function buildWorkbenchCommands(
         '좌측 상단 슬롯: 슬라이드 오버 드로어 모드 전환',
       category: 'Layout',
       icon: 'Layers',
-      run: () => store.toggleEdgeSlotDrawerMode('left-top'),
+      action: () => store.toggleEdgeSlotDrawerMode('left-top'),
     },
     {
       id: 'drawer:toggle-right-top',
@@ -119,7 +119,7 @@ export function buildWorkbenchCommands(
         '우측 상단 슬롯: 슬라이드 오버 드로어 모드 전환',
       category: 'Layout',
       icon: 'Layers',
-      run: () => store.toggleEdgeSlotDrawerMode('right-top'),
+      action: () => store.toggleEdgeSlotDrawerMode('right-top'),
     },
     {
       id: 'drawer:toggle-bottom',
@@ -128,21 +128,21 @@ export function buildWorkbenchCommands(
         '하단 슬롯: 슬라이드 오버 드로어 모드 전환',
       category: 'Layout',
       icon: 'Layers',
-      run: () => store.toggleEdgeSlotDrawerMode('bottom'),
+      action: () => store.toggleEdgeSlotDrawerMode('bottom'),
     },
     {
       id: 'split:horizontal',
       label: localeStrings.splitRight,
       category: 'Split',
       icon: 'Columns',
-      run: () => controller.splitActiveGroup('horizontal'),
+      action: () => controller.splitActiveGroup('horizontal'),
     },
     {
       id: 'split:vertical',
       label: localeStrings.splitDown,
       category: 'Split',
       icon: 'Rows',
-      run: () => controller.splitActiveGroup('vertical'),
+      action: () => controller.splitActiveGroup('vertical'),
     },
     {
       id: 'float:active-view',
@@ -150,7 +150,7 @@ export function buildWorkbenchCommands(
       category: 'Window',
       shortcut: 'Alt+F',
       icon: 'AppWindow',
-      run: () => {
+      action: () => {
         const activeId = store.getActiveViewId();
         if (activeId) store.floatView(activeId);
       },
@@ -160,14 +160,14 @@ export function buildWorkbenchCommands(
       label: localeStrings.floatGroupWindow || '현재 활성 그룹 전체 플로팅 분리',
       category: 'Window',
       icon: 'Layers',
-      run: () => store.floatGroup(store.layoutState.activeGroupId),
+      action: () => store.floatGroup(store.layoutState.activeGroupId),
     },
     {
       id: 'popout:active-view',
       label: localeStrings.popoutWindow,
       category: 'Window',
       icon: 'Globe',
-      run: () => {
+      action: () => {
         const activeId = store.getActiveViewId();
         if (activeId) store.popoutView(activeId);
       },
@@ -177,7 +177,7 @@ export function buildWorkbenchCommands(
       label: localeStrings.popoutGroupWindow || '현재 활성 그룹 전체 새 창 분리',
       category: 'Window',
       icon: 'Globe',
-      run: () => store.popoutGroup(store.layoutState.activeGroupId),
+      action: () => store.popoutGroup(store.layoutState.activeGroupId),
     },
     {
       id: 'group:toggle-lock',
@@ -185,17 +185,17 @@ export function buildWorkbenchCommands(
         localeStrings.lockGroup || '현재 활성 그룹 잠금 / 잠금 해제',
       category: 'Layout',
       icon: 'Lock',
-      run: () => controller.toggleGroupLock(),
+      action: () => controller.toggleGroupLock(),
     },
     {
       id: 'tab:close-others',
       label: localeStrings.closeOtherTabs,
       category: 'Tab',
       icon: 'X',
-      run: () => {
+      action: () => {
         const activeId = store.getActiveViewId();
         if (activeId) {
-          controller.closeOtherViews(activeId, store.layoutState.activeGroupId);
+          controller.closeOtherViews(store.layoutState.activeGroupId, activeId);
         }
       },
     },
@@ -204,7 +204,7 @@ export function buildWorkbenchCommands(
       label: localeStrings.closeSavedTabs,
       category: 'Tab',
       icon: 'CheckCircle2',
-      run: () => controller.closeSavedViews(store.layoutState.activeGroupId),
+      action: () => controller.closeSavedViews(store.layoutState.activeGroupId),
     },
     {
       id: 'layout:maximize',
@@ -212,7 +212,7 @@ export function buildWorkbenchCommands(
       category: 'Layout',
       shortcut: 'Alt+M',
       icon: 'Maximize2',
-      run: () => store.toggleMaximizeGroup(),
+      action: () => store.toggleMaximizeGroup(),
     },
     {
       id: 'layout:equalize',
@@ -221,7 +221,7 @@ export function buildWorkbenchCommands(
         '분할 비율 균등화 (Equalize Splits)',
       category: 'Layout',
       icon: 'Sliders',
-      run: () => store.equalizeMainGridSplits(),
+      action: () => store.equalizeMainGridSplits(),
     },
     {
       id: 'layout:undo',
@@ -229,7 +229,7 @@ export function buildWorkbenchCommands(
       category: 'History',
       shortcut: 'Alt+Z',
       icon: 'Undo2',
-      run: () => controller.undoLayout(),
+      action: () => controller.undoLayout(),
     },
     {
       id: 'layout:redo',
@@ -237,21 +237,21 @@ export function buildWorkbenchCommands(
       category: 'History',
       shortcut: 'Alt+Y',
       icon: 'Redo2',
-      run: () => controller.redoLayout(),
+      action: () => controller.redoLayout(),
     },
     ...themes.map((t) => ({
       id: `theme:${t.id}`,
       label: `${localeStrings.cmdThemePrefix || '테마 변경:'} ${t.label}`,
       category: 'Theme',
       icon: 'Palette',
-      run: () => controller.setTheme(t.id),
+      action: () => controller.setTheme(t.id),
     })),
     ...(presets || []).map((p) => ({
       id: `preset:${p.id}`,
       label: `${localeStrings.cmdPresetPrefix || '레이아웃 프리셋:'} ${p.label}`,
       category: 'Preset',
       icon: p.icon || 'Layout',
-      run: () => store.applyPreset(p.id),
+      action: () => store.applyPreset(p.id),
     })),
     {
       id: 'layout:export-json',
@@ -260,7 +260,7 @@ export function buildWorkbenchCommands(
         '레이아웃 JSON 클립보드 복사 (Export JSON)',
       category: 'Serialize',
       icon: 'Code2',
-      run: () => {
+      action: () => {
         const json = controller.exportLayoutJson();
         if (typeof navigator !== 'undefined' && navigator.clipboard) {
           navigator.clipboard.writeText(json).catch(() => {});
@@ -276,7 +276,7 @@ export function buildWorkbenchCommands(
       label: localeStrings.resetLayout,
       category: 'Layout',
       icon: 'RotateCcw',
-      run: () => store.resetLayout(),
+      action: () => store.resetLayout(),
     },
     ...(commands || []),
   ];

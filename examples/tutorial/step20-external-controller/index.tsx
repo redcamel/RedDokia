@@ -197,9 +197,9 @@ export function Step20ExternalControllerExample({
       void Promise.all([
         import('reddokia'),
         import('./frameworks/vanilla/viewsSchema'),
-      ]).then(([{ createRedDokia }, { step20ViewsSchema }]) => {
+      ]).then(([{ RedDokia: RedDokiaVanilla }, { step20ViewsSchema }]) => {
         if (cancelled) return;
-        const inst = createRedDokia(el, {
+        const inst = new RedDokiaVanilla(el, {
           views: step20ViewsSchema,
           ...getBridgedOptions(),
         });

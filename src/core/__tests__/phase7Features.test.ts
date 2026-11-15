@@ -371,24 +371,24 @@ describe('Phase 7 Critical Architecture & Zero-Defect Audit Fixes', () => {
               id: 'left_view',
               title: 'Left',
               icon: ForwardRefIcon,
-              render: () => React.createElement('div', null, 'Left Content')
+              component: () => React.createElement('div', null, 'Left Content')
             },
             {
               id: 'center_view_1',
               title: 'Center 1',
               icon: {} as any,
-              render: () => React.createElement('div', null, 'Center 1 Content')
+              component: () => React.createElement('div', null, 'Center 1 Content')
             },
             {
               id: 'center_view_2',
               title: 'Center 2',
-              render: () => React.createElement('div', null, 'Center 2 Content')
+              component: () => React.createElement('div', null, 'Center 2 Content')
             },
             {
               id: 'bottom_view',
               title: 'Bottom',
               icon: {} as any,
-              render: () => React.createElement('div', null, 'Bottom Content')
+              component: () => React.createElement('div', null, 'Bottom Content')
             }
           ],
           layout: {
@@ -406,7 +406,7 @@ describe('Phase 7 Critical Architecture & Zero-Defect Audit Fixes', () => {
                 type: 'group',
                 id: 'grp_center',
                 role: 'document',
-                weight: 1,
+                size: 1,
                 views: ['center_view_1', 'center_view_2']
               },
               {

@@ -8,10 +8,10 @@ import { compileLayoutSchema } from '../treeOps';
 import type {
   RedDokiaLayoutSchema,
   RedDokiaLayoutState,
-  RedDokiaViewSpec
+  RedDokiaViewSchema
 } from '../types';
 
-const baseViews: Record<string, RedDokiaViewSpec> = {
+const baseViews: Record<string, RedDokiaViewSchema> = {
   explorer: { id: 'explorer', title: 'Explorer' },
   shaderTemplate: { id: 'shaderTemplate', title: 'Shader Template' },
   console: { id: 'console', title: 'Console' }

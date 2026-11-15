@@ -16,6 +16,6 @@ export const step12LayoutSchema: RedDokiaLayoutSchema = {
   // [KO] 일반 탭('prev-pinned-readme') 1개와 이탤릭 프리뷰 탭('prev-file-a') 1개로 시작하는 중앙 에디터
   center: {
     views: ['prev-pinned-readme', 'prev-file-a'],
-    activeView: 'prev-file-a',
+    activeViewId: 'prev-file-a',
   },
 };

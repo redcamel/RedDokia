@@ -24,7 +24,6 @@ vi.mock('vue', () => {
 
 import {
   RedDokia,
-  createRedDokiaVue,
 } from '../index';
 import {
   isVueComponentDefinition,
@@ -58,9 +57,8 @@ describe('reddokia/vue official adapter', () => {
     ];
 
     const normalized = normalizeVueViews(views) as RedDokiaViewSchema[];
-    expect(normalized[0].mount).toBeUndefined();
     expect(normalized[0].component).toBe(vueComp);
-    expect(normalized[1].mount).toBe(vanillaFn);
+    expect(normalized[1].component).toBe(vanillaFn);
 
     const store = new RedDokiaStore({
       views: normalized,
@@ -73,13 +71,12 @@ describe('reddokia/vue official adapter', () => {
       },
     });
     expect(store.getViewsMap().get('v-vue')?.component).toBe(vueComp);
-    expect(store.getViewsMap().get('v-dom')?.mount).toBe(vanillaFn);
+    expect(store.getViewsMap().get('v-dom')?.component).toBe(vanillaFn);
   });
 
-  it('exposes RedDokia and createRedDokiaVue', () => {
+  it('exposes RedDokia', () => {
     expect(RedDokia.name).toBe('RedDokia');
     expect(typeof RedDokia.setup).toBe('function');
-    expect(typeof createRedDokiaVue).toBe('function');
   });
 
   it('guarantees zero react or lucide-react runtime imports in dist/vue.js', async () => {

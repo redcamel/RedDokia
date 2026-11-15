@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import type { RedDokiaGroupHeaderActionsHandler } from 'reddokia';
+import type { RedDokiaGroupHeaderActionsMountHandler } from 'reddokia';
 import {
   RedDokia,
   type RedDokiaController,
@@ -65,7 +65,7 @@ export function Step19HeaderContextMenuExample({
     let cancelled = false;
     let cleanup: (() => void) | undefined;
 
-    const renderGroupHeaderActionsDom: RedDokiaGroupHeaderActionsHandler = (
+    const renderGroupHeaderActionsDom: RedDokiaGroupHeaderActionsMountHandler = (
       slotEl,
       initialProps
     ) => {
@@ -221,9 +221,9 @@ export function Step19HeaderContextMenuExample({
       void Promise.all([
         import('reddokia'),
         import('./frameworks/vanilla/viewsSchema'),
-      ]).then(([{ createRedDokia }, { step19ViewsSchema }]) => {
+      ]).then(([{ RedDokia: RedDokiaVanilla }, { step19ViewsSchema }]) => {
         if (cancelled) return;
-        const inst = createRedDokia(el, {
+        const inst = new RedDokiaVanilla(el, {
           views: step19ViewsSchema,
           ...getBridgedOptions(),
         });

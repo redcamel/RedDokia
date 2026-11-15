@@ -12,8 +12,8 @@
     Step 27 · Layout Time Machine (Undo / Redo)
   </div>
   <div class="rd-panel-mono-card">
-    canUndoLayout(): <strong>{String(controller.canUndoLayout())}</strong> ·
-    canRedoLayout(): <strong>{String(controller.canRedoLayout())}</strong>
+    canUndo(): <strong>{String(controller.canUndo())}</strong> ·
+    canRedo(): <strong>{String(controller.canRedo())}</strong>
   </div>
   <div class="rd-panel-row">
     <!--
@@ -42,9 +42,9 @@
     -->
     <button
       type="button"
-      disabled={!controller.canUndoLayout()}
+      disabled={!controller.canUndo()}
       class="rd-panel-btn"
-      style={controller.canUndoLayout()
+      style={controller.canUndo()
         ? undefined
         : 'color:var(--rd-text-muted);opacity:0.5;cursor:not-allowed;'}
       onclick={() => controller.undoLayout()}
@@ -53,9 +53,9 @@
     </button>
     <button
       type="button"
-      disabled={!controller.canRedoLayout()}
+      disabled={!controller.canRedo()}
       class="rd-panel-btn"
-      style={controller.canRedoLayout()
+      style={controller.canRedo()
         ? undefined
         : 'color:var(--rd-text-muted);opacity:0.5;cursor:not-allowed;'}
       onclick={() => controller.redoLayout()}

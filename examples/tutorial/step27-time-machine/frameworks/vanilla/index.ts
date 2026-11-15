@@ -1,4 +1,4 @@
-import { createRedDokia } from 'reddokia';
+import { RedDokia } from 'reddokia';
 import { step27LayoutSchema } from '../../layoutSchema';
 import { step27ViewsSchema } from './viewsSchema';
 
@@ -10,7 +10,7 @@ const container = document.getElementById('app')!;
  * [EN] Mounts the Step 27 Layout Time Machine workspace directly into `container`.
  * [KO] Step 27 레이아웃 타임머신 워크스페이스를 `container`에 직접 마운트합니다.
  */
-export const instance = createRedDokia(container, {
+export const instance = new RedDokia(container, {
   views: step27ViewsSchema,
   layout: step27LayoutSchema,
 });

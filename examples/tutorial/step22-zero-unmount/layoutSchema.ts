@@ -9,7 +9,7 @@ export const step22LayoutSchema: RedDokiaLayoutSchema = {
   // [KO] 활성 Keep-Alive 캔버스 탭과 백그라운드 Lazy / Eager 프로브 탭을 담은 중앙 그룹
   center: {
     views: ['zu-keepalive-canvas', 'zu-lazy-probe', 'zu-eager-probe'],
-    activeView: 'zu-keepalive-canvas',
+    activeViewId: 'zu-keepalive-canvas',
   },
 
   // [EN] Right drop target group where `zu-keepalive-canvas` can be moved without unmounting

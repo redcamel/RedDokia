@@ -267,7 +267,7 @@ export class PopoutWindowDom {
         if (xSvg) recallTabBtn.appendChild(xSvg);
         recallTabBtn.addEventListener('click', (e) => {
           e.stopPropagation();
-          this.store.recallSingleViewFromPopout(popId, vid);
+          this.store.recallSingleViewFromPopout(vid);
         });
         tabDiv.appendChild(recallTabBtn);
       }
@@ -279,7 +279,7 @@ export class PopoutWindowDom {
         if (e.button === 1 && viewsList.length > 1) {
           e.preventDefault();
           e.stopPropagation();
-          this.store.recallSingleViewFromPopout(popId, vid);
+          this.store.recallSingleViewFromPopout(vid);
         }
       });
       tabDiv.addEventListener('keydown', (e) => {
@@ -290,7 +290,7 @@ export class PopoutWindowDom {
           this.store.activatePopoutTab(popId, viewsList[nextIdx]);
         } else if (e.key === 'Delete' && viewsList.length > 1) {
           e.preventDefault();
-          this.store.recallSingleViewFromPopout(popId, vid);
+          this.store.recallSingleViewFromPopout(vid);
         }
       });
 
