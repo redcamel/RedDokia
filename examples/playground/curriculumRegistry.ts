@@ -30,7 +30,7 @@ export type TrackId =
   | 'track5'
   | 'track6';
 
-export type ExampleCategory = 'showcase' | 'tutorial';
+export type ExampleCategory = 'tutorial' | 'showcase';
 
 export interface CurriculumStepItem {
   id: string;
@@ -182,14 +182,6 @@ function defineCurriculumStep(def: CurriculumStepDefinition): CurriculumStepItem
 
 export const CURRICULUM_TRACKS: CurriculumTrackMeta[] = [
   {
-    id: 'showcase',
-    category: 'showcase',
-    title: {
-      ko: '실전 워크스페이스 쇼케이스',
-      en: 'Workspace Showcases'
-    }
-  },
-  {
     id: 'track1',
     category: 'tutorial',
     title: {
@@ -236,48 +228,18 @@ export const CURRICULUM_TRACKS: CurriculumTrackMeta[] = [
       ko: '🚀 Track 6 · 자동 저장 · 실행 취소 & 테마 (25–30)',
       en: '🚀 Track 6 · Auto-Save, Undo/Redo & Themes (25–30)'
     }
+  },
+  {
+    id: 'showcase',
+    category: 'showcase',
+    title: {
+      ko: '실전 워크스페이스 쇼케이스',
+      en: 'Workspace Showcases'
+    }
   }
 ];
 
 const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
-
-  {
-    id: 'showcase-webgpu-studio',
-    category: 'showcase',
-    folderPath: 'examples/showcase/webgpu-studio',
-    trackId: 'showcase',
-    stepBadge: 'STUDIO 3D',
-    shortTitle: 'WebGPU 3D & Shader Studio',
-    title: {
-      ko: 'WebGPU 3D & 셰이더 스튜디오',
-      en: 'WebGPU 3D & Shader Studio'
-    },
-    summary: {
-      ko: '실시간 3D 뷰포트의 상태를 유지한 채 플로팅 창으로 분리하고, 하단 에셋 드로어와 동적 셰이더 탭을 함께 구성한 3D 스튜디오 예제입니다.',
-      en: 'A 3D creative studio combining a persistent live viewport, slide-over asset drawer, and dynamic WGSL shader tabs.'
-    },
-    apiTags: ['Zero-Unmount', 'edgeDrawerSlots', 'renderGroupHeaderActions'],
-    keywords: ['showcase', 'webgpu', '3d', 'studio', 'shader', 'drawer', 'float']
-  },
-  {
-    id: 'showcase-ai-ide',
-    category: 'showcase',
-    folderPath: 'examples/showcase/ai-ide',
-    trackId: 'showcase',
-    stepBadge: 'AI IDE',
-    shortTitle: 'AI Code Editor Workbench',
-    title: {
-      ko: 'AI 코드 에디터 워크벤치',
-      en: 'AI Code Editor Workbench'
-    },
-    summary: {
-      ko: '탐색기 프리뷰 탭, F2 탭 이름 변경, 슬라이드형 AI 어시스턴트 드로어, 라이트·다크 테마 전환을 결합한 코드 에디터 예제입니다.',
-      en: 'A modern code editor integrating preview tabs, inline rename, a slide-over AI assistant drawer, and seamless light/dark themes.'
-    },
-    apiTags: ['preview', 'renamable', 'renderTab', 'edgeDrawerSlots'],
-    keywords: ['showcase', 'ai', 'ide', 'preview', 'rename', 'f2', 'copilot']
-  },
-
   {
     id: 'step01-quickstart',
     category: 'tutorial',

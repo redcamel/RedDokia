@@ -675,12 +675,6 @@ button:disabled,
   color: #70A7FF;
 }
 
-.pg-section-divider {
-  height: 1px;
-  margin: 2px 6px;
-  background-color: #232938;
-}
-
 .pg-tutorial-tracks {
   display: flex;
   flex-direction: column;

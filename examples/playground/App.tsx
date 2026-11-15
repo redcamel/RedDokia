@@ -41,8 +41,6 @@ import {
 } from './curriculumRegistry';
 import { RedDokiaLogo } from '../common/RedDokiaLogo';
 
-type CategoryFilter = 'all' | ExampleCategory;
-
 const PG_LANG_STORAGE_KEY = 'reddokia-pg-lang';
 const PG_CODE_WIDTH_STORAGE_KEY = 'reddokia-pg-code-width';
 const PG_CODE_DRAWER_DEFAULT_WIDTH = 580;
@@ -87,16 +85,13 @@ function getInitialCodeDrawerOpen(): boolean {
 }
 
 function getStepIdFromHash(): string {
-  if (typeof window === 'undefined') return 'showcase-webgpu-studio';
+  if (typeof window === 'undefined') return 'step01-quickstart';
   const raw = window.location.hash.replace(/^#/, '').trim();
   const found = CURRICULUM_STEPS.find(s => s.id === raw);
-  return found ? found.id : 'showcase-webgpu-studio';
+  return found ? found.id : 'step01-quickstart';
 }
 
 function getStepBadgeIndex(step: CurriculumStepItem): string {
-  if (step.category === 'showcase') {
-    return step.id === 'showcase-webgpu-studio' ? '3D' : 'AI';
-  }
   return step.stepBadge.replace(/^STEP\s+/i, '');
 }
 
@@ -121,7 +116,11 @@ export function App() {
   const [activeFramework, setActiveFramework] =
     useState<PlaygroundFramework>('react');
   const [searchQuery, setSearchQuery] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
+  const [categoryFilter, setCategoryFilter] = useState<ExampleCategory>(() => {
+    const initialId = getStepIdFromHash();
+    const found = CURRICULUM_STEPS.find(s => s.id === initialId);
+    return found ? found.category : 'tutorial';
+  });
   const [resetNonce, setResetNonce] = useState(0);
   const [activeFiles, setActiveFiles] = useState<StepSourceFiles | null>(null);
 
@@ -205,6 +204,10 @@ export function App() {
   );
   const currentStep: CurriculumStepItem =
     CURRICULUM_STEPS[currentIdx] || CURRICULUM_STEPS[0];
+
+  useEffect(() => {
+    setCategoryFilter(currentStep.category);
+  }, [currentStep.id, currentStep.category]);
 
   const effectiveFramework: PlaygroundFramework =
     currentStep.supportedFrameworks?.includes(activeFramework)
@@ -321,7 +324,7 @@ export function App() {
   const filteredSteps = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return CURRICULUM_STEPS.filter(s => {
-      if (categoryFilter !== 'all' && s.category !== categoryFilter) {
+      if (s.category !== categoryFilter) {
         return false;
       }
       if (!q) return true;
@@ -578,16 +581,14 @@ export function App() {
                 <button
                   type="button"
                   role="tab"
-                  aria-selected={categoryFilter === 'all'}
-                  onClick={() => setCategoryFilter('all')}
-                  className={`pg-category-tab ${
-                    categoryFilter === 'all' ? 'pg-category-tab-active' : ''
+                  aria-selected={categoryFilter === 'tutorial'}
+                  onClick={() => setCategoryFilter('tutorial')}
+                  className={`pg-category-tab pg-category-tab-tutorial ${
+                    categoryFilter === 'tutorial' ? 'pg-category-tab-active' : ''
                   }`}
                 >
-                  <span>All</span>
-                  <span className="pg-category-count">
-                    {CURRICULUM_STEPS.length}
-                  </span>
+                  <span>Tutorial</span>
+                  <span className="pg-category-count">{tutorialTotalCount}</span>
                 </button>
                 <button
                   type="button"
@@ -601,59 +602,10 @@ export function App() {
                   <span>Showcase</span>
                   <span className="pg-category-count">{showcaseTotalCount}</span>
                 </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={categoryFilter === 'tutorial'}
-                  onClick={() => setCategoryFilter('tutorial')}
-                  className={`pg-category-tab pg-category-tab-tutorial ${
-                    categoryFilter === 'tutorial' ? 'pg-category-tab-active' : ''
-                  }`}
-                >
-                  <span>Tutorial</span>
-                  <span className="pg-category-count">{tutorialTotalCount}</span>
-                </button>
               </div>
             </div>
 
             <div className="pg-sidebar-scroll">
-
-              {showcaseSteps.length > 0 && (
-                <section className="pg-nav-section">
-                  <div className="pg-nav-section-header pg-nav-section-header-showcase">
-                    <Sparkles size={14} />
-                    <span>SHOWCASE</span>
-                  </div>
-
-                  <div className="pg-step-list">
-                    {showcaseSteps.map(step => {
-                      const isSelected = step.id === activeStepId;
-                      const label = getStepNavTitle(step, pgLang);
-                      return (
-                        <button
-                          key={step.id}
-                          type="button"
-                          title={step.title[pgLang]}
-                          onClick={() => selectStep(step.id)}
-                          className={`pg-step-item pg-step-item-showcase ${
-                            isSelected ? 'pg-step-item-active' : ''
-                          }`}
-                        >
-                          <span className="pg-step-index pg-step-index-showcase">
-                            {getStepBadgeIndex(step)}
-                          </span>
-                          <span className="pg-step-item-title">{label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </section>
-              )}
-
-              {showcaseSteps.length > 0 && hasTutorialResults && (
-                <div className="pg-section-divider" aria-hidden="true" />
-              )}
-
               {hasTutorialResults && (
                 <section className="pg-nav-section">
                   <div className="pg-nav-section-header pg-nav-section-header-tutorial">
@@ -704,6 +656,52 @@ export function App() {
                       );
                     })}
                   </div>
+                </section>
+              )}
+
+              {(categoryFilter === 'showcase' || showcaseSteps.length > 0) && (
+                <section className="pg-nav-section">
+                  <div className="pg-nav-section-header pg-nav-section-header-showcase">
+                    <Sparkles size={14} />
+                    <span>SHOWCASE</span>
+                  </div>
+
+                  {showcaseSteps.length > 0 ? (
+                    <div className="pg-step-list">
+                      {showcaseSteps.map(step => {
+                        const isSelected = step.id === activeStepId;
+                        const label = getStepNavTitle(step, pgLang);
+                        return (
+                          <button
+                            key={step.id}
+                            type="button"
+                            title={step.title[pgLang]}
+                            onClick={() => selectStep(step.id)}
+                            className={`pg-step-item pg-step-item-showcase ${
+                              isSelected ? 'pg-step-item-active' : ''
+                            }`}
+                          >
+                            <span className="pg-step-index pg-step-index-showcase">
+                              {getStepBadgeIndex(step)}
+                            </span>
+                            <span className="pg-step-item-title">{label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div
+                      style={{
+                        padding: '12px 10px',
+                        fontSize: 12.5,
+                        color: '#7D8597'
+                      }}
+                    >
+                      {pgLang === 'ko'
+                        ? '쇼케이스 예제는 준비 중입니다.'
+                        : 'Showcases coming soon.'}
+                    </div>
+                  )}
                 </section>
               )}
             </div>

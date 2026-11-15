@@ -1262,50 +1262,6 @@ export function LandingApp() {
 
               <div className="ld-editorial-list">
                 <div className="ld-index-group-label">
-                  {lang === 'ko' ? 'PRODUCTION SHOWCASES' : 'PRODUCTION SHOWCASES'}
-                </div>
-
-                <a
-                  href={`${examplesUrl}#showcase-webgpu-studio`}
-                  className="ld-index-row ld-index-row-featured"
-                >
-                  <span className="ld-index-num">3D</span>
-                  <div className="ld-index-main">
-                    <strong className="ld-index-title">
-                      {lang === 'ko'
-                        ? 'WebGPU 3D & 셰이더 스튜디오'
-                        : 'WebGPU 3D & Shader Studio'}
-                    </strong>
-                    <span className="ld-index-summary">
-                      {lang === 'ko'
-                        ? 'Zero-Unmount 실시간 3D 뷰포트, 플로팅 셰이더 창, 슬라이드 오버 에셋 드로어'
-                        : 'Persistent 3D viewport, floating shader window, and slide-over asset drawer'}
-                    </span>
-                  </div>
-                  <ArrowRight size={16} className="ld-index-arrow" />
-                </a>
-
-                <a
-                  href={`${examplesUrl}#showcase-ai-ide`}
-                  className="ld-index-row ld-index-row-featured"
-                >
-                  <span className="ld-index-num">IDE</span>
-                  <div className="ld-index-main">
-                    <strong className="ld-index-title">
-                      {lang === 'ko'
-                        ? 'AI 코드 에디터 워크벤치'
-                        : 'AI Code Editor Workbench'}
-                    </strong>
-                    <span className="ld-index-summary">
-                      {lang === 'ko'
-                        ? '프리뷰 탭 자동 승격, 미저장 닫기 보호(Close Guard), 우측 AI 드로어, Undo/Redo'
-                        : 'Preview tabs, dirty close guards, overlay AI assistant, and layout Undo/Redo'}
-                    </span>
-                  </div>
-                  <ArrowRight size={16} className="ld-index-arrow" />
-                </a>
-
-                <div className="ld-index-group-label" style={{ marginTop: 28 }}>
                   {lang === 'ko'
                     ? '30-STEP CURRICULUM (6 TRACKS)'
                     : '30-STEP CURRICULUM (6 TRACKS)'}
