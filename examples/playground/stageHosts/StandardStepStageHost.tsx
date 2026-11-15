@@ -103,7 +103,7 @@ const renderEmptyCenterDom = (
         Unlike sidebars, <code>center</code> remains open when all document tabs are closed and renders <code>renderEmptyCenter</code>.
       </p>
       <div style="display: flex; gap: 8px; justify-content: center;">
-        <button type="button" style="background: var(--rd-accent); border-color: var(--rd-accent); color: var(--rd-text-on-accent, #fff);" data-reopen>Reopen MainScene.tsx</button>
+        <button type="button" style="background: var(--rd-accent); border-color: var(--rd-accent); color: var(--rd-text-on-accent, #fff);" data-reopen>Reopen Document A</button>
         <button type="button" data-reset>Reset Layout</button>
       </div>
     </div>
@@ -503,7 +503,7 @@ export function createStandardStepStageHost(
                 style={PRIMARY_BTN_STYLE}
                 onClick={() => controller.openView('main-doc', 'center')}
               >
-                Reopen MainScene.tsx
+                Reopen Document A
               </button>
               <button
                 type="button"

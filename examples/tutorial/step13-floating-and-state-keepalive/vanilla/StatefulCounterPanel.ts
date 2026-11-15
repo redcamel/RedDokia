@@ -16,7 +16,7 @@ const StatefulCounterPanel: RedDokiaViewMountHandler = (
 
   container.innerHTML = `
     <div style="padding: 20px">
-      <h3>Stateful Counter &amp; Input</h3>
+      <h3>Stateful Counter</h3>
       <ul>
         <li>Counter: <strong data-count>1</strong></li>
         <li>Host group: <strong data-group></strong></li>

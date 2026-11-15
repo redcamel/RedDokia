@@ -13,7 +13,7 @@ const SpawnerPanel: RedDokiaViewMountHandler = (container, initialProps) => {
 
   container.innerHTML = `
     <div style="padding: 20px">
-      <h3>Entity Spawner</h3>
+      <h3>Spawner</h3>
       <ul>
         <li>Clone <code>entity-template</code> with custom <code>params</code> via <code>openView()</code></li>
         <li>Active runtime views: <strong data-count>0</strong></li>
@@ -35,7 +35,7 @@ const SpawnerPanel: RedDokiaViewMountHandler = (container, initialProps) => {
 
   const syncDom = (props: RedDokiaViewRenderProps) => {
     currentProps = props;
-    spawnBtn.textContent = `+ Spawn Entity #${seq} (params)`;
+    spawnBtn.textContent = `+ Spawn Entity Detail #${seq} (params)`;
     countEl.textContent = String(Object.keys(props.layoutState.runtimeViews ?? {}).length);
   };
 
@@ -57,7 +57,7 @@ const SpawnerPanel: RedDokiaViewMountHandler = (container, initialProps) => {
     currentProps.controller.openView(`entity-custom-${n}`, {
       templateId: 'entity-template',
       targetGroupId: 'center',
-      title: `Entity #${n}`,
+      title: `Entity Detail #${n}`,
       renamable: true,
       params: { entityName: `ScoutDrone_${n}`, hp: 80 + n * 25 },
     });

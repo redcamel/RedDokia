@@ -9,7 +9,7 @@ import LockedPreviewPanel from './LockedPreviewPanel';
  */
 export const step04ViewsSchema: RedDokiaViewSchema[] = [
   { id: 'scratchpad', title: 'Scratchpad', component: ScratchpadPanel },
-  { id: 'main-doc', title: 'MainScene.tsx', component: DocumentPanel },
-  { id: 'readme-doc', title: 'README.md', component: DocumentPanel },
-  { id: 'live-preview', title: 'Live Preview', component: LockedPreviewPanel },
+  { id: 'main-doc', title: 'Document A', component: DocumentPanel },
+  { id: 'readme-doc', title: 'Document B', component: DocumentPanel },
+  { id: 'live-preview', title: 'Locked Preview', component: LockedPreviewPanel },
 ];

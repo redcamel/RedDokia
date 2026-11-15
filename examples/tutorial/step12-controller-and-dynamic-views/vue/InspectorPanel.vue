@@ -6,7 +6,7 @@ defineProps<RedDokiaViewRenderProps>();
 
 <template>
   <div style="padding: 20px">
-    <h3>Inspector Panel</h3>
+    <h3>Inspector</h3>
     <ul>
       <li>
         <code>activeGroupId</code>: <strong>{{ layoutState.activeGroupId }}</strong>

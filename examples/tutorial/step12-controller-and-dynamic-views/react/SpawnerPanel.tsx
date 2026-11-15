@@ -18,7 +18,7 @@ export default function SpawnerPanel({
     controller.openView(`entity-custom-${n}`, {
       templateId: 'entity-template',
       targetGroupId: 'center',
-      title: `Entity #${n}`,
+      title: `Entity Detail #${n}`,
       renamable: true,
       params: { entityName: `ScoutDrone_${n}`, hp: 80 + n * 25 },
     });
@@ -26,7 +26,7 @@ export default function SpawnerPanel({
 
   return (
     <div style={{ padding: 20 }}>
-      <h3>Entity Spawner</h3>
+      <h3>Spawner</h3>
       <ul>
         <li>
           Clone <code>entity-template</code> with custom <code>params</code> via{' '}
@@ -53,7 +53,7 @@ export default function SpawnerPanel({
           + Open &quot;Dragon Boss&quot; (HP 950)
         </button>
         <button type="button" onClick={spawnCustomEntity}>
-          + Spawn Entity #{seq} (params)
+          + Spawn Entity Detail #{seq} (params)
         </button>
         <button
           type="button"

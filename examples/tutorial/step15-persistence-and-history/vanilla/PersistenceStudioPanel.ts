@@ -15,7 +15,7 @@ const PersistenceStudioPanel: RedDokiaViewMountHandler = (
 
   container.innerHTML = `
     <div style="padding: 20px">
-      <h3>Persistence &amp; History</h3>
+      <h3>Persistence Studio</h3>
       <ul>
         <li><code>storageKey="reddokia-tutorial-step15"</code> auto-saves to <code>localStorage</code></li>
         <li data-status>Auto-saved via storageKey="reddokia-tutorial-step15".</li>

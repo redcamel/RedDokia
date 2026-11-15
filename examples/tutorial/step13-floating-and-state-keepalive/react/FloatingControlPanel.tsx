@@ -12,7 +12,7 @@ export default function FloatingControlPanel({
 
   return (
     <div style={{ padding: 20 }}>
-      <h3>Floating Window Controls</h3>
+      <h3>Floating Control</h3>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <button
           type="button"

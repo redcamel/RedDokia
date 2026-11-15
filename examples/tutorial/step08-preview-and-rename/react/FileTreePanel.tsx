@@ -1,21 +1,21 @@
 import type { RedDokiaViewRenderProps } from 'reddokia';
 
 const FILES = [
-  { id: 'file-a', name: 'CameraRig.ts' },
-  { id: 'file-b', name: 'PostProcess.wgsl' },
-  { id: 'file-c', name: 'PhysicsWorld.ts' },
+  { id: 'file-a', name: 'Document A' },
+  { id: 'file-b', name: 'Document B' },
+  { id: 'file-c', name: 'Document C' },
 ];
 
 /**
- * [EN] File explorer panel ('file-tree'): single-click opens in preview mode; double-click promotes to permanent.
- * [KO] 파일 탐색기 패널('file-tree'): 단일 클릭 시 프리뷰 슬롯을 교체해 열고, 더블 클릭 시 영구 탭으로 승격합니다.
+ * [EN] File tree panel ('file-tree'): single-click opens in preview mode; double-click promotes to permanent.
+ * [KO] 파일 트리 패널('file-tree'): 단일 클릭 시 프리뷰 슬롯을 교체해 열고, 더블 클릭 시 영구 탭으로 승격합니다.
  */
 export default function FileTreePanel({
   controller,
 }: RedDokiaViewRenderProps) {
   return (
     <div style={{ padding: 20 }}>
-      <h3>Explorer</h3>
+      <h3>File Tree</h3>
       <ul>
         <li>
           <strong>1-Click</strong>: Open as italic preview (<code>preview: true</code>)

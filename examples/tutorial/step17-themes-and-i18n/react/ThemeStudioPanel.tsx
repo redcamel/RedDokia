@@ -38,9 +38,7 @@ export function ThemeStudioPanel({
       }}
     >
       <div>
-        <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 4 }}>
-          Theme &amp; i18n Studio
-        </div>
+        <h3 style={{ margin: '0 0 4px 0' }}>Theme Studio</h3>
         <div style={{ color: 'var(--rd-text-muted)', fontSize: 12 }}>
           Switch built-in themes and UI languages at runtime, or override
           specific design tokens and dictionary strings via props.

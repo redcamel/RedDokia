@@ -34,7 +34,7 @@ export default function ResizeStreamPanel({
 }: RedDokiaViewRenderProps) {
   return (
     <div style={{ padding: 20 }}>
-      <h3>Live Resize Viewport</h3>
+      <h3>Resize Stream</h3>
       <ul>
         <li>
           Live <code>onViewResize</code> stream:{' '}

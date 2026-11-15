@@ -2,27 +2,27 @@ import type { RedDokiaViewSchema } from 'reddokia';
 import ServiceTabPanel from './ServiceTabPanel';
 
 /**
- * [EN] View registry mapping 3 service telemetry tabs (with initial `params`) to the Vanilla DOM mount handler.
- * [KO] 초기 `params`가 설정된 3개의 서비스 텔레메트리 탭을 순수 DOM 마운트 핸들러와 매핑하는 뷰 레지스트리입니다.
+ * [EN] View registry mapping 3 service telemetry tabs (with initial `params`) to ServiceTabPanel.
+ * [KO] 초기 `params`가 설정된 3개의 서비스 탭을 `ServiceTabPanel`과 매핑하는 뷰 레지스트리입니다.
  */
 export const step11ViewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'api-gateway',
-    title: 'API Gateway',
+    title: 'Service Tab (API)',
     icon: 'Activity',
     params: { status: 'healthy', latency: '12ms' },
     component: ServiceTabPanel,
   },
   {
     id: 'auth-worker',
-    title: 'Auth Worker',
+    title: 'Service Tab (Auth)',
     icon: 'ShieldAlert',
     params: { status: 'warning', latency: '84ms' },
     component: ServiceTabPanel,
   },
   {
     id: 'runtime-logs',
-    title: 'Runtime Logs',
+    title: 'Service Tab (Logs)',
     icon: 'Terminal',
     params: { status: 'healthy', latency: '4ms' },
     component: ServiceTabPanel,

@@ -10,7 +10,7 @@ const CopilotDrawerPanel: RedDokiaViewMountHandler = (
 ) => {
   container.innerHTML = `
     <div style="padding: 20px">
-      <h3>AI Drawer</h3>
+      <h3>Copilot Drawer</h3>
       <ul>
         <li>Slot: <code>right-top</code> in <code>edgeDrawerSlots</code></li>
         <li data-size>Size: ${Math.round(width)} × ${Math.round(height)}px</li>

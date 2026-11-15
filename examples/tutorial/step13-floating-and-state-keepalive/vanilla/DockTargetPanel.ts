@@ -12,7 +12,7 @@ const DockTargetPanel: RedDokiaViewMountHandler = (container, initialProps) => {
 
   container.innerHTML = `
     <div style="padding: 20px">
-      <h3>Dock Target Column</h3>
+      <h3>Dock Target</h3>
       <ul>
         <li>Drag <code>Stateful Counter &amp; Input</code> here to verify zero-unmount across splits</li>
         <li>Or detach this right column into a floating window via <code>floatView()</code></li>

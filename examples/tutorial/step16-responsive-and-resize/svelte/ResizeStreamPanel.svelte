@@ -30,7 +30,7 @@
 </script>
 
 <div style="padding: 20px">
-  <h3>Live Resize Viewport</h3>
+  <h3>Resize Stream</h3>
   <ul>
     <li>
       Live <code>onViewResize</code> stream:

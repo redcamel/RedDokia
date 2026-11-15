@@ -1,6 +1,6 @@
 import type { RedDokiaViewSchema } from 'reddokia';
-import FixedNavPanel from './FixedNavPanel';
-import ElasticStagePanel from './ElasticStagePanel';
+import FixedSidebarPanel from './FixedSidebarPanel';
+import ElasticCenterPanel from './ElasticCenterPanel';
 import SnapInspectorPanel from './SnapInspectorPanel';
 
 /**
@@ -8,7 +8,7 @@ import SnapInspectorPanel from './SnapInspectorPanel';
  * [KO] 크기 제약 옵션이 적용된 3개 패널(`fixed-nav`, `elastic-stage`, `snap-inspector`)을 등록합니다.
  */
 export const step03ViewsSchema: RedDokiaViewSchema[] = [
-  { id: 'fixed-nav', title: 'Fixed Sidebar (220px)', component: FixedNavPanel },
-  { id: 'elastic-stage', title: 'Elastic Center', component: ElasticStagePanel },
+  { id: 'fixed-nav', title: 'Fixed Sidebar', component: FixedSidebarPanel },
+  { id: 'elastic-stage', title: 'Elastic Center', component: ElasticCenterPanel },
   { id: 'snap-inspector', title: 'Snap Inspector', component: SnapInspectorPanel },
 ];

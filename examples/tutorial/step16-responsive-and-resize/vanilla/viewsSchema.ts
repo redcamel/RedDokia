@@ -9,20 +9,20 @@ import ResponsiveSidebarPanel from './ResponsiveSidebarPanel';
 export const step16ViewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'left-sidebar',
-    title: 'Left Sidebar (<680px)',
+    title: 'Responsive Sidebar (Left)',
     icon: 'PanelLeft',
     component: ResponsiveSidebarPanel,
   },
   {
     id: 'resize-viewport',
-    title: 'Live Resize Viewport',
+    title: 'Resize Stream',
     icon: 'Maximize2',
     closable: false,
     component: ResizeStreamPanel,
   },
   {
     id: 'right-inspector',
-    title: 'Right Inspector (<920px)',
+    title: 'Responsive Sidebar (Right)',
     icon: 'PanelRight',
     component: ResponsiveSidebarPanel,
   },

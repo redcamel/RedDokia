@@ -33,7 +33,7 @@ export const TokenPreviewPanel: RedDokiaViewMountHandler = (container, ctx) => {
     container.innerHTML = `
       <div style="padding: 14px; display: flex; flex-direction: column; gap: 10px; font-size: 12px; color: var(--rd-text-main)">
         <div style="display: flex; justify-content: space-between; align-items: center">
-          <span style="font-weight: 700; font-size: 13px">CSS Token Preview</span>
+          <span style="font-weight: 700; font-size: 13px">Token Preview</span>
           <span style="padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--rd-accent) 16%, transparent); color: var(--rd-accent); font-size: 11px; font-weight: 600">
             ${nextCtx.layoutState.themeId}
           </span>

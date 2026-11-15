@@ -2,13 +2,13 @@ import type { RedDokiaViewSchema } from 'reddokia';
 import TabStateControlPanel from './TabStateControlPanel.svelte';
 
 /**
- * [EN] View registry mapping pinned, dirty/badged, and saved tabs to the Svelte 5 component (`.svelte`).
- * [KO] 고정 탭(`pinned`), 미저장/배지 탭(`dirty`, `badge`), 일반 저장 탭을 Svelte 5 컴포넌트(`.svelte`)와 매핑하는 뷰 레지스트리입니다.
+ * [EN] View registry mapping pinned, dirty/badged, and saved tabs to TabStateControlPanel.svelte.
+ * [KO] 고정 탭(`pinned`), 미저장/배지 탭(`dirty`, `badge`), 일반 저장 탭을 `TabStateControlPanel.svelte`와 매핑하는 뷰 레지스트리입니다.
  */
 export const step09ViewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'dashboard',
-    title: 'Pinned Config',
+    title: 'Tab State (Pinned)',
     icon: 'Pin',
     pinned: true,
     closable: false,
@@ -16,7 +16,7 @@ export const step09ViewsSchema: RedDokiaViewSchema[] = [
   },
   {
     id: 'shader-dirty',
-    title: 'Shader.wgsl',
+    title: 'Tab State (Dirty)',
     icon: 'Flame',
     dirty: true,
     badge: 3,
@@ -24,13 +24,13 @@ export const step09ViewsSchema: RedDokiaViewSchema[] = [
   },
   {
     id: 'scene-saved',
-    title: 'Scene.tsx',
+    title: 'Tab State A (Saved)',
     icon: 'FileCode',
     component: TabStateControlPanel,
   },
   {
     id: 'utils-saved',
-    title: 'mathUtils.ts',
+    title: 'Tab State B (Saved)',
     icon: 'FileText',
     component: TabStateControlPanel,
   },

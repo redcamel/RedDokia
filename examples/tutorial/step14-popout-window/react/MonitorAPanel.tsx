@@ -10,7 +10,7 @@ export default function MonitorAPanel(_props: RedDokiaViewRenderProps) {
 
   return (
     <div style={{ padding: 20 }}>
-      <h3>Monitor A · Stateful Counter</h3>
+      <h3>Monitor A</h3>
       <ul>
         <li>
           Live counter: <strong>{count}</strong>

@@ -8,7 +8,7 @@ const DocumentPanel: RedDokiaViewMountHandler = (
   container,
   { viewId, viewSpec, controller }
 ) => {
-  const title = viewSpec?.title || viewId;
+  const title = viewSpec?.title ?? viewId;
   container.innerHTML = `
     <div style="padding: 20px">
       <h3>${title}</h3>

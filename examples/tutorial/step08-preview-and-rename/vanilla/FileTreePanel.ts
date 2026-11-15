@@ -1,14 +1,14 @@
 import type { RedDokiaViewMountHandler } from 'reddokia';
 
 const FILES = [
-  { id: 'file-a', name: 'CameraRig.ts' },
-  { id: 'file-b', name: 'PostProcess.wgsl' },
-  { id: 'file-c', name: 'PhysicsWorld.ts' },
+  { id: 'file-a', name: 'Document A' },
+  { id: 'file-b', name: 'Document B' },
+  { id: 'file-c', name: 'Document C' },
 ];
 
 /**
- * [EN] Pure DOM panel mount handler for the file explorer ('file-tree').
- * [KO] 파일 탐색기 패널('file-tree')을 위한 순수 DOM 마운트 핸들러입니다.
+ * [EN] Pure DOM panel mount handler for the file tree ('file-tree').
+ * [KO] 파일 트리 패널('file-tree')을 위한 순수 DOM 마운트 핸들러입니다.
  */
 const FileTreePanel: RedDokiaViewMountHandler = (
   container,
@@ -16,7 +16,7 @@ const FileTreePanel: RedDokiaViewMountHandler = (
 ) => {
   container.innerHTML = `
     <div style="padding: 20px">
-      <h3>Explorer</h3>
+      <h3>File Tree</h3>
       <ul>
         <li><strong>1-Click</strong>: Open as italic preview (<code>preview: true</code>)</li>
         <li><strong>2-Click</strong>: Keep open permanently</li>

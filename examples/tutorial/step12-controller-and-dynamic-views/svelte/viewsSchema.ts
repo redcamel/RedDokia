@@ -10,7 +10,7 @@ import SpawnerPanel from './SpawnerPanel.svelte';
 export const step12ViewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'spawner',
-    title: 'Entity Spawner',
+    title: 'Spawner',
     icon: 'PlusCircle',
     closable: false,
     component: SpawnerPanel,
@@ -18,7 +18,7 @@ export const step12ViewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'entity-template',
     templateId: 'entity-template',
-    title: 'Entity #1 (Default)',
+    title: 'Entity Detail #1',
     icon: 'Box',
     renamable: true,
     params: {

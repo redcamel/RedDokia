@@ -11,7 +11,7 @@
 </script>
 
 <div style="padding: 20px">
-  <h3>Stateful Counter &amp; Input</h3>
+  <h3>Stateful Counter</h3>
   <ul>
     <li>
       Counter: <strong>{count}</strong>

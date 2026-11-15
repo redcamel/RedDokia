@@ -10,14 +10,14 @@ const EditorPanel: RedDokiaViewMountHandler = (
 ) => {
   container.innerHTML = `
     <div style="padding: 20px">
-      <h3 data-title>EngineLoop.ts (${Math.round(width)} × ${Math.round(height)}px)</h3>
+      <h3 data-title>Editor (${Math.round(width)} × ${Math.round(height)}px)</h3>
       <ul>
         <li>Switch workspace presets (<code>Coding</code>, <code>Debug (50/50)</code>, <code>Deep Focus</code>) from the TopBar <code>Layout</code> menu or <code>Ctrl+K</code></li>
         <li>Press <code>Ctrl+K</code> to run custom commands registered in <code>commands</code></li>
       </ul>
       <div style="display: flex; gap: 8px; flex-wrap: wrap">
         <button type="button" data-cmd>Command Palette (Ctrl+K)</button>
-        <button type="button" data-debugger>Focus Debugger</button>
+        <button type="button" data-debug>Focus Debugger</button>
         <button type="button" data-console>Focus Console</button>
         <button type="button" data-reset>Reset Layout</button>
       </div>
@@ -28,7 +28,7 @@ const EditorPanel: RedDokiaViewMountHandler = (
   container.querySelector('[data-cmd]')!.addEventListener('click', () => {
     controller.openCommandPalette();
   });
-  container.querySelector('[data-debugger]')!.addEventListener('click', () => {
+  container.querySelector('[data-debug]')!.addEventListener('click', () => {
     controller.activateView('debugger');
   });
   container.querySelector('[data-console]')!.addEventListener('click', () => {
@@ -40,7 +40,7 @@ const EditorPanel: RedDokiaViewMountHandler = (
 
   return {
     update: ({ width: w, height: h }) => {
-      titleEl.textContent = `EngineLoop.ts (${Math.round(w)} × ${Math.round(h)}px)`;
+      titleEl.textContent = `Editor (${Math.round(w)} × ${Math.round(h)}px)`;
     },
   };
 };

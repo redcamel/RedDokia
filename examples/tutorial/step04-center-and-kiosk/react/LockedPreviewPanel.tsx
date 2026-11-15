@@ -5,7 +5,7 @@
 export default function LockedPreviewPanel() {
   return (
     <div style={{ padding: 20 }}>
-      <h3>Live Preview (Kiosk)</h3>
+      <h3>Locked Preview</h3>
       <ul>
         <li>
           <code>showHeader: false</code> — Hides the 36px tab bar for 100%

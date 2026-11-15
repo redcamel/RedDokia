@@ -13,7 +13,7 @@ const EditorPanel: RedDokiaViewMountHandler = (
 
   container.innerHTML = `
     <div style="padding: 20px">
-      <h3 data-title>ShellApp.tsx (${Math.round(width)} × ${Math.round(height)}px)</h3>
+      <h3 data-title>Editor (${Math.round(width)} × ${Math.round(height)}px)</h3>
       <ul>
         <li><code>showTopBar</code> &amp; <code>showStatusBar</code> enable built-in workbench bars</li>
         <li><code>renderTopBarRight</code> &amp; <code>renderStatusBarRight</code> inject custom host actions and status items</li>
@@ -40,7 +40,7 @@ const EditorPanel: RedDokiaViewMountHandler = (
     update: ({ width: w, height: h, layoutState: nextState }) => {
       nextTheme = nextState.themeId === 'dark' ? 'light' : 'dark';
       nextLocale = controller.getLocale() === 'ko' ? 'en' : 'ko';
-      titleEl.textContent = `ShellApp.tsx (${Math.round(w)} × ${Math.round(h)}px)`;
+      titleEl.textContent = `Editor (${Math.round(w)} × ${Math.round(h)}px)`;
       themeBtn.textContent = `Switch to ${nextTheme} theme`;
       localeBtn.textContent = `Locale: ${controller.getLocale().toUpperCase()} → ${nextLocale.toUpperCase()}`;
     },

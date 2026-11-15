@@ -3,26 +3,26 @@ import FileTreePanel from './FileTreePanel.vue';
 import DocumentPanel from './DocumentPanel.vue';
 
 /**
- * [EN] View registry mapping the Explorer and 4 renamable/previewable document tabs to Vue 3 SFCs (`.vue`).
- * [KO] 파일 탐색기 및 4개의 프리뷰/이름 변경 가능 문서 탭을 Vue 3 단일 파일 컴포넌트(`.vue`)와 매핑하는 뷰 레지스트리입니다.
+ * [EN] View registry mapping the File Tree and 4 renamable/previewable Document tabs to Vue SFCs.
+ * [KO] 파일 트리 및 4개의 프리뷰/이름 변경 가능 문서 탭을 Vue SFC와 매핑하는 뷰 레지스트리입니다.
  */
 export const step08ViewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'file-tree',
-    title: 'Explorer',
+    title: 'File Tree',
     icon: 'FolderTree',
     component: FileTreePanel,
   },
   {
     id: 'readme',
-    title: 'README.md',
+    title: 'Document (Permanent)',
     icon: 'BookOpen',
     renamable: true,
     component: DocumentPanel,
   },
   {
     id: 'file-a',
-    title: 'CameraRig.ts',
+    title: 'Document A',
     icon: 'FileCode',
     preview: true,
     renamable: true,
@@ -30,7 +30,7 @@ export const step08ViewsSchema: RedDokiaViewSchema[] = [
   },
   {
     id: 'file-b',
-    title: 'PostProcess.wgsl',
+    title: 'Document B',
     icon: 'Sparkles',
     preview: true,
     renamable: true,
@@ -38,7 +38,7 @@ export const step08ViewsSchema: RedDokiaViewSchema[] = [
   },
   {
     id: 'file-c',
-    title: 'PhysicsWorld.ts',
+    title: 'Document C',
     icon: 'Cpu',
     preview: true,
     renamable: true,

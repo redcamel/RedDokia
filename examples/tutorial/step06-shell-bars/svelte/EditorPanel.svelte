@@ -12,7 +12,7 @@
   [KO] 커스텀 TopBar/StatusBar 슬롯과 함께 런타임 테마(`setTheme`) 및 다국어(`setLocale`) 전환을 시연하는 메인 에디터 패널입니다.
 -->
 <div style="padding: 20px">
-  <h3>ShellApp.tsx ({Math.round(width)} × {Math.round(height)}px)</h3>
+  <h3>Editor ({Math.round(width)} × {Math.round(height)}px)</h3>
   <ul>
     <li>
       <code>showTopBar</code> &amp; <code>showStatusBar</code> enable built-in

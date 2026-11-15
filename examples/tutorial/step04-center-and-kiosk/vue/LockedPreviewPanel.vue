@@ -4,7 +4,7 @@
     [KO] `showHeader: false`와 `locked: true`가 설정된 우측 고정 키오스크 프리뷰 패널입니다.
   -->
   <div style="padding: 20px">
-    <h3>Live Preview (Kiosk)</h3>
+    <h3>Locked Preview</h3>
     <ul>
       <li>
         <code>showHeader: false</code> — Hides the 36px tab bar for 100% canvas

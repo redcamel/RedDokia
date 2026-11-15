@@ -10,19 +10,19 @@ import EditorPanel from './EditorPanel.vue';
 export const step07ViewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'editor',
-    title: 'EngineLoop.ts',
+    title: 'Editor',
     icon: 'Code2',
     component: EditorPanel,
   },
   {
     id: 'console',
-    title: 'Build Console',
+    title: 'Console',
     icon: 'Terminal',
     component: ConsolePanel,
   },
   {
     id: 'debugger',
-    title: 'Watch & Callstack',
+    title: 'Debugger',
     icon: 'Bug',
     component: DebuggerPanel,
   },

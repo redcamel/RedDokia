@@ -10,7 +10,7 @@ import StatefulCounterPanel from './StatefulCounterPanel.svelte';
 export const step13ViewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'stateful-canvas',
-    title: 'Stateful Counter & Input',
+    title: 'Stateful Counter',
     icon: 'Activity',
     closable: false,
     eagerMount: true,
@@ -18,7 +18,7 @@ export const step13ViewsSchema: RedDokiaViewSchema[] = [
   },
   {
     id: 'floating-deck',
-    title: 'Floating Controls',
+    title: 'Floating Control',
     icon: 'Layers',
     eagerMount: true,
     component: FloatingControlPanel,

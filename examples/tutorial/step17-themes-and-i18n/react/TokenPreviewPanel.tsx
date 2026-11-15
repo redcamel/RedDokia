@@ -31,7 +31,7 @@ export function TokenPreviewPanel({ layoutState }: RedDokiaViewRenderProps) {
           alignItems: 'center',
         }}
       >
-        <span style={{ fontWeight: 700, fontSize: 13 }}>CSS Token Preview</span>
+        <span style={{ fontWeight: 700, fontSize: 13 }}>Token Preview</span>
         <span
           style={{
             padding: '2px 8px',

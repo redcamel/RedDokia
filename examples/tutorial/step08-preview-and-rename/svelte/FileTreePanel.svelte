@@ -4,14 +4,14 @@
   let { controller }: RedDokiaViewRenderProps = $props();
 
   const FILES = [
-    { id: 'file-a', name: 'CameraRig.ts' },
-    { id: 'file-b', name: 'PostProcess.wgsl' },
-    { id: 'file-c', name: 'PhysicsWorld.ts' },
+    { id: 'file-a', name: 'Document A' },
+    { id: 'file-b', name: 'Document B' },
+    { id: 'file-c', name: 'Document C' },
   ];
 </script>
 
 <div style="padding: 20px">
-  <h3>Explorer</h3>
+  <h3>File Tree</h3>
   <ul>
     <li>
       <strong>1-Click</strong>: Open as italic preview (<code>preview: true</code>)

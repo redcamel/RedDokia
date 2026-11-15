@@ -5,7 +5,7 @@
 </script>
 
 <div style="padding: 20px">
-  <h3>Dock Target Column</h3>
+  <h3>Dock Target</h3>
   <ul>
     <li>
       Drag <code>Stateful Counter &amp; Input</code> here to verify

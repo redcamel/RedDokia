@@ -14,7 +14,7 @@ defineProps<{
   <div style="padding: 16px; display: flex; flex-direction: column; gap: 14px; font-size: 13px; color: var(--rd-text-main)">
     <div>
       <div style="font-weight: 700; font-size: 15px; margin-bottom: 4px">
-        Theme &amp; i18n Studio
+        Theme Studio
       </div>
       <div style="color: var(--rd-text-muted); font-size: 12px">
         Switch built-in themes and UI languages at runtime, or override specific design tokens and dictionary strings via props.

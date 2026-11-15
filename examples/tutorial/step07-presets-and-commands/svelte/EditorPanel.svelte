@@ -9,7 +9,7 @@
   [KO] 상단바 `Layout` 메뉴로 프리셋을 전환하고 커맨드 팔레트(`Ctrl+K`)를 여는 메인 코드 에디터 패널입니다.
 -->
 <div style="padding: 20px">
-  <h3>EngineLoop.ts ({Math.round(width)} × {Math.round(height)}px)</h3>
+  <h3>Editor ({Math.round(width)} × {Math.round(height)}px)</h3>
   <ul>
     <li>
       Switch workspace presets (<code>Coding</code>, <code>Debug (50/50)</code>,

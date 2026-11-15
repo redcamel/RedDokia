@@ -33,7 +33,7 @@ export default function PersistenceStudioPanel({
 
   return (
     <div style={{ padding: 20 }}>
-      <h3>Persistence &amp; History</h3>
+      <h3>Persistence Studio</h3>
       <ul>
         <li>
           <code>storageKey=&quot;reddokia-tutorial-step15&quot;</code> auto-saves

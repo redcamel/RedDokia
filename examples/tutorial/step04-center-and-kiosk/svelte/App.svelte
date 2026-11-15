@@ -21,7 +21,7 @@
         type="button"
         onclick={() => controller.openView('main-doc', 'center')}
       >
-        Reopen MainScene.tsx
+        Reopen Document A
       </button>
       <button type="button" onclick={() => controller.resetLayout()}>
         Reset Layout

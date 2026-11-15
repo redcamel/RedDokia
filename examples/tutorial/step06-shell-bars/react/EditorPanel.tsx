@@ -16,7 +16,7 @@ export default function EditorPanel({
   return (
     <div style={{ padding: 20 }}>
       <h3>
-        ShellApp.tsx ({Math.round(width)} × {Math.round(height)}px)
+        Editor ({Math.round(width)} × {Math.round(height)}px)
       </h3>
       <ul>
         <li>

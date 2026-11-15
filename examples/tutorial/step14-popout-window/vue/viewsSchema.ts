@@ -10,14 +10,14 @@ import PopControlPanel from './PopControlPanel.vue';
 export const step14ViewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'control',
-    title: 'Popout Window Control',
+    title: 'Pop Control',
     icon: 'ExternalLink',
     closable: false,
     component: PopControlPanel,
   },
   {
     id: 'monitor-a',
-    title: 'Monitor A (Portal)',
+    title: 'Monitor A',
     icon: 'Monitor',
     badge: 'SYNC',
     component: MonitorAPanel,

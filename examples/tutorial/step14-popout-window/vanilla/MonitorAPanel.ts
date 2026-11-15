@@ -9,7 +9,7 @@ const MonitorAPanel: RedDokiaViewMountHandler = container => {
 
   container.innerHTML = `
     <div style="padding: 20px">
-      <h3>Monitor A · Stateful Counter</h3>
+      <h3>Monitor A</h3>
       <ul>
         <li>Live counter: <strong data-count>1</strong></li>
         <li>State stays intact when popped out via <code>popoutView()</code> and docked back</li>

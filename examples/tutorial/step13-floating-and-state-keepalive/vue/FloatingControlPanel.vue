@@ -8,7 +8,7 @@ const floatingGroups = computed(() => props.layoutState.floatingGroups ?? []);
 
 <template>
   <div style="padding: 20px">
-    <h3>Floating Window Controls</h3>
+    <h3>Floating Control</h3>
     <div style="display: flex; gap: 8px; flex-wrap: wrap">
       <button
         type="button"

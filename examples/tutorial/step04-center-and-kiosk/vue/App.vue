@@ -25,7 +25,7 @@ import { step04ViewsSchema } from './viewsSchema';
             type="button"
             @click="controller.openView('main-doc', 'center')"
           >
-            Reopen MainScene.tsx
+            Reopen Document A
           </button>
           <button type="button" @click="controller.resetLayout()">
             Reset Layout

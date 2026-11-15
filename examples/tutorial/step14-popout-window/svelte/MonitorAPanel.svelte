@@ -6,7 +6,7 @@
 </script>
 
 <div style="padding: 20px">
-  <h3>Monitor A · Stateful Counter</h3>
+  <h3>Monitor A</h3>
   <ul>
     <li>
       Live counter: <strong>{count}</strong>

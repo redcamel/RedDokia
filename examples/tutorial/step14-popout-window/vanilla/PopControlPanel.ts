@@ -12,7 +12,7 @@ const PopControlPanel: RedDokiaViewMountHandler = (container, initialProps) => {
 
   container.innerHTML = `
     <div style="padding: 20px">
-      <h3>Popout Window Control</h3>
+      <h3>Pop Control</h3>
       <ul>
         <li>Detach tabs or groups into native OS browser windows via <code>window.open</code> while preserving component state</li>
         <li>Popped-out views: <strong data-status>[none]</strong></li>

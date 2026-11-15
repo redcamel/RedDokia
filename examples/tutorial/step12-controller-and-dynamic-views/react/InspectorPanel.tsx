@@ -13,7 +13,7 @@ export default function InspectorPanel({
 
   return (
     <div style={{ padding: 20 }}>
-      <h3>Inspector Panel</h3>
+      <h3>Inspector</h3>
       <ul>
         <li>
           <code>activeGroupId</code>: <strong>{layoutState.activeGroupId}</strong>

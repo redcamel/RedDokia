@@ -7,7 +7,7 @@ import type { RedDokiaViewRenderProps } from 'reddokia';
 export default function MonitorBPanel(_props: RedDokiaViewRenderProps) {
   return (
     <div style={{ padding: 20 }}>
-      <h3>Monitor B · Secondary Feed</h3>
+      <h3>Monitor B</h3>
       <ul>
         <li>
           Included when <code>popoutGroup(&apos;right&apos;)</code> launches a

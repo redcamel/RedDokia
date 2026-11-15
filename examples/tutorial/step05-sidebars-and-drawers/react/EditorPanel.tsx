@@ -12,7 +12,7 @@ export default function EditorPanel({
   return (
     <div style={{ padding: 20 }}>
       <h3>
-        Workspace.tsx ({Math.round(width)} × {Math.round(height)}px)
+        Editor ({Math.round(width)} × {Math.round(height)}px)
       </h3>
       <ul>
         <li>
@@ -42,7 +42,7 @@ export default function EditorPanel({
           type="button"
           onClick={() => controller.toggleEdgeSlotDrawer('right-top')}
         >
-          Toggle Right AI Drawer
+          Toggle Right Copilot Drawer
         </button>
       </div>
     </div>

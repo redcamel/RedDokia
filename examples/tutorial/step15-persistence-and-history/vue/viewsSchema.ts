@@ -9,7 +9,7 @@ import SandboxPanel from './SandboxPanel.vue';
 export const step15ViewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'persistence-studio',
-    title: 'Persistence & History',
+    title: 'Persistence Studio',
     icon: 'Database',
     closable: false,
     component: PersistenceStudioPanel,

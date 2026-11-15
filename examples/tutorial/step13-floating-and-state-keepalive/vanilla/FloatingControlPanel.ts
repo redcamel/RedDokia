@@ -15,7 +15,7 @@ const FloatingControlPanel: RedDokiaViewMountHandler = (
 
   container.innerHTML = `
     <div style="padding: 20px">
-      <h3>Floating Window Controls</h3>
+      <h3>Floating Control</h3>
       <div style="display: flex; gap: 8px; flex-wrap: wrap">
         <button type="button" data-float-view>floatView('stateful-canvas')</button>
         <button type="button" data-float-group>floatGroup('right')</button>

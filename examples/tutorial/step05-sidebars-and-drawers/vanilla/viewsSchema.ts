@@ -17,13 +17,13 @@ export const step05ViewsSchema: RedDokiaViewSchema[] = [
   },
   {
     id: 'editor',
-    title: 'Workspace.tsx',
+    title: 'Editor',
     icon: 'FileCode',
     component: EditorPanel,
   },
   {
     id: 'copilot-drawer',
-    title: 'AI Drawer',
+    title: 'Copilot Drawer',
     icon: 'Sparkles',
     component: CopilotDrawerPanel,
   },

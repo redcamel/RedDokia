@@ -10,7 +10,7 @@ const EditorPanel: RedDokiaViewMountHandler = (
 ) => {
   container.innerHTML = `
     <div style="padding: 20px">
-      <h3 data-title>Workspace.tsx (${Math.round(width)} × ${Math.round(height)}px)</h3>
+      <h3 data-title>Editor (${Math.round(width)} × ${Math.round(height)}px)</h3>
       <ul>
         <li><strong>Push Sidebars</strong> (<code>left-top</code>, <code>bottom</code>): resize the center grid when toggled</li>
         <li><strong>Slide-Over Drawer</strong> (<code>edgeDrawerSlots=['right-top']</code>): floats over the workspace without resizing the editor</li>
@@ -18,7 +18,7 @@ const EditorPanel: RedDokiaViewMountHandler = (
       <div style="display: flex; gap: 8px; flex-wrap: wrap">
         <button type="button" data-left>Toggle Left Sidebar</button>
         <button type="button" data-bottom>Toggle Bottom Terminal</button>
-        <button type="button" data-drawer>Toggle Right AI Drawer</button>
+        <button type="button" data-drawer>Toggle Right Copilot Drawer</button>
       </div>
     </div>
   `;
@@ -36,7 +36,7 @@ const EditorPanel: RedDokiaViewMountHandler = (
 
   return {
     update: ({ width: w, height: h }) => {
-      titleEl.textContent = `Workspace.tsx (${Math.round(w)} × ${Math.round(h)}px)`;
+      titleEl.textContent = `Editor (${Math.round(w)} × ${Math.round(h)}px)`;
     },
   };
 };

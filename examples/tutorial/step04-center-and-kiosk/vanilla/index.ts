@@ -20,7 +20,7 @@ export const dock = new RedDokia(container, {
           tabs are closed and renders <code>renderEmptyCenter</code>.
         </p>
         <div style="display: flex; gap: 8px; justify-content: center">
-          <button type="button" data-reopen>Reopen MainScene.tsx</button>
+          <button type="button" data-reopen>Reopen Document A</button>
           <button type="button" data-reset>Reset Layout</button>
         </div>
       </div>

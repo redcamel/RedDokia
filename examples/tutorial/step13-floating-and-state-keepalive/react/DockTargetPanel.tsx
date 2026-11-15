@@ -9,7 +9,7 @@ export default function DockTargetPanel({
 }: RedDokiaViewRenderProps) {
   return (
     <div style={{ padding: 20 }}>
-      <h3>Dock Target Column</h3>
+      <h3>Dock Target</h3>
       <ul>
         <li>
           Drag <code>Stateful Counter &amp; Input</code> here to verify

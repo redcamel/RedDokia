@@ -9,14 +9,14 @@ import TokenPreviewPanel from './TokenPreviewPanel.vue';
 export const step17ViewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'theme-studio',
-    title: 'Theme & i18n Studio',
+    title: 'Theme Studio',
     icon: 'Palette',
     closable: false,
     component: ThemeStudioPanel,
   },
   {
     id: 'token-preview',
-    title: 'CSS Token Preview',
+    title: 'Token Preview',
     icon: 'Sparkles',
     component: TokenPreviewPanel,
   },

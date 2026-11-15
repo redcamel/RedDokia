@@ -3,26 +3,26 @@ import FileTreePanel from './FileTreePanel.svelte';
 import DocumentPanel from './DocumentPanel.svelte';
 
 /**
- * [EN] View registry mapping the Explorer and 4 renamable/previewable document tabs to Svelte 5 components (`.svelte`).
- * [KO] 파일 탐색기 및 4개의 프리뷰/이름 변경 가능 문서 탭을 Svelte 5 컴포넌트(`.svelte`)와 매핑하는 뷰 레지스트리입니다.
+ * [EN] View registry mapping the File Tree and 4 renamable/previewable Document tabs to Svelte SFCs.
+ * [KO] 파일 트리 및 4개의 프리뷰/이름 변경 가능 문서 탭을 Svelte SFC와 매핑하는 뷰 레지스트리입니다.
  */
 export const step08ViewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'file-tree',
-    title: 'Explorer',
+    title: 'File Tree',
     icon: 'FolderTree',
     component: FileTreePanel,
   },
   {
     id: 'readme',
-    title: 'README.md',
+    title: 'Document (Permanent)',
     icon: 'BookOpen',
     renamable: true,
     component: DocumentPanel,
   },
   {
     id: 'file-a',
-    title: 'CameraRig.ts',
+    title: 'Document A',
     icon: 'FileCode',
     preview: true,
     renamable: true,
@@ -30,7 +30,7 @@ export const step08ViewsSchema: RedDokiaViewSchema[] = [
   },
   {
     id: 'file-b',
-    title: 'PostProcess.wgsl',
+    title: 'Document B',
     icon: 'Sparkles',
     preview: true,
     renamable: true,
@@ -38,7 +38,7 @@ export const step08ViewsSchema: RedDokiaViewSchema[] = [
   },
   {
     id: 'file-c',
-    title: 'PhysicsWorld.ts',
+    title: 'Document C',
     icon: 'Cpu',
     preview: true,
     renamable: true,

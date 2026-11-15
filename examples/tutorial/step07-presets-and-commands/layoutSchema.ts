@@ -35,8 +35,8 @@ const step07FocusPresetLayout: RedDokiaLayoutSchema = {
 };
 
 /**
- * [EN] Named layout presets selectable from the TopBar Layout menu, `controller.applyPreset(id)`, or Command Palette (`Ctrl+K`).
- * [KO] 상단바(TopBar) 레이아웃 메뉴, `controller.applyPreset(id)`, 또는 커맨드 팔레트(`Ctrl+K`)에서 즉시 전환 가능한 레이아웃 프리셋 목록입니다.
+ * [EN] Named layout presets selectable from the TopBar Layout menu or Command Palette (`Ctrl+K`).
+ * [KO] 상단바(TopBar) 레이아웃 메뉴 또는 커맨드 팔레트(`Ctrl+K`)에서 즉시 전환 가능한 레이아웃 프리셋 목록입니다.
  */
 export const step07Presets: RedDokiaLayoutPreset[] = [
   {

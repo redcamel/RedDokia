@@ -4,7 +4,7 @@ import type { RedDokiaViewMountHandler } from 'reddokia';
  * [EN] Center workspace that absorbs window resize deltas above `minSize: 260`.
  * [KO] `minSize: 260` 이상에서 창 크기 변화를 탄력적으로 흡수하는 중앙 영역입니다.
  */
-const ElasticStagePanel: RedDokiaViewMountHandler = (
+const ElasticCenterPanel: RedDokiaViewMountHandler = (
   container,
   { width, controller }
 ) => {
@@ -29,4 +29,4 @@ const ElasticStagePanel: RedDokiaViewMountHandler = (
   };
 };
 
-export default ElasticStagePanel;
+export default ElasticCenterPanel;

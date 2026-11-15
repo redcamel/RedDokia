@@ -11,7 +11,7 @@ const popoutIds = computed(() => {
 
 <template>
   <div style="padding: 20px">
-    <h3>Popout Window Control</h3>
+    <h3>Pop Control</h3>
     <ul>
       <li>
         Detach tabs or groups into native OS browser windows via

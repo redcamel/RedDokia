@@ -11,7 +11,7 @@ export default function CopilotDrawerPanel({
 }: RedDokiaViewRenderProps) {
   return (
     <div style={{ padding: 20 }}>
-      <h3>AI Drawer</h3>
+      <h3>Copilot Drawer</h3>
       <ul>
         <li>
           Slot: <code>right-top</code> in <code>edgeDrawerSlots</code>

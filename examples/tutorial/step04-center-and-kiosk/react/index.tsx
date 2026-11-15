@@ -23,7 +23,7 @@ export function Step04CenterAndKioskExample() {
               type="button"
               onClick={() => controller.openView('main-doc', 'center')}
             >
-              Reopen MainScene.tsx
+              Reopen Document A
             </button>
             <button type="button" onClick={() => controller.resetLayout()}>
               Reset Layout

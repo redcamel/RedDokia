@@ -9,7 +9,7 @@
   [KO] `center`의 문서 탭을 모두 닫으면 `renderEmptyCenter` 시작 화면을 보여주는 문서 패널입니다.
 -->
 <div style="padding: 20px">
-  <h3>{viewSpec?.title || viewId}</h3>
+  <h3>{viewSpec?.title ?? viewId}</h3>
   <ul>
     <li>Protected <code>center</code> document stage</li>
     <li>
@@ -18,6 +18,6 @@
     </li>
   </ul>
   <button type="button" onclick={() => controller.closeView(viewId)}>
-    Close This Tab ({viewSpec?.title || viewId})
+    Close This Tab ({viewSpec?.title ?? viewId})
   </button>
 </div>

@@ -4,7 +4,7 @@ import type { RedDokiaViewRenderProps } from 'reddokia';
  * [EN] Center workspace that absorbs window resize deltas above `minSize: 260`.
  * [KO] `minSize: 260` 이상에서 창 크기 변화를 탄력적으로 흡수하는 중앙 영역입니다.
  */
-export default function ElasticStagePanel({
+export default function ElasticCenterPanel({
   width,
   controller,
 }: RedDokiaViewRenderProps) {

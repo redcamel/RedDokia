@@ -11,7 +11,7 @@ export default function DocumentPanel({
 }: RedDokiaViewRenderProps) {
   return (
     <div style={{ padding: 20 }}>
-      <h3>{viewSpec?.title || viewId}</h3>
+      <h3>{viewSpec?.title ?? viewId}</h3>
       <ul>
         <li>
           Protected <code>center</code> document stage
@@ -22,7 +22,7 @@ export default function DocumentPanel({
         </li>
       </ul>
       <button type="button" onClick={() => controller.closeView(viewId)}>
-        Close This Tab ({viewSpec?.title || viewId})
+        Close This Tab ({viewSpec?.title ?? viewId})
       </button>
     </div>
   );

@@ -9,7 +9,7 @@
   [KO] `edgeDrawerSlots: ['right-top']` 설정으로 중앙 뷰포트를 리사이즈하지 않고 서랍처럼 열리는 오버레이 드로어 패널입니다.
 -->
 <div style="padding: 20px">
-  <h3>AI Drawer</h3>
+  <h3>Copilot Drawer</h3>
   <ul>
     <li>Slot: <code>right-top</code> in <code>edgeDrawerSlots</code></li>
     <li>Size: {Math.round(width)} × {Math.round(height)}px</li>
