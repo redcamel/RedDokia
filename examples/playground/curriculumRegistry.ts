@@ -4,11 +4,7 @@ import type {
   PlaygroundFramework,
   StepSourceFiles
 } from './components/CodeInspectorDrawer';
-import type {
-  CurriculumQuest,
-  CurriculumQuickAction,
-  LocalizedText
-} from './components/TutorialGuideBanner';
+import type { LocalizedText } from './components/TutorialGuideBanner';
 
 const componentLoaders = import.meta.glob<{
   default: React.ComponentType<
@@ -47,8 +43,6 @@ export interface CurriculumStepItem {
   summary: LocalizedText;
   apiTags: string[];
   keywords: string[];
-  quests: CurriculumQuest[];
-  quickActions: CurriculumQuickAction[];
   supportedFrameworks?: PlaygroundFramework[];
   Component: React.LazyExoticComponent<
     React.ComponentType<
@@ -185,23 +179,6 @@ function defineCurriculumStep(def: CurriculumStepDefinition): CurriculumStepItem
   };
 }
 
-function findGroupInNode(node: any, groupId: string): any | null {
-  if (!node) return null;
-  if (node.type === 'group') {
-    if (node.id === groupId) return node;
-    if (groupId === 'center' && (node.isCenterRootGroup || node.role === 'document')) return node;
-    if (groupId === 'left' && node.edgeSlot === 'left-top') return node;
-    if (groupId === 'right' && node.edgeSlot === 'right-top') return node;
-    if (groupId === 'bottom' && node.edgeSlot === 'bottom') return node;
-  }
-  if (Array.isArray(node.children)) {
-    for (let i = 0; i < node.children.length; i++) {
-      const found = findGroupInNode(node.children[i], groupId);
-      if (found) return found;
-    }
-  }
-  return null;
-}
 
 export const CURRICULUM_TRACKS: CurriculumTrackMeta[] = [
   {
@@ -280,43 +257,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'A 3D creative studio combining a persistent live viewport, slide-over asset drawer, and dynamic WGSL shader tabs.'
     },
     apiTags: ['Zero-Unmount', 'edgeDrawerSlots', 'renderGroupHeaderActions'],
-    keywords: ['showcase', 'webgpu', '3d', 'studio', 'shader', 'drawer', 'float'],
-    quests: [
-      {
-        id: 'sc3d-float',
-        text: {
-          ko: '3D 뷰포트를 플로팅 창으로 분리해도 Mount #1과 프레임 루프가 끊기지 않는지 확인해 보세요.',
-          en: 'Float the 3D viewport and verify Mount #1 and Frame counter continue without unmounting.'
-        }
-      },
-      {
-        id: 'sc3d-wgsl',
-        text: {
-          ko: '중앙 그룹 헤더의 [+ WGSL] 버튼을 눌러 새 셰이더 탭을 동적으로 생성해 보세요.',
-          en: 'Click [+ WGSL] in the center group header to dynamically spawn a new shader tab.'
-        }
-      }
-    ],
-    quickActions: [
-      {
-        id: 'sc3d-act-float',
-        label: { ko: '3D 뷰포트 플로팅 분리', en: 'Float 3D Viewport' },
-        tone: 'primary',
-        run: ctrl =>
-          ctrl.floatView('viewport-webgpu', {
-            left: 160,
-            top: 96,
-            width: 520,
-            height: 360
-          })
-      },
-      {
-        id: 'sc3d-act-drawer',
-        label: { ko: '하단 에셋 드로어 열기/닫기', en: 'Toggle Asset Drawer' },
-        tone: 'neutral',
-        run: ctrl => ctrl.toggleEdgeSlot('bottom')
-      }
-    ]
+    keywords: ['showcase', 'webgpu', '3d', 'studio', 'shader', 'drawer', 'float']
   },
   {
     id: 'showcase-ai-ide',
@@ -334,40 +275,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'A modern code editor integrating preview tabs, inline rename, a slide-over AI assistant drawer, and seamless light/dark themes.'
     },
     apiTags: ['preview', 'renamable', 'renderTab', 'edgeDrawerSlots'],
-    keywords: ['showcase', 'ai', 'ide', 'preview', 'rename', 'f2', 'copilot'],
-    quests: [
-      {
-        id: 'scai-theme',
-        text: {
-          ko: '상단 바 테마 메뉴나 버튼을 눌러 Light / Dark 테마 전환을 확인해 보세요.',
-          en: 'Switch between Light and Dark themes to inspect semantic panel theming.'
-        }
-      },
-      {
-        id: 'scai-preview',
-        text: {
-          ko: '좌측 탐색기에서 파일을 클릭해 프리뷰 탭으로 열고, 더블클릭해 일반 탭으로 고정해 보세요.',
-          en: 'Single-click a file in Explorer to open a preview tab, or double-click to keep it open.'
-        }
-      }
-    ],
-    quickActions: [
-      {
-        id: 'scai-act-copilot',
-        label: { ko: 'AI Copilot 드로어 토글', en: 'Toggle AI Copilot Drawer' },
-        tone: 'primary',
-        run: ctrl => ctrl.toggleEdgeSlot('right-top')
-      },
-      {
-        id: 'scai-act-theme',
-        label: { ko: 'Light / Dark 테마 전환', en: 'Toggle Light / Dark' },
-        tone: 'neutral',
-        run: ctrl =>
-          ctrl.setTheme(
-            ctrl.getLayoutState().themeId === 'light' ? 'dark' : 'light'
-          )
-      }
-    ]
+    keywords: ['showcase', 'ai', 'ide', 'preview', 'rename', 'f2', 'copilot']
   },
 
   {
@@ -387,31 +295,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'The simplest Hello World: register 2 plain components and place them in { left, center }.'
     },
     apiTags: ['RedDokiaGrid', 'views', '{ left, center }'],
-    keywords: ['quickstart', 'hello', 'world', 'install', 'zero-config', '입문', '설치'],
-    quests: [
-      {
-        id: 'q1-resize',
-        text: {
-          ko: '가운데 구분선을 좌우로 드래그해 두 패널의 크기를 조절해 보세요.',
-          en: 'Drag the center divider left or right to resize both panels.'
-        }
-      },
-      {
-        id: 'q1-split',
-        text: {
-          ko: '탭 제목을 드래그하거나 아래 버튼을 눌러 화면을 분할해 보세요.',
-          en: 'Drag a tab header or click Split Panel below to split the screen.'
-        }
-      }
-    ],
-    quickActions: [
-      {
-        id: 'qs-split-right',
-        label: { ko: '화면 상하 분할해보기', en: 'Split Panel Vertically' },
-        tone: 'primary',
-        run: ctrl => ctrl.splitActiveGroup('vertical')
-      }
-    ]
+    keywords: ['quickstart', 'hello', 'world', 'install', 'zero-config', '입문', '설치']
   },
   {
     id: 'step02-basic-split',
@@ -430,40 +314,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Declare { left, right, rightBottom } to split left and right top/bottom panels, and double-click any divider to equalize sizes.'
     },
     apiTags: ['{ left, right, rightBottom }', 'equalizeSplit()'],
-    keywords: ['row', 'col', 'split', 'equalize', '분할', '균등'],
-    quests: [
-      {
-        id: 'q2-drag',
-        text: {
-          ko: '가로 또는 세로 분할선(Sash)을 드래그하여 비율을 변경해 보세요.',
-          en: 'Drag either the vertical or horizontal sash to change panel ratios.'
-        }
-      },
-      {
-        id: 'q2-equalize',
-        text: {
-          ko: '분할선을 더블클릭하거나 50:50 균등 배분 액션을 실행해 보세요.',
-          en: 'Double-click a sash or run Equalize 50:50 to balance sibling panels.'
-        }
-      }
-    ],
-    quickActions: [
-      {
-        id: 'eq-root',
-        label: { ko: '좌/우 50:50 균등 분할', en: 'Equalize Root 50:50' },
-        tone: 'primary',
-        run: ctrl => ctrl.equalizeSplit(ctrl.getLayoutState().rootGrid.id)
-      },
-      {
-        id: 'eq-col',
-        label: { ko: '우측 상/하 균등 분할', en: 'Equalize Right Col' },
-        tone: 'teal',
-        run: ctrl => {
-          const rightCol = ctrl.getLayoutState().rootGrid.children[1];
-          if (rightCol?.type === 'split') ctrl.equalizeSplit(rightCol.id);
-        }
-      }
-    ]
+    keywords: ['row', 'col', 'split', 'equalize', '분할', '균등']
   },
   {
     id: 'step03-nested-corner',
@@ -482,49 +333,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Drag the center (+) intersection where horizontal and vertical dividers meet to resize all 4 panes at once.'
     },
     apiTags: ['2×2 Grid', 'Center (+) Resize', 'swapGroups()'],
-    keywords: ['nested', 'quad', 'corner', 'intersection', '코너', '중첩'],
-    quests: [
-      {
-        id: 'q3-corner',
-        text: {
-          ko: '정중앙 십자(+) 교차점에 마우스를 올려 대각선으로 4개 패널을 동시에 리사이즈해 보세요.',
-          en: 'Drag the center (+) intersection diagonally to resize all 4 panels at once.'
-        }
-      },
-      {
-        id: 'q3-swap',
-        text: {
-          ko: 'NW 패널과 SE 패널의 탭을 서로 맞바꾸거나 드래그해 이동시켜 보세요.',
-          en: 'Swap NW and SE quadrants or drag a tab across quadrants.'
-        }
-      }
-    ],
-    quickActions: [
-      {
-        id: 'quad-swap',
-        label: { ko: 'NW ↔ SE 대각 스왑', en: 'Swap NW ↔ SE' },
-        tone: 'primary',
-        run: ctrl => {
-          const root = ctrl.getLayoutState().rootGrid;
-          const nw = root.children[0]?.type === 'split' ? root.children[0].children[0] : null;
-          const se = root.children[1]?.type === 'split' ? root.children[1].children[1] : null;
-          if (nw?.type === 'group' && se?.type === 'group') {
-            ctrl.swapGroups(nw.id, se.id);
-          }
-        }
-      },
-      {
-        id: 'quad-eq',
-        label: { ko: '4분할 정중앙 정렬', en: 'Equalize All Quadrants' },
-        tone: 'teal',
-        run: ctrl => {
-          const root = ctrl.getLayoutState().rootGrid;
-          ctrl.equalizeSplit(root.id);
-          if (root.children[0]?.type === 'split') ctrl.equalizeSplit(root.children[0].id);
-          if (root.children[1]?.type === 'split') ctrl.equalizeSplit(root.children[1].id);
-        }
-      }
-    ]
+    keywords: ['nested', 'quad', 'corner', 'intersection', '코너', '중첩']
   },
   {
     id: 'step04-constraints-fixed',
@@ -543,37 +352,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Keep sidebar width fixed on window resize (fixed: true), enforce minSize/maxSize bounds, and auto-collapse when dragged shut (snap: true).'
     },
     apiTags: ['fixed: true', 'minSize / maxSize', 'snap: true'],
-    keywords: ['minsize', 'maxsize', 'fixed', 'snap', 'constraint', '고정', '스냅'],
-    quests: [
-      {
-        id: 'q4-snap',
-        text: {
-          ko: '분할선을 끝까지 밀거나 버튼을 눌러 snap 패널을 접음(Collapse) 상태로 전환해 보세요.',
-          en: 'Drag a sash past its snap threshold or toggle collapse on a snap sidebar.'
-        }
-      },
-      {
-        id: 'q4-width',
-        text: {
-          ko: '상단 컨테이너 폭 슬라이더를 조절해 fixed: true 좌측 패널이 220px을 고정 유지하는지 확인해 보세요.',
-          en: 'Adjust the container width simulator bar to see fixed: true hold 220px.'
-        }
-      }
-    ],
-    quickActions: [
-      {
-        id: 'const-toggle-left',
-        label: { ko: '좌측 Fixed 패널 접기/펼치기', en: 'Toggle Fixed Sidebar' },
-        tone: 'primary',
-        run: ctrl => ctrl.toggleGroupCollapse('left')
-      },
-      {
-        id: 'const-toggle-right',
-        label: { ko: '우측 Snap 패널 접기/펼치기', en: 'Toggle Snap Inspector' },
-        tone: 'teal',
-        run: ctrl => ctrl.toggleGroupCollapse('right')
-      }
-    ]
+    keywords: ['minsize', 'maxsize', 'fixed', 'snap', 'constraint', '고정', '스냅']
   },
   {
     id: 'step05-center-stage',
@@ -592,46 +371,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'A centerStage: true group stays open even when all its tabs are closed and displays your custom renderEmptyCenter welcome screen.'
     },
     apiTags: ['centerStage: true', 'renderEmptyCenter'],
-    keywords: ['centerstage', 'empty', 'welcome', 'prune', '보호', '웰컴'],
-    quests: [
-      {
-        id: 'q5-prune',
-        text: {
-          ko: '좌측 일반 그룹의 탭 2개를 모두 닫아 그룹이 자동 정리(Auto-Prune)되는지 확인해 보세요.',
-          en: 'Close both tabs in the left group to watch it auto-prune from the tree.'
-        }
-      },
-      {
-        id: 'q5-empty-center',
-        text: {
-          ko: '중앙 CenterStage의 모든 탭을 닫아 renderEmptyCenter 커스텀 웰컴 화면을 띄워 보세요.',
-          en: 'Close all CenterStage tabs to reveal the custom renderEmptyCenter screen.'
-        }
-      }
-    ],
-    quickActions: [
-      {
-        id: 'cs-close-left',
-        label: { ko: '좌측 일반 그룹 비우기 (Prune)', en: 'Close Left Group Tabs' },
-        tone: 'amber',
-        run: ctrl => {
-          ctrl.closeView('cs-tool-a');
-          ctrl.closeView('cs-tool-b');
-        }
-      },
-      {
-        id: 'cs-close-center',
-        label: { ko: 'CenterStage 탭 모두 닫기', en: 'Empty CenterStage' },
-        tone: 'primary',
-        run: ctrl => ctrl.closeAllViews('center')
-      },
-      {
-        id: 'cs-reopen',
-        label: { ko: '문서 다시 열기', en: 'Reopen Document' },
-        tone: 'teal',
-        run: ctrl => ctrl.openView('cs-doc-1', 'center')
-      }
-    ]
+    keywords: ['centerstage', 'empty', 'welcome', 'prune', '보호', '웰컴']
   },
 
   {
@@ -651,37 +391,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Declare { left, leftBottom, center, right, rightBottom, bottom } to automatically wire peripheral sidebars and EdgeBar toggle rails.'
     },
     apiTags: ['{ left, center, right, bottom }', 'edgeSlot', 'toggleEdgeSlot()'],
-    keywords: ['edgeslot', 'sidebar', 'rail', 'bottom', '슬롯', '사이드바'],
-    quests: [
-      {
-        id: 'q6-toggle-slot',
-        text: {
-          ko: '좌/우 외곽 레일(EdgeBar)의 아이콘을 클릭해 개별 슬롯을 접거나 펼쳐 보세요.',
-          en: 'Click an icon on the left or right EdgeBar rail to collapse/expand a slot.'
-        }
-      },
-      {
-        id: 'q6-dock-edge',
-        text: {
-          ko: '탭을 드래그하여 다른 외곽 EdgeBar 슬롯 위로 이동시켜 도킹해 보세요.',
-          en: 'Drag a tab onto another EdgeBar slot or toggle the bottom terminal slot.'
-        }
-      }
-    ],
-    quickActions: [
-      {
-        id: 'edge-toggle-left',
-        label: { ko: '좌측 컬럼 일괄 토글', en: 'Toggle Left Column' },
-        tone: 'primary',
-        run: ctrl => ctrl.toggleLeftColumn()
-      },
-      {
-        id: 'edge-toggle-bot',
-        label: { ko: '하단 슬롯 토글', en: 'Toggle Bottom Slot' },
-        tone: 'teal',
-        run: ctrl => ctrl.toggleEdgeSlot('bottom')
-      }
-    ]
+    keywords: ['edgeslot', 'sidebar', 'rail', 'bottom', '슬롯', '사이드바']
   },
   {
     id: 'step07-slide-drawer',
@@ -700,37 +410,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Slots listed in edgeDrawerSlots glide over the workspace without shrinking the center editor and auto-close on outside click.'
     },
     apiTags: ['edgeDrawerSlots', 'toggleEdgeSlotDrawer(slot)'],
-    keywords: ['drawer', 'slide-over', 'overlay', '드로어', '오버레이'],
-    quests: [
-      {
-        id: 'q7-open-drawer',
-        text: {
-          ko: '좌/우 EdgeBar 아이콘을 눌러 드로어를 열고 중앙 뷰포트 폭이 변하지 않는지 확인해 보세요.',
-          en: 'Open a drawer from the EdgeBar and verify CenterStage width stays unchanged.'
-        }
-      },
-      {
-        id: 'q7-mode-switch',
-        text: {
-          ko: '드로어 헤더의 핀 아이콘 또는 아래 버튼으로 Grid Push ↔ Slide-Over 모드를 전환해 보세요.',
-          en: 'Switch right-top between Slide-Over Drawer and docked Grid Push mode.'
-        }
-      }
-    ],
-    quickActions: [
-      {
-        id: 'drw-open-right',
-        label: { ko: '우측 드로어 열기/닫기', en: 'Toggle Right Drawer' },
-        tone: 'primary',
-        run: ctrl => ctrl.toggleEdgeSlot('right-top')
-      },
-      {
-        id: 'drw-mode-right',
-        label: { ko: 'Drawer ↔ Grid 모드 전환', en: 'Switch Drawer/Grid Mode' },
-        tone: 'teal',
-        run: ctrl => ctrl.toggleEdgeSlotDrawer('right-top')
-      }
-    ]
+    keywords: ['drawer', 'slide-over', 'overlay', '드로어', '오버레이']
   },
   {
     id: 'step08-headerless-locked',
@@ -749,45 +429,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'showHeader: false removes the 36px tab bar for full-bleed widgets, while locked: true blocks external tab drops, splits, and accidental closes.'
     },
     apiTags: ['showHeader: false', 'locked: true', 'setGroupOptions()'],
-    keywords: ['headerless', 'showheader', 'locked', 'kiosk', '헤더리스', '잠금'],
-    quests: [
-      {
-        id: 'q8-show-header',
-        text: {
-          ko: 'setGroupOptions로 우측 키오스크 그룹의 탭 헤더를 런타임에 표시해 보세요.',
-          en: 'Reveal the right kiosk group header at runtime via setGroupOptions.'
-        }
-      },
-      {
-        id: 'q8-unlock',
-        text: {
-          ko: '우측 그룹의 잠금(locked)을 해제한 뒤 좌측 탭을 드래그하여 병합해 보세요.',
-          en: 'Unlock the right group so tabs can be dropped or split freely.'
-        }
-      }
-    ],
-    quickActions: [
-      {
-        id: 'hl-unlock-show',
-        label: { ko: '우측 헤더 표시 + 잠금 해제', en: 'Show Header & Unlock' },
-        tone: 'primary',
-        run: ctrl =>
-          ctrl.setGroupOptions('right', {
-            showHeader: true,
-            locked: false
-          })
-      },
-      {
-        id: 'hl-lock-hide',
-        label: { ko: '다시 키오스크 잠금 모드', en: 'Re-Lock Headerless Kiosk' },
-        tone: 'amber',
-        run: ctrl =>
-          ctrl.setGroupOptions('right', {
-            showHeader: false,
-            locked: true
-          })
-      }
-    ]
+    keywords: ['headerless', 'showheader', 'locked', 'kiosk', '헤더리스', '잠금']
   },
   {
     id: 'step09-shell-chrome',
@@ -806,37 +448,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Enable TopBar and StatusBar for built-in View/Layout menus and theme controls, and inject custom host UI via renderTopBarRight & renderStatusBarRight.'
     },
     apiTags: ['showTopBar', 'showStatusBar', 'renderTopBarRight', 'renderStatusBarRight'],
-    keywords: ['topbar', 'statusbar', 'shell', 'chrome', '상단바', '상태바'],
-    quests: [
-      {
-        id: 'q9-zen',
-        text: {
-          ko: '워크벤치 내장 TopBar 메뉴 또는 커스텀 버튼으로 Zen 최대화를 실행해 보세요.',
-          en: 'Trigger Zen Mode maximize from the workbench TopBar or quick action.'
-        }
-      },
-      {
-        id: 'q9-theme',
-        text: {
-          ko: '워크벤치 TopBar 우측의 테마 아이콘을 클릭해 Light/Dark 테마를 전환해 보세요.',
-          en: 'Toggle Light/Dark theme from the built-in TopBar theme button.'
-        }
-      }
-    ],
-    quickActions: [
-      {
-        id: 'sh-zen',
-        label: { ko: 'Zen 최대화 토글', en: 'Toggle Zen Maximize' },
-        tone: 'primary',
-        run: ctrl => ctrl.toggleMaximizeGroup()
-      },
-      {
-        id: 'sh-palette',
-        label: { ko: '커맨드 팔레트 열기 (Ctrl+K)', en: 'Open Command Palette' },
-        tone: 'teal',
-        run: ctrl => ctrl.openCommandPalette()
-      }
-    ]
+    keywords: ['topbar', 'statusbar', 'shell', 'chrome', '상단바', '상태바']
   },
   {
     id: 'step10-command-presets',
@@ -855,31 +467,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Pass commands and presets to integrate custom actions and one-click workspace layout switching directly into Ctrl+K and the Layout menu.'
     },
     apiTags: ['commands', 'presets', 'openCommandPalette()', 'Ctrl+K'],
-    keywords: ['command', 'palette', 'ctrl+k', 'preset', '프리셋', '팔레트'],
-    quests: [
-      {
-        id: 'q10-open-palette',
-        text: {
-          ko: 'Ctrl+K(또는 상단 검색바/버튼)를 눌러 커맨드 팔레트를 열어 보세요.',
-          en: 'Open the Command Palette via Ctrl+K, TopBar search, or the button.'
-        }
-      },
-      {
-        id: 'q10-switch-preset',
-        text: {
-          ko: '팔레트나 상단 Layout 메뉴에서 다른 레이아웃 프리셋을 선택해 전환해 보세요.',
-          en: 'Apply a workspace preset from the Command Palette or Layout menu.'
-        }
-      }
-    ],
-    quickActions: [
-      {
-        id: 'cmd-open',
-        label: { ko: '커맨드 팔레트 열기 (Ctrl+K)', en: 'Open Command Palette' },
-        tone: 'primary',
-        run: ctrl => ctrl.openCommandPalette()
-      }
-    ]
+    keywords: ['command', 'palette', 'ctrl+k', 'preset', '프리셋', '팔레트']
   },
 
   {
@@ -899,37 +487,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Dragging a tab reveals the 5-Zone Compass HUD, 4 Root-Edge drop targets, and tab-bar insertion pins. Swap entire groups via header drag or swapGroups().'
     },
     apiTags: ['5-Zone Compass', 'dockViewToGroup', 'dockViewToRootEdge', 'swapGroups'],
-    keywords: ['compass', 'dock', 'pin', 'swap', 'drag', '나침반', '스왑'],
-    quests: [
-      {
-        id: 'q11-dock',
-        text: {
-          ko: '좌측 탭을 드래그해 우측 그룹의 5-Zone 나침반(상/하/좌/우/중앙)에 드롭해 보세요.',
-          en: 'Drag a tab from the left group onto the right 5-Zone Compass HUD.'
-        }
-      },
-      {
-        id: 'q11-swap',
-        text: {
-          ko: '그룹 헤더 여백을 반대편으로 드래그하거나 swapGroups 액션으로 두 그룹을 맞바꿔 보세요.',
-          en: 'Swap both groups via header drag-drop or swapGroups().'
-        }
-      }
-    ],
-    quickActions: [
-      {
-        id: 'cmp-swap',
-        label: { ko: '좌/우 그룹 1:1 스왑', en: 'Swap Left ↔ Right Groups' },
-        tone: 'primary',
-        run: ctrl => ctrl.swapGroups('center', 'right')
-      },
-      {
-        id: 'cmp-root-bot',
-        label: { ko: '탭을 최하단 Root-Edge로 도킹', en: 'Dock Tab to Root Bottom' },
-        tone: 'teal',
-        run: ctrl => ctrl.dockViewToRootEdge('compass-tab-2', 'bottom')
-      }
-    ]
+    keywords: ['compass', 'dock', 'pin', 'swap', 'drag', '나침반', '스왑']
   },
   {
     id: 'step12-preview-tab',
@@ -948,35 +506,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'preview: true tabs reuse the existing italic preview slot to prevent tab clutter, promoting to a permanent tab on double-click or promotePreviewView().'
     },
     apiTags: ['preview: true', 'openView(id, { preview: true })', 'promotePreviewView'],
-    keywords: ['preview', 'italic', 'promote', 'explorer', '프리뷰', '승격'],
-    quests: [
-      {
-        id: 'q12-browse',
-        text: {
-          ko: '좌측 파일 목록을 단일 클릭해 이탤릭 프리뷰 탭이 한 자리에서 교체되는지 확인해 보세요.',
-          en: 'Single-click files in the tree to see the italic preview slot get reused.'
-        }
-      },
-      {
-        id: 'q12-promote',
-        text: {
-          ko: '이탤릭 프리뷰 탭을 더블클릭하거나 승격 버튼을 눌러 정규 탭으로 고정해 보세요.',
-          en: 'Double-click the italic preview tab or click Promote to keep it open.'
-        }
-      }
-    ],
-    quickActions: [
-      {
-        id: 'prev-promote',
-        label: { ko: '현재 프리뷰 탭 정규 승격', en: 'Promote Active Preview' },
-        tone: 'primary',
-        run: ctrl => {
-          const st = ctrl.getLayoutState();
-          const g = findGroupInNode(st.rootGrid, 'center');
-          if (g?.activeViewId) ctrl.promotePreviewView(g.activeViewId);
-        }
-      }
-    ]
+    keywords: ['preview', 'italic', 'promote', 'explorer', '프리뷰', '승격']
   },
   {
     id: 'step13-inline-rename',
@@ -995,24 +525,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Tabs with renamable: true support inline editing via F2, double-click, or context menu, emitting changes through onRenameView.'
     },
     apiTags: ['renamable: true', 'renameView(id, title)', 'onRenameView'],
-    keywords: ['rename', 'f2', 'inline', 'title', '이름변경'],
-    quests: [
-      {
-        id: 'q13-rename',
-        text: {
-          ko: '탭을 클릭한 뒤 F2 키(또는 더블클릭/액션 버튼)로 탭 이름을 변경해 보세요.',
-          en: 'Rename a tab via F2, double-click, or the programmatic rename button.'
-        }
-      }
-    ],
-    quickActions: [
-      {
-        id: 'ren-api',
-        label: { ko: '첫 번째 탭 이름 변경 (API)', en: 'Rename Tab via API' },
-        tone: 'primary',
-        run: ctrl => ctrl.renameView('ren-shader-a', 'PBR_Lit_Master.wgsl')
-      }
-    ]
+    keywords: ['rename', 'f2', 'inline', 'title', '이름변경']
   },
   {
     id: 'step14-pinned-tabs',
@@ -1031,24 +544,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Pinned tabs stay isolated at the left edge and protected from bulk close, while overflowing tab bars support smooth mouse-wheel horizontal scrolling.'
     },
     apiTags: ['pinned: true', 'closable: false', 'togglePinView(id)'],
-    keywords: ['pin', 'pinned', 'closable', 'scroll', 'wheel', '고정'],
-    quests: [
-      {
-        id: 'q14-pin',
-        text: {
-          ko: '일반 탭을 우클릭해 고정(Pin)하거나 아래 버튼으로 togglePinView를 실행해 보세요.',
-          en: 'Right-click a tab to Pin/Unpin it, or trigger togglePinView below.'
-        }
-      }
-    ],
-    quickActions: [
-      {
-        id: 'pin-toggle-1',
-        label: { ko: 'pin-tab-1 고정 토글', en: 'Toggle Pin on Tab #1' },
-        tone: 'primary',
-        run: ctrl => ctrl.togglePinView('pin-tab-1')
-      }
-    ]
+    keywords: ['pin', 'pinned', 'closable', 'scroll', 'wheel', '고정']
   },
   {
     id: 'step15-dirty-badge',
@@ -1067,37 +563,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Toggle unsaved dots (●) with setViewDirty and patch live diagnostic counters or status badges via updateView without remounting.'
     },
     apiTags: ['dirty: true', 'badge', 'setViewDirty(id, bool)', 'updateView()'],
-    keywords: ['dirty', 'badge', 'unsaved', 'updateview', '미저장', '배지'],
-    quests: [
-      {
-        id: 'q15-save',
-        text: {
-          ko: '미저장 상태(●)인 문서 탭을 저장 완료(dirty: false) 상태로 전환해 보세요.',
-          en: 'Mark the dirty document tab as saved (dirty: false).'
-        }
-      },
-      {
-        id: 'q15-badge',
-        text: {
-          ko: 'Diagnostics 탭의 배지 카운트를 런타임에 변경해 보세요.',
-          en: 'Update the notification badge count on the Diagnostics tab.'
-        }
-      }
-    ],
-    quickActions: [
-      {
-        id: 'dirty-toggle',
-        label: { ko: '문서 저장 완료 (dirty: false)', en: 'Mark Document Saved' },
-        tone: 'primary',
-        run: ctrl => ctrl.setViewDirty('dirty-doc', false)
-      },
-      {
-        id: 'badge-bump',
-        label: { ko: '배지 숫자 업데이트 (99+)', en: 'Set Badge to 99+' },
-        tone: 'teal',
-        run: ctrl => ctrl.updateView('dirty-problems', { badge: '99+' })
-      }
-    ]
+    keywords: ['dirty', 'badge', 'unsaved', 'updateview', '미저장', '배지']
   },
   {
     id: 'step16-close-guard',
@@ -1116,24 +582,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Intercept × clicks, middle-clicks, context-menu closes, and closeView() by returning a Promise<boolean> from onBeforeCloseView.'
     },
     apiTags: ['onBeforeCloseView', 'Promise<boolean>', 'Close Interceptor'],
-    keywords: ['close', 'guard', 'promise', 'modal', 'confirm', '닫기', '보호'],
-    quests: [
-      {
-        id: 'q16-trigger',
-        text: {
-          ko: 'Unsaved_Draft.ts 탭의 × 버튼을 눌러 비동기 보호 모달을 띄운 뒤 닫기를 승인해 보세요.',
-          en: 'Click × on Unsaved_Draft.ts to open the async confirmation modal and confirm.'
-        }
-      }
-    ],
-    quickActions: [
-      {
-        id: 'guard-try-close',
-        label: { ko: '미저장 탭 닫기 시도 (closeView)', en: 'Try Closing Dirty Tab' },
-        tone: 'amber',
-        run: ctrl => ctrl.closeView('guard-unsaved-doc')
-      }
-    ]
+    keywords: ['close', 'guard', 'promise', 'modal', 'confirm', '닫기', '보호']
   },
   {
     id: 'step17-bulk-close-mru',
@@ -1152,30 +601,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Close saved, right-side, or other tabs in one call while automatically protecting pinned/unsaved tabs and restoring Most-Recently-Used focus.'
     },
     apiTags: ['closeSavedViews', 'closeOtherViews', 'closeViewsToRight', 'MRU Focus'],
-    keywords: ['bulk', 'mru', 'closesavedviews', 'closeotherviews', '일괄닫기'],
-    quests: [
-      {
-        id: 'q17-saved',
-        text: {
-          ko: '저장된 탭만 일괄 닫기(closeSavedViews)를 실행해 고정 탭과 dirty 탭만 남는지 확인해 보세요.',
-          en: 'Run closeSavedViews to see pinned and dirty tabs stay protected.'
-        }
-      }
-    ],
-    quickActions: [
-      {
-        id: 'mru-saved',
-        label: { ko: '저장된 탭만 닫기 (closeSavedViews)', en: 'Close Saved Tabs' },
-        tone: 'primary',
-        run: ctrl => ctrl.closeSavedViews('center')
-      },
-      {
-        id: 'mru-right',
-        label: { ko: 'Tab B 우측 닫기 (closeViewsToRight)', en: 'Close Tabs to Right' },
-        tone: 'teal',
-        run: ctrl => ctrl.closeViewsToRight('center', 'mru-tab-b')
-      }
-    ]
+    keywords: ['bulk', 'mru', 'closesavedviews', 'closeotherviews', '일괄닫기']
   },
 
   {
@@ -1195,24 +621,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Wrap defaultTab or render bespoke tab chrome in renderTab with live health indicators, latency pills, and active gradient underlines.'
     },
     apiTags: ['renderTab', 'RedDokiaTabRenderProps', 'defaultTab'],
-    keywords: ['rendertab', 'custom', 'tab', 'chrome', '커스텀탭'],
-    quests: [
-      {
-        id: 'q18-switch',
-        text: {
-          ko: '상단 커스텀 탭들을 클릭해 전환하거나 분할하여 커스텀 인디케이터 동작을 확인해 보세요.',
-          en: 'Switch or split the custom-rendered tabs to inspect active indicator states.'
-        }
-      }
-    ],
-    quickActions: [
-      {
-        id: 'ctab-split',
-        label: { ko: '커스텀 탭 우측 분할', en: 'Split Custom Tab Right' },
-        tone: 'primary',
-        run: ctrl => ctrl.splitGroup('center', 'horizontal')
-      }
-    ]
+    keywords: ['rendertab', 'custom', 'tab', 'chrome', '커스텀탭']
   },
   {
     id: 'step19-header-context-menu',
@@ -1231,24 +640,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Inject per-group toolbar buttons via renderGroupHeaderActions, extend tab right-click menus via getTabContextMenuItems, and customize single-tab split cloning.'
     },
     apiTags: ['renderGroupHeaderActions', 'getTabContextMenuItems', 'onDuplicateView'],
-    keywords: ['header', 'actions', 'contextmenu', 'duplicate', '우클릭', '헤더'],
-    quests: [
-      {
-        id: 'q19-spawn',
-        text: {
-          ko: '그룹 헤더 우측의 커스텀 버튼이나 탭 우클릭 메뉴의 커스텀 액션을 실행해 보세요.',
-          en: 'Click the custom button in the group header or run a custom right-click menu item.'
-        }
-      }
-    ],
-    quickActions: [
-      {
-        id: 'hcm-dup',
-        label: { ko: '단일 탭 그룹 분할 복제 테스트', en: 'Split Single-Tab Group' },
-        tone: 'primary',
-        run: ctrl => ctrl.splitGroup('right', 'vertical')
-      }
-    ]
+    keywords: ['header', 'actions', 'contextmenu', 'duplicate', '우클릭', '헤더']
   },
   {
     id: 'step20-external-controller',
@@ -1267,37 +659,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Capture RedDokiaController via onReady to drive spatial focus navigation, cross-group tab moves, and Zen Mode maximize from your own app toolbar.'
     },
     apiTags: ['onReady(ctrl)', 'focusAdjacentGroup', 'moveActiveViewToAdjacentGroup', 'toggleMaximizeGroup'],
-    keywords: ['onready', 'controller', 'external', 'focus', 'zen', 'maximize', '외부제어'],
-    quests: [
-      {
-        id: 'q20-move',
-        text: {
-          ko: '외부 호스트 툴바 버튼을 눌러 포커스 이동 또는 인접 그룹으로 탭 이동을 실행해 보세요.',
-          en: 'Use the host toolbar to move focus or send the active tab to an adjacent group.'
-        }
-      },
-      {
-        id: 'q20-zen',
-        text: {
-          ko: '현재 활성 그룹을 전체 스테이지로 Zen 최대화(toggleMaximizeGroup)해 보세요.',
-          en: 'Maximize the active group into Zen Mode (toggleMaximizeGroup).'
-        }
-      }
-    ],
-    quickActions: [
-      {
-        id: 'ext-move-right',
-        label: { ko: '활성 탭 우측 그룹으로 이동', en: 'Move Active Tab Right' },
-        tone: 'primary',
-        run: ctrl => ctrl.moveActiveViewToAdjacentGroup('right')
-      },
-      {
-        id: 'ext-zen',
-        label: { ko: 'Zen 최대화 토글', en: 'Toggle Zen Maximize' },
-        tone: 'teal',
-        run: ctrl => ctrl.toggleMaximizeGroup()
-      }
-    ]
+    keywords: ['onready', 'controller', 'external', 'focus', 'zen', 'maximize', '외부제어']
   },
   {
     id: 'step21-dynamic-views',
@@ -1316,33 +678,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Create parameterized tab instances at runtime from a reusable templateId or register new views dynamically via registerView().'
     },
     apiTags: ['openView(id, { templateId, params })', 'registerView(spec)'],
-    keywords: ['dynamic', 'templateid', 'params', 'registerview', 'spawn', '동적'],
-    quests: [
-      {
-        id: 'q21-spawn',
-        text: {
-          ko: '탭 생성 버튼을 클릭해 새로운 파라미터 탭 인스턴스를 2개 이상 만들어 보세요.',
-          en: 'Create 2 or more parameterized dynamic tab instances.'
-        }
-      }
-    ],
-    quickActions: [
-      {
-        id: 'dyn-quick-spawn',
-        label: { ko: '+ 동적 GPU 커널 탭 생성', en: '+ Spawn Dynamic GPU Tab' },
-        tone: 'primary',
-        run: ctrl => {
-          const id = `dyn-gpu-${Date.now().toString(36).slice(-3)}`;
-          ctrl.openView(id, {
-            templateId: 'dyn-template',
-            title: `Kernel_${id.slice(-3).toUpperCase()}.wgsl`,
-            badge: 'GPU',
-            targetGroupId: 'center',
-            params: { kernel: id, workgroupSize: [64, 1, 1], fp16: true }
-          });
-        }
-      }
-    ]
+    keywords: ['dynamic', 'templateid', 'params', 'registerview', 'spawn', '동적']
   },
 
   {
@@ -1362,30 +698,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Moving tabs across splits or detaching into floating windows never unmounts your component, preserving 3D canvases, timers, and inputs.'
     },
     apiTags: ['Zero-Unmount', 'eagerMount: true'],
-    keywords: ['zero-unmount', 'portal', 'keep-alive', 'lazy', 'eagermount', '포털'],
-    quests: [
-      {
-        id: 'q22-move',
-        text: {
-          ko: '좌측 Keep-Alive 탭에 텍스트를 입력한 뒤 우측 그룹이나 플로팅 창으로 옮겨 Mount #1이 유지되는지 확인해 보세요.',
-          en: 'Move or float the Keep-Alive tab and verify its timer/input state never resets.'
-        }
-      }
-    ],
-    quickActions: [
-      {
-        id: 'zu-float',
-        label: { ko: '플로팅 창으로 분리 (언마운트 0회)', en: 'Float View (0 Unmounts)' },
-        tone: 'primary',
-        run: ctrl =>
-          ctrl.floatView('zu-keepalive-canvas', {
-            left: 160,
-            top: 80,
-            width: 460,
-            height: 300
-          })
-      }
-    ]
+    keywords: ['zero-unmount', 'portal', 'keep-alive', 'lazy', 'eagermount', '포털']
   },
   {
     id: 'step23-floating-windows',
@@ -1404,46 +717,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Hold Alt while dragging to tear off into an 8-way resizable floating window, supporting multi-tab floatGroup, Roll-up shade collapse, and re-docking.'
     },
     apiTags: ['floatView', 'floatGroup', 'toggleFloatingCollapse', 'redockFloatingGroup'],
-    keywords: ['float', 'floating', 'tear-off', 'alt', 'rollup', '플로팅'],
-    quests: [
-      {
-        id: 'q23-float',
-        text: {
-          ko: '탭을 Alt+드래그하거나 버튼을 눌러 플로팅 윈도우를 띄워 보세요.',
-          en: 'Alt+Drag a tab or click Float to detach a floating window.'
-        }
-      },
-      {
-        id: 'q23-rollup',
-        text: {
-          ko: '플로팅 윈도우 상단 헤더의 접기(Roll-up) 또는 최대화 버튼을 눌러 보세요.',
-          en: 'Roll-up (collapse) or maximize an active floating window.'
-        }
-      }
-    ],
-    quickActions: [
-      {
-        id: 'flt-group',
-        label: { ko: '우측 그룹 멀티탭 플로팅 (floatGroup)', en: 'Float Multi-Tab Group' },
-        tone: 'primary',
-        run: ctrl =>
-          ctrl.floatGroup('right', {
-            left: 180,
-            top: 70,
-            width: 440,
-            height: 280
-          })
-      },
-      {
-        id: 'flt-rollup',
-        label: { ko: '플로팅 창 Roll-up 접기 토글', en: 'Toggle Roll-up Shade' },
-        tone: 'teal',
-        run: ctrl => {
-          const fg = ctrl.getLayoutState().floatingGroups?.[0];
-          if (fg) ctrl.toggleFloatingCollapse(fg.id);
-        }
-      }
-    ]
+    keywords: ['float', 'floating', 'tear-off', 'alt', 'rollup', '플로팅']
   },
   {
     id: 'step24-popout-portal',
@@ -1462,32 +736,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Detach single tabs or multi-tab groups into native OS browser windows for multi-monitor setups with live theme sync and per-tab recall.'
     },
     apiTags: ['popoutView', 'popoutGroup', 'dockBackPopoutView', 'getPopoutViewIds'],
-    keywords: ['popout', 'window.open', 'multi-monitor', 'portal', '팝아웃'],
-    quests: [
-      {
-        id: 'q24-popout',
-        text: {
-          ko: '단일 탭 또는 우측 멀티탭 그룹을 별도 OS 브라우저 창으로 팝아웃해 보세요.',
-          en: 'Pop out a single tab or the multi-tab side group into an OS window.'
-        }
-      }
-    ],
-    quickActions: [
-      {
-        id: 'pop-single',
-        label: { ko: '단일 탭 OS 팝아웃', en: 'Pop-out Single Tab' },
-        tone: 'primary',
-        run: ctrl =>
-          ctrl.popoutView('pop-monitor-a', { width: 540, height: 380 })
-      },
-      {
-        id: 'pop-group',
-        label: { ko: '우측 멀티탭 그룹 OS 팝아웃', en: 'Pop-out Multi-Tab Group' },
-        tone: 'teal',
-        run: ctrl =>
-          ctrl.popoutGroup('right', { width: 620, height: 420 })
-      }
-    ]
+    keywords: ['popout', 'window.open', 'multi-monitor', 'portal', '팝아웃']
   },
 
   {
@@ -1507,24 +756,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Set storageKey to auto-persist user layouts across reloads, and bump storageVersion on app updates to cleanly invalidate stale layout caches.'
     },
     apiTags: ['storageKey', 'storageVersion', 'Auto localStorage'],
-    keywords: ['storagekey', 'storageversion', 'localstorage', 'persist', '저장', '영속화'],
-    quests: [
-      {
-        id: 'q25-modify',
-        text: {
-          ko: '분할선을 드래그하거나 탭을 분할한 뒤 상단 Remount 버튼으로 새로고침 복원을 확인해 보세요.',
-          en: 'Resize or split panels, then click Remount in the simulator bar to test reload persistence.'
-        }
-      }
-    ],
-    quickActions: [
-      {
-        id: 'pers-split',
-        label: { ko: '에디터 상하 분할 (상태 변경)', en: 'Split Editor Vertically' },
-        tone: 'primary',
-        run: ctrl => ctrl.splitGroup('center', 'vertical')
-      }
-    ]
+    keywords: ['storagekey', 'storageversion', 'localstorage', 'persist', '저장', '영속화']
   },
   {
     id: 'step26-json-snapshot',
@@ -1543,30 +775,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Serialize the entire grid tree, floating windows, drawer slots, and runtime view metadata to JSON for cloud profile sync and instant restore.'
     },
     apiTags: ['exportLayoutJson()', 'importLayoutJson(json)', 'RedDokiaSerializedSnapshot'],
-    keywords: ['json', 'snapshot', 'export', 'import', 'serialize', '스냅샷', '직렬화'],
-    quests: [
-      {
-        id: 'q26-change',
-        text: {
-          ko: '패널 내부의 Export JSON으로 스냅샷을 저장한 뒤 레이아웃을 변형하고 Import JSON으로 복원해 보세요.',
-          en: 'Export JSON inside the panel, rearrange the layout, and restore via Import JSON.'
-        }
-      }
-    ],
-    quickActions: [
-      {
-        id: 'snap-scramble',
-        label: { ko: '우측 그룹 플로팅으로 변형', en: 'Float Right Group' },
-        tone: 'primary',
-        run: ctrl =>
-          ctrl.floatGroup('right', {
-            left: 160,
-            top: 90,
-            width: 420,
-            height: 260
-          })
-      }
-    ]
+    keywords: ['json', 'snapshot', 'export', 'import', 'serialize', '스냅샷', '직렬화']
   },
   {
     id: 'step27-time-machine',
@@ -1585,43 +794,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Structural layout changes are recorded in a 30-step ring buffer for instant Alt+Z Undo and Alt+Shift+Z Redo.'
     },
     apiTags: ['undoLayout() / Alt+Z', 'redoLayout()', 'canUndoLayout', 'canRedoLayout'],
-    keywords: ['undo', 'redo', 'history', 'alt+z', 'timemachine', '타임머신', '히스토리'],
-    quests: [
-      {
-        id: 'q27-history',
-        text: {
-          ko: '패널을 분할하거나 접어 히스토리를 생성해 보세요 (canUndoLayout = true).',
-          en: 'Split or collapse a group to push a snapshot onto the history stack.'
-        }
-      },
-      {
-        id: 'q27-undo',
-        text: {
-          ko: 'Alt+Z 또는 Undo 버튼을 눌러 직전 레이아웃 상태로 되돌려 보세요 (canRedoLayout = true).',
-          en: 'Press Alt+Z or click Undo to revert the layout (canRedoLayout = true).'
-        }
-      }
-    ],
-    quickActions: [
-      {
-        id: 'tm-mutate',
-        label: { ko: '1. 우측 분할 생성', en: '1. Split Center Group' },
-        tone: 'primary',
-        run: ctrl => ctrl.splitGroup('center', 'horizontal')
-      },
-      {
-        id: 'tm-undo',
-        label: { ko: '2. Undo (Alt+Z)', en: '2. Undo (Alt+Z)' },
-        tone: 'teal',
-        run: ctrl => ctrl.undoLayout()
-      },
-      {
-        id: 'tm-redo',
-        label: { ko: '3. Redo (Alt+Shift+Z)', en: '3. Redo (Alt+Shift+Z)' },
-        tone: 'neutral',
-        run: ctrl => ctrl.redoLayout()
-      }
-    ]
+    keywords: ['undo', 'redo', 'history', 'alt+z', 'timemachine', '타임머신', '히스토리']
   },
   {
     id: 'step28-responsive-collapse',
@@ -1640,72 +813,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Automatically folds right → left → bottom sidebars as the screen narrows, and restores them when widened.'
     },
     apiTags: ['responsiveCollapse'],
-    keywords: ['responsive', 'collapse', 'hysteresis', 'mobile', '반응형', '자동축소'],
-    quests: [
-      {
-        id: 'q28-shrink',
-        text: {
-          ko: '시뮬레이터 바에서 840px 또는 620px 프리셋을 눌러 사이드바가 자동 접히는지 확인해 보세요.',
-          en: 'Select 840px or 620px in the width simulator bar to trigger auto-collapse.'
-        }
-      }
-    ],
-    quickActions: []
-  },
-  {
-    id: 'step29-themes-i18n',
-    category: 'tutorial',
-    folderPath: 'examples/tutorial/step29-themes-i18n',
-    trackId: 'track6',
-    stepBadge: 'STEP 29',
-    shortTitle: 'Themes & Localization (ko/en)',
-    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
-    title: {
-      ko: '다크/라이트 테마 전환 & 한국어/영어 다국어 설정',
-      en: 'Dark/Light Themes & Korean/English Localization'
-    },
-    summary: {
-      ko: 'setTheme으로 다크·라이트 테마와 커스텀 색상을 바꾸고, setLocale로 내장 메뉴와 툴팁 언어를 실시간 전환합니다.',
-      en: 'Switch Dark/Light themes and custom brand tokens via setTheme, and toggle Korean/English UI labels via setLocale.'
-    },
-    apiTags: ["setTheme('dark' | 'light')", "setLocale('ko' | 'en')", 'customTheme'],
-    keywords: ['theme', 'dark', 'light', 'css', 'locale', 'i18n', '테마', '다국어'],
-    quests: [
-      {
-        id: 'q29-light',
-        text: {
-          ko: 'Light 테마로 전환해 모든 패널과 쉘 바가 즉시 밝은 테마로 바뀌는지 확인해 보세요.',
-          en: 'Switch to the Light theme and verify all panels and chrome adapt immediately.'
-        }
-      },
-      {
-        id: 'q29-locale',
-        text: {
-          ko: '로케일을 EN으로 바꾼 뒤 탭을 우클릭하여 컨텍스트 메뉴 언어를 확인해 보세요.',
-          en: 'Switch workbench locale to EN and right-click any tab to inspect localized menus.'
-        }
-      }
-    ],
-    quickActions: [
-      {
-        id: 'thm-light',
-        label: { ko: 'Light 테마 적용', en: 'Switch to Light Theme' },
-        tone: 'primary',
-        run: ctrl => ctrl.setTheme('light')
-      },
-      {
-        id: 'thm-dark',
-        label: { ko: 'Dark 테마 적용', en: 'Switch to Dark Theme' },
-        tone: 'neutral',
-        run: ctrl => ctrl.setTheme('dark')
-      },
-      {
-        id: 'thm-en',
-        label: { ko: '내장 UI 영문(EN) 전환', en: 'Set Workbench Locale EN' },
-        tone: 'teal',
-        run: ctrl => ctrl.setLocale('en')
-      }
-    ]
+    keywords: ['responsive', 'collapse', 'hysteresis', 'mobile', '반응형', '자동축소']
   },
   {
     id: 'step30-resize-a11y',
@@ -1724,27 +832,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Receive live pixel dimensions during divider drags via onViewResize to sync 3D canvases or charts, and resize dividers with Arrow keys.'
     },
     apiTags: ['onViewResize(event)', 'Keyboard Arrow Resize'],
-    keywords: ['resize', '120fps', 'onviewresize', 'a11y', 'keyboard', '접근성', '리사이즈'],
-    quests: [
-      {
-        id: 'q30-stream',
-        text: {
-          ko: '분할선(Sash)을 드래그하거나 클릭 후 화살표 키(←/→/↑/↓)를 눌러 120fps 리사이즈 스트림을 발생시켜 보세요.',
-          en: 'Drag a sash or press Arrow keys on a focused sash to stream 120fps onViewResize events.'
-        }
-      }
-    ],
-    quickActions: [
-      {
-        id: 'rsz-eq',
-        label: { ko: '전체 분할 균등 정렬', en: 'Equalize Splits' },
-        tone: 'primary',
-        run: ctrl => {
-          ctrl.equalizeSplit('root');
-          ctrl.equalizeSplit('right');
-        }
-      }
-    ]
+    keywords: ['resize', '120fps', 'onviewresize', 'a11y', 'keyboard', '접근성', '리사이즈']
   }
 ];
 

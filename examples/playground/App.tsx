@@ -31,8 +31,7 @@ import {
   type StepSourceFiles
 } from './components/CodeInspectorDrawer';
 import {
-  TutorialGuideBanner,
-  type CurriculumQuickAction
+  TutorialGuideBanner
 } from './components/TutorialGuideBanner';
 import {
   CURRICULUM_STEPS,
@@ -312,16 +311,6 @@ export function App() {
       span.textContent = `${event.viewId} → ${Math.round(event.width)}×${Math.round(event.height)}px (#${resizeCountRef.current})`;
     }
   }, []);
-
-  const handleTriggerQuickAction = useCallback(
-    (action: CurriculumQuickAction) => {
-      const ctrl = controllerRef.current;
-      if (!ctrl) return;
-      action.run(ctrl);
-      setLiveLayoutState(ctrl.getLayoutState());
-    },
-    []
-  );
 
   const showcaseTotalCount = useMemo(
     () => CURRICULUM_STEPS.filter(s => s.category === 'showcase').length,
@@ -732,10 +721,6 @@ export function App() {
             title={currentStep.title}
             summary={currentStep.summary}
             apiTags={currentStep.apiTags}
-            quests={currentStep.quests}
-            quickActions={currentStep.quickActions}
-            onTriggerQuickAction={handleTriggerQuickAction}
-            controllerReady={Boolean(liveController)}
             layoutState={liveLayoutState}
             controller={liveController}
             collapsed={guideCollapsed}

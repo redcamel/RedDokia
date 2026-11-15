@@ -2,8 +2,7 @@ import React from 'react';
 import {
   Activity,
   ChevronDown,
-  ChevronUp,
-  Play
+  ChevronUp
 } from 'lucide-react';
 import type { RedDokiaController, RedDokiaLayoutState } from 'reddokia/react';
 import type { PlaygroundFramework, PlaygroundLang } from './CodeInspectorDrawer';
@@ -37,7 +36,7 @@ const PgFwIcon: React.FC<{ fw: PlaygroundFramework }> = ({ fw }) => {
           fill="#FF3E00"
         />
         <path
-          d="M10.8 18.2c-1.4.4-2.9-.2-3.6-1.4-.2-.4-.4-.9-.4-1.4 0-.3.1-.7.2-1l.2-.4.4.3c.8.6 1.8.9 2.8 1l.3.1-.1.3c-.1.4 0 .8.2 1.1.4.6 1.2.8 1.8.4l4.7-3c.4-.2.6-.6.6-1.1 0-.2-.1-.5-.2-.7-.4-.6 1.1-.8-1.8-.5l-1.8 1.1c-1.4.9-3.3.5-4.3-.9-.4-.6-.6-1.3-.6-2.1 0-1.3.7-2.5 1.8-3.2l4.7-3c1.4-.4 2.9.2 3.6 1.4.2.4.4.9.4 1.4 0 .3-.1.7-.2 1l-.2.4-.4-.3c-.8-.6-1.8-.9-2.8-1l-.3-.1.1-.3c.1-.4 0-.8-.2-1.1-.4-.6-1.2-.8-1.8-.4l-4.7 3c-.4.2-.6.6-.6 1.1 0 .2.1.5.2.7.4.6 1.1.8 1.8.5l1.8-1.1c1.4-.9 3.3-.5 4.3.9.4.6.6 1.3.6 2.1 0 1.3-.7 2.5-1.8 3.2l-4.7 3z"
+          d="M10.8 18.2c-1.4.4-2.9-.2-3.6-1.4-.2-.4-.4-.9-.4-1.4 0-.3.1-.7.2-1l.2-.4.4.3c.8.6 1.8.9 2.8 1l.3.1-.1.3c.1.4 0 .8.2 1.1.4.6 1.2.8 1.8.4l4.7-3c.4-.2.6-.6.6-1.1 0-.2-.1-.5-.2-.7-.4-.6-1.1-.8-1.8-.5l-1.8 1.1c-1.4.9-3.3.5-4.3-.9-.4-.6-.6-1.3-.6-2.1 0-1.3.7-2.5 1.8-3.2l4.7-3c1.4-.4 2.9.2 3.6 1.4.2.4.4.9.4 1.4 0 .3-.1.7-.2 1l-.2.4-.4-.3c-.8-.6-1.8-.9-2.8-1l-.3-.1.1-.3c.1-.4 0-.8-.2-1.1-.4-.6-1.2-.8-1.8-.4l-4.7 3c-.4.2-.6.6-.6 1.1 0 .2.1.5.2.7.4.6 1.1.8 1.8.5l1.8-1.1c1.4-.9 3.3-.5 4.3.9.4.6.6 1.3.6 2.1 0 1.3-.7 2.5-1.8 3.2l-4.7 3z"
           fill="#FFFFFF"
         />
       </svg>
@@ -66,28 +65,12 @@ export interface LocalizedText {
   en: string;
 }
 
-export interface CurriculumQuest {
-  id: string;
-  text: LocalizedText;
-}
-
-export interface CurriculumQuickAction {
-  id: string;
-  label: LocalizedText;
-  tone?: 'primary' | 'teal' | 'amber' | 'neutral';
-  run: (controller: RedDokiaController) => void;
-}
-
 export interface TutorialGuideBannerProps {
   category?: 'tutorial' | 'showcase';
   stepIndexBadge: string;
   title: LocalizedText;
   summary: LocalizedText;
   apiTags: string[];
-  quests: CurriculumQuest[];
-  quickActions: CurriculumQuickAction[];
-  onTriggerQuickAction: (action: CurriculumQuickAction) => void;
-  controllerReady: boolean;
   layoutState: RedDokiaLayoutState | null;
   controller: RedDokiaController | null;
   collapsed: boolean;
@@ -127,10 +110,6 @@ export const TutorialGuideBanner: React.FC<TutorialGuideBannerProps> = ({
   title,
   summary,
   apiTags,
-  quests,
-  quickActions,
-  onTriggerQuickAction,
-  controllerReady,
   layoutState,
   controller,
   collapsed,
@@ -221,14 +200,6 @@ export const TutorialGuideBanner: React.FC<TutorialGuideBannerProps> = ({
 
   const eyebrowLabel =
     category === 'showcase' ? stepIndexBadge : `STEP ${stepIndexBadge}`;
-  const missionHeading =
-    category === 'showcase'
-      ? lang === 'ko'
-        ? '핵심 기능 체험'
-        : 'HIGHLIGHTS'
-      : lang === 'ko'
-        ? '실습 가이드'
-        : 'TRY IT';
 
   return (
     <section className="pg-guide-banner" aria-label="Interactive Example Guide">
@@ -247,86 +218,41 @@ export const TutorialGuideBanner: React.FC<TutorialGuideBannerProps> = ({
           </div>
         </div>
       ) : (
-        <div className="pg-guide-grid">
-          <div className="pg-guide-col-info">
+        <div className="pg-guide-content">
+          <div className="pg-guide-top-bar">
             <div className="pg-guide-heading-row">
               <span className="pg-guide-eyebrow">{eyebrowLabel}</span>
               <h1 className="pg-guide-title">{title[lang]}</h1>
             </div>
 
-            <p className="pg-guide-summary">{summary[lang]}</p>
-
-            {(apiTags.length > 0 || frameworkSwitch) && (
-              <div className="pg-guide-meta-grid">
-                {apiTags.length > 0 && (
-                  <>
-                    <span className="pg-guide-api-label">API</span>
-                    <div className="pg-guide-api-inline">
-                      {apiTags.map((tag, idx) => (
-                        <React.Fragment key={tag}>
-                          {idx > 0 && (
-                            <span
-                              className="pg-guide-api-dot"
-                              aria-hidden="true"
-                            >
-                              ·
-                            </span>
-                          )}
-                          <code className="pg-guide-api-token">{tag}</code>
-                        </React.Fragment>
-                      ))}
-                    </div>
-                  </>
-                )}
-
-                {frameworkSwitch && (
-                  <>
-                    <span className="pg-guide-api-label">RUNTIME</span>
-                    <div className="pg-guide-fw-row">{frameworkSwitch}</div>
-                  </>
-                )}
-              </div>
-            )}
-          </div>
-
-          <div className="pg-guide-col-interactive">
-            <div className="pg-guide-interactive-head">
-              <span className="pg-guide-mission-label">{missionHeading}</span>
+            <div className="pg-guide-compact-right">
+              {frameworkSwitch}
               {utilityControls}
             </div>
-
-            {quests.length > 0 && (
-              <div className="pg-guide-quest-list">
-                {quests.map(quest => (
-                  <div key={quest.id} className="pg-guide-quest-row">
-                    <span className="pg-quest-dot" aria-hidden="true" />
-                    <span className="pg-guide-quest-text">
-                      {quest.text[lang]}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {quickActions.length > 0 && (
-              <div className="pg-guide-actions">
-                {quickActions.map(action => (
-                  <button
-                    key={action.id}
-                    type="button"
-                    disabled={!controllerReady}
-                    onClick={() => onTriggerQuickAction(action)}
-                    className={`pg-guide-action-btn pg-guide-action-${
-                      action.tone || 'primary'
-                    }`}
-                  >
-                    <Play size={12} className="pg-shrink-0" />
-                    <span>{action.label[lang]}</span>
-                  </button>
-                ))}
-              </div>
-            )}
           </div>
+
+          <p className="pg-guide-summary">{summary[lang]}</p>
+
+          {apiTags.length > 0 && (
+            <div className="pg-guide-api-row">
+              <span className="pg-guide-api-label">API</span>
+              <div className="pg-guide-api-inline">
+                {apiTags.map((tag, idx) => (
+                  <React.Fragment key={tag}>
+                    {idx > 0 && (
+                      <span
+                        className="pg-guide-api-dot"
+                        aria-hidden="true"
+                      >
+                        ·
+                      </span>
+                    )}
+                    <code className="pg-guide-api-token">{tag}</code>
+                  </React.Fragment>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
 
