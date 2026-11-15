@@ -370,40 +370,40 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     folderPath: 'examples/tutorial/step01-quickstart',
     trackId: 'track1',
     stepBadge: 'STEP 01',
-    shortTitle: 'Quickstart (2-Pane Split)',
+    shortTitle: 'Hello World (Quickstart)',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '첫 워크스페이스 띄우기 — 패널 2개 연결하기',
-      en: 'Your First Workspace — Connecting 2 Panels'
+      ko: 'Hello World — 첫 워크스페이스 띄우기',
+      en: 'Hello World — Your First Workspace'
     },
     summary: {
-      ko: '별도의 CSS 설정 없이 패널 목록(views)과 초기 배치(defaultLayout)만 전달하면 즉시 분할 화면이 완성됩니다.',
-      en: 'Pass views and defaultLayout to render a resizable split workspace with automatic scoped styles.'
+      ko: '평범한 컴포넌트 2개를 등록하고 { left, center }로 배치하는 가장 단순한 Hello World 예제입니다.',
+      en: 'The simplest Hello World: register 2 plain components and place them in { left, center }.'
     },
-    apiTags: ['RedDokiaGrid', 'views', 'defaultLayout'],
-    keywords: ['quickstart', 'hello', 'install', 'zero-config', '입문', '설치'],
+    apiTags: ['RedDokiaGrid', 'views', '{ left, center }'],
+    keywords: ['quickstart', 'hello', 'world', 'install', 'zero-config', '입문', '설치'],
     quests: [
       {
         id: 'q1-resize',
         text: {
-          ko: '중앙 분할선(Sash)을 좌우로 드래그해 패널 크기를 조절해 보세요.',
-          en: 'Drag the center sash left or right to resize both panels.'
+          ko: '가운데 구분선을 좌우로 드래그해 두 패널의 크기를 조절해 보세요.',
+          en: 'Drag the center divider left or right to resize both panels.'
         }
       },
       {
         id: 'q1-split',
         text: {
-          ko: '탭을 드래그하거나 탭 우클릭 메뉴(또는 실행 버튼)로 3분할을 만들어 보세요.',
-          en: 'Drag a tab, use the tab right-click menu, or click Split Right Group to create 3 groups.'
+          ko: '탭 제목을 드래그하거나 아래 버튼을 눌러 화면을 분할해 보세요.',
+          en: 'Drag a tab header or click Split Panel below to split the screen.'
         }
       }
     ],
     quickActions: [
       {
         id: 'qs-split-right',
-        label: { ko: '우측 그룹 분할', en: 'Split Right Group' },
+        label: { ko: '화면 상하 분할해보기', en: 'Split Panel Vertically' },
         tone: 'primary',
-        run: ctrl => ctrl.splitGroup('qs-right', 'vertical')
+        run: ctrl => ctrl.splitActiveGroup('vertical')
       }
     ]
   },
