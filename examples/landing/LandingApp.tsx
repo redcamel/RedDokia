@@ -1264,125 +1264,85 @@ export function LandingApp() {
               <div className="ld-editorial-list">
                 <div className="ld-index-group-label">
                   {lang === 'ko'
-                    ? '30-STEP CURRICULUM (6 TRACKS)'
-                    : '30-STEP CURRICULUM (6 TRACKS)'}
+                    ? '16-STEP CURRICULUM (4 TRACKS)'
+                    : '16-STEP CURRICULUM (4 TRACKS)'}
                 </div>
 
                 <a
                   href={`${examplesUrl}#step01-quickstart`}
                   className="ld-index-row"
                 >
-                  <span className="ld-index-num">01–05</span>
+                  <span className="ld-index-num">01–04</span>
                   <div className="ld-index-main">
                     <strong className="ld-index-title">
                       {lang === 'ko'
-                        ? '코어 그리드 & 레이아웃 제약'
-                        : 'Core Grid & Constraints'}
+                        ? '코어 레이아웃 & 크기 제약'
+                        : 'Core Layout & Size Constraints'}
                     </strong>
                     <span className="ld-index-summary">
                       {lang === 'ko'
-                        ? 'Quickstart, 수평·수직 다중 분할, 최소/최대 크기 고정 제약, 중앙 작업 영역 보호'
-                        : 'Quickstart, H/V splits, min/max & fixed constraints, protected center stage'}
+                        ? 'Hello World, 2×2 다중 분할 & 십자(+) 리사이즈, 고정 폭·최소/최대 제약, 빈 에디터 화면 & 고정 뷰포트'
+                        : 'Hello World, 2×2 multi-split & (+) resize, fixed/min/max bounds, empty center & locked kiosk'}
                     </span>
                   </div>
                   <ArrowRight size={15} className="ld-index-arrow" />
                 </a>
 
                 <a
-                  href={`${examplesUrl}#step06-edge-slots`}
+                  href={`${examplesUrl}#step05-sidebars-and-drawers`}
                   className="ld-index-row"
                 >
-                  <span className="ld-index-num">06–10</span>
+                  <span className="ld-index-num">05–07</span>
                   <div className="ld-index-main">
                     <strong className="ld-index-title">
                       {lang === 'ko'
-                        ? '워크벤치 쉘 & 슬라이드 드로어'
-                        : 'Workbench Shell & Drawers'}
+                        ? '워크벤치 쉘 · 사이드바 & 프리셋'
+                        : 'Workbench Shell, Sidebars & Presets'}
                     </strong>
                     <span className="ld-index-summary">
                       {lang === 'ko'
-                        ? '5-Slot 외곽 도킹, 오버레이 드로어 전환, 헤더 숨김·잠금, 커맨드 팔레트(Ctrl+K)'
-                        : '5-slot edge docking, slide-over drawers, headerless/locked groups, Ctrl+K palette'}
+                        ? '외곽 사이드바(EdgeBar) & 슬라이드 드로어, 상단바·상태바 커스텀 슬롯, 프리셋 전환 & Ctrl+K 팔레트'
+                        : 'EdgeBar sidebars & slide-over drawers, TopBar/StatusBar slots, layout presets & Ctrl+K palette'}
                     </span>
                   </div>
                   <ArrowRight size={15} className="ld-index-arrow" />
                 </a>
 
                 <a
-                  href={`${examplesUrl}#step11-compass-docking`}
+                  href={`${examplesUrl}#step08-preview-and-rename`}
                   className="ld-index-row"
                 >
-                  <span className="ld-index-num">11–15</span>
+                  <span className="ld-index-num">08–11</span>
                   <div className="ld-index-main">
                     <strong className="ld-index-title">
                       {lang === 'ko'
-                        ? '5방향 나침반 도킹 & 탭 생명주기'
-                        : 'Compass Docking & Tab Lifecycle'}
+                        ? '탭 라이프사이클 · 닫기 보호 & 커스텀 UI'
+                        : 'Tab Lifecycle, Close Guard & Custom Chrome'}
                     </strong>
                     <span className="ld-index-summary">
                       {lang === 'ko'
-                        ? '5방향 드롭 가이드, 프리뷰 탭 승격, 더블클릭 이름 변경, 핀 고정, Dirty 배지'
-                        : '5-zone compass targets, preview tabs, inline rename, pinned tabs, dirty badges'}
+                        ? '프리뷰 탭 승격 & 인라인 이름 변경(F2), 고정·미저장·배지 & 일괄 닫기, 비동기 닫기 모달, 커스텀 탭 & 우클릭 메뉴'
+                        : 'Preview tabs & F2 rename, pinned/dirty/badge & bulk close, async close guard, custom tabs & menus'}
                     </span>
                   </div>
                   <ArrowRight size={15} className="ld-index-arrow" />
                 </a>
 
                 <a
-                  href={`${examplesUrl}#step16-close-guard`}
+                  href={`${examplesUrl}#step12-controller-and-dynamic-views`}
                   className="ld-index-row"
                 >
-                  <span className="ld-index-num">16–20</span>
+                  <span className="ld-index-num">12–16</span>
                   <div className="ld-index-main">
                     <strong className="ld-index-title">
                       {lang === 'ko'
-                        ? '닫기 가드 · 커스텀 탭 & 외부 컨트롤러'
-                        : 'Close Guard, Custom Tabs & Controller API'}
+                        ? '외부 제어 · 멀티 윈도우 & 레이아웃 영속화'
+                        : 'External Control, Multi-Window & Persistence'}
                     </strong>
                     <span className="ld-index-summary">
                       {lang === 'ko'
-                        ? '비동기 닫기 방지, 대량 닫기 & MRU 포커스, 커스텀 탭 렌더링, 프로그래밍 제어'
-                        : 'Async close guard, bulk close & MRU focus, custom tab renderer, external API'}
-                    </span>
-                  </div>
-                  <ArrowRight size={15} className="ld-index-arrow" />
-                </a>
-
-                <a
-                  href={`${examplesUrl}#step21-dynamic-views`}
-                  className="ld-index-row"
-                >
-                  <span className="ld-index-num">21–25</span>
-                  <div className="ld-index-main">
-                    <strong className="ld-index-title">
-                      {lang === 'ko'
-                        ? 'Zero-Unmount · 플로팅 창 & 멀티 모니터 팝아웃'
-                        : 'Zero-Unmount, Floating Windows & Multi-Monitor'}
-                    </strong>
-                    <span className="ld-index-summary">
-                      {lang === 'ko'
-                        ? '동적 뷰 등록, 뷰 인스턴스 보존, 플로팅 레이어, 세컨드 모니터 분리(window.open)'
-                        : 'Dynamic views, persistent DOM host, floating windows, window.open pop-outs'}
-                    </span>
-                  </div>
-                  <ArrowRight size={15} className="ld-index-arrow" />
-                </a>
-
-                <a
-                  href={`${examplesUrl}#step26-json-snapshot`}
-                  className="ld-index-row"
-                >
-                  <span className="ld-index-num">26–30</span>
-                  <div className="ld-index-main">
-                    <strong className="ld-index-title">
-                      {lang === 'ko'
-                        ? 'JSON 스냅샷 · 50단계 타임머신 & 반응형'
-                        : 'JSON Snapshots, Time Machine & Responsive A11y'}
-                    </strong>
-                    <span className="ld-index-summary">
-                      {lang === 'ko'
-                        ? '레이아웃 직렬화, 50단계 Undo/Redo, 좁은 화면 자동 축소, 테마·다국어, 키보드 리사이징'
-                        : 'Snapshot serialization, 50-step Undo/Redo, auto-collapse, themes/i18n, keyboard A11y'}
+                        ? '외부 컨트롤러 & 동적 파라미터 탭, 플로팅 창(상태 보존), 멀티 모니터 팝아웃, 자동 저장·JSON·Undo/Redo, 반응형 & 리사이즈'
+                        : 'Controller & dynamic views, floating windows (keep-alive), OS pop-out, storage/JSON/Undo, responsive & resize'}
                     </span>
                   </div>
                   <ArrowRight size={15} className="ld-index-arrow" />

@@ -5,7 +5,7 @@
 export default function PreviewPanel(container: HTMLElement) {
   container.innerHTML = `
     <div style="padding: 20px">
-      <h3>Preview Panel ✨</h3>
+      <h3>Preview ✨</h3>
       <p>Drop any tab here to split or merge tabs.</p>
     </div>
   `;

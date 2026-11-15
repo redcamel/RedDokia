@@ -1,0 +1,15 @@
+/**
+ * [EN] Top-right pane mapped via `right: ['top-right']`.
+ * [KO] `right: ['top-right']` 슬롯으로 배치된 우상단 패널입니다.
+ */
+export default function TopRightPanel() {
+  return (
+    <div style={{ padding: 20 }}>
+      <h3>Top-Right Pane</h3>
+      <p>
+        Mapped via <code>right: [&apos;top-right&apos;]</code>. Drag any horizontal
+        or vertical divider to adjust split ratios.
+      </p>
+    </div>
+  );
+}

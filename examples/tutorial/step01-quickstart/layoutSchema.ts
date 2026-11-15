@@ -7,7 +7,7 @@ import type { RedDokiaLayoutSchema } from 'reddokia';
 export const step01LayoutSchema: RedDokiaLayoutSchema = {
   // [EN] Left sidebar panel
   // [KO] 좌측 사이드바 영역에 배치할 탭 목록
-  left: ['welcome'],
+  left: ['explorer'],
 
   // [EN] Main center workspace panel
   // [KO] 중앙 메인 작업 영역에 배치할 탭 목록

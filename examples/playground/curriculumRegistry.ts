@@ -2,47 +2,36 @@ import React from 'react';
 import type { RedDokiaProps } from 'reddokia/react';
 import type {
   PlaygroundFramework,
-  StepSourceFiles
+  StepSourceFiles,
 } from './components/CodeInspectorDrawer';
 import type { LocalizedText } from './components/TutorialGuideBanner';
 import { createStandardStepStageHost } from './stageHosts/StandardStepStageHost';
 
-const customStageHostLoaders = import.meta.glob<{
-  default: React.ComponentType<
-    Partial<RedDokiaProps> & { framework?: PlaygroundFramework }
-  >;
-}>('./stageHosts/step*.tsx');
-
-const rawSourceLoaders = import.meta.glob<string>(
+const rawModules = import.meta.glob<string>(
   [
-    '../tutorial/*/*.ts',
-    '../tutorial/*/*/*.{ts,tsx,vue,svelte}'
+    '../tutorial/**/layoutSchema.ts',
+    '../tutorial/**/{react,vue,svelte,vanilla}/*',
   ],
   { query: '?raw', import: 'default' }
 );
 
 const STANDARD_STEP_STATIC_PROPS: Record<string, Partial<RedDokiaProps>> = {
-  'step06-edge-slots': { showEdgeBars: true, showStatusBar: true },
-  'step07-slide-drawer': {
+  'step03-size-constraints': { showEdgeBars: true },
+  'step05-sidebars-and-drawers': {
     showEdgeBars: true,
-    edgeDrawerSlots: ['left-top', 'right-top']
+    edgeDrawerSlots: ['right-top'],
   },
-  'step27-time-machine': { showEdgeBars: true },
-  'step29-themes-i18n': {
+  'step15-persistence-and-history': {
+    storageKey: 'reddokia-tutorial-step15',
+    storageVersion: 'v1',
+  },
+  'step16-responsive-and-resize': {
     showEdgeBars: true,
-    showTopBar: true,
-    showStatusBar: true
-  }
+    responsiveCollapse: true,
+  },
 };
 
-export type TrackId =
-  | 'showcase'
-  | 'track1'
-  | 'track2'
-  | 'track3'
-  | 'track4'
-  | 'track5'
-  | 'track6';
+export type TrackId = 'track1' | 'track2' | 'track3' | 'track4' | 'showcase';
 
 export type ExampleCategory = 'tutorial' | 'showcase';
 
@@ -91,50 +80,43 @@ function getLazyComponent(folderPath: string) {
   let comp = lazyComponentCache.get(folderPath);
   if (!comp) {
     const stepDirName = folderPath.replace(/^examples\/tutorial\//, '');
-    const customKey = `./stageHosts/${stepDirName}.tsx`;
-    const customLoader = customStageHostLoaders[customKey];
-    if (customLoader) {
-      comp = React.lazy(customLoader);
-    } else {
-      const Host = createStandardStepStageHost(
+    comp = React.lazy(async () => ({
+      default: createStandardStepStageHost(
         stepDirName,
         STANDARD_STEP_STATIC_PROPS[stepDirName]
-      );
-      comp = React.lazy(async () => ({ default: Host }));
-    }
+      ),
+    }));
     lazyComponentCache.set(folderPath, comp);
   }
   return comp;
 }
 
+async function loadRaw(relPath: string): Promise<string> {
+  const loader = rawModules[relPath];
+  if (!loader) return '';
+  return loader();
+}
+
+const FW_INDEX_FILES: Record<PlaygroundFramework, string> = {
+  react: 'index.tsx',
+  vue: 'App.vue',
+  svelte: 'App.svelte',
+  vanilla: 'index.ts',
+};
+
 async function loadStepSourceFiles(
-  step: Pick<
-    CurriculumStepDefinition,
-    'id' | 'category' | 'folderPath' | 'supportedFrameworks'
-  >,
+  def: CurriculumStepDefinition,
   framework: PlaygroundFramework = 'react'
 ): Promise<StepSourceFiles> {
-  const cacheKey = `${step.id}:${framework}`;
+  const cacheKey = `${def.folderPath}::${framework}`;
   const cached = sourceFilesCache.get(cacheKey);
   if (cached) return cached;
 
-  const prefix = `../${step.folderPath.replace(/^examples\//, '')}`;
-  const loadRaw = async (pathKey: string): Promise<string> => {
-    const fn = rawSourceLoaders[pathKey];
-    return fn ? await fn() : '';
-  };
-
+  const prefix = def.folderPath.replace(/^examples\//, '../');
   const fwPrefix = `${prefix}/${framework}`;
-  const indexFile =
-    framework === 'react'
-      ? 'index.tsx'
-      : framework === 'vue'
-        ? 'App.vue'
-        : framework === 'svelte'
-          ? 'App.svelte'
-          : 'index.ts';
+  const indexFile = FW_INDEX_FILES[framework];
 
-  const panelKeys = Object.keys(rawSourceLoaders).filter(key => {
+  const panelKeys = Object.keys(rawModules).filter((key) => {
     if (!key.startsWith(`${fwPrefix}/`)) return false;
     const fileName = key.slice(fwPrefix.length + 1);
     if (fileName.includes('/')) return false;
@@ -146,7 +128,7 @@ async function loadStepSourceFiles(
       loadRaw(`${prefix}/layoutSchema.ts`),
       loadRaw(`${fwPrefix}/viewsSchema.ts`),
       loadRaw(`${fwPrefix}/${indexFile}`),
-      ...panelKeys.map(k => loadRaw(k))
+      ...panelKeys.map((k) => loadRaw(k)),
     ]);
 
   const extraEntries = panelKeys.map((key, idx) => {
@@ -156,7 +138,7 @@ async function loadStepSourceFiles(
     return {
       label: fileName,
       code: (panelRaws[idx] || '').replace(/\.\.\/\.\.\//g, '../'),
-      orderIdx: orderIdx >= 0 ? orderIdx : 999999 + idx
+      orderIdx: orderIdx >= 0 ? orderIdx : 999999 + idx,
     };
   });
   extraEntries.sort((a, b) => a.orderIdx - b.orderIdx);
@@ -165,82 +147,70 @@ async function loadStepSourceFiles(
     layoutSchemaTs,
     viewsSchemaTs,
     extraFiles: extraEntries.map(({ label, code }) => ({ label, code })),
-    indexTsx: indexRaw.replace(/\.\.\//g, './')
+    indexTsx: indexRaw.replace(/\.\.\//g, './'),
   };
   sourceFilesCache.set(cacheKey, resolvedFw);
   return resolvedFw;
 }
 
-function defineCurriculumStep(def: CurriculumStepDefinition): CurriculumStepItem {
+function defineCurriculumStep(
+  def: CurriculumStepDefinition
+): CurriculumStepItem {
   return {
     ...def,
     Component: getLazyComponent(def.folderPath),
     loadFiles: (framework?: PlaygroundFramework) =>
-      loadStepSourceFiles(def, framework)
+      loadStepSourceFiles(def, framework),
   };
 }
-
 
 export const CURRICULUM_TRACKS: CurriculumTrackMeta[] = [
   {
     id: 'track1',
     category: 'tutorial',
     title: {
-      ko: '🌱 Track 1 · 5분 입문 필수 코스',
-      en: '🌱 Track 1 · 5-Min Beginner Essentials'
-    }
+      ko: '🌱 Track 1 · 코어 레이아웃 & 크기 제약',
+      en: '🌱 Track 1 · Core Layout & Size Constraints',
+    },
   },
   {
     id: 'track2',
     category: 'tutorial',
     title: {
-      ko: '🛠️ Track 2 · 사이드바 · 드로어 & 쉘 바',
-      en: '🛠️ Track 2 · Sidebars, Drawers & Shell Bars'
-    }
+      ko: '🛠️ Track 2 · 워크벤치 쉘 · 사이드바 & 프리셋',
+      en: '🛠️ Track 2 · Workbench Shell, Sidebars & Presets',
+    },
   },
   {
     id: 'track3',
     category: 'tutorial',
     title: {
-      ko: '🛠️ Track 3 · 탭 기능 & 닫기 보호',
-      en: '🛠️ Track 3 · Tab Features & Close Guard'
-    }
+      ko: '📑 Track 3 · 탭 라이프사이클 · 닫기 보호 & 커스텀 UI',
+      en: '📑 Track 3 · Tab Lifecycle, Close Guard & Custom Chrome',
+    },
   },
   {
     id: 'track4',
     category: 'tutorial',
     title: {
-      ko: '🛠️ Track 4 · 커스텀 UI & 외부 버튼 제어',
-      en: '🛠️ Track 4 · Custom UI & External Control'
-    }
-  },
-  {
-    id: 'track5',
-    category: 'tutorial',
-    title: {
-      ko: '🚀 Track 5 · 플로팅 창 & 듀얼 모니터 팝아웃',
-      en: '🚀 Track 5 · Floating & Multi-Monitor Pop-out'
-    }
-  },
-  {
-    id: 'track6',
-    category: 'tutorial',
-    title: {
-      ko: '🚀 Track 6 · 자동 저장 · 실행 취소 & 테마',
-      en: '🚀 Track 6 · Auto-Save, Undo/Redo & Themes'
-    }
+      ko: '🚀 Track 4 · 외부 제어 · 멀티 윈도우 & 레이아웃 영속화',
+      en: '🚀 Track 4 · External Control, Multi-Window & Persistence',
+    },
   },
   {
     id: 'showcase',
     category: 'showcase',
     title: {
       ko: '실전 워크스페이스 쇼케이스',
-      en: 'Workspace Showcases'
-    }
-  }
+      en: 'Workspace Showcases',
+    },
+  },
 ];
 
 const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
+  // ============================================================================
+  // Track 1 · Core Layout & Size Constraints (Steps 01–04)
+  // ============================================================================
   {
     id: 'step01-quickstart',
     category: 'tutorial',
@@ -251,552 +221,479 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
       ko: 'Hello World — 첫 워크스페이스 띄우기',
-      en: 'Hello World — Your First Workspace'
+      en: 'Hello World — Your First Workspace',
     },
     summary: {
-      ko: '평범한 컴포넌트 2개를 등록하고 { left, center }로 배치하는 가장 단순한 Hello World 예제입니다.',
-      en: 'The simplest Hello World: register 2 plain components and place them in { left, center }.'
+      ko: '일반 컴포넌트 2개를 등록하고 { left, center }로 배치하는 가장 단순한 Hello World 예제입니다.',
+      en: 'The simplest Hello World: register 2 plain components and place them in { left, center }.',
     },
     apiTags: ['RedDokia', 'views', '{ left, center }'],
-    keywords: ['quickstart', 'hello', 'world', 'install', 'zero-config', '입문', '설치']
+    keywords: [
+      'quickstart',
+      'hello',
+      'world',
+      'install',
+      'zero-config',
+      '입문',
+      '설치',
+    ],
   },
   {
-    id: 'step02-basic-split',
+    id: 'step02-split-grid',
     category: 'tutorial',
-    folderPath: 'examples/tutorial/step02-basic-split',
+    folderPath: 'examples/tutorial/step02-split-grid',
     trackId: 'track1',
     stepBadge: 'STEP 02',
-    shortTitle: '3-Pane Split & Equalize',
+    shortTitle: '2×2 Split Grid & Center (+) Resize',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '3분할 레이아웃 — 좌·우 분할과 상·하 중첩 분할',
-      en: '3-Pane Split Layout — Left, Top-Right & Bottom-Right'
+      ko: '다중 분할 그리드 — 상·하 분할과 정중앙 십자(+) 동시 리사이즈',
+      en: 'Multi-Split Grid — 2×2 Layout & Center (+) 4-Way Resize',
     },
     summary: {
-      ko: 'Step 01의 2분할에서 나아가 { left, right, rightBottom }으로 우측 영역을 상·하로 한 번 더 나누고, 구분선 드래그 및 더블클릭(50:50 균등 분할)을 체험합니다.',
-      en: 'Build a 3-pane layout with { left, right, rightBottom } and resize or double-click any divider to equalize sizes 50:50.'
+      ko: '{ left, leftBottom, right, rightBottom } 선언만으로 2×2 4분할 화면을 구성하고, 정중앙 십자(+) 교차점 드래그로 4개 패널을 동시에 조절하거나 구분선 더블클릭으로 50:50 균등 분할합니다.',
+      en: 'Declare { left, leftBottom, right, rightBottom } to form a 2×2 grid, drag the center (+) intersection to resize all 4 panes at once, or double-click any divider to equalize sizes.',
     },
-    apiTags: ['left', 'right', 'rightBottom'],
-    keywords: ['split', 'equalize', 'left', 'right', 'rightBottom', '분할', '균등']
+    apiTags: ['left', 'leftBottom', 'right', 'rightBottom'],
+    keywords: [
+      'split',
+      'grid',
+      'quad',
+      'equalize',
+      'corner',
+      'intersection',
+      '분할',
+      '그리드',
+      '균등',
+    ],
   },
   {
-    id: 'step03-nested-corner',
+    id: 'step03-size-constraints',
     category: 'tutorial',
-    folderPath: 'examples/tutorial/step03-nested-corner',
+    folderPath: 'examples/tutorial/step03-size-constraints',
     trackId: 'track1',
     stepBadge: 'STEP 03',
-    shortTitle: '2×2 Grid & Center (+) Resize',
+    shortTitle: 'Fixed Width, Min/Max & Snap',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '4분할 대시보드 & 정중앙 십자(+) 동시 리사이즈',
-      en: '2×2 Dashboard Grid & Center (+) 4-Way Resize'
+      ko: '크기 제약 — 고정 폭(fixed) · 최소/최대 크기(minSize/maxSize) · 밀어서 접기(snap)',
+      en: 'Size Constraints — Fixed Width, Min/Max Bounds & Snap Collapse',
     },
     summary: {
-      ko: '가로·세로 구분선이 만나는 정중앙 십자(+) 지점을 드래그하면 4개 화면 크기가 한 번에 조절됩니다.',
-      en: 'Drag the center (+) intersection where horizontal and vertical dividers meet to resize all 4 panes at once.'
+      ko: '슬롯에 옵션 객체를 전달해 창 크기가 바뀌어도 좌측 사이드바 폭(fixed: true)을 유지하고, 최소·최대 크기(minSize/maxSize)와 끝까지 밀어 접기(snap: true)를 설정합니다.',
+      en: 'Pass a slot options object to keep sidebar width fixed on window resize (fixed: true), enforce minSize/maxSize bounds, and auto-collapse when dragged shut (snap: true).',
     },
-    apiTags: ['2×2 Grid', 'Center (+) Resize', 'swapGroups()'],
-    keywords: ['nested', 'quad', 'corner', 'intersection', '코너', '중첩']
+    apiTags: ['size', 'minSize / maxSize', 'fixed: true', 'snap: true'],
+    keywords: [
+      'minsize',
+      'maxsize',
+      'fixed',
+      'snap',
+      'constraint',
+      '고정',
+      '스냅',
+      '제약',
+    ],
   },
   {
-    id: 'step04-constraints-fixed',
+    id: 'step04-center-and-kiosk',
     category: 'tutorial',
-    folderPath: 'examples/tutorial/step04-constraints-fixed',
+    folderPath: 'examples/tutorial/step04-center-and-kiosk',
     trackId: 'track1',
     stepBadge: 'STEP 04',
-    shortTitle: 'Fixed Width & Min/Max Limits',
+    shortTitle: 'Empty Center & Headerless Kiosk',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '사이드바 폭 고정(fixed) · 최소/최대 크기 제한 · 끝까지 밀어 접기(snap)',
-      en: 'Fixed Sidebar Width, Min/Max Size Limits & Snap Collapse'
+      ko: '그룹 보호 옵션 — 빈 에디터 화면(renderEmptyCenter) & 헤더리스 잠금 패널',
+      en: 'Protected Groups — Empty Center Screen & Headerless Locked Kiosk',
     },
     summary: {
-      ko: '브라우저 창 크기가 바뀌어도 좌측 사이드바 폭(fixed: true)을 유지하고, 최소·최대 크기(minSize/maxSize)와 드래그 접힘(snap: true)을 지정합니다.',
-      en: 'Keep sidebar width fixed on window resize (fixed: true), enforce minSize/maxSize bounds, and auto-collapse when dragged shut (snap: true).'
+      ko: '모든 탭을 닫아도 사라지지 않는 중앙 영역(renderEmptyCenter)과, 탭 바를 숨기고(showHeader: false) 외부 탭 병합·분할을 차단(locked: true)한 고정 뷰포트를 비교합니다.',
+      en: 'Compare the protected center workspace (renderEmptyCenter when all tabs close) with a headerless, drop-locked preview pane (showHeader: false, locked: true).',
     },
-    apiTags: ['fixed: true', 'minSize / maxSize', 'snap: true'],
-    keywords: ['minsize', 'maxsize', 'fixed', 'snap', 'constraint', '고정', '스냅']
-  },
-  {
-    id: 'step05-center-stage',
-    category: 'tutorial',
-    folderPath: 'examples/tutorial/step05-center-stage',
-    trackId: 'track1',
-    stepBadge: 'STEP 05',
-    shortTitle: 'Empty Editor Welcome Screen',
-    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
-    title: {
-      ko: '빈 에디터 시작 화면 꾸미기 — centerStage & renderEmptyCenter',
-      en: 'Custom Empty Editor Screen — centerStage & renderEmptyCenter'
-    },
-    summary: {
-      ko: '중앙 작업 영역(centerStage: true)은 모든 탭을 닫아도 사라지지 않고 커스텀 시작 화면(renderEmptyCenter)을 보여줍니다.',
-      en: 'A centerStage: true group stays open even when all its tabs are closed and displays your custom renderEmptyCenter welcome screen.'
-    },
-    apiTags: ['centerStage: true', 'renderEmptyCenter'],
-    keywords: ['centerstage', 'empty', 'welcome', 'prune', '보호', '웰컴']
+    apiTags: ['renderEmptyCenter', 'showHeader: false', 'locked: true'],
+    keywords: [
+      'center',
+      'empty',
+      'welcome',
+      'headerless',
+      'showheader',
+      'locked',
+      'kiosk',
+      '보호',
+      '헤더리스',
+      '잠금',
+    ],
   },
 
+  // ============================================================================
+  // Track 2 · Workbench Shell, Sidebars & Presets (Steps 05–07)
+  // ============================================================================
   {
-    id: 'step06-edge-slots',
+    id: 'step05-sidebars-and-drawers',
     category: 'tutorial',
-    folderPath: 'examples/tutorial/step06-edge-slots',
+    folderPath: 'examples/tutorial/step05-sidebars-and-drawers',
+    trackId: 'track2',
+    stepBadge: 'STEP 05',
+    shortTitle: 'EdgeBar Sidebars & Slide-Over Drawers',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
+    title: {
+      ko: '외곽 사이드바 토글 바(EdgeBar) & 오버레이 서랍(Slide-Over Drawer)',
+      en: 'EdgeBar Sidebars & Slide-Over Overlay Drawers',
+    },
+    summary: {
+      ko: 'showEdgeBars로 좌·우·하단 사이드바 아이콘 바를 활성화하고, edgeDrawerSlots에 지정한 슬롯을 중앙 에디터 폭 변화 없이 부드럽게 열리는 오버레이 서랍으로 전환합니다.',
+      en: 'Enable peripheral EdgeBar icon rails with showEdgeBars, and list slots in edgeDrawerSlots to slide over the center workspace without shrinking it.',
+    },
+    apiTags: [
+      'showEdgeBars',
+      'edgeDrawerSlots',
+      'toggleEdgeSlot()',
+      'toggleEdgeSlotDrawer()',
+    ],
+    keywords: [
+      'edgeslot',
+      'sidebar',
+      'drawer',
+      'slide-over',
+      'overlay',
+      'bottom',
+      '사이드바',
+      '드로어',
+    ],
+  },
+  {
+    id: 'step06-shell-bars',
+    category: 'tutorial',
+    folderPath: 'examples/tutorial/step06-shell-bars',
     trackId: 'track2',
     stepBadge: 'STEP 06',
-    shortTitle: 'Left / Right / Bottom Sidebars',
+    shortTitle: 'TopBar, StatusBar & Custom Slots',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '좌·우·하단 사이드바 배치하기 — { left, center, right, bottom }',
-      en: 'Left, Right & Bottom Sidebars — { left, center, right, bottom }'
+      ko: '상단바(TopBar) · 상태바(StatusBar) & 우측 커스텀 액션 슬롯',
+      en: 'TopBar, StatusBar & Custom Right Action Slots',
     },
     summary: {
-      ko: '{ left, leftBottom, center, right, rightBottom, bottom } 평면 객체만 선언하면 외곽 사이드바와 토글 아이콘 바가 자동 연결됩니다.',
-      en: 'Declare { left, leftBottom, center, right, rightBottom, bottom } to automatically wire peripheral sidebars and EdgeBar toggle rails.'
+      ko: '내장 TopBar와 StatusBar를 켜면 View/Layout 메뉴와 테마 컨트롤이 자동 제공되며, renderTopBarRight / renderStatusBarRight로 앱 고유 버튼과 상태 배지를 주입합니다.',
+      en: 'Enable built-in TopBar and StatusBar menus, and inject custom host buttons or telemetry badges via renderTopBarRight & renderStatusBarRight.',
     },
-    apiTags: ['{ left, center, right, bottom }', 'edgeSlot', 'toggleEdgeSlot()'],
-    keywords: ['edgeslot', 'sidebar', 'rail', 'bottom', '슬롯', '사이드바']
+    apiTags: [
+      'showTopBar',
+      'showStatusBar',
+      'renderTopBarRight',
+      'renderStatusBarRight',
+    ],
+    keywords: ['topbar', 'statusbar', 'shell', 'chrome', '상단바', '상태바'],
   },
   {
-    id: 'step07-slide-drawer',
+    id: 'step07-presets-and-commands',
     category: 'tutorial',
-    folderPath: 'examples/tutorial/step07-slide-drawer',
+    folderPath: 'examples/tutorial/step07-presets-and-commands',
     trackId: 'track2',
     stepBadge: 'STEP 07',
-    shortTitle: 'Slide-Over Drawers',
+    shortTitle: 'Layout Presets & Command Palette',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '슬라이드 오버 드로어 — 중앙 화면을 가리지 않고 열리는 서랍 패널',
-      en: 'Slide-Over Drawers — Overlay Sidebars Without Resizing Center'
+      ko: '레이아웃 프리셋 원클릭 전환 & 커맨드 팔레트(Ctrl+K)',
+      en: 'Workspace Layout Presets & Command Palette (Ctrl+K)',
     },
     summary: {
-      ko: 'edgeDrawerSlots에 지정한 사이드바는 중앙 에디터 폭을 줄이지 않고 화면 위로 부드럽게 미끄러져 나오며 바깥을 클릭하면 자동으로 닫힙니다.',
-      en: 'Slots listed in edgeDrawerSlots glide over the workspace without shrinking the center editor and auto-close on outside click.'
+      ko: 'presets와 commands 배열을 전달하면 상단 Layout 메뉴와 Ctrl+K 팔레트에 자동 통합되어, 코딩·디버깅·집중 모드 레이아웃 전환과 커스텀 명령 실행을 즉시 제공합니다.',
+      en: 'Pass presets and commands to integrate one-click workspace switching and custom actions into the Layout menu and Ctrl+K Command Palette.',
     },
-    apiTags: ['edgeDrawerSlots', 'toggleEdgeSlotDrawer(slot)'],
-    keywords: ['drawer', 'slide-over', 'overlay', '드로어', '오버레이']
-  },
-  {
-    id: 'step08-headerless-locked',
-    category: 'tutorial',
-    folderPath: 'examples/tutorial/step08-headerless-locked',
-    trackId: 'track2',
-    stepBadge: 'STEP 08',
-    shortTitle: 'Headerless & Locked Groups',
-    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
-    title: {
-      ko: '헤더리스 크롬(showHeader: false) & 잠금 그룹(locked: true)',
-      en: 'Headerless Chrome (showHeader: false) & Locked Kiosk Groups'
-    },
-    summary: {
-      ko: 'showHeader: false는 36px 탭 바를 숨겨 순수 캔버스/위젯에 100% 높이를 부여하며, locked: true는 외부 탭 드롭 병합과 분할로부터 그룹을 보호합니다.',
-      en: 'showHeader: false removes the 36px tab bar for full-bleed widgets, while locked: true blocks external tab drops, splits, and accidental closes.'
-    },
-    apiTags: ['showHeader: false', 'locked: true', 'setGroupOptions()'],
-    keywords: ['headerless', 'showheader', 'locked', 'kiosk', '헤더리스', '잠금']
-  },
-  {
-    id: 'step09-shell-chrome',
-    category: 'tutorial',
-    folderPath: 'examples/tutorial/step09-shell-chrome',
-    trackId: 'track2',
-    stepBadge: 'STEP 09',
-    shortTitle: 'Full Shell & Custom Bar Slots',
-    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
-    title: {
-      ko: '풀 워크벤치 쉘 크롬 (TopBar · StatusBar · 커스텀 우측 슬롯)',
-      en: 'Full Workbench Shell Chrome (renderTopBarRight & renderStatusBarRight)'
-    },
-    summary: {
-      ko: '내장 TopBar와 StatusBar를 활성화하면 View/Layout 드롭다운, Undo/Redo, 테마 스위처가 자동 제공되며, renderTopBarRight / renderStatusBarRight로 앱 고유 액션을 주입합니다.',
-      en: 'Enable TopBar and StatusBar for built-in View/Layout menus and theme controls, and inject custom host UI via renderTopBarRight & renderStatusBarRight.'
-    },
-    apiTags: ['showTopBar', 'showStatusBar', 'renderTopBarRight', 'renderStatusBarRight'],
-    keywords: ['topbar', 'statusbar', 'shell', 'chrome', '상단바', '상태바']
-  },
-  {
-    id: 'step10-command-presets',
-    category: 'tutorial',
-    folderPath: 'examples/tutorial/step10-command-presets',
-    trackId: 'track2',
-    stepBadge: 'STEP 10',
-    shortTitle: 'Command Palette & Presets',
-    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
-    title: {
-      ko: '커맨드 팔레트(Ctrl+K) 커스텀 명령 & 워크스페이스 레이아웃 프리셋',
-      en: 'Command Palette (Ctrl+K) Custom Commands & Workspace Presets'
-    },
-    summary: {
-      ko: 'commands와 presets 배열을 전달하면 Ctrl+K 팔레트 및 상단 Layout 메뉴에 즉시 통합되어, 코딩/디버깅/집중 모드 등 복합 레이아웃 구성을 원클릭으로 전환할 수 있습니다.',
-      en: 'Pass commands and presets to integrate custom actions and one-click workspace layout switching directly into Ctrl+K and the Layout menu.'
-    },
-    apiTags: ['commands', 'presets', 'openCommandPalette()', 'Ctrl+K'],
-    keywords: ['command', 'palette', 'ctrl+k', 'preset', '프리셋', '팔레트']
+    apiTags: ['presets', 'commands', 'applyPreset()', 'Ctrl+K'],
+    keywords: [
+      'preset',
+      'command',
+      'palette',
+      'ctrl+k',
+      '프리셋',
+      '커맨드',
+      '팔레트',
+    ],
   },
 
+  // ============================================================================
+  // Track 3 · Tab Lifecycle, Close Guard & Custom Chrome (Steps 08–11)
+  // ============================================================================
   {
-    id: 'step11-compass-docking',
+    id: 'step08-preview-and-rename',
     category: 'tutorial',
-    folderPath: 'examples/tutorial/step11-compass-docking',
+    folderPath: 'examples/tutorial/step08-preview-and-rename',
+    trackId: 'track3',
+    stepBadge: 'STEP 08',
+    shortTitle: 'Preview Tabs & Inline Rename (F2)',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
+    title: {
+      ko: '이탤릭 프리뷰 탭(preview) 승격 & 인라인 탭 이름 변경(F2 / onRenameView)',
+      en: 'Italic Preview Tab Promotion & Inline Tab Rename (F2)',
+    },
+    summary: {
+      ko: '파일 탐색 시 탭이 쌓이지 않도록 preview: true 탭이 단일 슬롯을 재사용하다가 더블클릭 시 일반 탭으로 승격되며, renamable: true 탭은 F2 키로 이름을 인라인 편집합니다.',
+      en: 'preview: true tabs reuse a single italic slot until promoted on double-click, while renamable: true tabs support inline title editing via F2 and onRenameView.',
+    },
+    apiTags: [
+      'preview: true',
+      'promotePreviewView()',
+      'renamable: true',
+      'onRenameView',
+    ],
+    keywords: [
+      'preview',
+      'italic',
+      'promote',
+      'rename',
+      'f2',
+      '프리뷰',
+      '이름변경',
+    ],
+  },
+  {
+    id: 'step09-tab-states-and-bulk-close',
+    category: 'tutorial',
+    folderPath: 'examples/tutorial/step09-tab-states-and-bulk-close',
+    trackId: 'track3',
+    stepBadge: 'STEP 09',
+    shortTitle: 'Pinned, Dirty (●), Badges & Bulk Close',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
+    title: {
+      ko: '고정 탭(pinned) · 미저장 도트(dirty ●) · 실시간 배지(badge) & 일괄 닫기',
+      en: 'Pinned Tabs, Dirty Dot (●), Live Badges & Bulk Close',
+    },
+    summary: {
+      ko: '고정 탭(pinned), 미저장 표시(dirty ●), 카운트 배지(badge)를 실시간으로 변경하고, 저장된 탭만 닫기(closeSavedViews) 호출 시 고정·미저장 탭이 자동 보호되는 동작을 확인합니다.',
+      en: 'Toggle pinned tabs, unsaved dirty dots (●), and live badges at runtime, and run closeSavedViews() while automatically protecting pinned and dirty tabs.',
+    },
+    apiTags: ['pinned: true', 'dirty: true', 'badge', 'closeSavedViews()'],
+    keywords: [
+      'pin',
+      'pinned',
+      'dirty',
+      'badge',
+      'bulk',
+      'closesavedviews',
+      '고정',
+      '미저장',
+      '배지',
+      '일괄닫기',
+    ],
+  },
+  {
+    id: 'step10-close-guard',
+    category: 'tutorial',
+    folderPath: 'examples/tutorial/step10-close-guard',
+    trackId: 'track3',
+    stepBadge: 'STEP 10',
+    shortTitle: 'Async Close Guard (Promise Modal)',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
+    title: {
+      ko: '비동기 탭 닫기 보호 모달 (onBeforeCloseView Promise 인터셉터)',
+      en: 'Async Tab Close Guard (onBeforeCloseView Promise Interceptor)',
+    },
+    summary: {
+      ko: '미저장(dirty: true) 탭을 닫으려 할 때 onBeforeCloseView에서 Promise<boolean>을 반환하여 커스텀 확인 모달로 닫기를 보류·취소하거나 승인합니다.',
+      en: 'Intercept tab close requests on dirty tabs by returning a Promise<boolean> from onBeforeCloseView to show a custom confirmation modal.',
+    },
+    apiTags: ['onBeforeCloseView', 'Promise<boolean>'],
+    keywords: [
+      'close',
+      'guard',
+      'promise',
+      'modal',
+      'confirm',
+      '닫기',
+      '보호',
+    ],
+  },
+  {
+    id: 'step11-custom-tab-and-menus',
+    category: 'tutorial',
+    folderPath: 'examples/tutorial/step11-custom-tab-and-menus',
     trackId: 'track3',
     stepBadge: 'STEP 11',
-    shortTitle: '5-Zone Compass & Group Swap',
+    shortTitle: 'Custom Tab Chrome & Context Menus',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '5-Zone 도킹 나침반 HUD · 탭 삽입 핀 · 그룹 1:1 스왑',
-      en: '5-Zone Dock Compass HUD, Tab Insertion Pin & Group Swap'
+      ko: '커스텀 탭 렌더러(renderTab) · 그룹 헤더 버튼 & 우클릭 메뉴 확장',
+      en: 'Custom Tab Renderer (renderTab), Header Actions & Context Menus',
     },
     summary: {
-      ko: '탭 드래그 시 타깃 중앙 5-Zone 나침반과 최외곽 4방향 Root-Edge 도킹 존, 탭바 수직 삽입 핀이 표시됩니다. 그룹 헤더 여백을 드래그하거나 swapGroups로 그룹 통째 맞교환도 가능합니다.',
-      en: 'Dragging a tab reveals the 5-Zone Compass HUD, 4 Root-Edge drop targets, and tab-bar insertion pins. Swap entire groups via header drag or swapGroups().'
+      ko: 'renderTab으로 기본 탭에 상태 도트·지연시간 배지를 합성하고, 각 그룹 헤더 우측에 + New Tab 버튼(renderGroupHeaderActions)과 탭 우클릭 커스텀 메뉴(getTabContextMenuItems)를 추가합니다.',
+      en: 'Compose status dots and latency pills around defaultTab via renderTab, add per-group header buttons via renderGroupHeaderActions, and extend right-click menus.',
     },
-    apiTags: ['5-Zone Compass', 'dockViewToGroup', 'dockViewToRootEdge', 'swapGroups'],
-    keywords: ['compass', 'dock', 'pin', 'swap', 'drag', '나침반', '스왑']
+    apiTags: [
+      'renderTab',
+      'renderGroupHeaderActions',
+      'getTabContextMenuItems',
+    ],
+    keywords: [
+      'rendertab',
+      'custom',
+      'header',
+      'contextmenu',
+      '커스텀탭',
+      '우클릭',
+    ],
   },
+
+  // ============================================================================
+  // Track 4 · External Control, Multi-Window & Persistence (Steps 12–16)
+  // ============================================================================
   {
-    id: 'step12-preview-tab',
+    id: 'step12-controller-and-dynamic-views',
     category: 'tutorial',
-    folderPath: 'examples/tutorial/step12-preview-tab',
-    trackId: 'track3',
+    folderPath: 'examples/tutorial/step12-controller-and-dynamic-views',
+    trackId: 'track4',
     stepBadge: 'STEP 12',
-    shortTitle: 'Italic Preview Tab Lifecycle',
+    shortTitle: 'External Controller & Dynamic Views',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '이탤릭 임시 프리뷰 탭(preview: true) 교체 및 정규 탭 승격',
-      en: 'Italic Preview Tab Replacement & Permanent Promotion'
+      ko: '외부 툴바 제어(ref / onReady) & 런타임 동적 파라미터 탭 생성(params)',
+      en: 'External Host Control (ref / onReady) & Runtime Dynamic Views',
     },
     summary: {
-      ko: '파일 트리를 탐색할 때 불필요한 탭이 계속 쌓이지 않도록 preview: true 탭은 기존 프리뷰 슬롯을 대체하며, 탭 더블클릭이나 promotePreviewView() 호출 시 일반 탭으로 고정됩니다.',
-      en: 'preview: true tabs reuse the existing italic preview slot to prevent tab clutter, promoting to a permanent tab on double-click or promotePreviewView().'
+      ko: '실무에서 가장 많이 쓰는 패턴입니다. ref / onReady 컨트롤러로 외부 헤더에서 포커스 이동·Zen 최대화를 제어하고, templateId와 params로 엔티티별 동적 탭을 런타임에 생성합니다.',
+      en: 'Drive spatial focus and Zen maximize from an external toolbar via ref/onReady, and spawn parameterized tab instances at runtime using templateId and params.',
     },
-    apiTags: ['preview: true', 'openView(id, { preview: true })', 'promotePreviewView'],
-    keywords: ['preview', 'italic', 'promote', 'explorer', '프리뷰', '승격']
+    apiTags: [
+      'ref / onReady',
+      'openView(id, { templateId, params })',
+      'toggleMaximizeGroup()',
+    ],
+    keywords: [
+      'controller',
+      'external',
+      'dynamic',
+      'templateid',
+      'params',
+      'zen',
+      '외부제어',
+      '동적탭',
+    ],
   },
   {
-    id: 'step13-inline-rename',
+    id: 'step13-floating-and-state-keepalive',
     category: 'tutorial',
-    folderPath: 'examples/tutorial/step13-inline-rename',
-    trackId: 'track3',
+    folderPath: 'examples/tutorial/step13-floating-and-state-keepalive',
+    trackId: 'track4',
     stepBadge: 'STEP 13',
-    shortTitle: 'Inline Tab Rename (F2)',
+    shortTitle: 'Floating Windows & State Keep-Alive',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '인라인 탭 이름 변경 (F2 / 더블클릭 / renameView / onRenameView)',
-      en: 'Inline Tab Rename (F2, Double-Click & onRenameView Callback)'
+      ko: '플로팅 윈도우(Tear-Off) 분리 & 이동 시 컴포넌트 상태 100% 보존',
+      en: 'Tear-Off Floating Windows & 100% Component State Preservation',
     },
     summary: {
-      ko: 'renamable: true가 지정된 탭에서 F2 키, 탭 더블클릭, 또는 우클릭 메뉴를 통해 탭 제목을 인라인 편집하며 onRenameView 콜백으로 변경된 이름을 수신합니다.',
-      en: 'Tabs with renamable: true support inline editing via F2, double-click, or context menu, emitting changes through onRenameView.'
+      ko: 'floatView() 호출이나 Alt+드래그로 탭을 플로팅 창으로 분리·접기(Roll-up)·재도킹해도 컴포넌트가 언마운트되지 않아 카운터와 입력값 상태가 100% 그대로 유지됩니다.',
+      en: 'Detach tabs into 8-way resizable floating windows (floatView or Alt+Drag) and re-dock them without ever unmounting or losing live component state.',
     },
-    apiTags: ['renamable: true', 'renameView(id, title)', 'onRenameView'],
-    keywords: ['rename', 'f2', 'inline', 'title', '이름변경']
+    apiTags: [
+      'floatView()',
+      'redockFloatingGroup()',
+      'Alt + Drag',
+      'Zero-Unmount',
+    ],
+    keywords: [
+      'floating',
+      'floatview',
+      'tear-off',
+      'zero-unmount',
+      'keep-alive',
+      '플로팅',
+      '상태보존',
+    ],
   },
   {
-    id: 'step14-pinned-tabs',
+    id: 'step14-popout-window',
     category: 'tutorial',
-    folderPath: 'examples/tutorial/step14-pinned-tabs',
-    trackId: 'track3',
+    folderPath: 'examples/tutorial/step14-popout-window',
+    trackId: 'track4',
     stepBadge: 'STEP 14',
-    shortTitle: 'Pinned Tabs & Wheel Scroll',
+    shortTitle: 'Multi-Monitor OS Pop-out Window',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '고정 탭(pinned: true) 좌측 보호 격리 & 오버플로우 휠 스크롤',
-      en: 'Pinned Tabs Left Isolation & Overflow Wheel Scrolling'
+      ko: '멀티 모니터 OS 브라우저 창 팝아웃 (popoutView · popoutGroup · 본체 복귀)',
+      en: 'Multi-Monitor OS Browser Pop-out (popoutView & dockBackPopoutView)',
     },
     summary: {
-      ko: 'pinned: true 탭은 항상 그룹 좌측 선두에 격리되어 닫기 버튼과 일괄 닫기로부터 보호되며, 탭이 많아질 경우 탭 바 위에서 마우스 휠만으로 부드럽게 가로 스크롤됩니다.',
-      en: 'Pinned tabs stay isolated at the left edge and protected from bulk close, while overflowing tab bars support smooth mouse-wheel horizontal scrolling.'
+      ko: '단일 탭 또는 그룹 전체를 네이티브 OS 브라우저 창(window.open)으로 분리해 서브 모니터에 배치하며, 테마 스타일시트가 실시간 동기화되고 언제든 본체로 복귀시킬 수 있습니다.',
+      en: 'Detach single tabs or groups into native OS browser windows for multi-monitor workflows with live stylesheet sync and instant recall.',
     },
-    apiTags: ['pinned: true', 'closable: false', 'togglePinView(id)'],
-    keywords: ['pin', 'pinned', 'closable', 'scroll', 'wheel', '고정']
+    apiTags: ['popoutView()', 'popoutGroup()', 'dockBackPopoutView()'],
+    keywords: [
+      'popout',
+      'window.open',
+      'multi-monitor',
+      'portal',
+      '팝아웃',
+      '멀티모니터',
+    ],
   },
   {
-    id: 'step15-dirty-badge',
+    id: 'step15-persistence-and-history',
     category: 'tutorial',
-    folderPath: 'examples/tutorial/step15-dirty-badge',
-    trackId: 'track3',
+    folderPath: 'examples/tutorial/step15-persistence-and-history',
+    trackId: 'track4',
     stepBadge: 'STEP 15',
-    shortTitle: 'Dirty Dot (●) & Live Badges',
+    shortTitle: 'Auto-Save, JSON Snapshot & Undo (Alt+Z)',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '미저장 표시자(dirty ●) & 실시간 카운트 배지(updateView)',
-      en: 'Unsaved Dirty Indicator (●) & Live Tab Badges (updateView)'
+      ko: '자동 저장(storageKey) · JSON 스냅샷 직렬화 & 레이아웃 실행 취소(Alt+Z)',
+      en: 'Auto Persistence (storageKey), JSON Snapshot & Layout Undo (Alt+Z)',
     },
     summary: {
-      ko: 'setViewDirty로 에디터 탭의 미저장 도트(●)를 토글하고, updateView(id, { badge })로 진단 경고 수나 상태를 전체 리마운트 없이 즉시 패치합니다.',
-      en: 'Toggle unsaved dots (●) with setViewDirty and patch live diagnostic counters or status badges via updateView without remounting.'
+      ko: 'storageKey 자동 localStorage 영속화, 클라우드 저장을 위한 무손실 JSON 직렬화(exportLayoutJson / importLayoutJson), 그리고 Alt+Z 실행 취소(undoLayout / redoLayout)를 한곳에서 다룹니다.',
+      en: 'Combine automatic localStorage persistence (storageKey), lossless JSON export/import for cloud profiles, and Alt+Z layout Undo/Redo history.',
     },
-    apiTags: ['dirty: true', 'badge', 'setViewDirty(id, bool)', 'updateView()'],
-    keywords: ['dirty', 'badge', 'unsaved', 'updateview', '미저장', '배지']
+    apiTags: [
+      'storageKey',
+      'exportLayoutJson()',
+      'importLayoutJson()',
+      'undoLayout() / Alt+Z',
+    ],
+    keywords: [
+      'storagekey',
+      'json',
+      'snapshot',
+      'export',
+      'import',
+      'undo',
+      'redo',
+      'alt+z',
+      '저장',
+      '스냅샷',
+      '히스토리',
+    ],
   },
   {
-    id: 'step16-close-guard',
+    id: 'step16-responsive-and-resize',
     category: 'tutorial',
-    folderPath: 'examples/tutorial/step16-close-guard',
-    trackId: 'track3',
+    folderPath: 'examples/tutorial/step16-responsive-and-resize',
+    trackId: 'track4',
     stepBadge: 'STEP 16',
-    shortTitle: 'Async Close Guard (Promise)',
+    shortTitle: 'Responsive Collapse & Live Resize',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '비동기 탭 닫기 인터셉터 (onBeforeCloseView Promise 모달)',
-      en: 'Async Tab Close Guard (onBeforeCloseView Promise Interceptor)'
+      ko: '반응형 사이드바 자동 접힘(responsiveCollapse) & 실시간 리사이즈 콜백(onViewResize)',
+      en: 'Responsive Auto-Collapse & Real-Time Resize Callback (onViewResize)',
     },
     summary: {
-      ko: '사용자가 × 버튼, 마우스 휠 클릭, 우클릭 메뉴, 또는 closeView()를 호출할 때 onBeforeCloseView에서 Promise<boolean>을 반환해 커스텀 저장 확인 모달로 닫기를 보류/취소합니다.',
-      en: 'Intercept × clicks, middle-clicks, context-menu closes, and closeView() by returning a Promise<boolean> from onBeforeCloseView.'
+      ko: '화면 폭이 좁아지면 우측 → 좌측 순서로 사이드바를 자동 접어 중앙 영역을 확보(responsiveCollapse)하고, 구분선 드래그 시 onViewResize로 실시간 픽셀 크기를 수신합니다.',
+      en: 'Automatically fold sidebars as the viewport narrows (responsiveCollapse) and stream live pixel dimensions during divider drags via onViewResize.',
     },
-    apiTags: ['onBeforeCloseView', 'Promise<boolean>', 'Close Interceptor'],
-    keywords: ['close', 'guard', 'promise', 'modal', 'confirm', '닫기', '보호']
+    apiTags: ['responsiveCollapse', 'onViewResize(event)'],
+    keywords: [
+      'responsive',
+      'collapse',
+      'resize',
+      'onviewresize',
+      '120fps',
+      '반응형',
+      '리사이즈',
+    ],
   },
-  {
-    id: 'step17-bulk-close-mru',
-    category: 'tutorial',
-    folderPath: 'examples/tutorial/step17-bulk-close-mru',
-    trackId: 'track3',
-    stepBadge: 'STEP 17',
-    shortTitle: 'Bulk Close & MRU Focus',
-    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
-    title: {
-      ko: '탭 일괄 닫기 4종 (Saved / Others / Right / All) & MRU 포커스 복귀',
-      en: 'Bulk Close Actions (Saved / Others / Right / All) & MRU Focus'
-    },
-    summary: {
-      ko: '우클릭 메뉴 및 컨트롤러 API로 저장된 탭만 닫기(closeSavedViews), 우측 탭 닫기, 다른 탭 닫기를 지원하며, 고정(pinned) 탭과 미저장 탭을 안전하게 보호하고 직전 활성 탭(MRU)으로 포커스를 복귀시킵니다.',
-      en: 'Close saved, right-side, or other tabs in one call while automatically protecting pinned/unsaved tabs and restoring Most-Recently-Used focus.'
-    },
-    apiTags: ['closeSavedViews', 'closeOtherViews', 'closeViewsToRight', 'MRU Focus'],
-    keywords: ['bulk', 'mru', 'closesavedviews', 'closeotherviews', '일괄닫기']
-  },
-
-  {
-    id: 'step18-custom-tab',
-    category: 'tutorial',
-    folderPath: 'examples/tutorial/step18-custom-tab',
-    trackId: 'track4',
-    stepBadge: 'STEP 18',
-    shortTitle: 'Custom Tab Renderer (renderTab)',
-    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
-    title: {
-      ko: '커스텀 탭 렌더러 (renderTab & defaultTab 래핑 확장)',
-      en: 'Custom Tab Chrome Renderer (renderTab & defaultTab Composition)'
-    },
-    summary: {
-      ko: 'renderTab 콜백에서 기본 탭 노드(defaultTab)를 감싸거나 완전히 대체하여 서비스 헬스 도트, 지연시간 배지, 활성 그라데이션 인디케이터 등 도메인 특화 탭 UI를 구현합니다.',
-      en: 'Wrap defaultTab or render bespoke tab chrome in renderTab with live health indicators, latency pills, and active gradient underlines.'
-    },
-    apiTags: ['renderTab', 'RedDokiaTabRenderProps', 'defaultTab'],
-    keywords: ['rendertab', 'custom', 'tab', 'chrome', '커스텀탭']
-  },
-  {
-    id: 'step19-header-context-menu',
-    category: 'tutorial',
-    folderPath: 'examples/tutorial/step19-header-context-menu',
-    trackId: 'track4',
-    stepBadge: 'STEP 19',
-    shortTitle: 'Header Actions & Context Menu',
-    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
-    title: {
-      ko: '그룹 헤더 커스텀 액션 · 탭 우클릭 메뉴 확장 · 탭 복제 팩토리',
-      en: 'Group Header Actions, Custom Context Menu & onDuplicateView'
-    },
-    summary: {
-      ko: '각 그룹 헤더 우측에 전용 버튼(renderGroupHeaderActions)을 배치하고, 탭 우클릭 메뉴에 도메인 전용 항목(getTabContextMenuItems)을 주입하며, 단일 탭 분할 시 복제 동작(onDuplicateView)을 제어합니다.',
-      en: 'Inject per-group toolbar buttons via renderGroupHeaderActions, extend tab right-click menus via getTabContextMenuItems, and customize single-tab split cloning.'
-    },
-    apiTags: ['renderGroupHeaderActions', 'getTabContextMenuItems', 'onDuplicateView'],
-    keywords: ['header', 'actions', 'contextmenu', 'duplicate', '우클릭', '헤더']
-  },
-  {
-    id: 'step20-external-controller',
-    category: 'tutorial',
-    folderPath: 'examples/tutorial/step20-external-controller',
-    trackId: 'track4',
-    stepBadge: 'STEP 20',
-    shortTitle: 'External Controller & Zen Mode',
-    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
-    title: {
-      ko: '외부 호스트 앱 제어 (onReady 컨트롤러) · 방향 포커스 · Zen 최대화',
-      en: 'External Host Control (onReady), Spatial Focus & Zen Maximize'
-    },
-    summary: {
-      ko: '실제 애플리케이션에서 가장 많이 쓰는 패턴입니다. onReady로 획득한 controller를 통해 외부 헤더/단축키에서 인접 그룹 포커스 이동(focusAdjacentGroup), 탭 이동, Zen 최대화를 명령형으로 제어합니다.',
-      en: 'Capture RedDokiaController via onReady to drive spatial focus navigation, cross-group tab moves, and Zen Mode maximize from your own app toolbar.'
-    },
-    apiTags: ['onReady(ctrl)', 'focusAdjacentGroup', 'moveActiveViewToAdjacentGroup', 'toggleMaximizeGroup'],
-    keywords: ['onready', 'controller', 'external', 'focus', 'zen', 'maximize', '외부제어']
-  },
-  {
-    id: 'step21-dynamic-views',
-    category: 'tutorial',
-    folderPath: 'examples/tutorial/step21-dynamic-views',
-    trackId: 'track4',
-    stepBadge: 'STEP 21',
-    shortTitle: 'Dynamic Views & Params',
-    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
-    title: {
-      ko: '런타임 동적 탭 생성 (templateId · params · registerView)',
-      en: 'Runtime Dynamic Views (templateId, params & registerView)'
-    },
-    summary: {
-      ko: '사전 등록된 뷰 템플릿(templateId)에 서로 다른 params 데이터를 전달하거나 registerView()를 호출하여 런타임에 파일·노드·엔티티별 탭을 동적으로 생성합니다.',
-      en: 'Create parameterized tab instances at runtime from a reusable templateId or register new views dynamically via registerView().'
-    },
-    apiTags: ['openView(id, { templateId, params })', 'registerView(spec)'],
-    keywords: ['dynamic', 'templateid', 'params', 'registerview', 'spawn', '동적']
-  },
-
-  {
-    id: 'step22-zero-unmount',
-    category: 'tutorial',
-    folderPath: 'examples/tutorial/step22-zero-unmount',
-    trackId: 'track5',
-    stepBadge: 'STEP 22',
-    shortTitle: 'State Preservation Across Moves',
-    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
-    title: {
-      ko: '패널 이동 시 상태 100% 보존 — 분할·플로팅 시에도 초기화 없음',
-      en: '100% State Preservation — Never Resets on Split or Float'
-    },
-    summary: {
-      ko: '탭을 다른 그룹으로 옮기거나 플로팅 창으로 분리해도 컴포넌트가 다시 마운트되지 않아 3D 캔버스·타이머·입력값이 그대로 유지됩니다.',
-      en: 'Moving tabs across splits or detaching into floating windows never unmounts your component, preserving 3D canvases, timers, and inputs.'
-    },
-    apiTags: ['Zero-Unmount', 'eagerMount: true'],
-    keywords: ['zero-unmount', 'portal', 'keep-alive', 'lazy', 'eagermount', '포털']
-  },
-  {
-    id: 'step23-floating-windows',
-    category: 'tutorial',
-    folderPath: 'examples/tutorial/step23-floating-windows',
-    trackId: 'track5',
-    stepBadge: 'STEP 23',
-    shortTitle: 'Floating Windows & Roll-up',
-    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
-    title: {
-      ko: 'Tear-Off 플로팅 윈도우 (Alt 스냅 우회 · 멀티탭 floatGroup · Roll-up 접기)',
-      en: 'Tear-Off Floating Windows (Alt Bypass, Multi-Tab floatGroup & Roll-up)'
-    },
-    summary: {
-      ko: '드래그 중 Alt 키를 누르면 도킹 스냅을 우회해 즉시 플로팅 창으로 분리되며, 단일 탭(floatView)과 멀티탭 그룹(floatGroup), 8방향 리사이즈, 헤더 Roll-up 접기 및 최대화를 모두 지원합니다.',
-      en: 'Hold Alt while dragging to tear off into an 8-way resizable floating window, supporting multi-tab floatGroup, Roll-up shade collapse, and re-docking.'
-    },
-    apiTags: ['floatView', 'floatGroup', 'toggleFloatingCollapse', 'redockFloatingGroup'],
-    keywords: ['float', 'floating', 'tear-off', 'alt', 'rollup', '플로팅']
-  },
-  {
-    id: 'step24-popout-portal',
-    category: 'tutorial',
-    folderPath: 'examples/tutorial/step24-popout-portal',
-    trackId: 'track5',
-    stepBadge: 'STEP 24',
-    shortTitle: 'Multi-Monitor OS Pop-out',
-    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
-    title: {
-      ko: '멀티 모니터 OS 브라우저 창 팝아웃 (popoutView · popoutGroup · 개별 탭 복귀)',
-      en: 'Multi-Monitor OS Browser Pop-out (popoutView, popoutGroup & Per-Tab Recall)'
-    },
-    summary: {
-      ko: '네이티브 window.open 창으로 단일 탭 또는 멀티탭 그룹을 분리하여 서브 모니터로 배치하며, 스타일시트·테마가 실시간 동기화되고 개별 탭 × 버튼으로 한 탭씩 본체 복귀가 가능합니다.',
-      en: 'Detach single tabs or multi-tab groups into native OS browser windows for multi-monitor setups with live theme sync and per-tab recall.'
-    },
-    apiTags: ['popoutView', 'popoutGroup', 'dockBackPopoutView', 'getPopoutViewIds'],
-    keywords: ['popout', 'window.open', 'multi-monitor', 'portal', '팝아웃']
-  },
-
-  {
-    id: 'step25-auto-persistence',
-    category: 'tutorial',
-    folderPath: 'examples/tutorial/step25-auto-persistence',
-    trackId: 'track6',
-    stepBadge: 'STEP 25',
-    shortTitle: 'Auto Persistence & storageVersion',
-    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
-    title: {
-      ko: '자동 localStorage 영속화 (storageKey) & 스키마 버전 마이그레이션 (storageVersion)',
-      en: 'Auto localStorage Persistence (storageKey) & Schema Cache Migration'
-    },
-    summary: {
-      ko: 'storageKey만 지정하면 분할 비율·활성 탭·플로팅 좌표가 자동 저장 및 복원되며, 앱 배포 시 기본 레이아웃이 바뀌면 storageVersion만 올려 구버전 캐시를 안전하게 무효화합니다.',
-      en: 'Set storageKey to auto-persist user layouts across reloads, and bump storageVersion on app updates to cleanly invalidate stale layout caches.'
-    },
-    apiTags: ['storageKey', 'storageVersion', 'Auto localStorage'],
-    keywords: ['storagekey', 'storageversion', 'localstorage', 'persist', '저장', '영속화']
-  },
-  {
-    id: 'step26-json-snapshot',
-    category: 'tutorial',
-    folderPath: 'examples/tutorial/step26-json-snapshot',
-    trackId: 'track6',
-    stepBadge: 'STEP 26',
-    shortTitle: 'JSON Snapshot Export / Import',
-    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
-    title: {
-      ko: '무손실 JSON 레이아웃 스냅샷 직렬화 (exportLayoutJson / importLayoutJson)',
-      en: 'Lossless JSON Layout Snapshot (exportLayoutJson / importLayoutJson)'
-    },
-    summary: {
-      ko: '그리드 트리, 플로팅 창, 드로어 슬롯, 동적 뷰 메타데이터 전체를 단일 JSON 문자열로 추출해 DB/클라우드 프로필에 저장하고 언제든 원상 복원합니다.',
-      en: 'Serialize the entire grid tree, floating windows, drawer slots, and runtime view metadata to JSON for cloud profile sync and instant restore.'
-    },
-    apiTags: ['exportLayoutJson()', 'importLayoutJson(json)', 'RedDokiaSerializedSnapshot'],
-    keywords: ['json', 'snapshot', 'export', 'import', 'serialize', '스냅샷', '직렬화']
-  },
-  {
-    id: 'step27-time-machine',
-    category: 'tutorial',
-    folderPath: 'examples/tutorial/step27-time-machine',
-    trackId: 'track6',
-    stepBadge: 'STEP 27',
-    shortTitle: 'Layout History (Alt+Z)',
-    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
-    title: {
-      ko: '레이아웃 실행 취소 및 다시 실행 (Alt+Z Undo / Redo)',
-      en: 'Layout History Stack (Alt+Z Undo / Redo)'
-    },
-    summary: {
-      ko: '분할, 도킹, 패널 접기, 플로팅 등 모든 구조적 변경이 30단계 히스토리 버퍼에 자동 기록되어 Alt+Z / Alt+Shift+Z 단축키로 즉시 되돌리거나 다시 실행할 수 있습니다.',
-      en: 'Structural layout changes are recorded in a 30-step ring buffer for instant Alt+Z Undo and Alt+Shift+Z Redo.'
-    },
-    apiTags: ['undoLayout() / Alt+Z', 'redoLayout()', 'canUndo()', 'canRedo()'],
-    keywords: ['undo', 'redo', 'history', 'alt+z', 'timemachine', '타임머신', '히스토리']
-  },
-  {
-    id: 'step28-responsive-collapse',
-    category: 'tutorial',
-    folderPath: 'examples/tutorial/step28-responsive-collapse',
-    trackId: 'track6',
-    stepBadge: 'STEP 28',
-    shortTitle: 'Responsive Auto-Collapse',
-    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
-    title: {
-      ko: '좁은 화면 반응형 자동 접힘 — 우측 → 좌측 → 하단 순서로 자동 정리',
-      en: 'Responsive Auto-Collapse — Folds Sidebars on Narrow Screens'
-    },
-    summary: {
-      ko: '창 폭이 좁아지면 우측 → 좌측 → 하단 순서로 사이드바를 자동으로 접어 중앙 화면을 확보하고, 창이 넓어지면 다시 펼쳐집니다.',
-      en: 'Automatically folds right → left → bottom sidebars as the screen narrows, and restores them when widened.'
-    },
-    apiTags: ['responsiveCollapse'],
-    keywords: ['responsive', 'collapse', 'hysteresis', 'mobile', '반응형', '자동축소']
-  },
-  {
-    id: 'step30-resize-a11y',
-    category: 'tutorial',
-    folderPath: 'examples/tutorial/step30-resize-a11y',
-    trackId: 'track6',
-    stepBadge: 'STEP 30',
-    shortTitle: 'Real-Time Resize & Keyboard Shortcuts',
-    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
-    title: {
-      ko: '실시간 패널 리사이즈 콜백(onViewResize) & 키보드 분할선 제어',
-      en: 'Real-Time Panel Resize Callback (onViewResize) & Keyboard Control'
-    },
-    summary: {
-      ko: '구분선을 드래그할 때마다 onViewResize로 실시간 픽셀 크기를 전달받아 3D 캔버스·차트 해상도를 맞추고, 화살표 키로 분할선을 조절합니다.',
-      en: 'Receive live pixel dimensions during divider drags via onViewResize to sync 3D canvases or charts, and resize dividers with Arrow keys.'
-    },
-    apiTags: ['onViewResize(event)', 'Keyboard Arrow Resize'],
-    keywords: ['resize', '120fps', 'onviewresize', 'a11y', 'keyboard', '접근성', '리사이즈']
-  }
 ];
 
-export const CURRICULUM_STEPS: CurriculumStepItem[] = RAW_CURRICULUM_STEPS.map(defineCurriculumStep);
+export const CURRICULUM_STEPS: CurriculumStepItem[] =
+  RAW_CURRICULUM_STEPS.map(defineCurriculumStep);

@@ -1,0 +1,30 @@
+import type { RedDokiaViewSchema } from 'reddokia';
+import ServiceTabPanel from './ServiceTabPanel.vue';
+
+/**
+ * [EN] View registry mapping 3 service telemetry tabs (with initial `params`) to the Vue 3 SFC (`.vue`).
+ * [KO] 초기 `params`가 설정된 3개의 서비스 텔레메트리 탭을 Vue 3 단일 파일 컴포넌트(`.vue`)와 매핑하는 뷰 레지스트리입니다.
+ */
+export const step11ViewsSchema: RedDokiaViewSchema[] = [
+  {
+    id: 'api-gateway',
+    title: 'API Gateway',
+    icon: 'Activity',
+    params: { status: 'healthy', latency: '12ms' },
+    component: ServiceTabPanel,
+  },
+  {
+    id: 'auth-worker',
+    title: 'Auth Worker',
+    icon: 'ShieldAlert',
+    params: { status: 'warning', latency: '84ms' },
+    component: ServiceTabPanel,
+  },
+  {
+    id: 'runtime-logs',
+    title: 'Runtime Logs',
+    icon: 'Terminal',
+    params: { status: 'healthy', latency: '4ms' },
+    component: ServiceTabPanel,
+  },
+];

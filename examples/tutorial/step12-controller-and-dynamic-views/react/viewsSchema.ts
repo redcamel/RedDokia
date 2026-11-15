@@ -1,0 +1,36 @@
+import type { RedDokiaViewSchema } from 'reddokia';
+import EntityDetailPanel from './EntityDetailPanel';
+import InspectorPanel from './InspectorPanel';
+import SpawnerPanel from './SpawnerPanel';
+
+/**
+ * [EN] View registry with the spawner sidebar, parameterized `entity-template` view, and inspector panel.
+ * [KO] 스포너 사이드바, 파라미터화된 `entity-template` 복제 원본 뷰, 인스펙터 패널을 매핑하는 React 뷰 레지스트리입니다.
+ */
+export const step12ViewsSchema: RedDokiaViewSchema[] = [
+  {
+    id: 'spawner',
+    title: 'Entity Spawner',
+    icon: 'PlusCircle',
+    closable: false,
+    component: SpawnerPanel,
+  },
+  {
+    id: 'entity-template',
+    templateId: 'entity-template',
+    title: 'Entity #1 (Default)',
+    icon: 'Box',
+    renamable: true,
+    params: {
+      entityName: 'PlayerRig',
+      hp: 100,
+    },
+    component: EntityDetailPanel,
+  },
+  {
+    id: 'inspector',
+    title: 'Inspector',
+    icon: 'Sliders',
+    component: InspectorPanel,
+  },
+];

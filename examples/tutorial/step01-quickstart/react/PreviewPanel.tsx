@@ -5,7 +5,7 @@
 export default function PreviewPanel() {
   return (
     <div style={{ padding: 20 }}>
-      <h3>Preview Panel ✨</h3>
+      <h3>Preview ✨</h3>
       <p>Drop any tab here to split or merge tabs.</p>
     </div>
   );

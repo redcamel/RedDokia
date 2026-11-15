@@ -1,5 +1,5 @@
 import type { RedDokiaViewSchema } from 'reddokia';
-import WelcomePanel from './WelcomePanel';
+import ExplorerPanel from './ExplorerPanel';
 import PreviewPanel from './PreviewPanel';
 
 /**
@@ -7,6 +7,6 @@ import PreviewPanel from './PreviewPanel';
  * [KO] 각 패널의 고유 `id`, 탭 제목(`title`), 렌더링할 `component`를 등록합니다.
  */
 export const step01ViewsSchema: RedDokiaViewSchema[] = [
-  { id: 'welcome', title: 'Welcome', component: WelcomePanel },
+  { id: 'explorer', title: 'Explorer', component: ExplorerPanel },
   { id: 'preview', title: 'Preview', component: PreviewPanel },
 ];
