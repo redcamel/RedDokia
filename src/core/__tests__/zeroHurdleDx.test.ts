@@ -37,8 +37,8 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
 
   it('supports flat Zone Map shorthand in layout and presets ({ left, center, right, bottom })', () => {
     const schema = expandZoneLayoutShorthand({
-      left: ['explorer'],
-      leftBottom: ['outline'],
+      leftTopEdgeBar: ['explorer'],
+      leftBottomEdgeBar: ['outline'],
       center: ['editor'],
       right: ['inspector'],
       bottom: ['terminal'],
@@ -170,10 +170,14 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
 
   it('supports Unified Zone Schema with 2x2 grid (center omitted), group options, and nested splits (SPEC 137)', () => {
     const grid2x2 = compileLayoutSchema({
-      left: ['nw'],
-      leftBottom: ['sw'],
-      right: ['ne'],
-      rightBottom: ['se'],
+      left: {
+        type: 'col',
+        children: [['nw'], ['sw']],
+      },
+      right: {
+        type: 'col',
+        children: [['ne'], ['se']],
+      },
     });
     expect(grid2x2.children.length).toBe(2);
     expect(grid2x2.children[0].type).toBe('split');
@@ -198,7 +202,7 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     }
   });
 
-  it('resolves semantic zone aliases (left, leftBottom, center, right, rightBottom, bottom, root) in controller operations (SPEC 137)', () => {
+  it('resolves semantic zone aliases (left, center, right, bottom, root) in controller operations (SPEC 137)', () => {
     const store = new RedDokiaStore({
       layout: {
         left: ['nav'],

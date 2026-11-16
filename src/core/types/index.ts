@@ -535,8 +535,8 @@ export type RedDokiaLayoutNodeSchema =
 export type RedDokiaDefaultSlot = EdgeSlot | 'left' | 'right' | 'center';
 
 /**
- * Value accepted for any zone (`left`, `leftBottom`, `center`, `right`, `rightBottom`, `bottom`) in {@link RedDokiaZoneLayoutShorthand}.
- * @ko 영역 스키마({@link RedDokiaZoneLayoutShorthand})의 각 위치(`left`, `leftBottom`, `center`, `right`, `rightBottom`, `bottom`)에 지정할 수 있는 값 타입입니다 (뷰 ID 배열, 그룹 옵션 객체, 또는 중첩 분할 객체).
+ * Value accepted for any zone (`left`, `center`, `right`, `bottom`, `leftTopEdgeBar`, `leftBottomEdgeBar`, `rightTopEdgeBar`, `rightBottomEdgeBar`) in {@link RedDokiaZoneLayoutShorthand}.
+ * @ko 영역 스키마({@link RedDokiaZoneLayoutShorthand})의 각 위치(`left`, `center`, `right`, `bottom`, `leftTopEdgeBar`, `leftBottomEdgeBar`, `rightTopEdgeBar`, `rightBottomEdgeBar`)에 지정할 수 있는 값 타입입니다 (뷰 ID 배열, 그룹 옵션 객체, 또는 중첩 분할 객체).
  */
 export type RedDokiaZoneValue =
   | string[]
@@ -549,16 +549,10 @@ export type RedDokiaZoneValue =
  */
 export interface RedDokiaZoneLayoutShorthand {
   /**
-   * Views or group/split configuration placed in the primary left sidebar (`edgeSlot: 'left-top'`).
-   * @ko 좌측 상단 사이드바(`edgeSlot: 'left-top'`)에 배치할 뷰 ID 배열, 그룹 옵션 객체, 또는 분할 구조.
+   * Views or group/split configuration placed in the left sidebar.
+   * @ko 좌측 사이드바에 배치할 뷰 ID 배열, 그룹 옵션 객체, 또는 분할 구조.
    */
   left?: RedDokiaZoneValue;
-
-  /**
-   * Views or group/split configuration placed in the secondary lower-left sidebar (`edgeSlot: 'left-bottom'`).
-   * @ko 좌측 하단 사이드바(`edgeSlot: 'left-bottom'`)에 배치할 뷰 ID 배열, 그룹 옵션 객체, 또는 분할 구조.
-   */
-  leftBottom?: RedDokiaZoneValue;
 
   /**
    * Views or group/split configuration placed in the central document workspace (`centerStage: true`).
@@ -567,16 +561,10 @@ export interface RedDokiaZoneLayoutShorthand {
   center?: RedDokiaZoneValue;
 
   /**
-   * Views or group/split configuration placed in the primary right sidebar (`edgeSlot: 'right-top'`).
-   * @ko 우측 상단 사이드바(`edgeSlot: 'right-top'`)에 배치할 뷰 ID 배열, 그룹 옵션 객체, 또는 분할 구조.
+   * Views or group/split configuration placed in the right sidebar.
+   * @ko 우측 사이드바에 배치할 뷰 ID 배열, 그룹 옵션 객체, 또는 분할 구조.
    */
   right?: RedDokiaZoneValue;
-
-  /**
-   * Views or group/split configuration placed in the secondary lower-right sidebar (`edgeSlot: 'right-bottom'`).
-   * @ko 우측 하단 사이드바(`edgeSlot: 'right-bottom'`)에 배치할 뷰 ID 배열, 그룹 옵션 객체, 또는 분할 구조.
-   */
-  rightBottom?: RedDokiaZoneValue;
 
   /**
    * Views or group/split configuration placed in the bottom tool panel (`edgeSlot: 'bottom'`).

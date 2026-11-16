@@ -199,8 +199,8 @@ function buildZoneNodeSchema(
 }
 
 /**
- * Expands a flat {@link RedDokiaZoneLayoutShorthand} object (`{ left, leftBottom, center, right, rightBottom, bottom }`) into a standard `RedDokiaSplitSchema` tree.
- * @ko 평면 영역 스키마 객체(`{ left, leftBottom, center, right, rightBottom, bottom }`)를 표준 `RedDokiaSplitSchema` 트리로 확장합니다.
+ * Expands a flat {@link RedDokiaZoneLayoutShorthand} object (`{ left, center, right, bottom, leftTopEdgeBar, leftBottomEdgeBar, rightTopEdgeBar, rightBottomEdgeBar }`) into a standard `RedDokiaSplitSchema` tree.
+ * @ko 평면 영역 스키마 객체(`{ left, center, right, bottom, leftTopEdgeBar, leftBottomEdgeBar, rightTopEdgeBar, rightBottomEdgeBar }`)를 표준 `RedDokiaSplitSchema` 트리로 확장합니다.
  */
 export function expandZoneLayoutShorthand(
   zone: RedDokiaZoneLayoutShorthand
@@ -217,32 +217,17 @@ export function expandZoneLayoutShorthand(
     ...extractZoneViews(rightEdgeBottomSpec),
   ]);
 
-  const leftGridTopSpec = excludeClaimedZoneViews(zone.left, claimedEdgeViews);
-  const leftGridBottomSpec = excludeClaimedZoneViews(
-    zone.leftBottom,
-    claimedEdgeViews
-  );
-  const rightGridTopSpec = excludeClaimedZoneViews(
-    zone.right,
-    claimedEdgeViews
-  );
-  const rightGridBottomSpec = excludeClaimedZoneViews(
-    zone.rightBottom,
-    claimedEdgeViews
-  );
+  const leftGridSpec = excludeClaimedZoneViews(zone.left, claimedEdgeViews);
+  const rightGridSpec = excludeClaimedZoneViews(zone.right, claimedEdgeViews);
 
   const hasLeftEdge =
     hasZoneValueContent(leftEdgeTopSpec) ||
     hasZoneValueContent(leftEdgeBottomSpec);
-  const hasLeftGrid =
-    hasZoneValueContent(leftGridTopSpec) ||
-    hasZoneValueContent(leftGridBottomSpec);
+  const hasLeftGrid = hasZoneValueContent(leftGridSpec);
   const hasRightEdge =
     hasZoneValueContent(rightEdgeTopSpec) ||
     hasZoneValueContent(rightEdgeBottomSpec);
-  const hasRightGrid =
-    hasZoneValueContent(rightGridTopSpec) ||
-    hasZoneValueContent(rightGridBottomSpec);
+  const hasRightGrid = hasZoneValueContent(rightGridSpec);
 
   const hasLeft = hasLeftEdge || hasLeftGrid;
   const hasRight = hasRightEdge || hasRightGrid;
@@ -256,13 +241,11 @@ export function expandZoneLayoutShorthand(
       (omitCenter && !hasLeftGrid ? 500 : 240))
     : 0;
   const leftGridSize = hasLeftGrid
-    ? (extractZoneExplicitSize(leftGridTopSpec) ??
-      extractZoneExplicitSize(leftGridBottomSpec) ??
+    ? (extractZoneExplicitSize(leftGridSpec) ??
       (omitCenter && !hasLeftEdge ? 500 : 240))
     : 0;
   const rightGridSize = hasRightGrid
-    ? (extractZoneExplicitSize(rightGridTopSpec) ??
-      extractZoneExplicitSize(rightGridBottomSpec) ??
+    ? (extractZoneExplicitSize(rightGridSpec) ??
       (omitCenter && !hasRightEdge ? 500 : 240))
     : 0;
   const rightEdgeSize = hasRightEdge
@@ -289,15 +272,17 @@ export function expandZoneLayoutShorthand(
   });
   if (leftEdgeNode) rootChildren.push(leftEdgeNode);
 
-  const leftGridNode = buildSideColumnNode(leftGridTopSpec, leftGridBottomSpec, {
-    splitId: hasLeftEdge ? 'split-left-grid' : 'split-left',
-    topId: hasLeftEdge ? 'group-left' : 'group-left-top',
-    bottomId: hasLeftEdge ? 'group-left-bottom-grid' : 'group-left-bottom',
-    topSlot: hasLeftEdge ? undefined : 'left-top',
-    bottomSlot: hasLeftEdge ? undefined : 'left-bottom',
-    colSize: leftGridSize,
-  });
-  if (leftGridNode) rootChildren.push(leftGridNode);
+  if (hasLeftGrid) {
+    rootChildren.push(
+      buildZoneNodeSchema(leftGridSpec, {
+        id: hasLeftEdge ? 'group-left' : 'group-left-top',
+        role: 'tool',
+        edgeSlot: hasLeftEdge ? undefined : 'left-top',
+        size: leftGridSize,
+        minSize: 120,
+      })
+    );
+  }
 
   if (!omitCenter) {
     rootChildren.push(
@@ -310,21 +295,17 @@ export function expandZoneLayoutShorthand(
     );
   }
 
-  const rightGridNode = buildSideColumnNode(
-    rightGridTopSpec,
-    rightGridBottomSpec,
-    {
-      splitId: hasRightEdge ? 'split-right-grid' : 'split-right',
-      topId: hasRightEdge ? 'group-right' : 'group-right-top',
-      bottomId: hasRightEdge
-        ? 'group-right-bottom-grid'
-        : 'group-right-bottom',
-      topSlot: hasRightEdge ? undefined : 'right-top',
-      bottomSlot: hasRightEdge ? undefined : 'right-bottom',
-      colSize: rightGridSize,
-    }
-  );
-  if (rightGridNode) rootChildren.push(rightGridNode);
+  if (hasRightGrid) {
+    rootChildren.push(
+      buildZoneNodeSchema(rightGridSpec, {
+        id: hasRightEdge ? 'group-right' : 'group-right-top',
+        role: 'tool',
+        edgeSlot: hasRightEdge ? undefined : 'right-top',
+        size: rightGridSize,
+        minSize: 120,
+      })
+    );
+  }
 
   const rightEdgeNode = buildSideColumnNode(
     rightEdgeTopSpec,
@@ -559,8 +540,8 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
 }
 
 /**
- * Resolves a group identifier or zone alias (`'left'`, `'leftBottom'`, `'center'`, `'right'`, `'rightBottom'`, `'bottom'`) to an actual `GroupNode.id` in `root`.
- * @ko 그룹 ID 또는 영역 별칭(`'left'`, `'leftBottom'`, `'center'`, `'right'`, `'rightBottom'`, `'bottom'`)을 트리 내 실제 `GroupNode.id`로 해석합니다.
+ * Resolves a group identifier or zone alias (`'left'`, `'center'`, `'right'`, `'bottom'`, `'leftTopEdgeBar'`, `'leftBottomEdgeBar'`, `'rightTopEdgeBar'`, `'rightBottomEdgeBar'`) to an actual `GroupNode.id` in `root`.
+ * @ko 그룹 ID 또는 영역 별칭(`'left'`, `'center'`, `'right'`, `'bottom'`, `'leftTopEdgeBar'`, `'leftBottomEdgeBar'`, `'rightTopEdgeBar'`, `'rightBottomEdgeBar'`)을 트리 내 실제 `GroupNode.id`로 해석합니다.
  */
 export function resolveGroupIdInTree(
   root: LayoutNode,
@@ -602,21 +583,23 @@ export function resolveGroupIdInTree(
   switch (groupIdOrAlias) {
     case 'left':
     case 'left-top':
+    case 'leftTopEdgeBar':
       return (leftTopGroup as GroupNode | null)?.id ?? allGroups[0]?.id ?? groupIdOrAlias;
-    case 'leftBottom':
     case 'left-bottom':
+    case 'leftBottomEdgeBar':
       return (leftBottomGroup as GroupNode | null)?.id ?? groupIdOrAlias;
     case 'center':
       return (centerGroup as GroupNode | null)?.id ?? allGroups[0]?.id ?? groupIdOrAlias;
     case 'right':
     case 'right-top':
+    case 'rightTopEdgeBar':
       return (
         (rightTopGroup as GroupNode | null)?.id ??
         allGroups[allGroups.length - 1]?.id ??
         groupIdOrAlias
       );
-    case 'rightBottom':
     case 'right-bottom':
+    case 'rightBottomEdgeBar':
       return (rightBottomGroup as GroupNode | null)?.id ?? groupIdOrAlias;
     case 'bottom':
       return (bottomGroup as GroupNode | null)?.id ?? groupIdOrAlias;

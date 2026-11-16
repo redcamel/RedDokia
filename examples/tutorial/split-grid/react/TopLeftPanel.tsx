@@ -1,6 +1,6 @@
 /**
- * [EN] Top-left pane mapped via `left: ['top-left']`.
- * [KO] `left: ['top-left']` 슬롯으로 배치된 좌상단 패널입니다.
+ * [EN] Top-left pane mapped via `left` vertical split (`['top-left']`).
+ * [KO] `left` 수직 분할(`['top-left']`)로 배치된 좌상단 패널입니다.
  */
 export default function TopLeftPanel() {
   return (
@@ -8,7 +8,7 @@ export default function TopLeftPanel() {
       <h3>Top-Left</h3>
       <ul>
         <li>
-          Mapped via <code>left: [&apos;top-left&apos;]</code>
+          Mapped via <code>left.children[0]: [&apos;top-left&apos;]</code>
         </li>
         <li>
           Drag the center <strong>(+)</strong> intersection to resize all 4

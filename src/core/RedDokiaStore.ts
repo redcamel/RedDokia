@@ -125,10 +125,10 @@ export function createDefaultWorkbenchTree(views: RedDokiaViewSchema[]): SplitNo
 
   if (hasExplicitSlot || (hasToolRole && hasNonToolRole)) {
     const left: string[] = [];
-    const leftBottom: string[] = [];
+    const leftBottomEdgeBar: string[] = [];
     const center: string[] = [];
     const right: string[] = [];
-    const rightBottom: string[] = [];
+    const rightBottomEdgeBar: string[] = [];
     const bottom: string[] = [];
 
     for (let i = 0; i < views.length; i++) {
@@ -137,11 +137,11 @@ export function createDefaultWorkbenchTree(views: RedDokiaViewSchema[]): SplitNo
       if (slot === 'left' || slot === 'left-top') {
         left.push(v.id);
       } else if (slot === 'left-bottom') {
-        leftBottom.push(v.id);
+        leftBottomEdgeBar.push(v.id);
       } else if (slot === 'right' || slot === 'right-top') {
         right.push(v.id);
       } else if (slot === 'right-bottom') {
-        rightBottom.push(v.id);
+        rightBottomEdgeBar.push(v.id);
       } else if (slot === 'bottom') {
         bottom.push(v.id);
       } else if (slot === 'center') {
@@ -155,10 +155,10 @@ export function createDefaultWorkbenchTree(views: RedDokiaViewSchema[]): SplitNo
 
     return compileLayoutSchema({
       left,
-      leftBottom,
+      leftBottomEdgeBar,
       center,
       right,
-      rightBottom,
+      rightBottomEdgeBar,
       bottom,
     });
   }
