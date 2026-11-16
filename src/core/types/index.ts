@@ -188,12 +188,6 @@ export interface GroupNode {
   edgeBar?: boolean;
 
   /**
-   * Explicit list of view IDs pinned to the peripheral `EdgeBar` rail for this slot (prevents ad-hoc dragged tabs from polluting the rail).
-   * @ko 이 슬롯의 외곽 `EdgeBar` 레일에 고정 표시할 뷰 ID 목록 (지정 시 일반 탭이 드래그 유입되어도 레일에 추가되지 않음).
-   */
-  edgeBarViews?: string[];
-
-  /**
    * Configures this edge group as a slide-over overlay drawer (`true` also enables `edgeBar`).
    * @ko 이 외곽 그룹을 중앙 영역을 가리지 않는 슬라이드 오버 서랍(Drawer) 모드로 동작시킬지 여부 (`true` 시 `edgeBar`도 자동 활성화).
    */
@@ -402,12 +396,6 @@ export interface RedDokiaGroupSchema {
    * @ko 이 그룹이 속한 방향(`left` 또는 `right`)의 외곽 툴 윈도우 아이콘 레일(`EdgeBar`)을 활성화할지 여부.
    */
   edgeBar?: boolean;
-
-  /**
-   * Explicit list of view IDs pinned to the peripheral `EdgeBar` rail for this slot (prevents ad-hoc dragged tabs from polluting the rail).
-   * @ko 이 슬롯의 외곽 `EdgeBar` 레일에 고정 표시할 뷰 ID 목록 (지정 시 일반 탭이 드래그 유입되어도 레일에 추가되지 않음).
-   */
-  edgeBarViews?: string[];
 
   /**
    * Configures this edge group as a slide-over overlay drawer (`true` also enables `edgeBar`).
