@@ -1,11 +1,12 @@
 import type { RedDokiaLayoutSchema } from 'reddokia';
 
 /**
- * [EN] Pin 3 tool windows (`explorer`, `search`, `git`) to `leftEdgeBar` and `inspector` to `rightEdgeBar`.
- * [KO] `leftEdgeBar`에 3개의 툴 윈도우(`explorer`, `search`, `git`)를, `rightEdgeBar`에 `inspector`를 등록합니다.
+ * [EN] Pin `explorer` & `search` to `leftEdgeBar` (`left-top`), `git` to `leftBottomEdgeBar` (`left-bottom`), and `inspector` to `rightEdgeBar` (`right-top`).
+ * [KO] 좌측 상단(`leftEdgeBar`)에 `explorer`·`search`를, 좌측 하단(`leftBottomEdgeBar`)에 `git`을, 우측(`rightEdgeBar`)에 `inspector`를 등록합니다.
  */
 export const layoutSchema: RedDokiaLayoutSchema = {
-  leftEdgeBar: ['explorer', 'search', 'git'],
+  leftEdgeBar: ['explorer', 'search'],
+  leftBottomEdgeBar: ['git'],
   rightEdgeBar: ['inspector'],
   center: ['editor'],
   bottom: {
