@@ -666,20 +666,7 @@
   }
 }
 
-/* Vanilla Engine (reddokia/vanilla) Shell Aliases */
-.reddokia-root {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  background-color: var(--rd-shell-bg);
-  color: var(--rd-text-main);
-  font-family: var(--rd-font-sans);
-  box-sizing: border-box;
-  position: relative;
-}
-
+/* Main Workspace Container */
 .rd-main-area {
   flex: 1 1 0%;
   display: flex;

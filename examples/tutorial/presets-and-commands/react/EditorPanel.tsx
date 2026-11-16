@@ -31,13 +31,13 @@ export default function EditorPanel({
         </button>
         <button
           type="button"
-          onClick={() => controller.activateView('debugger')}
+          onClick={() => controller.openView('debugger')}
         >
           Focus Debugger
         </button>
         <button
           type="button"
-          onClick={() => controller.activateView('console')}
+          onClick={() => controller.openView('console')}
         >
           Focus Console
         </button>

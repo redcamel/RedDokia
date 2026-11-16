@@ -193,9 +193,6 @@ function createRedDokiaVueComponent(
         },
       };
 
-      const getSlot = (kebab: string, camel?: string) =>
-        slots[kebab] ?? (camel ? slots[camel] : undefined);
-
       const buildOptions = (): RedDokiaOptions => {
         return {
           ...(props as Partial<RedDokiaOptions>),
@@ -205,10 +202,10 @@ function createRedDokiaVueComponent(
           layout: props.layout as RedDokiaLayoutSchema | undefined,
           showTopBar:
             (props.showTopBar as boolean | undefined) ??
-            (getSlot('top-bar-right', 'topBarRight') ? true : undefined),
+            (slots['top-bar-right'] ? true : undefined),
           showStatusBar:
             (props.showStatusBar as boolean | undefined) ??
-            (getSlot('status-bar-right', 'statusBarRight') ? true : undefined),
+            (slots['status-bar-right'] ? true : undefined),
           onReady: (ctrl: RedDokiaController) => {
             Object.assign(exposedTarget, ctrl);
             props.onReady?.(ctrl);
@@ -235,15 +232,12 @@ function createRedDokiaVueComponent(
         if (!el) return;
 
         const engine = new RedDokiaCore(el, buildOptions(), {
-          hasRenderTab: () => Boolean(getSlot('tab')),
+          hasRenderTab: () => Boolean(slots.tab),
           hasRenderGroupHeaderActions: () =>
-            Boolean(getSlot('group-header-actions', 'groupHeaderActions')),
-          hasRenderTopBarRight: () =>
-            Boolean(getSlot('top-bar-right', 'topBarRight')),
-          hasRenderStatusBarRight: () =>
-            Boolean(getSlot('status-bar-right', 'statusBarRight')),
-          hasRenderEmptyContents: () =>
-            Boolean(getSlot('empty-contents', 'emptyContents')),
+            Boolean(slots['group-header-actions']),
+          hasRenderTopBarRight: () => Boolean(slots['top-bar-right']),
+          hasRenderStatusBarRight: () => Boolean(slots['status-bar-right']),
+          hasRenderEmptyContents: () => Boolean(slots['empty-contents']),
           mountDynamicComponent: (comp, containerEl, ctx) => {
             if (typeof comp === 'function' && !isVueComponentDefinition(comp)) {
               return (comp as RedDokiaViewMountHandler)(containerEl, ctx);
@@ -340,7 +334,7 @@ function createRedDokiaVueComponent(
 
         const engine = engineRef.value;
         if (engine) {
-          const tabSlot = getSlot('tab');
+          const tabSlot = slots.tab;
           if (tabSlot) {
             for (const { key, hostEl, props: tabProps } of engine
               .getCustomTabSlots()
@@ -355,10 +349,7 @@ function createRedDokiaVueComponent(
             }
           }
 
-          const headerSlot = getSlot(
-            'group-header-actions',
-            'groupHeaderActions'
-          );
+          const headerSlot = slots['group-header-actions'];
           if (headerSlot) {
             for (const { groupId, hostEl, props: headerProps } of engine
               .getCustomHeaderSlots()
@@ -373,7 +364,7 @@ function createRedDokiaVueComponent(
             }
           }
 
-          const topRightSlot = getSlot('top-bar-right', 'topBarRight');
+          const topRightSlot = slots['top-bar-right'];
           if (topRightSlot) {
             const topRightEl = engine.getCustomTopBarRightElement();
             if (topRightEl) {
@@ -387,10 +378,7 @@ function createRedDokiaVueComponent(
             }
           }
 
-          const statusRightSlot = getSlot(
-            'status-bar-right',
-            'statusBarRight'
-          );
+          const statusRightSlot = slots['status-bar-right'];
           if (statusRightSlot) {
             const statusRightEl = engine.getCustomStatusBarRightElement();
             if (statusRightEl) {
@@ -404,7 +392,7 @@ function createRedDokiaVueComponent(
             }
           }
 
-          const emptyContentsSlot = getSlot('empty-contents', 'emptyContents');
+          const emptyContentsSlot = slots['empty-contents'];
           if (emptyContentsSlot) {
             for (const [groupId, hostEl] of engine
               .getCustomEmptyContentsSlots()

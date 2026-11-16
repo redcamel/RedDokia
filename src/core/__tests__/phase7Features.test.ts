@@ -103,7 +103,7 @@ describe('Phase 7 Critical Architecture & Zero-Defect Audit Fixes', () => {
 
       const baseState: RedDokiaLayoutState = {
         themeId: 'dark',
-        edgeBars: { left: true, right: true, bottom: true },
+        edgeBars: { left: true, right: true },
         statusBarVisible: true,
         activeGroupId: 'grp_center',
         maximizedGroupId: null,
@@ -317,7 +317,7 @@ describe('Phase 7 Critical Architecture & Zero-Defect Audit Fixes', () => {
       const state: RedDokiaLayoutState = {
         version: '1',
         themeId: 'dark',
-        edgeBars: { left: true, right: true, bottom: true },
+        edgeBars: { left: true, right: true },
         statusBarVisible: true,
         activeGroupId: 'grp_center',
         maximizedGroupId: null,

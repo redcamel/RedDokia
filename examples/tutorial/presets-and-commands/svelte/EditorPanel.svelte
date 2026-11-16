@@ -25,10 +25,10 @@
     <button type="button" onclick={() => controller.openCommandPalette()}>
       Command Palette (Ctrl+K)
     </button>
-    <button type="button" onclick={() => controller.activateView('debugger')}>
+    <button type="button" onclick={() => controller.openView('debugger')}>
       Focus Debugger
     </button>
-    <button type="button" onclick={() => controller.activateView('console')}>
+    <button type="button" onclick={() => controller.openView('console')}>
       Focus Console
     </button>
     <button type="button" onclick={() => controller.resetLayout()}>

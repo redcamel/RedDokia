@@ -47,7 +47,7 @@ export class PopoutWindowDom {
     const activeIds = new Set<string>();
 
     for (let i = 0; i < popoutWindows.length; i++) {
-      const p = popoutsItem(popoutWindows[i]);
+      const p = popoutWindows[i];
       const popId = p.id || p.viewId;
       activeIds.add(popId);
       this.#syncSinglePopout(popId, p);
@@ -130,12 +130,10 @@ export class PopoutWindowDom {
       headerEl.className = 'rd-popout__header';
 
       const titleWrapEl = doc.createElement('div');
-      titleWrapEl.className =
-        'rd-popout__title-wrap rd-popout__title-wrap--tabs';
+      titleWrapEl.className = 'rd-popout__title-wrap';
 
       const popoutPill = doc.createElement('span');
-      popoutPill.className =
-        'rd-mode-pill rd-popout__badge rd-popout__badge--tabs';
+      popoutPill.className = 'rd-mode-pill rd-popout__badge';
       popoutPill.textContent = 'POP-OUT';
       titleWrapEl.appendChild(popoutPill);
 
@@ -211,7 +209,7 @@ export class PopoutWindowDom {
       tabDiv.tabIndex = isAct ? 0 : -1;
       tabDiv.className = [
         'rd-tab',
-        isAct ? 'rd-tab--active active' : '',
+        isAct ? 'active' : '',
         spec?.pinned ? 'pinned' : '',
         spec?.preview ? 'preview' : '',
       ]
@@ -220,15 +218,11 @@ export class PopoutWindowDom {
 
       const iconName =
         typeof spec?.icon === 'string' && spec.icon ? spec.icon : 'AppWindow';
-      const svg = createSvgIconElement(
-        iconName,
-        'rd-tab__icon rd-tab-svg-icon',
-        doc
-      );
+      const svg = createSvgIconElement(iconName, 'rd-tab__icon', doc);
       if (svg) tabDiv.appendChild(svg);
 
       const titleSpan = doc.createElement('span');
-      titleSpan.className = `rd-tab__title rd-tab-title${
+      titleSpan.className = `rd-tab__title${
         spec?.preview ? ' rd-tab__title--preview' : ''
       }`;
       titleSpan.textContent = spec?.title || vid;
@@ -243,7 +237,7 @@ export class PopoutWindowDom {
 
       if (spec?.dirty) {
         const dirtyDot = doc.createElement('span');
-        dirtyDot.className = 'rd-tab-dirty-dot';
+        dirtyDot.className = 'rd-tab__dirty-dot';
         dirtyDot.title = 'Unsaved changes';
         tabDiv.appendChild(dirtyDot);
       }
@@ -256,13 +250,9 @@ export class PopoutWindowDom {
       if (viewsList.length > 1) {
         const recallTabBtn = doc.createElement('button');
         recallTabBtn.type = 'button';
-        recallTabBtn.className = 'rd-tab__btn rd-tab-close';
+        recallTabBtn.className = 'rd-tab__btn rd-tab__btn--close';
         recallTabBtn.title = localeStrings.dockBackToMainWindow;
-        const xSvg = createSvgIconElement(
-          'X',
-          'rd-icon-xs rd-tab-close-svg',
-          doc
-        );
+        const xSvg = createSvgIconElement('X', 'rd-icon-xs', doc);
         if (xSvg) recallTabBtn.appendChild(xSvg);
         recallTabBtn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -347,8 +337,4 @@ export class PopoutWindowDom {
     }
     this.#entries.clear();
   }
-}
-
-function popoutsItem(p: RedDokiaPopoutWindow): RedDokiaPopoutWindow {
-  return p;
 }

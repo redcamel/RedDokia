@@ -29,10 +29,10 @@ const EditorPanel: RedDokiaViewMountHandler = (
     controller.openCommandPalette();
   });
   container.querySelector('[data-debug]')!.addEventListener('click', () => {
-    controller.activateView('debugger');
+    controller.openView('debugger');
   });
   container.querySelector('[data-console]')!.addEventListener('click', () => {
-    controller.activateView('console');
+    controller.openView('console');
   });
   container.querySelector('[data-reset]')!.addEventListener('click', () => {
     controller.resetLayout();

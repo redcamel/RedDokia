@@ -289,12 +289,7 @@ export class RedDokia implements RedDokiaInstance {
       },
       customIconBridge
     );
-    this.#statusBarDom = new StatusBarDom(
-      this.store,
-      this.rootElement,
-      customIconBridge,
-      this.#dragManager
-    );
+    this.#statusBarDom = new StatusBarDom(this.store, this.rootElement);
     this.#popoutWindowDom = new PopoutWindowDom(
       this.store,
       getOrCreateHost,

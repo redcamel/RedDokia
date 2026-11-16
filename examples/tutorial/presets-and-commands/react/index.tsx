@@ -25,7 +25,7 @@ export default function App() {
         shortcut: 'Alt+P',
         icon: RedDokiaIcons.Zap,
         action: () => {
-          controllerRef.current?.activateView('debugger');
+          controllerRef.current?.openView('debugger');
           setLastCmd('Profiler Captured');
         },
       },
@@ -35,7 +35,7 @@ export default function App() {
         category: 'Build',
         icon: RedDokiaIcons.Terminal,
         action: () => {
-          controllerRef.current?.activateView('console');
+          controllerRef.current?.openView('console');
           setLastCmd('Console Focused');
         },
       },

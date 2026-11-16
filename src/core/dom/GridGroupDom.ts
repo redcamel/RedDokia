@@ -448,11 +448,7 @@ export class GridGroupDom {
 
       tabDiv.ondragstart = (e) => e.preventDefault();
       tabDiv.onpointerdown = (e) => {
-        if (
-          (e.target as HTMLElement).closest(
-            '.rd-tab-close, .rd-tab__btn, input'
-          )
-        ) {
+        if ((e.target as HTMLElement).closest('.rd-tab__btn, input')) {
           return;
         }
         if (!isActive || !isFocused) {
@@ -477,11 +473,7 @@ export class GridGroupDom {
       };
 
       tabDiv.ondblclick = (e) => {
-        if (
-          (e.target as HTMLElement).closest(
-            '.rd-tab-close, .rd-tab__btn, input'
-          )
-        ) {
+        if ((e.target as HTMLElement).closest('.rd-tab__btn, input')) {
           return;
         }
         e.stopPropagation();
@@ -605,7 +597,7 @@ export class GridGroupDom {
         controller: this.#store.controller,
       };
 
-      const existingInput = tabDiv.querySelector('.rd-tab-rename-input');
+      const existingInput = tabDiv.querySelector('.rd-tab__rename-input');
       const tabSlotFn =
         !hasCustomRenderTab &&
         typeof this.#store.options.renderTab === 'function'
@@ -801,7 +793,7 @@ export class GridGroupDom {
     const iconCleanup = renderIconIntoDom(
       tabDiv,
       icon,
-      'rd-tab-svg-icon rd-tab__icon',
+      'rd-tab__icon',
       this.#customIconBridge
     );
     if (iconCleanup) this.#iconCleanups.push(iconCleanup);
@@ -809,7 +801,7 @@ export class GridGroupDom {
     if (isRenamingThis && this.#store.renamingTab) {
       const input = document.createElement('input');
       input.type = 'text';
-      input.className = 'rd-tab-rename-input rd-tab__rename-input';
+      input.className = 'rd-tab__rename-input';
       input.value = this.#store.renamingTab.value;
       input.addEventListener('pointerdown', (e) => e.stopPropagation());
       input.addEventListener('click', (e) => e.stopPropagation());
@@ -840,7 +832,7 @@ export class GridGroupDom {
       }, 0);
     } else {
       const titleSpan = document.createElement('span');
-      titleSpan.className = `rd-tab-title rd-tab__title${
+      titleSpan.className = `rd-tab__title${
         preview ? ' rd-tab__title--preview' : ''
       }`;
       titleSpan.textContent = title;
@@ -871,12 +863,12 @@ export class GridGroupDom {
       if (isClosable) {
         const dirtyBtn = document.createElement('button');
         dirtyBtn.type = 'button';
-        dirtyBtn.className = 'rd-tab-close rd-tab__btn rd-tab__btn--dirty';
+        dirtyBtn.className = 'rd-tab__btn rd-tab__btn--dirty';
         dirtyBtn.title =
           localeStrings.dirtyClosableTooltip ||
           '저장되지 않은 변경사항 (클릭하여 닫기)';
         const dot = document.createElement('span');
-        dot.className = 'rd-tab-dirty-dot rd-tab__dirty-dot';
+        dot.className = 'rd-tab__dirty-dot';
         dirtyBtn.appendChild(dot);
         const xSvg = createSvgIconElement('X', 'rd-tab__dirty-close-icon');
         if (xSvg) dirtyBtn.appendChild(xSvg);
@@ -890,16 +882,16 @@ export class GridGroupDom {
         dotWrap.className = 'rd-tab__btn';
         dotWrap.title = localeStrings.dirtyTooltip || '저장되지 않은 변경사항';
         const dot = document.createElement('span');
-        dot.className = 'rd-tab-dirty-dot rd-tab__dirty-dot';
+        dot.className = 'rd-tab__dirty-dot';
         dotWrap.appendChild(dot);
         tabDiv.appendChild(dotWrap);
       }
     } else if (isClosable) {
       const closeBtn = document.createElement('button');
       closeBtn.type = 'button';
-      closeBtn.className = 'rd-tab-close rd-tab__btn rd-tab__btn--close';
+      closeBtn.className = 'rd-tab__btn rd-tab__btn--close';
       closeBtn.title = localeStrings.closeTabTooltip;
-      const xSvg = createSvgIconElement('X', 'rd-tab-close-svg rd-icon-sm');
+      const xSvg = createSvgIconElement('X', 'rd-icon-sm');
       if (xSvg) closeBtn.appendChild(xSvg);
       closeBtn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -1002,7 +994,7 @@ export class GridGroupDom {
           }
           if (v.dirty) {
             const dot = document.createElement('span');
-            dot.className = 'rd-tab-dirty-dot';
+            dot.className = 'rd-tab__dirty-dot';
             lbl.appendChild(dot);
           }
           itemBtn.appendChild(lbl);
@@ -1095,8 +1087,7 @@ export class GridGroupDom {
       actionsWrapEl.appendChild(lockBadge);
     }
 
-    const { edgeDrawerSlots, edgeBars, statusBarVisible } =
-      this.#store.layoutState;
+    const { edgeDrawerSlots, edgeBars } = this.#store.layoutState;
     const isDrawerSlot = Boolean(edgeSlot && edgeDrawerSlots?.[edgeSlot]);
     const hasTopBar = this.#store.isTopBarEnabled();
     const canRestoreCollapsedEdge = Boolean(
@@ -1104,9 +1095,7 @@ export class GridGroupDom {
         (((edgeSlot.startsWith('left') || edgeSlot === 'bottom-left') &&
           (edgeBars.left || hasTopBar)) ||
           ((edgeSlot.startsWith('right') || edgeSlot === 'bottom-right') &&
-            (edgeBars.right || hasTopBar)) ||
-          (edgeSlot.startsWith('bottom') &&
-            (edgeBars.bottom || statusBarVisible || hasTopBar)))
+            (edgeBars.right || hasTopBar)))
     );
 
     if (edgeSlot && (showGroupHeaderActions || isDrawerSlot)) {

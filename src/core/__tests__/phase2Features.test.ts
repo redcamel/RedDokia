@@ -100,7 +100,7 @@ describe('& Phase-2 Features', () => {
     const state: RedDokiaLayoutState = {
       version: '1',
       themeId: 'dark',
-      edgeBars: { left: true, right: true, bottom: true },
+      edgeBars: { left: true, right: true },
       edgeDrawerSlots: { 'left-top': true },
       statusBarVisible: true,
       activeGroupId: 'group-editor-1',

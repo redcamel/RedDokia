@@ -123,8 +123,7 @@ export function isStructuralLayoutChange(
   if (prev.maximizedGroupId !== next.maximizedGroupId) return true;
   if (
     prev.edgeBars.left !== next.edgeBars.left ||
-    prev.edgeBars.right !== next.edgeBars.right ||
-    prev.edgeBars.bottom !== next.edgeBars.bottom
+    prev.edgeBars.right !== next.edgeBars.right
   ) {
     return true;
   }

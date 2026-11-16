@@ -20,14 +20,14 @@ const customCommands: RedDokiaCommandItem[] = [
     category: 'Diagnostics',
     shortcut: 'Alt+P',
     icon: RedDokiaIcons.Zap,
-    action: () => controllerRef?.activateView('debugger'),
+    action: () => controllerRef?.openView('debugger'),
   },
   {
     id: 'cmd-clear-build-log',
     label: 'Focus Build Console',
     category: 'Build',
     icon: RedDokiaIcons.Terminal,
-    action: () => controllerRef?.activateView('console'),
+    action: () => controllerRef?.openView('console'),
   },
 ];
 

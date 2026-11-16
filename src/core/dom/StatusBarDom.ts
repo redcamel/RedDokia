@@ -1,11 +1,7 @@
 import { createSvgIconElement } from '../icons/svgRegistry';
 import type { RedDokiaPopoutWindow, RedDokiaViewSchema } from '../types';
 import type { RedDokiaStore } from '../RedDokiaStore';
-import type { DockDragManager } from '../interactions/DockDragManager';
-import {
-  type CustomIconBridge,
-  invokeDomSlotHandler,
-} from './domUtils';
+import { invokeDomSlotHandler } from './domUtils';
 
 /**
  * Formats the display label for a pop-out window chip in the status bar, appending `(+N)` when the pop-out hosts multiple tabs.
@@ -41,12 +37,7 @@ export class StatusBarDom {
   #customSlotUpdate: ((ctrl: RedDokiaStore['controller']) => void) | null =
     null;
 
-  constructor(
-    store: RedDokiaStore,
-    rootEl: HTMLElement,
-    _customIconBridge?: CustomIconBridge,
-    _dragManager?: DockDragManager
-  ) {
+  constructor(store: RedDokiaStore, rootEl: HTMLElement) {
     this.#store = store;
     this.#rootEl = rootEl;
   }

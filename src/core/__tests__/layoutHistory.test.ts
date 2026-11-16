@@ -28,7 +28,7 @@ function createBaseState(): RedDokiaLayoutState {
   return {
     version: '1',
     themeId: 'dark',
-    edgeBars: { left: true, right: true, bottom: true },
+    edgeBars: { left: true, right: true },
     statusBarVisible: true,
     activeGroupId: 'group-editor-1',
     maximizedGroupId: null,

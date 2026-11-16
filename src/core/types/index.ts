@@ -1161,8 +1161,8 @@ export interface RedDokiaViewSchema<TParams = Record<string, any>> {
   defaultRole?: GroupRole;
 
   /**
-   * Preferred initial zone or edge slot (`'left'`, `'right'`, `'bottom'`, `'center'`, or any `EdgeSlot`) when `layout` is omitted.
-   * @ko `layout` 생략 시 이 뷰가 자동으로 배치될 기본 영역 또는 엣지 슬롯 (`'left'`, `'right'`, `'bottom'`, `'center'` 또는 `EdgeSlot`).
+   * Preferred initial zone or edge slot (`'contents'` or any `EdgeSlot`) when `layout` is omitted.
+   * @ko `layout` 생략 시 이 뷰가 자동으로 배치될 기본 영역 또는 엣지 슬롯 (`'contents'` 또는 `EdgeSlot`).
    */
   defaultSlot?: RedDokiaDefaultSlot;
 
@@ -1408,13 +1408,12 @@ export interface RedDokiaLayoutState {
   themeId: string;
 
   /**
-   * Visibility flags for the peripheral left, right, and bottom edge bars.
-   * @ko 좌·우·하단 외곽 엣지 바의 표시 상태 플래그.
+   * Visibility flags for the peripheral left and right edge bars.
+   * @ko 좌·우 외곽 엣지 바의 표시 상태 플래그.
    */
   edgeBars: {
     left: boolean;
     right: boolean;
-    bottom: boolean;
   };
 
   /**
@@ -1491,12 +1490,11 @@ export interface RedDokiaSerializedSnapshot {
 
   /**
    * Persisted edge-bar visibility state.
-   * @ko 저장된 좌·우·하단 엣지 바 표시 여부.
+   * @ko 저장된 좌·우 엣지 바 표시 여부.
    */
   edgeBars: {
     left: boolean;
     right: boolean;
-    bottom: boolean;
   };
 
   /**
@@ -1899,12 +1897,6 @@ export interface RedDokiaController {
    * @ko 지정한 그룹(생략 시 활성 그룹) 내의 닫기 가능한 모든 탭을 닫습니다.
    */
   closeAllViews: (groupId?: string) => void;
-
-  /**
-   * Brings an open view tab to the foreground and focuses its host group.
-   * @ko 열려 있는 뷰 탭을 전면 활성화하고 호스트 그룹으로 포커스를 이동합니다.
-   */
-  activateView: (viewId: string) => void;
 
   /**
    * Splits `groupId` along `direction` (`'horizontal'` = right, `'vertical'` = down), moving or duplicating its active tab.

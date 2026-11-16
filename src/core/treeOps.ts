@@ -590,14 +590,8 @@ export function resolveGroupIdInTree(
   if (exactMatch) return groupIdOrAlias;
 
   switch (groupIdOrAlias) {
-    case 'left-top':
     case 'leftTopEdgeBar':
-      return (
-        (leftTopEdgeBarGroup as GroupNode | null)?.id ??
-        allGroups[0]?.id ??
-        groupIdOrAlias
-      );
-    case 'left-bottom':
+      return (leftTopEdgeBarGroup as GroupNode | null)?.id ?? groupIdOrAlias;
     case 'leftBottomEdgeBar':
       return (leftBottomEdgeBarGroup as GroupNode | null)?.id ?? groupIdOrAlias;
     case 'contents':
@@ -606,30 +600,14 @@ export function resolveGroupIdInTree(
         allGroups[0]?.id ??
         groupIdOrAlias
       );
-    case 'right-top':
     case 'rightTopEdgeBar':
-      return (
-        (rightTopEdgeBarGroup as GroupNode | null)?.id ??
-        allGroups[allGroups.length - 1]?.id ??
-        groupIdOrAlias
-      );
-    case 'right-bottom':
+      return (rightTopEdgeBarGroup as GroupNode | null)?.id ?? groupIdOrAlias;
     case 'rightBottomEdgeBar':
       return (rightBottomEdgeBarGroup as GroupNode | null)?.id ?? groupIdOrAlias;
-    case 'bottom-left':
     case 'bottomLeftEdgeBar':
-      return (
-        (bottomLeftEdgeBarGroup as GroupNode | null)?.id ??
-        (bottomRightEdgeBarGroup as GroupNode | null)?.id ??
-        groupIdOrAlias
-      );
-    case 'bottom-right':
+      return (bottomLeftEdgeBarGroup as GroupNode | null)?.id ?? groupIdOrAlias;
     case 'bottomRightEdgeBar':
-      return (
-        (bottomRightEdgeBarGroup as GroupNode | null)?.id ??
-        (bottomLeftEdgeBarGroup as GroupNode | null)?.id ??
-        groupIdOrAlias
-      );
+      return (bottomRightEdgeBarGroup as GroupNode | null)?.id ?? groupIdOrAlias;
     default:
       return groupIdOrAlias;
   }
@@ -827,7 +805,7 @@ export function createFallbackContentsTree(): SplitNode {
     size: 1000,
     children: [
       {
-        id: 'split-center',
+        id: 'split-contents',
         type: 'split',
         orientation: 'vertical',
         size: 1000,
@@ -976,7 +954,7 @@ export function normalizeTree(
   }
 
   const isProtectedSplit =
-    node.id === 'split-center' ||
+    node.id === 'split-contents' ||
     Boolean(node.isContentsStage);
 
   const nextChildren: LayoutNode[] = [];
@@ -1676,7 +1654,7 @@ function insertRootEdgeGroupInTree(
       const middleSize =
         middle.reduce((sum, n) => sum + (n.size || 500), 0) || 760;
       const wrappedMiddle: SplitNode = {
-        id: createUniqueTreeId('split-center'),
+        id: createUniqueTreeId('split-contents'),
         type: 'split',
         orientation: 'vertical',
         size: middleSize,

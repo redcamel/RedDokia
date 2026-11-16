@@ -345,12 +345,14 @@ export function parseAndReconcileSnapshot(
           parsed.themeId ||
           existingState?.themeId ||
           defaultThemeId,
-        edgeBars: parsed.edgeBars ||
-          existingState?.edgeBars || {
-            left: true,
-            right: true,
-            bottom: true
-          },
+        edgeBars: {
+          left: Boolean(
+            parsed.edgeBars?.left ?? existingState?.edgeBars?.left ?? true
+          ),
+          right: Boolean(
+            parsed.edgeBars?.right ?? existingState?.edgeBars?.right ?? true
+          )
+        },
         edgeDrawerSlots:
           parsed.edgeDrawerSlots && typeof parsed.edgeDrawerSlots === 'object'
             ? { ...parsed.edgeDrawerSlots }

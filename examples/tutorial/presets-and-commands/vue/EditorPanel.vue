@@ -26,10 +26,10 @@ defineProps<RedDokiaViewRenderProps>();
       <button type="button" @click="controller.openCommandPalette()">
         Command Palette (Ctrl+K)
       </button>
-      <button type="button" @click="controller.activateView('debugger')">
+      <button type="button" @click="controller.openView('debugger')">
         Focus Debugger
       </button>
-      <button type="button" @click="controller.activateView('console')">
+      <button type="button" @click="controller.openView('console')">
         Focus Console
       </button>
       <button type="button" @click="controller.resetLayout()">
