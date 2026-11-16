@@ -1,6 +1,6 @@
 <!--
-  [EN] Bottom-right pane mapped via `right` vertical split (`['bottom-right']`).
-  [KO] `right` 수직 분할(`['bottom-right']`)로 배치된 우하단 패널입니다.
+  [EN] Right pane mapped via `right` horizontal split (`type: 'row'`, `['bottom-right']`).
+  [KO] `right` 수평 분할(`type: 'row'`, `['bottom-right']`)로 배치된 우측 패널입니다.
 -->
 <div style="padding: 20px">
   <h3>Bottom-Right</h3>

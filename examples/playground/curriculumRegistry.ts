@@ -286,10 +286,10 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Multi-Split Grid — 2×2 Layout & Center (+) 4-Way Resize',
     },
     summary: {
-      ko: "left와 right에 { type: 'col', children: [...] } 중첩 분할을 선언해 2×2 4분할 그리드를 구성합니다.\n정중앙 십자(+) 교차점을 드래그해 4개 패널을 동시에 조절하거나, 구분선 더블클릭으로 50:50 균등 분할합니다.",
-      en: "Declare { type: 'col', children: [...] } inside left and right to form a 2×2 4-pane grid.\nDrag the center (+) intersection to resize all 4 panes at once, or double-click any divider to equalize 50:50.",
+      ko: "left에는 { type: 'col', children: [...] }(수직 분할), right에는 { type: 'row', children: [...] }(수평 분할) 중첩 분할을 선언해 다중 분할 그리드를 구성합니다.\n각 구분선을 드래그해 비율을 조절하거나, 구분선 더블클릭으로 50:50 균등 분할합니다.",
+      en: "Declare { type: 'col', children: [...] } in left (vertical split) and { type: 'row', children: [...] } in right (horizontal split) to form a multi-split grid.\nDrag any divider to resize or double-click any divider to equalize 50:50.",
     },
-    apiTags: ["type: 'col'", 'children', 'left', 'right'],
+    apiTags: ["type: 'col'", "type: 'row'", 'children', 'left / right'],
     keywords: [
       'split',
       'grid',
