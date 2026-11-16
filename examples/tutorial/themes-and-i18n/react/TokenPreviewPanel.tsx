@@ -12,7 +12,7 @@ const TOKEN_ITEMS = [
  * [EN] Live CSS Design Token inspector displaying active theme variables (`--rd-*`) with visual swatches.
  * [KO] 현재 활성 테마의 주요 CSS 디자인 토큰(`--rd-*`)을 실시간 컬러 스와치로 보여주는 프리뷰 패널입니다.
  */
-export function TokenPreviewPanel({ layoutState }: RedDokiaViewRenderProps) {
+export default function TokenPreviewPanel({ layoutState }: RedDokiaViewRenderProps) {
   return (
     <div
       style={{

@@ -7,7 +7,7 @@ import { viewsSchema } from './viewsSchema';
  * [EN] Combines an external `<header>` toolbar (`ref`) with runtime parameterized tab spawning (`openView` + `templateId`).
  * [KO] 외부 `<header>` 툴바(`ref`) 제어와 런타임 동적 파라미터 탭 생성(`openView` + `templateId`)을 함께 시연합니다.
  */
-export function sExample() {
+export default function App() {
   const dockRef = useRef<RedDokiaController>(null);
   const [extSeq, setExtSeq] = useState(2);
 
@@ -69,4 +69,3 @@ export function sExample() {
   );
 }
 
-export default sExample;

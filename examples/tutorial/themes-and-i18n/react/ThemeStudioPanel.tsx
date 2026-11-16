@@ -4,7 +4,7 @@ import type { RedDokiaViewRenderProps } from 'reddokia/react';
  * [EN] Interactive control center for runtime theme switching (`setTheme`) and i18n locale switching (`setLocale`).
  * [KO] 런타임 테마 전환(`setTheme`)과 다국어 로케일 전환(`setLocale`)을 제어하는 스튜디오 패널입니다.
  */
-export function ThemeStudioPanel({
+export default function ThemeStudioPanel({
   layoutState,
   controller,
 }: RedDokiaViewRenderProps) {

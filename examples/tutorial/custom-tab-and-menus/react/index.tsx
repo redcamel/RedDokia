@@ -52,7 +52,7 @@ function getStatusDotStyle(status?: string): React.CSSProperties {
  * [EN] Mounts the Custom Tab Renderer (`renderTab`), Group Header Actions (`renderGroupHeaderActions`), and Tab Context Menu (`getTabContextMenuItems`) workspace in React.
  * [KO] React 환경에서 커스텀 탭 렌더러(`renderTab`), 그룹 헤더 버튼(`renderGroupHeaderActions`), 탭 우클릭 메뉴(`getTabContextMenuItems`)가 결합된 워크스페이스를 렌더링합니다.
  */
-export function sExample() {
+export default function App() {
   const seqRef = useRef(1);
 
   return (
@@ -130,4 +130,3 @@ export function sExample() {
   );
 }
 
-export default sExample;

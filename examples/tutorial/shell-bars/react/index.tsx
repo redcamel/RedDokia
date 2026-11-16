@@ -7,7 +7,7 @@ import { viewsSchema } from './viewsSchema';
  * [EN] Mounts the workbench shell with TopBar, StatusBar, and custom right slots in React.
  * [KO] React 환경에서 내장 TopBar·StatusBar 및 우측 커스텀 액션 슬롯(`renderTopBarRight`, `renderStatusBarRight`)을 갖춘 워크벤치 쉘을 렌더링합니다.
  */
-export function sExample() {
+export default function App() {
   const [deploys, setDeploys] = useState(1);
 
   return (
@@ -36,4 +36,3 @@ export function sExample() {
   );
 }
 
-export default sExample;

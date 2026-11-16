@@ -1,10 +1,10 @@
-import type { RedDokiaViewSchema } from 'reddokia/react';
-import { ThemeStudioPanel } from './ThemeStudioPanel';
-import { TokenPreviewPanel } from './TokenPreviewPanel';
+import type { RedDokiaViewSchema } from 'reddokia';
+import ThemeStudioPanel from './ThemeStudioPanel';
+import TokenPreviewPanel from './TokenPreviewPanel';
 
 /**
- * [EN] View definitions for Step 17 (Themes & i18n Localization).
- * [KO] Step 17 (테마 & 다국어 설정) 튜토리얼 뷰 스키마 정의입니다.
+ * [EN] View definitions for Themes & i18n Localization.
+ * [KO] 테마 & 다국어 설정 튜토리얼 뷰 스키마 정의입니다.
  */
 export const viewsSchema: RedDokiaViewSchema[] = [
   {

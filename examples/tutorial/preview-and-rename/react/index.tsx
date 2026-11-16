@@ -7,7 +7,7 @@ import { viewsSchema } from './viewsSchema';
  * [EN] Mounts the Italic Preview Tab (`preview: true`) & Inline Tab Rename (`renamable: true`, `F2`) workspace in React.
  * [KO] React 환경에서 이탤릭 프리뷰 탭(`preview: true`) 승격 및 인라인 탭 이름 변경(`renamable: true`, `F2`) 워크스페이스를 렌더링합니다.
  */
-export function eExample() {
+export default function App() {
   const [lastRenamed, setLastRenamed] = useState<string>(
     'Press F2 on a focused tab or click Rename below'
   );
@@ -32,4 +32,3 @@ export function eExample() {
   );
 }
 
-export default eExample;

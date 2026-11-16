@@ -6,7 +6,7 @@ import { viewsSchema } from './viewsSchema';
  * [EN] Built-in themes (`dark` / `light`), `customTheme` CSS token overrides, and `locale` / `localeStrings` i18n configuration.
  * [KO] 내장 테마(`dark` / `light`), `customTheme` 디자인 토큰 오버라이드 및 `locale` / `localeStrings` 다국어 설정 예제입니다.
  */
-export function nExample() {
+export default function App() {
   return (
     <div style={{ width: '100%', height: '100vh' }}>
       <RedDokia
@@ -28,4 +28,3 @@ export function nExample() {
   );
 }
 
-export default nExample;

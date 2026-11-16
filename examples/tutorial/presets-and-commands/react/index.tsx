@@ -11,7 +11,7 @@ import { viewsSchema } from './viewsSchema';
  * [EN] Mounts the Layout Presets and Command Palette (`Ctrl+K`) workspace in React.
  * [KO] React 환경에서 레이아웃 프리셋(`presets`)과 커맨드 팔레트(`Ctrl+K`) 워크스페이스를 렌더링합니다.
  */
-export function presetsAndCommandsExample() {
+export default function App() {
   const controllerRef = useRef<RedDokiaController | null>(null);
   const [lastCmd, setLastCmd] = useState<string>('Ready');
 
@@ -60,4 +60,3 @@ export function presetsAndCommandsExample() {
   );
 }
 
-export default presetsAndCommandsExample;

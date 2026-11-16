@@ -13,7 +13,7 @@ interface PendingCloseRequest {
  * [EN] Mounts the Async Close Guard (`onBeforeCloseView`) workspace with a custom confirmation modal in React.
  * [KO] React 환경에서 커스텀 비동기 확인 모달이 연결된 탭 닫기 보호(`onBeforeCloseView`) 워크스페이스를 렌더링합니다.
  */
-export function dExample() {
+export default function App() {
   const [pending, setPending] = useState<PendingCloseRequest | null>(null);
 
   // [EN] Return a Promise<boolean> that resolves when the user clicks Cancel or Discard & Close
@@ -96,4 +96,3 @@ export function dExample() {
   );
 }
 
-export default dExample;
