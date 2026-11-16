@@ -316,7 +316,7 @@ export function hitTestDockTarget(
       const g = groupRects[gId];
       if (Boolean(g.drawer) !== matchDrawer) continue;
       if (g.collapsed || g.width <= 1 || g.height <= 1) continue;
-      if (g.node.locked) continue;
+      if (g.node.locked || g.node.edgeBar) continue;
 
       if (
         localX >= g.left &&

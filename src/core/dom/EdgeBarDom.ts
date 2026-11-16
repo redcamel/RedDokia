@@ -1,6 +1,5 @@
 import type { EdgeSlot, GroupNode } from '../types';
 import type { RedDokiaStore } from '../RedDokiaStore';
-import type { DockDragManager } from '../interactions/DockDragManager';
 import { type CustomIconBridge, renderIconIntoDom } from './domUtils';
 
 /**
@@ -13,7 +12,6 @@ export class EdgeBarDom {
   private store: RedDokiaStore;
   private parentEl: HTMLElement;
   private customIconBridge?: CustomIconBridge;
-  private dragManager?: DockDragManager;
   private asideEl: HTMLElement | null = null;
   private iconCleanups: Array<() => void> = [];
 
@@ -22,13 +20,12 @@ export class EdgeBarDom {
     store: RedDokiaStore,
     parentEl: HTMLElement,
     customIconBridge?: CustomIconBridge,
-    dragManager?: DockDragManager
+    _dragManager?: unknown
   ) {
     this.side = side;
     this.store = store;
     this.parentEl = parentEl;
     this.customIconBridge = customIconBridge;
-    this.dragManager = dragManager;
   }
 
   public sync(anchorBefore?: Node | null): void {
@@ -170,11 +167,6 @@ export class EdgeBarDom {
           btn.appendChild(badgeSpan);
         }
 
-        btn.addEventListener('pointerdown', (e) => {
-          if (e.button === 0 && this.dragManager) {
-            this.dragManager.startDockDragSession(e, 'tab', vid, groupNode.id);
-          }
-        });
         btn.addEventListener('click', () => {
           this.store.activateTabInEdgeSlot(slot, vid);
         });

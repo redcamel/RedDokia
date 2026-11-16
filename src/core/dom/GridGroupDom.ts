@@ -268,8 +268,20 @@ export class GridGroupDom {
 
     const localeStrings = this.store.getLocaleStrings();
     const viewsMap = this.store.getViewsMap();
+    const groupEdgeSlot = gRect.node.edgeSlot;
+    const isEdgeBarManagedSlot = Boolean(
+      groupEdgeSlot &&
+        ((groupEdgeSlot.startsWith('left') &&
+          this.store.layoutState.edgeBars.left) ||
+          (groupEdgeSlot.startsWith('right') &&
+            this.store.layoutState.edgeBars.right))
+    );
+    const isEdgeBarGroup =
+      Boolean(gRect.node.edgeBar || gRect.node.drawer) ||
+      isDrawer ||
+      isEdgeBarManagedSlot;
 
-    if (!isLocked && gRect.node.views.length > 0) {
+    if (!isLocked && !isEdgeBarGroup && gRect.node.views.length > 0) {
       const gripBtn = document.createElement('button');
       gripBtn.type = 'button';
       gripBtn.className = 'rd-group-drag-grip';
@@ -318,17 +330,9 @@ export class GridGroupDom {
       activeTabIdsInGroup.add(vid);
 
       const isActive = activeVid === vid;
-      const edgeSlotForTab = gRect.node.edgeSlot;
-      const isEdgeBarManagedSlot = Boolean(
-        edgeSlotForTab &&
-          ((edgeSlotForTab.startsWith('left') &&
-            this.store.layoutState.edgeBars.left) ||
-            (edgeSlotForTab.startsWith('right') &&
-              this.store.layoutState.edgeBars.right))
-      );
       const isClosable =
         !viewSpec.pinned &&
-        (isEdgeBarManagedSlot
+        (isEdgeBarGroup
           ? viewSpec.closable === true
           : viewSpec.closable !== false);
       const isRenamingThis =
@@ -340,6 +344,7 @@ export class GridGroupDom {
         tabDiv = document.createElement('div');
         entry.tabElements.set(vid, tabDiv);
       }
+      tabDiv.style.cursor = isLocked || isEdgeBarGroup ? 'pointer' : '';
       tabDiv.setAttribute('role', 'tab');
       tabDiv.setAttribute('aria-selected', String(isActive));
       tabDiv.setAttribute('aria-controls', `rd-tabpanel-${vid}`);
@@ -384,7 +389,7 @@ export class GridGroupDom {
         if (!isActive || !isFocused) {
           activateThisTab();
         }
-        if (!isLocked) {
+        if (!isLocked && !isEdgeBarManagedSlot && !isEdgeBarGroup) {
           this.dragManager.startDockDragSession(e, 'tab', vid, groupId);
         }
       };
@@ -1034,7 +1039,7 @@ export class GridGroupDom {
     }
 
     if (showGroupHeaderActions) {
-      if (!isLocked && gRect.node.activeViewId) {
+      if (!isLocked && !gRect.node.edgeBar && gRect.node.activeViewId) {
         const activeId = gRect.node.activeViewId;
         entry.actionsWrapEl.appendChild(
           this.createActionBtn(

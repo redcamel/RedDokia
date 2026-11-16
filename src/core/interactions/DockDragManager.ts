@@ -13,7 +13,7 @@ import {
   reorderGroupViewInTree,
   swapGroupsInTree,
 } from '../treeOps';
-import type { DockHitTarget, EdgeSlot } from '../types';
+import type { DockHitTarget } from '../types';
 import {
   findGroupByIdInTree,
   type RedDokiaStore,
@@ -148,24 +148,13 @@ export class DockDragManager {
     const localY = this.curY - gridBounds.top;
     const geometry = this.store.solveGeometry();
 
-    let hoveredEdgeSlot: EdgeSlot | null = null;
-    const elUnder =
-      typeof document !== 'undefined' && document.elementFromPoint
-        ? (document.elementFromPoint(this.curX, this.curY) as HTMLElement | null)
-        : null;
-    const slotBtn = elUnder?.closest('[data-edge-slot]') as HTMLElement | null;
-    if (slotBtn) {
-      hoveredEdgeSlot =
-        (slotBtn.getAttribute('data-edge-slot') as EdgeSlot) || null;
-    }
-
     const hitTarget = hitTestDockTarget(
       localX,
       localY,
       this.store.containerSize.width,
       this.store.containerSize.height,
       geometry.groupRects,
-      hoveredEdgeSlot,
+      null,
       this.hitBuffer,
       this.store.layoutState.floatingGroups || [],
       this.sourceGroupId,

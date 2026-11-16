@@ -68,15 +68,28 @@ export function buildTabContextMenuItems(
 
   const allGroups = store.getAllGroups();
   const gridGroup = allGroups.find((g) => g.id === groupId) || null;
-  const isGroupLocked = Boolean(gridGroup?.locked);
+  const edgeSlot = gridGroup?.edgeSlot;
+  const isEdgeBarManaged = Boolean(
+    edgeSlot &&
+      ((edgeSlot.startsWith('left') && store.layoutState.edgeBars.left) ||
+        (edgeSlot.startsWith('right') && store.layoutState.edgeBars.right))
+  );
+  const isGroupLocked = Boolean(
+    gridGroup?.locked ||
+      gridGroup?.edgeBar ||
+      gridGroup?.drawer ||
+      isEdgeBarManaged
+  );
   const groupViewsCount = floatingHost
     ? floatingHost.views.length
     : gridGroup
       ? gridGroup.views.length
       : 1;
   const isClosable =
-    targetViewSpec?.closable !== false && !targetViewSpec?.pinned;
-  const edgeSlot = gridGroup?.edgeSlot;
+    !targetViewSpec?.pinned &&
+    (isEdgeBarManaged || gridGroup?.edgeBar || gridGroup?.drawer
+      ? targetViewSpec?.closable === true
+      : targetViewSpec?.closable !== false);
   const isDrawerMode = edgeSlot
     ? Boolean(store.layoutState.edgeDrawerSlots?.[edgeSlot])
     : false;
