@@ -11,9 +11,10 @@ export * from './themes';
 export * from './locales';
 export {
   REDDOKIA_SVG_ICONS,
-  REDDOKIA_VIEW_ICON_NAMES,
+  RedDokiaIcons,
   createSvgIconElement,
   isValidViewIconValue,
+  type RedDokiaIconName,
   type RedDokiaSvgChildNode,
 } from './icons/svgRegistry';
 export {

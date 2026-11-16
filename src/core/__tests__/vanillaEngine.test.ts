@@ -3,16 +3,17 @@ import {
   createSvgIconElement,
   isValidViewIconValue,
   REDDOKIA_SVG_ICONS,
-  REDDOKIA_VIEW_ICON_NAMES,
+  RedDokiaIcons,
 } from '../icons/svgRegistry';
 import { RedDokia } from '../../index';
 import { RedDokiaStore } from '../RedDokiaStore';
 
 describe('Universal Vanilla Engine & Headless Store (reddokia)', () => {
-  it('provides all 74 vector icons (57 public view icons + 17 chrome icons) in REDDOKIA_SVG_ICONS with zero external icon dependency', () => {
-    expect(REDDOKIA_VIEW_ICON_NAMES.length).toBeGreaterThanOrEqual(57);
+  it('provides all 74 vector icons in RedDokiaIcons and REDDOKIA_SVG_ICONS with zero external icon dependency', () => {
+    const iconNames = Object.values(RedDokiaIcons);
+    expect(iconNames.length).toBeGreaterThanOrEqual(74);
     expect(Object.keys(REDDOKIA_SVG_ICONS).length).toBeGreaterThanOrEqual(74);
-    for (const name of REDDOKIA_VIEW_ICON_NAMES) {
+    for (const name of iconNames) {
       const def = REDDOKIA_SVG_ICONS[name];
       expect(def).toBeDefined();
       expect(Array.isArray(def)).toBe(true);

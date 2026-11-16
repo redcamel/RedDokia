@@ -11,7 +11,6 @@ export * from './types';
 export * from './themes';
 export * from './locales';
 export {
-  REDDOKIA_VIEW_ICON_NAMES,
   RedDokiaIcons,
   type RedDokiaIconName,
 } from './icons/svgRegistry';

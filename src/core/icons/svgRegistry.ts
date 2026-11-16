@@ -12,13 +12,6 @@
 export type RedDokiaSvgChildNode = readonly [tag: string, attrs: Readonly<Record<string, string>>];
 
 /**
- * Public built-in view icon names.
- *
- * @ko 기본 제공되는 공개 뷰 아이콘 이름 목록입니다.
- */
-export const REDDOKIA_VIEW_ICON_NAMES = ["Activity","AlertCircle","AppWindow","ArrowRightToLine","BarChart2","Bell","BookOpen","Bot","Box","Bug","Check","CheckCircle2","ChevronDown","ChevronRight","ChevronUp","Clock","Code2","Columns","Command","Compass","Cpu","Database","ExternalLink","Eye","FileCode","FileText","Filter","Flame","FolderTree","Frame","Gauge","GitBranch","Globe","GripVertical","History","Image","Layers","Layout","ListTree","Lock","Maximize2","MessageSquare","Minimize2","Minus","Monitor","Package","Palette","PanelBottom","PanelLeft","PanelRight","Pencil","Pin","PinOff","Play","Puzzle","Redo2","RotateCcw","Rows","Search","Server","Settings","Shield","Sliders","Sparkles","Table","Terminal","Trash2","Undo2","Unlock","Wand2","Wrench","X","XCircle","Zap"] as const;
-
-/**
  * Strongly-typed constant map of all built-in RedDokia SVG icon names.
  * Use `RedDokiaIcons.FolderTree`, `RedDokiaIcons.Terminal`, etc. in `viewsSchema`, `commands`, and context menus for full IDE autocomplete and type safety.
  *
