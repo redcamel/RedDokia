@@ -134,51 +134,67 @@ function buildZoneNodeSchema(
     minSize?: number;
   }
 ): RedDokiaLayoutNodeSchema {
+  const {
+    id: defId,
+    role: defRole,
+    edgeSlot: defEdgeSlot,
+    contentsStage: defContentsStage,
+    size: defSize,
+    minSize: defMinSize
+  } = defaults;
+
   if (!spec || Array.isArray(spec)) {
     const views = Array.isArray(spec) ? spec.slice() : [];
     return {
       type: 'group',
-      id: defaults.id,
-      role: defaults.role,
-      edgeSlot: defaults.edgeSlot,
-      contentsStage: defaults.contentsStage,
-      size: defaults.size,
-      minSize: defaults.minSize,
+      id: defId,
+      role: defRole,
+      edgeSlot: defEdgeSlot,
+      contentsStage: defContentsStage,
+      size: defSize,
+      minSize: defMinSize,
       views,
       activeViewId: views[0] || null,
     };
   }
 
   if ('children' in spec && Array.isArray(spec.children)) {
+    const { id, size, minSize, contentsStage } = spec;
     return {
       ...spec,
-      id: spec.id ?? defaults.id,
-      size: spec.size ?? defaults.size,
-      minSize: spec.minSize ?? defaults.minSize,
+      id: id ?? defId,
+      size: size ?? defSize,
+      minSize: minSize ?? defMinSize,
       contentsStage:
-        spec.contentsStage !== undefined
-          ? spec.contentsStage
-          : defaults.contentsStage,
+        contentsStage !== undefined ? contentsStage : defContentsStage,
     };
   }
 
   const g = spec as RedDokiaGroupSchema;
-  const views = Array.isArray(g.views) ? g.views.slice() : [];
+  const {
+    id,
+    role,
+    edgeSlot,
+    contentsStage,
+    size,
+    minSize,
+    views: rawViews,
+    activeViewId
+  } = g;
+  const views = Array.isArray(rawViews) ? rawViews.slice() : [];
   return {
     ...g,
     type: 'group',
-    id: g.id ?? defaults.id,
-    role: g.role ?? defaults.role,
-    edgeSlot: g.edgeSlot !== undefined ? g.edgeSlot : defaults.edgeSlot,
+    id: id ?? defId,
+    role: role ?? defRole,
+    edgeSlot: edgeSlot !== undefined ? edgeSlot : defEdgeSlot,
     contentsStage:
-      g.contentsStage !== undefined ? g.contentsStage : defaults.contentsStage,
-    size: g.size ?? defaults.size,
-    minSize: g.minSize ?? defaults.minSize,
+      contentsStage !== undefined ? contentsStage : defContentsStage,
+    size: size ?? defSize,
+    minSize: minSize ?? defMinSize,
     views,
     activeViewId:
-      g.activeViewId !== undefined
-        ? g.activeViewId
-        : views[0] || null,
+      activeViewId !== undefined ? activeViewId : views[0] || null,
   };
 }
 
@@ -242,12 +258,21 @@ function buildBottomRowNode(
 export function expandZoneLayoutShorthand(
   zone: RedDokiaZoneLayoutShorthand
 ): RedDokiaSplitSchema {
-  const leftEdgeTopSpec = toEdgeBarSpec(zone.leftTopEdgeBar);
-  const leftEdgeBottomSpec = toEdgeBarSpec(zone.leftBottomEdgeBar);
-  const rightEdgeTopSpec = toEdgeBarSpec(zone.rightTopEdgeBar);
-  const rightEdgeBottomSpec = toEdgeBarSpec(zone.rightBottomEdgeBar);
-  const bottomLeftEdgeSpec = toEdgeBarSpec(zone.bottomLeftEdgeBar);
-  const bottomRightEdgeSpec = toEdgeBarSpec(zone.bottomRightEdgeBar);
+  const {
+    leftTopEdgeBar,
+    leftBottomEdgeBar,
+    rightTopEdgeBar,
+    rightBottomEdgeBar,
+    bottomLeftEdgeBar,
+    bottomRightEdgeBar,
+    contents
+  } = zone;
+  const leftEdgeTopSpec = toEdgeBarSpec(leftTopEdgeBar);
+  const leftEdgeBottomSpec = toEdgeBarSpec(leftBottomEdgeBar);
+  const rightEdgeTopSpec = toEdgeBarSpec(rightTopEdgeBar);
+  const rightEdgeBottomSpec = toEdgeBarSpec(rightBottomEdgeBar);
+  const bottomLeftEdgeSpec = toEdgeBarSpec(bottomLeftEdgeBar);
+  const bottomRightEdgeSpec = toEdgeBarSpec(bottomRightEdgeBar);
 
   const hasLeftEdge =
     hasZoneValueContent(leftEdgeTopSpec) ||
@@ -259,7 +284,7 @@ export function expandZoneLayoutShorthand(
     hasZoneValueContent(bottomLeftEdgeSpec) ||
     hasZoneValueContent(bottomRightEdgeSpec);
   const hasAnyEdgeZone = hasLeftEdge || hasRightEdge || hasBottom;
-  const omitContents = zone.contents === undefined && hasAnyEdgeZone;
+  const omitContents = contents === undefined && hasAnyEdgeZone;
 
   const leftEdgeSize = hasLeftEdge
     ? (extractZoneExplicitSize(leftEdgeTopSpec) ??
@@ -273,7 +298,7 @@ export function expandZoneLayoutShorthand(
     : 0;
 
   const totalSideSize = leftEdgeSize + rightEdgeSize;
-  const explicitContentsSize = extractZoneExplicitSize(zone.contents);
+  const explicitContentsSize = extractZoneExplicitSize(contents);
   const contentsSize =
     explicitContentsSize ?? Math.max(200, 1000 - totalSideSize);
 
@@ -291,7 +316,7 @@ export function expandZoneLayoutShorthand(
 
   if (!omitContents) {
     rootChildren.push(
-      buildZoneNodeSchema(zone.contents, {
+      buildZoneNodeSchema(contents, {
         id: 'group-editor-1',
         role: 'document',
         contentsStage: true,
@@ -624,19 +649,21 @@ export function resolveGroupIdInTree(
  */
 export function cloneLayoutTree<T extends LayoutNode>(node: T): T {
   if (node.type === 'group') {
+    const { constraints, views } = node;
     return {
       ...node,
-      constraints: node.constraints ? { ...node.constraints } : undefined,
-      views: node.views.slice()
+      constraints: constraints ? { ...constraints } : undefined,
+      views: views.slice()
     } as T;
   }
-  const clonedChildren: LayoutNode[] = new Array(node.children.length);
-  for (let i = 0; i < node.children.length; i++) {
-    clonedChildren[i] = cloneLayoutTree(node.children[i]);
+  const { constraints, children } = node;
+  const clonedChildren: LayoutNode[] = new Array(children.length);
+  for (let i = 0; i < children.length; i++) {
+    clonedChildren[i] = cloneLayoutTree(children[i]);
   }
   return {
     ...node,
-    constraints: node.constraints ? { ...node.constraints } : undefined,
+    constraints: constraints ? { ...constraints } : undefined,
     children: clonedChildren
   } as T;
 }
@@ -2792,14 +2819,22 @@ export function findAdjacentGroupId(
   direction: 'left' | 'right' | 'up' | 'down'
 ): string | null {
   const current = groupRects[currentGroupId];
-  if (!current || current.collapsed || current.width <= 1 || current.height <= 1) {
+  if (!current) return null;
+  const {
+    collapsed: curCollapsed,
+    width: curW,
+    height: curH,
+    left: curLeft,
+    top: curTop
+  } = current;
+  if (curCollapsed || curW <= 1 || curH <= 1) {
     return null;
   }
 
-  const curCenterX = current.left + current.width * 0.5;
-  const curCenterY = current.top + current.height * 0.5;
-  const curRight = current.left + current.width;
-  const curBottom = current.top + current.height;
+  const curCenterX = curLeft + curW * 0.5;
+  const curCenterY = curTop + curH * 0.5;
+  const curRight = curLeft + curW;
+  const curBottom = curTop + curH;
 
   let bestId: string | null = null;
   let bestScore = Infinity;
@@ -2807,41 +2842,49 @@ export function findAdjacentGroupId(
   for (const id in groupRects) {
     if (id === currentGroupId) continue;
     const cand = groupRects[id];
-    if (!cand || cand.collapsed || cand.width <= 1 || cand.height <= 1) {
+    if (!cand) continue;
+    const {
+      collapsed: candCollapsed,
+      width: candW,
+      height: candH,
+      left: candLeft,
+      top: candTop
+    } = cand;
+    if (candCollapsed || candW <= 1 || candH <= 1) {
       continue;
     }
 
-    const candCenterX = cand.left + cand.width * 0.5;
-    const candCenterY = cand.top + cand.height * 0.5;
-    const candRight = cand.left + cand.width;
-    const candBottom = cand.top + cand.height;
+    const candCenterX = candLeft + candW * 0.5;
+    const candCenterY = candTop + candH * 0.5;
+    const candRight = candLeft + candW;
+    const candBottom = candTop + candH;
 
     let primaryDist = 0;
     let crossDist = 0;
 
     if (direction === 'left') {
       if (candCenterX >= curCenterX - 1) continue;
-      primaryDist = Math.max(0, current.left - candRight);
+      primaryDist = Math.max(0, curLeft - candRight);
       const overlapY =
-        Math.min(curBottom, candBottom) - Math.max(current.top, cand.top);
+        Math.min(curBottom, candBottom) - Math.max(curTop, candTop);
       crossDist = overlapY > 0 ? 0 : Math.abs(curCenterY - candCenterY);
     } else if (direction === 'right') {
       if (candCenterX <= curCenterX + 1) continue;
-      primaryDist = Math.max(0, cand.left - curRight);
+      primaryDist = Math.max(0, candLeft - curRight);
       const overlapY =
-        Math.min(curBottom, candBottom) - Math.max(current.top, cand.top);
+        Math.min(curBottom, candBottom) - Math.max(curTop, candTop);
       crossDist = overlapY > 0 ? 0 : Math.abs(curCenterY - candCenterY);
     } else if (direction === 'up') {
       if (candCenterY >= curCenterY - 1) continue;
-      primaryDist = Math.max(0, current.top - candBottom);
+      primaryDist = Math.max(0, curTop - candBottom);
       const overlapX =
-        Math.min(curRight, candRight) - Math.max(current.left, cand.left);
+        Math.min(curRight, candRight) - Math.max(curLeft, candLeft);
       crossDist = overlapX > 0 ? 0 : Math.abs(curCenterX - candCenterX);
     } else {
       if (candCenterY <= curCenterY + 1) continue;
-      primaryDist = Math.max(0, cand.top - curBottom);
+      primaryDist = Math.max(0, candTop - curBottom);
       const overlapX =
-        Math.min(curRight, candRight) - Math.max(current.left, cand.left);
+        Math.min(curRight, candRight) - Math.max(curLeft, candLeft);
       crossDist = overlapX > 0 ? 0 : Math.abs(curCenterX - candCenterX);
     }
 

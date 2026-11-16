@@ -127,12 +127,13 @@ export function prepareSashAxisSession(
   viewsMap?: Record<string, RedDokiaViewSchema>,
   edgeDrawerSlots?: Partial<Record<EdgeSlot, boolean>>
 ): PreparedSashAxisSession | null {
-  const targetSplit = findSplitById(workingTree, sash.splitId);
+  const { splitId, orientation: sashOrientation, beforeId, afterId } = sash;
+  const targetSplit = findSplitById(workingTree, splitId);
   if (!targetSplit) return null;
 
-  const isHoriz = sash.orientation === 'horizontal';
+  const isHoriz = sashOrientation === 'horizontal';
   const slotOffset = axisSlot * MAX_CASCADE_CHILDREN;
-  const children = targetSplit.children;
+  const { children, orientation: splitOrientation } = targetSplit;
   const childCount = Math.min(children.length, MAX_CASCADE_CHILDREN);
 
   let beforeIdx = -1;
@@ -142,31 +143,32 @@ export function prepareSashAxisSession(
 
   for (let i = 0; i < childCount; i++) {
     const c = children[i];
-    if (c.id === sash.beforeId) beforeIdx = i;
-    else if (c.id === sash.afterId) afterIdx = i;
+    const { id: childId, size: childSize, constraints } = c;
+    if (childId === beforeId) beforeIdx = i;
+    else if (childId === afterId) afterIdx = i;
 
     const collapsed = isSubtreeCollapsed(c, edgeDrawerSlots);
     const idx = slotOffset + i;
     _sashActiveMask[idx] = collapsed ? 0 : 1;
-    const rect = nodeRects[c.id];
-    const px = (rect ? (isHoriz ? rect.width : rect.height) : 0) || c.size || 220;
+    const rect = nodeRects[childId];
+    const px = (rect ? (isHoriz ? rect.width : rect.height) : 0) || childSize || 220;
     _sashInitialPx[idx] = collapsed ? 0 : px;
     _sashNextPx[idx] = _sashInitialPx[idx];
     _sashMinPx[idx] = getEffectiveMinSize(
       c,
-      targetSplit.orientation,
+      splitOrientation,
       viewsMap,
       edgeDrawerSlots
     );
     _sashMaxPx[idx] = getEffectiveMaxSize(
       c,
-      targetSplit.orientation,
+      splitOrientation,
       viewsMap,
       edgeDrawerSlots
     );
 
-    if (!collapsed && !c.constraints?.fixed) {
-      flexActiveRawSum += Math.max(1, c.size || 100);
+    if (!collapsed && !constraints?.fixed) {
+      flexActiveRawSum += Math.max(1, childSize || 100);
       flexActivePxSum += px;
     }
   }
@@ -178,13 +180,14 @@ export function prepareSashAxisSession(
       : 1;
   for (let i = 0; i < childCount; i++) {
     const c = children[i];
+    const { cachedSize, size, constraints } = c;
     const idx = slotOffset + i;
     if (_sashActiveMask[idx] === 1) {
       c.size = _sashInitialPx[idx];
-    } else if (!c.constraints?.fixed && scaleFactor > 1.2) {
+    } else if (!constraints?.fixed && scaleFactor > 1.2) {
       const minPx = _sashMinPx[idx];
       const maxPx = _sashMaxPx[idx];
-      const rawCollapsed = c.cachedSize || c.size || 20;
+      const rawCollapsed = cachedSize || size || 20;
       const scaledPx = Math.max(
         minPx,
         Math.min(maxPx, Math.round(rawCollapsed * scaleFactor))

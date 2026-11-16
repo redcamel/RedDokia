@@ -116,8 +116,30 @@ export function applyThemeCssVars(
   theme: RedDokiaTheme,
   inlineStyle?: Partial<CSSStyleDeclaration> | Record<string, unknown>
 ): void {
-  rootEl.setAttribute('data-reddokia-theme', theme.id);
-  rootEl.style.setProperty('--rd-island-gap', `${theme.islandGap}px`);
+  const {
+    id,
+    islandGap,
+    shellBg,
+    toolbarBg,
+    stripeBg,
+    groupHeaderBg,
+    editorBg,
+    panelBg,
+    border,
+    accent,
+    accentTeal,
+    textMain,
+    textMuted,
+    tabActiveBg,
+    islandRadius,
+    fontSans,
+    fontMono,
+    colorWarning,
+    colorSuccess,
+    colorDanger,
+  } = theme;
+  rootEl.setAttribute('data-reddokia-theme', id);
+  rootEl.style.setProperty('--rd-island-gap', `${islandGap}px`);
 
   const setOrRemove = (prop: string, val?: string) => {
     if (val) {
@@ -127,24 +149,24 @@ export function applyThemeCssVars(
     }
   };
 
-  setOrRemove('--rd-shell-bg', theme.shellBg);
-  setOrRemove('--rd-toolbar-bg', theme.toolbarBg);
-  setOrRemove('--rd-stripe-bg', theme.stripeBg);
-  setOrRemove('--rd-group-header-bg', theme.groupHeaderBg);
-  setOrRemove('--rd-editor-bg', theme.editorBg);
-  setOrRemove('--rd-panel-bg', theme.panelBg);
-  setOrRemove('--rd-border', theme.border);
-  setOrRemove('--rd-accent', theme.accent);
-  setOrRemove('--rd-accent-teal', theme.accentTeal);
-  setOrRemove('--rd-text-main', theme.textMain);
-  setOrRemove('--rd-text-muted', theme.textMuted);
-  setOrRemove('--rd-tab-active-bg', theme.tabActiveBg);
-  setOrRemove('--rd-island-radius', theme.islandRadius);
-  setOrRemove('--rd-font-sans', theme.fontSans);
-  setOrRemove('--rd-font-mono', theme.fontMono);
-  setOrRemove('--rd-color-warning', theme.colorWarning);
-  setOrRemove('--rd-color-success', theme.colorSuccess);
-  setOrRemove('--rd-color-danger', theme.colorDanger);
+  setOrRemove('--rd-shell-bg', shellBg);
+  setOrRemove('--rd-toolbar-bg', toolbarBg);
+  setOrRemove('--rd-stripe-bg', stripeBg);
+  setOrRemove('--rd-group-header-bg', groupHeaderBg);
+  setOrRemove('--rd-editor-bg', editorBg);
+  setOrRemove('--rd-panel-bg', panelBg);
+  setOrRemove('--rd-border', border);
+  setOrRemove('--rd-accent', accent);
+  setOrRemove('--rd-accent-teal', accentTeal);
+  setOrRemove('--rd-text-main', textMain);
+  setOrRemove('--rd-text-muted', textMuted);
+  setOrRemove('--rd-tab-active-bg', tabActiveBg);
+  setOrRemove('--rd-island-radius', islandRadius);
+  setOrRemove('--rd-font-sans', fontSans);
+  setOrRemove('--rd-font-mono', fontMono);
+  setOrRemove('--rd-color-warning', colorWarning);
+  setOrRemove('--rd-color-success', colorSuccess);
+  setOrRemove('--rd-color-danger', colorDanger);
 
   if (inlineStyle) {
     for (const [k, v] of Object.entries(inlineStyle)) {

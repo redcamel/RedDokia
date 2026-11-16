@@ -10,20 +10,19 @@ export function buildWorkbenchCommands(
   store: RedDokiaStore,
   onStartKeyboardResizeSash: () => void
 ): RedDokiaCommandItem[] {
+  const { options, controller, commandQuery } = store;
+  const { presets, commands } = options;
   const localeStrings = store.getLocaleStrings();
   const views = store.getNormalizedViewsList();
   const themes = store.getThemes();
-  const presets = store.options.presets;
-  const commands = store.options.commands;
-  const controller = store.controller;
 
   const builtIn: RedDokiaCommandItem[] = [
-    ...views.map((v) => ({
-      id: `open-view:${v.id}`,
-      label: `${localeStrings.cmdOpenViewPrefix || '뷰 열기 / 이동:'} ${v.title}`,
+    ...views.map(({ id, title, icon }) => ({
+      id: `open-view:${id}`,
+      label: `${localeStrings.cmdOpenViewPrefix || '뷰 열기 / 이동:'} ${title}`,
       category: 'View',
-      icon: v.icon,
-      action: () => controller.openView(v.id),
+      icon,
+      action: () => controller.openView(id),
     })),
     {
       id: 'focus:mru-view',
@@ -239,19 +238,19 @@ export function buildWorkbenchCommands(
       icon: 'Redo2',
       action: () => controller.redoLayout(),
     },
-    ...themes.map((t) => ({
-      id: `theme:${t.id}`,
-      label: `${localeStrings.cmdThemePrefix || '테마 변경:'} ${t.label}`,
+    ...themes.map(({ id, label }) => ({
+      id: `theme:${id}`,
+      label: `${localeStrings.cmdThemePrefix || '테마 변경:'} ${label}`,
       category: 'Theme',
       icon: 'Palette',
-      action: () => controller.setTheme(t.id),
+      action: () => controller.setTheme(id),
     })),
-    ...(presets || []).map((p) => ({
-      id: `preset:${p.id}`,
-      label: `${localeStrings.cmdPresetPrefix || '레이아웃 프리셋:'} ${p.label}`,
+    ...(presets || []).map(({ id, label, icon }) => ({
+      id: `preset:${id}`,
+      label: `${localeStrings.cmdPresetPrefix || '레이아웃 프리셋:'} ${label}`,
       category: 'Preset',
-      icon: p.icon || 'Layout',
-      action: () => store.applyPreset(p.id),
+      icon: icon || 'Layout',
+      action: () => store.applyPreset(id),
     })),
     {
       id: 'layout:export-json',
@@ -281,12 +280,12 @@ export function buildWorkbenchCommands(
     ...(commands || []),
   ];
 
-  const q = store.commandQuery.trim().toLowerCase();
+  const q = commandQuery.trim().toLowerCase();
   if (!q) return builtIn;
   return builtIn.filter(
-    (c) =>
-      c.label.toLowerCase().includes(q) ||
-      (c.category && c.category.toLowerCase().includes(q)) ||
-      c.id.toLowerCase().includes(q)
+    ({ label, category, id }) =>
+      label.toLowerCase().includes(q) ||
+      (category && category.toLowerCase().includes(q)) ||
+      id.toLowerCase().includes(q)
   );
 }

@@ -3,7 +3,6 @@ import type {
   DockZone,
   EdgeSlot,
   GroupGeometry,
-  Rect,
   RedDokiaFloatingGroup
 } from './types';
 import { TAB_HEADER_HEIGHT } from './geometrySolver';
@@ -126,6 +125,7 @@ export function hitTestDockTarget(
   isEdgeBarDrag = false
 ): DockHitTarget {
   const out = resetHitBuffer(targetBuffer);
+  const { previewRect } = out;
 
   if (forceTearOffFloat && !isEdgeBarDrag) {
     return writeTearOffFloatPreview(
@@ -141,40 +141,40 @@ export function hitTestDockTarget(
     out.kind = 'edge-slot';
     out.edgeSlot = edgeHoverSlot;
     if (edgeHoverSlot === 'left-top') {
-      out.previewRect.top = 0;
-      out.previewRect.left = 0;
-      out.previewRect.width = Math.min(260, Math.round(containerWidth * 0.25));
-      out.previewRect.height = Math.round(containerHeight * 0.5);
+      previewRect.top = 0;
+      previewRect.left = 0;
+      previewRect.width = Math.min(260, Math.round(containerWidth * 0.25));
+      previewRect.height = Math.round(containerHeight * 0.5);
     } else if (edgeHoverSlot === 'left-bottom') {
-      out.previewRect.top = Math.round(containerHeight * 0.5);
-      out.previewRect.left = 0;
-      out.previewRect.width = Math.min(260, Math.round(containerWidth * 0.25));
-      out.previewRect.height = Math.round(containerHeight * 0.5);
+      previewRect.top = Math.round(containerHeight * 0.5);
+      previewRect.left = 0;
+      previewRect.width = Math.min(260, Math.round(containerWidth * 0.25));
+      previewRect.height = Math.round(containerHeight * 0.5);
     } else if (edgeHoverSlot === 'right-top') {
       const w = Math.min(260, Math.round(containerWidth * 0.25));
-      out.previewRect.top = 0;
-      out.previewRect.left = containerWidth - w;
-      out.previewRect.width = w;
-      out.previewRect.height = Math.round(containerHeight * 0.5);
+      previewRect.top = 0;
+      previewRect.left = containerWidth - w;
+      previewRect.width = w;
+      previewRect.height = Math.round(containerHeight * 0.5);
     } else if (edgeHoverSlot === 'right-bottom') {
       const w = Math.min(260, Math.round(containerWidth * 0.25));
-      out.previewRect.top = Math.round(containerHeight * 0.5);
-      out.previewRect.left = containerWidth - w;
-      out.previewRect.width = w;
-      out.previewRect.height = Math.round(containerHeight * 0.5);
+      previewRect.top = Math.round(containerHeight * 0.5);
+      previewRect.left = containerWidth - w;
+      previewRect.width = w;
+      previewRect.height = Math.round(containerHeight * 0.5);
     } else if (edgeHoverSlot === 'bottom-left') {
       const h = Math.min(220, Math.round(containerHeight * 0.32));
-      out.previewRect.top = containerHeight - h;
-      out.previewRect.left = 0;
-      out.previewRect.width = Math.round(containerWidth * 0.5);
-      out.previewRect.height = h;
+      previewRect.top = containerHeight - h;
+      previewRect.left = 0;
+      previewRect.width = Math.round(containerWidth * 0.5);
+      previewRect.height = h;
     } else if (edgeHoverSlot === 'bottom-right') {
       const h = Math.min(220, Math.round(containerHeight * 0.32));
       const halfW = Math.round(containerWidth * 0.5);
-      out.previewRect.top = containerHeight - h;
-      out.previewRect.left = containerWidth - halfW;
-      out.previewRect.width = halfW;
-      out.previewRect.height = h;
+      previewRect.top = containerHeight - h;
+      previewRect.left = containerWidth - halfW;
+      previewRect.width = halfW;
+      previewRect.height = h;
     }
     return out;
   }
@@ -183,18 +183,26 @@ export function hitTestDockTarget(
     for (let pass = 0; pass < 2; pass++) {
       const matchDrawer = pass === 0;
       for (const gId in groupRects) {
-        const g = groupRects[gId];
-        if (Boolean(g.drawer) !== matchDrawer) continue;
-        if (g.collapsed || g.width <= 1 || g.height <= 1) continue;
-        if (!g.node.edgeBar && !g.node.drawer) continue;
-        const slot = g.node.edgeSlot;
+        const {
+          drawer,
+          collapsed,
+          width: gWidth,
+          height: gHeight,
+          left: gLeft,
+          top: gTop,
+          node
+        } = groupRects[gId];
+        if (Boolean(drawer) !== matchDrawer) continue;
+        if (collapsed || gWidth <= 1 || gHeight <= 1) continue;
+        const { edgeBar, drawer: nodeDrawer, edgeSlot: slot } = node;
+        if (!edgeBar && !nodeDrawer) continue;
         if (!slot) continue;
 
         if (
-          localX >= g.left &&
-          localX <= g.left + g.width &&
-          localY >= g.top &&
-          localY <= g.top + g.height
+          localX >= gLeft &&
+          localX <= gLeft + gWidth &&
+          localY >= gTop &&
+          localY <= gTop + gHeight
         ) {
           if (
             slot === 'left-top' ||
@@ -203,50 +211,50 @@ export function hitTestDockTarget(
             slot === 'right-bottom'
           ) {
             const side = slot.startsWith('right') ? 'right' : 'left';
-            const relY = (localY - g.top) / Math.max(1, g.height);
+            const relY = (localY - gTop) / Math.max(1, gHeight);
             out.kind = 'edge-slot';
             if (relY < 0.25) {
               out.edgeSlot = `${side}-top` as EdgeSlot;
-              out.previewRect.top = g.top;
-              out.previewRect.left = g.left;
-              out.previewRect.width = g.width;
-              out.previewRect.height = Math.round(g.height * 0.5);
+              previewRect.top = gTop;
+              previewRect.left = gLeft;
+              previewRect.width = gWidth;
+              previewRect.height = Math.round(gHeight * 0.5);
             } else if (relY > 0.75) {
-              const halfH = Math.round(g.height * 0.5);
+              const halfH = Math.round(gHeight * 0.5);
               out.edgeSlot = `${side}-bottom` as EdgeSlot;
-              out.previewRect.top = g.top + g.height - halfH;
-              out.previewRect.left = g.left;
-              out.previewRect.width = g.width;
-              out.previewRect.height = halfH;
+              previewRect.top = gTop + gHeight - halfH;
+              previewRect.left = gLeft;
+              previewRect.width = gWidth;
+              previewRect.height = halfH;
             } else {
               out.edgeSlot = slot;
-              out.previewRect.top = g.top;
-              out.previewRect.left = g.left;
-              out.previewRect.width = g.width;
-              out.previewRect.height = g.height;
+              previewRect.top = gTop;
+              previewRect.left = gLeft;
+              previewRect.width = gWidth;
+              previewRect.height = gHeight;
             }
           } else {
-            const relX = (localX - g.left) / Math.max(1, g.width);
+            const relX = (localX - gLeft) / Math.max(1, gWidth);
             out.kind = 'edge-slot';
             if (relX < 0.25) {
               out.edgeSlot = 'bottom-left';
-              out.previewRect.top = g.top;
-              out.previewRect.left = g.left;
-              out.previewRect.width = Math.round(g.width * 0.5);
-              out.previewRect.height = g.height;
+              previewRect.top = gTop;
+              previewRect.left = gLeft;
+              previewRect.width = Math.round(gWidth * 0.5);
+              previewRect.height = gHeight;
             } else if (relX > 0.75) {
-              const halfW = Math.round(g.width * 0.5);
+              const halfW = Math.round(gWidth * 0.5);
               out.edgeSlot = 'bottom-right';
-              out.previewRect.top = g.top;
-              out.previewRect.left = g.left + g.width - halfW;
-              out.previewRect.width = halfW;
-              out.previewRect.height = g.height;
+              previewRect.top = gTop;
+              previewRect.left = gLeft + gWidth - halfW;
+              previewRect.width = halfW;
+              previewRect.height = gHeight;
             } else {
               out.edgeSlot = slot;
-              out.previewRect.top = g.top;
-              out.previewRect.left = g.left;
-              out.previewRect.width = g.width;
-              out.previewRect.height = g.height;
+              previewRect.top = gTop;
+              previewRect.left = gLeft;
+              previewRect.width = gWidth;
+              previewRect.height = gHeight;
             }
           }
           return out;
@@ -275,39 +283,39 @@ export function hitTestDockTarget(
   if (localY <= ROOT_TOP_EDGE_MARGIN) {
     out.kind = 'root-zone';
     out.zone = 'top';
-    out.previewRect.top = 0;
-    out.previewRect.left = 0;
-    out.previewRect.width = containerWidth;
-    out.previewRect.height = Math.round(containerHeight * 0.22);
+    previewRect.top = 0;
+    previewRect.left = 0;
+    previewRect.width = containerWidth;
+    previewRect.height = Math.round(containerHeight * 0.22);
     return out;
   }
   if (localY >= containerHeight - ROOT_EDGE_MARGIN) {
     const h = Math.round(containerHeight * 0.22);
     out.kind = 'root-zone';
     out.zone = 'bottom';
-    out.previewRect.top = containerHeight - h;
-    out.previewRect.left = 0;
-    out.previewRect.width = containerWidth;
-    out.previewRect.height = h;
+    previewRect.top = containerHeight - h;
+    previewRect.left = 0;
+    previewRect.width = containerWidth;
+    previewRect.height = h;
     return out;
   }
   if (localX <= ROOT_EDGE_MARGIN) {
     out.kind = 'root-zone';
     out.zone = 'left';
-    out.previewRect.top = 0;
-    out.previewRect.left = 0;
-    out.previewRect.width = Math.round(containerWidth * 0.22);
-    out.previewRect.height = containerHeight;
+    previewRect.top = 0;
+    previewRect.left = 0;
+    previewRect.width = Math.round(containerWidth * 0.22);
+    previewRect.height = containerHeight;
     return out;
   }
   if (localX >= containerWidth - ROOT_EDGE_MARGIN) {
     const w = Math.round(containerWidth * 0.22);
     out.kind = 'root-zone';
     out.zone = 'right';
-    out.previewRect.top = 0;
-    out.previewRect.left = containerWidth - w;
-    out.previewRect.width = w;
-    out.previewRect.height = containerHeight;
+    previewRect.top = 0;
+    previewRect.left = containerWidth - w;
+    previewRect.width = w;
+    previewRect.height = containerHeight;
     return out;
   }
 
@@ -323,16 +331,25 @@ export function hitTestDockTarget(
     for (let i = 0; i < floatingGroups.length; i++) {
       const fg = floatingGroups[i];
       if (!fg) continue;
-      const isMax = Boolean(fg.maximized);
-      const isRolledUp = Boolean(fg.collapsed && !isMax);
-      const effLeft = isMax ? 0 : fg.left;
-      const effTop = isMax ? 0 : fg.top;
-      const effWidth = isMax ? containerWidth : fg.width;
+      const {
+        maximized,
+        collapsed,
+        left: fgLeft,
+        top: fgTop,
+        width: fgWidth,
+        height: fgHeight,
+        zOrder
+      } = fg;
+      const isMax = Boolean(maximized);
+      const isRolledUp = Boolean(collapsed && !isMax);
+      const effLeft = isMax ? 0 : fgLeft;
+      const effTop = isMax ? 0 : fgTop;
+      const effWidth = isMax ? containerWidth : fgWidth;
       const effHeight = isMax
         ? containerHeight
         : isRolledUp
           ? TAB_HEADER_HEIGHT
-          : fg.height;
+          : fgHeight;
 
       if (
         localX >= effLeft &&
@@ -340,7 +357,7 @@ export function hitTestDockTarget(
         localY >= effTop &&
         localY <= effTop + effHeight
       ) {
-        const z = fg.zOrder || 0;
+        const z = zOrder || 0;
         if (z >= bestZ) {
           bestZ = z;
           bestFg = fg;
@@ -353,9 +370,9 @@ export function hitTestDockTarget(
     }
 
     if (bestFg) {
-
+      const { id: bestFgId, views: bestFgViews } = bestFg;
       if (localY <= bestEffTop + TAB_HEADER_HEIGHT) {
-        const viewCount = bestFg.views.length;
+        const viewCount = bestFgViews.length;
         const approxTabWidth = 116;
         const offsetX = Math.max(0, localX - bestEffLeft - 44);
         const insertIdx = Math.min(
@@ -367,28 +384,28 @@ export function hitTestDockTarget(
         );
 
         out.kind = 'tab-bar';
-        out.groupId = bestFg.id;
+        out.groupId = bestFgId;
         out.tabInsertIndex = insertIdx;
 
         const indicatorLeft = Math.min(
           bestEffLeft + bestEffWidth - 8,
           bestEffLeft + 44 + insertIdx * approxTabWidth
         );
-        out.previewRect.top = bestEffTop + 4;
-        out.previewRect.left = indicatorLeft;
-        out.previewRect.width = 4;
-        out.previewRect.height = TAB_HEADER_HEIGHT - 8;
+        previewRect.top = bestEffTop + 4;
+        previewRect.left = indicatorLeft;
+        previewRect.width = 4;
+        previewRect.height = TAB_HEADER_HEIGHT - 8;
         return out;
       }
 
-      if (bestFg.id !== sourceGroupId) {
+      if (bestFgId !== sourceGroupId) {
         out.kind = 'floating-group';
-        out.groupId = bestFg.id;
+        out.groupId = bestFgId;
         out.zone = 'center';
-        out.previewRect.top = bestEffTop;
-        out.previewRect.left = bestEffLeft;
-        out.previewRect.width = bestEffWidth;
-        out.previewRect.height = bestEffHeight;
+        previewRect.top = bestEffTop;
+        previewRect.left = bestEffLeft;
+        previewRect.width = bestEffWidth;
+        previewRect.height = bestEffHeight;
       }
       return out;
     }
@@ -398,16 +415,25 @@ export function hitTestDockTarget(
   for (let pass = 0; pass < 2; pass++) {
     const matchDrawer = pass === 0;
     for (const gId in groupRects) {
-      const g = groupRects[gId];
-      if (Boolean(g.drawer) !== matchDrawer) continue;
-      if (g.collapsed || g.width <= 1 || g.height <= 1) continue;
+      const {
+        drawer,
+        collapsed,
+        width: gWidth,
+        height: gHeight,
+        left: gLeft,
+        top: gTop,
+        node
+      } = groupRects[gId];
+      if (Boolean(drawer) !== matchDrawer) continue;
+      if (collapsed || gWidth <= 1 || gHeight <= 1) continue;
       if (
-        localX >= g.left &&
-        localX <= g.left + g.width &&
-        localY >= g.top &&
-        localY <= g.top + g.height
+        localX >= gLeft &&
+        localX <= gLeft + gWidth &&
+        localY >= gTop &&
+        localY <= gTop + gHeight
       ) {
-        if (g.node.locked || g.node.edgeBar) {
+        const { locked, edgeBar, showHeader, views } = node;
+        if (locked || edgeBar) {
           return writeTearOffFloatPreview(
             out,
             localX,
@@ -417,12 +443,12 @@ export function hitTestDockTarget(
           );
         }
 
-        const hasHeader = g.node.showHeader !== false;
+        const hasHeader = showHeader !== false;
 
-        if (hasHeader && localY <= g.top + TAB_HEADER_HEIGHT) {
-          const viewCount = g.node.views.length;
+        if (hasHeader && localY <= gTop + TAB_HEADER_HEIGHT) {
+          const viewCount = views.length;
           const approxTabWidth = 128;
-          const offsetX = Math.max(0, localX - g.left - 6);
+          const offsetX = Math.max(0, localX - gLeft - 6);
           const insertIdx = Math.min(
             viewCount,
             Math.max(
@@ -436,20 +462,20 @@ export function hitTestDockTarget(
           out.tabInsertIndex = insertIdx;
 
           const indicatorLeft = Math.min(
-            g.left + g.width - 8,
-            g.left + 6 + insertIdx * approxTabWidth
+            gLeft + gWidth - 8,
+            gLeft + 6 + insertIdx * approxTabWidth
           );
-          out.previewRect.top = g.top + 4;
-          out.previewRect.left = indicatorLeft;
-          out.previewRect.width = 4;
-          out.previewRect.height = TAB_HEADER_HEIGHT - 8;
+          previewRect.top = gTop + 4;
+          previewRect.left = indicatorLeft;
+          previewRect.width = 4;
+          previewRect.height = TAB_HEADER_HEIGHT - 8;
           return out;
         }
 
         const headerOffset = hasHeader ? TAB_HEADER_HEIGHT : 0;
-        const bodyTop = g.top + headerOffset;
-        const bodyHeight = Math.max(1, g.height - headerOffset);
-        const relX = (localX - g.left) / g.width;
+        const bodyTop = gTop + headerOffset;
+        const bodyHeight = Math.max(1, gHeight - headerOffset);
+        const relX = (localX - gLeft) / gWidth;
         const relY = (localY - bodyTop) / bodyHeight;
         const edgeThreshold = 0.25;
 
@@ -468,34 +494,33 @@ export function hitTestDockTarget(
         out.groupId = gId;
         out.zone = zone;
 
-        const p: Rect = out.previewRect;
         if (zone === 'center') {
-          p.top = g.top;
-          p.left = g.left;
-          p.width = g.width;
-          p.height = g.height;
+          previewRect.top = gTop;
+          previewRect.left = gLeft;
+          previewRect.width = gWidth;
+          previewRect.height = gHeight;
         } else if (zone === 'left') {
-          p.top = g.top;
-          p.left = g.left;
-          p.width = Math.round(g.width * 0.5);
-          p.height = g.height;
+          previewRect.top = gTop;
+          previewRect.left = gLeft;
+          previewRect.width = Math.round(gWidth * 0.5);
+          previewRect.height = gHeight;
         } else if (zone === 'right') {
-          const halfW = Math.round(g.width * 0.5);
-          p.top = g.top;
-          p.left = g.left + g.width - halfW;
-          p.width = halfW;
-          p.height = g.height;
+          const halfW = Math.round(gWidth * 0.5);
+          previewRect.top = gTop;
+          previewRect.left = gLeft + gWidth - halfW;
+          previewRect.width = halfW;
+          previewRect.height = gHeight;
         } else if (zone === 'top') {
-          p.top = g.top;
-          p.left = g.left;
-          p.width = g.width;
-          p.height = Math.round(g.height * 0.5);
+          previewRect.top = gTop;
+          previewRect.left = gLeft;
+          previewRect.width = gWidth;
+          previewRect.height = Math.round(gHeight * 0.5);
         } else {
-          const halfH = Math.round(g.height * 0.5);
-          p.top = g.top + g.height - halfH;
-          p.left = g.left;
-          p.width = g.width;
-          p.height = halfH;
+          const halfH = Math.round(gHeight * 0.5);
+          previewRect.top = gTop + gHeight - halfH;
+          previewRect.left = gLeft;
+          previewRect.width = gWidth;
+          previewRect.height = halfH;
         }
         return out;
       }

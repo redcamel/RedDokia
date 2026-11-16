@@ -133,26 +133,25 @@ export function createDefaultWorkbenchTree(views: RedDokiaViewSchema[]): SplitNo
     const bottomRightEdgeBar: string[] = [];
 
     for (let i = 0; i < views.length; i++) {
-      const v = views[i];
-      const slot = v.defaultSlot;
+      const { id, defaultSlot: slot, defaultRole } = views[i];
       if (slot === 'left-top') {
-        leftTopEdgeBar.push(v.id);
+        leftTopEdgeBar.push(id);
       } else if (slot === 'left-bottom') {
-        leftBottomEdgeBar.push(v.id);
+        leftBottomEdgeBar.push(id);
       } else if (slot === 'right-top') {
-        rightTopEdgeBar.push(v.id);
+        rightTopEdgeBar.push(id);
       } else if (slot === 'right-bottom') {
-        rightBottomEdgeBar.push(v.id);
+        rightBottomEdgeBar.push(id);
       } else if (slot === 'bottom-left') {
-        bottomLeftEdgeBar.push(v.id);
+        bottomLeftEdgeBar.push(id);
       } else if (slot === 'bottom-right') {
-        bottomRightEdgeBar.push(v.id);
+        bottomRightEdgeBar.push(id);
       } else if (slot === 'contents') {
-        contents.push(v.id);
-      } else if (v.defaultRole === 'tool') {
-        leftTopEdgeBar.push(v.id);
+        contents.push(id);
+      } else if (defaultRole === 'tool') {
+        leftTopEdgeBar.push(id);
       } else {
-        contents.push(v.id);
+        contents.push(id);
       }
     }
 
@@ -195,17 +194,17 @@ export function normalizeViewsInput(
   if (!views) return [];
   const rawList = Array.isArray(views) ? views : Object.values(views);
   return rawList.map((v) => {
-    const needsTitle = !v.title;
+    const { id, title, defaultSlot, defaultRole } = v;
+    const needsTitle = !title;
     const isToolSlot =
-      v.defaultSlot &&
-      v.defaultSlot !== 'contents' &&
-      v.defaultRole === undefined;
+      defaultSlot &&
+      defaultSlot !== 'contents' &&
+      defaultRole === undefined;
     if (!needsTitle && !isToolSlot) return v;
     return {
       ...v,
-      title: v.title || humanizeViewId(v.id),
-      defaultRole:
-        v.defaultRole ?? (isToolSlot ? 'tool' : undefined),
+      title: title || humanizeViewId(id),
+      defaultRole: defaultRole ?? (isToolSlot ? 'tool' : undefined),
     };
   });
 }
@@ -466,12 +465,19 @@ export class RedDokiaStore {
   #createInitialState(
     opts: RedDokiaOptions
   ): RedDokiaLayoutState {
+    const {
+      storageVersion,
+      defaultThemeId: optDefaultThemeId,
+      layout,
+      views,
+      defaultActiveGroupId: optDefaultActiveGroupId,
+      storageKey,
+    } = opts;
     const versionStr =
-      opts.storageVersion !== undefined ? String(opts.storageVersion) : '1';
-    const defaultThemeId = opts.defaultThemeId || DEFAULT_THEME_ID;
+      storageVersion !== undefined ? String(storageVersion) : '1';
+    const defaultThemeId = optDefaultThemeId || DEFAULT_THEME_ID;
 
-    const fallbackFactory = () =>
-      resolveInitialLayoutTree(opts.layout, opts.views);
+    const fallbackFactory = () => resolveInitialLayoutTree(layout, views);
     const rootGrid = fallbackFactory();
     const initialEdgeDrawers = extractEdgeDrawerSlotsFromTree(rootGrid);
     const showLeftEdgeBar = this.isLeftEdgeBarEnabled(rootGrid);
@@ -482,20 +488,20 @@ export class RedDokiaStore {
       allGroups.find((g) => g.isContentsRootGroup || g.role === 'document') ||
       allGroups[0];
     const defaultActiveGroupId =
-      opts.defaultActiveGroupId || contentsGrp?.id || 'group-editor-1';
+      optDefaultActiveGroupId || contentsGrp?.id || 'group-editor-1';
 
-    if (opts.storageKey && typeof localStorage !== 'undefined') {
+    if (storageKey && typeof localStorage !== 'undefined') {
       try {
-        const raw = localStorage.getItem(opts.storageKey);
+        const raw = localStorage.getItem(storageKey);
         if (raw) {
           const baseViews: Record<string, RedDokiaViewSchema> = {};
-          const list = normalizeViewsInput(opts.views);
+          const list = normalizeViewsInput(views);
           for (let i = 0; i < list.length; i++) {
             baseViews[list[i].id] = list[i];
           }
           const restored = parseAndReconcileSnapshot(raw, {
             storageVersion: versionStr,
-            requireVersionMatch: opts.storageVersion !== undefined,
+            requireVersionMatch: storageVersion !== undefined,
             baseViews,
             fallbackTreeFactory: fallbackFactory,
             defaultThemeId,
@@ -628,11 +634,12 @@ export class RedDokiaStore {
   }
 
   public getThemes(): RedDokiaTheme[] {
-    if (this.options.themes) {
-      if (Array.isArray(this.options.themes)) {
-        if (this.options.themes.length > 0) return this.options.themes;
+    const { themes } = this.options;
+    if (themes) {
+      if (Array.isArray(themes)) {
+        if (themes.length > 0) return themes;
       } else {
-        const merged = { ...REDDOKIA_THEMES, ...this.options.themes };
+        const merged = { ...REDDOKIA_THEMES, ...themes };
         return Object.values(merged);
       }
     }
@@ -641,13 +648,15 @@ export class RedDokiaStore {
 
   public getActiveTheme(): RedDokiaTheme {
     const themes = this.getThemes();
+    const { themeId } = this.layoutState;
+    const { customTheme } = this.options;
     const base =
-      themes.find((t) => t.id === this.layoutState.themeId) ||
-      REDDOKIA_THEMES[this.layoutState.themeId] ||
+      themes.find((t) => t.id === themeId) ||
+      REDDOKIA_THEMES[themeId] ||
       themes[0] ||
       REDDOKIA_THEMES.dark;
-    if (this.options.customTheme) {
-      return { ...base, ...this.options.customTheme };
+    if (customTheme) {
+      return { ...base, ...customTheme };
     }
     return base;
   }
@@ -737,16 +746,24 @@ export class RedDokiaStore {
   }
 
   public solveGeometry(): SolvedGeometry {
-    const theme = this.getActiveTheme();
+    const { islandGap } = this.getActiveTheme();
     const viewsRec = this.getViewsRecord();
+    const {
+      rootGrid,
+      maximizedGroupId,
+      floatingGroups,
+      edgeDrawerSlots,
+    } = this.layoutState;
+    const { width, height } = this.containerSize;
     const overrideSlots = Object.keys(this.drawerSizeOverrides) as EdgeSlot[];
-    let gridToSolve = this.layoutState.rootGrid;
+    let gridToSolve = rootGrid;
     if (overrideSlots.length > 0) {
-      gridToSolve = cloneLayoutTree(this.layoutState.rootGrid);
+      gridToSolve = cloneLayoutTree(rootGrid);
       const applyOverrides = (node: LayoutNode) => {
         if (node.type === 'group') {
-          if (node.edgeSlot && this.drawerSizeOverrides[node.edgeSlot] !== undefined) {
-            const overridePx = this.drawerSizeOverrides[node.edgeSlot]!;
+          const { edgeSlot } = node;
+          if (edgeSlot && this.drawerSizeOverrides[edgeSlot] !== undefined) {
+            const overridePx = this.drawerSizeOverrides[edgeSlot]!;
             node.size = overridePx;
             node.cachedSize = overridePx;
           }
@@ -763,14 +780,14 @@ export class RedDokiaStore {
       {
         top: 0,
         left: 0,
-        width: this.containerSize.width,
-        height: this.containerSize.height,
+        width,
+        height,
       },
       this.#geometryBuffer,
-      this.layoutState.maximizedGroupId,
-      theme.islandGap,
-      this.layoutState.floatingGroups || [],
-      this.layoutState.edgeDrawerSlots,
+      maximizedGroupId,
+      islandGap,
+      floatingGroups || [],
+      edgeDrawerSlots,
       viewsRec
     );
   }
@@ -1257,12 +1274,19 @@ export class RedDokiaStore {
 
   public toggleSidePanel(side: 'left' | 'right' | 'bottom'): void {
     this.#autoCollapsedTargets.delete(side);
-    const edgeGroups = this.getEdgeGroups();
+    const {
+      leftCol,
+      leftTopEdgeBar,
+      leftBottomEdgeBar,
+      rightCol,
+      rightTopEdgeBar,
+      rightBottomEdgeBar,
+      bottomRow,
+      bottomLeftEdgeBar,
+      bottomRightEdgeBar,
+    } = this.getEdgeGroups();
     if (side === 'left') {
-      const targetNode =
-        edgeGroups.leftCol ||
-        edgeGroups.leftTopEdgeBar ||
-        edgeGroups.leftBottomEdgeBar;
+      const targetNode = leftCol || leftTopEdgeBar || leftBottomEdgeBar;
       if (targetNode) {
         this.setLayoutState((prev) => ({
           ...prev,
@@ -1270,10 +1294,7 @@ export class RedDokiaStore {
         }));
       }
     } else if (side === 'right') {
-      const targetNode =
-        edgeGroups.rightCol ||
-        edgeGroups.rightTopEdgeBar ||
-        edgeGroups.rightBottomEdgeBar;
+      const targetNode = rightCol || rightTopEdgeBar || rightBottomEdgeBar;
       if (targetNode) {
         this.setLayoutState((prev) => ({
           ...prev,
@@ -1281,10 +1302,7 @@ export class RedDokiaStore {
         }));
       }
     } else {
-      const targetNode =
-        edgeGroups.bottomRow ||
-        edgeGroups.bottomLeftEdgeBar ||
-        edgeGroups.bottomRightEdgeBar;
+      const targetNode = bottomRow || bottomLeftEdgeBar || bottomRightEdgeBar;
       if (targetNode) {
         this.setLayoutState((prev) => ({
           ...prev,
@@ -1999,33 +2017,52 @@ export class RedDokiaStore {
           typeof targetGroupOrOptions === 'string'
             ? { targetGroupId: targetGroupOrOptions }
             : targetGroupOrOptions || {};
+        const {
+          component,
+          targetGroupId,
+          templateId,
+          title,
+          icon,
+          badge,
+          defaultRole,
+          closable,
+          dirty,
+          pinned,
+          renamable,
+          preview,
+          minWidth,
+          maxWidth,
+          minHeight,
+          maxHeight,
+          params,
+        } = opts;
 
-        if (opts.component) {
+        if (component) {
           const existing = this.getViewsMap().get(viewId);
           this.dynamicRegisteredSpecs.set(viewId, {
-            ...(existing || { id: viewId, title: opts.title || viewId }),
+            ...(existing || { id: viewId, title: title || viewId }),
             ...opts,
             id: viewId,
-            title: opts.title || existing?.title || viewId,
+            title: title || existing?.title || viewId,
           });
         }
 
         const hasMetadataPatch =
-          opts.templateId !== undefined ||
-          opts.title !== undefined ||
-          opts.icon !== undefined ||
-          opts.badge !== undefined ||
-          opts.defaultRole !== undefined ||
-          opts.closable !== undefined ||
-          opts.dirty !== undefined ||
-          opts.pinned !== undefined ||
-          opts.renamable !== undefined ||
-          opts.preview !== undefined ||
-          opts.minWidth !== undefined ||
-          opts.maxWidth !== undefined ||
-          opts.minHeight !== undefined ||
-          opts.maxHeight !== undefined ||
-          opts.params !== undefined;
+          templateId !== undefined ||
+          title !== undefined ||
+          icon !== undefined ||
+          badge !== undefined ||
+          defaultRole !== undefined ||
+          closable !== undefined ||
+          dirty !== undefined ||
+          pinned !== undefined ||
+          renamable !== undefined ||
+          preview !== undefined ||
+          minWidth !== undefined ||
+          maxWidth !== undefined ||
+          minHeight !== undefined ||
+          maxHeight !== undefined ||
+          params !== undefined;
 
         this.setPopoutWindows((prev) =>
           removeViewFromPopoutWindows(prev, viewId, this.mruViewIds)
@@ -2036,35 +2073,28 @@ export class RedDokiaStore {
           if (hasMetadataPatch) {
             const currentPatch = nextRuntimeViews[viewId] || {};
             const patchToMerge: RedDokiaViewMetadataPatch = {};
-            if (opts.templateId !== undefined)
-              patchToMerge.templateId = opts.templateId;
-            if (opts.title !== undefined) patchToMerge.title = opts.title;
-            if (opts.icon !== undefined) patchToMerge.icon = opts.icon;
-            if (opts.badge !== undefined) patchToMerge.badge = opts.badge;
-            if (opts.defaultRole !== undefined)
-              patchToMerge.defaultRole = opts.defaultRole;
-            if (opts.closable !== undefined)
-              patchToMerge.closable = opts.closable;
-            if (opts.dirty !== undefined) patchToMerge.dirty = opts.dirty;
-            if (opts.pinned !== undefined) patchToMerge.pinned = opts.pinned;
-            if (opts.renamable !== undefined)
-              patchToMerge.renamable = opts.renamable;
-            if (opts.preview !== undefined) patchToMerge.preview = opts.preview;
-            if (opts.minWidth !== undefined)
-              patchToMerge.minWidth = opts.minWidth;
-            if (opts.maxWidth !== undefined)
-              patchToMerge.maxWidth = opts.maxWidth;
-            if (opts.minHeight !== undefined)
-              patchToMerge.minHeight = opts.minHeight;
-            if (opts.maxHeight !== undefined)
-              patchToMerge.maxHeight = opts.maxHeight;
-            if (opts.params !== undefined) patchToMerge.params = opts.params;
+            if (templateId !== undefined) patchToMerge.templateId = templateId;
+            if (title !== undefined) patchToMerge.title = title;
+            if (icon !== undefined) patchToMerge.icon = icon;
+            if (badge !== undefined) patchToMerge.badge = badge;
+            if (defaultRole !== undefined)
+              patchToMerge.defaultRole = defaultRole;
+            if (closable !== undefined) patchToMerge.closable = closable;
+            if (dirty !== undefined) patchToMerge.dirty = dirty;
+            if (pinned !== undefined) patchToMerge.pinned = pinned;
+            if (renamable !== undefined) patchToMerge.renamable = renamable;
+            if (preview !== undefined) patchToMerge.preview = preview;
+            if (minWidth !== undefined) patchToMerge.minWidth = minWidth;
+            if (maxWidth !== undefined) patchToMerge.maxWidth = maxWidth;
+            if (minHeight !== undefined) patchToMerge.minHeight = minHeight;
+            if (maxHeight !== undefined) patchToMerge.maxHeight = maxHeight;
+            if (params !== undefined) patchToMerge.params = params;
             nextRuntimeViews[viewId] = { ...currentPatch, ...patchToMerge };
           }
 
           const floats = prev.floatingGroups || [];
           const existingFl = floats.find((fg) => fg.views.includes(viewId));
-          if (existingFl && !opts.targetGroupId) {
+          if (existingFl && !targetGroupId) {
             const updatedFloats = floats.map((fg) =>
               fg.id === existingFl.id
                 ? { ...fg, activeViewId: viewId, collapsed: false }
@@ -2083,7 +2113,7 @@ export class RedDokiaStore {
 
           const viewsMap = this.getViewsMap();
           const previewSet = new Set<string>();
-          if (opts.preview) {
+          if (preview) {
             for (const [vid, spec] of viewsMap.entries()) {
               const rt = nextRuntimeViews[vid] || spec;
               if (rt.preview && !rt.dirty && !rt.pinned) {
@@ -2096,13 +2126,13 @@ export class RedDokiaStore {
             prev.rootGrid,
             viewId,
             this.getFallbackTreeFactory(),
-            opts.targetGroupId || prev.activeGroupId,
+            targetGroupId || prev.activeGroupId,
             previewSet.size > 0 ? previewSet : undefined
           );
           let nextTree = opened.rootGrid;
           const destGrpId = opened.activeGroupId || prev.activeGroupId;
 
-          if (opts.pinned) {
+          if (pinned) {
             const pinnedSet = this.getPinnedViewIdsSet();
             pinnedSet.add(viewId);
             nextTree = reorderGroupViewInTree(
@@ -2166,20 +2196,33 @@ export class RedDokiaStore {
       },
 
       registerView: (spec, options) => {
-        this.dynamicRegisteredSpecs.set(spec.id, spec);
+        const {
+          id,
+          title,
+          icon,
+          badge,
+          defaultRole,
+          closable,
+          dirty,
+          pinned,
+          renamable,
+          preview,
+          params,
+        } = spec;
+        this.dynamicRegisteredSpecs.set(id, spec);
         if (options?.open) {
-          this.controller.openView(spec.id, {
+          this.controller.openView(id, {
             targetGroupId: options.targetGroupId,
-            title: spec.title,
-            icon: spec.icon,
-            badge: spec.badge,
-            defaultRole: spec.defaultRole,
-            closable: spec.closable,
-            dirty: spec.dirty,
-            pinned: spec.pinned,
-            renamable: spec.renamable,
-            preview: spec.preview,
-            params: spec.params,
+            title,
+            icon,
+            badge,
+            defaultRole,
+            closable,
+            dirty,
+            pinned,
+            renamable,
+            preview,
+            params,
           });
         } else {
           this.#syncEverMountedViews();

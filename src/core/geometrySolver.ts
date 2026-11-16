@@ -129,11 +129,13 @@ export function solveLayoutGeometry(
     intersections: []
   };
 
-  const nodeRects = out.nodeRects;
-  const groupRects = out.groupRects;
-  const viewRects = out.viewRects;
-  const sashes = out.sashes;
-  const intersections = out.intersections;
+  const { nodeRects, groupRects, viewRects, sashes, intersections } = out;
+  const {
+    top: cTop,
+    left: cLeft,
+    width: cWidth,
+    height: cHeight
+  } = containerRect;
 
   // Reset view visibility and group/node rects in place (without deleting or reallocating existing GroupGeometry/Rect objects)
   // so that pruned groups are marked collapsed=true and zero-sized while active groups preserve their object identity for 120fps GC-free reuse.
@@ -166,17 +168,26 @@ export function solveLayoutGeometry(
   const gapInset = islandGap > 0 ? Math.max(1, Math.round(islandGap * 0.5)) : 0;
 
   function projectFloatingGroups(): void {
-
     if (!floatingGroups || floatingGroups.length === 0) return;
     for (let i = 0; i < floatingGroups.length; i++) {
-      const fg = floatingGroups[i];
-      if (!fg.activeViewId) continue;
-      const isMaximized = Boolean(fg.maximized);
-      const isRolledUp = Boolean(fg.collapsed && !isMaximized);
-      const effTop = isMaximized ? containerRect.top : fg.top;
-      const effLeft = isMaximized ? containerRect.left : fg.left;
-      const effWidth = isMaximized ? containerRect.width : fg.width;
-      const effHeight = isMaximized ? containerRect.height : fg.height;
+      const {
+        id: fgId,
+        activeViewId,
+        maximized,
+        collapsed,
+        top: fgTop,
+        left: fgLeft,
+        width: fgWidth,
+        height: fgHeight,
+        zOrder
+      } = floatingGroups[i];
+      if (!activeViewId) continue;
+      const isMaximized = Boolean(maximized);
+      const isRolledUp = Boolean(collapsed && !isMaximized);
+      const effTop = isMaximized ? cTop : fgTop;
+      const effLeft = isMaximized ? cLeft : fgLeft;
+      const effWidth = isMaximized ? cWidth : fgWidth;
+      const effHeight = isMaximized ? cHeight : fgHeight;
 
       const vTop = effTop + TAB_HEADER_HEIGHT;
       const vLeft = effLeft + 1;
@@ -187,28 +198,28 @@ export function solveLayoutGeometry(
           : 0;
       const isVisible = !isRolledUp && vWidth > 0 && vHeight > 0;
 
-      const existingView = reuseInPlace ? viewRects[fg.activeViewId] : undefined;
+      const existingView = reuseInPlace ? viewRects[activeViewId] : undefined;
       if (existingView) {
         existingView.top = vTop;
         existingView.left = vLeft;
         existingView.width = vWidth;
         existingView.height = vHeight;
-        existingView.groupId = fg.id;
+        existingView.groupId = fgId;
         existingView.visible = isVisible;
         existingView.floating = true;
         existingView.drawer = false;
-        existingView.zOrder = fg.zOrder || i + 1;
+        existingView.zOrder = zOrder || i + 1;
       } else {
-        viewRects[fg.activeViewId] = {
+        viewRects[activeViewId] = {
           top: vTop,
           left: vLeft,
           width: vWidth,
           height: vHeight,
-          groupId: fg.id,
+          groupId: fgId,
           visible: isVisible,
           floating: true,
           drawer: false,
-          zOrder: fg.zOrder || i + 1
+          zOrder: zOrder || i + 1
         };
       }
     }
@@ -228,16 +239,17 @@ export function solveLayoutGeometry(
   if (maximizedGroupId && rootNode && hasGroupInTree(rootNode, maximizedGroupId)) {
     function traverseMaximized(node: LayoutNode): void {
       if (node.type === 'group') {
-        const isMaxTarget = node.id === maximizedGroupId;
-        const gTop = isMaxTarget ? containerRect.top : 0;
-        const gLeft = isMaxTarget ? containerRect.left : 0;
-        const gWidth = isMaxTarget ? containerRect.width : 0;
-        const gHeight = isMaxTarget ? containerRect.height : 0;
+        const { id: nodeId, activeViewId, showHeader } = node;
+        const isMaxTarget = nodeId === maximizedGroupId;
+        const gTop = isMaxTarget ? cTop : 0;
+        const gLeft = isMaxTarget ? cLeft : 0;
+        const gWidth = isMaxTarget ? cWidth : 0;
+        const gHeight = isMaxTarget ? cHeight : 0;
         const isCollapsed = !isMaxTarget;
 
-        setOrMutateRect(nodeRects, node.id, gTop, gLeft, gWidth, gHeight, reuseInPlace);
+        setOrMutateRect(nodeRects, nodeId, gTop, gLeft, gWidth, gHeight, reuseInPlace);
 
-        const existingGroup = reuseInPlace ? groupRects[node.id] : undefined;
+        const existingGroup = reuseInPlace ? groupRects[nodeId] : undefined;
         if (existingGroup) {
           existingGroup.top = gTop;
           existingGroup.left = gLeft;
@@ -247,7 +259,7 @@ export function solveLayoutGeometry(
           existingGroup.drawer = false;
           existingGroup.node = node;
         } else {
-          groupRects[node.id] = {
+          groupRects[nodeId] = {
             top: gTop,
             left: gLeft,
             width: gWidth,
@@ -258,30 +270,30 @@ export function solveLayoutGeometry(
           };
         }
 
-        if (isMaxTarget && node.activeViewId) {
-          const headerH = node.showHeader === false ? 0 : TAB_HEADER_HEIGHT;
+        if (isMaxTarget && activeViewId) {
+          const headerH = showHeader === false ? 0 : TAB_HEADER_HEIGHT;
           const vTop = gTop + headerH;
           const vLeft = gLeft;
           const vWidth = gWidth > 0 ? gWidth : 0;
           const vHeight = gHeight > headerH ? gHeight - headerH : 0;
-          const existingView = reuseInPlace ? viewRects[node.activeViewId] : undefined;
+          const existingView = reuseInPlace ? viewRects[activeViewId] : undefined;
           if (existingView) {
             existingView.top = vTop;
             existingView.left = vLeft;
             existingView.width = vWidth;
             existingView.height = vHeight;
-            existingView.groupId = node.id;
+            existingView.groupId = nodeId;
             existingView.visible = true;
             existingView.floating = false;
             existingView.drawer = false;
             existingView.zOrder = 0;
           } else {
-            viewRects[node.activeViewId] = {
+            viewRects[activeViewId] = {
               top: vTop,
               left: vLeft,
               width: vWidth,
               height: vHeight,
-              groupId: node.id,
+              groupId: nodeId,
               visible: true,
               floating: false,
               drawer: false,
@@ -295,10 +307,10 @@ export function solveLayoutGeometry(
       setOrMutateRect(
         nodeRects,
         node.id,
-        containerRect.top,
-        containerRect.left,
-        containerRect.width,
-        containerRect.height,
+        cTop,
+        cLeft,
+        cWidth,
+        cHeight,
         reuseInPlace
       );
       for (let i = 0; i < node.children.length; i++) {
@@ -326,13 +338,22 @@ export function solveLayoutGeometry(
     setOrMutateRect(nodeRects, node.id, top, left, width, height, reuseInPlace);
 
     if (node.type === 'group') {
-      const isProtectedContents = Boolean(node.isContentsRootGroup);
-      const isDrawerSlot = Boolean(node.edgeSlot && edgeDrawerSlots?.[node.edgeSlot]);
+      const {
+        id: nodeId,
+        isContentsRootGroup,
+        edgeSlot,
+        collapsed: nodeCollapsed,
+        views,
+        activeViewId,
+        showHeader
+      } = node;
+      const isProtectedContents = Boolean(isContentsRootGroup);
+      const isDrawerSlot = Boolean(edgeSlot && edgeDrawerSlots?.[edgeSlot]);
       const isCollapsed =
         !isProtectedContents &&
         (isDrawerSlot ||
-          Boolean(node.collapsed) ||
-          Boolean(node.edgeSlot && node.views.length === 0) ||
+          Boolean(nodeCollapsed) ||
+          Boolean(edgeSlot && views.length === 0) ||
           width <= 1 ||
           height <= 1);
 
@@ -343,7 +364,7 @@ export function solveLayoutGeometry(
       const gHeight =
         !isCollapsed && gapInset > 0 ? Math.max(0, height - gapInset * 2) : height;
 
-      const existingGroup = reuseInPlace ? groupRects[node.id] : undefined;
+      const existingGroup = reuseInPlace ? groupRects[nodeId] : undefined;
       if (existingGroup) {
         existingGroup.top = gTop;
         existingGroup.left = gLeft;
@@ -362,12 +383,12 @@ export function solveLayoutGeometry(
           drawer: false,
           node
         };
-        groupRects[node.id] = gGeom;
+        groupRects[nodeId] = gGeom;
       }
 
-      if (!isCollapsed && node.activeViewId) {
+      if (!isCollapsed && activeViewId) {
         const borderOffset = gapInset > 0 ? 1 : 0;
-        const headerH = node.showHeader === false ? 0 : TAB_HEADER_HEIGHT;
+        const headerH = showHeader === false ? 0 : TAB_HEADER_HEIGHT;
         const vTop = gTop + headerH + (headerH === 0 ? borderOffset : 0);
         const vLeft = gLeft + borderOffset;
         const vWidth = gWidth > borderOffset * 2 ? gWidth - borderOffset * 2 : 0;
@@ -375,13 +396,13 @@ export function solveLayoutGeometry(
           gHeight > headerH + borderOffset * (headerH === 0 ? 2 : 1)
             ? gHeight - headerH - borderOffset * (headerH === 0 ? 2 : 1)
             : 0;
-        const existingView = reuseInPlace ? viewRects[node.activeViewId] : undefined;
+        const existingView = reuseInPlace ? viewRects[activeViewId] : undefined;
         if (existingView) {
           existingView.top = vTop;
           existingView.left = vLeft;
           existingView.width = vWidth;
           existingView.height = vHeight;
-          existingView.groupId = node.id;
+          existingView.groupId = nodeId;
           existingView.visible = true;
           existingView.floating = false;
           existingView.drawer = false;
@@ -392,13 +413,13 @@ export function solveLayoutGeometry(
             left: vLeft,
             width: vWidth,
             height: vHeight,
-            groupId: node.id,
+            groupId: nodeId,
             visible: true,
             floating: false,
             drawer: false,
             zOrder: 0
           };
-          viewRects[node.activeViewId] = vGeom;
+          viewRects[activeViewId] = vGeom;
         }
       }
       return;
@@ -713,14 +734,7 @@ export function solveLayoutGeometry(
     }
   }
 
-  traverse(
-    rootNode,
-    containerRect.top,
-    containerRect.left,
-    containerRect.width,
-    containerRect.height,
-    0
-  );
+  traverse(rootNode, cTop, cLeft, cWidth, cHeight, 0);
 
   if (sashes.length > sashCount) {
     sashes.length = sashCount;
@@ -733,31 +747,33 @@ export function solveLayoutGeometry(
 
   for (let i = 0; i < sashCount; i++) {
     const hSash = sashes[i];
-    if (hSash.orientation !== 'horizontal') continue;
-    const cx = hSash.rect.left + hSash.rect.width * 0.5;
+    const { id: hId, orientation: hOrientation, rect: hRect } = hSash;
+    if (hOrientation !== 'horizontal') continue;
+    const cx = hRect.left + hRect.width * 0.5;
 
     for (let j = 0; j < sashCount; j++) {
       const vSash = sashes[j];
-      if (vSash.orientation !== 'vertical') continue;
-      const cy = vSash.rect.top + vSash.rect.height * 0.5;
+      const { id: vId, orientation: vOrientation, rect: vRect } = vSash;
+      if (vOrientation !== 'vertical') continue;
+      const cy = vRect.top + vRect.height * 0.5;
 
       if (
-        cx >= vSash.rect.left - tolerance &&
-        cx <= vSash.rect.left + vSash.rect.width + tolerance &&
-        cy >= hSash.rect.top - tolerance &&
-        cy <= hSash.rect.top + hSash.rect.height + tolerance
+        cx >= vRect.left - tolerance &&
+        cx <= vRect.left + vRect.width + tolerance &&
+        cy >= hRect.top - tolerance &&
+        cy <= hRect.top + hRect.height + tolerance
       ) {
-        const cornerId = `corner-${hSash.id}-${vSash.id}`;
-        const cTop = Math.round(cy - halfCorner);
-        const cLeft = Math.round(cx - halfCorner);
+        const cornerId = `corner-${hId}-${vId}`;
+        const cTopPx = Math.round(cy - halfCorner);
+        const cLeftPx = Math.round(cx - halfCorner);
 
         if (reuseInPlace && intersectionCount < intersections.length) {
           const existingCorner = intersections[intersectionCount];
           existingCorner.id = cornerId;
           existingCorner.horizSash = hSash;
           existingCorner.vertSash = vSash;
-          existingCorner.rect.top = cTop;
-          existingCorner.rect.left = cLeft;
+          existingCorner.rect.top = cTopPx;
+          existingCorner.rect.left = cLeftPx;
           existingCorner.rect.width = CORNER_SASH_SIZE;
           existingCorner.rect.height = CORNER_SASH_SIZE;
         } else {
@@ -766,8 +782,8 @@ export function solveLayoutGeometry(
             horizSash: hSash,
             vertSash: vSash,
             rect: {
-              top: cTop,
-              left: cLeft,
+              top: cTopPx,
+              left: cLeftPx,
               width: CORNER_SASH_SIZE,
               height: CORNER_SASH_SIZE
             }
@@ -815,8 +831,8 @@ export function solveLayoutGeometry(
     }
     collectActiveDrawers(rootNode);
 
-    const availH = Math.max(0, containerRect.height - gapInset * 2);
-    const availW = Math.max(0, containerRect.width - gapInset * 2);
+    const availH = Math.max(0, cHeight - gapInset * 2);
+    const availW = Math.max(0, cWidth - gapInset * 2);
     const bothLeft = Boolean(leftTopNode && leftBottomEdgeBarNode);
     const bothRight = Boolean(rightTopNode && rightBottomEdgeBarNode);
     const bothBottom = Boolean(bottomLeftEdgeBarNode && bottomRightEdgeBarNode);
@@ -829,7 +845,8 @@ export function solveLayoutGeometry(
       dHeight: number
     ): void {
       if (node.type !== 'group') return;
-      const existingGroup = groupRects[node.id];
+      const { id: nodeId, activeViewId, showHeader } = node;
+      const existingGroup = groupRects[nodeId];
       if (existingGroup) {
         existingGroup.top = dTop;
         existingGroup.left = dLeft;
@@ -839,7 +856,7 @@ export function solveLayoutGeometry(
         existingGroup.drawer = true;
         existingGroup.node = node;
       } else {
-        groupRects[node.id] = {
+        groupRects[nodeId] = {
           top: dTop,
           left: dLeft,
           width: dWidth,
@@ -850,9 +867,9 @@ export function solveLayoutGeometry(
         };
       }
 
-      if (node.activeViewId) {
+      if (activeViewId) {
         const borderOffset = gapInset > 0 ? 1 : 0;
-        const headerH = node.showHeader === false ? 0 : TAB_HEADER_HEIGHT;
+        const headerH = showHeader === false ? 0 : TAB_HEADER_HEIGHT;
         const vTop = dTop + headerH + (headerH === 0 ? borderOffset : 0);
         const vLeft = dLeft + borderOffset;
         const vWidth = dWidth > borderOffset * 2 ? dWidth - borderOffset * 2 : 0;
@@ -860,24 +877,24 @@ export function solveLayoutGeometry(
           dHeight > headerH + borderOffset * (headerH === 0 ? 2 : 1)
             ? dHeight - headerH - borderOffset * (headerH === 0 ? 2 : 1)
             : 0;
-        const existingView = reuseInPlace ? viewRects[node.activeViewId] : undefined;
+        const existingView = reuseInPlace ? viewRects[activeViewId] : undefined;
         if (existingView) {
           existingView.top = vTop;
           existingView.left = vLeft;
           existingView.width = vWidth;
           existingView.height = vHeight;
-          existingView.groupId = node.id;
+          existingView.groupId = nodeId;
           existingView.visible = true;
           existingView.floating = false;
           existingView.drawer = true;
           existingView.zOrder = 0;
         } else {
-          viewRects[node.activeViewId] = {
+          viewRects[activeViewId] = {
             top: vTop,
             left: vLeft,
             width: vWidth,
             height: vHeight,
-            groupId: node.id,
+            groupId: nodeId,
             visible: true,
             floating: false,
             drawer: true,
@@ -890,61 +907,61 @@ export function solveLayoutGeometry(
     if (leftTopNode || leftBottomEdgeBarNode) {
       const lt = leftTopNode as LayoutNode | null;
       const lb = leftBottomEdgeBarNode as LayoutNode | null;
-      const maxW = Math.max(180, containerRect.width - 80);
+      const maxW = Math.max(180, cWidth - 80);
       if (bothLeft && lt && lb) {
         const w1 = Math.max(180, Math.min(lt.size || lt.cachedSize || 260, maxW)) - gapInset * 2;
         const w2 = Math.max(180, Math.min(lb.size || lb.cachedSize || 260, maxW)) - gapInset * 2;
         const sharedW = Math.max(w1, w2);
         const topH = Math.max(100, Math.round(availH * 0.5) - gapInset);
         const botH = Math.max(100, availH - topH - gapInset);
-        applyDrawerProjection(lt, containerRect.top + gapInset, containerRect.left + gapInset, sharedW, topH);
-        applyDrawerProjection(lb, containerRect.top + gapInset + topH + gapInset, containerRect.left + gapInset, sharedW, botH);
+        applyDrawerProjection(lt, cTop + gapInset, cLeft + gapInset, sharedW, topH);
+        applyDrawerProjection(lb, cTop + gapInset + topH + gapInset, cLeft + gapInset, sharedW, botH);
       } else {
         const single = (lt || lb)!;
         const dW = Math.max(180, Math.min(single.size || single.cachedSize || 260, maxW)) - gapInset * 2;
-        applyDrawerProjection(single, containerRect.top + gapInset, containerRect.left + gapInset, dW, availH);
+        applyDrawerProjection(single, cTop + gapInset, cLeft + gapInset, dW, availH);
       }
     }
 
     if (rightTopNode || rightBottomEdgeBarNode) {
       const rt = rightTopNode as LayoutNode | null;
       const rb = rightBottomEdgeBarNode as LayoutNode | null;
-      const maxW = Math.max(180, containerRect.width - 80);
+      const maxW = Math.max(180, cWidth - 80);
       if (bothRight && rt && rb) {
         const w1 = Math.max(180, Math.min(rt.size || rt.cachedSize || 280, maxW)) - gapInset * 2;
         const w2 = Math.max(180, Math.min(rb.size || rb.cachedSize || 280, maxW)) - gapInset * 2;
         const sharedW = Math.max(w1, w2);
-        const dLeft = containerRect.left + containerRect.width - sharedW - gapInset;
+        const dLeft = cLeft + cWidth - sharedW - gapInset;
         const topH = Math.max(100, Math.round(availH * 0.5) - gapInset);
         const botH = Math.max(100, availH - topH - gapInset);
-        applyDrawerProjection(rt, containerRect.top + gapInset, dLeft, sharedW, topH);
-        applyDrawerProjection(rb, containerRect.top + gapInset + topH + gapInset, dLeft, sharedW, botH);
+        applyDrawerProjection(rt, cTop + gapInset, dLeft, sharedW, topH);
+        applyDrawerProjection(rb, cTop + gapInset + topH + gapInset, dLeft, sharedW, botH);
       } else {
         const single = (rt || rb)!;
         const dW = Math.max(180, Math.min(single.size || single.cachedSize || 280, maxW)) - gapInset * 2;
-        const dLeft = containerRect.left + containerRect.width - dW - gapInset;
-        applyDrawerProjection(single, containerRect.top + gapInset, dLeft, dW, availH);
+        const dLeft = cLeft + cWidth - dW - gapInset;
+        applyDrawerProjection(single, cTop + gapInset, dLeft, dW, availH);
       }
     }
 
     if (bottomLeftEdgeBarNode || bottomRightEdgeBarNode) {
       const bl = bottomLeftEdgeBarNode as LayoutNode | null;
       const br = bottomRightEdgeBarNode as LayoutNode | null;
-      const maxH = Math.max(140, containerRect.height - 80);
+      const maxH = Math.max(140, cHeight - 80);
       if (bothBottom && bl && br) {
         const h1 = Math.max(140, Math.min(bl.size || bl.cachedSize || 220, maxH)) - gapInset * 2;
         const h2 = Math.max(140, Math.min(br.size || br.cachedSize || 220, maxH)) - gapInset * 2;
         const sharedH = Math.max(h1, h2);
-        const dTop = containerRect.top + containerRect.height - sharedH - gapInset;
+        const dTop = cTop + cHeight - sharedH - gapInset;
         const leftW = Math.max(120, Math.round(availW * 0.5) - gapInset);
         const rightW = Math.max(120, availW - leftW - gapInset);
-        applyDrawerProjection(bl, dTop, containerRect.left + gapInset, leftW, sharedH);
-        applyDrawerProjection(br, dTop, containerRect.left + gapInset + leftW + gapInset, rightW, sharedH);
+        applyDrawerProjection(bl, dTop, cLeft + gapInset, leftW, sharedH);
+        applyDrawerProjection(br, dTop, cLeft + gapInset + leftW + gapInset, rightW, sharedH);
       } else {
         const single = (bl || br)!;
         const dH = Math.max(140, Math.min(single.size || single.cachedSize || 220, maxH)) - gapInset * 2;
-        const dTop = containerRect.top + containerRect.height - dH - gapInset;
-        applyDrawerProjection(single, dTop, containerRect.left + gapInset, availW, dH);
+        const dTop = cTop + cHeight - dH - gapInset;
+        applyDrawerProjection(single, dTop, cLeft + gapInset, availW, dH);
       }
     }
   }

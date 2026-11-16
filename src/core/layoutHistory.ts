@@ -29,15 +29,20 @@ function cloneFloatingGroups(
 export function cloneLayoutStateSnapshot(
   state: RedDokiaLayoutState
 ): RedDokiaLayoutState {
+  const {
+    edgeBars,
+    edgeDrawerSlots,
+    rootGrid,
+    floatingGroups,
+    runtimeViews
+  } = state;
   return {
     ...state,
-    edgeBars: { ...state.edgeBars },
-    edgeDrawerSlots: state.edgeDrawerSlots
-      ? { ...state.edgeDrawerSlots }
-      : undefined,
-    rootGrid: cloneLayoutTree(state.rootGrid),
-    floatingGroups: cloneFloatingGroups(state.floatingGroups),
-    runtimeViews: state.runtimeViews ? { ...state.runtimeViews } : undefined
+    edgeBars: { ...edgeBars },
+    edgeDrawerSlots: edgeDrawerSlots ? { ...edgeDrawerSlots } : undefined,
+    rootGrid: cloneLayoutTree(rootGrid),
+    floatingGroups: cloneFloatingGroups(floatingGroups),
+    runtimeViews: runtimeViews ? { ...runtimeViews } : undefined
   };
 }
 
@@ -120,15 +125,28 @@ export function isStructuralLayoutChange(
   next: RedDokiaLayoutState
 ): boolean {
   if (prev === next) return false;
-  if (prev.maximizedGroupId !== next.maximizedGroupId) return true;
+  const {
+    maximizedGroupId: prevMax,
+    edgeBars: prevEdgeBars,
+    edgeDrawerSlots: prevDrawers,
+    floatingGroups: prevFloatingGroups,
+    rootGrid: prevRoot
+  } = prev;
+  const {
+    maximizedGroupId: nextMax,
+    edgeBars: nextEdgeBars,
+    edgeDrawerSlots: nextDrawers,
+    floatingGroups: nextFloatingGroups,
+    rootGrid: nextRoot
+  } = next;
+
+  if (prevMax !== nextMax) return true;
   if (
-    prev.edgeBars.left !== next.edgeBars.left ||
-    prev.edgeBars.right !== next.edgeBars.right
+    prevEdgeBars.left !== nextEdgeBars.left ||
+    prevEdgeBars.right !== nextEdgeBars.right
   ) {
     return true;
   }
-  const prevDrawers = prev.edgeDrawerSlots;
-  const nextDrawers = next.edgeDrawerSlots;
   if (prevDrawers !== nextDrawers) {
     const slots = [
       'left-top',
@@ -146,30 +164,48 @@ export function isStructuralLayoutChange(
     }
   }
 
-  const prevFloats = prev.floatingGroups || [];
-  const nextFloats = next.floatingGroups || [];
+  const prevFloats = prevFloatingGroups || [];
+  const nextFloats = nextFloatingGroups || [];
   if (prevFloats.length !== nextFloats.length) return true;
   for (let i = 0; i < prevFloats.length; i++) {
-    const pf = prevFloats[i];
-    const nf = nextFloats[i];
+    const {
+      id: pId,
+      top: pTop,
+      left: pLeft,
+      width: pWidth,
+      height: pHeight,
+      collapsed: pCollapsed,
+      maximized: pMaximized,
+      views: pViews
+    } = prevFloats[i];
+    const {
+      id: nId,
+      top: nTop,
+      left: nLeft,
+      width: nWidth,
+      height: nHeight,
+      collapsed: nCollapsed,
+      maximized: nMaximized,
+      views: nViews
+    } = nextFloats[i];
     if (
-      pf.id !== nf.id ||
-      pf.top !== nf.top ||
-      pf.left !== nf.left ||
-      pf.width !== nf.width ||
-      pf.height !== nf.height ||
-      Boolean(pf.collapsed) !== Boolean(nf.collapsed) ||
-      Boolean(pf.maximized) !== Boolean(nf.maximized) ||
-      pf.views.length !== nf.views.length
+      pId !== nId ||
+      pTop !== nTop ||
+      pLeft !== nLeft ||
+      pWidth !== nWidth ||
+      pHeight !== nHeight ||
+      Boolean(pCollapsed) !== Boolean(nCollapsed) ||
+      Boolean(pMaximized) !== Boolean(nMaximized) ||
+      pViews.length !== nViews.length
     ) {
       return true;
     }
-    for (let j = 0; j < pf.views.length; j++) {
-      if (pf.views[j] !== nf.views[j]) return true;
+    for (let j = 0; j < pViews.length; j++) {
+      if (pViews[j] !== nViews[j]) return true;
     }
   }
 
-  return isStructuralTreeChange(prev.rootGrid, next.rootGrid);
+  return isStructuralTreeChange(prevRoot, nextRoot);
 }
 
 /**

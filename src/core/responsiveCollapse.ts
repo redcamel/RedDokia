@@ -74,12 +74,19 @@ export function resolveResponsiveCollapsePolicy(
       hysteresisPx: 32
     };
   }
+  const {
+    enabled = true,
+    rightCollapseWidth = 800,
+    leftCollapseWidth = 640,
+    bottomCollapseHeight = 480,
+    hysteresisPx = 32
+  } = input;
   return {
-    enabled: input.enabled ?? true,
-    rightCollapseWidth: input.rightCollapseWidth ?? 800,
-    leftCollapseWidth: input.leftCollapseWidth ?? 640,
-    bottomCollapseHeight: input.bottomCollapseHeight ?? 480,
-    hysteresisPx: input.hysteresisPx ?? 32
+    enabled,
+    rightCollapseWidth,
+    leftCollapseWidth,
+    bottomCollapseHeight,
+    hysteresisPx
   };
 }
 
@@ -145,29 +152,31 @@ function getEdgeTargetNode(
   root: SplitNode,
   target: AutoCollapseTarget
 ): SplitNode | GroupNode | null {
-  const scanned = scanEdgeGroups(root);
+  const {
+    rightCol,
+    rightTopEdgeBar,
+    rightBottomEdgeBar,
+    leftCol,
+    leftTopEdgeBar,
+    leftBottomEdgeBar,
+    bottomRow,
+    bottomLeftEdgeBar,
+    bottomRightEdgeBar
+  } = scanEdgeGroups(root);
   if (target === 'right') {
-    return (
-      scanned.rightCol || scanned.rightTopEdgeBar || scanned.rightBottomEdgeBar
-    );
+    return rightCol || rightTopEdgeBar || rightBottomEdgeBar;
   }
   if (target === 'left') {
-    return (
-      scanned.leftCol || scanned.leftTopEdgeBar || scanned.leftBottomEdgeBar
-    );
+    return leftCol || leftTopEdgeBar || leftBottomEdgeBar;
   }
-  return (
-    scanned.bottomRow ||
-    scanned.bottomLeftEdgeBar ||
-    scanned.bottomRightEdgeBar
-  );
+  return bottomRow || bottomLeftEdgeBar || bottomRightEdgeBar;
 }
 
 function isEdgeTargetVisible(root: SplitNode, target: AutoCollapseTarget): boolean {
-  const scanned = scanEdgeGroups(root);
-  if (target === 'right') return scanned.rightVisible;
-  if (target === 'left') return scanned.leftVisible;
-  return scanned.bottomVisible;
+  const { rightVisible, leftVisible, bottomVisible } = scanEdgeGroups(root);
+  if (target === 'right') return rightVisible;
+  if (target === 'left') return leftVisible;
+  return bottomVisible;
 }
 
 /**
@@ -203,8 +212,14 @@ export function evaluateResponsiveCollapse(
   nextAutoCollapsed: Set<AutoCollapseTarget>;
   changed: boolean;
 } {
-  const policy = resolveResponsiveCollapsePolicy(policyInput);
-  if (!policy.enabled || containerWidth <= 0 || containerHeight <= 0) {
+  const {
+    enabled,
+    rightCollapseWidth,
+    leftCollapseWidth,
+    bottomCollapseHeight,
+    hysteresisPx
+  } = resolveResponsiveCollapsePolicy(policyInput);
+  if (!enabled || containerWidth <= 0 || containerHeight <= 0) {
     return {
       nextRoot: root,
       nextAutoCollapsed: new Set(autoCollapsedTargets),
@@ -224,7 +239,7 @@ export function evaluateResponsiveCollapse(
     return workingRoot;
   };
 
-  if (containerWidth < policy.rightCollapseWidth) {
+  if (containerWidth < rightCollapseWidth) {
     if (isEdgeTargetVisible(workingRoot || root, 'right')) {
       const targetNode = getEdgeTargetNode(workingRoot || root, 'right');
       if (targetNode) {
@@ -237,7 +252,7 @@ export function evaluateResponsiveCollapse(
     }
   } else if (
     // Apply positive hysteresis before auto-expanding to prevent resize oscillation
-    containerWidth >= policy.rightCollapseWidth + policy.hysteresisPx &&
+    containerWidth >= rightCollapseWidth + hysteresisPx &&
     nextAuto.has('right')
   ) {
     const targetNode = getEdgeTargetNode(workingRoot || root, 'right');
@@ -250,7 +265,7 @@ export function evaluateResponsiveCollapse(
     nextAuto.delete('right');
   }
 
-  if (containerWidth < policy.leftCollapseWidth) {
+  if (containerWidth < leftCollapseWidth) {
     if (isEdgeTargetVisible(workingRoot || root, 'left')) {
       const targetNode = getEdgeTargetNode(workingRoot || root, 'left');
       if (targetNode) {
@@ -262,7 +277,7 @@ export function evaluateResponsiveCollapse(
       }
     }
   } else if (
-    containerWidth >= policy.leftCollapseWidth + policy.hysteresisPx &&
+    containerWidth >= leftCollapseWidth + hysteresisPx &&
     nextAuto.has('left')
   ) {
     const targetNode = getEdgeTargetNode(workingRoot || root, 'left');
@@ -275,7 +290,7 @@ export function evaluateResponsiveCollapse(
     nextAuto.delete('left');
   }
 
-  if (containerHeight < policy.bottomCollapseHeight) {
+  if (containerHeight < bottomCollapseHeight) {
     if (isEdgeTargetVisible(workingRoot || root, 'bottom')) {
       const targetNode = getEdgeTargetNode(workingRoot || root, 'bottom');
       if (targetNode) {
@@ -287,7 +302,7 @@ export function evaluateResponsiveCollapse(
       }
     }
   } else if (
-    containerHeight >= policy.bottomCollapseHeight + policy.hysteresisPx &&
+    containerHeight >= bottomCollapseHeight + hysteresisPx &&
     nextAuto.has('bottom')
   ) {
     const targetNode = getEdgeTargetNode(workingRoot || root, 'bottom');

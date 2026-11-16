@@ -56,11 +56,13 @@ export function buildTabContextMenuItems(
   viewId: string,
   groupId: string
 ): ContextMenuActionItem[] {
+  const { layoutState, controller, options } = store;
+  const { floatingGroups, edgeDrawerSlots } = layoutState;
   const localeStrings = store.getLocaleStrings();
   const viewsMap = store.getViewsMap();
   const targetViewSpec = viewsMap.get(viewId);
   const floatingHost =
-    (store.layoutState.floatingGroups || []).find(
+    (floatingGroups || []).find(
       (fg) => fg.id === groupId || fg.views.includes(viewId)
     ) || null;
   const isFloatingContext = Boolean(floatingHost);
@@ -81,7 +83,7 @@ export function buildTabContextMenuItems(
       ? targetViewSpec?.closable === true
       : targetViewSpec?.closable !== false);
   const isDrawerMode = edgeSlot
-    ? Boolean(store.layoutState.edgeDrawerSlots?.[edgeSlot])
+    ? Boolean(edgeDrawerSlots?.[edgeSlot])
     : false;
 
   const closeMenu = () => {
@@ -430,24 +432,24 @@ export function buildTabContextMenuItems(
 
   const extraItems =
     (targetViewSpec &&
-      store.options.getTabContextMenuItems?.({
+      options.getTabContextMenuItems?.({
         viewId,
         viewSpec: targetViewSpec,
         groupId,
-        controller: store.controller,
+        controller,
       })) ||
     [];
   for (let i = 0; i < extraItems.length; i++) {
-    const item = extraItems[i];
+    const { id, label, icon, danger, dividerBefore, action } = extraItems[i];
     items.push({
-      id: `custom:${item.id}`,
-      label: item.label,
-      icon: item.icon,
-      danger: item.danger,
-      dividerBefore: i === 0 || item.dividerBefore,
+      id: `custom:${id}`,
+      label,
+      icon,
+      danger,
+      dividerBefore: i === 0 || dividerBefore,
       onClick: () => {
         store.contextMenu = null;
-        item.action();
+        action();
         closeMenu();
       },
     });

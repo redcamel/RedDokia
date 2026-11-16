@@ -109,60 +109,91 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
     const isReactSlotCallback = (fn: unknown): boolean =>
       typeof fn === 'function' && (fn as (...args: any[]) => any).length < 2;
 
-    const buildEngineOptions = (p: RedDokiaProps): RedDokiaOptions => ({
-      views: p.views,
-      layout: p.layout,
-      defaultThemeId: p.defaultThemeId,
-      defaultActiveGroupId: p.defaultActiveGroupId,
-      themes: p.themes,
-      customTheme: p.customTheme,
-      locale: p.locale,
-      localeStrings: p.localeStrings,
-      storageKey: p.storageKey,
-      storageVersion: p.storageVersion,
-      title: p.title,
-      logoText: p.logoText,
-      showTopBar: p.showTopBar,
-      showStatusBar: p.showStatusBar,
-      showGroupHeaderActions: p.showGroupHeaderActions,
-      enableShortcuts: p.enableShortcuts,
-      commands: p.commands,
-      presets: p.presets,
-      responsiveCollapse: p.responsiveCollapse,
-      className: p.className,
-      style: p.style,
-      renderTab: p.renderTab,
-      renderGroupHeaderActions: p.renderGroupHeaderActions,
-      renderTopBarRight: p.renderTopBarRight,
-      renderStatusBarRight: p.renderStatusBarRight,
-      renderEmptyContents: p.renderEmptyContents,
-      onReady: (ctrl) => {
-        latestPropsRef.current.onReady?.(ctrl);
-      },
-      onLayoutChange: (nextState) => {
-        latestPropsRef.current.onLayoutChange?.(nextState);
-      },
-      onViewResize: (evt) => {
-        latestPropsRef.current.onViewResize?.(evt);
-      },
-      onBeforeCloseView: (viewId, spec) => {
-        const guard = latestPropsRef.current.onBeforeCloseView;
-        return guard ? guard(viewId, spec) : true;
-      },
-      onRenameView: (viewId, newTitle) => {
-        latestPropsRef.current.onRenameView?.(viewId, newTitle);
-      },
-      onDuplicateView: p.onDuplicateView
-        ? (sourceViewId, groupId, direction) =>
-            latestPropsRef.current.onDuplicateView?.(
-              sourceViewId,
-              groupId,
-              direction
-            )
-        : undefined,
-      getTabContextMenuItems: (ctx) =>
-        latestPropsRef.current.getTabContextMenuItems?.(ctx) ?? [],
-    });
+    const buildEngineOptions = (p: RedDokiaProps): RedDokiaOptions => {
+      const {
+        views,
+        layout,
+        defaultThemeId,
+        defaultActiveGroupId,
+        themes,
+        customTheme,
+        locale,
+        localeStrings,
+        storageKey,
+        storageVersion,
+        title,
+        logoText,
+        showTopBar,
+        showStatusBar,
+        showGroupHeaderActions,
+        enableShortcuts,
+        commands,
+        presets,
+        responsiveCollapse,
+        className,
+        style,
+        renderTab,
+        renderGroupHeaderActions,
+        renderTopBarRight,
+        renderStatusBarRight,
+        renderEmptyContents,
+        onDuplicateView,
+      } = p;
+      return {
+        views,
+        layout,
+        defaultThemeId,
+        defaultActiveGroupId,
+        themes,
+        customTheme,
+        locale,
+        localeStrings,
+        storageKey,
+        storageVersion,
+        title,
+        logoText,
+        showTopBar,
+        showStatusBar,
+        showGroupHeaderActions,
+        enableShortcuts,
+        commands,
+        presets,
+        responsiveCollapse,
+        className,
+        style,
+        renderTab,
+        renderGroupHeaderActions,
+        renderTopBarRight,
+        renderStatusBarRight,
+        renderEmptyContents,
+        onReady: (ctrl) => {
+          latestPropsRef.current.onReady?.(ctrl);
+        },
+        onLayoutChange: (nextState) => {
+          latestPropsRef.current.onLayoutChange?.(nextState);
+        },
+        onViewResize: (evt) => {
+          latestPropsRef.current.onViewResize?.(evt);
+        },
+        onBeforeCloseView: (viewId, spec) => {
+          const guard = latestPropsRef.current.onBeforeCloseView;
+          return guard ? guard(viewId, spec) : true;
+        },
+        onRenameView: (viewId, newTitle) => {
+          latestPropsRef.current.onRenameView?.(viewId, newTitle);
+        },
+        onDuplicateView: onDuplicateView
+          ? (sourceViewId, groupId, direction) =>
+              latestPropsRef.current.onDuplicateView?.(
+                sourceViewId,
+                groupId,
+                direction
+              )
+          : undefined,
+        getTabContextMenuItems: (ctx) =>
+          latestPropsRef.current.getTabContextMenuItems?.(ctx) ?? [],
+      };
+    };
 
     useLayoutEffect(() => {
       ensureRedDokiaStyles();
@@ -309,8 +340,15 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         for (const { key, hostEl, props: tabBase } of engine
           .getCustomTabSlots()
           .values()) {
-          const v = tabBase.viewSpec;
-          const groupLocked = Boolean(tabBase.group?.locked);
+          const {
+            viewSpec: v,
+            group,
+            isPreview,
+            viewId,
+            togglePin,
+            close,
+          } = tabBase;
+          const groupLocked = Boolean(group?.locked);
           const isClosable =
             v?.closable !== false && !v?.pinned && !groupLocked;
 
@@ -319,10 +357,10 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
               <ViewIcon name={v?.icon} className="rd-tab__icon" />
               <span
                 className={`rd-tab__title ${
-                  tabBase.isPreview ? 'rd-tab__title--preview' : ''
+                  isPreview ? 'rd-tab__title--preview' : ''
                 }`}
               >
-                {v?.title || tabBase.viewId}
+                {v?.title || viewId}
               </span>
               {v?.badge !== undefined && v.badge !== '' && (
                 <span className="rd-tab-badge">{v.badge}</span>
@@ -332,7 +370,7 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
-                    tabBase.togglePin();
+                    togglePin();
                   }}
                   title={
                     localeStrings.pinnedTooltip ||
@@ -348,7 +386,7 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      tabBase.close();
+                      close();
                     }}
                     title={
                       localeStrings.dirtyClosableTooltip ||
@@ -375,7 +413,7 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      tabBase.close();
+                      close();
                     }}
                     title={localeStrings.closeTabTooltip || '탭 닫기'}
                     className="rd-tab__btn rd-tab__btn--close"
@@ -476,14 +514,14 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
       }
 
       // 7. Custom Framework Icons (`customIconBridge`)
-      for (const [id, slot] of customIconSlotsRef.current.entries()) {
+      for (const [
+        id,
+        { iconValue, className, hostEl },
+      ] of customIconSlotsRef.current.entries()) {
         portals.push(
           createPortal(
-            <ViewIcon
-              name={slot.iconValue as any}
-              className={slot.className}
-            />,
-            slot.hostEl,
+            <ViewIcon name={iconValue as any} className={className} />,
+            hostEl,
             `icon:${id}`
           )
         );

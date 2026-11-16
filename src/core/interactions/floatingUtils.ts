@@ -91,12 +91,16 @@ export function computeMagneticFloatingSnap(
   }
 
   for (let i = 0; i < otherWindows.length; i++) {
-    const win = otherWindows[i];
-    if (win.id === selfId) continue;
-    const wLeft = win.left;
-    const wRight = win.left + win.width;
-    const wTop = win.top;
-    const wBottom = win.top + win.height;
+    const {
+      id,
+      left: wLeft,
+      top: wTop,
+      width: wWidth,
+      height: wHeight,
+    } = otherWindows[i];
+    if (id === selfId) continue;
+    const wRight = wLeft + wWidth;
+    const wBottom = wTop + wHeight;
 
     trySnapX(wLeft, wLeft);
     trySnapX(wRight, wRight);
@@ -219,14 +223,13 @@ export function reconcilePopoutWindowsWithLayout(
 ): RedDokiaPopoutWindow[] {
   if (prev.length === 0) return prev;
 
-  const rootGrid = layoutState.rootGrid;
-  const floatingGroups = layoutState.floatingGroups || [];
+  const { rootGrid, floatingGroups = [] } = layoutState;
 
   const occupiedInMain = new Set<string>();
 
   for (let i = 0; i < prev.length; i++) {
-    const p = prev[i];
-    const list = p.views && p.views.length > 0 ? p.views : [p.viewId];
+    const { views, viewId } = prev[i];
+    const list = views && views.length > 0 ? views : [viewId];
     for (let j = 0; j < list.length; j++) {
       const vid = list[j];
       if (treeContainsView(rootGrid, vid)) {

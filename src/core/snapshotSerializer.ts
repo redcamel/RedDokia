@@ -131,7 +131,18 @@ export function createSerializedSnapshotJson(
   popoutViewIds?: readonly string[],
   fallbackTreeFactory?: () => SplitNode
 ): string {
-  let serializedRoot = state.rootGrid;
+  const {
+    rootGrid,
+    version,
+    themeId,
+    edgeBars,
+    edgeDrawerSlots,
+    statusBarVisible,
+    activeGroupId,
+    floatingGroups,
+    runtimeViews
+  } = state;
+  let serializedRoot = rootGrid;
   // Fold active popout window views back into the document grid for durable snapshot persistence
   if (popoutViewIds && popoutViewIds.length > 0) {
     for (let i = 0; i < popoutViewIds.length; i++) {
@@ -148,15 +159,15 @@ export function createSerializedSnapshotJson(
 
   const snapshot: RedDokiaSerializedSnapshot = {
     __reddokiaSnapshot: true,
-    version: String(state.version ?? fallbackVersion),
-    themeId: state.themeId,
-    edgeBars: state.edgeBars,
-    edgeDrawerSlots: state.edgeDrawerSlots,
-    statusBarVisible: state.statusBarVisible,
-    activeGroupId: state.activeGroupId,
+    version: String(version ?? fallbackVersion),
+    themeId,
+    edgeBars,
+    edgeDrawerSlots,
+    statusBarVisible,
+    activeGroupId,
     rootGrid: serializedRoot,
-    floatingGroups: state.floatingGroups,
-    runtimeViews: sanitizeRuntimeViewsForSerialization(state.runtimeViews)
+    floatingGroups,
+    runtimeViews: sanitizeRuntimeViewsForSerialization(runtimeViews)
   };
   return JSON.stringify(snapshot, null, 2);
 }
@@ -256,17 +267,29 @@ export function parseAndReconcileSnapshot(
       typeof rawInput === 'string' ? JSON.parse(rawInput) : rawInput;
     if (!parsed || typeof parsed !== 'object') return null;
 
+    const {
+      rootGrid: parsedRootGrid,
+      version: parsedVersion,
+      runtimeViews: parsedRuntimeViews,
+      floatingGroups: parsedFloatingGroups,
+      themeId: parsedThemeId,
+      edgeBars: parsedEdgeBars,
+      edgeDrawerSlots: parsedEdgeDrawerSlots,
+      statusBarVisible: parsedStatusBarVisible,
+      activeGroupId: parsedActiveGroupId
+    } = parsed;
+
     const targetVersion = String(storageVersion);
 
-    if (parsed.rootGrid && typeof parsed.rootGrid === 'object') {
-      const savedVersion = String(parsed.version ?? '1');
+    if (parsedRootGrid && typeof parsedRootGrid === 'object') {
+      const savedVersion = String(parsedVersion ?? '1');
       if (requireVersionMatch && savedVersion !== targetVersion) {
         return null;
       }
 
-      if (parsed.rootGrid.type !== 'split') return null;
+      if (parsedRootGrid.type !== 'split') return null;
       const normalizedRestored = normalizeTree(
-        parsed.rootGrid as SplitNode,
+        parsedRootGrid as SplitNode,
         true,
         fallbackTreeFactory
       );
@@ -282,9 +305,9 @@ export function parseAndReconcileSnapshot(
         | undefined;
 
       // Accept runtime view patches only when backed by a registered base view, template, or dynamic component
-      if (parsed.runtimeViews && typeof parsed.runtimeViews === 'object') {
-        for (const vId in parsed.runtimeViews) {
-          const patch = parsed.runtimeViews[vId] as
+      if (parsedRuntimeViews && typeof parsedRuntimeViews === 'object') {
+        for (const vId in parsedRuntimeViews) {
+          const patch = parsedRuntimeViews[vId] as
             | RedDokiaViewMetadataPatch
             | undefined;
           if (!patch) continue;
@@ -317,10 +340,10 @@ export function parseAndReconcileSnapshot(
       );
 
       let restoredFloating: RedDokiaFloatingGroup[] | undefined;
-      if (Array.isArray(parsed.floatingGroups)) {
+      if (Array.isArray(parsedFloatingGroups)) {
         const cleanFloating: RedDokiaFloatingGroup[] = [];
-        for (let i = 0; i < parsed.floatingGroups.length; i++) {
-          const fg = parsed.floatingGroups[i] as RedDokiaFloatingGroup;
+        for (let i = 0; i < parsedFloatingGroups.length; i++) {
+          const fg = parsedFloatingGroups[i] as RedDokiaFloatingGroup;
           if (!fg || !Array.isArray(fg.views)) continue;
           const validFgViews = fg.views.filter(v => validViewIds.has(v));
           if (validFgViews.length > 0) {
@@ -342,27 +365,27 @@ export function parseAndReconcileSnapshot(
       return {
         version: targetVersion,
         themeId:
-          parsed.themeId ||
+          parsedThemeId ||
           existingState?.themeId ||
           defaultThemeId,
         edgeBars: {
           left: Boolean(
-            parsed.edgeBars?.left ?? existingState?.edgeBars?.left ?? true
+            parsedEdgeBars?.left ?? existingState?.edgeBars?.left ?? true
           ),
           right: Boolean(
-            parsed.edgeBars?.right ?? existingState?.edgeBars?.right ?? true
+            parsedEdgeBars?.right ?? existingState?.edgeBars?.right ?? true
           )
         },
         edgeDrawerSlots:
-          parsed.edgeDrawerSlots && typeof parsed.edgeDrawerSlots === 'object'
-            ? { ...parsed.edgeDrawerSlots }
+          parsedEdgeDrawerSlots && typeof parsedEdgeDrawerSlots === 'object'
+            ? { ...parsedEdgeDrawerSlots }
             : existingState?.edgeDrawerSlots,
         statusBarVisible:
-          typeof parsed.statusBarVisible === 'boolean'
-            ? parsed.statusBarVisible
+          typeof parsedStatusBarVisible === 'boolean'
+            ? parsedStatusBarVisible
             : existingState?.statusBarVisible ?? showStatusBar,
         activeGroupId:
-          parsed.activeGroupId ||
+          parsedActiveGroupId ||
           existingState?.activeGroupId ||
           defaultActiveGroupId,
         maximizedGroupId: null,
