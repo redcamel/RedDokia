@@ -7,7 +7,6 @@ import type { RedDokiaViewRenderProps } from 'reddokia';
 export default function CopilotDrawerPanel({
   width,
   height,
-  controller,
 }: RedDokiaViewRenderProps) {
   return (
     <div style={{ padding: 20 }}>
@@ -21,20 +20,6 @@ export default function CopilotDrawerPanel({
         </li>
         <li>Slides over the workspace without shrinking the center editor</li>
       </ul>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <button
-          type="button"
-          onClick={() => controller.toggleEdgeSlot('right-top')}
-        >
-          Close Drawer
-        </button>
-        <button
-          type="button"
-          onClick={() => controller.toggleEdgeSlotDrawer('right-top')}
-        >
-          Switch Mode (Drawer ↔ Docked)
-        </button>
-      </div>
     </div>
   );
 }

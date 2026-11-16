@@ -16,16 +16,5 @@ defineProps<RedDokiaViewRenderProps>();
       <li>Size: {{ Math.round(width) }} × {{ Math.round(height) }}px</li>
       <li>Slides over the workspace without shrinking the center editor</li>
     </ul>
-    <div style="display: flex; gap: 8px; flex-wrap: wrap">
-      <button type="button" @click="controller.toggleEdgeSlot('right-top')">
-        Close Drawer
-      </button>
-      <button
-        type="button"
-        @click="controller.toggleEdgeSlotDrawer('right-top')"
-      >
-        Switch Mode (Drawer ↔ Docked)
-      </button>
-    </div>
   </div>
 </template>

@@ -6,7 +6,7 @@ import type { RedDokiaViewMountHandler } from 'reddokia';
  */
 const CopilotDrawerPanel: RedDokiaViewMountHandler = (
   container,
-  { width, height, controller }
+  { width, height }
 ) => {
   container.innerHTML = `
     <div style="padding: 20px">
@@ -16,20 +16,10 @@ const CopilotDrawerPanel: RedDokiaViewMountHandler = (
         <li data-size>Size: ${Math.round(width)} × ${Math.round(height)}px</li>
         <li>Slides over the workspace without shrinking the center editor</li>
       </ul>
-      <div style="display: flex; gap: 8px; flex-wrap: wrap">
-        <button type="button" data-close>Close Drawer</button>
-        <button type="button" data-mode>Switch Mode (Drawer ↔ Docked)</button>
-      </div>
     </div>
   `;
 
   const sizeEl = container.querySelector('[data-size]')!;
-  container.querySelector('[data-close]')!.addEventListener('click', () => {
-    controller.toggleEdgeSlot('right-top');
-  });
-  container.querySelector('[data-mode]')!.addEventListener('click', () => {
-    controller.toggleEdgeSlotDrawer('right-top');
-  });
 
   return {
     update: ({ width: w, height: h }) => {
