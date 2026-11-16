@@ -1545,6 +1545,12 @@ export function closeAllViewsInGroupInTree(
  */
 function removeViewFromTreeInPlace(node: LayoutNode, viewId: string): void {
   if (node.type === 'group') {
+    if (node.edgeBarViews) {
+      const ebIdx = node.edgeBarViews.indexOf(viewId);
+      if (ebIdx !== -1) {
+        node.edgeBarViews.splice(ebIdx, 1);
+      }
+    }
     const idx = node.views.indexOf(viewId);
     if (idx !== -1) {
       node.views.splice(idx, 1);
@@ -1806,18 +1812,53 @@ export function dockViewToEdgeSlotInTree(
   root: SplitNode,
   viewId: string,
   slot: EdgeSlot,
-  fallbackFactory?: () => SplitNode
+  fallbackFactory?: () => SplitNode,
+  insertIndex?: number | null
 ): { rootGrid: SplitNode; activeGroupId: string } {
   const clone = cloneLayoutTree(root);
+
+  let effectiveInsertIndex = insertIndex;
+  if (effectiveInsertIndex !== undefined && effectiveInsertIndex !== null) {
+    const inspectSameSlot = (n: LayoutNode): void => {
+      if (n.type === 'group' && n.edgeSlot === slot) {
+        const prevIdx = n.views.indexOf(viewId);
+        if (prevIdx !== -1 && prevIdx < effectiveInsertIndex!) {
+          effectiveInsertIndex = effectiveInsertIndex! - 1;
+        }
+      } else if (n.type === 'split') {
+        for (let i = 0; i < n.children.length; i++) {
+          inspectSameSlot(n.children[i]);
+        }
+      }
+    };
+    inspectSameSlot(clone);
+  }
 
   removeViewFromTreeInPlace(clone, viewId);
 
   let targetGroupId = '';
+  const isSideEdgeSlot =
+    slot === 'left-top' ||
+    slot === 'left-bottom' ||
+    slot === 'right-top' ||
+    slot === 'right-bottom';
 
   function attachToEdge(node: LayoutNode, parentSplit: SplitNode | null = null): boolean {
     if (node.type === 'group' && node.edgeSlot === slot) {
-      if (!node.views.includes(viewId)) {
-        node.views.push(viewId);
+      const existingIdx = node.views.indexOf(viewId);
+      if (existingIdx !== -1) {
+        node.views.splice(existingIdx, 1);
+      }
+      const clampedIdx =
+        effectiveInsertIndex !== undefined && effectiveInsertIndex !== null
+          ? Math.max(0, Math.min(node.views.length, effectiveInsertIndex))
+          : node.views.length;
+      node.views.splice(clampedIdx, 0, viewId);
+      if (isSideEdgeSlot) {
+        node.edgeBar = true;
+      }
+      if (node.edgeBarViews) {
+        node.edgeBarViews = node.views.slice();
       }
       node.activeViewId = viewId;
       node.collapsed = false;
@@ -1852,6 +1893,8 @@ export function dockViewToEdgeSlotInTree(
         role: 'tool',
         emptyBehavior: 'keep',
         edgeSlot: slot,
+        edgeBar: isSideEdgeSlot ? true : undefined,
+        edgeBarViews: isSideEdgeSlot ? [viewId] : undefined,
         constraints: {
           minSize: 120,
           maxSize: slot === 'bottom' ? 520 : 560,
@@ -1885,16 +1928,23 @@ export function dockViewToEdgeSlotInTree(
         if (existingLeftIdx !== -1) {
           const existing = mainRow.children[existingLeftIdx];
           if (existing.type === 'split') {
+            createdGroup.size = 500;
+            createdGroup.cachedSize = 500;
             if (slot === 'left-top') existing.children.unshift(createdGroup);
             else existing.children.push(createdGroup);
             existing.collapsed = false;
           } else {
+            const colWidth = existing.size || existing.cachedSize || 240;
+            existing.size = 500;
+            existing.cachedSize = 500;
+            createdGroup.size = 500;
+            createdGroup.cachedSize = 500;
             mainRow.children[existingLeftIdx] = {
               id: createUniqueTreeId('split'),
               type: 'split',
               orientation: 'vertical',
-              size: existing.size || 240,
-              cachedSize: existing.cachedSize || 240,
+              size: colWidth,
+              cachedSize: colWidth,
               collapsed: false,
               constraints: { minSize: 120, maxSize: 520, snap: false },
               children:
@@ -1922,16 +1972,23 @@ export function dockViewToEdgeSlotInTree(
         if (existingRightIdx !== -1) {
           const existing = mainRow.children[existingRightIdx];
           if (existing.type === 'split') {
+            createdGroup.size = 500;
+            createdGroup.cachedSize = 500;
             if (slot === 'right-top') existing.children.unshift(createdGroup);
             else existing.children.push(createdGroup);
             existing.collapsed = false;
           } else {
+            const colWidth = existing.size || existing.cachedSize || 270;
+            existing.size = 500;
+            existing.cachedSize = 500;
+            createdGroup.size = 500;
+            createdGroup.cachedSize = 500;
             mainRow.children[existingRightIdx] = {
               id: createUniqueTreeId('split'),
               type: 'split',
               orientation: 'vertical',
-              size: existing.size || 270,
-              cachedSize: existing.cachedSize || 270,
+              size: colWidth,
+              cachedSize: colWidth,
               collapsed: false,
               constraints: { minSize: 120, maxSize: 560, snap: false },
               children:

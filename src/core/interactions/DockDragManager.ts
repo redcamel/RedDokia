@@ -13,7 +13,7 @@ import {
   reorderGroupViewInTree,
   swapGroupsInTree,
 } from '../treeOps';
-import type { DockHitTarget } from '../types';
+import type { DockHitTarget, EdgeSlot } from '../types';
 import {
   findGroupByIdInTree,
   type RedDokiaStore,
@@ -21,7 +21,7 @@ import {
 import { normalizeFloatingZOrders } from './floatingUtils';
 
 export interface ActiveDragSessionState {
-  mode: 'tab' | 'group';
+  mode: 'tab' | 'group' | 'edge-item';
   viewId: string;
   sourceGroupId: string;
   cursorX: number;
@@ -29,6 +29,8 @@ export interface ActiveDragSessionState {
   hitTarget: DockHitTarget | null;
   pinLeft?: number;
   pinTop?: number;
+  pinHorizontal?: boolean;
+  pinSpan?: number;
 }
 
 /**
@@ -48,7 +50,8 @@ export class DockDragManager {
 
   private isPending = false;
   private isDragging = false;
-  private mode: 'tab' | 'group' = 'tab';
+  private suppressNextClick = false;
+  private mode: 'tab' | 'group' | 'edge-item' = 'tab';
   private viewId = '';
   private sourceGroupId = '';
   private startX = 0;
@@ -114,14 +117,23 @@ export class DockDragManager {
     };
   }
 
+  public consumeClickSuppression(): boolean {
+    if (this.suppressNextClick) {
+      this.suppressNextClick = false;
+      return true;
+    }
+    return false;
+  }
+
   public startDockDragSession(
     e: PointerEvent,
-    mode: 'tab' | 'group',
+    mode: 'tab' | 'group' | 'edge-item',
     viewId: string,
     sourceGroupId: string
   ): void {
     if (e.button !== 0) return;
 
+    this.suppressNextClick = false;
     this.isPending = true;
     this.isDragging = false;
     this.mode = mode;
@@ -143,10 +155,146 @@ export class DockDragManager {
     const rootEl = this.getRootElement();
     if (!gridEl || !rootEl) return;
 
+    const rootBounds = rootEl.getBoundingClientRect();
     const gridBounds = gridEl.getBoundingClientRect();
     const localX = this.curX - gridBounds.left;
     const localY = this.curY - gridBounds.top;
     const geometry = this.store.solveGeometry();
+
+    let edgeHoverSlot: EdgeSlot | null = null;
+    let edgeInsertIndex: number | undefined;
+    let pinLeft: number | undefined;
+    let pinTop: number | undefined;
+    let pinHorizontal = false;
+    let pinSpan: number | undefined;
+
+    if (this.mode === 'edge-item') {
+      const leftBar = rootEl.querySelector(
+        '.rd-edgebar--left'
+      ) as HTMLElement | null;
+      const rightBar = rootEl.querySelector(
+        '.rd-edgebar--right'
+      ) as HTMLElement | null;
+      let hoveredSide: 'left' | 'right' | null = null;
+      let hoveredBarEl: HTMLElement | null = null;
+
+      if (leftBar) {
+        const r = leftBar.getBoundingClientRect();
+        if (
+          this.curX >= r.left - 8 &&
+          this.curX <= r.right + 8 &&
+          this.curY >= r.top &&
+          this.curY <= r.bottom
+        ) {
+          hoveredSide = 'left';
+          hoveredBarEl = leftBar;
+        }
+      }
+      if (!hoveredSide && rightBar) {
+        const r = rightBar.getBoundingClientRect();
+        if (
+          this.curX >= r.left - 8 &&
+          this.curX <= r.right + 8 &&
+          this.curY >= r.top &&
+          this.curY <= r.bottom
+        ) {
+          hoveredSide = 'right';
+          hoveredBarEl = rightBar;
+        }
+      }
+      if (!hoveredSide) {
+        if (
+          localX <= 24 &&
+          localY >= 0 &&
+          localY <= this.store.containerSize.height
+        ) {
+          hoveredSide = 'left';
+        } else if (
+          localX >= this.store.containerSize.width - 24 &&
+          localY >= 0 &&
+          localY <= this.store.containerSize.height
+        ) {
+          hoveredSide = 'right';
+        }
+      }
+
+      if (hoveredSide) {
+        const topSlot: EdgeSlot =
+          hoveredSide === 'left' ? 'left-top' : 'right-top';
+        const bottomSlot: EdgeSlot =
+          hoveredSide === 'left' ? 'left-bottom' : 'right-bottom';
+
+        if (hoveredBarEl) {
+          const barRect = hoveredBarEl.getBoundingClientRect();
+          const topBucket = hoveredBarEl.querySelector(
+            `[data-edge-slot="${topSlot}"]`
+          ) as HTMLElement | null;
+          const bottomBucket = hoveredBarEl.querySelector(
+            `[data-edge-slot="${bottomSlot}"]`
+          ) as HTMLElement | null;
+          const topBtns = topBucket
+            ? topBucket.querySelectorAll('[data-edge-view-id]')
+            : null;
+          const bottomBtns = bottomBucket
+            ? bottomBucket.querySelectorAll('[data-edge-view-id]')
+            : null;
+
+          const lastTopBtnBottom =
+            topBtns && topBtns.length > 0
+              ? topBtns[topBtns.length - 1].getBoundingClientRect().bottom
+              : barRect.top;
+          const firstBottomBtnTop =
+            bottomBtns && bottomBtns.length > 0
+              ? bottomBtns[0].getBoundingClientRect().top
+              : barRect.bottom;
+
+          const useBottom =
+            Boolean(
+              bottomBtns &&
+                bottomBtns.length > 0 &&
+                this.curY >= firstBottomBtnTop - 16
+            ) ||
+            this.curY >=
+              Math.max(
+                lastTopBtnBottom + 16,
+                barRect.top + barRect.height * 0.6
+              );
+
+          edgeHoverSlot = useBottom ? bottomSlot : topSlot;
+          const targetBtns = useBottom ? bottomBtns : topBtns;
+          pinHorizontal = true;
+          pinLeft = barRect.left - rootBounds.left + 5;
+          pinSpan = Math.max(16, barRect.width - 10);
+
+          if (targetBtns && targetBtns.length > 0) {
+            let idx = targetBtns.length;
+            for (let i = 0; i < targetBtns.length; i++) {
+              const bRect = targetBtns[i].getBoundingClientRect();
+              const midY = bRect.top + bRect.height * 0.5;
+              if (this.curY < midY) {
+                idx = i;
+                pinTop = bRect.top - rootBounds.top - 2;
+                break;
+              } else {
+                pinTop = bRect.bottom - rootBounds.top + 2;
+              }
+            }
+            edgeInsertIndex = idx;
+          } else {
+            edgeInsertIndex = 0;
+            pinTop =
+              (useBottom ? barRect.bottom - 18 : barRect.top + 18) -
+              rootBounds.top;
+          }
+        } else {
+          edgeHoverSlot =
+            localY < this.store.containerSize.height * 0.5
+              ? topSlot
+              : bottomSlot;
+          edgeInsertIndex = 0;
+        }
+      }
+    }
 
     const hitTarget = hitTestDockTarget(
       localX,
@@ -154,16 +302,18 @@ export class DockDragManager {
       this.store.containerSize.width,
       this.store.containerSize.height,
       geometry.groupRects,
-      null,
+      edgeHoverSlot,
       this.hitBuffer,
       this.store.layoutState.floatingGroups || [],
       this.sourceGroupId,
       this.mode === 'group',
-      this.altKey
+      this.altKey,
+      this.mode === 'edge-item'
     );
 
-    let pinLeft: number | undefined;
-    let pinTop: number | undefined;
+    if (edgeInsertIndex !== undefined && hitTarget.kind === 'edge-slot') {
+      hitTarget.tabInsertIndex = edgeInsertIndex;
+    }
 
     if (hitTarget.kind === 'tab-bar' && hitTarget.groupId) {
       const gid = hitTarget.groupId;
@@ -207,6 +357,8 @@ export class DockDragManager {
       hitTarget,
       pinLeft,
       pinTop,
+      pinHorizontal,
+      pinSpan,
     };
     this.onDragSessionChange();
   }
@@ -229,6 +381,9 @@ export class DockDragManager {
     this.isPending = false;
     this.isDragging = false;
     this.dragSession = null;
+    if (wasDragging) {
+      this.suppressNextClick = true;
+    }
 
     if (!wasDragging || cancelled || !session?.hitTarget) {
       this.onDragSessionChange();
@@ -323,7 +478,8 @@ export class DockDragManager {
           prev.rootGrid,
           viewId,
           hit.edgeSlot!,
-          this.store.getFallbackTreeFactory()
+          this.store.getFallbackTreeFactory(),
+          hit.tabInsertIndex
         );
         return {
           ...prev,

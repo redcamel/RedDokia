@@ -1,5 +1,6 @@
 import type { EdgeSlot, GroupNode } from '../types';
 import type { RedDokiaStore } from '../RedDokiaStore';
+import type { DockDragManager } from '../interactions/DockDragManager';
 import { type CustomIconBridge, renderIconIntoDom } from './domUtils';
 
 /**
@@ -11,6 +12,7 @@ export class EdgeBarDom {
   private side: 'left' | 'right';
   private store: RedDokiaStore;
   private parentEl: HTMLElement;
+  private dragManager?: DockDragManager;
   private customIconBridge?: CustomIconBridge;
   private asideEl: HTMLElement | null = null;
   private iconCleanups: Array<() => void> = [];
@@ -19,12 +21,14 @@ export class EdgeBarDom {
     side: 'left' | 'right',
     store: RedDokiaStore,
     parentEl: HTMLElement,
-    customIconBridge?: CustomIconBridge
+    customIconBridge?: CustomIconBridge,
+    dragManager?: DockDragManager
   ) {
     this.side = side;
     this.store = store;
     this.parentEl = parentEl;
     this.customIconBridge = customIconBridge;
+    this.dragManager = dragManager;
   }
 
   public sync(anchorBefore?: Node | null): void {
@@ -126,6 +130,7 @@ export class EdgeBarDom {
         btn.setAttribute('aria-label', v.title || vid);
         btn.setAttribute('aria-expanded', String(isActive));
         btn.setAttribute('data-edge-slot', slot);
+        btn.setAttribute('data-edge-view-id', vid);
         btn.className = `rd-edgebar__btn${
           isActive ? ' rd-edgebar__btn--active' : ''
         }${isDrawerSlot ? ' rd-edgebar__btn--drawer' : ''}`;
@@ -166,7 +171,18 @@ export class EdgeBarDom {
           btn.appendChild(badgeSpan);
         }
 
+        btn.ondragstart = (e) => e.preventDefault();
+        btn.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0 || !this.dragManager) return;
+          this.dragManager.startDockDragSession(
+            e,
+            'edge-item',
+            vid,
+            groupNode.id
+          );
+        });
         btn.addEventListener('click', () => {
+          if (this.dragManager?.consumeClickSuppression()) return;
           this.store.activateTabInEdgeSlot(slot, vid);
         });
         bucket.appendChild(btn);

@@ -4,7 +4,11 @@ import {
   hitTestDockTarget
 } from '../hitTester';
 import { solveLayoutGeometry } from '../geometrySolver';
-import { compileLayoutSchema } from '../treeOps';
+import {
+  compileLayoutSchema,
+  dockViewToEdgeSlotInTree,
+  scanEdgeGroups
+} from '../treeOps';
 import type { RedDokiaFloatingGroup, RedDokiaLayoutSchema } from '../types';
 
 describe('hitTester (5-Zone, Root-Zone, Floating-Group, and Tab-Bar Hit Testing)', () => {
@@ -204,5 +208,82 @@ describe('hitTester (5-Zone, Root-Zone, Floating-Group, and Tab-Bar Hit Testing)
     );
     expect(hit.kind).toBe('group-zone');
     expect(hit.groupId).toBe('group-right-drawer');
+  });
+
+  it('allows EdgeBar items to reorder and dock across EdgeBar slots while ignoring non-EdgeBar groups', () => {
+    const edgeSchema: RedDokiaLayoutSchema = {
+      leftEdgeBar: ['explorer', 'search', 'git'],
+      rightEdgeBar: ['inspector'],
+      center: ['editor']
+    };
+    let edgeTree = compileLayoutSchema(edgeSchema);
+    const edgeSolved = solveLayoutGeometry(edgeTree, {
+      top: 0,
+      left: 0,
+      width: 1000,
+      height: 600
+    });
+    const out = createDockHitTargetBuffer();
+
+    // Dragging an EdgeBar item over the bottom of the left EdgeBar panel targets left-bottom
+    const hitLeftBottom = hitTestDockTarget(
+      100,
+      550,
+      1000,
+      600,
+      edgeSolved.groupRects,
+      null,
+      out,
+      undefined,
+      'group-left-top',
+      false,
+      false,
+      true
+    );
+    expect(hitLeftBottom.kind).toBe('edge-slot');
+    expect(hitLeftBottom.edgeSlot).toBe('left-bottom');
+
+    // Dragging an EdgeBar item over the center document group returns none
+    const hitCenterDoc = hitTestDockTarget(
+      500,
+      300,
+      1000,
+      600,
+      edgeSolved.groupRects,
+      null,
+      out,
+      undefined,
+      'group-left-top',
+      false,
+      false,
+      true
+    );
+    expect(hitCenterDoc.kind).toBe('none');
+
+    // Reorder 'explorer' (idx 0) between 'search' (idx 1) and 'git' (idx 2) -> insertIndex = 2
+    edgeTree = dockViewToEdgeSlotInTree(
+      edgeTree,
+      'explorer',
+      'left-top',
+      undefined,
+      2
+    ).rootGrid;
+    const scannedAfterReorder = scanEdgeGroups(edgeTree);
+    expect(scannedAfterReorder.leftTop?.views).toEqual([
+      'search',
+      'explorer',
+      'git'
+    ]);
+
+    // Move 'git' to 'left-bottom'
+    edgeTree = dockViewToEdgeSlotInTree(
+      edgeTree,
+      'git',
+      'left-bottom'
+    ).rootGrid;
+    const scannedAfterSplit = scanEdgeGroups(edgeTree);
+    expect(scannedAfterSplit.leftTop?.views).toEqual(['search', 'explorer']);
+    expect(scannedAfterSplit.leftBottom?.views).toEqual(['git']);
+    expect(scannedAfterSplit.leftBottom?.edgeBar).toBe(true);
   });
 });

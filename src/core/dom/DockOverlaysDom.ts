@@ -136,13 +136,17 @@ export class DockOverlaysDom {
       this.previewEl = null;
     }
 
-    // 2. Tab insert pin
+    // 2. Tab or EdgeBar insert pin
     if (
       dragSession &&
-      hit?.kind === 'tab-bar' &&
+      (hit?.kind === 'tab-bar' ||
+        (dragSession.pinHorizontal && hit?.kind === 'edge-slot')) &&
       dragSession.pinLeft !== undefined &&
       dragSession.pinTop !== undefined
     ) {
+      const targetParent = dragSession.pinHorizontal
+        ? this.rootEl
+        : this.gridEl;
       if (!this.pinEl) {
         this.pinEl = document.createElement('div');
         this.pinEl.className = 'rd-tab-insert-pin';
@@ -155,11 +159,19 @@ export class DockOverlaysDom {
           'rd-tab-insert-pin__cap rd-tab-insert-pin__cap--bottom';
         this.pinEl.appendChild(capTop);
         this.pinEl.appendChild(capBottom);
-        this.gridEl.appendChild(this.pinEl);
+        targetParent.appendChild(this.pinEl);
+      } else if (this.pinEl.parentElement !== targetParent) {
+        targetParent.appendChild(this.pinEl);
       }
       this.pinEl.style.left = `${dragSession.pinLeft}px`;
       this.pinEl.style.top = `${dragSession.pinTop}px`;
-      this.pinEl.style.height = `${hit.previewRect.height || 28}px`;
+      if (dragSession.pinHorizontal) {
+        this.pinEl.style.width = `${dragSession.pinSpan || 30}px`;
+        this.pinEl.style.height = '2px';
+      } else {
+        this.pinEl.style.width = '2px';
+        this.pinEl.style.height = `${hit.previewRect.height || 28}px`;
+      }
     } else if (this.pinEl) {
       this.pinEl.remove();
       this.pinEl = null;
@@ -198,7 +210,9 @@ export class DockOverlaysDom {
         badge.style.fontSize = '10.5px';
         badge.textContent =
           hit.kind === 'edge-slot'
-            ? `→ Edge [${hit.edgeSlot}]`
+            ? `→ Edge [${hit.edgeSlot}${
+                hit.tabInsertIndex !== null ? ` #${hit.tabInsertIndex + 1}` : ''
+              }]`
             : hit.kind === 'root-zone'
               ? `→ Root Edge [${hit.zone?.toUpperCase()}]`
               : hit.kind === 'floating-group'
@@ -218,7 +232,9 @@ export class DockOverlaysDom {
         hint.style.color = 'var(--rd-text-muted)';
         hint.style.fontSize = '10px';
         hint.textContent =
-          localeStrings.hudHoldAltTearOff || '(Hold Alt to Float)';
+          dragSession.mode === 'edge-item'
+            ? 'Drop on Left / Right EdgeBar'
+            : localeStrings.hudHoldAltTearOff || '(Hold Alt to Float)';
         this.ghostEl.appendChild(hint);
       }
     } else if (this.ghostEl) {

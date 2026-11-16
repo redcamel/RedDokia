@@ -238,13 +238,15 @@ export class RedDokia implements RedDokiaInstance {
       'left',
       this.store,
       this.mainAreaElement,
-      bridge?.customIconBridge
+      bridge?.customIconBridge,
+      this.dragManager
     );
     this.rightEdgeBarDom = new EdgeBarDom(
       'right',
       this.store,
       this.mainAreaElement,
-      bridge?.customIconBridge
+      bridge?.customIconBridge,
+      this.dragManager
     );
     this.gridGroupDom = new GridGroupDom(
       this.store,

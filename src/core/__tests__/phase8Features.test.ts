@@ -123,7 +123,7 @@ describe('Phase 8: Edge-Case Hardening, Fiber Isolation, Headerless & Locked Gro
     expect(solved.viewRects.v_editor.height).toBe(600 - TAB_HEADER_HEIGHT);
   });
 
-  it('prevents external tab drop onto groups configured with locked: true', () => {
+  it('prevents external tab drop onto groups configured with locked: true and shows tear-off float preview instead', () => {
     const schema: RedDokiaLayoutSchema = {
       type: 'row',
       children: [
@@ -163,7 +163,8 @@ describe('Phase 8: Edge-Case Hardening, Fiber Isolation, Headerless & Locked Gro
       false,
       false
     );
-    expect(hitLocked.kind).toBe('none');
+    expect(hitLocked.kind).toBe('tear-off-float');
+    expect(hitLocked.groupId).toBeNull();
 
     const hitUnlocked = hitTestDockTarget(
       750,

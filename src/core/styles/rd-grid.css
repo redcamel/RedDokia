@@ -545,7 +545,9 @@ body[data-reddokia-dragging='true'] canvas {
 }
 
 .rd-group.edgebar-group .rd-tab.edgebar-single {
-  height: 28px;
+  flex: 1 1 0%;
+  min-width: 0;
+  height: 100%;
   padding: 0 4px;
   border: none !important;
   outline: none !important;
@@ -567,32 +569,6 @@ body[data-reddokia-dragging='true'] canvas {
 .rd-group.edgebar-group.drawer-overlay .rd-tab.edgebar-single .rd-tab-svg-icon,
 .rd-group.edgebar-group.drawer-overlay .rd-tab.edgebar-single .rd-view-svg-icon {
   color: var(--rd-accent-teal);
-}
-
-.rd-group.edgebar-group .rd-tab.edgebar-tab:not(.edgebar-single) {
-  height: 26px;
-  padding: 0 9px;
-  border-radius: 5px;
-  border: 1px solid transparent;
-  background-color: transparent;
-  font-size: 12px;
-}
-
-.rd-group.edgebar-group .rd-tab.edgebar-tab:not(.edgebar-single):hover:not(.active) {
-  background-color: color-mix(in srgb, var(--rd-text-main) 8%, transparent);
-  color: var(--rd-text-main);
-}
-
-.rd-group.edgebar-group .rd-tab.edgebar-tab.active:not(.edgebar-single) {
-  background-color: color-mix(in srgb, var(--rd-accent) 14%, transparent);
-  border-color: color-mix(in srgb, var(--rd-accent) 32%, transparent);
-  color: var(--rd-text-main);
-  font-weight: 600;
-}
-
-.rd-group.edgebar-group.drawer-overlay .rd-tab.edgebar-tab.active:not(.edgebar-single) {
-  background-color: color-mix(in srgb, var(--rd-accent-teal) 15%, transparent);
-  border-color: color-mix(in srgb, var(--rd-accent-teal) 36%, transparent);
 }
 
 .rd-tab.active {

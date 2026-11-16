@@ -260,9 +260,59 @@ export class GridGroupDom {
     entry.headerEl.style.display = showHeader ? 'flex' : 'none';
 
     entry.headerEl.ondblclick = (e) => {
-      if ((e.target as HTMLElement).closest('.rd-tab, button, input')) return;
+      const targetEl = e.target as HTMLElement;
+      if (targetEl.closest('button, input, .rd-group-actions')) return;
+      if (!isEdgeBarGroup && targetEl.closest('.rd-tab')) return;
       this.store.toggleMaximizeGroup(groupId);
     };
+
+    entry.headerEl.oncontextmenu = isEdgeBarGroup
+      ? (e) => {
+          if (
+            (e.target as HTMLElement).closest(
+              'button, input, .rd-group-actions'
+            )
+          ) {
+            return;
+          }
+          const targetVid = gRect.node.activeViewId || gRect.node.views[0];
+          if (!targetVid) return;
+          e.preventDefault();
+          e.stopPropagation();
+          this.store.contextMenu = {
+            x: e.clientX,
+            y: e.clientY,
+            viewId: targetVid,
+            groupId,
+          };
+          this.store.notify();
+        }
+      : null;
+
+    entry.headerEl.onpointerdown = isEdgeBarGroup
+      ? (e) => {
+          if (
+            (e.target as HTMLElement).closest(
+              'button, input, .rd-group-actions, .rd-tab'
+            )
+          ) {
+            return;
+          }
+          const targetVid = gRect.node.activeViewId || gRect.node.views[0];
+          if (!targetVid) return;
+          if (!isFocused) {
+            this.store.activateGroup(groupId);
+          }
+          if (!isLocked) {
+            this.dragManager.startDockDragSession(
+              e,
+              'edge-item',
+              targetVid,
+              groupId
+            );
+          }
+        }
+      : null;
 
     // Rebuild tab list & group drag handle + mode pills
     const existingGrip = entry.headerEl.querySelector('.rd-group-drag-grip');
@@ -341,23 +391,21 @@ export class GridGroupDom {
         tabDiv = document.createElement('div');
         entry.tabElements.set(vid, tabDiv);
       }
-      const isSingleEdgeBarTitle = isEdgeBarGroup;
-      tabDiv.style.cursor = isSingleEdgeBarTitle
+      tabDiv.style.cursor = isEdgeBarGroup
         ? 'default'
-        : isLocked || isEdgeBarGroup
+        : isLocked
           ? 'pointer'
           : '';
       tabDiv.setAttribute('role', 'tab');
       tabDiv.setAttribute('aria-selected', String(isActive));
       tabDiv.setAttribute('aria-controls', `rd-tabpanel-${vid}`);
       tabDiv.id = `rd-tab-${groupId}-${vid}`;
-      tabDiv.tabIndex = isSingleEdgeBarTitle ? -1 : isActive ? 0 : -1;
+      tabDiv.tabIndex = isEdgeBarGroup ? -1 : isActive ? 0 : -1;
       tabDiv.setAttribute('data-tab-view-id', vid);
       tabDiv.className = [
         'rd-tab',
         isActive ? 'active' : '',
-        isEdgeBarGroup ? 'edgebar-tab' : '',
-        isSingleEdgeBarTitle ? 'edgebar-single' : '',
+        isEdgeBarGroup ? 'edgebar-single' : '',
         viewSpec.pinned ? 'pinned' : '',
         viewSpec.preview ? 'preview' : '',
       ]
@@ -394,8 +442,13 @@ export class GridGroupDom {
         if (!isActive || !isFocused) {
           activateThisTab();
         }
-        if (!isLocked && !isEdgeBarGroup) {
-          this.dragManager.startDockDragSession(e, 'tab', vid, groupId);
+        if (!isLocked) {
+          this.dragManager.startDockDragSession(
+            e,
+            isEdgeBarGroup ? 'edge-item' : 'tab',
+            vid,
+            groupId
+          );
         }
       };
 
@@ -427,6 +480,10 @@ export class GridGroupDom {
             value: viewSpec.title,
           };
           this.store.notify();
+          return;
+        }
+        if (isEdgeBarGroup) {
+          this.store.toggleMaximizeGroup(groupId);
         }
       };
 

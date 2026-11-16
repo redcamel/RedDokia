@@ -122,11 +122,12 @@ export function hitTestDockTarget(
   floatingGroups?: RedDokiaFloatingGroup[],
   sourceGroupId?: string | null,
   isGroupDrag = false,
-  forceTearOffFloat = false
+  forceTearOffFloat = false,
+  isEdgeBarDrag = false
 ): DockHitTarget {
   const out = resetHitBuffer(targetBuffer);
 
-  if (forceTearOffFloat) {
+  if (forceTearOffFloat && !isEdgeBarDrag) {
     return writeTearOffFloatPreview(
       out,
       localX,
@@ -167,6 +168,67 @@ export function hitTestDockTarget(
       out.previewRect.left = 0;
       out.previewRect.width = containerWidth;
       out.previewRect.height = h;
+    }
+    return out;
+  }
+
+  if (isEdgeBarDrag) {
+    for (let pass = 0; pass < 2; pass++) {
+      const matchDrawer = pass === 0;
+      for (const gId in groupRects) {
+        const g = groupRects[gId];
+        if (Boolean(g.drawer) !== matchDrawer) continue;
+        if (g.collapsed || g.width <= 1 || g.height <= 1) continue;
+        if (!g.node.edgeBar && !g.node.drawer) continue;
+        const slot = g.node.edgeSlot;
+        if (!slot) continue;
+
+        if (
+          localX >= g.left &&
+          localX <= g.left + g.width &&
+          localY >= g.top &&
+          localY <= g.top + g.height
+        ) {
+          if (
+            slot === 'left-top' ||
+            slot === 'left-bottom' ||
+            slot === 'right-top' ||
+            slot === 'right-bottom'
+          ) {
+            const side = slot.startsWith('right') ? 'right' : 'left';
+            const relY = (localY - g.top) / Math.max(1, g.height);
+            out.kind = 'edge-slot';
+            if (relY < 0.25) {
+              out.edgeSlot = `${side}-top` as EdgeSlot;
+              out.previewRect.top = g.top;
+              out.previewRect.left = g.left;
+              out.previewRect.width = g.width;
+              out.previewRect.height = Math.round(g.height * 0.5);
+            } else if (relY > 0.75) {
+              const halfH = Math.round(g.height * 0.5);
+              out.edgeSlot = `${side}-bottom` as EdgeSlot;
+              out.previewRect.top = g.top + g.height - halfH;
+              out.previewRect.left = g.left;
+              out.previewRect.width = g.width;
+              out.previewRect.height = halfH;
+            } else {
+              out.edgeSlot = slot;
+              out.previewRect.top = g.top;
+              out.previewRect.left = g.left;
+              out.previewRect.width = g.width;
+              out.previewRect.height = g.height;
+            }
+          } else {
+            out.kind = 'edge-slot';
+            out.edgeSlot = slot;
+            out.previewRect.top = g.top;
+            out.previewRect.left = g.left;
+            out.previewRect.width = g.width;
+            out.previewRect.height = g.height;
+          }
+          return out;
+        }
+      }
     }
     return out;
   }
@@ -316,14 +378,22 @@ export function hitTestDockTarget(
       const g = groupRects[gId];
       if (Boolean(g.drawer) !== matchDrawer) continue;
       if (g.collapsed || g.width <= 1 || g.height <= 1) continue;
-      if (g.node.locked || g.node.edgeBar) continue;
-
       if (
         localX >= g.left &&
         localX <= g.left + g.width &&
         localY >= g.top &&
         localY <= g.top + g.height
       ) {
+        if (g.node.locked || g.node.edgeBar) {
+          return writeTearOffFloatPreview(
+            out,
+            localX,
+            localY,
+            containerWidth,
+            containerHeight
+          );
+        }
+
         const hasHeader = g.node.showHeader !== false;
 
         if (hasHeader && localY <= g.top + TAB_HEADER_HEIGHT) {
