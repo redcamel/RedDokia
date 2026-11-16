@@ -1056,7 +1056,9 @@ export class GridGroupDom {
           )
         );
       }
+    }
 
+    if (showGroupHeaderActions || isMaximized) {
       entry.actionsWrapEl.appendChild(
         this.createActionBtn(
           isMaximized ? 'Minimize2' : 'Maximize2',
@@ -1072,6 +1074,7 @@ export class GridGroupDom {
     // (where an EdgeBar, TopBar, or StatusBar exists to reopen the collapsed panel), or when showGroupHeaderActions is explicitly enabled for a tool group.
     const shouldShowCollapseBtn =
       !isLocked &&
+      !isMaximized &&
       !gRect.node.isCenterRootGroup &&
       (canRestoreCollapsedEdge ||
         (showGroupHeaderActions && gRect.node.role === 'tool'));
