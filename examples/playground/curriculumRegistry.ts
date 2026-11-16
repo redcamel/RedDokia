@@ -16,7 +16,6 @@ const rawModules = import.meta.glob<string>(
 );
 
 const STANDARD_STEP_STATIC_PROPS: Record<string, Partial<RedDokiaProps>> = {
-  'size-constraints': { showEdgeBars: true },
   'sidebars-and-drawers': {
     showEdgeBars: true,
     edgeDrawerSlots: ['right-top'],

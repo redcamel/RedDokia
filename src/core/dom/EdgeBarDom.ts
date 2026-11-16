@@ -41,12 +41,22 @@ export class EdgeBarDom {
     const edgeGroups = this.store.getEdgeGroups();
     const topSlot: EdgeSlot = isLeft ? 'left-top' : 'right-top';
     const bottomSlot: EdgeSlot = isLeft ? 'left-bottom' : 'right-bottom';
-    const topGroup = isLeft ? edgeGroups.leftTop : edgeGroups.rightTop;
-    const bottomGroup = isLeft ? edgeGroups.leftBottom : edgeGroups.rightBottom;
+    const rawTopGroup = isLeft ? edgeGroups.leftTop : edgeGroups.rightTop;
+    const rawBottomGroup = isLeft
+      ? edgeGroups.leftBottom
+      : edgeGroups.rightBottom;
+
+    // When showEdgeBars is false, only surface collapsed edge groups (e.g. snapped shut via snap: true)
+    // so the user can restore them with one click, and hide the rail completely while expanded.
+    const topGroup =
+      showSide || rawTopGroup?.collapsed ? rawTopGroup : null;
+    const bottomGroup =
+      showSide || rawBottomGroup?.collapsed ? rawBottomGroup : null;
+
     const hasTopViews = Boolean(topGroup && topGroup.views.length > 0);
     const hasBottomViews = Boolean(bottomGroup && bottomGroup.views.length > 0);
 
-    if (!showSide || (!hasTopViews && !hasBottomViews)) {
+    if (!hasTopViews && !hasBottomViews) {
       if (this.asideEl) {
         this.asideEl.remove();
         this.asideEl = null;

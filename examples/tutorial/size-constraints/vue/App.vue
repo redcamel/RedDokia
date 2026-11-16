@@ -12,6 +12,5 @@ import { viewsSchema } from './viewsSchema';
   <RedDokia
     :views="viewsSchema"
     :layout="layoutSchema"
-    show-edge-bars
   />
 </template>
