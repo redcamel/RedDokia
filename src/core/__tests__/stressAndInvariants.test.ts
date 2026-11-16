@@ -39,9 +39,8 @@ describe('stressAndInvariants', () => {
       for (let c = 0; c < 8; c++) {
         const idx = r * 8 + c;
         cols.push({
-          type: 'group',
           id: `g-${r}-${c}`,
-          views: [`v-${idx}`],
+          children: [`v-${idx}`],
           minSize: 80,
           contentsStage: r === 0 && c === 0
         });
@@ -100,13 +99,13 @@ describe('stressAndInvariants', () => {
       compileLayoutSchema({
         type: 'row',
         children: [
-          { id: 'g-left', views: ['v1', 'v2'], edgeSlot: 'left-top' },
+          { id: 'g-left', children: ['v1', 'v2'], edgeSlot: 'left-top' },
           {
             id: 'g-center',
-            views: ['v3', 'v4', 'v5'],
+            children: ['v3', 'v4', 'v5'],
             contentsStage: true
           },
-          { id: 'g-right', views: ['v6', 'v7'], edgeSlot: 'right-top' }
+          { id: 'g-right', children: ['v6', 'v7'], edgeSlot: 'right-top' }
         ]
       });
 

@@ -11,16 +11,14 @@ function createBaseState(): RedDokiaLayoutState {
     type: 'row',
     children: [
       {
-        type: 'group',
         id: 'group-left',
         edgeSlot: 'left-top',
-        views: ['explorer']
+        children: ['explorer']
       },
       {
-        type: 'group',
         id: 'group-editor-1',
-        isContentsRootGroup: true,
-        views: ['doc-1', 'doc-2']
+        contentsStage: true,
+        children: ['doc-1', 'doc-2']
       }
     ]
   });

@@ -189,13 +189,13 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     expect(grid2x2.children[1].type).toBe('split');
 
     const richZone = compileLayoutSchema({
-      leftTopEdgeBar: { views: ['nav'], size: 220, fixed: true, minSize: 160 },
+      leftTopEdgeBar: { children: ['nav'], size: 220, fixed: true, minSize: 160 },
       contents: {
         type: 'row',
         children: [['doc-a'], ['doc-b']],
       },
-      rightTopEdgeBar: { views: ['inspector'], size: 260, fixed: true },
-      bottomLeftEdgeBar: { views: ['console'], size: 200, minSize: 120 },
+      rightTopEdgeBar: { children: ['inspector'], size: 260, fixed: true },
+      bottomLeftEdgeBar: { children: ['console'], size: 200, minSize: 120 },
     });
     expect(richZone.children.length).toBe(2);
     const mainRow = richZone.children[0];
@@ -256,7 +256,7 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
       layout: {
         leftTopEdgeBar: ['v-left'],
         contents: ['v-center'],
-        rightTopEdgeBar: { views: ['v-right'], snap: true },
+        rightTopEdgeBar: { children: ['v-right'], snap: true },
       },
     });
 
@@ -338,7 +338,7 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
       layout: {
         leftTopEdgeBar: ['explorer'],
         leftBottomEdgeBar: ['outline'],
-        rightTopEdgeBar: { views: ['copilot'], drawer: true },
+        rightTopEdgeBar: { children: ['copilot'], drawer: true },
         contents: ['editor'],
       },
     });

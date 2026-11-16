@@ -21,9 +21,8 @@ describe('Stage 1: Single Core Engine Stabilization (C-01 ~ C-05)', () => {
         type: 'row',
         children: [
           {
-            type: 'group',
             id: 'grp_main',
-            views: ['base_1', 'base_2'],
+            children: ['base_1', 'base_2'],
             activeViewId: 'base_1',
           },
         ],
@@ -113,20 +112,18 @@ describe('Stage 1: Single Core Engine Stabilization (C-01 ~ C-05)', () => {
         type: 'row',
         children: [
           {
-            type: 'group',
             id: 'grp_left',
             edgeSlot: 'left-top',
             drawer: true,
             size: 260,
-            views: ['explorer'],
+            children: ['explorer'],
             activeViewId: 'explorer',
           },
           {
-            type: 'group',
             id: 'grp_center',
             contentsStage: true,
             size: 740,
-            views: ['editor'],
+            children: ['editor'],
             activeViewId: 'editor',
           },
         ],
@@ -168,7 +165,7 @@ describe('Stage 1: Single Core Engine Stabilization (C-01 ~ C-05)', () => {
           label: 'Default Workspace',
           layout: {
             type: 'row',
-            children: [{ id: 'g1', views: ['v1'] }],
+            children: [{ id: 'g1', children: ['v1'] }],
           },
         },
       ],
@@ -210,13 +207,13 @@ describe('Stage 1: Single Core Engine Stabilization (C-01 ~ C-05)', () => {
             id: 'qs-left',
             size: 620,
             contentsStage: true,
-            views: ['qs-welcome'],
+            children: ['qs-welcome'],
             activeViewId: 'qs-welcome',
           },
           {
             id: 'qs-right',
             size: 380,
-            views: ['qs-inspector'],
+            children: ['qs-inspector'],
             activeViewId: 'qs-inspector',
           },
         ],
@@ -264,7 +261,7 @@ describe('Stage 1: Single Core Engine Stabilization (C-01 ~ C-05)', () => {
         children: [
           {
             id: 'g1',
-            views: ['v1', 'v2'],
+            children: ['v1', 'v2'],
             activeViewId: 'v1',
           },
         ],

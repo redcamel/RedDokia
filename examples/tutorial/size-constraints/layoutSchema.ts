@@ -6,18 +6,18 @@ import type { RedDokiaLayoutSchema } from 'reddokia';
  */
 export const layoutSchema: RedDokiaLayoutSchema = {
   leftTopEdgeBar: {
-    views: ['fixed-nav'],
+    children: ['fixed-nav'],
     size: 220,
     minSize: 170,
     maxSize: 320,
     fixed: true,
   },
   contents: {
-    views: ['elastic-stage'],
+    children: ['elastic-stage'],
     minSize: 260,
   },
   rightTopEdgeBar: {
-    views: ['snap-inspector'],
+    children: ['snap-inspector'],
     size: 240,
     minSize: 180,
     maxSize: 360,

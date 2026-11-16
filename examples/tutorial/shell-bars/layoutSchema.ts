@@ -6,7 +6,7 @@ import type { RedDokiaLayoutSchema } from 'reddokia';
  */
 export const layoutSchema: RedDokiaLayoutSchema = {
   leftTopEdgeBar: {
-    views: ['workspace'],
+    children: ['workspace'],
     size: 220,
   },
   contents: ['editor'],

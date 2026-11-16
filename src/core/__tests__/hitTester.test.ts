@@ -13,11 +13,10 @@ import type { RedDokiaFloatingGroup, RedDokiaLayoutSchema } from '../types';
 
 describe('hitTester (5-Zone, Root-Zone, Floating-Group, and Tab-Bar Hit Testing)', () => {
   const schema: RedDokiaLayoutSchema = {
-    type: 'split',
-    orientation: 'horizontal',
+    type: 'row',
     children: [
-      { type: 'group', id: 'g-left', views: ['v1'] },
-      { type: 'group', id: 'g-right', views: ['v2'] }
+      { id: 'g-left', children: ['v1'] },
+      { id: 'g-right', children: ['v2'] }
     ]
   };
   const tree = compileLayoutSchema(schema);
@@ -175,13 +174,13 @@ describe('hitTester (5-Zone, Root-Zone, Floating-Group, and Tab-Bar Hit Testing)
           id: 'group-editor-1',
           contentsStage: true,
           size: 800,
-          views: ['editor']
+          children: ['editor']
         },
         {
           id: 'group-right-drawer',
           edgeSlot: 'right-top',
           size: 300,
-          views: ['inspector']
+          children: ['inspector']
         }
       ]
     };

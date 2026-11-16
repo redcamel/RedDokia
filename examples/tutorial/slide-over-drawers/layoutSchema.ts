@@ -6,11 +6,11 @@ import type { RedDokiaLayoutSchema } from 'reddokia';
  */
 export const layoutSchema: RedDokiaLayoutSchema = {
   leftTopEdgeBar: {
-    views: ['explorer'],
+    children: ['explorer'],
     size: 220,
   },
   rightTopEdgeBar: {
-    views: ['copilot-drawer'],
+    children: ['copilot-drawer'],
     drawer: true,
     size: 280,
   },

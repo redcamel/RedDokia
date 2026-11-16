@@ -28,25 +28,22 @@ import type {
 
 const createPhase7TestTree = () => {
   const schema: RedDokiaLayoutSchema = {
-    type: 'split',
+    type: 'row',
     id: 'root',
-    orientation: 'horizontal',
     children: [
       {
-        type: 'group',
         id: 'grp_left',
         edgeSlot: 'left-top',
         size: 25,
-        views: ['explorer', 'search'],
+        children: ['explorer', 'search'],
         activeViewId: 'explorer'
       },
       {
-        type: 'group',
         id: 'grp_center',
-        isContentsRootGroup: true,
+        contentsStage: true,
         role: 'document',
         size: 75,
-        views: ['editor_a', 'editor_b'],
+        children: ['editor_a', 'editor_b'],
         activeViewId: 'editor_a'
       }
     ]
@@ -396,27 +393,24 @@ describe('Phase 7 Critical Architecture & Zero-Defect Audit Fixes', () => {
             type: 'row',
             children: [
               {
-                type: 'group',
                 id: 'grp_left',
                 role: 'tool',
                 edgeSlot: 'left-top',
                 size: 240,
-                views: ['left_view']
+                children: ['left_view']
               },
               {
-                type: 'group',
                 id: 'grp_center',
                 role: 'document',
                 size: 1,
-                views: ['center_view_1', 'center_view_2']
+                children: ['center_view_1', 'center_view_2']
               },
               {
-                type: 'group',
                 id: 'grp_bottom',
                 role: 'tool',
                 edgeSlot: 'bottom-left',
                 size: 200,
-                views: ['bottom_view']
+                children: ['bottom_view']
               }
             ]
           }

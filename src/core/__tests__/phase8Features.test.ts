@@ -38,7 +38,7 @@ describe('Phase 8: Edge-Case Hardening, Fiber Isolation, Headerless & Locked Gro
           type: 'row',
           children: [
             {
-              views: ['hook_view_1', 'hook_view_2'],
+              children: ['hook_view_1', 'hook_view_2'],
               activeViewId: 'hook_view_1'
             }
           ]
@@ -54,8 +54,8 @@ describe('Phase 8: Edge-Case Hardening, Fiber Isolation, Headerless & Locked Gro
     const schema: RedDokiaLayoutSchema = {
       type: 'row',
       children: [
-        { id: 'grp_left', size: 250, views: ['v_left'] },
-        { id: 'grp_center', size: 750, views: ['v_center'] }
+        { id: 'grp_left', size: 250, children: ['v_left'] },
+        { id: 'grp_center', size: 750, children: ['v_center'] }
       ]
     };
     const root = compileLayoutSchema(schema);
@@ -97,13 +97,13 @@ describe('Phase 8: Edge-Case Hardening, Fiber Isolation, Headerless & Locked Gro
           id: 'grp_headerless',
           size: 500,
           showHeader: false,
-          views: ['v_canvas']
+          children: ['v_canvas']
         },
         {
           id: 'grp_normal',
           size: 500,
           showHeader: true,
-          views: ['v_editor']
+          children: ['v_editor']
         }
       ]
     };
@@ -131,12 +131,12 @@ describe('Phase 8: Edge-Case Hardening, Fiber Isolation, Headerless & Locked Gro
           id: 'grp_locked',
           size: 500,
           locked: true,
-          views: ['v_locked']
+          children: ['v_locked']
         },
         {
           id: 'grp_unlocked',
           size: 500,
-          views: ['v_unlocked']
+          children: ['v_unlocked']
         }
       ]
     };

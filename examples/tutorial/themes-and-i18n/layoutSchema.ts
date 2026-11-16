@@ -7,7 +7,7 @@ import type { RedDokiaLayoutSchema } from 'reddokia';
 export const layoutSchema: RedDokiaLayoutSchema = {
   contents: ['theme-studio'],
   rightTopEdgeBar: {
-    views: ['token-preview'],
+    children: ['token-preview'],
     size: 300,
   },
 };

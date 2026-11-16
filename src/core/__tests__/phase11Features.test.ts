@@ -15,7 +15,7 @@ describe('Phase 11: Popout-Layout Reconciliation, Atomic Multi-Tab Dock-Back & S
   it('reconciles popoutWindows against rootGrid and floatingGroups when Undo/Import/Preset restores views to main layout', () => {
     const schema: RedDokiaLayoutSchema = {
       type: 'row',
-      children: [{ id: 'g_main', size: 1000, views: ['v_grid_1', 'v_restored'] }]
+      children: [{ id: 'g_main', size: 1000, children: ['v_grid_1', 'v_restored'] }]
     };
     const rootGrid = compileLayoutSchema(schema);
     const floatingGroups: RedDokiaFloatingGroup[] = [
@@ -70,7 +70,7 @@ describe('Phase 11: Popout-Layout Reconciliation, Atomic Multi-Tab Dock-Back & S
     const fallbackFactory = () =>
       compileLayoutSchema({
         type: 'row',
-        children: [{ id: 'g_doc', size: 1000, contentsStage: true, views: ['v1'] }]
+        children: [{ id: 'g_doc', size: 1000, contentsStage: true, children: ['v1'] }]
       });
 
     const initialState: RedDokiaLayoutState = {

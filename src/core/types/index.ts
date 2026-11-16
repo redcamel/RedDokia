@@ -308,10 +308,10 @@ export interface RedDokiaGroupSchema {
   id?: string;
 
   /**
-   * Optional node kind shorthand (`'group'`).
-   * @ko 그룹 노드 타입 표기 (`'group'`, 생략 가능).
+   * Groups do not specify a split `type` (`'row' | 'col'` is reserved for {@link RedDokiaSplitSchema}).
+   * @ko 단일 탭 그룹은 `type`을 지정하지 않습니다 (`'row' | 'col'`은 분할 컨테이너 전용).
    */
-  type?: 'group';
+  type?: never;
 
   /**
    * Semantic role (`'tool'`, `'document'`, or `'any'`).
@@ -320,14 +320,14 @@ export interface RedDokiaGroupSchema {
   role?: GroupRole;
 
   /**
-   * Initial ordered array of view IDs to open in this group.
-   * @ko 초기 렌더링 시 이 그룹에 순서대로 열릴 뷰 ID 배열.
+   * Initial ordered array of view IDs to open as tabs in this group.
+   * @ko 초기 렌더링 시 이 그룹에 탭 순서대로 열릴 뷰 ID 배열.
    */
-  views: string[];
+  children: string[];
 
   /**
-   * View ID of the initially active tab (defaults to the first entry in `views`).
-   * @ko 초기 활성화할 탭의 뷰 ID (생략 시 `views`의 첫 번째 뷰 선택).
+   * View ID of the initially active tab (defaults to the first entry in `children`).
+   * @ko 초기 활성화할 탭의 뷰 ID (생략 시 `children`의 첫 번째 뷰 선택).
    */
   activeViewId?: string | null;
 
@@ -429,6 +429,114 @@ export interface RedDokiaGroupSchema {
 }
 
 /**
+ * Declarative authoring schema for a peripheral EdgeBar slot group (`leftTopEdgeBar`, `leftBottomEdgeBar`, `rightTopEdgeBar`, `rightBottomEdgeBar`, `bottomLeftEdgeBar`, `bottomRightEdgeBar`).
+ * @ko 외곽 에지바 슬롯(`*EdgeBar`)에 지정하는 단일 툴 그룹 옵션 스키마입니다.
+ */
+export interface RedDokiaEdgeBarSchema {
+  /**
+   * Optional stable group ID (auto-generated from the edge slot if omitted).
+   * @ko 선택적 고유 그룹 ID (생략 시 에지 슬롯 기준 자동 생성).
+   */
+  id?: string;
+
+  /**
+   * EdgeBar slots cannot be split containers (`type` is disallowed).
+   * @ko 에지바 슬롯은 단일 툴 그룹이므로 분할 `type`을 지정할 수 없습니다.
+   */
+  type?: never;
+
+  /**
+   * Ordered array of view IDs registered in this EdgeBar slot.
+   * @ko 이 에지바 슬롯에 등록될 뷰 ID 배열.
+   */
+  children: string[];
+
+  /**
+   * View ID of the initially active tab (defaults to the first entry in `children`).
+   * @ko 초기 활성화할 뷰 ID (생략 시 `children`의 첫 번째 뷰 선택).
+   */
+  activeViewId?: string | null;
+
+  /**
+   * Initial width (for left/right slots) or height (for bottom slots).
+   * @ko 초기 가로 폭(좌·우 슬롯) 또는 세로 높이(하단 슬롯).
+   */
+  size?: number;
+
+  /**
+   * Minimum size in pixels along the panel's resize axis.
+   * @ko 리사이즈 축 기준 최소 크기 (px).
+   */
+  minSize?: number;
+
+  /**
+   * Maximum size in pixels along the panel's resize axis.
+   * @ko 리사이즈 축 기준 최대 크기 (px).
+   */
+  maxSize?: number;
+
+  /**
+   * Minimum width in pixels.
+   * @ko 최소 가로 너비 (px).
+   */
+  minWidth?: number;
+
+  /**
+   * Maximum width in pixels.
+   * @ko 최대 가로 너비 (px).
+   */
+  maxWidth?: number;
+
+  /**
+   * Minimum height in pixels.
+   * @ko 최소 세로 높이 (px).
+   */
+  minHeight?: number;
+
+  /**
+   * Maximum height in pixels.
+   * @ko 최대 세로 높이 (px).
+   */
+  maxHeight?: number;
+
+  /**
+   * Enables drag-to-collapse snapping when resized below `minSize` (`false` by default).
+   * @ko 최소 크기 이하로 리사이즈할 때 자동 접힘 스냅을 활성화할지 여부 (기본값 `false`).
+   */
+  snap?: boolean;
+
+  /**
+   * Locks the panel at a fixed pixel size and disables sash dragging.
+   * @ko 패널 크기를 고정하고 새시 드래그 리사이즈를 비활성화할지 여부.
+   */
+  fixed?: boolean;
+
+  /**
+   * Whether the EdgeBar panel starts collapsed into the rail.
+   * @ko 초기 렌더링 시 에지바 레일로 접힌 상태로 시작할지 여부.
+   */
+  collapsed?: boolean;
+
+  /**
+   * Configures this EdgeBar slot as a slide-over overlay drawer.
+   * @ko 이 에지바 슬롯을 중앙 영역을 밀어내지 않는 슬라이드 오버 서랍(Drawer) 모드로 동작시킬지 여부.
+   */
+  drawer?: boolean;
+
+  /**
+   * Whether to display the group header bar (`true` by default).
+   * @ko 상단 헤더 바 표시 여부 (기본값 `true`).
+   */
+  showHeader?: boolean;
+
+  /**
+   * Whether the group starts locked.
+   * @ko 잠금 상태로 시작할지 여부.
+   */
+  locked?: boolean;
+}
+
+/**
  * Declarative authoring schema for defining a row/column split container in `layout`.
  * @ko 초기 레이아웃(`layout`)에서 가로(`'row'`) 또는 세로(`'col'`) 분할 컨테이너를 선언적으로 정의하는 스키마입니다.
  */
@@ -440,16 +548,10 @@ export interface RedDokiaSplitSchema {
   id?: string;
 
   /**
-   * Split layout shorthand (`'row'` for horizontal, `'col'` for vertical, or `'split'` with `orientation`).
-   * @ko 분할 컨테이너 타입 (`'row'`: 좌우 배치, `'col'`: 상하 배치, `'split'`: `orientation` 병행 지정).
+   * Split axis direction (`'row'` for horizontal left-to-right, `'col'` for vertical top-to-bottom).
+   * @ko 분할 축 방향 (`'row'`: 좌우 배치, `'col'`: 상하 배치).
    */
-  type: 'row' | 'col' | 'split';
-
-  /**
-   * Explicit axis orientation when `type` is `'split'`.
-   * @ko `type`이 `'split'`일 때 명시하는 분할 축 방향.
-   */
-  orientation?: LayoutOrientation;
+  type: 'row' | 'col';
 
   /**
    * Relative flex weight or size share within the parent split.
@@ -525,14 +627,13 @@ export interface RedDokiaSplitSchema {
 }
 
 /**
- * Union of declarative schema nodes, view-ID array shorthand (`string[]`), or normalized runtime nodes accepted inside a layout tree.
- * @ko 레이아웃 트리 내부 자식으로 허용되는 선언형 스키마 노드, 뷰 ID 배열 단축 표기(`string[]`), 또는 정규화된 런타임 노드의 유니온 타입입니다.
+ * Union of declarative schema nodes or view-ID array shorthand (`string[]`) accepted inside a `RedDokiaSplitSchema.children` array.
+ * @ko 분할 컨테이너의 `children` 배열 내부에 허용되는 선언형 스키마 노드(`RedDokiaSplitSchema`, `RedDokiaGroupSchema`) 또는 뷰 ID 배열 단축 표기(`string[]`)의 유니온 타입입니다.
  */
 export type RedDokiaLayoutNodeSchema =
   | RedDokiaSplitSchema
   | RedDokiaGroupSchema
-  | string[]
-  | LayoutNode;
+  | string[];
 
 /**
  * Preferred initial workspace zone or edge slot for a view when `layout` is omitted.
@@ -541,10 +642,16 @@ export type RedDokiaLayoutNodeSchema =
 export type RedDokiaDefaultSlot = EdgeSlot | 'contents';
 
 /**
- * Value accepted for any zone (`contents`, `leftTopEdgeBar`, `leftBottomEdgeBar`, `rightTopEdgeBar`, `rightBottomEdgeBar`, `bottomLeftEdgeBar`, `bottomRightEdgeBar`) in {@link RedDokiaZoneLayoutShorthand}.
- * @ko 영역 스키마({@link RedDokiaZoneLayoutShorthand})의 각 위치(`contents`, `leftTopEdgeBar`, `leftBottomEdgeBar`, `rightTopEdgeBar`, `rightBottomEdgeBar`, `bottomLeftEdgeBar`, `bottomRightEdgeBar`)에 지정할 수 있는 값 타입입니다 (뷰 ID 배열, 그룹 옵션 객체, 또는 중첩 분할 객체).
+ * Value accepted for any peripheral `*EdgeBar` zone (`leftTopEdgeBar`, `leftBottomEdgeBar`, `rightTopEdgeBar`, `rightBottomEdgeBar`, `bottomLeftEdgeBar`, `bottomRightEdgeBar`) in {@link RedDokiaZoneLayoutShorthand}.
+ * @ko {@link RedDokiaZoneLayoutShorthand}의 6개 외곽 에지바 슬롯(`*EdgeBar`)에 지정할 수 있는 값 타입입니다 (뷰 ID 배열 또는 단일 에지바 그룹 옵션 객체).
  */
-export type RedDokiaZoneValue =
+export type RedDokiaEdgeBarZoneValue = string[] | RedDokiaEdgeBarSchema;
+
+/**
+ * Value accepted for the central `contents` workspace zone in {@link RedDokiaZoneLayoutShorthand}.
+ * @ko {@link RedDokiaZoneLayoutShorthand}의 본문 `contents` 영역에 지정할 수 있는 값 타입입니다 (뷰 ID 배열, 단일 그룹 옵션 객체, 또는 `'row' | 'col'` 중첩 분할 트리).
+ */
+export type RedDokiaContentsZoneValue =
   | string[]
   | RedDokiaGroupSchema
   | RedDokiaSplitSchema;
@@ -556,54 +663,53 @@ export type RedDokiaZoneValue =
 export interface RedDokiaZoneLayoutShorthand {
   /**
    * Views or group/split configuration placed in the central document/content workspace (`contentsStage: true`).
-   * @ko 중앙 메인 콘텐츠/문서 영역(`contentsStage: true`)에 배치할 뷰 ID 배열, 그룹 옵션 객체, 또는 분할 구조.
+   * @ko 중앙 메인 콘텐츠/문서 영역(`contentsStage: true`)에 배치할 뷰 ID 배열, 그룹 옵션 객체, 또는 `'row' | 'col'` 분할 구조.
    */
-  contents?: RedDokiaZoneValue;
+  contents?: RedDokiaContentsZoneValue;
 
   /**
    * Tool views pinned to the primary upper-left peripheral `EdgeBar` rail (`edgeSlot: 'left-top'`).
-   * @ko 좌측 상단 외곽 `EdgeBar` 아이콘 레일(`edgeSlot: 'left-top'`)에 고정 등록할 뷰 ID 배열 또는 그룹 옵션 객체.
+   * @ko 좌측 상단 외곽 `EdgeBar` 아이콘 레일(`edgeSlot: 'left-top'`)에 고정 등록할 뷰 ID 배열 또는 에지바 그룹 옵션 객체.
    */
-  leftTopEdgeBar?: RedDokiaZoneValue;
+  leftTopEdgeBar?: RedDokiaEdgeBarZoneValue;
 
   /**
    * Tool views pinned to the secondary lower-left peripheral `EdgeBar` rail (`edgeSlot: 'left-bottom'`).
-   * @ko 좌측 하단 외곽 `EdgeBar` 아이콘 레일(`edgeSlot: 'left-bottom'`)에 고정 등록할 뷰 ID 배열 또는 그룹 옵션 객체.
+   * @ko 좌측 하단 외곽 `EdgeBar` 아이콘 레일(`edgeSlot: 'left-bottom'`)에 고정 등록할 뷰 ID 배열 또는 에지바 그룹 옵션 객체.
    */
-  leftBottomEdgeBar?: RedDokiaZoneValue;
+  leftBottomEdgeBar?: RedDokiaEdgeBarZoneValue;
 
   /**
    * Tool views pinned to the primary upper-right peripheral `EdgeBar` rail (`edgeSlot: 'right-top'`).
-   * @ko 우측 상단 외곽 `EdgeBar` 아이콘 레일(`edgeSlot: 'right-top'`)에 고정 등록할 뷰 ID 배열 또는 그룹 옵션 객체.
+   * @ko 우측 상단 외곽 `EdgeBar` 아이콘 레일(`edgeSlot: 'right-top'`)에 고정 등록할 뷰 ID 배열 또는 에지바 그룹 옵션 객체.
    */
-  rightTopEdgeBar?: RedDokiaZoneValue;
+  rightTopEdgeBar?: RedDokiaEdgeBarZoneValue;
 
   /**
    * Tool views pinned to the secondary lower-right peripheral `EdgeBar` rail (`edgeSlot: 'right-bottom'`).
-   * @ko 우측 하단 외곽 `EdgeBar` 아이콘 레일(`edgeSlot: 'right-bottom'`)에 고정 등록할 뷰 ID 배열 또는 그룹 옵션 객체.
+   * @ko 우측 하단 외곽 `EdgeBar` 아이콘 레일(`edgeSlot: 'right-bottom'`)에 고정 등록할 뷰 ID 배열 또는 에지바 그룹 옵션 객체.
    */
-  rightBottomEdgeBar?: RedDokiaZoneValue;
+  rightBottomEdgeBar?: RedDokiaEdgeBarZoneValue;
 
   /**
    * Tool views pinned to the bottom-left peripheral `EdgeBar` rail (`edgeSlot: 'bottom-left'`), opening in the bottom-left tool panel.
-   * @ko 좌측 외곽 `EdgeBar` 레일 하단(`edgeSlot: 'bottom-left'`)에 고정 등록되어 하단 좌측 패널로 열리는 뷰 ID 배열 또는 그룹 옵션 객체.
+   * @ko 좌측 외곽 `EdgeBar` 레일 하단(`edgeSlot: 'bottom-left'`)에 고정 등록되어 하단 좌측 패널로 열리는 뷰 ID 배열 또는 에지바 그룹 옵션 객체.
    */
-  bottomLeftEdgeBar?: RedDokiaZoneValue;
+  bottomLeftEdgeBar?: RedDokiaEdgeBarZoneValue;
 
   /**
    * Tool views pinned to the bottom-right peripheral `EdgeBar` rail (`edgeSlot: 'bottom-right'`), opening in the bottom-right tool panel.
-   * @ko 우측 외곽 `EdgeBar` 레일 하단(`edgeSlot: 'bottom-right'`)에 고정 등록되어 하단 우측 패널로 열리는 뷰 ID 배열 또는 그룹 옵션 객체.
+   * @ko 우측 외곽 `EdgeBar` 레일 하단(`edgeSlot: 'bottom-right'`)에 고정 등록되어 하단 우측 패널로 열리는 뷰 ID 배열 또는 에지바 그룹 옵션 객체.
    */
-  bottomRightEdgeBar?: RedDokiaZoneValue;
+  bottomRightEdgeBar?: RedDokiaEdgeBarZoneValue;
 }
 
 /**
  * Root layout tree definition or flat zone shorthand accepted by `layout` and layout presets.
- * @ko `layout` 및 레이아웃 프리셋의 최상위 루트로 전달되는 레이아웃 스키마(트리 또는 평면 영역 축약 객체) 타입입니다.
+ * @ko `layout` 및 레이아웃 프리셋의 최상위 루트로 전달되는 레이아웃 스키마(`'row' | 'col'` 분할 트리 또는 평면 영역 축약 객체) 타입입니다.
  */
 export type RedDokiaLayoutSchema =
   | RedDokiaSplitSchema
-  | SplitNode
   | RedDokiaZoneLayoutShorthand;
 
 /**

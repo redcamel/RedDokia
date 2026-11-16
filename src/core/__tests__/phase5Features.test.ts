@@ -13,36 +13,32 @@ describe('Phase 5 Deep-Tech Features', () => {
   describe('Fixed-Pixel (fixed: true) vs Proportional Hybrid Solver', () => {
     it('keeps fixed: true sidebar at constant pixel width across viewport resizes while flex center absorbs delta', () => {
       const schema: RedDokiaLayoutSchema = {
-        type: 'split',
+        type: 'row',
         id: 'root',
-        orientation: 'horizontal',
         children: [
           {
-            type: 'group',
             id: 'left-sidebar',
             size: 260,
             fixed: true,
             minSize: 180,
             maxSize: 420,
-            views: ['explorer'],
+            children: ['explorer'],
             activeViewId: 'explorer'
           },
           {
-            type: 'group',
             id: 'center-editor',
             size: 100,
-            isContentsRootGroup: true,
-            views: ['editor-1'],
+            contentsStage: true,
+            children: ['editor-1'],
             activeViewId: 'editor-1'
           },
           {
-            type: 'group',
             id: 'right-inspector',
             size: 300,
             fixed: true,
             minSize: 200,
             maxSize: 500,
-            views: ['inspector'],
+            children: ['inspector'],
             activeViewId: 'inspector'
           }
         ]
@@ -75,23 +71,20 @@ describe('Phase 5 Deep-Tech Features', () => {
   describe('Group Tear-Off Float & Hit-Testing', () => {
     it('extracts all views and activeViewId from a non-center group and prunes it from the grid tree', () => {
       const schema: RedDokiaLayoutSchema = {
-        type: 'split',
+        type: 'row',
         id: 'root',
-        orientation: 'horizontal',
         children: [
           {
-            type: 'group',
             id: 'center-main',
             size: 60,
-            isContentsRootGroup: true,
-            views: ['v1'],
+            contentsStage: true,
+            children: ['v1'],
             activeViewId: 'v1'
           },
           {
-            type: 'group',
             id: 'secondary-group',
             size: 40,
-            views: ['v2', 'v3', 'v4'],
+            children: ['v2', 'v3', 'v4'],
             activeViewId: 'v3'
           }
         ]
@@ -118,16 +111,14 @@ describe('Phase 5 Deep-Tech Features', () => {
 
     it('detects tear-off-float hit when dragging an entire group with forceTearOffFloat or outside stage', () => {
       const schema: RedDokiaLayoutSchema = {
-        type: 'split',
+        type: 'row',
         id: 'root',
-        orientation: 'horizontal',
         children: [
           {
-            type: 'group',
             id: 'g1',
             size: 100,
-            isContentsRootGroup: true,
-            views: ['v1', 'v2'],
+            contentsStage: true,
+            children: ['v1', 'v2'],
             activeViewId: 'v1'
           }
         ]
@@ -175,16 +166,14 @@ describe('Phase 5 Deep-Tech Features', () => {
   describe('Floating Window Roll-up, Maximize & Magnetic Snap', () => {
     it('projects floating group view geometry accurately for collapsed (roll-up) and maximized states', () => {
       const root = compileLayoutSchema({
-        type: 'split',
+        type: 'row',
         id: 'root',
-        orientation: 'horizontal',
         children: [
           {
-            type: 'group',
             id: 'g1',
             size: 100,
-            isContentsRootGroup: true,
-            views: ['v1']
+            contentsStage: true,
+            children: ['v1']
           }
         ]
       });
@@ -291,42 +280,36 @@ describe('Phase 5 Deep-Tech Features', () => {
   describe('Directional Spatial Group Navigation (findAdjacentGroupId)', () => {
     it('locates nearest neighbor group in left, right, up, and down directions', () => {
       const schema: RedDokiaLayoutSchema = {
-        type: 'split',
+        type: 'row',
         id: 'root',
-        orientation: 'horizontal',
         children: [
           {
-            type: 'group',
             id: 'left-group',
             size: 25,
-            views: ['v-left']
+            children: ['v-left']
           },
           {
-            type: 'split',
+            type: 'col',
             id: 'center-col',
-            orientation: 'vertical',
             size: 50,
             children: [
               {
-                type: 'group',
                 id: 'center-top',
                 size: 70,
-                isContentsRootGroup: true,
-                views: ['v-top']
+                contentsStage: true,
+                children: ['v-top']
               },
               {
-                type: 'group',
                 id: 'center-bottom',
                 size: 30,
-                views: ['v-bottom']
+                children: ['v-bottom']
               }
             ]
           },
           {
-            type: 'group',
             id: 'right-group',
             size: 25,
-            views: ['v-right']
+            children: ['v-right']
           }
         ]
       };

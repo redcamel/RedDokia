@@ -18,36 +18,32 @@ import type {
 
 const createTestIdeTree = () => {
   const schema: RedDokiaLayoutSchema = {
-    type: 'split',
+    type: 'row',
     id: 'root',
-    orientation: 'horizontal',
     children: [
       {
-        type: 'group',
         id: 'grp_left',
         edgeSlot: 'left-top',
         size: 20,
         minSize: 120,
-        views: ['explorer', 'search', 'git'],
+        children: ['explorer', 'search', 'git'],
         activeViewId: 'explorer'
       },
       {
-        type: 'group',
         id: 'grp_center_doc',
-        isContentsRootGroup: true,
+        contentsStage: true,
         role: 'document',
         size: 60,
         minSize: 200,
-        views: ['welcome', 'editor'],
+        children: ['welcome', 'editor'],
         activeViewId: 'welcome'
       },
       {
-        type: 'group',
         id: 'grp_right',
         edgeSlot: 'right-top',
         size: 20,
         minSize: 120,
-        views: ['inspector'],
+        children: ['inspector'],
         activeViewId: 'inspector'
       }
     ]

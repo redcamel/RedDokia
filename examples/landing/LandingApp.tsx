@@ -335,13 +335,13 @@ const LANDING_DEMO_LAYOUT: RedDokiaLayoutSchema = {
       edgeBar: true,
       size: 250,
       minWidth: 180,
-      views: ['scene-tree']
+      children: ['scene-tree']
     },
     {
       id: 'ld-center',
       contentsStage: true,
       size: 620,
-      views: ['viewport-main', 'shader-preview']
+      children: ['viewport-main', 'shader-preview']
     },
     {
       id: 'ld-right',
@@ -349,7 +349,7 @@ const LANDING_DEMO_LAYOUT: RedDokiaLayoutSchema = {
       edgeBar: true,
       size: 270,
       minWidth: 190,
-      views: ['inspector-prop']
+      children: ['inspector-prop']
     }
   ]
 };

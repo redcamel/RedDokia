@@ -10,7 +10,7 @@ export const layoutSchema: RedDokiaLayoutSchema = {
   rightTopEdgeBar: ['inspector'],
   contents: ['editor'],
   bottomLeftEdgeBar: {
-    views: ['terminal'],
+    children: ['terminal'],
     size: 160,
   },
 };

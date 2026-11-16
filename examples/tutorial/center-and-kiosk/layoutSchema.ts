@@ -6,12 +6,12 @@ import type { RedDokiaLayoutSchema } from 'reddokia';
  */
 export const layoutSchema: RedDokiaLayoutSchema = {
   leftTopEdgeBar: {
-    views: ['scratchpad'],
+    children: ['scratchpad'],
     size: 220,
   },
   contents: ['main-doc', 'readme-doc'],
   rightTopEdgeBar: {
-    views: ['live-preview'],
+    children: ['live-preview'],
     size: 260,
     showHeader: false,
     locked: true,

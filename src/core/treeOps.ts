@@ -7,13 +7,14 @@ import type {
   GroupRole,
   LayoutNode,
   LayoutOrientation,
+  RedDokiaContentsZoneValue,
+  RedDokiaEdgeBarZoneValue,
   RedDokiaGroupSchema,
   RedDokiaLayoutNodeSchema,
   RedDokiaLayoutSchema,
   RedDokiaSplitSchema,
   RedDokiaViewSchema,
   RedDokiaZoneLayoutShorthand,
-  RedDokiaZoneValue,
   SplitNode
 } from './types';
 
@@ -24,48 +25,58 @@ function createUniqueTreeId(prefix: string): string {
   return `${prefix}-${Date.now().toString(36).slice(-4)}-${_treeNodeUidCounter.toString(36)}`;
 }
 
-function hasZoneValueContent(spec: RedDokiaZoneValue | undefined): boolean {
+function isSplitSchemaNode(
+  spec: RedDokiaContentsZoneValue | RedDokiaLayoutNodeSchema
+): spec is RedDokiaSplitSchema {
+  return (
+    !Array.isArray(spec) &&
+    typeof spec === 'object' &&
+    spec !== null &&
+    (spec.type === 'row' || spec.type === 'col')
+  );
+}
+
+function hasZoneValueContent(
+  spec: RedDokiaContentsZoneValue | RedDokiaEdgeBarZoneValue | undefined
+): boolean {
   if (!spec) return false;
   if (Array.isArray(spec)) return spec.length > 0;
-  if ('children' in spec && Array.isArray(spec.children)) {
-    return spec.children.length > 0;
-  }
-  const g = spec as RedDokiaGroupSchema;
-  return Array.isArray(g.views) && g.views.length > 0;
+  return Array.isArray(spec.children) && spec.children.length > 0;
 }
 
 function extractZoneExplicitSize(
-  spec: RedDokiaZoneValue | undefined
+  spec: RedDokiaContentsZoneValue | RedDokiaEdgeBarZoneValue | undefined
 ): number | undefined {
   if (!spec || Array.isArray(spec)) return undefined;
   return spec.size;
 }
 
-function extractZoneViews(spec: RedDokiaZoneValue | undefined): string[] {
+function extractEdgeBarViews(
+  spec: RedDokiaEdgeBarZoneValue | undefined
+): string[] {
   if (!spec) return [];
   if (Array.isArray(spec)) return spec.slice();
-  if ('views' in spec && Array.isArray(spec.views)) return spec.views.slice();
-  return [];
+  return Array.isArray(spec.children) ? spec.children.slice() : [];
 }
 
 function toEdgeBarSpec(
-  edgeBarSpec: RedDokiaZoneValue | undefined
-): RedDokiaZoneValue | undefined {
+  edgeBarSpec: RedDokiaEdgeBarZoneValue | undefined
+): RedDokiaGroupSchema | undefined {
   if (!edgeBarSpec) return undefined;
-  const edgeViews = extractZoneViews(edgeBarSpec);
+  const edgeViews = extractEdgeBarViews(edgeBarSpec);
   const edgeObj = Array.isArray(edgeBarSpec)
-    ? { views: edgeViews }
-    : (edgeBarSpec as RedDokiaGroupSchema);
+    ? { children: edgeViews }
+    : edgeBarSpec;
   return {
     ...edgeObj,
-    views: edgeViews,
+    children: edgeViews,
     edgeBar: true,
   };
 }
 
 function buildSideColumnNode(
-  topSpec: RedDokiaZoneValue | undefined,
-  bottomSpec: RedDokiaZoneValue | undefined,
+  topSpec: RedDokiaGroupSchema | undefined,
+  bottomSpec: RedDokiaGroupSchema | undefined,
   options: {
     splitId: string;
     topId: string;
@@ -124,7 +135,7 @@ function buildSideColumnNode(
 }
 
 function buildZoneNodeSchema(
-  spec: RedDokiaZoneValue | undefined,
+  spec: RedDokiaContentsZoneValue | undefined,
   defaults: {
     id: string;
     role: GroupRole;
@@ -144,21 +155,20 @@ function buildZoneNodeSchema(
   } = defaults;
 
   if (!spec || Array.isArray(spec)) {
-    const views = Array.isArray(spec) ? spec.slice() : [];
+    const children = Array.isArray(spec) ? spec.slice() : [];
     return {
-      type: 'group',
       id: defId,
       role: defRole,
       edgeSlot: defEdgeSlot,
       contentsStage: defContentsStage,
       size: defSize,
       minSize: defMinSize,
-      views,
-      activeViewId: views[0] || null,
+      children,
+      activeViewId: children[0] || null,
     };
   }
 
-  if ('children' in spec && Array.isArray(spec.children)) {
+  if (isSplitSchemaNode(spec)) {
     const { id, size, minSize, contentsStage } = spec;
     return {
       ...spec,
@@ -170,7 +180,6 @@ function buildZoneNodeSchema(
     };
   }
 
-  const g = spec as RedDokiaGroupSchema;
   const {
     id,
     role,
@@ -178,13 +187,12 @@ function buildZoneNodeSchema(
     contentsStage,
     size,
     minSize,
-    views: rawViews,
+    children: rawChildren,
     activeViewId
-  } = g;
-  const views = Array.isArray(rawViews) ? rawViews.slice() : [];
+  } = spec;
+  const children = Array.isArray(rawChildren) ? rawChildren.slice() : [];
   return {
-    ...g,
-    type: 'group',
+    ...spec,
     id: id ?? defId,
     role: role ?? defRole,
     edgeSlot: edgeSlot !== undefined ? edgeSlot : defEdgeSlot,
@@ -192,15 +200,15 @@ function buildZoneNodeSchema(
       contentsStage !== undefined ? contentsStage : defContentsStage,
     size: size ?? defSize,
     minSize: minSize ?? defMinSize,
-    views,
+    children,
     activeViewId:
-      activeViewId !== undefined ? activeViewId : views[0] || null,
+      activeViewId !== undefined ? activeViewId : children[0] || null,
   };
 }
 
 function buildBottomRowNode(
-  leftSpec: RedDokiaZoneValue | undefined,
-  rightSpec: RedDokiaZoneValue | undefined,
+  leftSpec: RedDokiaGroupSchema | undefined,
+  rightSpec: RedDokiaGroupSchema | undefined,
   rowSize: number
 ): RedDokiaLayoutNodeSchema | null {
   const hasLeft = hasZoneValueContent(leftSpec);
@@ -382,11 +390,10 @@ export function expandZoneLayoutShorthand(
 
   if (
     rootChildren.length === 1 &&
-    !Array.isArray(rootChildren[0]) &&
-    'children' in rootChildren[0]
+    isSplitSchemaNode(rootChildren[0])
   ) {
     return {
-      ...(rootChildren[0] as RedDokiaSplitSchema),
+      ...rootChildren[0],
       id: 'root-split',
     };
   }
@@ -413,9 +420,12 @@ export function expandZoneLayoutShorthand(
  * @ko @returns 컴파일된 런타임 루트 분할 노드.
  */
 export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
-  const resolvedSchema: RedDokiaSplitSchema | SplitNode =
-    schema && typeof schema === 'object' && 'children' in schema
-      ? (schema as RedDokiaSplitSchema | SplitNode)
+  const resolvedSchema: RedDokiaSplitSchema =
+    schema &&
+    typeof schema === 'object' &&
+    'type' in schema &&
+    (schema.type === 'row' || schema.type === 'col')
+      ? schema
       : expandZoneLayoutShorthand(
           (schema || {}) as RedDokiaZoneLayoutShorthand
         );
@@ -432,33 +442,31 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
     const node: Exclude<RedDokiaLayoutNodeSchema, string[]> = Array.isArray(
       rawNode
     )
-      ? { views: rawNode }
+      ? { children: rawNode }
       : rawNode;
 
-    if ('children' in node && Array.isArray(node.children)) {
-      const s = node as RedDokiaSplitSchema;
-      const runtimeSplit = node as Partial<SplitNode>;
+    if (isSplitSchemaNode(node)) {
       splitSeq += 1;
       const orientation: LayoutOrientation =
-        s.type === 'row'
-          ? 'horizontal'
-          : s.type === 'col'
-            ? 'vertical'
-            : s.orientation || 'horizontal';
-      const isContents = Boolean(s.contentsStage || runtimeSplit.isContentsStage);
+        node.type === 'row' ? 'horizontal' : 'vertical';
+      const isContents = Boolean(node.contentsStage);
       const nextInContents = inContentsStage || isContents;
-      const size = s.size ?? (isRoot || isContents ? 1000 : 500);
+      const size = node.size ?? (isRoot || isContents ? 1000 : 500);
       const id =
-        s.id ||
+        node.id ||
         (isRoot
           ? 'root-split'
           : isContents
             ? 'split-editors'
             : `split-${splitSeq}`);
 
-      const compiledChildren: LayoutNode[] = new Array(s.children.length);
-      for (let i = 0; i < s.children.length; i++) {
-        compiledChildren[i] = compileNode(s.children[i], nextInContents, false);
+      const compiledChildren: LayoutNode[] = new Array(node.children.length);
+      for (let i = 0; i < node.children.length; i++) {
+        compiledChildren[i] = compileNode(
+          node.children[i],
+          nextInContents,
+          false
+        );
       }
 
       return {
@@ -466,28 +474,28 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
         type: 'split',
         orientation,
         size,
-        cachedSize: runtimeSplit.cachedSize ?? size,
-        collapsed: s.collapsed ?? false,
+        cachedSize: size,
+        collapsed: node.collapsed ?? false,
         isContentsStage: isContents || undefined,
-        constraints: runtimeSplit.constraints || {
-          minSize: s.minSize ?? (isContents ? 180 : 120),
-          maxSize: s.maxSize,
-          minWidth: s.minWidth,
-          maxWidth: s.maxWidth,
-          minHeight: s.minHeight,
-          maxHeight: s.maxHeight,
-          snap: s.snap ?? false,
-          fixed: s.fixed ?? false
+        constraints: {
+          minSize: node.minSize ?? (isContents ? 180 : 120),
+          maxSize: node.maxSize,
+          minWidth: node.minWidth,
+          maxWidth: node.maxWidth,
+          minHeight: node.minHeight,
+          maxHeight: node.maxHeight,
+          snap: node.snap ?? false,
+          fixed: node.fixed ?? false
         },
         children: compiledChildren
       };
     }
 
-    const g = node as RedDokiaGroupSchema & Partial<GroupNode>;
+    const g = node;
     groupSeq += 1;
     const isEdge = Boolean(g.edgeSlot);
     const isContentsRoot =
-      Boolean(g.contentsStage || g.isContentsRootGroup) ||
+      Boolean(g.contentsStage) ||
       (inContentsStage && !isEdge && !assignedContentsRoot);
 
     if (isContentsRoot) {
@@ -503,7 +511,7 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
         : g.edgeSlot
           ? `group-${g.edgeSlot}`
           : `group-${groupSeq}`);
-    const views = Array.isArray(g.views) ? g.views.slice() : [];
+    const views = Array.isArray(g.children) ? g.children.slice() : [];
     const activeViewId =
       g.activeViewId !== undefined
         ? g.activeViewId
@@ -513,15 +521,15 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
       id,
       type: 'group',
       size,
-      cachedSize: g.cachedSize ?? size,
+      cachedSize: size,
       collapsed: g.collapsed ?? false,
       role: g.role ?? (isEdge ? 'tool' : 'document'),
       isContentsRootGroup: isContentsRoot || undefined,
-      emptyBehavior: g.emptyBehavior ?? (isContentsRoot ? 'keep' : 'prune'),
+      emptyBehavior: isContentsRoot ? 'keep' : 'prune',
       edgeSlot: g.edgeSlot,
       edgeBar: g.edgeBar || g.drawer || undefined,
       drawer: g.drawer || undefined,
-      constraints: g.constraints || {
+      constraints: {
         minSize: g.minSize ?? (isContentsRoot ? 180 : 120),
         maxSize: g.maxSize,
         minWidth: g.minWidth,

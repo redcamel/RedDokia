@@ -10,12 +10,11 @@ import type { RedDokiaLayoutSchema } from '../types';
 describe('sashResizeController (1D & 2D Cascade Push Sash Resize)', () => {
   it('propagates delta across multiple siblings via Cascade Push when a sibling hits minSize', () => {
     const schema: RedDokiaLayoutSchema = {
-      type: 'split',
-      orientation: 'horizontal',
+      type: 'row',
       children: [
-        { type: 'group', id: 'g1', views: ['v1'], size: 300, minSize: 200 },
-        { type: 'group', id: 'g2', views: ['v2'], size: 300, minSize: 250, snap: true },
-        { type: 'group', id: 'g3', views: ['v3'], size: 400, minSize: 150 }
+        { id: 'g1', children: ['v1'], size: 300, minSize: 200 },
+        { id: 'g2', children: ['v2'], size: 300, minSize: 250, snap: true },
+        { id: 'g3', children: ['v3'], size: 400, minSize: 150 }
       ]
     };
 
@@ -61,17 +60,15 @@ describe('sashResizeController (1D & 2D Cascade Push Sash Resize)', () => {
 
   it('supports simultaneous 2D corner resize using independent axisSlot 0 and 1 without buffer collision', () => {
     const schema: RedDokiaLayoutSchema = {
-      type: 'split',
-      orientation: 'horizontal',
+      type: 'row',
       children: [
-        { type: 'group', id: 'g-left', views: ['v1'], size: 400, minSize: 150 },
+        { id: 'g-left', children: ['v1'], size: 400, minSize: 150 },
         {
-          type: 'split',
-          orientation: 'vertical',
+          type: 'col',
           size: 600,
           children: [
-            { type: 'group', id: 'g-top', views: ['v2'], size: 400, minSize: 120 },
-            { type: 'group', id: 'g-bottom', views: ['v3'], size: 400, minSize: 120 }
+            { id: 'g-top', children: ['v2'], size: 400, minSize: 120 },
+            { id: 'g-bottom', children: ['v3'], size: 400, minSize: 120 }
           ]
         }
       ]

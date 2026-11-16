@@ -10,28 +10,24 @@ import type { RedDokiaLayoutSchema } from '../types';
 describe('geometrySolver', () => {
   it('enforces minSize and maxSize across all active children including lastActiveIdx', () => {
     const schema: RedDokiaLayoutSchema = {
-      type: 'split',
-      orientation: 'horizontal',
+      type: 'row',
       children: [
         {
-          type: 'group',
           id: 'g-left',
           size: 100,
-          views: ['v1'],
+          children: ['v1'],
           minSize: 250
         },
         {
-          type: 'group',
           id: 'g-center',
           size: 100,
-          views: ['v2'],
+          children: ['v2'],
           minSize: 300
         },
         {
-          type: 'group',
           id: 'g-right',
           size: 800,
-          views: ['v3'],
+          children: ['v3'],
           minSize: 200,
           maxSize: 250
         }
@@ -63,11 +59,10 @@ describe('geometrySolver', () => {
 
   it('reuses the output buffer in-place without reallocating root maps', () => {
     const schema: RedDokiaLayoutSchema = {
-      type: 'split',
-      orientation: 'horizontal',
+      type: 'row',
       children: [
-        { type: 'group', id: 'g1', views: ['v1'] },
-        { type: 'group', id: 'g2', views: ['v2'] }
+        { id: 'g1', children: ['v1'] },
+        { id: 'g2', children: ['v2'] }
       ]
     };
     const tree = compileLayoutSchema(schema);
@@ -99,16 +94,14 @@ describe('geometrySolver', () => {
 
   it('detects 2D corner intersections when horizontal and vertical sashes cross', () => {
     const schema: RedDokiaLayoutSchema = {
-      type: 'split',
-      orientation: 'horizontal',
+      type: 'row',
       children: [
-        { type: 'group', id: 'g-left', views: ['v1'] },
+        { id: 'g-left', children: ['v1'] },
         {
-          type: 'split',
-          orientation: 'vertical',
+          type: 'col',
           children: [
-            { type: 'group', id: 'g-top-right', views: ['v2'] },
-            { type: 'group', id: 'g-bottom-right', views: ['v3'] }
+            { id: 'g-top-right', children: ['v2'] },
+            { id: 'g-bottom-right', children: ['v3'] }
           ]
         }
       ]

@@ -7,7 +7,7 @@ import type { RedDokiaLayoutSchema } from 'reddokia';
 export const layoutSchema: RedDokiaLayoutSchema = {
   contents: ['control'],
   rightTopEdgeBar: {
-    views: ['monitor-a', 'monitor-b'],
+    children: ['monitor-a', 'monitor-b'],
     size: 360,
   },
 };

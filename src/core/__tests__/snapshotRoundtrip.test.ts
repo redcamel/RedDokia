@@ -21,8 +21,8 @@ const createFallbackTree = () => {
   const schema: RedDokiaLayoutSchema = {
     type: 'row',
     children: [
-      { id: 'group-left', views: ['explorer'], edgeSlot: 'left-top' },
-      { id: 'group-editor-1', views: ['shaderTemplate'], contentsStage: true }
+      { id: 'group-left', children: ['explorer'], edgeSlot: 'left-top' },
+      { id: 'group-editor-1', children: ['shaderTemplate'], contentsStage: true }
     ]
   };
   return compileLayoutSchema(schema);
@@ -33,10 +33,10 @@ describe('snapshotSerializer', () => {
     const rootGrid = compileLayoutSchema({
       type: 'row',
       children: [
-        { id: 'group-left', views: ['explorer'], edgeSlot: 'left-top' },
+        { id: 'group-left', children: ['explorer'], edgeSlot: 'left-top' },
         {
           id: 'group-editor-1',
-          views: ['shaderTemplate', 'dyn-shader-1'],
+          children: ['shaderTemplate', 'dyn-shader-1'],
           activeViewId: 'dyn-shader-1',
           contentsStage: true
         }
@@ -116,7 +116,7 @@ describe('snapshotSerializer', () => {
       children: [
         {
           id: 'group-editor-1',
-          views: ['shaderTemplate', 'orphan-view'],
+          children: ['shaderTemplate', 'orphan-view'],
           contentsStage: true
         }
       ]

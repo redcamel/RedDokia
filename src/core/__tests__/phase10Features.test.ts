@@ -51,7 +51,7 @@ describe('Phase 10: Multi-Tab Popout Lifecycle, Dynamic View GC Protection & Flo
   it('protects popped-out dynamic runtimeViews from being garbage-collected when closing another tab', () => {
     const schema: RedDokiaLayoutSchema = {
       type: 'row',
-      children: [{ id: 'g_main', size: 1000, views: ['base_1'] }]
+      children: [{ id: 'g_main', size: 1000, children: ['base_1'] }]
     };
     const rootGrid = compileLayoutSchema(schema);
     const cleanedUpIds: string[] = [];
@@ -92,10 +92,9 @@ describe('Phase 10: Multi-Tab Popout Lifecycle, Dynamic View GC Protection & Flo
         type: 'row',
         children: [
           {
-            type: 'group',
             id: 'grid_editor_1',
             size: 1000,
-            views: ['v1', 'v2'],
+            children: ['v1', 'v2'],
             activeViewId: 'v1'
           }
         ]

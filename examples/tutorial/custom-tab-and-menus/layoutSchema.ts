@@ -7,7 +7,7 @@ import type { RedDokiaLayoutSchema } from 'reddokia';
 export const layoutSchema: RedDokiaLayoutSchema = {
   contents: ['api-gateway', 'auth-worker'],
   rightTopEdgeBar: {
-    views: ['runtime-logs'],
+    children: ['runtime-logs'],
     size: 320,
   },
 };

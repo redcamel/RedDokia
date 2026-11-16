@@ -42,16 +42,14 @@ describe('Universal Vanilla Engine & Headless Store (reddokia)', () => {
         type: 'row',
         children: [
           {
-            type: 'group',
             id: 'grp_main',
-            views: ['viewport', 'inspector'],
+            children: ['viewport', 'inspector'],
             activeViewId: 'viewport',
           },
           {
-            type: 'group',
             id: 'grp_bottom',
             edgeSlot: 'bottom-left',
-            views: ['console'],
+            children: ['console'],
             activeViewId: 'console',
           },
         ],
@@ -136,7 +134,7 @@ describe('Universal Vanilla Engine & Headless Store (reddokia)', () => {
         children: [
           {
             id: 'grp_uni',
-            views: ['universal_panel'],
+            children: ['universal_panel'],
           },
         ],
       },
@@ -157,15 +155,13 @@ describe('Universal Vanilla Engine & Headless Store (reddokia)', () => {
         type: 'row',
         children: [
           {
-            type: 'group',
             id: 'qs-left',
-            views: ['qs_welcome'],
+            children: ['qs_welcome'],
             activeViewId: 'qs_welcome',
           },
           {
-            type: 'group',
             id: 'qs-right',
-            views: ['qs_live_bounds'],
+            children: ['qs_live_bounds'],
             activeViewId: 'qs_live_bounds',
           },
         ],

@@ -7,7 +7,7 @@ import type { RedDokiaLayoutSchema } from 'reddokia';
 export const layoutSchema: RedDokiaLayoutSchema = {
   contents: ['stateful-canvas', 'floating-deck'],
   rightTopEdgeBar: {
-    views: ['dock-target'],
+    children: ['dock-target'],
     size: 280,
   },
 };

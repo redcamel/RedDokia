@@ -171,12 +171,11 @@ export function createDefaultWorkbenchTree(views: RedDokiaViewSchema[]): SplitNo
     type: 'row',
     children: [
       {
-        type: 'group',
         id: 'group-editor-1',
         role: 'document',
         contentsStage: true,
         size: 1000,
-        views: viewIds,
+        children: viewIds,
         activeViewId: viewIds[0] || null,
       },
     ],

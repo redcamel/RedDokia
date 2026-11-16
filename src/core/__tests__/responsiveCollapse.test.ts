@@ -14,38 +14,34 @@ function createStudioTree() {
     type: 'row',
     children: [
       {
-        type: 'group',
         id: 'group-left',
         edgeSlot: 'left-top',
         size: 240,
-        views: ['explorer']
+        children: ['explorer']
       },
       {
         type: 'col',
         size: 600,
         children: [
           {
-            type: 'group',
             id: 'group-editor-1',
-            isContentsRootGroup: true,
+            contentsStage: true,
             size: 700,
-            views: ['scene']
+            children: ['scene']
           },
           {
-            type: 'group',
             id: 'group-bottom',
             edgeSlot: 'bottom-left',
             size: 300,
-            views: ['console']
+            children: ['console']
           }
         ]
       },
       {
-        type: 'group',
         id: 'group-right',
         edgeSlot: 'right-top',
         size: 260,
-        views: ['inspector']
+        children: ['inspector']
       }
     ]
   });

@@ -30,13 +30,13 @@ describe('Phase 9: Drawer Headerless Parity, Undo/Redo Group Options, Auto-Scrol
           size: 260,
           edgeSlot: 'left-top',
           showHeader: false,
-          views: ['v_drawer']
+          children: ['v_drawer']
         },
         {
           id: 'grp_main',
           size: 740,
           contentsStage: true,
-          views: ['v_main']
+          children: ['v_main']
         }
       ]
     };
@@ -71,8 +71,8 @@ describe('Phase 9: Drawer Headerless Parity, Undo/Redo Group Options, Auto-Scrol
     const schema: RedDokiaLayoutSchema = {
       type: 'row',
       children: [
-        { id: 'g1', size: 500, views: ['v1'] },
-        { id: 'g2', size: 500, views: ['v2'] }
+        { id: 'g1', size: 500, children: ['v1'] },
+        { id: 'g2', size: 500, children: ['v2'] }
       ]
     };
     const treeA = compileLayoutSchema(schema);
@@ -131,7 +131,7 @@ describe('Phase 9: Drawer Headerless Parity, Undo/Redo Group Options, Auto-Scrol
   it('preserves all views from multi-tab popout windows during snapshot serialization and reconciliation', () => {
     const schema: RedDokiaLayoutSchema = {
       type: 'row',
-      children: [{ id: 'g_main', size: 1000, contentsStage: true, views: ['v_main'] }]
+      children: [{ id: 'g_main', size: 1000, contentsStage: true, children: ['v_main'] }]
     };
     const rootGrid = compileLayoutSchema(schema);
     const state: RedDokiaLayoutState = {
