@@ -137,6 +137,8 @@
   overflow: hidden;
   background-color: var(--rd-editor-bg);
   color: var(--rd-text-main);
+  user-select: text;
+  -webkit-user-select: text;
   border-bottom-left-radius: max(0px, calc(var(--rd-island-radius) - 1px));
   border-bottom-right-radius: max(0px, calc(var(--rd-island-radius) - 1px));
 }

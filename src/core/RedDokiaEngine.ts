@@ -391,14 +391,13 @@ export class RedDokia implements RedDokiaInstance {
       hostEl.id = `rd-tabpanel-${viewId}`;
       hostEl.setAttribute('role', 'tabpanel');
       hostEl.setAttribute('data-view-host', viewId);
-      hostEl.className = 'rd-view-host-portal';
+      hostEl.className = 'rd-view-host rd-view-host-portal';
       hostEl.style.width = '100%';
       hostEl.style.height = '100%';
       hostEl.style.flex = '1 1 0%';
       hostEl.style.minWidth = '0';
       hostEl.style.minHeight = '0';
       hostEl.style.position = 'relative';
-      hostEl.style.overflow = 'hidden';
       this.parkingFrameElement.appendChild(hostEl);
       this.viewHostElements.set(viewId, hostEl);
     }
