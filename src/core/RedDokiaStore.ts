@@ -1075,7 +1075,7 @@ export class RedDokiaStore {
           nextTree = closeViewByIdInTree(
             prev.rootGrid,
             viewId,
-            this.getFallbackTreeFactory(),
+            createFallbackCenterTree,
             this.mruViewIds
           );
         }
@@ -1532,7 +1532,7 @@ export class RedDokiaStore {
       const nextTree = closeViewByIdInTree(
         prev.rootGrid,
         viewId,
-        this.getFallbackTreeFactory(),
+        createFallbackCenterTree,
         this.mruViewIds
       );
       const maxZ = existingFloats.reduce(
@@ -1599,7 +1599,7 @@ export class RedDokiaStore {
       const extracted = extractGroupViewsForFloatingInTree(
         prev.rootGrid,
         groupId,
-        this.getFallbackTreeFactory()
+        createFallbackCenterTree
       );
       if (extracted.extractedViews.length === 0) return prev;
 
@@ -1778,7 +1778,7 @@ export class RedDokiaStore {
         rootGrid: closeViewByIdInTree(
           prev.rootGrid,
           viewId,
-          this.getFallbackTreeFactory(),
+          createFallbackCenterTree,
           this.mruViewIds
         ),
         floatingGroups: nextFloats,
@@ -1846,7 +1846,7 @@ export class RedDokiaStore {
         nextTree = closeViewByIdInTree(
           nextTree,
           viewsList[i],
-          this.getFallbackTreeFactory(),
+          createFallbackCenterTree,
           this.mruViewIds
         );
       }
@@ -2173,7 +2173,7 @@ export class RedDokiaStore {
             prev.rootGrid,
             targetGroupId,
             keepViewId,
-            this.getFallbackTreeFactory(),
+            createFallbackCenterTree,
             protectedSet
           );
           const nextRuntimeViews = this.pruneEvictedDynamicViews(
@@ -2201,7 +2201,7 @@ export class RedDokiaStore {
             prev.rootGrid,
             targetGroupId,
             pivotViewId,
-            this.getFallbackTreeFactory(),
+            createFallbackCenterTree,
             protectedSet,
             this.mruViewIds
           );
@@ -2228,7 +2228,7 @@ export class RedDokiaStore {
           const nextTree = closeSavedViewsInGroupInTree(
             prev.rootGrid,
             targetGroupId,
-            this.getFallbackTreeFactory(),
+            createFallbackCenterTree,
             keepSet,
             this.mruViewIds
           );
@@ -2252,7 +2252,7 @@ export class RedDokiaStore {
           const nextTree = closeAllViewsInGroupInTree(
             prev.rootGrid,
             targetGroupId,
-            this.getFallbackTreeFactory(),
+            createFallbackCenterTree,
             protectedSet,
             this.mruViewIds
           );

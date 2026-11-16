@@ -293,4 +293,34 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     expect(leftMenu.some((i) => i.id === 'rename-tab')).toBe(false);
     expect(rightMenu.some((i) => i.id === 'rename-tab')).toBe(true);
   });
+
+  it('does not inject an implicit center zone or promote edge groups to CenterRootGroup when center is omitted', () => {
+    const store = new RedDokiaStore({
+      views: [
+        { id: 'explorer', title: 'Explorer' },
+        { id: 'preview', title: 'Preview' },
+      ],
+      layout: {
+        left: ['explorer'],
+        right: ['preview'],
+      },
+    });
+
+    const initialGroups = store.getAllGroups();
+    expect(initialGroups.length).toBe(2);
+    expect(initialGroups.some((g) => g.isCenterRootGroup)).toBe(false);
+
+    // Closing the left tab prunes the left group instead of leaving an Empty Center in the left slot
+    store.controller.closeView('explorer');
+    const afterFirstClose = store.getAllGroups();
+    expect(afterFirstClose.length).toBe(1);
+    expect(afterFirstClose[0].views).toEqual(['preview']);
+
+    // Closing the final remaining tab falls back to the root empty center stage
+    store.controller.closeView('preview');
+    const afterAllClosed = store.getAllGroups();
+    expect(afterAllClosed.length).toBe(1);
+    expect(afterAllClosed[0].views).toEqual([]);
+    expect(afterAllClosed[0].isCenterRootGroup).toBe(true);
+  });
 });

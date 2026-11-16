@@ -116,8 +116,8 @@ export function expandZoneLayoutShorthand(
   const hasRight = hasRightTop || hasRightBottom;
 
   const hasBottom = hasZoneValueContent(zone.bottom);
-  const omitCenter =
-    zone.center === undefined && hasLeft && hasRight && !hasBottom;
+  const hasAnyEdgeZone = hasLeft || hasRight || hasBottom;
+  const omitCenter = zone.center === undefined && hasAnyEdgeZone;
 
   const explicitLeftSize =
     extractZoneExplicitSize(zone.left) ??
@@ -209,6 +209,18 @@ export function expandZoneLayoutShorthand(
     } else {
       rootChildren.push(centerNode);
     }
+  } else if (hasBottom) {
+    rootChildren.push(
+      buildZoneNodeSchema(zone.bottom, {
+        id: 'group-bottom',
+        role: 'tool',
+        edgeSlot: 'bottom',
+        size:
+          extractZoneExplicitSize(zone.bottom) ??
+          (hasLeft || hasRight ? 500 : 1000),
+        minSize: 120,
+      })
+    );
   }
 
   if (hasRight) {
@@ -405,10 +417,10 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
 
   const root = compileNode(resolvedSchema, false, true) as SplitNode;
 
-  // Guarantee a protected CenterRootGroup when the schema omits explicit centerStage flags
+  // Promote the first non-edge document group when explicit SplitSchema omits centerStage flags
   if (!assignedCenterRoot) {
-    function markFirstDocGroup(node: LayoutNode, allowEdgeFallback: boolean): boolean {
-      if (node.type === 'group' && (allowEdgeFallback || !node.edgeSlot)) {
+    function markFirstDocGroup(node: LayoutNode): boolean {
+      if (node.type === 'group' && !node.edgeSlot) {
         node.isCenterRootGroup = true;
         node.emptyBehavior = 'keep';
         if (!node.id || node.id === 'group-1') node.id = 'group-editor-1';
@@ -416,7 +428,7 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
       }
       if (node.type === 'split') {
         for (let i = 0; i < node.children.length; i++) {
-          if (markFirstDocGroup(node.children[i], allowEdgeFallback)) {
+          if (markFirstDocGroup(node.children[i])) {
             if (node.children[i].type === 'group') {
               node.isCenterStage = true;
             }
@@ -426,9 +438,7 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
       }
       return false;
     }
-    if (!markFirstDocGroup(root, false)) {
-      markFirstDocGroup(root, true);
-    }
+    markFirstDocGroup(root);
   }
 
   return root;
