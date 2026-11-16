@@ -68,20 +68,16 @@ const HOST_SHELL_COL_STYLE: React.CSSProperties = {
   height: '100%',
   display: 'flex',
   flexDirection: 'column',
-  background: 'var(--rd-shell-bg)',
-  color: 'var(--rd-text-main)',
   overflow: 'hidden',
 };
 
 const HOST_BAR_STYLE: React.CSSProperties = {
-  minHeight: 38,
+  minHeight: 40,
   padding: '6px 12px',
   display: 'flex',
   alignItems: 'center',
   gap: 8,
   flexWrap: 'wrap',
-  background: 'var(--rd-group-header-bg)',
-  borderBottom: '1px solid var(--rd-border)',
   fontSize: 13,
   flexShrink: 0,
 };
@@ -674,8 +670,8 @@ export function createStandardStepStageHost(
 
     if (stepDirName === 'preview-and-rename') {
       return (
-        <div style={HOST_SHELL_COL_STYLE}>
-          <div style={HOST_BAR_STYLE}>
+        <div className="pg-stage-host-shell" style={HOST_SHELL_COL_STYLE}>
+          <div className="pg-stage-host-bar" style={HOST_BAR_STYLE}>
             <span style={{ fontFamily: 'var(--rd-font-mono)', fontSize: 12.5 }}>
               onRenameView: <strong>{lastRenamed}</strong>
             </span>
@@ -691,11 +687,12 @@ export function createStandardStepStageHost(
           {coreStage}
           {pendingClose && (
             <div
+              className="pg-stage-host-modal"
               style={{
                 position: 'absolute',
                 inset: 0,
                 zIndex: 999,
-                background: 'var(--rd-backdrop-bg, rgba(10, 14, 24, 0.58))',
+                background: 'rgba(10, 14, 24, 0.65)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -706,9 +703,9 @@ export function createStandardStepStageHost(
                   maxWidth: 400,
                   padding: 20,
                   borderRadius: 10,
-                  background: 'var(--rd-panel-bg)',
-                  border: '1px solid var(--rd-border)',
-                  color: 'var(--rd-text-main)',
+                  background: '#161b26',
+                  border: '1px solid #2b3245',
+                  color: '#e6e9f0',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 14,
@@ -720,7 +717,7 @@ export function createStandardStepStageHost(
                 <p
                   style={{
                     margin: 0,
-                    color: 'var(--rd-text-muted)',
+                    color: '#9ba6bc',
                     fontSize: 14,
                   }}
                 >
@@ -745,7 +742,7 @@ export function createStandardStepStageHost(
                   </button>
                   <button
                     type="button"
-                    style={PRIMARY_BTN_STYLE}
+                    className="pg-btn-primary"
                     onClick={() => {
                       pendingClose.resolve(true);
                       setPendingClose(null);
@@ -763,8 +760,8 @@ export function createStandardStepStageHost(
 
     if (stepDirName === 'controller-and-dynamic-views') {
       return (
-        <div style={HOST_SHELL_COL_STYLE}>
-          <header style={HOST_BAR_STYLE}>
+        <div className="pg-stage-host-shell" style={HOST_SHELL_COL_STYLE}>
+          <header className="pg-stage-host-bar" style={HOST_BAR_STYLE}>
             <button
               type="button"
               onClick={() => controllerRef.current?.focusAdjacentGroup('left')}
@@ -801,7 +798,7 @@ export function createStandardStepStageHost(
             </button>
             <button
               type="button"
-              style={PRIMARY_BTN_STYLE}
+              className="pg-btn-primary"
               onClick={() => {
                 const n = extSeq;
                 setExtSeq(n + 1);
@@ -832,29 +829,29 @@ export function createStandardStepStageHost(
       stepDirName === 'responsive-and-resize'
     ) {
       return (
-        <div style={HOST_SHELL_COL_STYLE}>
-          <div style={HOST_BAR_STYLE}>
-            <span style={{ fontFamily: 'var(--rd-font-mono)', fontSize: 12.5 }}>
+        <div className="pg-stage-host-shell" style={HOST_SHELL_COL_STYLE}>
+          <div className="pg-stage-host-bar" style={HOST_BAR_STYLE}>
+            <span style={{ fontFamily: 'var(--pg-font-mono)', fontSize: 12.5 }}>
               Viewport Width:{' '}
               <strong>{simWidth === null ? '100%' : `${simWidth}px`}</strong>
             </span>
             <button
               type="button"
-              style={simWidth === null ? PRIMARY_BTN_STYLE : undefined}
+              className={simWidth === null ? 'pg-btn-primary' : undefined}
               onClick={() => setSimWidth(null)}
             >
               100%
             </button>
             <button
               type="button"
-              style={simWidth === 840 ? PRIMARY_BTN_STYLE : undefined}
+              className={simWidth === 840 ? 'pg-btn-primary' : undefined}
               onClick={() => setSimWidth(840)}
             >
               840px (&lt;920px)
             </button>
             <button
               type="button"
-              style={simWidth === 620 ? PRIMARY_BTN_STYLE : undefined}
+              className={simWidth === 620 ? 'pg-btn-primary' : undefined}
               onClick={() => setSimWidth(620)}
             >
               620px (&lt;680px)
@@ -876,9 +873,9 @@ export function createStandardStepStageHost(
                 height: '100%',
                 display: 'flex',
                 borderLeft:
-                  simWidth === null ? undefined : '1px dashed var(--rd-border)',
+                  simWidth === null ? undefined : '1px dashed #3b4359',
                 borderRight:
-                  simWidth === null ? undefined : '1px dashed var(--rd-border)',
+                  simWidth === null ? undefined : '1px dashed #3b4359',
               }}
             >
               {coreStage}

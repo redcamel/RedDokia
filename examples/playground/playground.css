@@ -1519,3 +1519,71 @@ button:disabled,
     0 20px 48px -8px rgba(0, 0, 0, 0.78),
     0 4px 16px rgba(0, 0, 0, 0.5);
 }
+
+.pg-stage-host-shell {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: #0f131c;
+  color: #e6e9f0;
+  overflow: hidden;
+}
+
+.pg-stage-host-bar {
+  min-height: 42px;
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  background-color: #161b26;
+  border-bottom: 1px solid #262d3d;
+  font-size: 13px;
+  color: #d5dae5;
+  flex-shrink: 0;
+}
+
+.pg-stage-host-bar button,
+.pg-stage-host-modal button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 4px 11px;
+  border-radius: 6px;
+  border: 1px solid #2e364a;
+  background-color: #1f2533;
+  color: #e6e9f0;
+  font-family: var(--pg-font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease;
+}
+
+.pg-stage-host-bar button:hover,
+.pg-stage-host-modal button:hover {
+  background-color: #2a3245;
+  border-color: #3f4a63;
+  color: #ffffff;
+}
+
+.pg-stage-host-bar button.pg-btn-primary,
+.pg-stage-host-modal button.pg-btn-primary {
+  background-color: #3b82f6;
+  border-color: #3b82f6;
+  color: #ffffff;
+}
+
+.pg-stage-host-bar button.pg-btn-primary:hover,
+.pg-stage-host-modal button.pg-btn-primary:hover {
+  background-color: #2563eb;
+  border-color: #2563eb;
+}
+
