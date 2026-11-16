@@ -314,9 +314,14 @@ export class GridGroupDom {
     const activeVid = gRect.node.activeViewId;
     let newlyActivatedTabEl: HTMLElement | null = null;
     const activeTabIdsInGroup = new Set<string>();
+    const headerViews = isEdgeBarGroup
+      ? activeVid
+        ? [activeVid]
+        : gRect.node.views.slice(0, 1)
+      : gRect.node.views;
 
-    for (let idx = 0; idx < gRect.node.views.length; idx++) {
-      const vid = gRect.node.views[idx];
+    for (let idx = 0; idx < headerViews.length; idx++) {
+      const vid = headerViews[idx];
       const viewSpec = viewsMap.get(vid);
       if (!viewSpec) continue;
       activeTabIdsInGroup.add(vid);
@@ -336,8 +341,7 @@ export class GridGroupDom {
         tabDiv = document.createElement('div');
         entry.tabElements.set(vid, tabDiv);
       }
-      const isSingleEdgeBarTitle =
-        isEdgeBarGroup && gRect.node.views.length === 1;
+      const isSingleEdgeBarTitle = isEdgeBarGroup;
       tabDiv.style.cursor = isSingleEdgeBarTitle
         ? 'default'
         : isLocked || isEdgeBarGroup
@@ -850,8 +854,11 @@ export class GridGroupDom {
 
     entry.actionsWrapEl.innerHTML = '';
 
-    // 1. Overflow dropdown button when tabs >= 2
-    if (gRect.node.views.length >= 2) {
+    const isEdgeBarGroup =
+      Boolean(gRect.node.edgeBar || gRect.node.drawer) || Boolean(gRect.drawer);
+
+    // 1. Overflow dropdown button when tabs >= 2 (non-EdgeBar groups only)
+    if (!isEdgeBarGroup && gRect.node.views.length >= 2) {
       const overWrap = document.createElement('div');
       overWrap.className = 'rd-tab-overflow-wrap';
 

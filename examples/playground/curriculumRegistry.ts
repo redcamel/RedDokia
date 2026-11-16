@@ -362,39 +362,70 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
   },
 
   // ============================================================================
-  // Track 2 · Workbench Shell, Sidebars & Presets (Steps 05–07)
+  // Track 2 · Workbench Shell, Sidebars & Presets (Steps 06–09)
   // ============================================================================
   {
-    id: 'sidebars-and-drawers',
+    id: 'edgebar-sidebars',
     category: 'tutorial',
-    folderPath: 'examples/tutorial/sidebars-and-drawers',
+    folderPath: 'examples/tutorial/edgebar-sidebars',
     trackId: 'track2',
-    stepBadge: 'STEP 05',
-    shortTitle: 'EdgeBar Sidebars & Slide-Over Drawers',
+    stepBadge: 'STEP 06',
+    shortTitle: 'EdgeBar Tool Sidebars',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '외곽 사이드바 토글 바(EdgeBar) & 오버레이 서랍(Slide-Over Drawer)',
-      en: 'EdgeBar Sidebars & Slide-Over Overlay Drawers',
+      ko: '외곽 툴 윈도우 바(EdgeBar) — leftEdgeBar · rightEdgeBar & toggleEdgeSlot',
+      en: 'Peripheral Tool Window Bars (EdgeBar) — leftEdgeBar, rightEdgeBar & toggleEdgeSlot',
     },
     summary: {
-      ko: "leftEdgeBar / rightEdgeBar — 좌·우 외곽 아이콘 레일(EdgeBar)에 고정할 뷰 목록을 선언합니다.\ndrawer: true — 중앙 에디터 폭을 줄이지 않고 위로 부드럽게 덮는 오버레이 서랍(Slide-Over Drawer)으로 동작합니다.",
-      en: "leftEdgeBar / rightEdgeBar — Explicitly declares tool views pinned to the left and right peripheral EdgeBar rails.\ndrawer: true — Turns the slot into a slide-over overlay drawer without shrinking the center stage.",
+      ko: 'leftEdgeBar / rightEdgeBar — 좌·우 외곽 아이콘 레일(EdgeBar)에 고정할 툴 윈도우 목록을 선언하며 JetBrains 스타일의 툴 윈도우 헤더로 렌더링됩니다.\ntoggleEdgeSlot() — 레일 아이콘 클릭 또는 컨트롤러 API로 좌·우·하단 고정 사이드바를 열고 접습니다.',
+      en: 'leftEdgeBar / rightEdgeBar — Explicitly declares tool windows pinned to the left and right peripheral EdgeBar rails with a JetBrains-style Tool Window header.\ntoggleEdgeSlot() — Expands and collapses docked left, right, and bottom tool sidebars via the rail or controller API.',
     },
     apiTags: [
       'leftEdgeBar',
       'rightEdgeBar',
-      'drawer: true',
+      'bottom',
       'toggleEdgeSlot()',
     ],
     keywords: [
+      'edgebar',
       'edgeslot',
       'sidebar',
+      'leftedgebar',
+      'rightedgebar',
+      'bottom',
+      '사이드바',
+      '엣지바',
+    ],
+  },
+  {
+    id: 'slide-over-drawers',
+    category: 'tutorial',
+    folderPath: 'examples/tutorial/slide-over-drawers',
+    trackId: 'track2',
+    stepBadge: 'STEP 07',
+    shortTitle: 'Slide-Over Overlay Drawers',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
+    title: {
+      ko: '오버레이 서랍(Slide-Over Drawer) — drawer: true & toggleEdgeSlotDrawer',
+      en: 'Slide-Over Overlay Drawers — drawer: true & toggleEdgeSlotDrawer',
+    },
+    summary: {
+      ko: 'drawer: true — 중앙 에디터 폭을 줄이지 않고 워크스페이스 위로 부드럽게 덮는 오버레이 서랍(Slide-Over Drawer)으로 동작합니다.\ntoggleEdgeSlot()으로 서랍을 열고 닫거나, toggleEdgeSlotDrawer()로 고정 그리드 도킹과 서랍 모드를 실시간 전환합니다.',
+      en: 'drawer: true — Opens the tool window as a slide-over overlay drawer without shrinking the center editor width.\nUse toggleEdgeSlot() to open/close the drawer, or toggleEdgeSlotDrawer() to switch between Pinned Grid and Drawer modes at runtime.',
+    },
+    apiTags: [
+      'drawer: true',
+      'toggleEdgeSlot()',
+      'toggleEdgeSlotDrawer()',
+    ],
+    keywords: [
       'drawer',
       'slide-over',
       'overlay',
-      'bottom',
-      '사이드바',
+      'toggleedgeslotdrawer',
       '드로어',
+      '서랍',
+      '오버레이',
     ],
   },
   {

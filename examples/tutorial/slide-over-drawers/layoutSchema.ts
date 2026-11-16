@@ -1,0 +1,18 @@
+import type { RedDokiaLayoutSchema } from 'reddokia';
+
+/**
+ * [EN] Configure `drawer: true` on `rightEdgeBar` so the panel slides over the workspace without shrinking the center editor.
+ * [KO] `rightEdgeBar`에 `drawer: true`를 설정하여 중앙 에디터 폭을 줄이지 않고 위로 부드럽게 덮는 슬라이드 오버 서랍(Drawer)을 구성합니다.
+ */
+export const layoutSchema: RedDokiaLayoutSchema = {
+  leftEdgeBar: {
+    views: ['explorer'],
+    size: 220,
+  },
+  rightEdgeBar: {
+    views: ['copilot-drawer'],
+    drawer: true,
+    size: 280,
+  },
+  center: ['editor'],
+};

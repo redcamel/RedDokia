@@ -1290,7 +1290,7 @@ export function LandingApp() {
                 </a>
 
                 <a
-                  href={`${examplesUrl}#sidebars-and-drawers`}
+                  href={`${examplesUrl}#edgebar-sidebars`}
                   className="ld-index-row"
                 >
                   <span className="ld-index-num">TRACK 2</span>
