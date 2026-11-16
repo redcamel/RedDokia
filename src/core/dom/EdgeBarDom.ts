@@ -37,14 +37,23 @@ export class EdgeBarDom {
     const { edgeBars, edgeDrawerSlots } = this.#store.layoutState;
     const showSide = isLeft ? edgeBars.left : edgeBars.right;
 
-    const { leftTop, leftBottomEdgeBar, rightTop, rightBottomEdgeBar } =
-      this.#store.getEdgeGroups();
+    const {
+      leftTop,
+      leftBottomEdgeBar,
+      rightTop,
+      rightBottomEdgeBar,
+      bottomLeftEdgeBar,
+      bottomRightEdgeBar,
+    } = this.#store.getEdgeGroups();
     const topSlot: EdgeSlot = isLeft ? 'left-top' : 'right-top';
     const bottomSlot: EdgeSlot = isLeft ? 'left-bottom' : 'right-bottom';
+    const cornerSlot: EdgeSlot = isLeft ? 'bottom-left' : 'bottom-right';
     const rawTopGroup = isLeft ? leftTop : rightTop;
     const rawBottomGroup = isLeft ? leftBottomEdgeBar : rightBottomEdgeBar;
+    const rawCornerGroup = isLeft ? bottomLeftEdgeBar : bottomRightEdgeBar;
     const isTopDrawer = Boolean(edgeDrawerSlots?.[topSlot]);
     const isBottomDrawer = Boolean(edgeDrawerSlots?.[bottomSlot]);
+    const isCornerDrawer = Boolean(edgeDrawerSlots?.[cornerSlot]);
 
     // When the side EdgeBar is enabled (JetBrains / VS Code style), keep the rail persistently visible
     // whether expanded or collapsed so clicking icons toggles the tool window without layout shift.
@@ -55,11 +64,16 @@ export class EdgeBarDom {
       showSide || isBottomDrawer || rawBottomGroup?.collapsed
         ? rawBottomGroup
         : null;
+    const cornerGroup =
+      showSide || isCornerDrawer || rawCornerGroup?.collapsed
+        ? rawCornerGroup
+        : null;
 
     const hasTopViews = Boolean(topGroup && topGroup.views.length > 0);
     const hasBottomViews = Boolean(bottomGroup && bottomGroup.views.length > 0);
+    const hasCornerViews = Boolean(cornerGroup && cornerGroup.views.length > 0);
 
-    if (!hasTopViews && !hasBottomViews) {
+    if (!hasTopViews && !hasBottomViews && !hasCornerViews) {
       if (this.#asideEl) {
         this.#asideEl.remove();
         this.#asideEl = null;
@@ -81,26 +95,33 @@ export class EdgeBarDom {
 
     this.#asideEl.innerHTML = '';
 
-    this.#asideEl.appendChild(this.#renderSlotBucket(topSlot, topGroup, false));
+    this.#asideEl.appendChild(this.#renderSlotBucket(topSlot, topGroup, 'top'));
     if (hasTopViews && hasBottomViews) {
       const sep = document.createElement('div');
       sep.className = 'rd-edgebar__sep';
       this.#asideEl.appendChild(sep);
     }
     this.#asideEl.appendChild(
-      this.#renderSlotBucket(bottomSlot, bottomGroup, true)
+      this.#renderSlotBucket(bottomSlot, bottomGroup, 'bottom')
+    );
+    this.#asideEl.appendChild(
+      this.#renderSlotBucket(cornerSlot, cornerGroup, 'corner')
     );
   }
 
   #renderSlotBucket(
     slot: EdgeSlot,
     groupNode: GroupNode | null,
-    alignBottom: boolean
+    bucketKind: 'top' | 'bottom' | 'corner'
   ): HTMLDivElement {
     const isLeft = this.#side === 'left';
     const bucket = document.createElement('div');
     bucket.className = `rd-edgebar__bucket${
-      alignBottom ? ' rd-edgebar__bucket--bottom' : ''
+      bucketKind === 'bottom'
+        ? ' rd-edgebar__bucket--bottom'
+        : bucketKind === 'corner'
+          ? ' rd-edgebar__bucket--corner'
+          : ''
     }`;
     bucket.setAttribute('data-edge-slot', slot);
 

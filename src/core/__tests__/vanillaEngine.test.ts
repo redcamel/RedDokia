@@ -50,7 +50,7 @@ describe('Universal Vanilla Engine & Headless Store (reddokia)', () => {
           {
             type: 'group',
             id: 'grp_bottom',
-            edgeSlot: 'bottom',
+            edgeSlot: 'bottom-left',
             views: ['console'],
             activeViewId: 'console',
           },

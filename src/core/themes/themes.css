@@ -184,7 +184,7 @@
 }
 
 /* Custom Thin Scrollbars */
-:where(.reddokia-root *):not(.rd-tab-list):not(.rd-statusbar__bottom-tabs) {
+:where(.reddokia-root *):not(.rd-tab-list) {
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--rd-border) 85%, transparent) transparent;
 }

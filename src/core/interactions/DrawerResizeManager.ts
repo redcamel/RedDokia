@@ -92,12 +92,14 @@ export class DrawerResizeManager {
       if (finishedSlot && committedSize > 0) {
         const nextOverrides = { ...this.#store.drawerSizeOverrides };
         delete nextOverrides[finishedSlot];
-        if (finishedSlot !== 'bottom') {
-          const prefix = finishedSlot.startsWith('left') ? 'left' : 'right';
-          for (const k of Object.keys(nextOverrides) as EdgeSlot[]) {
-            if (k.startsWith(prefix)) {
-              delete nextOverrides[k];
-            }
+        const prefix = finishedSlot.startsWith('bottom')
+          ? 'bottom'
+          : finishedSlot.startsWith('left')
+            ? 'left'
+            : 'right';
+        for (const k of Object.keys(nextOverrides) as EdgeSlot[]) {
+          if (k.startsWith(prefix)) {
+            delete nextOverrides[k];
           }
         }
         this.#store.drawerSizeOverrides = nextOverrides;
@@ -110,11 +112,8 @@ export class DrawerResizeManager {
               const { edgeSlot } = node;
               if (
                 edgeSlot === finishedSlot ||
-                (finishedSlot !== 'bottom' &&
-                  edgeSlot &&
-                  edgeSlot.startsWith(
-                    finishedSlot.startsWith('left') ? 'left' : 'right'
-                  ) &&
+                (edgeSlot &&
+                  edgeSlot.startsWith(prefix) &&
                   prev.edgeDrawerSlots?.[edgeSlot])
               ) {
                 node.size = committedSize;
@@ -154,7 +153,7 @@ export class DrawerResizeManager {
     this.#currentY = clientY;
     this.#initialWidth = width;
     this.#initialHeight = height;
-    this.#isBottom = slot === 'bottom';
+    this.#isBottom = slot.startsWith('bottom');
     this.#isLeft = slot === 'left-top' || slot === 'left-bottom';
 
     document.body.style.cursor = this.#isBottom ? 'row-resize' : 'col-resize';

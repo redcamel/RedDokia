@@ -4,7 +4,7 @@ export default function ConsolePanel(container: HTMLElement) {
       <h3>Console</h3>
       <ul>
         <li>Slot: <code>bottom</code></li>
-        <li>Grouped with <code>Problems</code> inside <code>bottom: { views: ['console', 'problems'], activeViewId: 'problems' }</code></li>
+        <li>Grouped with <code>Problems</code> inside <code>bottomLeftEdgeBar: { views: ['console', 'problems'], activeViewId: 'problems' }</code></li>
       </ul>
     </div>
   `;

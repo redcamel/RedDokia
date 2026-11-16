@@ -34,7 +34,7 @@ function createStudioTree() {
           {
             type: 'group',
             id: 'group-bottom',
-            edgeSlot: 'bottom',
+            edgeSlot: 'bottom-left',
             size: 300,
             views: ['console']
           }
@@ -70,14 +70,14 @@ describe('evaluateResponsiveCollapse', () => {
     autoSet = step2.nextAutoCollapsed;
     const scanned2 = scanEdgeGroups(tree);
     expect(scanned2.leftVisible).toBe(false);
-    expect(scanned2.bottom?.collapsed).toBe(true);
+    expect(scanned2.bottomLeftEdgeBar?.collapsed).toBe(true);
 
     const step3 = evaluateResponsiveCollapse(tree, 810, 600, true, autoSet);
     tree = step3.nextRoot;
     autoSet = step3.nextAutoCollapsed;
     const scanned3 = scanEdgeGroups(tree);
     expect(scanned3.leftVisible).toBe(true);
-    expect(scanned3.bottom?.collapsed).toBe(false);
+    expect(scanned3.bottomLeftEdgeBar?.collapsed).toBe(false);
     expect(scanned3.rightVisible).toBe(false);
 
     const step4 = evaluateResponsiveCollapse(tree, 840, 600, true, autoSet);

@@ -8,7 +8,7 @@ export default function ConsolePanel() {
         </li>
         <li>
           Grouped with <code>Problems</code> inside{' '}
-          <code>{`bottom: { views: ['console', 'problems'], activeViewId: 'problems' }`}</code>
+          <code>{`bottomLeftEdgeBar: { views: ['console', 'problems'], activeViewId: 'problems' }`}</code>
         </li>
       </ul>
     </div>

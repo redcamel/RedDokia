@@ -18,7 +18,13 @@ export type LayoutOrientation = 'horizontal' | 'vertical';
  * Named peripheral tool-window slot anchored to an outer workbench edge.
  * @ko 워크벤치 외곽 사이드바 및 하단 바에 연결되는 주변부 도구 패널 슬롯 위치입니다.
  */
-export type EdgeSlot = 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom' | 'bottom';
+export type EdgeSlot =
+  | 'left-top'
+  | 'left-bottom'
+  | 'right-top'
+  | 'right-bottom'
+  | 'bottom-left'
+  | 'bottom-right';
 
 /**
  * Semantic role of a tab group used to route newly opened views and govern empty-group retention.
@@ -535,8 +541,8 @@ export type RedDokiaLayoutNodeSchema =
 export type RedDokiaDefaultSlot = EdgeSlot | 'left' | 'right' | 'center';
 
 /**
- * Value accepted for any zone (`left`, `center`, `right`, `bottom`, `leftTopEdgeBar`, `leftBottomEdgeBar`, `rightTopEdgeBar`, `rightBottomEdgeBar`) in {@link RedDokiaZoneLayoutShorthand}.
- * @ko 영역 스키마({@link RedDokiaZoneLayoutShorthand})의 각 위치(`left`, `center`, `right`, `bottom`, `leftTopEdgeBar`, `leftBottomEdgeBar`, `rightTopEdgeBar`, `rightBottomEdgeBar`)에 지정할 수 있는 값 타입입니다 (뷰 ID 배열, 그룹 옵션 객체, 또는 중첩 분할 객체).
+ * Value accepted for any zone (`left`, `center`, `right`, `leftTopEdgeBar`, `leftBottomEdgeBar`, `rightTopEdgeBar`, `rightBottomEdgeBar`, `bottomLeftEdgeBar`, `bottomRightEdgeBar`) in {@link RedDokiaZoneLayoutShorthand}.
+ * @ko 영역 스키마({@link RedDokiaZoneLayoutShorthand})의 각 위치(`left`, `center`, `right`, `leftTopEdgeBar`, `leftBottomEdgeBar`, `rightTopEdgeBar`, `rightBottomEdgeBar`, `bottomLeftEdgeBar`, `bottomRightEdgeBar`)에 지정할 수 있는 값 타입입니다 (뷰 ID 배열, 그룹 옵션 객체, 또는 중첩 분할 객체).
  */
 export type RedDokiaZoneValue =
   | string[]
@@ -567,12 +573,6 @@ export interface RedDokiaZoneLayoutShorthand {
   right?: RedDokiaZoneValue;
 
   /**
-   * Views or group/split configuration placed in the bottom tool panel (`edgeSlot: 'bottom'`).
-   * @ko 하단 도구 패널(`edgeSlot: 'bottom'`)에 배치할 뷰 ID 배열, 그룹 옵션 객체, 또는 분할 구조.
-   */
-  bottom?: RedDokiaZoneValue;
-
-  /**
    * Tool views pinned to the primary upper-left peripheral `EdgeBar` rail (`edgeSlot: 'left-top'`).
    * @ko 좌측 상단 외곽 `EdgeBar` 아이콘 레일(`edgeSlot: 'left-top'`)에 고정 등록할 뷰 ID 배열 또는 그룹 옵션 객체.
    */
@@ -595,6 +595,18 @@ export interface RedDokiaZoneLayoutShorthand {
    * @ko 우측 하단 외곽 `EdgeBar` 아이콘 레일(`edgeSlot: 'right-bottom'`)에 고정 등록할 뷰 ID 배열 또는 그룹 옵션 객체.
    */
   rightBottomEdgeBar?: RedDokiaZoneValue;
+
+  /**
+   * Tool views pinned to the bottom-left peripheral `EdgeBar` rail (`edgeSlot: 'bottom-left'`), opening in the bottom-left tool panel.
+   * @ko 좌측 외곽 `EdgeBar` 레일 하단(`edgeSlot: 'bottom-left'`)에 고정 등록되어 하단 좌측 패널로 열리는 뷰 ID 배열 또는 그룹 옵션 객체.
+   */
+  bottomLeftEdgeBar?: RedDokiaZoneValue;
+
+  /**
+   * Tool views pinned to the bottom-right peripheral `EdgeBar` rail (`edgeSlot: 'bottom-right'`), opening in the bottom-right tool panel.
+   * @ko 우측 외곽 `EdgeBar` 레일 하단(`edgeSlot: 'bottom-right'`)에 고정 등록되어 하단 우측 패널로 열리는 뷰 ID 배열 또는 그룹 옵션 객체.
+   */
+  bottomRightEdgeBar?: RedDokiaZoneValue;
 }
 
 /**
@@ -1572,10 +1584,20 @@ export interface EdgeGroupsScanResult {
    */
   rightBottomEdgeBar: GroupNode | null;
   /**
-   * Group bound to the `'bottom'` edge slot, if present.
-   * @ko `'bottom'` 하단 슬롯에 바인딩된 그룹 노드 (없으면 `null`).
+   * Bottom horizontal tool row split node, if present.
+   * @ko 하단 패널 가로 분할 로우 노드 (없으면 `null`).
    */
-  bottom: GroupNode | null;
+  bottomRow: SplitNode | null;
+  /**
+   * Group bound to the `'bottom-left'` edge slot, if present.
+   * @ko `'bottom-left'` 하단 좌측 슬롯에 바인딩된 그룹 노드 (없으면 `null`).
+   */
+  bottomLeftEdgeBar: GroupNode | null;
+  /**
+   * Group bound to the `'bottom-right'` edge slot, if present.
+   * @ko `'bottom-right'` 하단 우측 슬롯에 바인딩된 그룹 노드 (없으면 `null`).
+   */
+  bottomRightEdgeBar: GroupNode | null;
   /**
    * Whether at least one left-edge group is currently expanded in the grid.
    * @ko 좌측 사이드바에 펼쳐진 그룹이 하나 이상 존재하는지 여부.
@@ -1586,6 +1608,11 @@ export interface EdgeGroupsScanResult {
    * @ko 우측 사이드바에 펼쳐진 그룹이 하나 이상 존재하는지 여부.
    */
   rightVisible: boolean;
+  /**
+   * Whether at least one bottom-edge group is currently expanded in the grid.
+   * @ko 하단 패널에 펼쳐진 그룹이 하나 이상 존재하는지 여부.
+   */
+  bottomVisible: boolean;
 }
 
 /**

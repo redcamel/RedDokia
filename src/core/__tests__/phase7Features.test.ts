@@ -414,7 +414,7 @@ describe('Phase 7 Critical Architecture & Zero-Defect Audit Fixes', () => {
                 type: 'group',
                 id: 'grp_bottom',
                 role: 'tool',
-                edgeSlot: 'bottom',
+                edgeSlot: 'bottom-left',
                 size: 200,
                 views: ['bottom_view']
               }

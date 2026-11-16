@@ -434,8 +434,14 @@
 }
 
 .rd-edgebar__bucket--bottom {
-  flex: 1 1 0%;
+  flex: 0 0 auto;
   justify-content: flex-start;
+}
+
+.rd-edgebar__bucket--corner {
+  margin-top: auto;
+  flex: 0 0 auto;
+  justify-content: flex-end;
 }
 
 .rd-edgebar__sep {
@@ -557,113 +563,6 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
-}
-
-.rd-statusbar__bottom-btn {
-  height: 21px;
-  padding: 0 8px;
-  border-radius: 5px;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-family: var(--rd-font-mono);
-  font-size: 11.5px;
-  color: var(--rd-text-muted);
-  transition: background-color 150ms ease, color 150ms ease;
-}
-
-.rd-statusbar__bottom-btn:hover {
-  color: var(--rd-text-main);
-  background-color: color-mix(in srgb, var(--rd-border) 45%, transparent);
-}
-
-.rd-statusbar__bottom-btn--active,
-.rd-statusbar__bottom-btn--active:hover {
-  background-color: color-mix(in srgb, var(--rd-accent) 18%, transparent);
-  color: var(--rd-accent);
-  font-weight: 600;
-}
-
-.rd-statusbar__bottom-btn--drawer.rd-statusbar__bottom-btn--active,
-.rd-statusbar__bottom-btn--drawer.rd-statusbar__bottom-btn--active:hover {
-  background-color: color-mix(in srgb, var(--rd-accent-teal) 18%, transparent);
-  color: var(--rd-accent-teal);
-}
-
-.rd-statusbar__drawer-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 999px;
-  background-color: var(--rd-accent-teal);
-  flex-shrink: 0;
-}
-
-.rd-statusbar__bottom-tabs {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  max-width: 44vw;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: none !important;
-  -ms-overflow-style: none !important;
-}
-
-.rd-statusbar__bottom-tabs::-webkit-scrollbar {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
-}
-
-.rd-statusbar__bottom-tab {
-  height: 21px;
-  padding: 0 8px;
-  border-radius: 5px;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 11.5px;
-  color: var(--rd-text-muted);
-  transition: background-color 140ms ease, color 140ms ease;
-}
-
-.rd-statusbar__bottom-tab:hover {
-  color: var(--rd-text-main);
-  background-color: color-mix(in srgb, var(--rd-border) 45%, transparent);
-}
-
-.rd-statusbar__bottom-tab--active,
-.rd-statusbar__bottom-tab--active:hover {
-  background-color: color-mix(in srgb, var(--rd-accent-teal) 18%, transparent);
-  color: var(--rd-accent-teal);
-  font-weight: 600;
-}
-
-.rd-statusbar__bottom-tab-label {
-  max-width: 112px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.rd-statusbar__bottom-tab-badge {
-  padding: 0 5px;
-  border-radius: 999px;
-  background-color: color-mix(in srgb, var(--rd-accent) 18%, transparent);
-  color: var(--rd-accent-teal);
-  font-family: var(--rd-font-mono);
-  font-size: 10px;
-  font-weight: 600;
-  line-height: 1.3;
-  flex-shrink: 0;
-}
-
-.rd-statusbar__bottom-tab-dirty {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background-color: var(--rd-accent-teal);
-  flex-shrink: 0;
 }
 
 .rd-statusbar__popout-list {

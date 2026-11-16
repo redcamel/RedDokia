@@ -793,7 +793,8 @@ export function solveLayoutGeometry(
     let leftBottomEdgeBarNode: LayoutNode | null = null;
     let rightTopNode: LayoutNode | null = null;
     let rightBottomEdgeBarNode: LayoutNode | null = null;
-    let bottomNode: LayoutNode | null = null;
+    let bottomLeftEdgeBarNode: LayoutNode | null = null;
+    let bottomRightEdgeBarNode: LayoutNode | null = null;
 
     function collectActiveDrawers(node: LayoutNode): void {
       if (node.type === 'group') {
@@ -803,7 +804,8 @@ export function solveLayoutGeometry(
           else if (slot === 'left-bottom') leftBottomEdgeBarNode = node;
           else if (slot === 'right-top') rightTopNode = node;
           else if (slot === 'right-bottom') rightBottomEdgeBarNode = node;
-          else if (slot === 'bottom') bottomNode = node;
+          else if (slot === 'bottom-left') bottomLeftEdgeBarNode = node;
+          else if (slot === 'bottom-right') bottomRightEdgeBarNode = node;
         }
         return;
       }
@@ -817,6 +819,7 @@ export function solveLayoutGeometry(
     const availW = Math.max(0, containerRect.width - gapInset * 2);
     const bothLeft = Boolean(leftTopNode && leftBottomEdgeBarNode);
     const bothRight = Boolean(rightTopNode && rightBottomEdgeBarNode);
+    const bothBottom = Boolean(bottomLeftEdgeBarNode && bottomRightEdgeBarNode);
 
     function applyDrawerProjection(
       node: LayoutNode,
@@ -924,12 +927,25 @@ export function solveLayoutGeometry(
       }
     }
 
-    if (bottomNode) {
-      const bn = bottomNode as LayoutNode;
+    if (bottomLeftEdgeBarNode || bottomRightEdgeBarNode) {
+      const bl = bottomLeftEdgeBarNode as LayoutNode | null;
+      const br = bottomRightEdgeBarNode as LayoutNode | null;
       const maxH = Math.max(140, containerRect.height - 80);
-      const dH = Math.max(140, Math.min(bn.size || bn.cachedSize || 220, maxH)) - gapInset * 2;
-      const dTop = containerRect.top + containerRect.height - dH - gapInset;
-      applyDrawerProjection(bn, dTop, containerRect.left + gapInset, availW, dH);
+      if (bothBottom && bl && br) {
+        const h1 = Math.max(140, Math.min(bl.size || bl.cachedSize || 220, maxH)) - gapInset * 2;
+        const h2 = Math.max(140, Math.min(br.size || br.cachedSize || 220, maxH)) - gapInset * 2;
+        const sharedH = Math.max(h1, h2);
+        const dTop = containerRect.top + containerRect.height - sharedH - gapInset;
+        const leftW = Math.max(120, Math.round(availW * 0.5) - gapInset);
+        const rightW = Math.max(120, availW - leftW - gapInset);
+        applyDrawerProjection(bl, dTop, containerRect.left + gapInset, leftW, sharedH);
+        applyDrawerProjection(br, dTop, containerRect.left + gapInset + leftW + gapInset, rightW, sharedH);
+      } else {
+        const single = (bl || br)!;
+        const dH = Math.max(140, Math.min(single.size || single.cachedSize || 220, maxH)) - gapInset * 2;
+        const dTop = containerRect.top + containerRect.height - dH - gapInset;
+        applyDrawerProjection(single, dTop, containerRect.left + gapInset, availW, dH);
+      }
     }
   }
 

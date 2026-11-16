@@ -152,16 +152,18 @@ function getEdgeTargetNode(
   if (target === 'left') {
     return scanned.leftCol || scanned.leftTop || scanned.leftBottomEdgeBar;
   }
-  return scanned.bottom;
+  return (
+    scanned.bottomRow ||
+    scanned.bottomLeftEdgeBar ||
+    scanned.bottomRightEdgeBar
+  );
 }
 
 function isEdgeTargetVisible(root: SplitNode, target: AutoCollapseTarget): boolean {
   const scanned = scanEdgeGroups(root);
   if (target === 'right') return scanned.rightVisible;
   if (target === 'left') return scanned.leftVisible;
-  return Boolean(
-    scanned.bottom && !scanned.bottom.collapsed && scanned.bottom.views.length > 0
-  );
+  return scanned.bottomVisible;
 }
 
 /**

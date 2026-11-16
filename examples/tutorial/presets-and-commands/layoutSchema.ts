@@ -1,8 +1,8 @@
 import type { RedDokiaLayoutPreset, RedDokiaLayoutSchema } from 'reddokia';
 
 /**
- * [EN] Default coding workspace layout using `{ center, bottom, right }`.
- * [KO] `{ center, bottom, right }` 선언으로 구성한 기본 코딩 워크스페이스 레이아웃입니다.
+ * [EN] Default coding workspace layout using `{ center, bottomLeftEdgeBar, right }`.
+ * [KO] `{ center, bottomLeftEdgeBar, right }` 선언으로 구성한 기본 코딩 워크스페이스 레이아웃입니다.
  */
 export const layoutSchema: RedDokiaLayoutSchema = {
   // [EN] Main code editor
@@ -11,7 +11,7 @@ export const layoutSchema: RedDokiaLayoutSchema = {
 
   // [EN] Bottom console output
   // [KO] 하단 콘솔 출력창
-  bottom: ['console'],
+  bottomLeftEdgeBar: ['console'],
 
   // [EN] Right debugger sidebar
   // [KO] 우측 디버거 사이드바
@@ -23,7 +23,7 @@ export const layoutSchema: RedDokiaLayoutSchema = {
 const debugPresetLayout: RedDokiaLayoutSchema = {
   left: { views: ['debugger'], size: 380 },
   center: { views: ['editor'], size: 500 },
-  bottom: { views: ['console'], size: 500 },
+  bottomLeftEdgeBar: { views: ['console'], size: 500 },
 };
 
 // [EN] Deep focus preset collapsing peripheral panels into EdgeBars
@@ -31,7 +31,7 @@ const debugPresetLayout: RedDokiaLayoutSchema = {
 const focusPresetLayout: RedDokiaLayoutSchema = {
   center: ['editor'],
   right: { views: ['debugger'], size: 240, collapsed: true },
-  bottom: { views: ['console'], size: 180, collapsed: true },
+  bottomLeftEdgeBar: { views: ['console'], size: 180, collapsed: true },
 };
 
 /**

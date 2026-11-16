@@ -5,7 +5,7 @@
       <li>Slot: <code>bottom</code></li>
       <li>
         Grouped with <code>Problems</code> inside
-        <code>bottom: { views: ['console', 'problems'], activeViewId: 'problems' }</code>
+        <code>bottomLeftEdgeBar: { views: ['console', 'problems'], activeViewId: 'problems' }</code>
       </li>
     </ul>
   </div>

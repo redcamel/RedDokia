@@ -198,9 +198,62 @@ function buildZoneNodeSchema(
   };
 }
 
+function buildBottomRowNode(
+  leftSpec: RedDokiaZoneValue | undefined,
+  rightSpec: RedDokiaZoneValue | undefined,
+  rowSize: number
+): RedDokiaLayoutNodeSchema | null {
+  const hasLeft = hasZoneValueContent(leftSpec);
+  const hasRight = hasZoneValueContent(rightSpec);
+  if (!hasLeft && !hasRight) return null;
+
+  if (hasLeft && hasRight) {
+    return {
+      type: 'row',
+      id: 'split-bottom',
+      size: rowSize,
+      minSize: 120,
+      children: [
+        buildZoneNodeSchema(leftSpec, {
+          id: 'group-bottom-left',
+          role: 'tool',
+          edgeSlot: 'bottom-left',
+          size: 500,
+          minSize: 120,
+        }),
+        buildZoneNodeSchema(rightSpec, {
+          id: 'group-bottom-right',
+          role: 'tool',
+          edgeSlot: 'bottom-right',
+          size: 500,
+          minSize: 120,
+        }),
+      ],
+    };
+  }
+
+  if (hasLeft) {
+    return buildZoneNodeSchema(leftSpec, {
+      id: 'group-bottom-left',
+      role: 'tool',
+      edgeSlot: 'bottom-left',
+      size: rowSize,
+      minSize: 120,
+    });
+  }
+
+  return buildZoneNodeSchema(rightSpec, {
+    id: 'group-bottom-right',
+    role: 'tool',
+    edgeSlot: 'bottom-right',
+    size: rowSize,
+    minSize: 120,
+  });
+}
+
 /**
- * Expands a flat {@link RedDokiaZoneLayoutShorthand} object (`{ left, center, right, bottom, leftTopEdgeBar, leftBottomEdgeBar, rightTopEdgeBar, rightBottomEdgeBar }`) into a standard `RedDokiaSplitSchema` tree.
- * @ko 평면 영역 스키마 객체(`{ left, center, right, bottom, leftTopEdgeBar, leftBottomEdgeBar, rightTopEdgeBar, rightBottomEdgeBar }`)를 표준 `RedDokiaSplitSchema` 트리로 확장합니다.
+ * Expands a flat {@link RedDokiaZoneLayoutShorthand} object (`{ left, center, right, leftTopEdgeBar, leftBottomEdgeBar, rightTopEdgeBar, rightBottomEdgeBar, bottomLeftEdgeBar, bottomRightEdgeBar }`) into a standard `RedDokiaSplitSchema` tree.
+ * @ko 평면 영역 스키마 객체(`{ left, center, right, leftTopEdgeBar, leftBottomEdgeBar, rightTopEdgeBar, rightBottomEdgeBar, bottomLeftEdgeBar, bottomRightEdgeBar }`)를 표준 `RedDokiaSplitSchema` 트리로 확장합니다.
  */
 export function expandZoneLayoutShorthand(
   zone: RedDokiaZoneLayoutShorthand
@@ -209,12 +262,16 @@ export function expandZoneLayoutShorthand(
   const leftEdgeBottomSpec = toEdgeBarSpec(zone.leftBottomEdgeBar);
   const rightEdgeTopSpec = toEdgeBarSpec(zone.rightTopEdgeBar);
   const rightEdgeBottomSpec = toEdgeBarSpec(zone.rightBottomEdgeBar);
+  const bottomLeftEdgeSpec = toEdgeBarSpec(zone.bottomLeftEdgeBar);
+  const bottomRightEdgeSpec = toEdgeBarSpec(zone.bottomRightEdgeBar);
 
   const claimedEdgeViews = new Set<string>([
     ...extractZoneViews(leftEdgeTopSpec),
     ...extractZoneViews(leftEdgeBottomSpec),
     ...extractZoneViews(rightEdgeTopSpec),
     ...extractZoneViews(rightEdgeBottomSpec),
+    ...extractZoneViews(bottomLeftEdgeSpec),
+    ...extractZoneViews(bottomRightEdgeSpec),
   ]);
 
   const leftGridSpec = excludeClaimedZoneViews(zone.left, claimedEdgeViews);
@@ -231,7 +288,9 @@ export function expandZoneLayoutShorthand(
 
   const hasLeft = hasLeftEdge || hasLeftGrid;
   const hasRight = hasRightEdge || hasRightGrid;
-  const hasBottom = hasZoneValueContent(zone.bottom);
+  const hasBottom =
+    hasZoneValueContent(bottomLeftEdgeSpec) ||
+    hasZoneValueContent(bottomRightEdgeSpec);
   const hasAnyEdgeZone = hasLeft || hasRight || hasBottom;
   const omitCenter = zone.center === undefined && hasAnyEdgeZone;
 
@@ -323,15 +382,14 @@ export function expandZoneLayoutShorthand(
 
   if (hasBottom) {
     const bottomSize =
-      extractZoneExplicitSize(zone.bottom) ??
+      extractZoneExplicitSize(bottomLeftEdgeSpec) ??
+      extractZoneExplicitSize(bottomRightEdgeSpec) ??
       (rootChildren.length === 0 ? 1000 : 280);
-    const bottomNode = buildZoneNodeSchema(zone.bottom, {
-      id: 'group-bottom',
-      role: 'tool',
-      edgeSlot: 'bottom',
-      size: bottomSize,
-      minSize: 120,
-    });
+    const bottomNode = buildBottomRowNode(
+      bottomLeftEdgeSpec,
+      bottomRightEdgeSpec,
+      bottomSize
+    )!;
 
     if (rootChildren.length === 0) {
       return {
@@ -540,8 +598,8 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
 }
 
 /**
- * Resolves a group identifier or zone alias (`'left'`, `'center'`, `'right'`, `'bottom'`, `'leftTopEdgeBar'`, `'leftBottomEdgeBar'`, `'rightTopEdgeBar'`, `'rightBottomEdgeBar'`) to an actual `GroupNode.id` in `root`.
- * @ko 그룹 ID 또는 영역 별칭(`'left'`, `'center'`, `'right'`, `'bottom'`, `'leftTopEdgeBar'`, `'leftBottomEdgeBar'`, `'rightTopEdgeBar'`, `'rightBottomEdgeBar'`)을 트리 내 실제 `GroupNode.id`로 해석합니다.
+ * Resolves a group identifier or zone alias (`'left'`, `'center'`, `'right'`, `'leftTopEdgeBar'`, `'leftBottomEdgeBar'`, `'rightTopEdgeBar'`, `'rightBottomEdgeBar'`, `'bottomLeftEdgeBar'`, `'bottomRightEdgeBar'`) to an actual `GroupNode.id` in `root`.
+ * @ko 그룹 ID 또는 영역 별칭(`'left'`, `'center'`, `'right'`, `'leftTopEdgeBar'`, `'leftBottomEdgeBar'`, `'rightTopEdgeBar'`, `'rightBottomEdgeBar'`, `'bottomLeftEdgeBar'`, `'bottomRightEdgeBar'`)을 트리 내 실제 `GroupNode.id`로 해석합니다.
  */
 export function resolveGroupIdInTree(
   root: LayoutNode,
@@ -555,7 +613,8 @@ export function resolveGroupIdInTree(
   let leftBottomEdgeBarGroup: GroupNode | null = null;
   let rightTopGroup: GroupNode | null = null;
   let rightBottomEdgeBarGroup: GroupNode | null = null;
-  let bottomGroup: GroupNode | null = null;
+  let bottomLeftEdgeBarGroup: GroupNode | null = null;
+  let bottomRightEdgeBarGroup: GroupNode | null = null;
   const allGroups: GroupNode[] = [];
 
   function scan(n: LayoutNode) {
@@ -569,7 +628,10 @@ export function resolveGroupIdInTree(
       else if (n.edgeSlot === 'right-top' && !rightTopGroup) rightTopGroup = n;
       else if (n.edgeSlot === 'right-bottom' && !rightBottomEdgeBarGroup)
         rightBottomEdgeBarGroup = n;
-      else if (n.edgeSlot === 'bottom' && !bottomGroup) bottomGroup = n;
+      else if (n.edgeSlot === 'bottom-left' && !bottomLeftEdgeBarGroup)
+        bottomLeftEdgeBarGroup = n;
+      else if (n.edgeSlot === 'bottom-right' && !bottomRightEdgeBarGroup)
+        bottomRightEdgeBarGroup = n;
     } else {
       for (let i = 0; i < n.children.length; i++) {
         scan(n.children[i]);
@@ -601,8 +663,20 @@ export function resolveGroupIdInTree(
     case 'right-bottom':
     case 'rightBottomEdgeBar':
       return (rightBottomEdgeBarGroup as GroupNode | null)?.id ?? groupIdOrAlias;
-    case 'bottom':
-      return (bottomGroup as GroupNode | null)?.id ?? groupIdOrAlias;
+    case 'bottom-left':
+    case 'bottomLeftEdgeBar':
+      return (
+        (bottomLeftEdgeBarGroup as GroupNode | null)?.id ??
+        (bottomRightEdgeBarGroup as GroupNode | null)?.id ??
+        groupIdOrAlias
+      );
+    case 'bottom-right':
+    case 'bottomRightEdgeBar':
+      return (
+        (bottomRightEdgeBarGroup as GroupNode | null)?.id ??
+        (bottomLeftEdgeBarGroup as GroupNode | null)?.id ??
+        groupIdOrAlias
+      );
     default:
       return groupIdOrAlias;
   }
@@ -1101,7 +1175,8 @@ export function toggleEdgeSlotInTree(root: SplitNode, slot: EdgeSlot): SplitNode
     'left-bottom': scanned.leftBottomEdgeBar,
     'right-top': scanned.rightTop,
     'right-bottom': scanned.rightBottomEdgeBar,
-    bottom: scanned.bottom
+    'bottom-left': scanned.bottomLeftEdgeBar,
+    'bottom-right': scanned.bottomRightEdgeBar,
   };
   const target = slotMap[slot];
   if (!target) return root;
@@ -1861,11 +1936,7 @@ export function dockViewToEdgeSlotInTree(
   removeViewFromTreeInPlace(clone, viewId);
 
   let targetGroupId = '';
-  const isSideEdgeSlot =
-    slot === 'left-top' ||
-    slot === 'left-bottom' ||
-    slot === 'right-top' ||
-    slot === 'right-bottom';
+  const isBottomSlot = slot === 'bottom-left' || slot === 'bottom-right';
 
   function attachToEdge(node: LayoutNode, parentSplit: SplitNode | null = null): boolean {
     if (node.type === 'group' && node.edgeSlot === slot) {
@@ -1878,9 +1949,7 @@ export function dockViewToEdgeSlotInTree(
           ? Math.max(0, Math.min(node.views.length, effectiveInsertIndex))
           : node.views.length;
       node.views.splice(clampedIdx, 0, viewId);
-      if (isSideEdgeSlot) {
-        node.edgeBar = true;
-      }
+      node.edgeBar = true;
       node.activeViewId = viewId;
       node.collapsed = false;
       node.size = node.cachedSize || node.size || 240;
@@ -1902,142 +1971,183 @@ export function dockViewToEdgeSlotInTree(
     return false;
   }
 
-    if (
-      !attachToEdge(clone, null)
-    ) {
-      const createdGroup: GroupNode = {
-        id: `group-${slot}`,
-        type: 'group',
-        size: slot === 'bottom' ? 210 : 250,
-        cachedSize: slot === 'bottom' ? 210 : 250,
-        collapsed: false,
-        role: 'tool',
-        emptyBehavior: 'keep',
-        edgeSlot: slot,
-        edgeBar: isSideEdgeSlot ? true : undefined,
-        constraints: {
-          minSize: 120,
-          maxSize: slot === 'bottom' ? 520 : 560,
-          snap: false
-        },
-        views: [viewId],
-        activeViewId: viewId
-      };
-      targetGroupId = createdGroup.id;
+  if (!attachToEdge(clone, null)) {
+    const createdGroup: GroupNode = {
+      id: `group-${slot}`,
+      type: 'group',
+      size: isBottomSlot ? 210 : 250,
+      cachedSize: isBottomSlot ? 210 : 250,
+      collapsed: false,
+      role: 'tool',
+      emptyBehavior: 'keep',
+      edgeSlot: slot,
+      edgeBar: true,
+      constraints: {
+        minSize: 120,
+        maxSize: isBottomSlot ? 520 : 560,
+        snap: false,
+      },
+      views: [viewId],
+      activeViewId: viewId,
+    };
+    targetGroupId = createdGroup.id;
 
-      const mainRow: SplitNode =
-        clone.orientation === 'horizontal'
-          ? clone
-          : ((clone.children.find(
-              c => c.type === 'split' && c.orientation === 'horizontal'
-            ) as SplitNode | undefined) || clone);
+    const mainRow: SplitNode =
+      clone.orientation === 'horizontal'
+        ? clone
+        : ((clone.children.find(
+            (c) => c.type === 'split' && c.orientation === 'horizontal'
+          ) as SplitNode | undefined) || clone);
 
-      if (slot === 'left-top' || slot === 'left-bottom') {
-        const existingLeftIdx = mainRow.children.findIndex(
-          c =>
+    if (slot === 'left-top' || slot === 'left-bottom') {
+      const existingLeftIdx = mainRow.children.findIndex(
+        (c) =>
+          (c.type === 'split' &&
+            c.orientation === 'vertical' &&
+            c.children.some(
+              (ch) =>
+                ch.type === 'group' &&
+                (ch.edgeSlot === 'left-top' || ch.edgeSlot === 'left-bottom')
+            )) ||
+          (c.type === 'group' &&
+            (c.edgeSlot === 'left-top' || c.edgeSlot === 'left-bottom'))
+      );
+      if (existingLeftIdx !== -1) {
+        const existing = mainRow.children[existingLeftIdx];
+        if (existing.type === 'split') {
+          createdGroup.size = 500;
+          createdGroup.cachedSize = 500;
+          if (slot === 'left-top') existing.children.unshift(createdGroup);
+          else existing.children.push(createdGroup);
+          existing.collapsed = false;
+        } else {
+          const colWidth = existing.size || existing.cachedSize || 240;
+          existing.size = 500;
+          existing.cachedSize = 500;
+          createdGroup.size = 500;
+          createdGroup.cachedSize = 500;
+          mainRow.children[existingLeftIdx] = {
+            id: createUniqueTreeId('split'),
+            type: 'split',
+            orientation: 'vertical',
+            size: colWidth,
+            cachedSize: colWidth,
+            collapsed: false,
+            constraints: { minSize: 120, maxSize: 520, snap: false },
+            children:
+              slot === 'left-top'
+                ? [createdGroup, existing]
+                : [existing, createdGroup],
+          };
+        }
+      } else {
+        mainRow.children.unshift(createdGroup);
+      }
+    } else if (slot === 'right-top' || slot === 'right-bottom') {
+      const existingRightIdx = mainRow.children.findIndex(
+        (c) =>
+          (c.type === 'split' &&
+            c.orientation === 'vertical' &&
+            c.children.some(
+              (ch) =>
+                ch.type === 'group' &&
+                (ch.edgeSlot === 'right-top' || ch.edgeSlot === 'right-bottom')
+            )) ||
+          (c.type === 'group' &&
+            (c.edgeSlot === 'right-top' || c.edgeSlot === 'right-bottom'))
+      );
+      if (existingRightIdx !== -1) {
+        const existing = mainRow.children[existingRightIdx];
+        if (existing.type === 'split') {
+          createdGroup.size = 500;
+          createdGroup.cachedSize = 500;
+          if (slot === 'right-top') existing.children.unshift(createdGroup);
+          else existing.children.push(createdGroup);
+          existing.collapsed = false;
+        } else {
+          const colWidth = existing.size || existing.cachedSize || 270;
+          existing.size = 500;
+          existing.cachedSize = 500;
+          createdGroup.size = 500;
+          createdGroup.cachedSize = 500;
+          mainRow.children[existingRightIdx] = {
+            id: createUniqueTreeId('split'),
+            type: 'split',
+            orientation: 'vertical',
+            size: colWidth,
+            cachedSize: colWidth,
+            collapsed: false,
+            constraints: { minSize: 120, maxSize: 560, snap: false },
+            children:
+              slot === 'right-top'
+                ? [createdGroup, existing]
+                : [existing, createdGroup],
+          };
+        }
+      } else {
+        mainRow.children.push(createdGroup);
+      }
+    } else if (isBottomSlot) {
+      if (clone.orientation !== 'vertical') {
+        const wrappedMainRow: SplitNode = {
+          ...clone,
+          id: clone.id === 'root-split' ? 'split-main-row' : clone.id,
+          size: 720,
+          cachedSize: 720,
+        };
+        clone.id = 'root-split';
+        clone.orientation = 'vertical';
+        clone.size = 1000;
+        clone.cachedSize = 1000;
+        clone.children = [wrappedMainRow, createdGroup];
+      } else {
+        const existingBottomIdx = clone.children.findIndex(
+          (c) =>
             (c.type === 'split' &&
-              c.orientation === 'vertical' &&
+              c.orientation === 'horizontal' &&
               c.children.some(
-                ch =>
+                (ch) =>
                   ch.type === 'group' &&
-                  (ch.edgeSlot === 'left-top' || ch.edgeSlot === 'left-bottom')
+                  (ch.edgeSlot === 'bottom-left' ||
+                    ch.edgeSlot === 'bottom-right')
               )) ||
             (c.type === 'group' &&
-              (c.edgeSlot === 'left-top' || c.edgeSlot === 'left-bottom'))
+              (c.edgeSlot === 'bottom-left' || c.edgeSlot === 'bottom-right'))
         );
-        if (existingLeftIdx !== -1) {
-          const existing = mainRow.children[existingLeftIdx];
+        if (existingBottomIdx !== -1) {
+          const existing = clone.children[existingBottomIdx];
           if (existing.type === 'split') {
             createdGroup.size = 500;
             createdGroup.cachedSize = 500;
-            if (slot === 'left-top') existing.children.unshift(createdGroup);
+            if (slot === 'bottom-left') existing.children.unshift(createdGroup);
             else existing.children.push(createdGroup);
             existing.collapsed = false;
           } else {
-            const colWidth = existing.size || existing.cachedSize || 240;
+            const rowHeight = existing.size || existing.cachedSize || 210;
             existing.size = 500;
             existing.cachedSize = 500;
             createdGroup.size = 500;
             createdGroup.cachedSize = 500;
-            mainRow.children[existingLeftIdx] = {
+            clone.children[existingBottomIdx] = {
               id: createUniqueTreeId('split'),
               type: 'split',
-              orientation: 'vertical',
-              size: colWidth,
-              cachedSize: colWidth,
+              orientation: 'horizontal',
+              size: rowHeight,
+              cachedSize: rowHeight,
               collapsed: false,
               constraints: { minSize: 120, maxSize: 520, snap: false },
               children:
-                slot === 'left-top'
+                slot === 'bottom-left'
                   ? [createdGroup, existing]
-                  : [existing, createdGroup]
+                  : [existing, createdGroup],
             };
           }
         } else {
-          mainRow.children.unshift(createdGroup);
-        }
-      } else if (slot === 'right-top' || slot === 'right-bottom') {
-        const existingRightIdx = mainRow.children.findIndex(
-          c =>
-            (c.type === 'split' &&
-              c.orientation === 'vertical' &&
-              c.children.some(
-                ch =>
-                  ch.type === 'group' &&
-                  (ch.edgeSlot === 'right-top' || ch.edgeSlot === 'right-bottom')
-              )) ||
-            (c.type === 'group' &&
-              (c.edgeSlot === 'right-top' || c.edgeSlot === 'right-bottom'))
-        );
-        if (existingRightIdx !== -1) {
-          const existing = mainRow.children[existingRightIdx];
-          if (existing.type === 'split') {
-            createdGroup.size = 500;
-            createdGroup.cachedSize = 500;
-            if (slot === 'right-top') existing.children.unshift(createdGroup);
-            else existing.children.push(createdGroup);
-            existing.collapsed = false;
-          } else {
-            const colWidth = existing.size || existing.cachedSize || 270;
-            existing.size = 500;
-            existing.cachedSize = 500;
-            createdGroup.size = 500;
-            createdGroup.cachedSize = 500;
-            mainRow.children[existingRightIdx] = {
-              id: createUniqueTreeId('split'),
-              type: 'split',
-              orientation: 'vertical',
-              size: colWidth,
-              cachedSize: colWidth,
-              collapsed: false,
-              constraints: { minSize: 120, maxSize: 560, snap: false },
-              children:
-                slot === 'right-top'
-                  ? [createdGroup, existing]
-                  : [existing, createdGroup]
-            };
-          }
-        } else {
-          mainRow.children.push(createdGroup);
-        }
-      } else if (slot === 'bottom') {
-        if (clone.orientation === 'vertical') {
           clone.children.push(createdGroup);
-        } else {
-          const wrappedMainRow: SplitNode = {
-            ...clone,
-            id: clone.id === 'root-split' ? 'split-main-row' : clone.id,
-            size: 720,
-            cachedSize: 720,
-          };
-          clone.id = 'root-split';
-          clone.orientation = 'vertical';
-          clone.size = 1000;
-          clone.cachedSize = 1000;
-          clone.children = [wrappedMainRow, createdGroup];
         }
       }
     }
+  }
 
   return {
     activeGroupId: targetGroupId,
@@ -2285,9 +2395,12 @@ export function scanEdgeGroups(root: SplitNode): EdgeGroupsScanResult {
     rightCol: null,
     rightTop: null,
     rightBottomEdgeBar: null,
-    bottom: null,
+    bottomRow: null,
+    bottomLeftEdgeBar: null,
+    bottomRightEdgeBar: null,
     leftVisible: false,
-    rightVisible: false
+    rightVisible: false,
+    bottomVisible: false,
   };
 
   function scan(node: LayoutNode) {
@@ -2296,9 +2409,20 @@ export function scanEdgeGroups(root: SplitNode): EdgeGroupsScanResult {
         const c = node.children[i];
         if (c.type === 'group') {
           if (c.edgeSlot === 'left-top' || c.edgeSlot === 'left-bottom') {
-            if (!result.leftCol && node.orientation === 'vertical') result.leftCol = node;
-          } else if (c.edgeSlot === 'right-top' || c.edgeSlot === 'right-bottom') {
-            if (!result.rightCol && node.orientation === 'vertical') result.rightCol = node;
+            if (!result.leftCol && node.orientation === 'vertical')
+              result.leftCol = node;
+          } else if (
+            c.edgeSlot === 'right-top' ||
+            c.edgeSlot === 'right-bottom'
+          ) {
+            if (!result.rightCol && node.orientation === 'vertical')
+              result.rightCol = node;
+          } else if (
+            c.edgeSlot === 'bottom-left' ||
+            c.edgeSlot === 'bottom-right'
+          ) {
+            if (!result.bottomRow && node.orientation === 'horizontal')
+              result.bottomRow = node;
           }
         }
         scan(c);
@@ -2307,8 +2431,11 @@ export function scanEdgeGroups(root: SplitNode): EdgeGroupsScanResult {
       if (node.edgeSlot === 'left-top') result.leftTop = node;
       else if (node.edgeSlot === 'left-bottom') result.leftBottomEdgeBar = node;
       else if (node.edgeSlot === 'right-top') result.rightTop = node;
-      else if (node.edgeSlot === 'right-bottom') result.rightBottomEdgeBar = node;
-      else if (node.edgeSlot === 'bottom') result.bottom = node;
+      else if (node.edgeSlot === 'right-bottom')
+        result.rightBottomEdgeBar = node;
+      else if (node.edgeSlot === 'bottom-left') result.bottomLeftEdgeBar = node;
+      else if (node.edgeSlot === 'bottom-right')
+        result.bottomRightEdgeBar = node;
     }
   }
 
@@ -2316,12 +2443,21 @@ export function scanEdgeGroups(root: SplitNode): EdgeGroupsScanResult {
   result.leftVisible = Boolean(
     (result.leftCol && !isSubtreeCollapsed(result.leftCol)) ||
       (result.leftTop && !isSubtreeCollapsed(result.leftTop)) ||
-      (result.leftBottomEdgeBar && !isSubtreeCollapsed(result.leftBottomEdgeBar))
+      (result.leftBottomEdgeBar &&
+        !isSubtreeCollapsed(result.leftBottomEdgeBar))
   );
   result.rightVisible = Boolean(
     (result.rightCol && !isSubtreeCollapsed(result.rightCol)) ||
       (result.rightTop && !isSubtreeCollapsed(result.rightTop)) ||
-      (result.rightBottomEdgeBar && !isSubtreeCollapsed(result.rightBottomEdgeBar))
+      (result.rightBottomEdgeBar &&
+        !isSubtreeCollapsed(result.rightBottomEdgeBar))
+  );
+  result.bottomVisible = Boolean(
+    (result.bottomRow && !isSubtreeCollapsed(result.bottomRow)) ||
+      (result.bottomLeftEdgeBar &&
+        !isSubtreeCollapsed(result.bottomLeftEdgeBar)) ||
+      (result.bottomRightEdgeBar &&
+        !isSubtreeCollapsed(result.bottomRightEdgeBar))
   );
   return result;
 }

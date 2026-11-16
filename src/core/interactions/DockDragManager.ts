@@ -222,6 +222,8 @@ export class DockDragManager {
           hoveredSide === 'left' ? 'left-top' : 'right-top';
         const bottomSlot: EdgeSlot =
           hoveredSide === 'left' ? 'left-bottom' : 'right-bottom';
+        const cornerSlot: EdgeSlot =
+          hoveredSide === 'left' ? 'bottom-left' : 'bottom-right';
 
         if (hoveredBarEl) {
           const barRect = hoveredBarEl.getBoundingClientRect();
@@ -231,21 +233,41 @@ export class DockDragManager {
           const bottomBucket = hoveredBarEl.querySelector(
             `[data-edge-slot="${bottomSlot}"]`
           ) as HTMLElement | null;
+          const cornerBucket = hoveredBarEl.querySelector(
+            `[data-edge-slot="${cornerSlot}"]`
+          ) as HTMLElement | null;
           const topBtns = topBucket
             ? topBucket.querySelectorAll('[data-edge-view-id]')
             : null;
           const bottomBtns = bottomBucket
             ? bottomBucket.querySelectorAll('[data-edge-view-id]')
             : null;
+          const cornerBtns = cornerBucket
+            ? cornerBucket.querySelectorAll('[data-edge-view-id]')
+            : null;
 
           const hasTopBtns = Boolean(topBtns && topBtns.length > 0);
           const hasBottomBtns = Boolean(bottomBtns && bottomBtns.length > 0);
+          const hasCornerBtns = Boolean(cornerBtns && cornerBtns.length > 0);
           const lastTopBtnBottom = hasTopBtns
             ? topBtns![topBtns!.length - 1].getBoundingClientRect().bottom
             : barRect.top + 8;
           const firstBottomBtnTop = hasBottomBtns
             ? bottomBtns![0].getBoundingClientRect().top
             : lastTopBtnBottom + 20;
+          const lastBottomBtnBottom = hasBottomBtns
+            ? bottomBtns![bottomBtns!.length - 1].getBoundingClientRect().bottom
+            : lastTopBtnBottom;
+          const firstCornerBtnTop = hasCornerBtns
+            ? cornerBtns![0].getBoundingClientRect().top
+            : barRect.bottom - 36;
+
+          const cornerBoundaryY = hasCornerBtns
+            ? Math.max(lastBottomBtnBottom + 12, firstCornerBtnTop - 16)
+            : Math.max(
+                lastBottomBtnBottom + 24,
+                barRect.top + barRect.height * 0.7
+              );
 
           const sepBoundaryY =
             hasTopBtns && hasBottomBtns
@@ -254,10 +276,19 @@ export class DockDragManager {
                 ? firstBottomBtnTop - 8
                 : lastTopBtnBottom + 20;
 
-          const useBottom = this.#curY >= sepBoundaryY;
+          const useCorner = this.#curY >= cornerBoundaryY;
+          const useBottom = !useCorner && this.#curY >= sepBoundaryY;
 
-          edgeHoverSlot = useBottom ? bottomSlot : topSlot;
-          const targetBtns = useBottom ? bottomBtns : topBtns;
+          edgeHoverSlot = useCorner
+            ? cornerSlot
+            : useBottom
+              ? bottomSlot
+              : topSlot;
+          const targetBtns = useCorner
+            ? cornerBtns
+            : useBottom
+              ? bottomBtns
+              : topBtns;
           pinHorizontal = true;
           pinLeft = barRect.left - rootBounds.left + 5;
           pinSpan = Math.max(16, barRect.width - 10);
@@ -279,14 +310,21 @@ export class DockDragManager {
           } else {
             edgeInsertIndex = 0;
             pinTop =
-              (useBottom
-                ? hasTopBtns
-                  ? lastTopBtnBottom + 10
-                  : barRect.top + 28
-                : barRect.top + 10) - rootBounds.top;
+              (useCorner
+                ? barRect.bottom - 18
+                : useBottom
+                  ? hasTopBtns
+                    ? lastTopBtnBottom + 10
+                    : barRect.top + 28
+                  : barRect.top + 10) - rootBounds.top;
           }
         } else {
-          edgeHoverSlot = localY < containerH * 0.5 ? topSlot : bottomSlot;
+          edgeHoverSlot =
+            localY >= containerH * 0.7
+              ? cornerSlot
+              : localY < containerH * 0.35
+                ? topSlot
+                : bottomSlot;
           edgeInsertIndex = 0;
         }
       }

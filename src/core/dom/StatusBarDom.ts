@@ -5,7 +5,6 @@ import type { DockDragManager } from '../interactions/DockDragManager';
 import {
   type CustomIconBridge,
   invokeDomSlotHandler,
-  renderIconIntoDom,
 } from './domUtils';
 
 /**
@@ -34,8 +33,6 @@ export function formatPopoutStatusLabel(
 export class StatusBarDom {
   #store: RedDokiaStore;
   #rootEl: HTMLElement;
-  #customIconBridge?: CustomIconBridge;
-  #dragManager?: DockDragManager;
   #barEl: HTMLElement | null = null;
   #leftClusterEl: HTMLDivElement | null = null;
   #rightClusterEl: HTMLDivElement | null = null;
@@ -43,18 +40,15 @@ export class StatusBarDom {
   #customSlotCleanup: (() => void) | null = null;
   #customSlotUpdate: ((ctrl: RedDokiaStore['controller']) => void) | null =
     null;
-  #iconCleanups: Array<() => void> = [];
 
   constructor(
     store: RedDokiaStore,
     rootEl: HTMLElement,
-    customIconBridge?: CustomIconBridge,
-    dragManager?: DockDragManager
+    _customIconBridge?: CustomIconBridge,
+    _dragManager?: DockDragManager
   ) {
     this.#store = store;
     this.#rootEl = rootEl;
-    this.#customIconBridge = customIconBridge;
-    this.#dragManager = dragManager;
   }
 
   public getCustomRightSlotElement(): HTMLDivElement | null {
@@ -62,11 +56,8 @@ export class StatusBarDom {
   }
 
   public sync(hasCustomRightSlot: boolean): void {
-    this.#clearIconCleanups();
     const {
       statusBarVisible: visible,
-      edgeBars,
-      edgeDrawerSlots,
       activeGroupId,
     } = this.#store.layoutState;
 
@@ -99,135 +90,17 @@ export class StatusBarDom {
 
     const localeStrings = this.#store.getLocaleStrings();
     const viewsMap = this.#store.getViewsMap();
-    const { bottom: bottomGroup } = this.#store.getEdgeGroups();
     const activeViewId = this.#store.getActiveViewId();
     const activeViewSpec = activeViewId ? viewsMap.get(activeViewId) : undefined;
     const allGroups = this.#store.getAllGroups();
     const openGroupsCount = allGroups.filter((g) => !g.collapsed).length;
     const activeTheme = this.#store.getActiveTheme();
 
-    const bottomBarEnabled = edgeBars.bottom;
-    const isBottomOpen = Boolean(bottomGroup && !bottomGroup.collapsed);
-    const isBottomDrawer = Boolean(edgeDrawerSlots?.bottom);
-    const bottomLabel = localeStrings.statusBarBottom || 'Bottom';
     const activeLabel = localeStrings.statusBarActive || 'Active';
     const panelsLabel = localeStrings.statusBarPanels || 'Panels';
 
     if (this.#leftClusterEl) {
       this.#leftClusterEl.innerHTML = '';
-
-      if (
-        bottomBarEnabled &&
-        Boolean(bottomGroup && bottomGroup.views.length > 0)
-      ) {
-        const bottomBtn = document.createElement('button');
-        bottomBtn.type = 'button';
-        bottomBtn.setAttribute('aria-expanded', String(isBottomOpen));
-        bottomBtn.setAttribute('data-edge-slot', 'bottom');
-        bottomBtn.title = `${bottomLabel}${isBottomDrawer ? ' (Drawer)' : ''}`;
-        bottomBtn.className = `rd-statusbar__bottom-btn${
-          isBottomOpen ? ' rd-statusbar__bottom-btn--active' : ''
-        }${isBottomDrawer ? ' rd-statusbar__bottom-btn--drawer' : ''}`;
-
-        const termIcon = createSvgIconElement(
-          'Terminal',
-          `rd-icon-xs ${isBottomDrawer ? 'rd-icon-teal' : 'rd-icon-accent'}`
-        );
-        if (termIcon) bottomBtn.appendChild(termIcon);
-
-        const span = document.createElement('span');
-        span.textContent = `${bottomLabel} (${
-          bottomGroup ? bottomGroup.views.length : 0
-        })`;
-        bottomBtn.appendChild(span);
-
-        if (isBottomDrawer && !isBottomOpen) {
-          const dot = document.createElement('span');
-          dot.className = 'rd-statusbar__drawer-dot';
-          bottomBtn.appendChild(dot);
-        }
-
-        bottomBtn.addEventListener('click', () => {
-          this.#store.toggleEdgeSlot('bottom');
-        });
-        this.#leftClusterEl.appendChild(bottomBtn);
-
-        if (bottomGroup && bottomGroup.views.length > 0) {
-          const tabsWrap = document.createElement('div');
-          tabsWrap.className = 'rd-statusbar__bottom-tabs';
-          tabsWrap.setAttribute('role', 'group');
-          tabsWrap.setAttribute('aria-label', bottomLabel);
-
-          for (let i = 0; i < bottomGroup.views.length; i++) {
-            const vid = bottomGroup.views[i];
-            const v = viewsMap.get(vid);
-            if (!v) continue;
-            const { title, icon, badge, dirty } = v;
-            const isTabActive =
-              isBottomOpen && bottomGroup.activeViewId === vid;
-            const tabBtn = document.createElement('button');
-            tabBtn.type = 'button';
-            tabBtn.setAttribute('aria-pressed', String(isTabActive));
-            tabBtn.className = `rd-statusbar__bottom-tab${
-              isTabActive ? ' rd-statusbar__bottom-tab--active' : ''
-            }`;
-            tabBtn.title = `${title} (${bottomLabel})`;
-
-            if (typeof icon === 'string') {
-              const vIcon = createSvgIconElement(icon, 'rd-icon-xs');
-              if (vIcon) tabBtn.appendChild(vIcon);
-            } else if (icon) {
-              const cleanup = renderIconIntoDom(
-                tabBtn,
-                icon,
-                'rd-icon-xs',
-                this.#customIconBridge
-              );
-              if (cleanup) this.#iconCleanups.push(cleanup);
-            }
-
-            const lbl = document.createElement('span');
-            lbl.className = 'rd-statusbar__bottom-tab-label';
-            lbl.textContent = title;
-            tabBtn.appendChild(lbl);
-
-            if (badge !== undefined && badge !== '') {
-              const b = document.createElement('span');
-              b.className = 'rd-statusbar__bottom-tab-badge';
-              b.textContent = String(badge);
-              tabBtn.appendChild(b);
-            }
-
-            if (dirty) {
-              const d = document.createElement('span');
-              d.className = 'rd-statusbar__bottom-tab-dirty';
-              tabBtn.appendChild(d);
-            }
-
-            tabBtn.addEventListener('pointerdown', (e) => {
-              if (e.button === 0 && this.#dragManager) {
-                this.#dragManager.startDockDragSession(
-                  e,
-                  'tab',
-                  vid,
-                  bottomGroup.id
-                );
-              }
-            });
-            tabBtn.addEventListener('click', () => {
-              this.#store.activateTabInEdgeSlot('bottom', vid);
-            });
-            tabsWrap.appendChild(tabBtn);
-          }
-
-          this.#leftClusterEl.appendChild(tabsWrap);
-        }
-
-        const sep1 = document.createElement('span');
-        sep1.className = 'rd-divider-v';
-        sep1.setAttribute('aria-hidden', 'true');
-        this.#leftClusterEl.appendChild(sep1);
-      }
 
       const activeInfo = document.createElement('div');
       activeInfo.className = 'rd-statusbar__active-info';
@@ -336,13 +209,6 @@ export class StatusBarDom {
     }
   }
 
-  #clearIconCleanups(): void {
-    for (let i = 0; i < this.#iconCleanups.length; i++) {
-      this.#iconCleanups[i]();
-    }
-    this.#iconCleanups.length = 0;
-  }
-
   #teardownCustomSlot(): void {
     if (this.#customSlotCleanup) {
       this.#customSlotCleanup();
@@ -352,7 +218,6 @@ export class StatusBarDom {
   }
 
   public destroy(): void {
-    this.#clearIconCleanups();
     this.#teardownCustomSlot();
     if (this.#barEl) {
       this.#barEl.remove();

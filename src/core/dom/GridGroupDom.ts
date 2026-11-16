@@ -690,12 +690,11 @@ export class GridGroupDom {
         entry.drawerHandleEl = document.createElement('div');
         entry.sectionEl.appendChild(entry.drawerHandleEl);
       }
-      const handleClass =
-        edgeSlot === 'bottom'
-          ? 'bottom'
-          : edgeSlot.startsWith('left')
-            ? 'left'
-            : 'right';
+      const handleClass = edgeSlot.startsWith('bottom')
+        ? 'bottom'
+        : edgeSlot.startsWith('left')
+          ? 'left'
+          : 'right';
       entry.drawerHandleEl.className = `rd-drawer-resize-handle ${handleClass}`;
       entry.drawerHandleEl.title =
         localeStrings.drawerResizeTooltip || '드래그하여 드로어 오버레이 크기 조절';
@@ -1102,9 +1101,11 @@ export class GridGroupDom {
     const hasTopBar = this.#store.isTopBarEnabled();
     const canRestoreCollapsedEdge = Boolean(
       edgeSlot &&
-        ((edgeSlot.startsWith('left') && (edgeBars.left || hasTopBar)) ||
-          (edgeSlot.startsWith('right') && (edgeBars.right || hasTopBar)) ||
-          (edgeSlot === 'bottom' &&
+        (((edgeSlot.startsWith('left') || edgeSlot === 'bottom-left') &&
+          (edgeBars.left || hasTopBar)) ||
+          ((edgeSlot.startsWith('right') || edgeSlot === 'bottom-right') &&
+            (edgeBars.right || hasTopBar)) ||
+          (edgeSlot.startsWith('bottom') &&
             (edgeBars.bottom || statusBarVisible || hasTopBar)))
     );
 

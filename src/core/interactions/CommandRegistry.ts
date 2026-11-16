@@ -122,13 +122,13 @@ export function buildWorkbenchCommands(
       action: () => store.toggleEdgeSlotDrawerMode('right-top'),
     },
     {
-      id: 'drawer:toggle-bottom',
+      id: 'drawer:toggle-bottom-left',
       label:
         localeStrings.cmdToggleBottomDrawer ||
         '하단 슬롯: 슬라이드 오버 드로어 모드 전환',
       category: 'Layout',
       icon: 'Layers',
-      action: () => store.toggleEdgeSlotDrawerMode('bottom'),
+      action: () => store.toggleEdgeSlotDrawerMode('bottom-left'),
     },
     {
       id: 'split:horizontal',

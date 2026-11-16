@@ -384,7 +384,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       'leftTopEdgeBar',
       'leftBottomEdgeBar',
       'rightTopEdgeBar',
-      'bottom',
+      'bottomLeftEdgeBar',
     ],
     keywords: [
       'edgebar',
@@ -393,7 +393,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       'lefttopedgebar',
       'leftbottomedgebar',
       'righttopedgebar',
-      'bottom',
+      'bottomleftedgebar',
       '사이드바',
       '엣지바',
     ],

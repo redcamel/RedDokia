@@ -35,13 +35,13 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     );
   });
 
-  it('supports flat Zone Map shorthand in layout and presets ({ left, center, right, bottom })', () => {
+  it('supports flat Zone Map shorthand in layout and presets ({ left, center, right, bottomLeftEdgeBar })', () => {
     const schema = expandZoneLayoutShorthand({
       leftTopEdgeBar: ['explorer'],
       leftBottomEdgeBar: ['outline'],
       center: ['editor'],
       right: ['inspector'],
-      bottom: ['terminal'],
+      bottomLeftEdgeBar: ['terminal'],
     });
     expect(schema.type).toBe('col');
     expect(schema.children.length).toBe(2);
@@ -51,7 +51,7 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
         left: ['explorer'],
         center: ['editor'],
         right: ['inspector'],
-        bottom: ['terminal'],
+        bottomLeftEdgeBar: ['terminal'],
       },
       views: [
         { id: 'explorer' },
@@ -65,12 +65,12 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     const rootChildren = state.rootGrid.children;
     expect(rootChildren.length).toBe(2);
     expect(rootChildren[0].id).toBe('split-main-row');
-    expect(rootChildren[1].id).toBe('group-bottom');
+    expect(rootChildren[1].id).toBe('group-bottom-left');
 
     const edgeScan = store.getEdgeGroups();
     expect(edgeScan.leftTop?.views).toEqual(['explorer']);
     expect(edgeScan.rightTop?.views).toEqual(['inspector']);
-    expect(edgeScan.bottom?.views).toEqual(['terminal']);
+    expect(edgeScan.bottomLeftEdgeBar?.views).toEqual(['terminal']);
   });
 
   it('automatically arranges views by defaultSlot / defaultRole when layout is omitted', () => {
@@ -79,14 +79,14 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
         { id: 'file-tree', defaultSlot: 'left' },
         { id: 'code-editor', defaultSlot: 'center' },
         { id: 'properties', defaultSlot: 'right' },
-        { id: 'output-log', defaultSlot: 'bottom' },
+        { id: 'output-log', defaultSlot: 'bottom-left' },
       ],
     });
 
     const state = store.controller.getLayoutState();
     expect(state.rootGrid.children.length).toBe(2);
     expect(state.rootGrid.children[0].id).toBe('split-main-row');
-    expect(state.rootGrid.children[1].id).toBe('group-bottom');
+    expect(state.rootGrid.children[1].id).toBe('group-bottom-left');
 
     // Also test mixed defaultRole ('tool' + 'document') without defaultSlot
     const roleTree = createDefaultWorkbenchTree([
@@ -190,7 +190,7 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
         children: [['doc-a'], ['doc-b']],
       },
       right: { views: ['inspector'], size: 260, fixed: true },
-      bottom: { views: ['console'], size: 200, minSize: 120 },
+      bottomLeftEdgeBar: { views: ['console'], size: 200, minSize: 120 },
     });
     expect(richZone.children.length).toBe(2);
     const mainRow = richZone.children[0];
@@ -202,13 +202,13 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     }
   });
 
-  it('resolves semantic zone aliases (left, center, right, bottom, root) in controller operations (SPEC 137)', () => {
+  it('resolves semantic zone aliases (left, center, right, bottomLeftEdgeBar, root) in controller operations (SPEC 137)', () => {
     const store = new RedDokiaStore({
       layout: {
         left: ['nav'],
         center: ['doc-1', 'doc-2'],
         right: ['inspector'],
-        bottom: ['console'],
+        bottomLeftEdgeBar: ['console'],
       },
       views: [
         { id: 'nav' },

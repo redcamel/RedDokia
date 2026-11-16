@@ -162,11 +162,18 @@ export function hitTestDockTarget(
       out.previewRect.left = containerWidth - w;
       out.previewRect.width = w;
       out.previewRect.height = Math.round(containerHeight * 0.5);
-    } else if (edgeHoverSlot === 'bottom') {
+    } else if (edgeHoverSlot === 'bottom-left') {
       const h = Math.min(220, Math.round(containerHeight * 0.32));
       out.previewRect.top = containerHeight - h;
       out.previewRect.left = 0;
-      out.previewRect.width = containerWidth;
+      out.previewRect.width = Math.round(containerWidth * 0.5);
+      out.previewRect.height = h;
+    } else if (edgeHoverSlot === 'bottom-right') {
+      const h = Math.min(220, Math.round(containerHeight * 0.32));
+      const halfW = Math.round(containerWidth * 0.5);
+      out.previewRect.top = containerHeight - h;
+      out.previewRect.left = containerWidth - halfW;
+      out.previewRect.width = halfW;
       out.previewRect.height = h;
     }
     return out;
@@ -219,12 +226,28 @@ export function hitTestDockTarget(
               out.previewRect.height = g.height;
             }
           } else {
+            const relX = (localX - g.left) / Math.max(1, g.width);
             out.kind = 'edge-slot';
-            out.edgeSlot = slot;
-            out.previewRect.top = g.top;
-            out.previewRect.left = g.left;
-            out.previewRect.width = g.width;
-            out.previewRect.height = g.height;
+            if (relX < 0.25) {
+              out.edgeSlot = 'bottom-left';
+              out.previewRect.top = g.top;
+              out.previewRect.left = g.left;
+              out.previewRect.width = Math.round(g.width * 0.5);
+              out.previewRect.height = g.height;
+            } else if (relX > 0.75) {
+              const halfW = Math.round(g.width * 0.5);
+              out.edgeSlot = 'bottom-right';
+              out.previewRect.top = g.top;
+              out.previewRect.left = g.left + g.width - halfW;
+              out.previewRect.width = halfW;
+              out.previewRect.height = g.height;
+            } else {
+              out.edgeSlot = slot;
+              out.previewRect.top = g.top;
+              out.previewRect.left = g.left;
+              out.previewRect.width = g.width;
+              out.previewRect.height = g.height;
+            }
           }
           return out;
         }

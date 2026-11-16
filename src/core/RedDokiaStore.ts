@@ -129,7 +129,8 @@ export function createDefaultWorkbenchTree(views: RedDokiaViewSchema[]): SplitNo
     const center: string[] = [];
     const right: string[] = [];
     const rightBottomEdgeBar: string[] = [];
-    const bottom: string[] = [];
+    const bottomLeftEdgeBar: string[] = [];
+    const bottomRightEdgeBar: string[] = [];
 
     for (let i = 0; i < views.length; i++) {
       const v = views[i];
@@ -142,8 +143,10 @@ export function createDefaultWorkbenchTree(views: RedDokiaViewSchema[]): SplitNo
         right.push(v.id);
       } else if (slot === 'right-bottom') {
         rightBottomEdgeBar.push(v.id);
-      } else if (slot === 'bottom') {
-        bottom.push(v.id);
+      } else if (slot === 'bottom-left') {
+        bottomLeftEdgeBar.push(v.id);
+      } else if (slot === 'bottom-right') {
+        bottomRightEdgeBar.push(v.id);
       } else if (slot === 'center') {
         center.push(v.id);
       } else if (v.defaultRole === 'tool') {
@@ -159,7 +162,8 @@ export function createDefaultWorkbenchTree(views: RedDokiaViewSchema[]): SplitNo
       center,
       right,
       rightBottomEdgeBar,
-      bottom,
+      bottomLeftEdgeBar,
+      bottomRightEdgeBar,
     });
   }
 
@@ -436,9 +440,10 @@ export class RedDokiaStore {
     const { showStatusBar, renderStatusBarRight } = opts;
     if (showStatusBar !== undefined) return showStatusBar;
     const tree = rootGrid || this.layoutState?.rootGrid;
-    const hasBottomDrawer = tree
-      ? Boolean(extractEdgeDrawerSlotsFromTree(tree).bottom)
-      : false;
+    const drawers = tree ? extractEdgeDrawerSlotsFromTree(tree) : undefined;
+    const hasBottomDrawer = Boolean(
+      drawers?.['bottom-left'] || drawers?.['bottom-right']
+    );
     return renderStatusBarRight !== undefined || hasBottomDrawer;
   }
 
@@ -449,8 +454,11 @@ export class RedDokiaStore {
     const tree = rootGrid || this.layoutState?.rootGrid;
     if (!tree) return false;
     const all = listAllGroupsInTree(tree);
-    return all.some(
-      (g) => Boolean(g.edgeSlot?.startsWith('left') && (g.edgeBar || g.drawer))
+    return all.some((g) =>
+      Boolean(
+        (g.edgeSlot?.startsWith('left') || g.edgeSlot === 'bottom-left') &&
+          (g.edgeBar || g.drawer)
+      )
     );
   }
 
@@ -461,8 +469,11 @@ export class RedDokiaStore {
     const tree = rootGrid || this.layoutState?.rootGrid;
     if (!tree) return false;
     const all = listAllGroupsInTree(tree);
-    return all.some(
-      (g) => Boolean(g.edgeSlot?.startsWith('right') && (g.edgeBar || g.drawer))
+    return all.some((g) =>
+      Boolean(
+        (g.edgeSlot?.startsWith('right') || g.edgeSlot === 'bottom-right') &&
+          (g.edgeBar || g.drawer)
+      )
     );
   }
 
@@ -1102,10 +1113,12 @@ export class RedDokiaStore {
           const hostGrp = findGroupOfViewInTree(prev.rootGrid, viewId);
           const isLeftEdgeSlot =
             hostGrp?.edgeSlot === 'left-top' ||
-            hostGrp?.edgeSlot === 'left-bottom';
+            hostGrp?.edgeSlot === 'left-bottom' ||
+            hostGrp?.edgeSlot === 'bottom-left';
           const isRightEdgeSlot =
             hostGrp?.edgeSlot === 'right-top' ||
-            hostGrp?.edgeSlot === 'right-bottom';
+            hostGrp?.edgeSlot === 'right-bottom' ||
+            hostGrp?.edgeSlot === 'bottom-right';
           const isProtectedByEdgeBar =
             (isLeftEdgeSlot && prev.edgeBars.left) ||
             (isRightEdgeSlot && prev.edgeBars.right);
@@ -1167,12 +1180,11 @@ export class RedDokiaStore {
   }
 
   public toggleEdgeSlot(slot: EdgeSlot): void {
-    const side: AutoCollapseTarget =
-      slot === 'bottom'
-        ? 'bottom'
-        : slot.startsWith('left')
-          ? 'left'
-          : 'right';
+    const side: AutoCollapseTarget = slot.startsWith('bottom')
+      ? 'bottom'
+      : slot.startsWith('left')
+        ? 'left'
+        : 'right';
     this.#autoCollapsedTargets.delete(side);
     this.setLayoutState((prev) => ({
       ...prev,
@@ -1181,12 +1193,11 @@ export class RedDokiaStore {
   }
 
   public activateTabInEdgeSlot(slot: EdgeSlot, viewId: string): void {
-    const side: AutoCollapseTarget =
-      slot === 'bottom'
-        ? 'bottom'
-        : slot.startsWith('left')
-          ? 'left'
-          : 'right';
+    const side: AutoCollapseTarget = slot.startsWith('bottom')
+      ? 'bottom'
+      : slot.startsWith('left')
+        ? 'left'
+        : 'right';
     this.#autoCollapsedTargets.delete(side);
     const edgeGroups = this.getEdgeGroups();
     const map: Record<EdgeSlot, GroupNode | null> = {
@@ -1194,7 +1205,8 @@ export class RedDokiaStore {
       'left-bottom': edgeGroups.leftBottomEdgeBar,
       'right-top': edgeGroups.rightTop,
       'right-bottom': edgeGroups.rightBottomEdgeBar,
-      bottom: edgeGroups.bottom,
+      'bottom-left': edgeGroups.bottomLeftEdgeBar,
+      'bottom-right': edgeGroups.bottomRightEdgeBar,
     };
     const target = map[slot];
     if (!target) return;
@@ -1209,25 +1221,25 @@ export class RedDokiaStore {
       const nowOpen = Boolean(updatedTarget && !updatedTarget.collapsed);
 
       if (nowOpen && prev.edgeDrawerSlots?.[slot]) {
-        const isLeft = slot === 'left-top' || slot === 'left-bottom';
-        const isRight = slot === 'right-top' || slot === 'right-bottom';
-        if (isLeft || isRight) {
-          const siblingSlot: EdgeSlot =
-            slot === 'left-top'
-              ? 'left-bottom'
-              : slot === 'left-bottom'
-                ? 'left-top'
-                : slot === 'right-top'
-                  ? 'right-bottom'
-                  : 'right-top';
-          const siblingGroup = map[siblingSlot];
-          if (
-            siblingGroup &&
-            !siblingGroup.collapsed &&
-            prev.edgeDrawerSlots?.[siblingSlot]
-          ) {
-            nextTree = setGroupCollapsedInTree(nextTree, siblingGroup.id, true);
-          }
+        const siblingSlot: EdgeSlot =
+          slot === 'left-top'
+            ? 'left-bottom'
+            : slot === 'left-bottom'
+              ? 'left-top'
+              : slot === 'right-top'
+                ? 'right-bottom'
+                : slot === 'right-bottom'
+                  ? 'right-top'
+                  : slot === 'bottom-left'
+                    ? 'bottom-right'
+                    : 'bottom-left';
+        const siblingGroup = map[siblingSlot];
+        if (
+          siblingGroup &&
+          !siblingGroup.collapsed &&
+          prev.edgeDrawerSlots?.[siblingSlot]
+        ) {
+          nextTree = setGroupCollapsedInTree(nextTree, siblingGroup.id, true);
         }
       }
       return {
@@ -1289,14 +1301,17 @@ export class RedDokiaStore {
           rootGrid: toggleNodeCollapseInTree(prev.rootGrid, targetNode.id),
         }));
       }
-    } else if (edgeGroups.bottom) {
-      this.setLayoutState((prev) => ({
-        ...prev,
-        rootGrid: toggleNodeCollapseInTree(
-          prev.rootGrid,
-          edgeGroups.bottom!.id
-        ),
-      }));
+    } else {
+      const targetNode =
+        edgeGroups.bottomRow ||
+        edgeGroups.bottomLeftEdgeBar ||
+        edgeGroups.bottomRightEdgeBar;
+      if (targetNode) {
+        this.setLayoutState((prev) => ({
+          ...prev,
+          rootGrid: toggleNodeCollapseInTree(prev.rootGrid, targetNode.id),
+        }));
+      }
     }
   }
 

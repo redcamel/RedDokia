@@ -136,7 +136,8 @@ export function isStructuralLayoutChange(
       'left-bottom',
       'right-top',
       'right-bottom',
-      'bottom'
+      'bottom-left',
+      'bottom-right',
     ] as const;
     for (let i = 0; i < slots.length; i++) {
       const s = slots[i];
