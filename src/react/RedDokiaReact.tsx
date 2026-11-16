@@ -152,12 +152,14 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
       onRenameView: (viewId, newTitle) => {
         latestPropsRef.current.onRenameView?.(viewId, newTitle);
       },
-      onDuplicateView: (sourceViewId, groupId, direction) =>
-        latestPropsRef.current.onDuplicateView?.(
-          sourceViewId,
-          groupId,
-          direction
-        ),
+      onDuplicateView: p.onDuplicateView
+        ? (sourceViewId, groupId, direction) =>
+            latestPropsRef.current.onDuplicateView?.(
+              sourceViewId,
+              groupId,
+              direction
+            )
+        : undefined,
       getTabContextMenuItems: (ctx) =>
         latestPropsRef.current.getTabContextMenuItems?.(ctx) ?? [],
     });
@@ -238,6 +240,7 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
       props.renderTopBarRight,
       props.renderStatusBarRight,
       props.renderEmptyCenter,
+      props.onDuplicateView,
     ]);
 
     useImperativeHandle(

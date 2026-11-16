@@ -860,15 +860,80 @@ export function createFallbackCenterTree(): SplitNode {
  * @returns Normalized layout node, or `null` when a non-root branch is pruned.
  * @ko @returns 정규화된 레이아웃 노드, 또는 비루트 브랜치가 제거된 경우 `null`.
  */
+function hasNonEdgeViewsInTree(node: LayoutNode, excludeGroupId?: string): boolean {
+  if (node.type === 'group') {
+    if (excludeGroupId && node.id === excludeGroupId) return false;
+    return !node.edgeSlot && node.views.length > 0;
+  }
+  for (let i = 0; i < node.children.length; i++) {
+    if (hasNonEdgeViewsInTree(node.children[i], excludeGroupId)) return true;
+  }
+  return false;
+}
+
+function hasCenterRootInSubtree(node: LayoutNode): boolean {
+  if (node.type === 'group') {
+    return Boolean(node.isCenterRootGroup);
+  }
+  for (let i = 0; i < node.children.length; i++) {
+    if (hasCenterRootInSubtree(node.children[i])) return true;
+  }
+  return false;
+}
+
+function promoteFirstCenterCandidate(
+  node: LayoutNode,
+  allowEdgeGroup = false
+): boolean {
+  if (node.type === 'group') {
+    if (
+      (allowEdgeGroup || !node.edgeSlot) &&
+      !node.edgeBar &&
+      !node.drawer
+    ) {
+      node.isCenterRootGroup = true;
+      node.emptyBehavior = 'keep';
+      node.collapsed = false;
+      return true;
+    }
+    return false;
+  }
+  for (let i = 0; i < node.children.length; i++) {
+    if (promoteFirstCenterCandidate(node.children[i], allowEdgeGroup)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export function normalizeTree(
   node: LayoutNode | null | undefined,
   isRoot = true,
-  fallbackFactory: () => SplitNode = createFallbackCenterTree
+  fallbackFactory: () => SplitNode = createFallbackCenterTree,
+  rootContext?: { hasOtherNonEdgeViews: (groupId: string) => boolean }
 ): LayoutNode | null {
   if (!node) return null;
 
+  const hadCenterRootInitially = isRoot ? hasCenterRootInSubtree(node) : false;
+  const ctx =
+    rootContext ||
+    (isRoot
+      ? {
+          hasOtherNonEdgeViews: (gid: string) =>
+            hasNonEdgeViewsInTree(node, gid),
+        }
+      : undefined);
+
   if (node.type === 'group') {
     if (node.isCenterRootGroup) {
+      if (
+        node.views.length === 0 &&
+        !isRoot &&
+        (node.emptyBehavior === 'prune' ||
+          Boolean(ctx?.hasOtherNonEdgeViews(node.id)))
+      ) {
+        return null;
+      }
       const validActive =
         node.activeViewId && node.views.includes(node.activeViewId)
           ? node.activeViewId
@@ -904,7 +969,7 @@ export function normalizeTree(
 
   const nextChildren: LayoutNode[] = [];
   for (let i = 0; i < node.children.length; i++) {
-    const child = normalizeTree(node.children[i], false, fallbackFactory);
+    const child = normalizeTree(node.children[i], false, fallbackFactory, ctx);
     if (!child) continue;
     if (
       child.type === 'split' &&
@@ -938,22 +1003,11 @@ export function normalizeTree(
         views: [],
         activeViewId: null
       });
-    } else {
-      let hasCenterRoot = false;
+    } else if (!hasCenterRootInSubtree({ ...node, children: nextChildren })) {
       for (let i = 0; i < nextChildren.length; i++) {
-        const c = nextChildren[i];
-        if (c.type === 'group' && c.isCenterRootGroup) {
-          hasCenterRoot = true;
+        if (promoteFirstCenterCandidate(nextChildren[i])) {
           break;
         }
-      }
-      if (!hasCenterRoot && nextChildren[0].type === 'group') {
-        nextChildren[0] = {
-          ...nextChildren[0],
-          isCenterRootGroup: true,
-          emptyBehavior: 'keep',
-          collapsed: false
-        };
       }
     }
     return { ...node, collapsed: false, children: nextChildren };
@@ -965,7 +1019,21 @@ export function normalizeTree(
   if (nextChildren.length === 1 && !isRoot && !isProtectedSplit) {
     return { ...nextChildren[0], size: node.size };
   }
-  return { ...node, children: nextChildren };
+  let resultSplit: SplitNode = { ...node, children: nextChildren };
+  if (isRoot && nextChildren.length === 1 && nextChildren[0].type === 'split') {
+    resultSplit = {
+      ...nextChildren[0],
+      id: node.id,
+      size: 1000,
+      collapsed: false,
+    };
+  }
+  if (isRoot && hadCenterRootInitially && !hasCenterRootInSubtree(resultSplit)) {
+    if (!promoteFirstCenterCandidate(resultSplit, false)) {
+      promoteFirstCenterCandidate(resultSplit, true);
+    }
+  }
+  return resultSplit;
 }
 
 /**
@@ -1529,12 +1597,109 @@ function removeViewFromTreeInPlace(node: LayoutNode, viewId: string): void {
       if (node.activeViewId === viewId) {
         node.activeViewId = node.views[0] || null;
       }
+      if (node.views.length === 0) {
+        if (!node.edgeBar && !node.drawer) {
+          node.emptyBehavior = 'prune';
+        }
+      }
     }
   } else {
     for (let i = 0; i < node.children.length; i++) {
       removeViewFromTreeInPlace(node.children[i], viewId);
     }
   }
+}
+
+function isEdgeBarBranch(node: LayoutNode): boolean {
+  if (node.type === 'group') {
+    return Boolean(node.edgeBar || node.drawer);
+  }
+  return (
+    node.children.length > 0 &&
+    node.children.every((ch) => isEdgeBarBranch(ch))
+  );
+}
+
+function insertRootEdgeGroupInTree(
+  clone: SplitNode,
+  newGroup: GroupNode,
+  zone: Exclude<DockZone, 'center'>
+): SplitNode {
+  if (clone.orientation === 'horizontal') {
+    let startIdx = 0;
+    while (
+      startIdx < clone.children.length &&
+      isEdgeBarBranch(clone.children[startIdx])
+    ) {
+      startIdx += 1;
+    }
+    let endIdx = clone.children.length;
+    while (
+      endIdx > startIdx &&
+      isEdgeBarBranch(clone.children[endIdx - 1])
+    ) {
+      endIdx -= 1;
+    }
+
+    if (zone === 'left') {
+      clone.children.splice(startIdx, 0, newGroup);
+      return clone;
+    }
+    if (zone === 'right') {
+      clone.children.splice(endIdx, 0, newGroup);
+      return clone;
+    }
+
+    if (startIdx > 0 || endIdx < clone.children.length) {
+      const middle = clone.children.slice(startIdx, endIdx);
+      if (
+        middle.length === 1 &&
+        middle[0].type === 'split' &&
+        middle[0].orientation === 'vertical'
+      ) {
+        if (zone === 'top') middle[0].children.unshift(newGroup);
+        else middle[0].children.push(newGroup);
+        return clone;
+      }
+      const middleSize =
+        middle.reduce((sum, n) => sum + (n.size || 500), 0) || 760;
+      const wrappedMiddle: SplitNode = {
+        id: createUniqueTreeId('split-center'),
+        type: 'split',
+        orientation: 'vertical',
+        size: middleSize,
+        cachedSize: middleSize,
+        children:
+          zone === 'top' ? [newGroup, ...middle] : [...middle, newGroup],
+      };
+      clone.children.splice(startIdx, endIdx - startIdx, wrappedMiddle);
+      return clone;
+    }
+
+    clone.id = clone.id === 'root-split' ? 'split-main-row' : clone.id;
+    return {
+      id: 'root-split',
+      type: 'split',
+      orientation: 'vertical',
+      size: 1000,
+      children: zone === 'top' ? [newGroup, clone] : [clone, newGroup],
+    };
+  }
+
+  if (zone === 'top' || zone === 'bottom') {
+    if (zone === 'top') clone.children.unshift(newGroup);
+    else clone.children.push(newGroup);
+    return clone;
+  }
+
+  clone.id = clone.id === 'root-split' ? 'split-main-col' : clone.id;
+  return {
+    id: 'root-split',
+    type: 'split',
+    orientation: 'horizontal',
+    size: 1000,
+    children: zone === 'left' ? [newGroup, clone] : [clone, newGroup],
+  };
 }
 
 export function dockViewToTargetInTree(
@@ -1547,6 +1712,29 @@ export function dockViewToTargetInTree(
 ): { rootGrid: SplitNode; activeGroupId: string } {
   targetGroupId = resolveGroupIdInTree(root, targetGroupId);
   const clone = cloneLayoutTree(root);
+
+  if (zone !== 'center') {
+    let isSoleViewSelfSplit = false;
+    const checkSoleSelf = (n: LayoutNode) => {
+      if (n.type === 'group') {
+        if (
+          n.id === targetGroupId &&
+          n.views.length === 1 &&
+          n.views[0] === viewId
+        ) {
+          isSoleViewSelfSplit = true;
+        }
+      } else {
+        for (let i = 0; i < n.children.length; i++) {
+          checkSoleSelf(n.children[i]);
+        }
+      }
+    };
+    checkSoleSelf(clone);
+    if (isSoleViewSelfSplit) {
+      return { rootGrid: root, activeGroupId: targetGroupId };
+    }
+  }
 
   removeViewFromTreeInPlace(clone, viewId);
 
@@ -1586,12 +1774,15 @@ export function dockViewToTargetInTree(
         const child = node.children[i];
         if (!splitMatched && child.type === 'group' && child.id === targetGroupId) {
           splitMatched = true;
-          const halfSize = Math.max(130, Math.round((child.size || 280) / 2));
+          const sameAxis = node.orientation === splitOrientation;
+          const childSpan = child.size || 500;
+          const halfSpan = Math.max(120, Math.round(childSpan / 2));
+          const childSplitSize = sameAxis ? halfSpan : 500;
           const newGroup: GroupNode = {
             id: newGroupId,
             type: 'group',
-            size: halfSize,
-            cachedSize: halfSize,
+            size: childSplitSize,
+            cachedSize: childSplitSize,
             collapsed: false,
             role: defaultRole,
             emptyBehavior: 'prune',
@@ -1599,12 +1790,30 @@ export function dockViewToTargetInTree(
             views: [viewId],
             activeViewId: viewId
           };
-          const updatedTargetGroup: GroupNode = { ...child, size: halfSize };
+          const updatedTargetGroup: GroupNode = {
+            ...child,
+            size: childSplitSize,
+            cachedSize: childSplitSize,
+            constraints: sameAxis
+              ? child.constraints
+                ? { ...child.constraints }
+                : undefined
+              : {
+                  minSize: 120,
+                  priority: child.isCenterRootGroup ? 'high' : 'normal',
+                  snap: false
+                }
+          };
           nextChildren[i] = {
             id: createUniqueTreeId('split'),
             type: 'split',
             orientation: splitOrientation,
-            size: child.size || 280,
+            size: childSpan,
+            cachedSize: child.cachedSize || childSpan,
+            constraints:
+              !sameAxis && child.constraints
+                ? { ...child.constraints }
+                : undefined,
             children: insertBefore
               ? [newGroup, updatedTargetGroup]
               : [updatedTargetGroup, newGroup]
@@ -1890,39 +2099,7 @@ export function dockViewToRootEdgeInTree(
     activeViewId: viewId
   };
 
-  let mutatedRoot: SplitNode = clone;
-
-  if (zone === 'left' || zone === 'right') {
-    if (clone.orientation === 'horizontal') {
-      if (zone === 'left') clone.children.unshift(newGroup);
-      else clone.children.push(newGroup);
-      mutatedRoot = clone;
-    } else {
-      clone.id = clone.id === 'root-split' ? 'split-main-col' : clone.id;
-      mutatedRoot = {
-        id: 'root-split',
-        type: 'split',
-        orientation: 'horizontal',
-        size: 1000,
-        children: zone === 'left' ? [newGroup, clone] : [clone, newGroup]
-      };
-    }
-  } else {
-    if (clone.orientation === 'vertical') {
-      if (zone === 'top') clone.children.unshift(newGroup);
-      else clone.children.push(newGroup);
-      mutatedRoot = clone;
-    } else {
-      clone.id = clone.id === 'root-split' ? 'split-main-row' : clone.id;
-      mutatedRoot = {
-        id: 'root-split',
-        type: 'split',
-        orientation: 'vertical',
-        size: 1000,
-        children: zone === 'top' ? [newGroup, clone] : [clone, newGroup]
-      };
-    }
-  }
+  const mutatedRoot = insertRootEdgeGroupInTree(clone, newGroup, zone);
 
   return {
     activeGroupId: newGroupId,
@@ -1968,6 +2145,11 @@ export function reorderGroupViewInTree(
         node.views.splice(idx, 1);
         if (node.activeViewId === viewId) {
           node.activeViewId = node.views[Math.min(idx, node.views.length - 1)] || null;
+        }
+        if (node.views.length === 0 && node.id !== targetGroupId) {
+          if (!node.edgeBar && !node.drawer) {
+            node.emptyBehavior = 'prune';
+          }
         }
       }
     } else {
@@ -2299,6 +2481,9 @@ export function dockGroupToTargetInTree(
         extractedRole = node.role;
         node.views = [];
         node.activeViewId = null;
+        if (!node.edgeBar && !node.drawer) {
+          node.emptyBehavior = 'prune';
+        }
       }
     } else {
       for (let i = 0; i < node.children.length; i++) {
@@ -2324,12 +2509,15 @@ export function dockGroupToTargetInTree(
         const child = node.children[i];
         if (!splitMatched && child.type === 'group' && child.id === targetGroupId) {
           splitMatched = true;
-          const halfSize = Math.max(130, Math.round((child.size || 280) / 2));
+          const sameAxis = node.orientation === splitOrientation;
+          const childSpan = child.size || 500;
+          const halfSpan = Math.max(120, Math.round(childSpan / 2));
+          const childSplitSize = sameAxis ? halfSpan : 500;
           const newGroup: GroupNode = {
             id: newGroupId,
             type: 'group',
-            size: halfSize,
-            cachedSize: halfSize,
+            size: childSplitSize,
+            cachedSize: childSplitSize,
             collapsed: false,
             role: extractedRole,
             emptyBehavior: 'prune',
@@ -2337,12 +2525,30 @@ export function dockGroupToTargetInTree(
             views: extractedViews,
             activeViewId: extractedActive || extractedViews[0] || null
           };
-          const updatedTargetGroup: GroupNode = { ...child, size: halfSize };
+          const updatedTargetGroup: GroupNode = {
+            ...child,
+            size: childSplitSize,
+            cachedSize: childSplitSize,
+            constraints: sameAxis
+              ? child.constraints
+                ? { ...child.constraints }
+                : undefined
+              : {
+                  minSize: 120,
+                  priority: child.isCenterRootGroup ? 'high' : 'normal',
+                  snap: false
+                }
+          };
           nextChildren[i] = {
             id: createUniqueTreeId('split'),
             type: 'split',
             orientation: splitOrientation,
-            size: child.size || 280,
+            size: childSpan,
+            cachedSize: child.cachedSize || childSpan,
+            constraints:
+              !sameAxis && child.constraints
+                ? { ...child.constraints }
+                : undefined,
             children: insertBefore
               ? [newGroup, updatedTargetGroup]
               : [updatedTargetGroup, newGroup]
@@ -2402,6 +2608,9 @@ export function dockGroupToRootEdgeInTree(
         extractedRole = node.role;
         node.views = [];
         node.activeViewId = null;
+        if (!node.edgeBar && !node.drawer) {
+          node.emptyBehavior = 'prune';
+        }
       }
     } else {
       for (let i = 0; i < node.children.length; i++) {
@@ -2429,38 +2638,7 @@ export function dockGroupToRootEdgeInTree(
     activeViewId: extractedActive || extractedViews[0] || null
   };
 
-  let mutatedRoot: SplitNode = clone;
-  if (zone === 'left' || zone === 'right') {
-    if (clone.orientation === 'horizontal') {
-      if (zone === 'left') clone.children.unshift(newGroup);
-      else clone.children.push(newGroup);
-      mutatedRoot = clone;
-    } else {
-      clone.id = clone.id === 'root-split' ? 'split-main-col' : clone.id;
-      mutatedRoot = {
-        id: 'root-split',
-        type: 'split',
-        orientation: 'horizontal',
-        size: 1000,
-        children: zone === 'left' ? [newGroup, clone] : [clone, newGroup]
-      };
-    }
-  } else {
-    if (clone.orientation === 'vertical') {
-      if (zone === 'top') clone.children.unshift(newGroup);
-      else clone.children.push(newGroup);
-      mutatedRoot = clone;
-    } else {
-      clone.id = clone.id === 'root-split' ? 'split-main-row' : clone.id;
-      mutatedRoot = {
-        id: 'root-split',
-        type: 'split',
-        orientation: 'vertical',
-        size: 1000,
-        children: zone === 'top' ? [newGroup, clone] : [clone, newGroup]
-      };
-    }
-  }
+  const mutatedRoot = insertRootEdgeGroupInTree(clone, newGroup, zone);
 
   return {
     activeGroupId: newGroupId,

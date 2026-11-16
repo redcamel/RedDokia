@@ -268,18 +268,8 @@ export class GridGroupDom {
 
     const localeStrings = this.store.getLocaleStrings();
     const viewsMap = this.store.getViewsMap();
-    const groupEdgeSlot = gRect.node.edgeSlot;
-    const isEdgeBarManagedSlot = Boolean(
-      groupEdgeSlot &&
-        ((groupEdgeSlot.startsWith('left') &&
-          this.store.layoutState.edgeBars.left) ||
-          (groupEdgeSlot.startsWith('right') &&
-            this.store.layoutState.edgeBars.right))
-    );
     const isEdgeBarGroup =
-      Boolean(gRect.node.edgeBar || gRect.node.drawer) ||
-      isDrawer ||
-      isEdgeBarManagedSlot;
+      Boolean(gRect.node.edgeBar || gRect.node.drawer) || isDrawer;
 
     if (!isLocked && !isEdgeBarGroup && gRect.node.views.length > 0) {
       const gripBtn = document.createElement('button');
@@ -288,6 +278,7 @@ export class GridGroupDom {
       gripBtn.title = localeStrings.groupDragTooltip;
       const gripSvg = createSvgIconElement('GripVertical', 'rd-group-grip-svg');
       if (gripSvg) gripBtn.appendChild(gripSvg);
+      gripBtn.ondragstart = (e) => e.preventDefault();
       gripBtn.addEventListener('pointerdown', (e) => {
         e.stopPropagation();
         const leadView = gRect.node.activeViewId || gRect.node.views[0];
@@ -378,6 +369,7 @@ export class GridGroupDom {
         this.store.requestCloseView(vid);
       };
 
+      tabDiv.ondragstart = (e) => e.preventDefault();
       tabDiv.onpointerdown = (e) => {
         if (
           (e.target as HTMLElement).closest(
@@ -389,7 +381,7 @@ export class GridGroupDom {
         if (!isActive || !isFocused) {
           activateThisTab();
         }
-        if (!isLocked && !isEdgeBarManagedSlot && !isEdgeBarGroup) {
+        if (!isLocked && !isEdgeBarGroup) {
           this.dragManager.startDockDragSession(e, 'tab', vid, groupId);
         }
       };

@@ -434,10 +434,9 @@ export class RedDokiaStore {
   }
 
   public isLeftEdgeBarEnabled(
-    opts: RedDokiaOptions = this.options,
+    _opts: RedDokiaOptions = this.options,
     rootGrid?: LayoutNode
   ): boolean {
-    if (opts.responsiveCollapse) return true;
     const tree = rootGrid || this.layoutState?.rootGrid;
     if (!tree) return false;
     const all = listAllGroupsInTree(tree);
@@ -447,10 +446,9 @@ export class RedDokiaStore {
   }
 
   public isRightEdgeBarEnabled(
-    opts: RedDokiaOptions = this.options,
+    _opts: RedDokiaOptions = this.options,
     rootGrid?: LayoutNode
   ): boolean {
-    if (opts.responsiveCollapse) return true;
     const tree = rootGrid || this.layoutState?.rootGrid;
     if (!tree) return false;
     const all = listAllGroupsInTree(tree);
@@ -979,8 +977,8 @@ export class RedDokiaStore {
     this.recordMru(this.getActiveViewId());
     this.persistStateIfNeeded(next);
 
-    this.options.onLayoutChange?.(next);
     this.notify();
+    this.options.onLayoutChange?.(next);
   }
 
   public setPopoutWindows(
@@ -1433,52 +1431,59 @@ export class RedDokiaStore {
           sourceGroupId,
           direction
         );
-        if (!dupResult) return;
-        const dupSpec: RedDokiaViewSchema =
-          typeof dupResult === 'string'
-            ? {
-                ...(soleSpec || {
+        if (dupResult === null) return;
+        if (dupResult) {
+          const dupSpec: RedDokiaViewSchema =
+            typeof dupResult === 'string'
+              ? {
+                  ...(soleSpec || {
+                    id: dupResult,
+                    title: dupResult,
+                  }),
                   id: dupResult,
-                  title: dupResult,
-                }),
-                id: dupResult,
-                templateId: soleSpec?.templateId || soleViewId,
-              }
-            : dupResult;
-        this.dynamicRegisteredSpecs.set(dupSpec.id, dupSpec);
-        this.setLayoutState((prev) => {
-          const docked = dockViewToTargetInTree(
-            prev.rootGrid,
-            dupSpec.id,
-            sourceGroupId,
-            zone,
-            dupSpec.defaultRole || soleSpec?.defaultRole || 'document',
-            this.getFallbackTreeFactory()
-          );
-          return {
-            ...prev,
-            activeGroupId: docked.activeGroupId,
-            maximizedGroupId: null,
-            rootGrid: docked.rootGrid,
-            runtimeViews: {
-              ...(prev.runtimeViews || {}),
-              [dupSpec.id]: {
-                templateId:
-                  dupSpec.templateId || soleSpec?.templateId || soleViewId,
-                title: dupSpec.title,
-                icon: dupSpec.icon,
-                badge: dupSpec.badge,
-                closable: dupSpec.closable,
-                dirty: dupSpec.dirty,
-                pinned: dupSpec.pinned,
-                renamable: dupSpec.renamable,
-                preview: dupSpec.preview,
-                params: dupSpec.params,
+                  templateId: soleSpec?.templateId || soleViewId,
+                }
+              : {
+                  ...(soleSpec || {}),
+                  ...dupResult,
+                  templateId:
+                    dupResult.templateId || soleSpec?.templateId || soleViewId,
+                };
+          this.dynamicRegisteredSpecs.set(dupSpec.id, dupSpec);
+          this.setLayoutState((prev) => {
+            const docked = dockViewToTargetInTree(
+              prev.rootGrid,
+              dupSpec.id,
+              sourceGroupId,
+              zone,
+              dupSpec.defaultRole || soleSpec?.defaultRole || 'document',
+              this.getFallbackTreeFactory()
+            );
+            return {
+              ...prev,
+              activeGroupId: docked.activeGroupId,
+              maximizedGroupId: null,
+              rootGrid: docked.rootGrid,
+              runtimeViews: {
+                ...(prev.runtimeViews || {}),
+                [dupSpec.id]: {
+                  templateId:
+                    dupSpec.templateId || soleSpec?.templateId || soleViewId,
+                  title: dupSpec.title,
+                  icon: dupSpec.icon,
+                  badge: dupSpec.badge,
+                  closable: dupSpec.closable,
+                  dirty: dupSpec.dirty,
+                  pinned: dupSpec.pinned,
+                  renamable: dupSpec.renamable,
+                  preview: dupSpec.preview,
+                  params: dupSpec.params,
+                },
               },
-            },
-          };
-        });
-        return;
+            };
+          });
+          return;
+        }
       }
 
       if (!soleSpec) return;
@@ -2557,8 +2562,18 @@ export class RedDokiaStore {
         const activeId = this.getActiveViewId();
         if (!activeId) return false;
         const geom = this.solveGeometry();
+        const filteredRects: Record<string, (typeof geom.groupRects)[string]> =
+          {};
+        for (const [gid, gRect] of Object.entries(geom.groupRects)) {
+          if (
+            gid === this.layoutState.activeGroupId ||
+            (!gRect.node.locked && !gRect.node.edgeBar && !gRect.node.drawer)
+          ) {
+            filteredRects[gid] = gRect;
+          }
+        }
         const nextGrpId = findAdjacentGroupId(
-          geom.groupRects,
+          filteredRects,
           this.layoutState.activeGroupId,
           direction
         );

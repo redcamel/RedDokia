@@ -69,17 +69,8 @@ export function buildTabContextMenuItems(
   const allGroups = store.getAllGroups();
   const gridGroup = allGroups.find((g) => g.id === groupId) || null;
   const edgeSlot = gridGroup?.edgeSlot;
-  const isEdgeBarManaged = Boolean(
-    edgeSlot &&
-      ((edgeSlot.startsWith('left') && store.layoutState.edgeBars.left) ||
-        (edgeSlot.startsWith('right') && store.layoutState.edgeBars.right))
-  );
-  const isGroupLocked = Boolean(
-    gridGroup?.locked ||
-      gridGroup?.edgeBar ||
-      gridGroup?.drawer ||
-      isEdgeBarManaged
-  );
+  const isEdgeBarManaged = Boolean(gridGroup?.edgeBar || gridGroup?.drawer);
+  const isGroupLocked = Boolean(gridGroup?.locked || isEdgeBarManaged);
   const groupViewsCount = floatingHost
     ? floatingHost.views.length
     : gridGroup
@@ -87,7 +78,7 @@ export function buildTabContextMenuItems(
       : 1;
   const isClosable =
     !targetViewSpec?.pinned &&
-    (isEdgeBarManaged || gridGroup?.edgeBar || gridGroup?.drawer
+    (isEdgeBarManaged
       ? targetViewSpec?.closable === true
       : targetViewSpec?.closable !== false);
   const isDrawerMode = edgeSlot
