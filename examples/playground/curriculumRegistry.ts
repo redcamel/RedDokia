@@ -377,14 +377,14 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'EdgeBar Sidebars & Slide-Over Overlay Drawers',
     },
     summary: {
-      ko: 'edgeBar: true — layoutSchema에서 해당 사이드에 고정 아이콘 레일(EdgeBar)을 활성화합니다.\ndrawer: true — 중앙 에디터 폭을 줄이지 않고 위로 부드럽게 덮는 오버레이 서랍(Slide-Over Drawer)으로 동작합니다.',
-      en: 'edgeBar: true — Enables the persistent peripheral EdgeBar icon rail directly in layoutSchema.\ndrawer: true — Turns the group into a slide-over overlay drawer without shrinking the center stage.',
+      ko: "leftEdgeBar / rightEdgeBar — 좌·우 외곽 아이콘 레일(EdgeBar)에 고정할 뷰 목록을 선언합니다.\ndrawer: true — 중앙 에디터 폭을 줄이지 않고 위로 부드럽게 덮는 오버레이 서랍(Slide-Over Drawer)으로 동작합니다.",
+      en: "leftEdgeBar / rightEdgeBar — Explicitly declares tool views pinned to the left and right peripheral EdgeBar rails.\ndrawer: true — Turns the slot into a slide-over overlay drawer without shrinking the center stage.",
     },
     apiTags: [
-      'edgeBar: true',
+      'leftEdgeBar',
+      'rightEdgeBar',
       'drawer: true',
       'toggleEdgeSlot()',
-      'toggleEdgeSlotDrawer()',
     ],
     keywords: [
       'edgeslot',

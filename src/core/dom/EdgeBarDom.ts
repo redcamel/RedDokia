@@ -116,8 +116,10 @@ export class EdgeBarDom {
     );
 
     if (groupNode && groupNode.views.length > 0) {
+      const allowedEdgeViews = groupNode.edgeBarViews;
       for (let i = 0; i < groupNode.views.length; i++) {
         const vid = groupNode.views[i];
+        if (allowedEdgeViews && !allowedEdgeViews.includes(vid)) continue;
         const v = viewsMap.get(vid);
         if (!v) continue;
 

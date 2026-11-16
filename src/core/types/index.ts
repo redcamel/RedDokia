@@ -200,6 +200,12 @@ export interface GroupNode {
   edgeBar?: boolean;
 
   /**
+   * Explicit list of view IDs pinned to the peripheral `EdgeBar` rail for this slot (prevents ad-hoc dragged tabs from polluting the rail).
+   * @ko 이 슬롯의 외곽 `EdgeBar` 레일에 고정 표시할 뷰 ID 목록 (지정 시 일반 탭이 드래그 유입되어도 레일에 추가되지 않음).
+   */
+  edgeBarViews?: string[];
+
+  /**
    * Configures this edge group as a slide-over overlay drawer (`true` also enables `edgeBar`).
    * @ko 이 외곽 그룹을 중앙 영역을 가리지 않는 슬라이드 오버 서랍(Drawer) 모드로 동작시킬지 여부 (`true` 시 `edgeBar`도 자동 활성화).
    */
@@ -410,6 +416,12 @@ export interface RedDokiaGroupSchema {
   edgeBar?: boolean;
 
   /**
+   * Explicit list of view IDs pinned to the peripheral `EdgeBar` rail for this slot (prevents ad-hoc dragged tabs from polluting the rail).
+   * @ko 이 슬롯의 외곽 `EdgeBar` 레일에 고정 표시할 뷰 ID 목록 (지정 시 일반 탭이 드래그 유입되어도 레일에 추가되지 않음).
+   */
+  edgeBarViews?: string[];
+
+  /**
    * Configures this edge group as a slide-over overlay drawer (`true` also enables `edgeBar`).
    * @ko 이 외곽 그룹을 중앙 영역을 가리지 않는 슬라이드 오버 서랍(Drawer) 모드로 동작시킬지 여부 (`true` 시 `edgeBar`도 자동 활성화).
    */
@@ -595,6 +607,30 @@ export interface RedDokiaZoneLayoutShorthand {
    * @ko 하단 도구 패널(`edgeSlot: 'bottom'`)에 배치할 뷰 ID 배열, 그룹 옵션 객체, 또는 분할 구조.
    */
   bottom?: RedDokiaZoneValue;
+
+  /**
+   * Tool views pinned to the primary left peripheral `EdgeBar` rail (`edgeSlot: 'left-top'`).
+   * @ko 좌측 상단 외곽 `EdgeBar` 아이콘 레일(`edgeSlot: 'left-top'`)에 고정 등록할 뷰 ID 배열 또는 그룹 옵션 객체.
+   */
+  leftEdgeBar?: RedDokiaZoneValue;
+
+  /**
+   * Tool views pinned to the secondary lower-left peripheral `EdgeBar` rail (`edgeSlot: 'left-bottom'`).
+   * @ko 좌측 하단 외곽 `EdgeBar` 아이콘 레일(`edgeSlot: 'left-bottom'`)에 고정 등록할 뷰 ID 배열 또는 그룹 옵션 객체.
+   */
+  leftBottomEdgeBar?: RedDokiaZoneValue;
+
+  /**
+   * Tool views pinned to the primary right peripheral `EdgeBar` rail (`edgeSlot: 'right-top'`).
+   * @ko 우측 상단 외곽 `EdgeBar` 아이콘 레일(`edgeSlot: 'right-top'`)에 고정 등록할 뷰 ID 배열 또는 그룹 옵션 객체.
+   */
+  rightEdgeBar?: RedDokiaZoneValue;
+
+  /**
+   * Tool views pinned to the secondary lower-right peripheral `EdgeBar` rail (`edgeSlot: 'right-bottom'`).
+   * @ko 우측 하단 외곽 `EdgeBar` 아이콘 레일(`edgeSlot: 'right-bottom'`)에 고정 등록할 뷰 ID 배열 또는 그룹 옵션 객체.
+   */
+  rightBottomEdgeBar?: RedDokiaZoneValue;
 }
 
 /**

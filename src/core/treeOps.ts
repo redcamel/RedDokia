@@ -41,6 +41,58 @@ function extractZoneExplicitSize(
   return spec.size;
 }
 
+function extractZoneViews(spec: RedDokiaZoneValue | undefined): string[] {
+  if (!spec) return [];
+  if (Array.isArray(spec)) return spec.slice();
+  if ('views' in spec && Array.isArray(spec.views)) return spec.views.slice();
+  return [];
+}
+
+function mergeZoneAndEdgeBarSpec(
+  zoneSpec: RedDokiaZoneValue | undefined,
+  edgeBarSpec: RedDokiaZoneValue | undefined
+): RedDokiaZoneValue | undefined {
+  if (!edgeBarSpec) return zoneSpec;
+  const edgeViews = extractZoneViews(edgeBarSpec);
+  const edgeObj = Array.isArray(edgeBarSpec)
+    ? { views: edgeViews }
+    : (edgeBarSpec as RedDokiaGroupSchema);
+
+  if (!zoneSpec) {
+    return {
+      ...edgeObj,
+      views: edgeViews,
+      edgeBar: true,
+      edgeBarViews: edgeViews,
+    };
+  }
+
+  if (!Array.isArray(zoneSpec) && 'children' in zoneSpec) {
+    return zoneSpec;
+  }
+
+  const zoneViews = extractZoneViews(zoneSpec);
+  const zoneObj = Array.isArray(zoneSpec)
+    ? { views: zoneViews }
+    : (zoneSpec as RedDokiaGroupSchema);
+
+  const mergedViews = zoneViews.slice();
+  for (let i = 0; i < edgeViews.length; i++) {
+    if (!mergedViews.includes(edgeViews[i])) {
+      mergedViews.push(edgeViews[i]);
+    }
+  }
+
+  return {
+    ...edgeObj,
+    ...zoneObj,
+    views: mergedViews,
+    edgeBar: true,
+    edgeBarViews: edgeViews,
+    drawer: zoneObj.drawer ?? edgeObj.drawer,
+  };
+}
+
 function buildZoneNodeSchema(
   spec: RedDokiaZoneValue | undefined,
   defaults: {
@@ -107,12 +159,23 @@ function buildZoneNodeSchema(
 export function expandZoneLayoutShorthand(
   zone: RedDokiaZoneLayoutShorthand
 ): RedDokiaSplitSchema {
-  const hasLeftTop = hasZoneValueContent(zone.left);
-  const hasLeftBottom = hasZoneValueContent(zone.leftBottom);
+  const leftSpec = mergeZoneAndEdgeBarSpec(zone.left, zone.leftEdgeBar);
+  const leftBottomSpec = mergeZoneAndEdgeBarSpec(
+    zone.leftBottom,
+    zone.leftBottomEdgeBar
+  );
+  const rightSpec = mergeZoneAndEdgeBarSpec(zone.right, zone.rightEdgeBar);
+  const rightBottomSpec = mergeZoneAndEdgeBarSpec(
+    zone.rightBottom,
+    zone.rightBottomEdgeBar
+  );
+
+  const hasLeftTop = hasZoneValueContent(leftSpec);
+  const hasLeftBottom = hasZoneValueContent(leftBottomSpec);
   const hasLeft = hasLeftTop || hasLeftBottom;
 
-  const hasRightTop = hasZoneValueContent(zone.right);
-  const hasRightBottom = hasZoneValueContent(zone.rightBottom);
+  const hasRightTop = hasZoneValueContent(rightSpec);
+  const hasRightBottom = hasZoneValueContent(rightBottomSpec);
   const hasRight = hasRightTop || hasRightBottom;
 
   const hasBottom = hasZoneValueContent(zone.bottom);
@@ -120,11 +183,11 @@ export function expandZoneLayoutShorthand(
   const omitCenter = zone.center === undefined && hasAnyEdgeZone;
 
   const explicitLeftSize =
-    extractZoneExplicitSize(zone.left) ??
-    extractZoneExplicitSize(zone.leftBottom);
+    extractZoneExplicitSize(leftSpec) ??
+    extractZoneExplicitSize(leftBottomSpec);
   const explicitRightSize =
-    extractZoneExplicitSize(zone.right) ??
-    extractZoneExplicitSize(zone.rightBottom);
+    extractZoneExplicitSize(rightSpec) ??
+    extractZoneExplicitSize(rightBottomSpec);
 
   const leftSize = hasLeft
     ? (explicitLeftSize ?? (omitCenter ? 500 : 240))
@@ -146,13 +209,13 @@ export function expandZoneLayoutShorthand(
         size: leftSize,
         minSize: 120,
         children: [
-          buildZoneNodeSchema(zone.left, {
+          buildZoneNodeSchema(leftSpec, {
             id: 'group-left-top',
             role: 'tool',
             edgeSlot: 'left-top',
             size: 500,
           }),
-          buildZoneNodeSchema(zone.leftBottom, {
+          buildZoneNodeSchema(leftBottomSpec, {
             id: 'group-left-bottom',
             role: 'tool',
             edgeSlot: 'left-bottom',
@@ -162,7 +225,7 @@ export function expandZoneLayoutShorthand(
       });
     } else if (hasLeftTop) {
       rootChildren.push(
-        buildZoneNodeSchema(zone.left, {
+        buildZoneNodeSchema(leftSpec, {
           id: 'group-left-top',
           role: 'tool',
           edgeSlot: 'left-top',
@@ -172,7 +235,7 @@ export function expandZoneLayoutShorthand(
       );
     } else {
       rootChildren.push(
-        buildZoneNodeSchema(zone.leftBottom, {
+        buildZoneNodeSchema(leftBottomSpec, {
           id: 'group-left-bottom',
           role: 'tool',
           edgeSlot: 'left-bottom',
@@ -231,13 +294,13 @@ export function expandZoneLayoutShorthand(
         size: rightSize,
         minSize: 120,
         children: [
-          buildZoneNodeSchema(zone.right, {
+          buildZoneNodeSchema(rightSpec, {
             id: 'group-right-top',
             role: 'tool',
             edgeSlot: 'right-top',
             size: 500,
           }),
-          buildZoneNodeSchema(zone.rightBottom, {
+          buildZoneNodeSchema(rightBottomSpec, {
             id: 'group-right-bottom',
             role: 'tool',
             edgeSlot: 'right-bottom',
@@ -247,7 +310,7 @@ export function expandZoneLayoutShorthand(
       });
     } else if (hasRightTop) {
       rootChildren.push(
-        buildZoneNodeSchema(zone.right, {
+        buildZoneNodeSchema(rightSpec, {
           id: 'group-right-top',
           role: 'tool',
           edgeSlot: 'right-top',
@@ -257,7 +320,7 @@ export function expandZoneLayoutShorthand(
       );
     } else {
       rootChildren.push(
-        buildZoneNodeSchema(zone.rightBottom, {
+        buildZoneNodeSchema(rightBottomSpec, {
           id: 'group-right-bottom',
           role: 'tool',
           edgeSlot: 'right-bottom',
@@ -398,6 +461,9 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
       emptyBehavior: g.emptyBehavior ?? (isCenterRoot ? 'keep' : 'prune'),
       edgeSlot: g.edgeSlot,
       edgeBar: g.edgeBar || g.drawer || undefined,
+      edgeBarViews: Array.isArray(g.edgeBarViews)
+        ? g.edgeBarViews.slice()
+        : undefined,
       drawer: g.drawer || undefined,
       constraints: g.constraints || {
         minSize: g.minSize ?? (isCenterRoot ? 180 : 120),
@@ -567,6 +633,7 @@ export function cloneLayoutTree<T extends LayoutNode>(node: T): T {
     return {
       ...node,
       constraints: node.constraints ? { ...node.constraints } : undefined,
+      edgeBarViews: node.edgeBarViews ? node.edgeBarViews.slice() : undefined,
       views: node.views.slice()
     } as T;
   }
