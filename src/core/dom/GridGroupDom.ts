@@ -347,7 +347,7 @@ export class GridGroupDom {
       tabDiv.setAttribute('aria-selected', String(isActive));
       tabDiv.setAttribute('aria-controls', `rd-tabpanel-${vid}`);
       tabDiv.id = `rd-tab-${groupId}-${vid}`;
-      tabDiv.tabIndex = isActive ? 0 : -1;
+      tabDiv.tabIndex = isSingleEdgeBarTitle ? -1 : isActive ? 0 : -1;
       tabDiv.setAttribute('data-tab-view-id', vid);
       tabDiv.className = [
         'rd-tab',

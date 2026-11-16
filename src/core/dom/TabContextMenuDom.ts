@@ -91,229 +91,62 @@ export function buildTabContextMenuItems(
 
   const items: ContextMenuActionItem[] = [];
 
-  if (targetViewSpec?.preview) {
-    items.push({
-      id: 'keep-open-preview',
-      label: localeStrings.keepOpenPreview,
-      shortcut: 'DblClick',
-      icon: 'CheckCircle2',
-      onClick: () => {
-        store.contextMenu = null;
-        store.controller.promotePreviewView(viewId);
-        closeMenu();
-      },
-    });
-  }
-
-  if (targetViewSpec?.renamable) {
-    items.push({
-      id: 'rename-tab',
-      label: localeStrings.renameTab,
-      icon: 'Pencil',
-      onClick: () => {
-        store.contextMenu = null;
-        store.renamingTab = {
-          groupId,
-          viewId,
-          value: targetViewSpec?.title || viewId,
-        };
-        closeMenu();
-      },
-    });
-  }
-
-  items.push({
-    id: 'toggle-pin',
-    label: targetViewSpec?.pinned
-      ? localeStrings.unpinTab
-      : localeStrings.pinTab,
-    icon: targetViewSpec?.pinned ? 'PinOff' : 'Pin',
-    onClick: () => {
-      store.contextMenu = null;
-      store.controller.togglePinView(viewId);
-      closeMenu();
-    },
-  });
-
-  if (isClosable) {
-    items.push({
-      id: 'close-tab',
-      label: localeStrings.closeTab,
-      shortcut: 'Del',
-      icon: 'X',
-      danger: true,
-      onClick: () => {
-        store.contextMenu = null;
-        store.requestCloseView(viewId);
-        closeMenu();
-      },
-    });
-  }
-
-  if (!isFloatingContext) {
-    items.push(
-      {
-        id: 'close-others',
-        label: localeStrings.closeOtherTabs,
-        icon: 'XCircle',
-        dividerBefore: true,
+  if (isEdgeBarManaged) {
+    if (targetViewSpec?.renamable) {
+      items.push({
+        id: 'rename-tab',
+        label: localeStrings.renameTab,
+        icon: 'Pencil',
         onClick: () => {
           store.contextMenu = null;
-          store.controller.closeOtherViews(groupId, viewId);
+          store.renamingTab = {
+            groupId,
+            viewId,
+            value: targetViewSpec?.title || viewId,
+          };
           closeMenu();
         },
-      },
-      {
-        id: 'close-right',
-        label: localeStrings.closeTabsToRight,
-        icon: 'ArrowRightToLine',
-        onClick: () => {
-          store.contextMenu = null;
-          store.controller.closeViewsToRight(groupId, viewId);
-          closeMenu();
-        },
-      },
-      {
-        id: 'close-saved',
-        label: localeStrings.closeSavedTabs,
-        icon: 'CheckCircle2',
-        onClick: () => {
-          store.contextMenu = null;
-          store.controller.closeSavedViews(groupId);
-          closeMenu();
-        },
-      },
-      {
-        id: 'close-all',
-        label: localeStrings.closeAllTabs,
-        icon: 'Trash2',
+      });
+    }
+
+    if (isClosable) {
+      items.push({
+        id: 'close-tab',
+        label: localeStrings.closeTab,
+        shortcut: 'Del',
+        icon: 'X',
         danger: true,
         onClick: () => {
           store.contextMenu = null;
-          store.controller.closeAllViews(groupId);
-          closeMenu();
-        },
-      }
-    );
-  }
-
-  if (!isFloatingContext && !isGroupLocked) {
-    items.push(
-      {
-        id: 'split-right',
-        label: localeStrings.splitRightMove,
-        icon: 'Columns',
-        dividerBefore: true,
-        onClick: () => {
-          store.contextMenu = null;
-          store.splitGroupWithOptionalDuplicate(groupId, viewId, 'right');
-          closeMenu();
-        },
-      },
-      {
-        id: 'split-down',
-        label: localeStrings.splitDownMove,
-        icon: 'Rows',
-        onClick: () => {
-          store.contextMenu = null;
-          store.splitGroupWithOptionalDuplicate(groupId, viewId, 'bottom');
-          closeMenu();
-        },
-      }
-    );
-  }
-
-  if (isFloatingContext) {
-    items.push({
-      id: 'redock-view',
-      label: localeStrings.redockToGrid,
-      shortcut: 'Dock',
-      icon: 'Layout',
-      dividerBefore: true,
-      onClick: () => {
-        store.contextMenu = null;
-        store.redockFloatingView(viewId);
-        closeMenu();
-      },
-    });
-    if (groupViewsCount > 1 && floatingHost) {
-      items.push({
-        id: 'redock-group',
-        label:
-          localeStrings.redockGroupToGrid || '그룹 전체 그리드로 복귀 (Re-dock All)',
-        shortcut: 'Dock All',
-        icon: 'Layers',
-        onClick: () => {
-          store.contextMenu = null;
-          store.redockFloatingGroup(floatingHost.id);
+          store.requestCloseView(viewId);
           closeMenu();
         },
       });
     }
-  } else {
-    items.push({
-      id: 'float-view',
-      label: localeStrings.floatWindow,
-      shortcut: 'Alt+Drag',
-      icon: 'AppWindow',
-      dividerBefore: true,
-      onClick: () => {
-        store.contextMenu = null;
-        store.floatView(viewId);
-        closeMenu();
-      },
-    });
-    if (!isGroupLocked && groupViewsCount > 1) {
+
+    if (edgeSlot) {
       items.push({
-        id: 'float-group',
-        label:
-          localeStrings.floatGroupWindow ||
-          '그룹 전체 플로팅 분리 (Float Group)',
-        shortcut: 'Group',
+        id: 'toggle-drawer-mode',
+        label: isDrawerMode
+          ? localeStrings.switchToDockedMode || '그리드 고정 도킹 모드로 전환'
+          : localeStrings.switchToDrawerMode ||
+            'Slide-Over 드로어 모드로 전환',
         icon: 'Layers',
+        dividerBefore: items.length > 0,
         onClick: () => {
           store.contextMenu = null;
-          store.floatGroup(groupId);
+          store.toggleEdgeSlotDrawerMode(edgeSlot);
           closeMenu();
         },
       });
     }
-  }
 
-  items.push({
-    id: 'popout-view',
-    label: localeStrings.popoutWindow,
-    shortcut: 'Pop-out',
-    icon: 'ExternalLink',
-    onClick: () => {
-      store.contextMenu = null;
-      store.popoutView(viewId);
-      closeMenu();
-    },
-  });
-
-  if ((!isGroupLocked || isFloatingContext) && groupViewsCount > 1) {
-    items.push({
-      id: 'popout-group',
-      label:
-        localeStrings.popoutGroupWindow || '그룹 전체 새 창 분리 (Pop-out Group)',
-      shortcut: 'Pop-out All',
-      icon: 'ExternalLink',
-      onClick: () => {
-        store.contextMenu = null;
-        store.popoutGroup(floatingHost ? floatingHost.id : groupId);
-        closeMenu();
-      },
-    });
-  }
-
-  if (!isFloatingContext) {
     items.push(
       {
         id: 'maximize-group',
         label: localeStrings.maximizeRestoreGroup,
         icon: 'Maximize2',
-        dividerBefore: true,
+        dividerBefore: !edgeSlot && items.length > 0,
         onClick: () => {
           store.contextMenu = null;
           store.toggleMaximizeGroup(groupId);
@@ -321,33 +154,277 @@ export function buildTabContextMenuItems(
         },
       },
       {
-        id: 'lock-group',
-        label: isGroupLocked
-          ? localeStrings.unlockGroup || '그룹 잠금 해제'
-          : localeStrings.lockGroup || '그룹 레이아웃 잠금',
-        icon: isGroupLocked ? 'Unlock' : 'Lock',
+        id: 'collapse-panel',
+        label: localeStrings.collapsePanelTooltip || '패널 접기',
+        icon: 'Minus',
         onClick: () => {
           store.contextMenu = null;
-          store.controller.toggleGroupLock(groupId);
+          store.controller.toggleGroupCollapse(groupId);
           closeMenu();
         },
       }
     );
-
-    if (edgeSlot) {
+  } else {
+    if (targetViewSpec?.preview) {
       items.push({
-        id: 'toggle-drawer-mode',
-        label: isDrawerMode
-          ? localeStrings.switchToDockedMode || '고정 그리드 모드로 전환'
-          : localeStrings.switchToDrawerMode ||
-            '슬라이드 오버 드로어 모드로 전환',
-        icon: 'Layers',
+        id: 'keep-open-preview',
+        label: localeStrings.keepOpenPreview,
+        shortcut: 'DblClick',
+        icon: 'CheckCircle2',
         onClick: () => {
           store.contextMenu = null;
-          store.toggleEdgeSlotDrawerMode(edgeSlot);
+          store.controller.promotePreviewView(viewId);
           closeMenu();
         },
       });
+    }
+
+    if (targetViewSpec?.renamable) {
+      items.push({
+        id: 'rename-tab',
+        label: localeStrings.renameTab,
+        icon: 'Pencil',
+        onClick: () => {
+          store.contextMenu = null;
+          store.renamingTab = {
+            groupId,
+            viewId,
+            value: targetViewSpec?.title || viewId,
+          };
+          closeMenu();
+        },
+      });
+    }
+
+    items.push({
+      id: 'toggle-pin',
+      label: targetViewSpec?.pinned
+        ? localeStrings.unpinTab
+        : localeStrings.pinTab,
+      icon: targetViewSpec?.pinned ? 'PinOff' : 'Pin',
+      onClick: () => {
+        store.contextMenu = null;
+        store.controller.togglePinView(viewId);
+        closeMenu();
+      },
+    });
+
+    if (isClosable) {
+      items.push({
+        id: 'close-tab',
+        label: localeStrings.closeTab,
+        shortcut: 'Del',
+        icon: 'X',
+        danger: true,
+        onClick: () => {
+          store.contextMenu = null;
+          store.requestCloseView(viewId);
+          closeMenu();
+        },
+      });
+    }
+
+    if (!isFloatingContext) {
+      items.push(
+        {
+          id: 'close-others',
+          label: localeStrings.closeOtherTabs,
+          icon: 'XCircle',
+          dividerBefore: true,
+          onClick: () => {
+            store.contextMenu = null;
+            store.controller.closeOtherViews(groupId, viewId);
+            closeMenu();
+          },
+        },
+        {
+          id: 'close-right',
+          label: localeStrings.closeTabsToRight,
+          icon: 'ArrowRightToLine',
+          onClick: () => {
+            store.contextMenu = null;
+            store.controller.closeViewsToRight(groupId, viewId);
+            closeMenu();
+          },
+        },
+        {
+          id: 'close-saved',
+          label: localeStrings.closeSavedTabs,
+          icon: 'CheckCircle2',
+          onClick: () => {
+            store.contextMenu = null;
+            store.controller.closeSavedViews(groupId);
+            closeMenu();
+          },
+        },
+        {
+          id: 'close-all',
+          label: localeStrings.closeAllTabs,
+          icon: 'Trash2',
+          danger: true,
+          onClick: () => {
+            store.contextMenu = null;
+            store.controller.closeAllViews(groupId);
+            closeMenu();
+          },
+        }
+      );
+    }
+
+    if (!isFloatingContext && !isGroupLocked) {
+      items.push(
+        {
+          id: 'split-right',
+          label: localeStrings.splitRightMove,
+          icon: 'Columns',
+          dividerBefore: true,
+          onClick: () => {
+            store.contextMenu = null;
+            store.splitGroupWithOptionalDuplicate(groupId, viewId, 'right');
+            closeMenu();
+          },
+        },
+        {
+          id: 'split-down',
+          label: localeStrings.splitDownMove,
+          icon: 'Rows',
+          onClick: () => {
+            store.contextMenu = null;
+            store.splitGroupWithOptionalDuplicate(groupId, viewId, 'bottom');
+            closeMenu();
+          },
+        }
+      );
+    }
+
+    if (isFloatingContext) {
+      items.push({
+        id: 'redock-view',
+        label: localeStrings.redockToGrid,
+        shortcut: 'Dock',
+        icon: 'Layout',
+        dividerBefore: true,
+        onClick: () => {
+          store.contextMenu = null;
+          store.redockFloatingView(viewId);
+          closeMenu();
+        },
+      });
+      if (groupViewsCount > 1 && floatingHost) {
+        items.push({
+          id: 'redock-group',
+          label:
+            localeStrings.redockGroupToGrid ||
+            '그룹 전체 그리드로 복귀 (Re-dock All)',
+          shortcut: 'Dock All',
+          icon: 'Layers',
+          onClick: () => {
+            store.contextMenu = null;
+            store.redockFloatingGroup(floatingHost.id);
+            closeMenu();
+          },
+        });
+      }
+    } else {
+      items.push({
+        id: 'float-view',
+        label: localeStrings.floatWindow,
+        shortcut: 'Alt+Drag',
+        icon: 'AppWindow',
+        dividerBefore: true,
+        onClick: () => {
+          store.contextMenu = null;
+          store.floatView(viewId);
+          closeMenu();
+        },
+      });
+      if (!isGroupLocked && groupViewsCount > 1) {
+        items.push({
+          id: 'float-group',
+          label:
+            localeStrings.floatGroupWindow ||
+            '그룹 전체 플로팅 분리 (Float Group)',
+          shortcut: 'Group',
+          icon: 'Layers',
+          onClick: () => {
+            store.contextMenu = null;
+            store.floatGroup(groupId);
+            closeMenu();
+          },
+        });
+      }
+    }
+
+    items.push({
+      id: 'popout-view',
+      label: localeStrings.popoutWindow,
+      shortcut: 'Pop-out',
+      icon: 'ExternalLink',
+      onClick: () => {
+        store.contextMenu = null;
+        store.popoutView(viewId);
+        closeMenu();
+      },
+    });
+
+    if ((!isGroupLocked || isFloatingContext) && groupViewsCount > 1) {
+      items.push({
+        id: 'popout-group',
+        label:
+          localeStrings.popoutGroupWindow ||
+          '그룹 전체 새 창 분리 (Pop-out Group)',
+        shortcut: 'Pop-out All',
+        icon: 'ExternalLink',
+        onClick: () => {
+          store.contextMenu = null;
+          store.popoutGroup(floatingHost ? floatingHost.id : groupId);
+          closeMenu();
+        },
+      });
+    }
+
+    if (!isFloatingContext) {
+      items.push(
+        {
+          id: 'maximize-group',
+          label: localeStrings.maximizeRestoreGroup,
+          icon: 'Maximize2',
+          dividerBefore: true,
+          onClick: () => {
+            store.contextMenu = null;
+            store.toggleMaximizeGroup(groupId);
+            closeMenu();
+          },
+        },
+        {
+          id: 'lock-group',
+          label: isGroupLocked
+            ? localeStrings.unlockGroup || '그룹 잠금 해제'
+            : localeStrings.lockGroup || '그룹 레이아웃 잠금',
+          icon: isGroupLocked ? 'Unlock' : 'Lock',
+          onClick: () => {
+            store.contextMenu = null;
+            store.controller.toggleGroupLock(groupId);
+            closeMenu();
+          },
+        }
+      );
+
+      if (edgeSlot) {
+        items.push({
+          id: 'toggle-drawer-mode',
+          label: isDrawerMode
+            ? localeStrings.switchToDockedMode || '고정 그리드 모드로 전환'
+            : localeStrings.switchToDrawerMode ||
+              '슬라이드 오버 드로어 모드로 전환',
+          icon: 'Layers',
+          onClick: () => {
+            store.contextMenu = null;
+            store.toggleEdgeSlotDrawerMode(edgeSlot);
+            closeMenu();
+          },
+        });
+      }
     }
   }
 

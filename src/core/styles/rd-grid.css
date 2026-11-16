@@ -548,6 +548,7 @@ body[data-reddokia-dragging='true'] canvas {
   height: 28px;
   padding: 0 4px;
   border: none !important;
+  outline: none !important;
   border-radius: 0;
   background-color: transparent !important;
   color: var(--rd-text-main);
