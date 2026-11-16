@@ -23,14 +23,14 @@
     <button
       type="button"
       onclick={() =>
-        controller.floatGroup('right', {
+        controller.floatGroup('rightTopEdgeBar', {
           left: 110,
           top: 80,
           width: 320,
           height: 220,
         })}
     >
-      floatGroup('right')
+      floatGroup('rightTopEdgeBar')
     </button>
   </div>
 

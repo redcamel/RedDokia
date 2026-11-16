@@ -4,11 +4,11 @@ export default function InspectorPanel() {
       <h3>Inspector</h3>
       <ul>
         <li>
-          Slot: <code>right</code>
+          Slot: <code>rightTopEdgeBar</code>
         </li>
         <li>
           Configured via{' '}
-          <code>{`right: { views: ['inspector'], size: 220 }`}</code>
+          <code>{`rightTopEdgeBar: { views: ['inspector'], size: 220 }`}</code>
         </li>
       </ul>
     </div>

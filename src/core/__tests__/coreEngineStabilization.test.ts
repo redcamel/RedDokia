@@ -124,7 +124,7 @@ describe('Stage 1: Single Core Engine Stabilization (C-01 ~ C-05)', () => {
           {
             type: 'group',
             id: 'grp_center',
-            centerStage: true,
+            contentsStage: true,
             size: 740,
             views: ['editor'],
             activeViewId: 'editor',
@@ -209,7 +209,7 @@ describe('Stage 1: Single Core Engine Stabilization (C-01 ~ C-05)', () => {
           {
             id: 'qs-left',
             size: 620,
-            centerStage: true,
+            contentsStage: true,
             views: ['qs-welcome'],
             activeViewId: 'qs-welcome',
           },

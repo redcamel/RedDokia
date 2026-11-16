@@ -8,7 +8,7 @@
   <h3>Monitor B</h3>
   <ul>
     <li>
-      Included when <code>popoutGroup('right')</code> launches a multi-tab OS
+      Included when <code>popoutGroup('rightTopEdgeBar')</code> launches a multi-tab OS
       popout window
     </li>
   </ul>

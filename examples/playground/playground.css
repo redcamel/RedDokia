@@ -1257,8 +1257,8 @@ button:disabled,
 }
 
 /* Default typography & element styles inside tutorial stage (.pg-stage-viewport / .rd-view-host / .rd-workbench__view-frame) */
-:where(.rd-view-host, .rd-workbench__view-frame, .rd-empty-center) h3,
-:where(.rd-view-host, .rd-workbench__view-frame, .rd-empty-center) h4 {
+:where(.rd-view-host, .rd-workbench__view-frame, .rd-empty-contents) h3,
+:where(.rd-view-host, .rd-workbench__view-frame, .rd-empty-contents) h4 {
   margin: 0 0 10px 0;
   font-size: 16px;
   font-weight: 700;
@@ -1267,18 +1267,18 @@ button:disabled,
   color: var(--rd-text-main);
 }
 
-:where(.rd-view-host, .rd-workbench__view-frame, .rd-empty-center) p {
+:where(.rd-view-host, .rd-workbench__view-frame, .rd-empty-contents) p {
   margin: 0 0 10px 0;
   font-size: 13.5px;
   line-height: 1.6;
   color: var(--rd-text-muted);
 }
 
-:where(.rd-view-host, .rd-workbench__view-frame, .rd-empty-center) p:last-child {
+:where(.rd-view-host, .rd-workbench__view-frame, .rd-empty-contents) p:last-child {
   margin-bottom: 0;
 }
 
-:where(.rd-view-host, .rd-workbench__view-frame, .rd-empty-center) ul {
+:where(.rd-view-host, .rd-workbench__view-frame, .rd-empty-contents) ul {
   margin: 0 0 12px 0;
   padding-left: 18px;
   display: flex;
@@ -1289,11 +1289,11 @@ button:disabled,
   color: var(--rd-text-muted);
 }
 
-:where(.rd-view-host, .rd-workbench__view-frame, .rd-empty-center) ul:last-child {
+:where(.rd-view-host, .rd-workbench__view-frame, .rd-empty-contents) ul:last-child {
   margin-bottom: 0;
 }
 
-:where(.rd-view-host, .rd-workbench__view-frame, .rd-empty-center) li::marker {
+:where(.rd-view-host, .rd-workbench__view-frame, .rd-empty-contents) li::marker {
   color: var(--rd-accent-teal, #2dd4bf);
 }
 

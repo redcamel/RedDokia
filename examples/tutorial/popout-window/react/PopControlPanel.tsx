@@ -34,10 +34,10 @@ export default function PopControlPanel({
         <button
           type="button"
           onClick={() =>
-            controller.popoutGroup('right', { width: 620, height: 420 })
+            controller.popoutGroup('rightTopEdgeBar', { width: 620, height: 420 })
           }
         >
-          popoutGroup(&apos;right&apos;, &#123; width: 620, height: 420 &#125;)
+          popoutGroup(&apos;rightTopEdgeBar&apos;, &#123; width: 620, height: 420 &#125;)
         </button>
         <button
           type="button"

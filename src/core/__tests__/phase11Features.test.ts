@@ -70,7 +70,7 @@ describe('Phase 11: Popout-Layout Reconciliation, Atomic Multi-Tab Dock-Back & S
     const fallbackFactory = () =>
       compileLayoutSchema({
         type: 'row',
-        children: [{ id: 'g_doc', size: 1000, centerStage: true, views: ['v1'] }]
+        children: [{ id: 'g_doc', size: 1000, contentsStage: true, views: ['v1'] }]
       });
 
     const initialState: RedDokiaLayoutState = {

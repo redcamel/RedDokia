@@ -13,7 +13,7 @@ export default function TabStateControlPanel({
   const isPinned = Boolean(viewSpec?.pinned);
   const isDirty = Boolean(viewSpec?.dirty);
   const badge = viewSpec?.badge;
-  const targetGroupId = groupId ?? 'center';
+  const targetGroupId = groupId ?? 'contents';
 
   return (
     <div style={{ padding: 20 }}>

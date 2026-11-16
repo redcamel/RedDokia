@@ -4,7 +4,7 @@ export default function EditorAPanel() {
       <h3>Editor A</h3>
       <ul>
         <li>
-          Stacked in <code>{`center: ['editor-a', 'editor-b']`}</code>
+          Stacked in <code>{`contents: ['editor-a', 'editor-b']`}</code>
         </li>
         <li>
           Uses a custom SVG path (<code>icon: &apos;/favicon.svg&apos;</code>)

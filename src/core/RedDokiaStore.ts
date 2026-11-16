@@ -24,7 +24,7 @@ import {
   closeViewByIdInTree,
   closeViewsToRightInGroupInTree,
   compileLayoutSchema,
-  createFallbackCenterTree,
+  createFallbackContentsTree,
   dockViewToEdgeSlotInTree,
   dockViewToRootEdgeInTree,
   dockViewToTargetInTree,
@@ -116,7 +116,7 @@ export function humanizeViewId(id: string): string {
  */
 export function createDefaultWorkbenchTree(views: RedDokiaViewSchema[]): SplitNode {
   if (views.length === 0) {
-    return createFallbackCenterTree();
+    return createFallbackContentsTree();
   }
 
   const hasExplicitSlot = views.some((v) => Boolean(v.defaultSlot));
@@ -175,7 +175,7 @@ export function createDefaultWorkbenchTree(views: RedDokiaViewSchema[]): SplitNo
         type: 'group',
         id: 'group-editor-1',
         role: 'document',
-        centerStage: true,
+        contentsStage: true,
         size: 1000,
         views: viewIds,
         activeViewId: viewIds[0] || null,
@@ -492,11 +492,11 @@ export class RedDokiaStore {
     const showRightEdgeBar = this.isRightEdgeBarEnabled(opts, rootGrid);
     const showStatusBar = this.isStatusBarEnabled(opts, rootGrid);
     const allGroups = listAllGroupsInTree(rootGrid);
-    const centerGrp =
-      allGroups.find((g) => g.isCenterRootGroup || g.role === 'document') ||
+    const contentsGrp =
+      allGroups.find((g) => g.isContentsRootGroup || g.role === 'document') ||
       allGroups[0];
     const defaultActiveGroupId =
-      opts.defaultActiveGroupId || centerGrp?.id || 'group-editor-1';
+      opts.defaultActiveGroupId || contentsGrp?.id || 'group-editor-1';
 
     if (opts.storageKey && typeof localStorage !== 'undefined') {
       try {
@@ -630,7 +630,7 @@ export class RedDokiaStore {
       nextOptions.renderGroupHeaderActions !== prev.renderGroupHeaderActions ||
       nextOptions.renderTopBarRight !== prev.renderTopBarRight ||
       nextOptions.renderStatusBarRight !== prev.renderStatusBarRight ||
-      nextOptions.renderEmptyCenter !== prev.renderEmptyCenter
+      nextOptions.renderEmptyContents !== prev.renderEmptyContents
     ) {
       shouldNotify = true;
     }
@@ -1136,7 +1136,7 @@ export class RedDokiaStore {
             nextTree = closeViewByIdInTree(
               prev.rootGrid,
               viewId,
-              createFallbackCenterTree,
+              createFallbackContentsTree,
               this.mruViewIds
             );
           }
@@ -1360,8 +1360,8 @@ export class RedDokiaStore {
       );
       const showStatusBar = this.isStatusBarEnabled(this.options, rootGrid);
       const all = listAllGroupsInTree(rootGrid);
-      const center =
-        all.find((g) => g.isCenterRootGroup || g.role === 'document') || all[0];
+      const contents =
+        all.find((g) => g.isContentsRootGroup || g.role === 'document') || all[0];
       this.#pruneEvictedDynamicViews(rootGrid, prev.runtimeViews, []);
       return {
         ...prev,
@@ -1373,7 +1373,7 @@ export class RedDokiaStore {
         edgeDrawerSlots: initialEdgeDrawers,
         statusBarVisible: showStatusBar,
         activeGroupId:
-          this.options.defaultActiveGroupId || center?.id || 'group-editor-1',
+          this.options.defaultActiveGroupId || contents?.id || 'group-editor-1',
         maximizedGroupId: null,
         rootGrid,
         floatingGroups: [],
@@ -1403,8 +1403,8 @@ export class RedDokiaStore {
       );
       const showStatusBar = this.isStatusBarEnabled(this.options, rootGrid);
       const all = listAllGroupsInTree(rootGrid);
-      const center =
-        all.find((g) => g.isCenterRootGroup || g.role === 'document') || all[0];
+      const contents =
+        all.find((g) => g.isContentsRootGroup || g.role === 'document') || all[0];
       return {
         ...prev,
         themeId: preset.themeId || prev.themeId,
@@ -1415,7 +1415,7 @@ export class RedDokiaStore {
         },
         edgeDrawerSlots: presetEdgeDrawers,
         statusBarVisible: showStatusBar,
-        activeGroupId: center?.id || prev.activeGroupId,
+        activeGroupId: contents?.id || prev.activeGroupId,
         maximizedGroupId: null,
         rootGrid,
         floatingGroups: [],
@@ -1622,7 +1622,7 @@ export class RedDokiaStore {
       const nextTree = closeViewByIdInTree(
         prev.rootGrid,
         viewId,
-        createFallbackCenterTree,
+        createFallbackContentsTree,
         this.mruViewIds
       );
       const maxZ = existingFloats.reduce(
@@ -1689,7 +1689,7 @@ export class RedDokiaStore {
       const extracted = extractGroupViewsForFloatingInTree(
         prev.rootGrid,
         groupId,
-        createFallbackCenterTree
+        createFallbackContentsTree
       );
       if (extracted.extractedViews.length === 0) return prev;
 
@@ -1868,7 +1868,7 @@ export class RedDokiaStore {
         rootGrid: closeViewByIdInTree(
           prev.rootGrid,
           viewId,
-          createFallbackCenterTree,
+          createFallbackContentsTree,
           this.mruViewIds
         ),
         floatingGroups: nextFloats,
@@ -1936,7 +1936,7 @@ export class RedDokiaStore {
         nextTree = closeViewByIdInTree(
           nextTree,
           viewsList[i],
-          createFallbackCenterTree,
+          createFallbackContentsTree,
           this.mruViewIds
         );
       }
@@ -2263,7 +2263,7 @@ export class RedDokiaStore {
             prev.rootGrid,
             targetGroupId,
             keepViewId,
-            createFallbackCenterTree,
+            createFallbackContentsTree,
             protectedSet
           );
           const nextRuntimeViews = this.#pruneEvictedDynamicViews(
@@ -2291,7 +2291,7 @@ export class RedDokiaStore {
             prev.rootGrid,
             targetGroupId,
             pivotViewId,
-            createFallbackCenterTree,
+            createFallbackContentsTree,
             protectedSet,
             this.mruViewIds
           );
@@ -2318,7 +2318,7 @@ export class RedDokiaStore {
           const nextTree = closeSavedViewsInGroupInTree(
             prev.rootGrid,
             targetGroupId,
-            createFallbackCenterTree,
+            createFallbackContentsTree,
             keepSet,
             this.mruViewIds
           );
@@ -2342,7 +2342,7 @@ export class RedDokiaStore {
           const nextTree = closeAllViewsInGroupInTree(
             prev.rootGrid,
             targetGroupId,
-            createFallbackCenterTree,
+            createFallbackContentsTree,
             protectedSet,
             this.mruViewIds
           );

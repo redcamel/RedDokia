@@ -31,9 +31,9 @@ const popoutIds = computed(() => {
       </button>
       <button
         type="button"
-        @click="controller.popoutGroup('right', { width: 620, height: 420 })"
+        @click="controller.popoutGroup('rightTopEdgeBar', { width: 620, height: 420 })"
       >
-        popoutGroup('right', { width: 620, height: 420 })
+        popoutGroup('rightTopEdgeBar', { width: 620, height: 420 })
       </button>
       <button
         type="button"

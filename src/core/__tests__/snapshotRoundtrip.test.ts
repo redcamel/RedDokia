@@ -22,7 +22,7 @@ const createFallbackTree = () => {
     type: 'row',
     children: [
       { id: 'group-left', views: ['explorer'], edgeSlot: 'left-top' },
-      { id: 'group-editor-1', views: ['shaderTemplate'], centerStage: true }
+      { id: 'group-editor-1', views: ['shaderTemplate'], contentsStage: true }
     ]
   };
   return compileLayoutSchema(schema);
@@ -38,7 +38,7 @@ describe('snapshotSerializer', () => {
           id: 'group-editor-1',
           views: ['shaderTemplate', 'dyn-shader-1'],
           activeViewId: 'dyn-shader-1',
-          centerStage: true
+          contentsStage: true
         }
       ]
     });
@@ -117,7 +117,7 @@ describe('snapshotSerializer', () => {
         {
           id: 'group-editor-1',
           views: ['shaderTemplate', 'orphan-view'],
-          centerStage: true
+          contentsStage: true
         }
       ]
     });

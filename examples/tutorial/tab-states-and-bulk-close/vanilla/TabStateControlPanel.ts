@@ -67,12 +67,12 @@ const TabStateControlPanel: RedDokiaViewMountHandler = (
   });
 
   closeSavedBtn.addEventListener('click', () => {
-    currentProps.controller.closeSavedViews(currentProps.groupId ?? 'center');
+    currentProps.controller.closeSavedViews(currentProps.groupId ?? 'contents');
   });
 
   closeOthersBtn.addEventListener('click', () => {
     currentProps.controller.closeOtherViews(
-      currentProps.groupId ?? 'center',
+      currentProps.groupId ?? 'contents',
       currentProps.viewId
     );
   });

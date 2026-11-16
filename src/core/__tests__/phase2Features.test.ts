@@ -22,7 +22,7 @@ const TEST_SCHEMA: RedDokiaLayoutSchema = {
     },
     {
       id: 'group-editor-1',
-      centerStage: true,
+      contentsStage: true,
       size: 600,
       views: ['main.ts', 'preview-1.ts'],
       activeViewId: 'preview-1.ts'
@@ -59,7 +59,7 @@ describe('& Phase-2 Features', () => {
     }
   });
 
-  it('projects Slide-Over Edge Drawer as an overlay while keeping CenterStage width at 100% (0px grid push, )', () => {
+  it('projects Slide-Over Edge Drawer as an overlay while keeping ContentsStage width at 100% (0px grid push, )', () => {
     const root = compileLayoutSchema(TEST_SCHEMA);
     const viewport = { top: 0, left: 0, width: 1200, height: 800 };
 

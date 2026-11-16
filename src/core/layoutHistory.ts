@@ -70,7 +70,7 @@ export function isStructuralTreeChange(a: LayoutNode, b: LayoutNode): boolean {
 
   // Ignore transient activeViewId/cachedSize changes so tab clicks do not pollute structural undo history
   if (a.type === 'group' && b.type === 'group') {
-    if (Boolean(a.isCenterRootGroup) !== Boolean(b.isCenterRootGroup)) {
+    if (Boolean(a.isContentsRootGroup) !== Boolean(b.isContentsRootGroup)) {
       return true;
     }
     if (Boolean(a.showHeader !== false) !== Boolean(b.showHeader !== false)) {
@@ -88,7 +88,7 @@ export function isStructuralTreeChange(a: LayoutNode, b: LayoutNode): boolean {
   }
 
   if (a.type === 'split' && b.type === 'split') {
-    if (Boolean(a.isCenterStage) !== Boolean(b.isCenterStage)) {
+    if (Boolean(a.isContentsStage) !== Boolean(b.isContentsStage)) {
       return true;
     }
     if (a.orientation !== b.orientation) return true;

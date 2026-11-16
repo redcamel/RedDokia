@@ -135,7 +135,7 @@ const VUE_PROP_KEYS = [
   'renderGroupHeaderActions',
   'renderTopBarRight',
   'renderStatusBarRight',
-  'renderEmptyCenter',
+  'renderEmptyContents',
   'defaultThemeId',
   'defaultActiveGroupId',
   'themes',
@@ -242,8 +242,8 @@ function createRedDokiaVueComponent(
             Boolean(getSlot('top-bar-right', 'topBarRight')),
           hasRenderStatusBarRight: () =>
             Boolean(getSlot('status-bar-right', 'statusBarRight')),
-          hasRenderEmptyCenter: () =>
-            Boolean(getSlot('empty-center', 'emptyCenter')),
+          hasRenderEmptyContents: () =>
+            Boolean(getSlot('empty-contents', 'emptyContents')),
           mountDynamicComponent: (comp, containerEl, ctx) => {
             if (typeof comp === 'function' && !isVueComponentDefinition(comp)) {
               return (comp as RedDokiaViewMountHandler)(containerEl, ctx);
@@ -404,16 +404,16 @@ function createRedDokiaVueComponent(
             }
           }
 
-          const emptyCenterSlot = getSlot('empty-center', 'emptyCenter');
-          if (emptyCenterSlot) {
+          const emptyContentsSlot = getSlot('empty-contents', 'emptyContents');
+          if (emptyContentsSlot) {
             for (const [groupId, hostEl] of engine
-              .getCustomEmptyCenterSlots()
+              .getCustomEmptyContentsSlots()
               .entries()) {
               teleports.push(
                 h(
                   Teleport,
                   { to: hostEl, key: `empty:${groupId}` },
-                  emptyCenterSlot({ controller: engine.controller })
+                  emptyContentsSlot({ controller: engine.controller })
                 )
               );
             }

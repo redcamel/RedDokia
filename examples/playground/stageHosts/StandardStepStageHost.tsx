@@ -88,12 +88,12 @@ const PRIMARY_BTN_STYLE: React.CSSProperties = {
   color: 'var(--rd-text-on-accent, #ffffff)',
 };
 
-const renderEmptyCenterDom = (emptyContainer: HTMLElement) => {
+const renderEmptyContentsDom = (emptyContainer: HTMLElement) => {
   emptyContainer.innerHTML = `
     <div style="height: 100%; padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center;">
-      <h3 style="margin: 0;">Center Stage Stays Open</h3>
+      <h3 style="margin: 0;">Contents Stage Stays Open</h3>
       <p style="margin: 0; max-width: 420px; color: var(--rd-text-muted);">
-        Unlike sidebars, <code>center</code> remains open when all document tabs are closed and renders <code>renderEmptyCenter</code>.
+        Unlike sidebars, <code>contents</code> remains open when all document tabs are closed and renders <code>renderEmptyContents</code>.
       </p>
     </div>
   `;
@@ -113,7 +113,7 @@ const renderStep06TopBarRightDom = (
   const deployBtn = slotEl.querySelector('[data-deploy]')!;
   slotEl
     .querySelector('[data-zen]')
-    ?.addEventListener('click', () => controller.toggleMaximizeGroup('center'));
+    ?.addEventListener('click', () => controller.toggleMaximizeGroup('contents'));
   deployBtn.addEventListener('click', () => {
     deploys += 1;
     deployBtn.textContent = `Deploy #${deploys}`;
@@ -279,7 +279,7 @@ export function createStandardStepStageHost(
 
     const getStepSpecificDomOptions = (): Record<string, unknown> => {
       if (stepDirName === 'center-and-kiosk') {
-        return { renderEmptyCenter: renderEmptyCenterDom };
+        return { renderEmptyContents: renderEmptyContentsDom };
       }
       if (stepDirName === 'shell-bars') {
         return {
@@ -472,13 +472,13 @@ export function createStandardStepStageHost(
       const extraReactProps: Partial<RedDokiaProps> = {};
 
       if (stepDirName === 'center-and-kiosk') {
-        extraReactProps.renderEmptyCenter = () => (
+        extraReactProps.renderEmptyContents = () => (
           <div style={{ padding: 24, textAlign: 'center' }}>
-            <h3>Center Stage Stays Open</h3>
+            <h3>Contents Stage Stays Open</h3>
             <p>
-              Unlike sidebars, <code>center</code> remains open when all
+              Unlike sidebars, <code>contents</code> remains open when all
               document tabs are closed and renders{' '}
-              <code>renderEmptyCenter</code>.
+              <code>renderEmptyContents</code>.
             </p>
           </div>
         );
@@ -499,7 +499,7 @@ export function createStandardStepStageHost(
             <button
               type="button"
               style={{ minHeight: 28, padding: '4px 10px' }}
-              onClick={() => controller.toggleMaximizeGroup('center')}
+              onClick={() => controller.toggleMaximizeGroup('contents')}
             >
               Zen
             </button>
@@ -804,7 +804,7 @@ export function createStandardStepStageHost(
                 setExtSeq(n + 1);
                 controllerRef.current?.openView(`entity-ext-${n}`, {
                   templateId: 'entity-template',
-                  targetGroupId: 'center',
+                  targetGroupId: 'contents',
                   title: `Entity Detail #${n} (Toolbar)`,
                   params: { entityName: `TurretUnit_${n}`, hp: 100 + n * 50 },
                 });

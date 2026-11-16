@@ -40,10 +40,9 @@ export const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
   drawerInactiveTooltip:
     '현재 그리드 고정 도킹 모드 (클릭하여 Slide-Over 오버레이 드로어로 전환)',
   lockedGroupTooltip: '외부 탭 드롭 잠금 활성화됨 (Locked Group)',
-  emptyCenterMessage:
-    '열려 있는 탭이 없습니다',
-  emptyCenterSubMessage:
-    '탭을 이곳으로 드래그하거나, renderEmptyCenter 옵션으로 이 화면을 자유롭게 커스텀하세요.',
+  emptyContentsMessage: '열려 있는 탭이 없습니다',
+  emptyContentsSubMessage:
+    '탭을 이곳으로 드래그하거나, renderEmptyContents 옵션으로 이 화면을 자유롭게 커스텀하세요.',
   drawerResizeTooltip: '드래그하여 Slide-Over 드로어 크기 조절 (120fps Direct-DOM)',
   sashResizeTooltip:
     '드래그 또는 포커스 후 방향키(←/→/↑/↓)로 크기 조절 · 더블클릭/Enter로 균등 분할',
@@ -113,7 +112,6 @@ export const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
   // StatusBar
   statusBarActive: 'Active',
   statusBarPanels: 'Panels',
-  statusBarBottom: 'Bottom',
 
   // Drag HUD & Toasts
   hudSwapGroups: 'SWAP GROUPS · 위치 맞바꾸기',
@@ -173,10 +171,9 @@ export const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
   drawerInactiveTooltip:
     'Grid Dock Mode (Click to switch to Slide-Over Drawer)',
   lockedGroupTooltip: 'External tab drop locked (Locked Group)',
-  emptyCenterMessage:
-    'No open tabs',
-  emptyCenterSubMessage:
-    'Drag a tab here, or customize this screen using the renderEmptyCenter option.',
+  emptyContentsMessage: 'No open tabs',
+  emptyContentsSubMessage:
+    'Drag a tab here, or customize this screen using the renderEmptyContents option.',
   drawerResizeTooltip: 'Drag to resize Slide-Over Drawer (120fps Direct-DOM)',
   sashResizeTooltip:
     'Drag or use Arrow keys (←/→/↑/↓) when focused to resize · Double-click/Enter to equalize',
@@ -244,7 +241,6 @@ export const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
   // StatusBar
   statusBarActive: 'Active',
   statusBarPanels: 'Panels',
-  statusBarBottom: 'Bottom',
 
   // Drag HUD & Toasts
   hudSwapGroups: 'SWAP GROUPS',

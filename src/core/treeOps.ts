@@ -129,7 +129,7 @@ function buildZoneNodeSchema(
     id: string;
     role: GroupRole;
     edgeSlot?: EdgeSlot;
-    centerStage?: boolean;
+    contentsStage?: boolean;
     size: number;
     minSize?: number;
   }
@@ -141,7 +141,7 @@ function buildZoneNodeSchema(
       id: defaults.id,
       role: defaults.role,
       edgeSlot: defaults.edgeSlot,
-      centerStage: defaults.centerStage,
+      contentsStage: defaults.contentsStage,
       size: defaults.size,
       minSize: defaults.minSize,
       views,
@@ -155,10 +155,10 @@ function buildZoneNodeSchema(
       id: spec.id ?? defaults.id,
       size: spec.size ?? defaults.size,
       minSize: spec.minSize ?? defaults.minSize,
-      centerStage:
-        spec.centerStage !== undefined
-          ? spec.centerStage
-          : defaults.centerStage,
+      contentsStage:
+        spec.contentsStage !== undefined
+          ? spec.contentsStage
+          : defaults.contentsStage,
     };
   }
 
@@ -170,8 +170,8 @@ function buildZoneNodeSchema(
     id: g.id ?? defaults.id,
     role: g.role ?? defaults.role,
     edgeSlot: g.edgeSlot !== undefined ? g.edgeSlot : defaults.edgeSlot,
-    centerStage:
-      g.centerStage !== undefined ? g.centerStage : defaults.centerStage,
+    contentsStage:
+      g.contentsStage !== undefined ? g.contentsStage : defaults.contentsStage,
     size: g.size ?? defaults.size,
     minSize: g.minSize ?? defaults.minSize,
     views,
@@ -294,7 +294,7 @@ export function expandZoneLayoutShorthand(
       buildZoneNodeSchema(zone.contents, {
         id: 'group-editor-1',
         role: 'document',
-        centerStage: true,
+        contentsStage: true,
         size: contentsSize,
       })
     );
@@ -343,7 +343,7 @@ export function expandZoneLayoutShorthand(
         : {
             type: 'row',
             id: 'split-main-row',
-            centerStage: !omitContents,
+            contentsStage: !omitContents,
             size: topRowSize,
             children: rootChildren,
           };
@@ -378,9 +378,9 @@ export function expandZoneLayoutShorthand(
  * @ko 선언적 `RedDokiaLayoutSchema` 트리를 런타임 실행용 `SplitNode` 계층으로 컴파일합니다.
  *
  * @remarks
- * Assigns deterministic IDs, resolves shorthand `row`/`col` split orientations, and guarantees at least one protected center-stage document group exists.
+ * Assigns deterministic IDs, resolves shorthand `row`/`col` split orientations, and guarantees at least one protected contents-stage document group exists.
  * @ko @remarks
- * 결정론적 ID를 부여하고 `row`/`col` 분할 축 단축 표기를 해석하며, 최소 하나의 보호된 중앙 문서 그룹(`isCenterRootGroup`)이 존재하도록 보장합니다.
+ * 결정론적 ID를 부여하고 `row`/`col` 분할 축 단축 표기를 해석하며, 최소 하나의 보호된 본문(contents) 문서 그룹(`isContentsRootGroup`)이 존재하도록 보장합니다.
  *
  * @param schema - Declarative root layout schema definition.
  * @ko @param schema - 선언적 루트 레이아웃 스키마 정의.
@@ -397,11 +397,11 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
 
   let splitSeq = 0;
   let groupSeq = 0;
-  let assignedCenterRoot = false;
+  let assignedContentsRoot = false;
 
   function compileNode(
     rawNode: RedDokiaLayoutNodeSchema,
-    inCenterStage: boolean,
+    inContentsStage: boolean,
     isRoot: boolean
   ): LayoutNode {
     const node: Exclude<RedDokiaLayoutNodeSchema, string[]> = Array.isArray(
@@ -420,20 +420,20 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
           : s.type === 'col'
             ? 'vertical'
             : s.orientation || 'horizontal';
-      const isCenter = Boolean(s.centerStage || runtimeSplit.isCenterStage);
-      const nextInCenter = inCenterStage || isCenter;
-      const size = s.size ?? (isRoot || isCenter ? 1000 : 500);
+      const isContents = Boolean(s.contentsStage || runtimeSplit.isContentsStage);
+      const nextInContents = inContentsStage || isContents;
+      const size = s.size ?? (isRoot || isContents ? 1000 : 500);
       const id =
         s.id ||
         (isRoot
           ? 'root-split'
-          : isCenter
+          : isContents
             ? 'split-editors'
             : `split-${splitSeq}`);
 
       const compiledChildren: LayoutNode[] = new Array(s.children.length);
       for (let i = 0; i < s.children.length; i++) {
-        compiledChildren[i] = compileNode(s.children[i], nextInCenter, false);
+        compiledChildren[i] = compileNode(s.children[i], nextInContents, false);
       }
 
       return {
@@ -443,9 +443,9 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
         size,
         cachedSize: runtimeSplit.cachedSize ?? size,
         collapsed: s.collapsed ?? false,
-        isCenterStage: isCenter || undefined,
+        isContentsStage: isContents || undefined,
         constraints: runtimeSplit.constraints || {
-          minSize: s.minSize ?? (isCenter ? 180 : 120),
+          minSize: s.minSize ?? (isContents ? 180 : 120),
           maxSize: s.maxSize,
           minWidth: s.minWidth,
           maxWidth: s.maxWidth,
@@ -461,19 +461,19 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
     const g = node as RedDokiaGroupSchema & Partial<GroupNode>;
     groupSeq += 1;
     const isEdge = Boolean(g.edgeSlot);
-    const isCenterRoot =
-      Boolean(g.centerStage || g.isCenterRootGroup) ||
-      (inCenterStage && !isEdge && !assignedCenterRoot);
+    const isContentsRoot =
+      Boolean(g.contentsStage || g.isContentsRootGroup) ||
+      (inContentsStage && !isEdge && !assignedContentsRoot);
 
-    if (isCenterRoot) {
-      assignedCenterRoot = true;
+    if (isContentsRoot) {
+      assignedContentsRoot = true;
     }
 
     const size =
-      g.size ?? (isCenterRoot ? 700 : isEdge ? 240 : 500);
+      g.size ?? (isContentsRoot ? 700 : isEdge ? 240 : 500);
     const id =
       g.id ||
-      (isCenterRoot
+      (isContentsRoot
         ? 'group-editor-1'
         : g.edgeSlot
           ? `group-${g.edgeSlot}`
@@ -491,13 +491,13 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
       cachedSize: g.cachedSize ?? size,
       collapsed: g.collapsed ?? false,
       role: g.role ?? (isEdge ? 'tool' : 'document'),
-      isCenterRootGroup: isCenterRoot || undefined,
-      emptyBehavior: g.emptyBehavior ?? (isCenterRoot ? 'keep' : 'prune'),
+      isContentsRootGroup: isContentsRoot || undefined,
+      emptyBehavior: g.emptyBehavior ?? (isContentsRoot ? 'keep' : 'prune'),
       edgeSlot: g.edgeSlot,
       edgeBar: g.edgeBar || g.drawer || undefined,
       drawer: g.drawer || undefined,
       constraints: g.constraints || {
-        minSize: g.minSize ?? (isCenterRoot ? 180 : 120),
+        minSize: g.minSize ?? (isContentsRoot ? 180 : 120),
         maxSize: g.maxSize,
         minWidth: g.minWidth,
         maxWidth: g.maxWidth,
@@ -515,11 +515,11 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
 
   const root = compileNode(resolvedSchema, false, true) as SplitNode;
 
-  // Promote the first non-edge document group when explicit SplitSchema omits centerStage flags
-  if (!assignedCenterRoot) {
+  // Promote the first non-edge document group when explicit SplitSchema omits contentsStage flags
+  if (!assignedContentsRoot) {
     function markFirstDocGroup(node: LayoutNode): boolean {
       if (node.type === 'group' && !node.edgeSlot) {
-        node.isCenterRootGroup = true;
+        node.isContentsRootGroup = true;
         node.emptyBehavior = 'keep';
         if (!node.id || node.id === 'group-1') node.id = 'group-editor-1';
         return true;
@@ -528,7 +528,7 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
         for (let i = 0; i < node.children.length; i++) {
           if (markFirstDocGroup(node.children[i])) {
             if (node.children[i].type === 'group') {
-              node.isCenterStage = true;
+              node.isContentsStage = true;
             }
             return true;
           }
@@ -566,7 +566,7 @@ export function resolveGroupIdInTree(
     if (n.type === 'group') {
       allGroups.push(n);
       if (n.id === groupIdOrAlias) exactMatch = true;
-      if (n.isCenterRootGroup && !contentsGroup) contentsGroup = n;
+      if (n.isContentsRootGroup && !contentsGroup) contentsGroup = n;
       if (n.edgeSlot === 'left-top' && !leftTopEdgeBarGroup)
         leftTopEdgeBarGroup = n;
       else if (n.edgeSlot === 'left-bottom' && !leftBottomEdgeBarGroup)
@@ -685,7 +685,7 @@ export function isSubtreeCollapsed(
 ): boolean {
   if (!node) return true;
   if (node.type === 'split') {
-    if (node.isCenterStage) return false;
+    if (node.isContentsStage) return false;
     if (node.collapsed) return true;
     const children = node.children;
     for (let i = 0; i < children.length; i++) {
@@ -693,7 +693,7 @@ export function isSubtreeCollapsed(
     }
     return true;
   }
-  if (node.isCenterRootGroup) return false;
+  if (node.isContentsRootGroup) return false;
   if (node.edgeSlot && edgeDrawerSlots?.[node.edgeSlot]) return true;
   if (node.collapsed) return true;
   return Boolean(node.edgeSlot && node.views.length === 0);
@@ -813,13 +813,13 @@ export function getEffectiveMaxSize(
 }
 
 /**
- * Creates a minimal fallback workbench tree containing a protected center document stage.
- * @ko 보호된 중앙 문서 영역을 포함하는 최소 구성의 기본 폴백 레이아웃 트리를 생성합니다.
+ * Creates a minimal fallback workbench tree containing a protected contents document stage.
+ * @ko 보호된 본문(contents) 문서 영역을 포함하는 최소 구성의 기본 폴백 레이아웃 트리를 생성합니다.
  *
  * @returns Normalized fallback root split node.
  * @ko @returns 정규화된 기본 폴백 루트 분할 노드.
  */
-export function createFallbackCenterTree(): SplitNode {
+export function createFallbackContentsTree(): SplitNode {
   return {
     id: 'root-split',
     type: 'split',
@@ -838,7 +838,7 @@ export function createFallbackCenterTree(): SplitNode {
             type: 'split',
             orientation: 'horizontal',
             size: 1000,
-            isCenterStage: true,
+            isContentsStage: true,
             constraints: { minSize: 180, snap: false },
             children: [
               {
@@ -848,7 +848,7 @@ export function createFallbackCenterTree(): SplitNode {
                 cachedSize: 1000,
                 collapsed: false,
                 role: 'document',
-                isCenterRootGroup: true,
+                isContentsRootGroup: true,
                 emptyBehavior: 'keep',
                 constraints: { minSize: 180, snap: false },
                 views: [],
@@ -863,8 +863,8 @@ export function createFallbackCenterTree(): SplitNode {
 }
 
 /**
- * Normalizes a layout tree by pruning empty disposable groups, flattening collinear nested splits, and preserving the center stage.
- * @ko 빈 임시 그룹을 제거하고 동일 축 중첩 분할을 평탄화하며 보호된 중앙 스테이지 불변식을 유지하도록 트리를 정규화합니다.
+ * Normalizes a layout tree by pruning empty disposable groups, flattening collinear nested splits, and preserving the contents stage.
+ * @ko 빈 임시 그룹을 제거하고 동일 축 중첩 분할을 평탄화하며 보호된 본문(contents) 스테이지 불변식을 유지하도록 트리를 정규화합니다.
  *
  * @param node - Candidate layout node to normalize.
  * @ko @param node - 정규화할 대상 레이아웃 노드.
@@ -886,17 +886,17 @@ function hasNonEdgeViewsInTree(node: LayoutNode, excludeGroupId?: string): boole
   return false;
 }
 
-function hasCenterRootInSubtree(node: LayoutNode): boolean {
+function hasContentsRootInSubtree(node: LayoutNode): boolean {
   if (node.type === 'group') {
-    return Boolean(node.isCenterRootGroup);
+    return Boolean(node.isContentsRootGroup);
   }
   for (let i = 0; i < node.children.length; i++) {
-    if (hasCenterRootInSubtree(node.children[i])) return true;
+    if (hasContentsRootInSubtree(node.children[i])) return true;
   }
   return false;
 }
 
-function promoteFirstCenterCandidate(
+function promoteFirstContentsCandidate(
   node: LayoutNode,
   allowEdgeGroup = false
 ): boolean {
@@ -906,7 +906,7 @@ function promoteFirstCenterCandidate(
       !node.edgeBar &&
       !node.drawer
     ) {
-      node.isCenterRootGroup = true;
+      node.isContentsRootGroup = true;
       node.emptyBehavior = 'keep';
       node.collapsed = false;
       return true;
@@ -914,7 +914,7 @@ function promoteFirstCenterCandidate(
     return false;
   }
   for (let i = 0; i < node.children.length; i++) {
-    if (promoteFirstCenterCandidate(node.children[i], allowEdgeGroup)) {
+    if (promoteFirstContentsCandidate(node.children[i], allowEdgeGroup)) {
       return true;
     }
   }
@@ -924,12 +924,12 @@ function promoteFirstCenterCandidate(
 export function normalizeTree(
   node: LayoutNode | null | undefined,
   isRoot = true,
-  fallbackFactory: () => SplitNode = createFallbackCenterTree,
+  fallbackFactory: () => SplitNode = createFallbackContentsTree,
   rootContext?: { hasOtherNonEdgeViews: (groupId: string) => boolean }
 ): LayoutNode | null {
   if (!node) return null;
 
-  const hadCenterRootInitially = isRoot ? hasCenterRootInSubtree(node) : false;
+  const hadContentsRootInitially = isRoot ? hasContentsRootInSubtree(node) : false;
   const ctx =
     rootContext ||
     (isRoot
@@ -940,7 +940,7 @@ export function normalizeTree(
       : undefined);
 
   if (node.type === 'group') {
-    if (node.isCenterRootGroup) {
+    if (node.isContentsRootGroup) {
       if (
         node.views.length === 0 &&
         !isRoot &&
@@ -977,7 +977,7 @@ export function normalizeTree(
 
   const isProtectedSplit =
     node.id === 'split-center' ||
-    Boolean(node.isCenterStage);
+    Boolean(node.isContentsStage);
 
   const nextChildren: LayoutNode[] = [];
   for (let i = 0; i < node.children.length; i++) {
@@ -986,7 +986,7 @@ export function normalizeTree(
     if (
       child.type === 'split' &&
       child.orientation === node.orientation &&
-      !child.isCenterStage
+      !child.isContentsStage
     ) {
       for (let j = 0; j < child.children.length; j++) {
         nextChildren.push(child.children[j]);
@@ -996,8 +996,8 @@ export function normalizeTree(
     }
   }
 
-  // Preserve Protected CenterStage even when all document tabs are closed
-  if (node.isCenterStage) {
+  // Preserve Protected ContentsStage even when all document tabs are closed
+  if (node.isContentsStage) {
     if (nextChildren.length === 0) {
       nextChildren.push({
         id: 'group-editor-1',
@@ -1006,15 +1006,15 @@ export function normalizeTree(
         cachedSize: 500,
         collapsed: false,
         role: 'document',
-        isCenterRootGroup: true,
+        isContentsRootGroup: true,
         emptyBehavior: 'keep',
         constraints: { minSize: 150, snap: false },
         views: [],
         activeViewId: null
       });
-    } else if (!hasCenterRootInSubtree({ ...node, children: nextChildren })) {
+    } else if (!hasContentsRootInSubtree({ ...node, children: nextChildren })) {
       for (let i = 0; i < nextChildren.length; i++) {
-        if (promoteFirstCenterCandidate(nextChildren[i])) {
+        if (promoteFirstContentsCandidate(nextChildren[i])) {
           break;
         }
       }
@@ -1037,9 +1037,9 @@ export function normalizeTree(
       collapsed: false,
     };
   }
-  if (isRoot && hadCenterRootInitially && !hasCenterRootInSubtree(resultSplit)) {
-    if (!promoteFirstCenterCandidate(resultSplit, false)) {
-      promoteFirstCenterCandidate(resultSplit, true);
+  if (isRoot && hadContentsRootInitially && !hasContentsRootInSubtree(resultSplit)) {
+    if (!promoteFirstContentsCandidate(resultSplit, false)) {
+      promoteFirstContentsCandidate(resultSplit, true);
     }
   }
   return resultSplit;
@@ -1069,8 +1069,8 @@ export function toggleNodeCollapseInTree(root: SplitNode, targetId: string): Spl
   function walk(node: LayoutNode, parentSplit: SplitNode | null = null): boolean {
     if (node.id === resolvedTargetId) {
       if (
-        (node.type === 'group' && node.isCenterRootGroup) ||
-        (node.type === 'split' && node.isCenterStage)
+        (node.type === 'group' && node.isContentsRootGroup) ||
+        (node.type === 'split' && node.isContentsStage)
       ) {
         return true;
       }
@@ -1171,7 +1171,7 @@ export function activateOrToggleEdgeViewInTree(
           parentSplit.size = parentSplit.size || parentSplit.cachedSize || 240;
         }
       } else {
-        if (!node.isCenterRootGroup) {
+        if (!node.isContentsRootGroup) {
           node.cachedSize = node.size || 220;
           node.collapsed = true;
         }
@@ -1238,7 +1238,7 @@ export function openViewInDocumentGroupInTree(
         preferredGroup = node;
         preferredParent = parent;
       }
-      if ((node.isCenterRootGroup || node.role === 'document') && !targetDocGroup) {
+      if ((node.isContentsRootGroup || node.role === 'document') && !targetDocGroup) {
         targetDocGroup = node;
       }
     } else {
@@ -2431,7 +2431,7 @@ export function scanEdgeGroups(root: SplitNode): EdgeGroupsScanResult {
 export function reconcileRestoredTree(
   root: SplitNode,
   validViewIds: ReadonlySet<string>,
-  fallbackFactory: () => SplitNode = createFallbackCenterTree
+  fallbackFactory: () => SplitNode = createFallbackContentsTree
 ): SplitNode {
   const clone = cloneLayoutTree(root);
 
@@ -2509,11 +2509,11 @@ export function swapGroupsInTree(
 
   src.views = dst.views.slice();
   src.activeViewId = dst.activeViewId;
-  src.collapsed = src.views.length === 0 && !src.isCenterRootGroup;
+  src.collapsed = src.views.length === 0 && !src.isContentsRootGroup;
 
   dst.views = tempViews;
   dst.activeViewId = tempActive;
-  dst.collapsed = dst.views.length === 0 && !dst.isCenterRootGroup;
+  dst.collapsed = dst.views.length === 0 && !dst.isContentsRootGroup;
 
   return clone;
 }

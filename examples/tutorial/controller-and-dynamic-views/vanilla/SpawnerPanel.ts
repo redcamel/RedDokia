@@ -22,7 +22,7 @@ const SpawnerPanel: RedDokiaViewMountHandler = (container, initialProps) => {
         <button type="button" data-dragon>+ Open "Dragon Boss" (HP 950)</button>
         <button type="button" data-spawn></button>
         <button type="button" data-focus-right>Focus Right →</button>
-        <button type="button" data-max-center>Maximize Center</button>
+        <button type="button" data-max-center>Maximize Contents</button>
       </div>
     </div>
   `;
@@ -44,7 +44,7 @@ const SpawnerPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   dragonBtn.addEventListener('click', () => {
     currentProps.controller.openView('entity-dragon', {
       templateId: 'entity-template',
-      targetGroupId: 'center',
+      targetGroupId: 'contents',
       title: 'Dragon Boss',
       badge: 'BOSS',
       renamable: true,
@@ -56,7 +56,7 @@ const SpawnerPanel: RedDokiaViewMountHandler = (container, initialProps) => {
     const n = seq++;
     currentProps.controller.openView(`entity-custom-${n}`, {
       templateId: 'entity-template',
-      targetGroupId: 'center',
+      targetGroupId: 'contents',
       title: `Entity Detail #${n}`,
       renamable: true,
       params: { entityName: `ScoutDrone_${n}`, hp: 80 + n * 25 },
@@ -69,7 +69,7 @@ const SpawnerPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   });
 
   maxCenterBtn.addEventListener('click', () => {
-    currentProps.controller.toggleMaximizeGroup('center');
+    currentProps.controller.toggleMaximizeGroup('contents');
   });
 
   return {

@@ -43,7 +43,7 @@ export interface RedDokiaAdapterBridge {
   hasRenderGroupHeaderActions?: () => boolean;
   hasRenderTopBarRight?: () => boolean;
   hasRenderStatusBarRight?: () => boolean;
-  hasRenderEmptyCenter?: () => boolean;
+  hasRenderEmptyContents?: () => boolean;
   customIconBridge?: CustomIconBridge;
   mountDynamicComponent?: (
     comp: unknown,
@@ -440,8 +440,8 @@ export class RedDokia implements RedDokiaInstance {
   }
 
   /** @internal */
-  public getCustomEmptyCenterSlots(): Map<string, HTMLElement> {
-    return this.#gridGroupDom.customEmptyCenterSlots;
+  public getCustomEmptyContentsSlots(): Map<string, HTMLElement> {
+    return this.#gridGroupDom.customEmptyContentsSlots;
   }
 
   /** @internal */
@@ -532,8 +532,8 @@ export class RedDokia implements RedDokiaInstance {
       hasCustomRenderGroupHeaderActions: Boolean(
         this.#bridge?.hasRenderGroupHeaderActions?.()
       ),
-      hasCustomRenderEmptyCenter: Boolean(
-        this.#bridge?.hasRenderEmptyCenter?.()
+      hasCustomRenderEmptyContents: Boolean(
+        this.#bridge?.hasRenderEmptyContents?.()
       ),
     });
 

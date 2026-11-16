@@ -30,11 +30,11 @@ export default function FileTreePanel({
             key={file.id}
             type="button"
             style={{ textAlign: 'left' }}
-            // [EN] Single-click reuses the transient italic preview tab slot in 'center'
-            // [KO] 단일 클릭 시 'center'의 이탤릭체 임시 프리뷰 탭 슬롯을 교체하여 열기
+            // [EN] Single-click reuses the transient italic preview tab slot in 'contents'
+            // [KO] 단일 클릭 시 'contents'의 이탤릭체 임시 프리뷰 탭 슬롯을 교체하여 열기
             onClick={() =>
               controller.openView(file.id, {
-                targetGroupId: 'center',
+                targetGroupId: 'contents',
                 preview: true,
               })
             }
@@ -42,7 +42,7 @@ export default function FileTreePanel({
             // [KO] 더블 클릭 시 해당 뷰를 영구 탭으로 즉시 승격
             onDoubleClick={() => {
               controller.openView(file.id, {
-                targetGroupId: 'center',
+                targetGroupId: 'contents',
                 preview: false,
               });
               controller.promotePreviewView(file.id);

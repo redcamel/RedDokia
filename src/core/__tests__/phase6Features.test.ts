@@ -34,7 +34,7 @@ const createTestIdeTree = () => {
       {
         type: 'group',
         id: 'grp_center_doc',
-        isCenterRootGroup: true,
+        isContentsRootGroup: true,
         role: 'document',
         size: 60,
         minSize: 200,

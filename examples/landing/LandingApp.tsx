@@ -339,7 +339,7 @@ const LANDING_DEMO_LAYOUT: RedDokiaLayoutSchema = {
     },
     {
       id: 'ld-center',
-      centerStage: true,
+      contentsStage: true,
       size: 620,
       views: ['viewport-main', 'shader-preview']
     },
@@ -389,7 +389,7 @@ export const layoutSchema: RedDokiaLayoutSchema = {
   type: 'row',
   children: [
     { edgeSlot: 'left-top', size: 250, views: ['hierarchy'] },
-    { centerStage: true, size: 700, views: ['viewport', 'shader'] },
+    { contentsStage: true, size: 700, views: ['viewport', 'shader'] },
     { edgeSlot: 'right-top', size: 280, views: ['inspector'] }
   ]
 };`;

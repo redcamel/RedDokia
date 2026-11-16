@@ -15,7 +15,7 @@
   <div style="display: flex; align-items: center; gap: 8px">
     <button
       type="button"
-      onclick={() => controller.toggleMaximizeGroup('center')}
+      onclick={() => controller.toggleMaximizeGroup('contents')}
     >
       Zen
     </button>

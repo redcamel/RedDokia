@@ -6,7 +6,7 @@
   const isPinned = $derived(Boolean(viewSpec?.pinned));
   const isDirty = $derived(Boolean(viewSpec?.dirty));
   const badge = $derived(viewSpec?.badge);
-  const targetGroupId = $derived(groupId ?? 'center');
+  const targetGroupId = $derived(groupId ?? 'contents');
 </script>
 
 <div style="padding: 20px">

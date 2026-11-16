@@ -27,7 +27,7 @@ function createStudioTree() {
           {
             type: 'group',
             id: 'group-editor-1',
-            isCenterRootGroup: true,
+            isContentsRootGroup: true,
             size: 700,
             views: ['scene']
           },

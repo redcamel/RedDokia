@@ -27,7 +27,7 @@ export const dock = new RedDokia(container, {
     `;
     const deployBtn = slotEl.querySelector('[data-deploy]')!;
     slotEl.querySelector('[data-zen]')!.addEventListener('click', () => {
-      controller.toggleMaximizeGroup('center');
+      controller.toggleMaximizeGroup('contents');
     });
     deployBtn.addEventListener('click', () => {
       deploys += 1;

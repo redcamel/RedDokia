@@ -27,12 +27,12 @@
         style="text-align: left"
         onclick={() =>
           controller.openView(file.id, {
-            targetGroupId: 'center',
+            targetGroupId: 'contents',
             preview: true,
           })}
         ondblclick={() => {
           controller.openView(file.id, {
-            targetGroupId: 'center',
+            targetGroupId: 'contents',
             preview: false,
           });
           controller.promotePreviewView(file.id);

@@ -167,13 +167,13 @@ describe('hitTester (5-Zone, Root-Zone, Floating-Group, and Tab-Bar Hit Testing)
     expect(outsideHit.previewRect.top).toBeGreaterThanOrEqual(12);
   });
 
-  it('prioritizes Slide-Over Drawer (z-28) over underlying CenterStage grid group (z-10)', () => {
+  it('prioritizes Slide-Over Drawer (z-28) over underlying ContentsStage grid group (z-10)', () => {
     const drawerSchema: RedDokiaLayoutSchema = {
       type: 'row',
       children: [
         {
           id: 'group-editor-1',
-          centerStage: true,
+          contentsStage: true,
           size: 800,
           views: ['editor']
         },

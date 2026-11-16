@@ -24,7 +24,7 @@ const createDefaultTree = () => {
         type: 'group',
         id: 'group-editor-1',
         views: ['pin1', 'doc1', 'doc2'],
-        isCenterRootGroup: true
+        isContentsRootGroup: true
       }
     ]
   };
@@ -32,7 +32,7 @@ const createDefaultTree = () => {
 };
 
 describe('treeOps (Core Layout Tree Operations)', () => {
-  it('preserves Protected CenterStage (isCenterRootGroup) even when all its views are closed', () => {
+  it('preserves Protected ContentsStage (isContentsRootGroup) even when all its views are closed', () => {
     let tree = createDefaultTree();
     tree = closeViewByIdInTree(tree, 'pin1', createDefaultTree);
     tree = closeViewByIdInTree(tree, 'doc1', createDefaultTree);
@@ -44,7 +44,7 @@ describe('treeOps (Core Layout Tree Operations)', () => {
     expect(centerGroup).toBeDefined();
     if (centerGroup && centerGroup.type === 'group') {
       expect(centerGroup.views).toEqual([]);
-      expect(centerGroup.isCenterRootGroup).toBe(true);
+      expect(centerGroup.isContentsRootGroup).toBe(true);
     }
   });
 

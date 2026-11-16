@@ -4,7 +4,7 @@ export default function ConsolePanel() {
       <h3>Console</h3>
       <ul>
         <li>
-          Slot: <code>bottom</code>
+          Slot: <code>bottomLeftEdgeBar</code>
         </li>
         <li>
           Grouped with <code>Problems</code> inside{' '}

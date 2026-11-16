@@ -30,7 +30,7 @@ export default function FloatingControlPanel({
         <button
           type="button"
           onClick={() =>
-            controller.floatGroup('right', {
+            controller.floatGroup('rightTopEdgeBar', {
               left: 110,
               top: 80,
               width: 320,
@@ -38,7 +38,7 @@ export default function FloatingControlPanel({
             })
           }
         >
-          floatGroup(&apos;right&apos;)
+          floatGroup(&apos;rightTopEdgeBar&apos;)
         </button>
       </div>
 

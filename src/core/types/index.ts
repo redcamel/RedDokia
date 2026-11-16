@@ -170,10 +170,10 @@ export interface GroupNode {
   role?: GroupRole;
 
   /**
-   * Marks the primary center document root group that persists even when all tabs are closed.
-   * @ko 모든 탭이 닫혀도 사라지지 않고 보존되는 중앙 기본 문서 그룹인지 여부.
+   * Marks the primary contents document root group that persists even when all tabs are closed.
+   * @ko 모든 탭이 닫혀도 사라지지 않고 보존되는 본문(contents) 기본 문서 그룹인지 여부.
    */
-  isCenterRootGroup?: boolean;
+  isContentsRootGroup?: boolean;
 
   /**
    * Explicit empty-group retention policy when the last tab in this group closes.
@@ -272,10 +272,10 @@ export interface SplitNode {
   collapsed?: boolean;
 
   /**
-   * Marks the primary center workspace stage container protected from automatic pruning.
-   * @ko 자동 가지치기(prune)로부터 보호되는 중앙 메인 작업 스테이지 컨테이너 여부.
+   * Marks the primary contents workspace stage container protected from automatic pruning.
+   * @ko 자동 가지치기(prune)로부터 보호되는 본문(contents) 메인 작업 스테이지 컨테이너 여부.
    */
-  isCenterStage?: boolean;
+  isContentsStage?: boolean;
 
   /**
    * Size bounds and resize priority constraints applied to this split branch.
@@ -410,10 +410,10 @@ export interface RedDokiaGroupSchema {
   drawer?: boolean;
 
   /**
-   * Designates this group as the persistent center document root area.
-   * @ko 모든 탭이 닫혀도 빈 영역이 유지되는 중앙 메인 문서 루트 그룹으로 지정할지 여부.
+   * Designates this group as the persistent contents document root area.
+   * @ko 모든 탭이 닫혀도 빈 영역이 유지되는 본문(contents) 메인 문서 루트 그룹으로 지정할지 여부.
    */
-  centerStage?: boolean;
+  contentsStage?: boolean;
 
   /**
    * Whether to display the group tab header bar (`true` by default).
@@ -512,10 +512,10 @@ export interface RedDokiaSplitSchema {
   collapsed?: boolean;
 
   /**
-   * Marks this split branch as the primary center workspace stage.
-   * @ko 이 분할 컨테이너를 중앙 메인 작업 영역(`isCenterStage`)으로 지정할지 여부.
+   * Marks this split branch as the primary contents workspace stage.
+   * @ko 이 분할 컨테이너를 본문(contents) 메인 작업 영역(`isContentsStage`)으로 지정할지 여부.
    */
-  centerStage?: boolean;
+  contentsStage?: boolean;
 
   /**
    * Child split or group schemas arranged along this container's axis.
@@ -555,8 +555,8 @@ export type RedDokiaZoneValue =
  */
 export interface RedDokiaZoneLayoutShorthand {
   /**
-   * Views or group/split configuration placed in the central document/content workspace (`centerStage: true`).
-   * @ko 중앙 메인 콘텐츠/문서 영역(`centerStage: true`)에 배치할 뷰 ID 배열, 그룹 옵션 객체, 또는 분할 구조.
+   * Views or group/split configuration placed in the central document/content workspace (`contentsStage: true`).
+   * @ko 중앙 메인 콘텐츠/문서 영역(`contentsStage: true`)에 배치할 뷰 ID 배열, 그룹 옵션 객체, 또는 분할 구조.
    */
   contents?: RedDokiaZoneValue;
 
@@ -1731,8 +1731,8 @@ export interface RedDokiaLocaleStrings {
   drawerActiveTooltip: string;
   drawerInactiveTooltip: string;
   lockedGroupTooltip?: string;
-  emptyCenterMessage: string;
-  emptyCenterSubMessage?: string;
+  emptyContentsMessage: string;
+  emptyContentsSubMessage?: string;
   drawerResizeTooltip?: string;
   sashResizeTooltip?: string;
   cornerSashResizeTooltip?: string;
@@ -1797,7 +1797,6 @@ export interface RedDokiaLocaleStrings {
   // StatusBar
   statusBarActive: string;
   statusBarPanels: string;
-  statusBarBottom: string;
 
   // Drag HUD & Toasts
   hudSwapGroups?: string;
@@ -2234,10 +2233,10 @@ export interface RedDokiaViewRenderProps<TParams = Record<string, any>> {
 }
 
 /**
- * Props passed to the `renderEmptyCenter` slot when the persistent center document area has zero open tabs.
- * @ko 중앙 문서 영역에 열린 탭이 하나도 없을 때 `renderEmptyCenter` 커스텀 슬롯에 전달되는 Props입니다.
+ * Props passed to the `renderEmptyContents` slot when the persistent contents document area has zero open tabs.
+ * @ko 본문(contents) 문서 영역에 열린 탭이 하나도 없을 때 `renderEmptyContents` 커스텀 슬롯에 전달되는 Props입니다.
  */
-export interface RedDokiaEmptyCenterRenderProps {
+export interface RedDokiaEmptyContentsRenderProps {
   /**
    * Imperative workbench controller for opening new views or triggering actions from the empty state.
    * @ko 빈 화면에서 새 뷰 열기 등의 액션을 수행할 수 있는 워크벤치 컨트롤러.
@@ -2539,10 +2538,12 @@ export interface RedDokiaProps {
   onRenameView?: (viewId: string, newTitle: string) => void;
 
   /**
-   * Custom empty-state renderer displayed inside the center document root group when all tabs are closed.
-   * @ko 중앙 문서 루트 그룹의 모든 탭이 닫혔을 때 표시할 커스텀 빈 화면 렌더러.
+   * Custom empty-state renderer displayed inside the contents document root group when all tabs are closed.
+   * @ko 본문(contents) 문서 루트 그룹의 모든 탭이 닫혔을 때 표시할 커스텀 빈 화면 렌더러.
    */
-  renderEmptyCenter?: (props: RedDokiaEmptyCenterRenderProps) => React.ReactNode;
+  renderEmptyContents?: (
+    props: RedDokiaEmptyContentsRenderProps
+  ) => React.ReactNode;
 
   /**
    * Custom action slot rendered on the right side of each group's tab header bar.
@@ -2780,10 +2781,10 @@ export type RedDokiaStatusBarRightMountHandler = (
 ) => void | (() => void) | RedDokiaDomSlotLifecycle<RedDokiaController>;
 
 /**
- * Function signature for rendering/mounting custom DOM into the empty center document stage.
- * @ko 중앙 문서 영역이 비어 있을 때 커스텀 빈 화면 DOM을 렌더링/마운트하는 함수 시그니처입니다.
+ * Function signature for rendering/mounting custom DOM into the empty contents document stage.
+ * @ko 본문(contents) 문서 영역이 비어 있을 때 커스텀 빈 화면 DOM을 렌더링/마운트하는 함수 시그니처입니다.
  */
-export type RedDokiaEmptyCenterMountHandler = (
+export type RedDokiaEmptyContentsMountHandler = (
   container: HTMLElement,
   controller: RedDokiaController
 ) => void | (() => void) | RedDokiaDomSlotLifecycle<RedDokiaController>;
@@ -2815,7 +2816,7 @@ export interface RedDokiaOptions
   extends Omit<
     RedDokiaProps,
     | 'renderTab'
-    | 'renderEmptyCenter'
+    | 'renderEmptyContents'
     | 'renderGroupHeaderActions'
     | 'renderTopBarRight'
     | 'renderStatusBarRight'
@@ -2837,12 +2838,12 @@ export interface RedDokiaOptions
     | ((props: { controller: RedDokiaController }) => any);
 
   /**
-   * Unified custom slot handler for the empty center document stage (`(container, controller) => ...` or `({ controller }) => ...`).
-   * @ko 중앙 문서 영역이 비어 있을 때 커스텀 빈 화면을 렌더링하거나 마운트하는 통합 슬롯 콜백.
+   * Unified custom slot handler for the empty contents document stage (`(container, controller) => ...` or `({ controller }) => ...`).
+   * @ko 본문(contents) 문서 영역이 비어 있을 때 커스텀 빈 화면을 렌더링하거나 마운트하는 통합 슬롯 콜백.
    */
-  renderEmptyCenter?:
-    | RedDokiaEmptyCenterMountHandler
-    | ((props: RedDokiaEmptyCenterRenderProps) => any);
+  renderEmptyContents?:
+    | RedDokiaEmptyContentsMountHandler
+    | ((props: RedDokiaEmptyContentsRenderProps) => any);
 
   /**
    * Unified custom slot handler for group header actions (`(container, props) => ...` or `(props) => ...`).

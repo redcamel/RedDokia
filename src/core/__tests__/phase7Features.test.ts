@@ -43,7 +43,7 @@ const createPhase7TestTree = () => {
       {
         type: 'group',
         id: 'grp_center',
-        isCenterRootGroup: true,
+        isContentsRootGroup: true,
         role: 'document',
         size: 75,
         views: ['editor_a', 'editor_b'],

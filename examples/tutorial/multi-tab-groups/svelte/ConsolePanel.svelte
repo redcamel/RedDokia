@@ -1,7 +1,7 @@
 <div style="padding: 20px">
   <h3>Console</h3>
   <ul>
-    <li>Slot: <code>bottom</code></li>
+    <li>Slot: <code>bottomLeftEdgeBar</code></li>
     <li>
       Grouped with <code>Problems</code> inside
       <code>bottomLeftEdgeBar: {`{ views: ['console', 'problems'], activeViewId: 'problems' }`}</code>

@@ -3,7 +3,7 @@
   <ul>
     <li>
       Selected initially via <code>activeViewId: 'problems'</code> in the
-      <code>bottom</code> group
+      <code>bottomLeftEdgeBar</code> group
     </li>
     <li>
       Without <code>activeViewId</code>, the first view in <code>views</code> is

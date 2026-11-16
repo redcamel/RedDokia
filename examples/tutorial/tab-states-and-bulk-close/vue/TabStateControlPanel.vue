@@ -7,7 +7,7 @@ const props = defineProps<RedDokiaViewRenderProps>();
 const isPinned = computed(() => Boolean(props.viewSpec?.pinned));
 const isDirty = computed(() => Boolean(props.viewSpec?.dirty));
 const badge = computed(() => props.viewSpec?.badge);
-const targetGroupId = computed(() => props.groupId ?? 'center');
+const targetGroupId = computed(() => props.groupId ?? 'contents');
 
 function toggleDirty() {
   props.controller.setViewDirty(props.viewId, !isDirty.value);

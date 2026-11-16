@@ -1,14 +1,14 @@
 /**
- * [EN] Second document panel in `center` (`readme-doc`).
- * [KO] `center` 영역의 두 번째 문서 패널(`readme-doc`)입니다.
+ * [EN] Second document panel in `contents` (`readme-doc`).
+ * [KO] `contents` 영역의 두 번째 문서 패널(`readme-doc`)입니다.
  */
 export default function DocumentBPanel(container: HTMLElement) {
   container.innerHTML = `
     <div style="padding: 20px">
       <h3>Document B</h3>
       <ul>
-        <li>Stacked with <code>Document A</code> in <code>center: ['main-doc', 'readme-doc']</code></li>
-        <li>Close both document tabs using their tab (<code>×</code>) buttons to reveal <code>renderEmptyCenter</code></li>
+        <li>Stacked with <code>Document A</code> in <code>contents: ['main-doc', 'readme-doc']</code></li>
+        <li>Close both document tabs using their tab (<code>×</code>) buttons to reveal <code>renderEmptyContents</code></li>
       </ul>
     </div>
   `;

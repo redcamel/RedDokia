@@ -54,7 +54,7 @@ describe('RedDokia React Portal Adapter (Unified Core Engine)', () => {
         {
           type: 'group',
           id: 'main-group',
-          centerStage: true,
+          contentsStage: true,
           views: ['canvas-1', 'inspector-1'],
           activeViewId: 'canvas-1',
         },

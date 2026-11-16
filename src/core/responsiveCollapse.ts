@@ -92,10 +92,10 @@ function setNodeCollapsedById(
 
   function walk(node: LayoutNode, parentSplit: SplitNode | null = null): boolean {
     if (node.id === targetId) {
-      // Never collapse the protected center stage or empty groups
+      // Never collapse the protected contents stage or empty groups
       if (
-        (node.type === 'group' && node.isCenterRootGroup) ||
-        (node.type === 'split' && node.isCenterStage)
+        (node.type === 'group' && node.isContentsRootGroup) ||
+        (node.type === 'split' && node.isContentsStage)
       ) {
         return true;
       }

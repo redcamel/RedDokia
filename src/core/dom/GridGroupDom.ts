@@ -44,7 +44,7 @@ interface GroupDomEntry {
   customHeaderCleanup: (() => void) | null;
   customHeaderUpdate: ((props: RedDokiaGroupHeaderRenderProps) => void) | null;
   bodyEl: HTMLDivElement;
-  emptyCenterEl: HTMLDivElement | null;
+  emptyContentsEl: HTMLDivElement | null;
   customEmptyCleanup: (() => void) | null;
   customEmptyUpdate: ((ctrl: RedDokiaStore['controller']) => void) | null;
   drawerHandleEl: HTMLDivElement | null;
@@ -73,7 +73,7 @@ export class GridGroupDom {
   public customTabSlots: Map<string, CustomTabSlotRegistration> = new Map();
   public customHeaderSlots: Map<string, CustomGroupHeaderSlotRegistration> =
     new Map();
-  public customEmptyCenterSlots: Map<string, HTMLElement> = new Map();
+  public customEmptyContentsSlots: Map<string, HTMLElement> = new Map();
 
   constructor(
     store: RedDokiaStore,
@@ -103,13 +103,13 @@ export class GridGroupDom {
     options: {
       hasCustomRenderTab: boolean;
       hasCustomRenderGroupHeaderActions: boolean;
-      hasCustomRenderEmptyCenter: boolean;
+      hasCustomRenderEmptyContents: boolean;
     }
   ): void {
     this.#clearTransientCleanups();
     this.customTabSlots.clear();
     this.customHeaderSlots.clear();
-    this.customEmptyCenterSlots.clear();
+    this.customEmptyContentsSlots.clear();
 
     const visibleGroupIds = new Set<string>();
     const entries = Object.entries(geometry.groupRects);
@@ -136,7 +136,7 @@ export class GridGroupDom {
     options: {
       hasCustomRenderTab: boolean;
       hasCustomRenderGroupHeaderActions: boolean;
-      hasCustomRenderEmptyCenter: boolean;
+      hasCustomRenderEmptyContents: boolean;
     }
   ): void {
     let entry = this.#groupEntries.get(groupId);
@@ -219,7 +219,7 @@ export class GridGroupDom {
         customHeaderCleanup: null,
         customHeaderUpdate: null,
         bodyEl,
-        emptyCenterEl: null,
+        emptyContentsEl: null,
         customEmptyCleanup: null,
         customEmptyUpdate: null,
         drawerHandleEl: null,
@@ -251,7 +251,7 @@ export class GridGroupDom {
     const {
       hasCustomRenderTab,
       hasCustomRenderGroupHeaderActions,
-      hasCustomRenderEmptyCenter,
+      hasCustomRenderEmptyContents,
     } = options;
 
     entry.sectionEl.setAttribute('aria-label', `Panel group ${groupId}`);
@@ -710,32 +710,32 @@ export class GridGroupDom {
       entry.drawerHandleEl = null;
     }
 
-    // Body content: either empty center or active view hostEl
+    // Body content: either empty contents or active view hostEl
     if (views.length === 0) {
-      if (!entry.emptyCenterEl) {
-        entry.emptyCenterEl = document.createElement('div');
-        entry.emptyCenterEl.className = 'rd-empty-center';
-        entry.bodyEl.appendChild(entry.emptyCenterEl);
+      if (!entry.emptyContentsEl) {
+        entry.emptyContentsEl = document.createElement('div');
+        entry.emptyContentsEl.className = 'rd-empty-contents';
+        entry.bodyEl.appendChild(entry.emptyContentsEl);
       }
-      const emptyCenterSlotFn =
-        !hasCustomRenderEmptyCenter &&
-        typeof this.#store.options.renderEmptyCenter === 'function'
-          ? (this.#store.options.renderEmptyCenter as any)
+      const emptyContentsSlotFn =
+        !hasCustomRenderEmptyContents &&
+        typeof this.#store.options.renderEmptyContents === 'function'
+          ? (this.#store.options.renderEmptyContents as any)
           : undefined;
 
-      if (hasCustomRenderEmptyCenter) {
-        if (entry.emptyCenterEl.hasAttribute('data-default-empty')) {
-          entry.emptyCenterEl.innerHTML = '';
-          entry.emptyCenterEl.removeAttribute('data-default-empty');
+      if (hasCustomRenderEmptyContents) {
+        if (entry.emptyContentsEl.hasAttribute('data-default-empty')) {
+          entry.emptyContentsEl.innerHTML = '';
+          entry.emptyContentsEl.removeAttribute('data-default-empty');
         }
-        this.customEmptyCenterSlots.set(groupId, entry.emptyCenterEl);
-      } else if (emptyCenterSlotFn) {
+        this.customEmptyContentsSlots.set(groupId, entry.emptyContentsEl);
+      } else if (emptyContentsSlotFn) {
         if (!entry.customEmptyCleanup && !entry.customEmptyUpdate) {
-          entry.emptyCenterEl.innerHTML = '';
-          entry.emptyCenterEl.removeAttribute('data-default-empty');
+          entry.emptyContentsEl.innerHTML = '';
+          entry.emptyContentsEl.removeAttribute('data-default-empty');
           const res = invokeDomSlotHandler(
-            emptyCenterSlotFn,
-            entry.emptyCenterEl,
+            emptyContentsSlotFn,
+            entry.emptyContentsEl,
             this.#store.controller,
             { controller: this.#store.controller }
           );
@@ -749,30 +749,30 @@ export class GridGroupDom {
           entry.customEmptyUpdate(this.#store.controller);
         }
       } else {
-        entry.emptyCenterEl.innerHTML = '';
-        entry.emptyCenterEl.setAttribute('data-default-empty', 'true');
-        const boxSvg = createSvgIconElement('Box', 'rd-empty-center-svg');
-        if (boxSvg) entry.emptyCenterEl.appendChild(boxSvg);
+        entry.emptyContentsEl.innerHTML = '';
+        entry.emptyContentsEl.setAttribute('data-default-empty', 'true');
+        const boxSvg = createSvgIconElement('Box', 'rd-empty-contents-svg');
+        if (boxSvg) entry.emptyContentsEl.appendChild(boxSvg);
         const msg = document.createElement('div');
-        msg.textContent = localeStrings.emptyCenterMessage;
-        entry.emptyCenterEl.appendChild(msg);
+        msg.textContent = localeStrings.emptyContentsMessage;
+        entry.emptyContentsEl.appendChild(msg);
         const sub = document.createElement('div');
         sub.style.fontSize = '11px';
         sub.style.opacity = '0.75';
         sub.textContent =
-          localeStrings.emptyCenterSubMessage ||
+          localeStrings.emptyContentsSubMessage ||
           'Use Top Menu → View or Ctrl+K to open a panel';
-        entry.emptyCenterEl.appendChild(sub);
+        entry.emptyContentsEl.appendChild(sub);
       }
     } else {
-      if (entry.emptyCenterEl) {
+      if (entry.emptyContentsEl) {
         if (entry.customEmptyCleanup) {
           entry.customEmptyCleanup();
           entry.customEmptyCleanup = null;
         }
         entry.customEmptyUpdate = null;
-        entry.emptyCenterEl.remove();
-        entry.emptyCenterEl = null;
+        entry.emptyContentsEl.remove();
+        entry.emptyContentsEl = null;
       }
       if (activeVid) {
         const hostEl = this.#getOrCreateViewHost(activeVid);
@@ -925,7 +925,7 @@ export class GridGroupDom {
       views,
       activeViewId,
       edgeSlot,
-      isCenterRootGroup,
+      isContentsRootGroup,
       role,
     } = node;
     const localeStrings = this.#store.getLocaleStrings();
@@ -1176,7 +1176,7 @@ export class GridGroupDom {
     const shouldShowCollapseBtn =
       !isLocked &&
       !isMaximized &&
-      !isCenterRootGroup &&
+      !isContentsRootGroup &&
       (canRestoreCollapsedEdge || (showGroupHeaderActions && role === 'tool'));
 
     if (shouldShowCollapseBtn) {

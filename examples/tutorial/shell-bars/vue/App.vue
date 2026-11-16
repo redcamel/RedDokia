@@ -24,7 +24,7 @@ const deploys = ref(1);
       <div style="display: flex; align-items: center; gap: 8px">
         <button
           type="button"
-          @click="controller.toggleMaximizeGroup('center')"
+          @click="controller.toggleMaximizeGroup('contents')"
         >
           Zen
         </button>

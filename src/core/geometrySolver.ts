@@ -326,10 +326,10 @@ export function solveLayoutGeometry(
     setOrMutateRect(nodeRects, node.id, top, left, width, height, reuseInPlace);
 
     if (node.type === 'group') {
-      const isProtectedCenter = Boolean(node.isCenterRootGroup);
+      const isProtectedContents = Boolean(node.isContentsRootGroup);
       const isDrawerSlot = Boolean(node.edgeSlot && edgeDrawerSlots?.[node.edgeSlot]);
       const isCollapsed =
-        !isProtectedCenter &&
+        !isProtectedContents &&
         (isDrawerSlot ||
           Boolean(node.collapsed) ||
           Boolean(node.edgeSlot && node.views.length === 0) ||
@@ -441,7 +441,7 @@ export function solveLayoutGeometry(
       }
     }
 
-    if (activeCount === 0 || (node.collapsed && !node.isCenterStage)) {
+    if (activeCount === 0 || (node.collapsed && !node.isContentsStage)) {
       for (let i = 0; i < childCount; i++) {
         traverse(children[i], top, left, 0, 0, depth + 1);
       }

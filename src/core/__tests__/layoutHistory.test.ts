@@ -19,7 +19,7 @@ function createBaseState(): RedDokiaLayoutState {
       {
         type: 'group',
         id: 'group-editor-1',
-        isCenterRootGroup: true,
+        isContentsRootGroup: true,
         views: ['doc-1', 'doc-2']
       }
     ]

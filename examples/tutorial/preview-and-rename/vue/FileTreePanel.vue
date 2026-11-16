@@ -27,10 +27,10 @@ const FILES = [
         :key="file.id"
         type="button"
         style="text-align: left"
-        @click="controller.openView(file.id, { targetGroupId: 'center', preview: true })"
+        @click="controller.openView(file.id, { targetGroupId: 'contents', preview: true })"
         @dblclick="
           () => {
-            controller.openView(file.id, { targetGroupId: 'center', preview: false });
+            controller.openView(file.id, { targetGroupId: 'contents', preview: false });
             controller.promotePreviewView(file.id);
           }
         "

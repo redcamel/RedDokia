@@ -8,7 +8,7 @@
   function spawnDragon() {
     controller.openView('entity-dragon', {
       templateId: 'entity-template',
-      targetGroupId: 'center',
+      targetGroupId: 'contents',
       title: 'Dragon Boss',
       badge: 'BOSS',
       renamable: true,
@@ -21,7 +21,7 @@
     seq = n + 1;
     controller.openView(`entity-custom-${n}`, {
       templateId: 'entity-template',
-      targetGroupId: 'center',
+      targetGroupId: 'contents',
       title: `Entity Detail #${n}`,
       renamable: true,
       params: { entityName: `ScoutDrone_${n}`, hp: 80 + n * 25 },
@@ -55,9 +55,9 @@
     </button>
     <button
       type="button"
-      onclick={() => controller.toggleMaximizeGroup('center')}
+      onclick={() => controller.toggleMaximizeGroup('contents')}
     >
-      Maximize Center
+      Maximize Contents
     </button>
   </div>
 </div>

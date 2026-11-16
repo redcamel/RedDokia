@@ -17,7 +17,7 @@ export default function SpawnerPanel({
     setSeq(n + 1);
     controller.openView(`entity-custom-${n}`, {
       templateId: 'entity-template',
-      targetGroupId: 'center',
+      targetGroupId: 'contents',
       title: `Entity Detail #${n}`,
       renamable: true,
       params: { entityName: `ScoutDrone_${n}`, hp: 80 + n * 25 },
@@ -42,7 +42,7 @@ export default function SpawnerPanel({
           onClick={() =>
             controller.openView('entity-dragon', {
               templateId: 'entity-template',
-              targetGroupId: 'center',
+              targetGroupId: 'contents',
               title: 'Dragon Boss',
               badge: 'BOSS',
               renamable: true,
@@ -63,9 +63,9 @@ export default function SpawnerPanel({
         </button>
         <button
           type="button"
-          onClick={() => controller.toggleMaximizeGroup('center')}
+          onClick={() => controller.toggleMaximizeGroup('contents')}
         >
-          Maximize Center
+          Maximize Contents
         </button>
       </div>
     </div>

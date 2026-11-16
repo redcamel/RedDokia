@@ -11,7 +11,7 @@ const runtimeCount = computed(
 function spawnDragon() {
   props.controller.openView('entity-dragon', {
     templateId: 'entity-template',
-    targetGroupId: 'center',
+    targetGroupId: 'contents',
     title: 'Dragon Boss',
     badge: 'BOSS',
     renamable: true,
@@ -23,7 +23,7 @@ function spawnCustomEntity() {
   const n = seq.value++;
   props.controller.openView(`entity-custom-${n}`, {
     templateId: 'entity-template',
-    targetGroupId: 'center',
+    targetGroupId: 'contents',
     title: `Entity Detail #${n}`,
     renamable: true,
     params: { entityName: `ScoutDrone_${n}`, hp: 80 + n * 25 },
@@ -58,9 +58,9 @@ function spawnCustomEntity() {
       </button>
       <button
         type="button"
-        @click="controller.toggleMaximizeGroup('center')"
+        @click="controller.toggleMaximizeGroup('contents')"
       >
-        Maximize Center
+        Maximize Contents
       </button>
     </div>
   </div>

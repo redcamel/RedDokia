@@ -28,9 +28,9 @@
     </button>
     <button
       type="button"
-      onclick={() => controller.popoutGroup('right', { width: 620, height: 420 })}
+      onclick={() => controller.popoutGroup('rightTopEdgeBar', { width: 620, height: 420 })}
     >
-      popoutGroup('right', &#123; width: 620, height: 420 &#125;)
+      popoutGroup('rightTopEdgeBar', &#123; width: 620, height: 420 &#125;)
     </button>
     <button
       type="button"

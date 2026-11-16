@@ -15,7 +15,7 @@ function spawnFromToolbar() {
   const n = extSeq.value++;
   dockRef.value?.openView(`entity-ext-${n}`, {
     templateId: 'entity-template',
-    targetGroupId: 'center',
+    targetGroupId: 'contents',
     title: `Entity Detail #${n} (Toolbar)`,
     params: { entityName: `TurretUnit_${n}`, hp: 100 + n * 50 },
   });

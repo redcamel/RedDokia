@@ -4,7 +4,7 @@ export default function ExplorerPanel() {
       <h3>Explorer</h3>
       <ul>
         <li>
-          Slot: <code>left</code>
+          Slot: <code>leftTopEdgeBar</code>
         </li>
         <li>
           <code>closable: false</code> hides the tab close (<code>×</code>)

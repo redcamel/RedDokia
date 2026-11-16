@@ -80,7 +80,7 @@ defineProps<{
     <div style="padding: 12px; border-radius: 8px; background: var(--rd-panel-bg); border: 1px solid var(--rd-border); font-size: 12px; line-height: 1.6">
       <div style="font-weight: 600; margin-bottom: 4px">3. Granular Prop Overrides</div>
       <div style="color: var(--rd-text-muted)">
-        Pass <code>:customTheme="{ accent: '#8b5cf6', islandRadius: '12px' }"</code> to override individual CSS tokens, and <code>:localeStrings="{ emptyCenterMessage: '...' }"</code> to customize specific UI strings.
+        Pass <code>:customTheme="{ accent: '#8b5cf6', islandRadius: '12px' }"</code> to override individual CSS tokens, and <code>:localeStrings="{ emptyContentsMessage: '...' }"</code> to customize specific UI strings.
       </div>
     </div>
   </div>

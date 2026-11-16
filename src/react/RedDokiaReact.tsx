@@ -135,7 +135,7 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
       renderGroupHeaderActions: p.renderGroupHeaderActions,
       renderTopBarRight: p.renderTopBarRight,
       renderStatusBarRight: p.renderStatusBarRight,
-      renderEmptyCenter: p.renderEmptyCenter,
+      renderEmptyContents: p.renderEmptyContents,
       onReady: (ctrl) => {
         latestPropsRef.current.onReady?.(ctrl);
       },
@@ -183,8 +183,8 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
             isReactSlotCallback(latestPropsRef.current.renderTopBarRight),
           hasRenderStatusBarRight: () =>
             isReactSlotCallback(latestPropsRef.current.renderStatusBarRight),
-          hasRenderEmptyCenter: () =>
-            isReactSlotCallback(latestPropsRef.current.renderEmptyCenter),
+          hasRenderEmptyContents: () =>
+            isReactSlotCallback(latestPropsRef.current.renderEmptyContents),
           customIconBridge: (slotEl, iconValue, className) => {
             const id = nextIconSlotIdRef.current++;
             customIconSlotsRef.current.set(id, {
@@ -239,7 +239,7 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
       props.renderGroupHeaderActions,
       props.renderTopBarRight,
       props.renderStatusBarRight,
-      props.renderEmptyCenter,
+      props.renderEmptyContents,
       props.onDuplicateView,
     ]);
 
@@ -457,13 +457,13 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         }
       }
 
-      // 6. Custom Empty Center (`renderEmptyCenter`)
-      if (isReactSlotCallback(props.renderEmptyCenter)) {
-        const renderEmptyFn = props.renderEmptyCenter as (p: {
+      // 6. Custom Empty Contents (`renderEmptyContents`)
+      if (isReactSlotCallback(props.renderEmptyContents)) {
+        const renderEmptyFn = props.renderEmptyContents as (p: {
           controller: RedDokiaController;
         }) => React.ReactNode;
         for (const [groupId, hostEl] of engine
-          .getCustomEmptyCenterSlots()
+          .getCustomEmptyContentsSlots()
           .entries()) {
           portals.push(
             createPortal(

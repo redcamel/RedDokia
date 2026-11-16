@@ -26,7 +26,7 @@ const floatingGroups = computed(() => props.layoutState.floatingGroups ?? []);
       <button
         type="button"
         @click="
-          controller.floatGroup('right', {
+          controller.floatGroup('rightTopEdgeBar', {
             left: 110,
             top: 80,
             width: 320,
@@ -34,7 +34,7 @@ const floatingGroups = computed(() => props.layoutState.floatingGroups ?? []);
           })
         "
       >
-        floatGroup('right')
+        floatGroup('rightTopEdgeBar')
       </button>
     </div>
 

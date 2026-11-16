@@ -791,7 +791,7 @@ body[data-reddokia-dragging='true'] canvas {
   border-bottom-right-radius: calc(max(0px, var(--rd-island-radius) - 1px));
 }
 
-.rd-empty-center {
+.rd-empty-contents {
   flex: 1 1 0%;
   display: flex;
   flex-direction: column;
@@ -808,7 +808,7 @@ body[data-reddokia-dragging='true'] canvas {
   -webkit-user-select: text;
 }
 
-.rd-empty-center-svg {
+.rd-empty-contents-svg {
   width: 32px;
   height: 32px;
   color: var(--rd-accent);

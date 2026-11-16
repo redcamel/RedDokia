@@ -22,7 +22,7 @@ export default function App() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <button
             type="button"
-            onClick={() => controller.toggleMaximizeGroup('center')}
+            onClick={() => controller.toggleMaximizeGroup('contents')}
           >
             Zen
           </button>

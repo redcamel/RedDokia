@@ -19,7 +19,7 @@ const PopControlPanel: RedDokiaViewMountHandler = (container, initialProps) => {
       </ul>
       <div style="display: flex; gap: 8px; flex-wrap: wrap">
         <button type="button" data-pop-view>popoutView('monitor-a', { width: 540, height: 380 })</button>
-        <button type="button" data-pop-group>popoutGroup('right', { width: 620, height: 420 })</button>
+        <button type="button" data-pop-group>popoutGroup('rightTopEdgeBar', { width: 620, height: 420 })</button>
         <button type="button" data-dock-back>dockBackPopoutView('monitor-a')</button>
       </div>
     </div>
@@ -43,7 +43,7 @@ const PopControlPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   });
 
   popGroupBtn.addEventListener('click', () => {
-    currentProps.controller.popoutGroup('right', { width: 620, height: 420 });
+    currentProps.controller.popoutGroup('rightTopEdgeBar', { width: 620, height: 420 });
   });
 
   dockBackBtn.addEventListener('click', () => {

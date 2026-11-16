@@ -38,13 +38,13 @@ const FileTreePanel: RedDokiaViewMountHandler = (
     const fileId = btn.getAttribute('data-file-id')!;
     btn.addEventListener('click', () => {
       controller.openView(fileId, {
-        targetGroupId: 'center',
+        targetGroupId: 'contents',
         preview: true,
       });
     });
     btn.addEventListener('dblclick', () => {
       controller.openView(fileId, {
-        targetGroupId: 'center',
+        targetGroupId: 'contents',
         preview: false,
       });
       controller.promotePreviewView(fileId);

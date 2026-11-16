@@ -43,7 +43,7 @@ describe('stressAndInvariants', () => {
           id: `g-${r}-${c}`,
           views: [`v-${idx}`],
           minSize: 80,
-          centerStage: r === 0 && c === 0
+          contentsStage: r === 0 && c === 0
         });
       }
       rows.push({
@@ -83,7 +83,7 @@ describe('stressAndInvariants', () => {
     expect(row0WidthSum).toBe(1920);
   });
 
-  it('maintains CenterStage, Single-Instance View, and Non-Empty Group invariants across 200 random fuzzing mutations', () => {
+  it('maintains ContentsStage, Single-Instance View, and Non-Empty Group invariants across 200 random fuzzing mutations', () => {
     const allViews = [
       'v1',
       'v2',
@@ -104,7 +104,7 @@ describe('stressAndInvariants', () => {
           {
             id: 'g-center',
             views: ['v3', 'v4', 'v5'],
-            centerStage: true
+            contentsStage: true
           },
           { id: 'g-right', views: ['v6', 'v7'], edgeSlot: 'right-top' }
         ]
@@ -163,8 +163,8 @@ describe('stressAndInvariants', () => {
       const postGroups = collectAllGroups(tree);
       expect(postGroups.length).toBeGreaterThan(0);
 
-      const hasCenterRoot = postGroups.some(g => g.isCenterRootGroup);
-      expect(hasCenterRoot).toBe(true);
+      const hasContentsRoot = postGroups.some(g => g.isContentsRootGroup);
+      expect(hasContentsRoot).toBe(true);
 
       const seenViews = new Set<string>();
       for (let i = 0; i < postGroups.length; i++) {

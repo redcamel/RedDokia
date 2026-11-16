@@ -228,7 +228,7 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     store.controller.openView('doc-3', 'contents');
     const centerGrp = store
       .getAllGroups()
-      .find((g) => g.isCenterRootGroup || g.role === 'document');
+      .find((g) => g.isContentsRootGroup || g.role === 'document');
     expect(centerGrp?.views).toContain('doc-3');
 
     store.controller.setGroupOptions('leftTopEdgeBar', { locked: true });
@@ -306,7 +306,7 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     expect(rightMenu.some((i) => i.id === 'rename-tab')).toBe(true);
   });
 
-  it('does not inject an implicit center zone or promote edge groups to CenterRootGroup when contents is omitted', () => {
+  it('does not inject an implicit contents zone or promote edge groups to ContentsRootGroup when contents is omitted', () => {
     const store = new RedDokiaStore({
       views: [
         { id: 'explorer', title: 'Explorer' },
@@ -320,7 +320,7 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
 
     const initialGroups = store.getAllGroups();
     expect(initialGroups.length).toBe(2);
-    expect(initialGroups.some((g) => g.isCenterRootGroup)).toBe(false);
+    expect(initialGroups.some((g) => g.isContentsRootGroup)).toBe(false);
 
     // Closing the single-tab EdgeBar group collapses it instead of evicting the EdgeBar icon
     store.controller.closeView('explorer');

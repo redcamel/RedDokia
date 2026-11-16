@@ -152,7 +152,7 @@ export default function ThemeStudioPanel({
           Pass{' '}
           <code>{`customTheme={{ accent: '#8b5cf6', islandRadius: '12px' }}`}</code>{' '}
           to override individual CSS tokens on top of the active theme, and{' '}
-          <code>{`localeStrings={{ emptyCenterMessage: '...' }}`}</code> to
+          <code>{`localeStrings={{ emptyContentsMessage: '...' }}`}</code> to
           customize specific UI labels without replacing the entire dictionary.
         </div>
       </div>

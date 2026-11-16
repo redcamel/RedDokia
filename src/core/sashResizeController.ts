@@ -203,16 +203,16 @@ export function prepareSashAxisSession(
   const minBefore = _sashMinPx[slotOffset + beforeIdx];
   const minAfter = _sashMinPx[slotOffset + afterIdx];
 
-  // Protect CenterStage and CenterRootGroup from magnetic snap-to-collapse
+  // Protect ContentsStage and ContentsRootGroup from magnetic snap-to-collapse
   const canSnapBefore = Boolean(
     beforeNode.constraints?.snap &&
-      !(beforeNode.type === 'split' && beforeNode.isCenterStage) &&
-      !(beforeNode.type === 'group' && beforeNode.isCenterRootGroup)
+      !(beforeNode.type === 'split' && beforeNode.isContentsStage) &&
+      !(beforeNode.type === 'group' && beforeNode.isContentsRootGroup)
   );
   const canSnapAfter = Boolean(
     afterNode.constraints?.snap &&
-      !(afterNode.type === 'split' && afterNode.isCenterStage) &&
-      !(afterNode.type === 'group' && afterNode.isCenterRootGroup)
+      !(afterNode.type === 'split' && afterNode.isContentsStage) &&
+      !(afterNode.type === 'group' && afterNode.isContentsRootGroup)
   );
 
   return {
