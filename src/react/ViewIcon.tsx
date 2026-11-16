@@ -1,5 +1,9 @@
 import React from 'react';
-import { REDDOKIA_SVG_ICONS } from '../core/icons/svgRegistry';
+import {
+  isImageUrlIconString,
+  isInlineSvgIconString,
+  REDDOKIA_SVG_ICONS,
+} from '../core/icons/svgRegistry';
 import type { RedDokiaIconValue } from '../core/types';
 
 /**
@@ -38,27 +42,53 @@ export const ViewIcon: React.FC<ViewIconProps> = ({
   }
 
   if (typeof name === 'string') {
-    const nodes = REDDOKIA_SVG_ICONS[name];
-    if (!nodes) return <span className={className} aria-hidden="true" />;
-    return (
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="24"
-        height="24"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-        className={className}
-      >
-        {nodes.map(([tag, attrs], idx) =>
-          React.createElement(tag, { ...attrs, key: idx })
-        )}
-      </svg>
-    );
+    const trimmed = name.trim();
+    const nodes = REDDOKIA_SVG_ICONS[trimmed];
+    if (nodes) {
+      return (
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          className={className}
+        >
+          {nodes.map(([tag, attrs], idx) =>
+            React.createElement(tag, { ...attrs, key: idx })
+          )}
+        </svg>
+      );
+    }
+    if (isImageUrlIconString(trimmed)) {
+      return (
+        <img
+          src={trimmed}
+          alt=""
+          draggable={false}
+          aria-hidden="true"
+          className={className}
+        />
+      );
+    }
+    if (isInlineSvgIconString(trimmed)) {
+      const cleanSvg = trimmed
+        .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '')
+        .replace(/\son[a-z]+\s*=\s*(['"]).*?\1/gi, '');
+      return (
+        <span
+          className={`rd-icon-wrap ${className}`}
+          aria-hidden="true"
+          dangerouslySetInnerHTML={{ __html: cleanSvg }}
+        />
+      );
+    }
+    return <span className={className} aria-hidden="true" />;
   }
 
   if (typeof name === 'function') {

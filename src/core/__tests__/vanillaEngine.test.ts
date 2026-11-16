@@ -20,6 +20,11 @@ describe('Universal Vanilla Engine & Headless Store (reddokia)', () => {
       expect(def.length).toBeGreaterThan(0);
     }
     expect(isValidViewIconValue('Layers')).toBe(true);
+    expect(isValidViewIconValue('/assets/custom-shader.svg')).toBe(true);
+    expect(isValidViewIconValue('./icons/logo.png')).toBe(true);
+    expect(isValidViewIconValue('data:image/svg+xml;utf8,<svg></svg>')).toBe(true);
+    expect(isValidViewIconValue('<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>')).toBe(true);
+    expect(isValidViewIconValue('NonExistentIconName')).toBe(false);
     expect(isValidViewIconValue({})).toBe(false);
     expect(isValidViewIconValue(null)).toBe(false);
     void createSvgIconElement;

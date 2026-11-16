@@ -1153,6 +1153,7 @@ body[data-reddokia-dragging='true'] canvas {
   width: 15px;
   height: 15px;
   flex-shrink: 0;
+  object-fit: contain;
   opacity: 0.8;
   transition: opacity 140ms ease, color 140ms ease;
 }

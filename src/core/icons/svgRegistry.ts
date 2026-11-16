@@ -1760,19 +1760,62 @@ export const REDDOKIA_SVG_ICONS: Readonly<Record<string, readonly RedDokiaSvgChi
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
+const IMAGE_PATH_EXT_RE = /\.(?:svg|png|webp|jpe?g|gif|avif|ico)(?:[?#].*)?$/i;
+
 /**
- * Checks whether a given value is a valid built-in icon name or renderable icon input.
+ * Checks whether a string looks like an external/relative image or SVG file path / URL / Data URI.
+ *
+ * @ko 문자열이 이미지 또는 SVG 파일 경로(`/icon.svg`, `./a.png`, `https://...`, `data:image/...`)인지 판별합니다.
+ */
+export function isImageUrlIconString(value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed) return false;
+  if (
+    trimmed.startsWith('/') ||
+    trimmed.startsWith('./') ||
+    trimmed.startsWith('../') ||
+    trimmed.startsWith('http://') ||
+    trimmed.startsWith('https://') ||
+    trimmed.startsWith('data:image/') ||
+    trimmed.startsWith('blob:')
+  ) {
+    return true;
+  }
+  return IMAGE_PATH_EXT_RE.test(trimmed);
+}
+
+/**
+ * Checks whether a string is raw inline `<svg>...</svg>` markup.
+ *
+ * @ko 문자열이 인라인 `<svg>...</svg>` 마크업인지 판별합니다.
+ */
+export function isInlineSvgIconString(value: string): boolean {
+  const trimmed = value.trim();
+  return (
+    trimmed.startsWith('<svg') &&
+    trimmed.toLowerCase().endsWith('</svg>')
+  );
+}
+
+/**
+ * Checks whether a given value is a valid built-in icon name, SVG/image path, inline `<svg>` string, or renderable icon input.
  *
  * @param value - Icon value candidate to inspect
  * @returns True if the value can be rendered as a RedDokia icon
- * @ko 주어진 값이 유효한 내장 아이콘 문자열이거나 렌더링 가능한 아이콘 값인지 판별합니다.
+ * @ko 주어진 값이 유효한 내장 아이콘 상수, SVG/이미지 경로, 인라인 `<svg>` 문자열 또는 렌더링 가능한 아이콘 값인지 판별합니다.
  */
 export function isValidViewIconValue(value: unknown): boolean {
   if (value === null || value === undefined || value === false || value === true) {
     return false;
   }
   if (typeof value === 'string') {
-    return value.trim().length > 0 && Object.prototype.hasOwnProperty.call(REDDOKIA_SVG_ICONS, value);
+    const trimmed = value.trim();
+    if (!trimmed) return false;
+    return (
+      Object.prototype.hasOwnProperty.call(REDDOKIA_SVG_ICONS, trimmed) ||
+      isImageUrlIconString(trimmed) ||
+      isInlineSvgIconString(trimmed)
+    );
   }
   if (typeof value === 'function') {
     return true;
@@ -1788,44 +1831,87 @@ export function isValidViewIconValue(value: unknown): boolean {
 }
 
 /**
- * Creates a standards-compliant `<svg>` DOM element for a built-in RedDokia icon name.
+ * Creates a `<svg>` or `<img>` DOM element from a built-in `RedDokiaIcons` name, an SVG/image URL path (`'/path/to/icon.svg'`), or raw inline `<svg>...</svg>` markup.
  *
- * @param name - Built-in icon key in `REDDOKIA_SVG_ICONS`
- * @param className - Optional CSS class name for the `<svg>` element
+ * @param name - Built-in icon key in `REDDOKIA_SVG_ICONS`, file URL/path, or inline `<svg>` string
+ * @param className - Optional CSS class name for the element
  * @param doc - Optional owner Document (defaults to global `document`, or pop-out window document)
- * @returns Constructed `SVGSVGElement` or `null` if the icon name is not registered
- * @ko 내장 아이콘 이름에 해당하는 표준 `<svg>` DOM 엘리먼트를 생성하여 반환합니다.
+ * @returns Constructed `SVGSVGElement` / `HTMLImageElement`, or `null` if not renderable
+ * @ko 내장 `RedDokiaIcons` 이름, SVG/이미지 파일 경로(`'/path/to/icon.svg'`), 또는 인라인 `<svg>...</svg>` 문자열로부터 표준 DOM 엘리먼트를 생성하여 반환합니다.
  */
 export function createSvgIconElement(
   name: string,
   className = 'rd-view-svg-icon',
   doc?: Document
-): SVGSVGElement | null {
-  const nodes = REDDOKIA_SVG_ICONS[name];
-  if (!nodes) return null;
+): SVGSVGElement | HTMLImageElement | null {
   const targetDoc = doc ?? (typeof document !== 'undefined' ? document : undefined);
   if (!targetDoc) return null;
-  const svg = targetDoc.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('xmlns', SVG_NS);
-  svg.setAttribute('width', '24');
-  svg.setAttribute('height', '24');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('fill', 'none');
-  svg.setAttribute('stroke', 'currentColor');
-  svg.setAttribute('stroke-width', '2');
-  svg.setAttribute('stroke-linecap', 'round');
-  svg.setAttribute('stroke-linejoin', 'round');
-  svg.setAttribute('aria-hidden', 'true');
-  if (className) {
-    svg.setAttribute('class', className);
-  }
-  for (let i = 0; i < nodes.length; i++) {
-    const [tag, attrs] = nodes[i];
-    const child = targetDoc.createElementNS(SVG_NS, tag);
-    for (const [attrName, attrVal] of Object.entries(attrs)) {
-      child.setAttribute(attrName, attrVal);
+
+  const trimmed = name.trim();
+  const nodes = REDDOKIA_SVG_ICONS[trimmed];
+  if (nodes) {
+    const svg = targetDoc.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('xmlns', SVG_NS);
+    svg.setAttribute('width', '24');
+    svg.setAttribute('height', '24');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    if (className) {
+      svg.setAttribute('class', className);
     }
-    svg.appendChild(child);
+    for (let i = 0; i < nodes.length; i++) {
+      const [tag, attrs] = nodes[i];
+      const child = targetDoc.createElementNS(SVG_NS, tag);
+      for (const [attrName, attrVal] of Object.entries(attrs)) {
+        child.setAttribute(attrName, attrVal);
+      }
+      svg.appendChild(child);
+    }
+    return svg;
   }
-  return svg;
+
+  if (isInlineSvgIconString(trimmed)) {
+    const tpl = targetDoc.createElement('template');
+    tpl.innerHTML = trimmed;
+    const parsedSvg = tpl.content.querySelector('svg');
+    if (!parsedSvg) return null;
+    parsedSvg.querySelectorAll('script, foreignObject').forEach((el) => el.remove());
+    const allEls = [parsedSvg, ...Array.from(parsedSvg.querySelectorAll('*'))];
+    for (let i = 0; i < allEls.length; i++) {
+      const el = allEls[i];
+      for (const attr of Array.from(el.attributes)) {
+        if (attr.name.toLowerCase().startsWith('on')) {
+          el.removeAttribute(attr.name);
+        }
+      }
+    }
+    parsedSvg.setAttribute('aria-hidden', 'true');
+    if (className) {
+      const prevClass = parsedSvg.getAttribute('class');
+      parsedSvg.setAttribute(
+        'class',
+        prevClass ? `${prevClass} ${className}` : className
+      );
+    }
+    return parsedSvg;
+  }
+
+  if (isImageUrlIconString(trimmed)) {
+    const img = targetDoc.createElement('img');
+    img.src = trimmed;
+    img.alt = '';
+    img.draggable = false;
+    img.setAttribute('aria-hidden', 'true');
+    if (className) {
+      img.className = className;
+    }
+    return img;
+  }
+
+  return null;
 }
