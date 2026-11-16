@@ -404,7 +404,7 @@
   border-color: var(--rd-border);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
   padding: 6px 4px;
   flex-shrink: 0;
@@ -421,7 +421,7 @@
 }
 
 .rd-edgebar__bucket {
-  flex: 1 1 0%;
+  flex: 0 0 auto;
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -434,7 +434,8 @@
 }
 
 .rd-edgebar__bucket--bottom {
-  justify-content: flex-end;
+  flex: 1 1 0%;
+  justify-content: flex-start;
 }
 
 .rd-edgebar__sep {

@@ -238,26 +238,23 @@ export class DockDragManager {
             ? bottomBucket.querySelectorAll('[data-edge-view-id]')
             : null;
 
-          const lastTopBtnBottom =
-            topBtns && topBtns.length > 0
-              ? topBtns[topBtns.length - 1].getBoundingClientRect().bottom
-              : barRect.top;
-          const firstBottomBtnTop =
-            bottomBtns && bottomBtns.length > 0
-              ? bottomBtns[0].getBoundingClientRect().top
-              : barRect.bottom;
+          const hasTopBtns = Boolean(topBtns && topBtns.length > 0);
+          const hasBottomBtns = Boolean(bottomBtns && bottomBtns.length > 0);
+          const lastTopBtnBottom = hasTopBtns
+            ? topBtns![topBtns!.length - 1].getBoundingClientRect().bottom
+            : barRect.top + 8;
+          const firstBottomBtnTop = hasBottomBtns
+            ? bottomBtns![0].getBoundingClientRect().top
+            : lastTopBtnBottom + 20;
 
-          const useBottom =
-            Boolean(
-              bottomBtns &&
-                bottomBtns.length > 0 &&
-                this.#curY >= firstBottomBtnTop - 16
-            ) ||
-            this.#curY >=
-              Math.max(
-                lastTopBtnBottom + 16,
-                barRect.top + barRect.height * 0.6
-              );
+          const sepBoundaryY =
+            hasTopBtns && hasBottomBtns
+              ? (lastTopBtnBottom + firstBottomBtnTop) * 0.5
+              : hasBottomBtns
+                ? firstBottomBtnTop - 8
+                : lastTopBtnBottom + 20;
+
+          const useBottom = this.#curY >= sepBoundaryY;
 
           edgeHoverSlot = useBottom ? bottomSlot : topSlot;
           const targetBtns = useBottom ? bottomBtns : topBtns;
@@ -282,8 +279,11 @@ export class DockDragManager {
           } else {
             edgeInsertIndex = 0;
             pinTop =
-              (useBottom ? barRect.bottom - 18 : barRect.top + 18) -
-              rootBounds.top;
+              (useBottom
+                ? hasTopBtns
+                  ? lastTopBtnBottom + 10
+                  : barRect.top + 28
+                : barRect.top + 10) - rootBounds.top;
           }
         } else {
           edgeHoverSlot = localY < containerH * 0.5 ? topSlot : bottomSlot;
