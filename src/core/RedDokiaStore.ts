@@ -124,10 +124,10 @@ export function createDefaultWorkbenchTree(views: RedDokiaViewSchema[]): SplitNo
   const hasNonToolRole = views.some((v) => v.defaultRole !== 'tool');
 
   if (hasExplicitSlot || (hasToolRole && hasNonToolRole)) {
-    const left: string[] = [];
+    const leftTopEdgeBar: string[] = [];
     const leftBottomEdgeBar: string[] = [];
-    const center: string[] = [];
-    const right: string[] = [];
+    const contents: string[] = [];
+    const rightTopEdgeBar: string[] = [];
     const rightBottomEdgeBar: string[] = [];
     const bottomLeftEdgeBar: string[] = [];
     const bottomRightEdgeBar: string[] = [];
@@ -135,32 +135,32 @@ export function createDefaultWorkbenchTree(views: RedDokiaViewSchema[]): SplitNo
     for (let i = 0; i < views.length; i++) {
       const v = views[i];
       const slot = v.defaultSlot;
-      if (slot === 'left' || slot === 'left-top') {
-        left.push(v.id);
+      if (slot === 'left-top') {
+        leftTopEdgeBar.push(v.id);
       } else if (slot === 'left-bottom') {
         leftBottomEdgeBar.push(v.id);
-      } else if (slot === 'right' || slot === 'right-top') {
-        right.push(v.id);
+      } else if (slot === 'right-top') {
+        rightTopEdgeBar.push(v.id);
       } else if (slot === 'right-bottom') {
         rightBottomEdgeBar.push(v.id);
       } else if (slot === 'bottom-left') {
         bottomLeftEdgeBar.push(v.id);
       } else if (slot === 'bottom-right') {
         bottomRightEdgeBar.push(v.id);
-      } else if (slot === 'center') {
-        center.push(v.id);
+      } else if (slot === 'contents') {
+        contents.push(v.id);
       } else if (v.defaultRole === 'tool') {
-        left.push(v.id);
+        leftTopEdgeBar.push(v.id);
       } else {
-        center.push(v.id);
+        contents.push(v.id);
       }
     }
 
     return compileLayoutSchema({
-      left,
+      leftTopEdgeBar,
       leftBottomEdgeBar,
-      center,
-      right,
+      contents,
+      rightTopEdgeBar,
       rightBottomEdgeBar,
       bottomLeftEdgeBar,
       bottomRightEdgeBar,
@@ -198,7 +198,7 @@ export function normalizeViewsInput(
     const needsTitle = !v.title;
     const isToolSlot =
       v.defaultSlot &&
-      v.defaultSlot !== 'center' &&
+      v.defaultSlot !== 'contents' &&
       v.defaultRole === undefined;
     if (!needsTitle && !isToolSlot) return v;
     return {
@@ -1201,9 +1201,9 @@ export class RedDokiaStore {
     this.#autoCollapsedTargets.delete(side);
     const edgeGroups = this.getEdgeGroups();
     const map: Record<EdgeSlot, GroupNode | null> = {
-      'left-top': edgeGroups.leftTop,
+      'left-top': edgeGroups.leftTopEdgeBar,
       'left-bottom': edgeGroups.leftBottomEdgeBar,
-      'right-top': edgeGroups.rightTop,
+      'right-top': edgeGroups.rightTopEdgeBar,
       'right-bottom': edgeGroups.rightBottomEdgeBar,
       'bottom-left': edgeGroups.bottomLeftEdgeBar,
       'bottom-right': edgeGroups.bottomRightEdgeBar,
@@ -1285,7 +1285,9 @@ export class RedDokiaStore {
     const edgeGroups = this.getEdgeGroups();
     if (side === 'left') {
       const targetNode =
-        edgeGroups.leftCol || edgeGroups.leftTop || edgeGroups.leftBottomEdgeBar;
+        edgeGroups.leftCol ||
+        edgeGroups.leftTopEdgeBar ||
+        edgeGroups.leftBottomEdgeBar;
       if (targetNode) {
         this.setLayoutState((prev) => ({
           ...prev,
@@ -1294,7 +1296,9 @@ export class RedDokiaStore {
       }
     } else if (side === 'right') {
       const targetNode =
-        edgeGroups.rightCol || edgeGroups.rightTop || edgeGroups.rightBottomEdgeBar;
+        edgeGroups.rightCol ||
+        edgeGroups.rightTopEdgeBar ||
+        edgeGroups.rightBottomEdgeBar;
       if (targetNode) {
         this.setLayoutState((prev) => ({
           ...prev,

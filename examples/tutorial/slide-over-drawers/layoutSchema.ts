@@ -14,5 +14,5 @@ export const layoutSchema: RedDokiaLayoutSchema = {
     drawer: true,
     size: 280,
   },
-  center: ['editor'],
+  contents: ['editor'],
 };

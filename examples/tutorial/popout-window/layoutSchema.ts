@@ -5,8 +5,8 @@ import type { RedDokiaLayoutSchema } from 'reddokia';
  * [KO] 중앙 팝아웃 제어 데크(`center`)와 듀얼 모니터 OS 창으로 분리할 우측 모니터 탭 그룹(`right`)으로 구성됩니다.
  */
 export const layoutSchema: RedDokiaLayoutSchema = {
-  center: ['control'],
-  right: {
+  contents: ['control'],
+  rightTopEdgeBar: {
     views: ['monitor-a', 'monitor-b'],
     size: 360,
   },

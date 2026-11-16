@@ -5,12 +5,12 @@ import type { RedDokiaLayoutSchema } from 'reddokia';
  * [KO] 외부 컨트롤러(`ref`/`onReady`)와 런타임 동적 탭 생성(`openView(id, { templateId, params })`)을 함께 시연하는 3컬럼 레이아웃입니다.
  */
 export const layoutSchema: RedDokiaLayoutSchema = {
-  left: {
+  leftTopEdgeBar: {
     views: ['spawner'],
     size: 250,
   },
-  center: ['entity-template'],
-  right: {
+  contents: ['entity-template'],
+  rightTopEdgeBar: {
     views: ['inspector'],
     size: 240,
   },

@@ -20,7 +20,7 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
 
     const normalized = normalizeViewsInput([
       { id: 'scene-explorer' },
-      { id: 'inspectorPanel', defaultSlot: 'right' },
+      { id: 'inspectorPanel', defaultSlot: 'right-top' },
     ]);
 
     expect(normalized[0].title).toBe('Scene Explorer');
@@ -35,12 +35,12 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     );
   });
 
-  it('supports flat Zone Map shorthand in layout and presets ({ left, center, right, bottomLeftEdgeBar })', () => {
+  it('supports flat Zone Map shorthand in layout and presets ({ leftTopEdgeBar, contents, rightTopEdgeBar, bottomLeftEdgeBar })', () => {
     const schema = expandZoneLayoutShorthand({
       leftTopEdgeBar: ['explorer'],
       leftBottomEdgeBar: ['outline'],
-      center: ['editor'],
-      right: ['inspector'],
+      contents: ['editor'],
+      rightTopEdgeBar: ['inspector'],
       bottomLeftEdgeBar: ['terminal'],
     });
     expect(schema.type).toBe('col');
@@ -48,9 +48,9 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
 
     const store = new RedDokiaStore({
       layout: {
-        left: ['explorer'],
-        center: ['editor'],
-        right: ['inspector'],
+        leftTopEdgeBar: ['explorer'],
+        contents: ['editor'],
+        rightTopEdgeBar: ['inspector'],
         bottomLeftEdgeBar: ['terminal'],
       },
       views: [
@@ -68,17 +68,17 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     expect(rootChildren[1].id).toBe('group-bottom-left');
 
     const edgeScan = store.getEdgeGroups();
-    expect(edgeScan.leftTop?.views).toEqual(['explorer']);
-    expect(edgeScan.rightTop?.views).toEqual(['inspector']);
+    expect(edgeScan.leftTopEdgeBar?.views).toEqual(['explorer']);
+    expect(edgeScan.rightTopEdgeBar?.views).toEqual(['inspector']);
     expect(edgeScan.bottomLeftEdgeBar?.views).toEqual(['terminal']);
   });
 
   it('automatically arranges views by defaultSlot / defaultRole when layout is omitted', () => {
     const store = new RedDokiaStore({
       views: [
-        { id: 'file-tree', defaultSlot: 'left' },
-        { id: 'code-editor', defaultSlot: 'center' },
-        { id: 'properties', defaultSlot: 'right' },
+        { id: 'file-tree', defaultSlot: 'left-top' },
+        { id: 'code-editor', defaultSlot: 'contents' },
+        { id: 'properties', defaultSlot: 'right-top' },
         { id: 'output-log', defaultSlot: 'bottom-left' },
       ],
     });
@@ -99,8 +99,8 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
 
     // Compile direct zone layout via compileLayoutSchema
     const compiled = compileLayoutSchema({
-      left: ['a'],
-      center: ['b'],
+      leftTopEdgeBar: ['a'],
+      contents: ['b'],
     });
     expect(compiled.children.length).toBe(2);
   });
@@ -108,7 +108,7 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
   it('guarantees RedDokiaController method parity on RedDokiaInstance, RedDokiaVueExpose, and RedDokiaSvelteComponentInstance types', () => {
     const store = new RedDokiaStore({
       views: [{ id: 'tab-1' }, { id: 'tab-2' }],
-      layout: { center: ['tab-1'] },
+      layout: { contents: ['tab-1'] },
     });
 
     // Type-level & runtime controller delegation check
@@ -168,15 +168,20 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     warnSpy.mockRestore();
   });
 
-  it('supports Unified Zone Schema with 2x2 grid (center omitted), group options, and nested splits (SPEC 137)', () => {
+  it('supports Unified Zone Schema with 2x2 grid (contents omitted or nested), group options, and nested splits (SPEC 137)', () => {
     const grid2x2 = compileLayoutSchema({
-      left: {
-        type: 'col',
-        children: [['nw'], ['sw']],
-      },
-      right: {
-        type: 'col',
-        children: [['ne'], ['se']],
+      contents: {
+        type: 'row',
+        children: [
+          {
+            type: 'col',
+            children: [['nw'], ['sw']],
+          },
+          {
+            type: 'col',
+            children: [['ne'], ['se']],
+          },
+        ],
       },
     });
     expect(grid2x2.children.length).toBe(2);
@@ -184,12 +189,12 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     expect(grid2x2.children[1].type).toBe('split');
 
     const richZone = compileLayoutSchema({
-      left: { views: ['nav'], size: 220, fixed: true, minSize: 160 },
-      center: {
+      leftTopEdgeBar: { views: ['nav'], size: 220, fixed: true, minSize: 160 },
+      contents: {
         type: 'row',
         children: [['doc-a'], ['doc-b']],
       },
-      right: { views: ['inspector'], size: 260, fixed: true },
+      rightTopEdgeBar: { views: ['inspector'], size: 260, fixed: true },
       bottomLeftEdgeBar: { views: ['console'], size: 200, minSize: 120 },
     });
     expect(richZone.children.length).toBe(2);
@@ -202,12 +207,12 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     }
   });
 
-  it('resolves semantic zone aliases (left, center, right, bottomLeftEdgeBar, root) in controller operations (SPEC 137)', () => {
+  it('resolves semantic zone aliases (leftTopEdgeBar, contents, rightTopEdgeBar, bottomLeftEdgeBar, root) in controller operations (SPEC 137)', () => {
     const store = new RedDokiaStore({
       layout: {
-        left: ['nav'],
-        center: ['doc-1', 'doc-2'],
-        right: ['inspector'],
+        leftTopEdgeBar: ['nav'],
+        contents: ['doc-1', 'doc-2'],
+        rightTopEdgeBar: ['inspector'],
         bottomLeftEdgeBar: ['console'],
       },
       views: [
@@ -220,19 +225,19 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
       ],
     });
 
-    store.controller.openView('doc-3', 'center');
+    store.controller.openView('doc-3', 'contents');
     const centerGrp = store
       .getAllGroups()
       .find((g) => g.isCenterRootGroup || g.role === 'document');
     expect(centerGrp?.views).toContain('doc-3');
 
-    store.controller.setGroupOptions('left', { locked: true });
-    expect(store.getEdgeGroups().leftTop?.locked).toBe(true);
-    store.controller.setGroupOptions('left', { locked: false });
+    store.controller.setGroupOptions('leftTopEdgeBar', { locked: true });
+    expect(store.getEdgeGroups().leftTopEdgeBar?.locked).toBe(true);
+    store.controller.setGroupOptions('leftTopEdgeBar', { locked: false });
 
-    store.controller.swapGroups('left', 'right');
-    expect(store.getEdgeGroups().leftTop?.views).toEqual(['inspector']);
-    expect(store.getEdgeGroups().rightTop?.views).toEqual(['nav']);
+    store.controller.swapGroups('leftTopEdgeBar', 'rightTopEdgeBar');
+    expect(store.getEdgeGroups().leftTopEdgeBar?.views).toEqual(['inspector']);
+    expect(store.getEdgeGroups().rightTopEdgeBar?.views).toEqual(['nav']);
 
     store.controller.equalizeSplit('root');
     const rootSizes = store.controller
@@ -249,9 +254,9 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
         { id: 'v-right', title: 'Right' },
       ],
       layout: {
-        left: ['v-left'],
-        center: ['v-center'],
-        right: { views: ['v-right'], snap: true },
+        leftTopEdgeBar: ['v-left'],
+        contents: ['v-center'],
+        rightTopEdgeBar: { views: ['v-right'], snap: true },
       },
     });
 
@@ -273,9 +278,9 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
         { id: 'v-right', title: 'Right', renamable: true },
       ],
       layout: {
-        left: ['v-left'],
-        center: ['v-center'],
-        right: ['v-right'],
+        leftTopEdgeBar: ['v-left'],
+        contents: ['v-center'],
+        rightTopEdgeBar: ['v-right'],
       },
     });
 
@@ -301,15 +306,15 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     expect(rightMenu.some((i) => i.id === 'rename-tab')).toBe(true);
   });
 
-  it('does not inject an implicit center zone or promote edge groups to CenterRootGroup when center is omitted', () => {
+  it('does not inject an implicit center zone or promote edge groups to CenterRootGroup when contents is omitted', () => {
     const store = new RedDokiaStore({
       views: [
         { id: 'explorer', title: 'Explorer' },
         { id: 'preview', title: 'Preview' },
       ],
       layout: {
-        left: ['explorer'],
-        right: ['preview'],
+        leftTopEdgeBar: ['explorer'],
+        rightTopEdgeBar: ['preview'],
       },
     });
 
@@ -317,21 +322,12 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     expect(initialGroups.length).toBe(2);
     expect(initialGroups.some((g) => g.isCenterRootGroup)).toBe(false);
 
-    // Closing the left tab prunes the left group instead of leaving an Empty Center in the left slot
+    // Closing the single-tab EdgeBar group collapses it instead of evicting the EdgeBar icon
     store.controller.closeView('explorer');
-    const afterFirstClose = store.getAllGroups();
-    expect(afterFirstClose.length).toBe(1);
-    expect(afterFirstClose[0].views).toEqual(['preview']);
-
-    // Closing the final remaining tab falls back to the root empty center stage
-    store.controller.closeView('preview');
-    const afterAllClosed = store.getAllGroups();
-    expect(afterAllClosed.length).toBe(1);
-    expect(afterAllClosed[0].views).toEqual([]);
-    expect(afterAllClosed[0].isCenterRootGroup).toBe(true);
+    expect(store.getEdgeGroups().leftTopEdgeBar?.collapsed).toBe(true);
   });
 
-  it('collapses a single-tab drawer slot instead of evicting its EdgeBar icon and creates separate columns when leftTopEdgeBar and left are both configured', () => {
+  it('collapses a single-tab drawer slot instead of evicting its EdgeBar icon', () => {
     const store = new RedDokiaStore({
       views: [
         { id: 'explorer', title: 'Explorer' },
@@ -341,26 +337,22 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
       ],
       layout: {
         leftTopEdgeBar: ['explorer'],
-        left: ['outline'],
+        leftBottomEdgeBar: ['outline'],
         rightTopEdgeBar: { views: ['copilot'], drawer: true },
-        center: ['editor'],
+        contents: ['editor'],
       },
     });
 
     expect(store.layoutState.edgeBars.left).toBe(true);
     expect(store.layoutState.edgeBars.right).toBe(true);
-    expect(store.getEdgeGroups().leftTop?.views).toEqual(['explorer']);
-    expect(store.getEdgeGroups().leftTop?.edgeBar).toBe(true);
-    expect(store.getEdgeGroups().rightTop?.views).toEqual(['copilot']);
-
-    const allGroups = store.getAllGroups();
-    const leftGridGroup = allGroups.find((g) => g.id === 'group-left');
-    expect(leftGridGroup).toBeTruthy();
-    expect(leftGridGroup?.views).toEqual(['outline']);
-    expect(leftGridGroup?.edgeBar).toBeUndefined();
+    expect(store.getEdgeGroups().leftTopEdgeBar?.views).toEqual(['explorer']);
+    expect(store.getEdgeGroups().leftTopEdgeBar?.edgeBar).toBe(true);
+    expect(store.getEdgeGroups().leftBottomEdgeBar?.views).toEqual(['outline']);
+    expect(store.getEdgeGroups().leftBottomEdgeBar?.edgeBar).toBe(true);
+    expect(store.getEdgeGroups().rightTopEdgeBar?.views).toEqual(['copilot']);
 
     store.controller.closeView('copilot');
-    const rightGroup = store.getEdgeGroups().rightTop;
+    const rightGroup = store.getEdgeGroups().rightTopEdgeBar;
     expect(rightGroup).toBeTruthy();
     expect(rightGroup?.views).toEqual(['copilot']);
     expect(rightGroup?.collapsed).toBe(true);

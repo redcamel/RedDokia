@@ -214,7 +214,7 @@ describe('hitTester (5-Zone, Root-Zone, Floating-Group, and Tab-Bar Hit Testing)
     const edgeSchema: RedDokiaLayoutSchema = {
       leftTopEdgeBar: ['explorer', 'search', 'git'],
       rightTopEdgeBar: ['inspector'],
-      center: ['editor']
+      contents: ['editor']
     };
     let edgeTree = compileLayoutSchema(edgeSchema);
     const edgeSolved = solveLayoutGeometry(edgeTree, {
@@ -269,7 +269,7 @@ describe('hitTester (5-Zone, Root-Zone, Floating-Group, and Tab-Bar Hit Testing)
       2
     ).rootGrid;
     const scannedAfterReorder = scanEdgeGroups(edgeTree);
-    expect(scannedAfterReorder.leftTop?.views).toEqual([
+    expect(scannedAfterReorder.leftTopEdgeBar?.views).toEqual([
       'search',
       'explorer',
       'git'
@@ -282,7 +282,10 @@ describe('hitTester (5-Zone, Root-Zone, Floating-Group, and Tab-Bar Hit Testing)
       'left-bottom'
     ).rootGrid;
     const scannedAfterSplit = scanEdgeGroups(edgeTree);
-    expect(scannedAfterSplit.leftTop?.views).toEqual(['search', 'explorer']);
+    expect(scannedAfterSplit.leftTopEdgeBar?.views).toEqual([
+      'search',
+      'explorer'
+    ]);
     expect(scannedAfterSplit.leftBottomEdgeBar?.views).toEqual(['git']);
     expect(scannedAfterSplit.leftBottomEdgeBar?.edgeBar).toBe(true);
   });

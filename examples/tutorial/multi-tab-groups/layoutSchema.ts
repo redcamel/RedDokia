@@ -10,9 +10,9 @@ import type { RedDokiaLayoutSchema } from 'reddokia';
  * - 상세 객체형: `bottomLeftEdgeBar: { views: ['console', 'problems'], activeViewId: 'problems', size: 170 }`으로 초기 활성 탭(`activeViewId`)과 높이를 지정합니다.
  */
 export const layoutSchema: RedDokiaLayoutSchema = {
-  left: { views: ['explorer'], size: 200 },
-  center: ['editor-a', 'editor-b'],
-  right: { views: ['inspector'], size: 220 },
+  leftTopEdgeBar: { views: ['explorer'], size: 200 },
+  contents: ['editor-a', 'editor-b'],
+  rightTopEdgeBar: { views: ['inspector'], size: 220 },
   bottomLeftEdgeBar: {
     views: ['console', 'problems'],
     activeViewId: 'problems',

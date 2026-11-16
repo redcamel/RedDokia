@@ -536,13 +536,13 @@ export type RedDokiaLayoutNodeSchema =
 
 /**
  * Preferred initial workspace zone or edge slot for a view when `layout` is omitted.
- * @ko `layout`을 생략했을 때 뷰가 자동 배치될 기본 영역 또는 외곽 슬롯 위치입니다 (`'left'`는 `'left-top'`, `'right'`는 `'right-top'`으로 매핑).
+ * @ko `layout`을 생략했을 때 뷰가 자동 배치될 기본 영역(`'contents'`) 또는 외곽 `EdgeSlot` 위치입니다.
  */
-export type RedDokiaDefaultSlot = EdgeSlot | 'left' | 'right' | 'center';
+export type RedDokiaDefaultSlot = EdgeSlot | 'contents';
 
 /**
- * Value accepted for any zone (`left`, `center`, `right`, `leftTopEdgeBar`, `leftBottomEdgeBar`, `rightTopEdgeBar`, `rightBottomEdgeBar`, `bottomLeftEdgeBar`, `bottomRightEdgeBar`) in {@link RedDokiaZoneLayoutShorthand}.
- * @ko 영역 스키마({@link RedDokiaZoneLayoutShorthand})의 각 위치(`left`, `center`, `right`, `leftTopEdgeBar`, `leftBottomEdgeBar`, `rightTopEdgeBar`, `rightBottomEdgeBar`, `bottomLeftEdgeBar`, `bottomRightEdgeBar`)에 지정할 수 있는 값 타입입니다 (뷰 ID 배열, 그룹 옵션 객체, 또는 중첩 분할 객체).
+ * Value accepted for any zone (`contents`, `leftTopEdgeBar`, `leftBottomEdgeBar`, `rightTopEdgeBar`, `rightBottomEdgeBar`, `bottomLeftEdgeBar`, `bottomRightEdgeBar`) in {@link RedDokiaZoneLayoutShorthand}.
+ * @ko 영역 스키마({@link RedDokiaZoneLayoutShorthand})의 각 위치(`contents`, `leftTopEdgeBar`, `leftBottomEdgeBar`, `rightTopEdgeBar`, `rightBottomEdgeBar`, `bottomLeftEdgeBar`, `bottomRightEdgeBar`)에 지정할 수 있는 값 타입입니다 (뷰 ID 배열, 그룹 옵션 객체, 또는 중첩 분할 객체).
  */
 export type RedDokiaZoneValue =
   | string[]
@@ -555,22 +555,10 @@ export type RedDokiaZoneValue =
  */
 export interface RedDokiaZoneLayoutShorthand {
   /**
-   * Views or group/split configuration placed in the left sidebar.
-   * @ko 좌측 사이드바에 배치할 뷰 ID 배열, 그룹 옵션 객체, 또는 분할 구조.
+   * Views or group/split configuration placed in the central document/content workspace (`centerStage: true`).
+   * @ko 중앙 메인 콘텐츠/문서 영역(`centerStage: true`)에 배치할 뷰 ID 배열, 그룹 옵션 객체, 또는 분할 구조.
    */
-  left?: RedDokiaZoneValue;
-
-  /**
-   * Views or group/split configuration placed in the central document workspace (`centerStage: true`).
-   * @ko 중앙 메인 문서 영역(`centerStage: true`)에 배치할 뷰 ID 배열, 그룹 옵션 객체, 또는 분할 구조.
-   */
-  center?: RedDokiaZoneValue;
-
-  /**
-   * Views or group/split configuration placed in the right sidebar.
-   * @ko 우측 사이드바에 배치할 뷰 ID 배열, 그룹 옵션 객체, 또는 분할 구조.
-   */
-  right?: RedDokiaZoneValue;
+  contents?: RedDokiaZoneValue;
 
   /**
    * Tool views pinned to the primary upper-left peripheral `EdgeBar` rail (`edgeSlot: 'left-top'`).
@@ -1562,7 +1550,7 @@ export interface EdgeGroupsScanResult {
    * Group bound to the `'left-top'` edge slot, if present.
    * @ko `'left-top'` 슬롯에 바인딩된 그룹 노드 (없으면 `null`).
    */
-  leftTop: GroupNode | null;
+  leftTopEdgeBar: GroupNode | null;
   /**
    * Group bound to the `'left-bottom'` edge slot, if present.
    * @ko `'left-bottom'` 슬롯에 바인딩된 그룹 노드 (없으면 `null`).
@@ -1577,7 +1565,7 @@ export interface EdgeGroupsScanResult {
    * Group bound to the `'right-top'` edge slot, if present.
    * @ko `'right-top'` 슬롯에 바인딩된 그룹 노드 (없으면 `null`).
    */
-  rightTop: GroupNode | null;
+  rightTopEdgeBar: GroupNode | null;
   /**
    * Group bound to the `'right-bottom'` edge slot, if present.
    * @ko `'right-bottom'` 슬롯에 바인딩된 그룹 노드 (없으면 `null`).

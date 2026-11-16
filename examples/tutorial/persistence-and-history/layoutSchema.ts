@@ -5,12 +5,12 @@ import type { RedDokiaLayoutSchema } from 'reddokia';
  * [KO] 자동 저장(`storageKey`), JSON 스냅샷 직렬화(`exportLayoutJson` / `importLayoutJson`), 레이아웃 실행 취소(`Alt+Z` `undoLayout` / `redoLayout`)를 한곳에서 제어합니다.
  */
 export const layoutSchema: RedDokiaLayoutSchema = {
-  left: {
+  leftTopEdgeBar: {
     views: ['persistence-studio'],
     size: 340,
   },
-  center: ['sandbox-a', 'sandbox-b'],
-  right: {
+  contents: ['sandbox-a', 'sandbox-b'],
+  rightTopEdgeBar: {
     views: ['sandbox-c'],
     size: 240,
   },

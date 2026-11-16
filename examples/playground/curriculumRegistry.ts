@@ -223,10 +223,10 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Hello World — Your First Workspace',
     },
     summary: {
-      ko: '일반 컴포넌트 2개를 views 배열에 등록하고 { left, center } 슬롯으로 배치하는 가장 단순한 Hello World 예제입니다.\n탭 헤더를 드래그해 위치를 바꾸거나 경계선을 움직여 크기를 조절해 보세요.',
-      en: 'Register 2 plain components in views and place them in { left, center } with zero boilerplate.\nDrag tab headers to rearrange or drag the divider to resize.',
+      ko: '일반 컴포넌트 2개를 views 배열에 등록하고 { leftTopEdgeBar, contents } 슬롯으로 배치하는 가장 단순한 Hello World 예제입니다.\n탭 헤더를 드래그해 위치를 바꾸거나 경계선을 움직여 크기를 조절해 보세요.',
+      en: 'Register 2 plain components in views and place them in { leftTopEdgeBar, contents } with zero boilerplate.\nDrag tab headers to rearrange or drag the divider to resize.',
     },
-    apiTags: ['RedDokia', 'views', '{ left, center }'],
+    apiTags: ['RedDokia', 'views', '{ leftTopEdgeBar, contents }'],
     keywords: [
       'quickstart',
       'hello',
@@ -250,11 +250,11 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Multi-Tab Groups & Standard 4-Zone Layout — views Array, activeViewId, icon & closable',
     },
     summary: {
-      ko: "{ left, center: ['editor-a', 'editor-b'], right, bottom }으로 표준 4영역 IDE 레이아웃과 멀티 탭 그룹을 구성합니다.\nactiveViewId 옵션으로 초기 활성 탭을 지정하고, RedDokiaIcons 상수 및 closable: false로 탭 아이콘과 닫기 방지 옵션을 설정합니다.",
-      en: "Configure a standard 4-zone IDE layout ({ left, center, right, bottom }) and stack multiple tabs per group.\nSpecify the initial active tab via activeViewId, and configure built-in tab icons (RedDokiaIcons) and non-closable panels (closable: false).",
+      ko: "{ leftTopEdgeBar, contents: ['editor-a', 'editor-b'], rightTopEdgeBar, bottomLeftEdgeBar }으로 표준 4영역 IDE 레이아웃과 멀티 탭 그룹을 구성합니다.\nactiveViewId 옵션으로 초기 활성 탭을 지정하고, RedDokiaIcons 상수 및 closable: false로 탭 아이콘과 닫기 방지 옵션을 설정합니다.",
+      en: "Configure a standard 4-zone IDE layout ({ leftTopEdgeBar, contents, rightTopEdgeBar, bottomLeftEdgeBar }) and stack multiple tabs per group.\nSpecify the initial active tab via activeViewId, and configure built-in tab icons (RedDokiaIcons) and non-closable panels (closable: false).",
     },
     apiTags: [
-      "center: ['a', 'b']",
+      "contents: ['a', 'b']",
       '{ views, activeViewId }',
       'RedDokiaIcons',
       'closable: false',
@@ -286,10 +286,10 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Multi-Split Grid — 2×2 Layout & Center (+) 4-Way Resize',
     },
     summary: {
-      ko: "left에는 { type: 'col', children: [...] }(수직 분할), right에는 { type: 'row', children: [...] }(수평 분할) 중첩 분할을 선언해 다중 분할 그리드를 구성합니다.\n각 구분선을 드래그해 비율을 조절하거나, 구분선 더블클릭으로 50:50 균등 분할합니다.",
-      en: "Declare { type: 'col', children: [...] } in left (vertical split) and { type: 'row', children: [...] } in right (horizontal split) to form a multi-split grid.\nDrag any divider to resize or double-click any divider to equalize 50:50.",
+      ko: "contents 내부에 { type: 'col', children: [...] }(수직 분할)과 { type: 'row', children: [...] }(수평 분할) 중첩 분할을 선언해 다중 분할 그리드를 구성합니다.\n각 구분선을 드래그해 비율을 조절하거나, 구분선 더블클릭으로 50:50 균등 분할합니다.",
+      en: "Declare { type: 'col', children: [...] } (vertical split) and { type: 'row', children: [...] } (horizontal split) inside contents to form a multi-split grid.\nDrag any divider to resize or double-click any divider to equalize 50:50.",
     },
-    apiTags: ["type: 'col'", "type: 'row'", 'children', 'left / right'],
+    apiTags: ["type: 'col'", "type: 'row'", 'children', 'contents'],
     keywords: [
       'split',
       'grid',

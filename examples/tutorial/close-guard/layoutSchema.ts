@@ -7,5 +7,5 @@ import type { RedDokiaLayoutSchema } from 'reddokia';
 export const layoutSchema: RedDokiaLayoutSchema = {
   // [EN] 'unsaved-doc' triggers the async close guard; 'clean-doc' closes immediately
   // [KO] 'unsaved-doc'은 닫을 때 비동기 확인 모달을 띄우며, 'clean-doc'은 즉시 닫힘
-  center: ['unsaved-doc', 'clean-doc'],
+  contents: ['unsaved-doc', 'clean-doc'],
 };

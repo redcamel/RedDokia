@@ -5,12 +5,12 @@ import type { RedDokiaLayoutSchema } from 'reddokia';
  * [KO] 화면이 좁아지면 사이드바가 자동 접히는 `responsiveCollapse: true`와 실시간 픽셀 크기를 수신하는 `onViewResize` 콜백을 시연합니다.
  */
 export const layoutSchema: RedDokiaLayoutSchema = {
-  left: {
+  leftTopEdgeBar: {
     views: ['left-sidebar'],
     size: 220,
   },
-  center: ['resize-viewport'],
-  right: {
+  contents: ['resize-viewport'],
+  rightTopEdgeBar: {
     views: ['right-inspector'],
     size: 240,
   },

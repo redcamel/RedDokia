@@ -38,9 +38,9 @@ export class EdgeBarDom {
     const showSide = isLeft ? edgeBars.left : edgeBars.right;
 
     const {
-      leftTop,
+      leftTopEdgeBar,
       leftBottomEdgeBar,
-      rightTop,
+      rightTopEdgeBar,
       rightBottomEdgeBar,
       bottomLeftEdgeBar,
       bottomRightEdgeBar,
@@ -48,7 +48,7 @@ export class EdgeBarDom {
     const topSlot: EdgeSlot = isLeft ? 'left-top' : 'right-top';
     const bottomSlot: EdgeSlot = isLeft ? 'left-bottom' : 'right-bottom';
     const cornerSlot: EdgeSlot = isLeft ? 'bottom-left' : 'bottom-right';
-    const rawTopGroup = isLeft ? leftTop : rightTop;
+    const rawTopGroup = isLeft ? leftTopEdgeBar : rightTopEdgeBar;
     const rawBottomGroup = isLeft ? leftBottomEdgeBar : rightBottomEdgeBar;
     const rawCornerGroup = isLeft ? bottomLeftEdgeBar : bottomRightEdgeBar;
     const isTopDrawer = Boolean(edgeDrawerSlots?.[topSlot]);

@@ -8,7 +8,7 @@ export const layoutSchema: RedDokiaLayoutSchema = {
   leftTopEdgeBar: ['explorer', 'search'],
   leftBottomEdgeBar: ['git'],
   rightTopEdgeBar: ['inspector'],
-  center: ['editor'],
+  contents: ['editor'],
   bottomLeftEdgeBar: {
     views: ['terminal'],
     size: 160,
