@@ -38,14 +38,6 @@ export class EdgeBarDom {
       ? this.store.layoutState.edgeBars.left
       : this.store.layoutState.edgeBars.right;
 
-    if (!showSide) {
-      if (this.asideEl) {
-        this.asideEl.remove();
-        this.asideEl = null;
-      }
-      return;
-    }
-
     const edgeGroups = this.store.getEdgeGroups();
     const topSlot: EdgeSlot = isLeft ? 'left-top' : 'right-top';
     const bottomSlot: EdgeSlot = isLeft ? 'left-bottom' : 'right-bottom';
@@ -60,12 +52,15 @@ export class EdgeBarDom {
       this.store.layoutState.edgeDrawerSlots?.[bottomSlot]
     );
 
-    // Surface an edge slot in the rail only when it is collapsed or configured as a slide-over drawer,
-    // avoiding duplicate tab bars while normal tiled sidebars are expanded.
+    // When the side EdgeBar is enabled (JetBrains / VS Code style), keep the rail persistently visible
+    // whether expanded or collapsed so clicking icons toggles the tool window without layout shift.
+    // When disabled (pure grid mode), only surface a slot if it is collapsed (e.g. via snap: true) or a drawer.
     const topGroup =
-      isTopDrawer || rawTopGroup?.collapsed ? rawTopGroup : null;
+      showSide || isTopDrawer || rawTopGroup?.collapsed ? rawTopGroup : null;
     const bottomGroup =
-      isBottomDrawer || rawBottomGroup?.collapsed ? rawBottomGroup : null;
+      showSide || isBottomDrawer || rawBottomGroup?.collapsed
+        ? rawBottomGroup
+        : null;
 
     const hasTopViews = Boolean(topGroup && topGroup.views.length > 0);
     const hasBottomViews = Boolean(bottomGroup && bottomGroup.views.length > 0);

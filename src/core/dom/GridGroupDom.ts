@@ -318,7 +318,19 @@ export class GridGroupDom {
       activeTabIdsInGroup.add(vid);
 
       const isActive = activeVid === vid;
-      const isClosable = viewSpec.closable !== false && !viewSpec.pinned;
+      const edgeSlotForTab = gRect.node.edgeSlot;
+      const isEdgeBarManagedSlot = Boolean(
+        edgeSlotForTab &&
+          ((edgeSlotForTab.startsWith('left') &&
+            this.store.layoutState.edgeBars.left) ||
+            (edgeSlotForTab.startsWith('right') &&
+              this.store.layoutState.edgeBars.right))
+      );
+      const isClosable =
+        !viewSpec.pinned &&
+        (isEdgeBarManagedSlot
+          ? viewSpec.closable === true
+          : viewSpec.closable !== false);
       const isRenamingThis =
         this.store.renamingTab?.groupId === groupId &&
         this.store.renamingTab?.viewId === vid;
@@ -999,8 +1011,8 @@ export class GridGroupDom {
     const edgeBars = this.store.layoutState.edgeBars;
     const canRestoreCollapsedEdge = Boolean(
       edgeSlot &&
-        (edgeSlot.startsWith('left') ||
-          edgeSlot.startsWith('right') ||
+        ((edgeSlot.startsWith('left') && (edgeBars.left || hasTopBar)) ||
+          (edgeSlot.startsWith('right') && (edgeBars.right || hasTopBar)) ||
           (edgeSlot === 'bottom' &&
             (edgeBars.bottom ||
               this.store.layoutState.statusBarVisible ||

@@ -2589,6 +2589,24 @@ export interface RedDokiaProps {
   showTopBar?: boolean;
 
   /**
+   * Controls visibility of the left and right peripheral tool window stripe rails (auto-enabled when `edgeDrawerSlots` or `responsiveCollapse` is configured).
+   * @ko 좌·우 외곽 툴 윈도우 아이콘 레일(EdgeBar) 표시 여부 (`edgeDrawerSlots` 또는 `responsiveCollapse` 설정 시 자동 활성화).
+   */
+  showEdgeBars?: boolean;
+
+  /**
+   * Overrides visibility of the left peripheral edge bar individually.
+   * @ko 좌측 외곽 엣지 바의 개별 표시 여부 오버라이드.
+   */
+  showLeftEdgeBar?: boolean;
+
+  /**
+   * Overrides visibility of the right peripheral edge bar individually.
+   * @ko 우측 외곽 엣지 바의 개별 표시 여부 오버라이드.
+   */
+  showRightEdgeBar?: boolean;
+
+  /**
    * Controls visibility of the bottom workbench status bar (`false` by default).
    * @ko 하단 상태 표시줄(StatusBar) 표시 여부 (기본값 `false`).
    */

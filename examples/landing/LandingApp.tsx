@@ -842,6 +842,7 @@ export function LandingApp() {
                       defaultThemeId={demoTheme}
                       views={LANDING_DEMO_VIEWS}
                       layout={LANDING_DEMO_LAYOUT}
+                      showEdgeBars
                     />
                   </LandingLangContext.Provider>
                 </div>
