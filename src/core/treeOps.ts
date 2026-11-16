@@ -552,9 +552,9 @@ export function resolveGroupIdInTree(
   let exactMatch = false;
   let centerGroup: GroupNode | null = null;
   let leftTopGroup: GroupNode | null = null;
-  let leftBottomGroup: GroupNode | null = null;
+  let leftBottomEdgeBarGroup: GroupNode | null = null;
   let rightTopGroup: GroupNode | null = null;
-  let rightBottomGroup: GroupNode | null = null;
+  let rightBottomEdgeBarGroup: GroupNode | null = null;
   let bottomGroup: GroupNode | null = null;
   const allGroups: GroupNode[] = [];
 
@@ -564,11 +564,11 @@ export function resolveGroupIdInTree(
       if (n.id === groupIdOrAlias) exactMatch = true;
       if (n.isCenterRootGroup && !centerGroup) centerGroup = n;
       if (n.edgeSlot === 'left-top' && !leftTopGroup) leftTopGroup = n;
-      else if (n.edgeSlot === 'left-bottom' && !leftBottomGroup)
-        leftBottomGroup = n;
+      else if (n.edgeSlot === 'left-bottom' && !leftBottomEdgeBarGroup)
+        leftBottomEdgeBarGroup = n;
       else if (n.edgeSlot === 'right-top' && !rightTopGroup) rightTopGroup = n;
-      else if (n.edgeSlot === 'right-bottom' && !rightBottomGroup)
-        rightBottomGroup = n;
+      else if (n.edgeSlot === 'right-bottom' && !rightBottomEdgeBarGroup)
+        rightBottomEdgeBarGroup = n;
       else if (n.edgeSlot === 'bottom' && !bottomGroup) bottomGroup = n;
     } else {
       for (let i = 0; i < n.children.length; i++) {
@@ -587,7 +587,7 @@ export function resolveGroupIdInTree(
       return (leftTopGroup as GroupNode | null)?.id ?? allGroups[0]?.id ?? groupIdOrAlias;
     case 'left-bottom':
     case 'leftBottomEdgeBar':
-      return (leftBottomGroup as GroupNode | null)?.id ?? groupIdOrAlias;
+      return (leftBottomEdgeBarGroup as GroupNode | null)?.id ?? groupIdOrAlias;
     case 'center':
       return (centerGroup as GroupNode | null)?.id ?? allGroups[0]?.id ?? groupIdOrAlias;
     case 'right':
@@ -600,7 +600,7 @@ export function resolveGroupIdInTree(
       );
     case 'right-bottom':
     case 'rightBottomEdgeBar':
-      return (rightBottomGroup as GroupNode | null)?.id ?? groupIdOrAlias;
+      return (rightBottomEdgeBarGroup as GroupNode | null)?.id ?? groupIdOrAlias;
     case 'bottom':
       return (bottomGroup as GroupNode | null)?.id ?? groupIdOrAlias;
     default:
@@ -1098,9 +1098,9 @@ export function toggleEdgeSlotInTree(root: SplitNode, slot: EdgeSlot): SplitNode
   const scanned = scanEdgeGroups(root);
   const slotMap: Record<EdgeSlot, GroupNode | null> = {
     'left-top': scanned.leftTop,
-    'left-bottom': scanned.leftBottom,
+    'left-bottom': scanned.leftBottomEdgeBar,
     'right-top': scanned.rightTop,
-    'right-bottom': scanned.rightBottom,
+    'right-bottom': scanned.rightBottomEdgeBar,
     bottom: scanned.bottom
   };
   const target = slotMap[slot];
@@ -2281,10 +2281,10 @@ export function scanEdgeGroups(root: SplitNode): EdgeGroupsScanResult {
   const result: EdgeGroupsScanResult = {
     leftCol: null,
     leftTop: null,
-    leftBottom: null,
+    leftBottomEdgeBar: null,
     rightCol: null,
     rightTop: null,
-    rightBottom: null,
+    rightBottomEdgeBar: null,
     bottom: null,
     leftVisible: false,
     rightVisible: false
@@ -2305,9 +2305,9 @@ export function scanEdgeGroups(root: SplitNode): EdgeGroupsScanResult {
       }
     } else {
       if (node.edgeSlot === 'left-top') result.leftTop = node;
-      else if (node.edgeSlot === 'left-bottom') result.leftBottom = node;
+      else if (node.edgeSlot === 'left-bottom') result.leftBottomEdgeBar = node;
       else if (node.edgeSlot === 'right-top') result.rightTop = node;
-      else if (node.edgeSlot === 'right-bottom') result.rightBottom = node;
+      else if (node.edgeSlot === 'right-bottom') result.rightBottomEdgeBar = node;
       else if (node.edgeSlot === 'bottom') result.bottom = node;
     }
   }
@@ -2316,12 +2316,12 @@ export function scanEdgeGroups(root: SplitNode): EdgeGroupsScanResult {
   result.leftVisible = Boolean(
     (result.leftCol && !isSubtreeCollapsed(result.leftCol)) ||
       (result.leftTop && !isSubtreeCollapsed(result.leftTop)) ||
-      (result.leftBottom && !isSubtreeCollapsed(result.leftBottom))
+      (result.leftBottomEdgeBar && !isSubtreeCollapsed(result.leftBottomEdgeBar))
   );
   result.rightVisible = Boolean(
     (result.rightCol && !isSubtreeCollapsed(result.rightCol)) ||
       (result.rightTop && !isSubtreeCollapsed(result.rightTop)) ||
-      (result.rightBottom && !isSubtreeCollapsed(result.rightBottom))
+      (result.rightBottomEdgeBar && !isSubtreeCollapsed(result.rightBottomEdgeBar))
   );
   return result;
 }

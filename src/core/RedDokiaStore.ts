@@ -1191,9 +1191,9 @@ export class RedDokiaStore {
     const edgeGroups = this.getEdgeGroups();
     const map: Record<EdgeSlot, GroupNode | null> = {
       'left-top': edgeGroups.leftTop,
-      'left-bottom': edgeGroups.leftBottom,
+      'left-bottom': edgeGroups.leftBottomEdgeBar,
       'right-top': edgeGroups.rightTop,
-      'right-bottom': edgeGroups.rightBottom,
+      'right-bottom': edgeGroups.rightBottomEdgeBar,
       bottom: edgeGroups.bottom,
     };
     const target = map[slot];
@@ -1273,7 +1273,7 @@ export class RedDokiaStore {
     const edgeGroups = this.getEdgeGroups();
     if (side === 'left') {
       const targetNode =
-        edgeGroups.leftCol || edgeGroups.leftTop || edgeGroups.leftBottom;
+        edgeGroups.leftCol || edgeGroups.leftTop || edgeGroups.leftBottomEdgeBar;
       if (targetNode) {
         this.setLayoutState((prev) => ({
           ...prev,
@@ -1282,7 +1282,7 @@ export class RedDokiaStore {
       }
     } else if (side === 'right') {
       const targetNode =
-        edgeGroups.rightCol || edgeGroups.rightTop || edgeGroups.rightBottom;
+        edgeGroups.rightCol || edgeGroups.rightTop || edgeGroups.rightBottomEdgeBar;
       if (targetNode) {
         this.setLayoutState((prev) => ({
           ...prev,

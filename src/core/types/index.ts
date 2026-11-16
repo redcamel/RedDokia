@@ -1555,7 +1555,7 @@ export interface EdgeGroupsScanResult {
    * Group bound to the `'left-bottom'` edge slot, if present.
    * @ko `'left-bottom'` 슬롯에 바인딩된 그룹 노드 (없으면 `null`).
    */
-  leftBottom: GroupNode | null;
+  leftBottomEdgeBar: GroupNode | null;
   /**
    * Right vertical tool column split node, if present.
    * @ko 우측 사이드바 세로 분할 컬럼 노드 (없으면 `null`).
@@ -1570,7 +1570,7 @@ export interface EdgeGroupsScanResult {
    * Group bound to the `'right-bottom'` edge slot, if present.
    * @ko `'right-bottom'` 슬롯에 바인딩된 그룹 노드 (없으면 `null`).
    */
-  rightBottom: GroupNode | null;
+  rightBottomEdgeBar: GroupNode | null;
   /**
    * Group bound to the `'bottom'` edge slot, if present.
    * @ko `'bottom'` 하단 슬롯에 바인딩된 그룹 노드 (없으면 `null`).

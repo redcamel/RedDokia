@@ -790,9 +790,9 @@ export function solveLayoutGeometry(
   // Project unpinned edge-slot groups as overlay drawers anchored to container edges
   if (rootNode && edgeDrawerSlots) {
     let leftTopNode: LayoutNode | null = null;
-    let leftBottomNode: LayoutNode | null = null;
+    let leftBottomEdgeBarNode: LayoutNode | null = null;
     let rightTopNode: LayoutNode | null = null;
-    let rightBottomNode: LayoutNode | null = null;
+    let rightBottomEdgeBarNode: LayoutNode | null = null;
     let bottomNode: LayoutNode | null = null;
 
     function collectActiveDrawers(node: LayoutNode): void {
@@ -800,9 +800,9 @@ export function solveLayoutGeometry(
         const slot = node.edgeSlot;
         if (slot && edgeDrawerSlots?.[slot] && !node.collapsed && node.views.length > 0) {
           if (slot === 'left-top') leftTopNode = node;
-          else if (slot === 'left-bottom') leftBottomNode = node;
+          else if (slot === 'left-bottom') leftBottomEdgeBarNode = node;
           else if (slot === 'right-top') rightTopNode = node;
-          else if (slot === 'right-bottom') rightBottomNode = node;
+          else if (slot === 'right-bottom') rightBottomEdgeBarNode = node;
           else if (slot === 'bottom') bottomNode = node;
         }
         return;
@@ -815,8 +815,8 @@ export function solveLayoutGeometry(
 
     const availH = Math.max(0, containerRect.height - gapInset * 2);
     const availW = Math.max(0, containerRect.width - gapInset * 2);
-    const bothLeft = Boolean(leftTopNode && leftBottomNode);
-    const bothRight = Boolean(rightTopNode && rightBottomNode);
+    const bothLeft = Boolean(leftTopNode && leftBottomEdgeBarNode);
+    const bothRight = Boolean(rightTopNode && rightBottomEdgeBarNode);
 
     function applyDrawerProjection(
       node: LayoutNode,
@@ -884,9 +884,9 @@ export function solveLayoutGeometry(
       }
     }
 
-    if (leftTopNode || leftBottomNode) {
+    if (leftTopNode || leftBottomEdgeBarNode) {
       const lt = leftTopNode as LayoutNode | null;
-      const lb = leftBottomNode as LayoutNode | null;
+      const lb = leftBottomEdgeBarNode as LayoutNode | null;
       const maxW = Math.max(180, containerRect.width - 80);
       if (bothLeft && lt && lb) {
         const w1 = Math.max(180, Math.min(lt.size || lt.cachedSize || 260, maxW)) - gapInset * 2;
@@ -903,9 +903,9 @@ export function solveLayoutGeometry(
       }
     }
 
-    if (rightTopNode || rightBottomNode) {
+    if (rightTopNode || rightBottomEdgeBarNode) {
       const rt = rightTopNode as LayoutNode | null;
-      const rb = rightBottomNode as LayoutNode | null;
+      const rb = rightBottomEdgeBarNode as LayoutNode | null;
       const maxW = Math.max(180, containerRect.width - 80);
       if (bothRight && rt && rb) {
         const w1 = Math.max(180, Math.min(rt.size || rt.cachedSize || 280, maxW)) - gapInset * 2;

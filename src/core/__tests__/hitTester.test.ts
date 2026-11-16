@@ -226,7 +226,7 @@ describe('hitTester (5-Zone, Root-Zone, Floating-Group, and Tab-Bar Hit Testing)
     const out = createDockHitTargetBuffer();
 
     // Dragging an EdgeBar item over the bottom of the left EdgeBar panel targets left-bottom
-    const hitLeftBottom = hitTestDockTarget(
+    const hitLeftBottomEdgeBar = hitTestDockTarget(
       100,
       550,
       1000,
@@ -240,8 +240,8 @@ describe('hitTester (5-Zone, Root-Zone, Floating-Group, and Tab-Bar Hit Testing)
       false,
       true
     );
-    expect(hitLeftBottom.kind).toBe('edge-slot');
-    expect(hitLeftBottom.edgeSlot).toBe('left-bottom');
+    expect(hitLeftBottomEdgeBar.kind).toBe('edge-slot');
+    expect(hitLeftBottomEdgeBar.edgeSlot).toBe('left-bottom');
 
     // Dragging an EdgeBar item over the center document group returns none
     const hitCenterDoc = hitTestDockTarget(
@@ -283,7 +283,7 @@ describe('hitTester (5-Zone, Root-Zone, Floating-Group, and Tab-Bar Hit Testing)
     ).rootGrid;
     const scannedAfterSplit = scanEdgeGroups(edgeTree);
     expect(scannedAfterSplit.leftTop?.views).toEqual(['search', 'explorer']);
-    expect(scannedAfterSplit.leftBottom?.views).toEqual(['git']);
-    expect(scannedAfterSplit.leftBottom?.edgeBar).toBe(true);
+    expect(scannedAfterSplit.leftBottomEdgeBar?.views).toEqual(['git']);
+    expect(scannedAfterSplit.leftBottomEdgeBar?.edgeBar).toBe(true);
   });
 });

@@ -147,10 +147,10 @@ function getEdgeTargetNode(
 ): SplitNode | GroupNode | null {
   const scanned = scanEdgeGroups(root);
   if (target === 'right') {
-    return scanned.rightCol || scanned.rightTop || scanned.rightBottom;
+    return scanned.rightCol || scanned.rightTop || scanned.rightBottomEdgeBar;
   }
   if (target === 'left') {
-    return scanned.leftCol || scanned.leftTop || scanned.leftBottom;
+    return scanned.leftCol || scanned.leftTop || scanned.leftBottomEdgeBar;
   }
   return scanned.bottom;
 }
