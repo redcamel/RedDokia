@@ -412,7 +412,10 @@ export class FloatingLayerDom {
       if (isRenamingThis && existingInput) {
         // Keep focus on active rename input
       } else if (hasCustomRenderTab && !isRenamingThis) {
-        tabDiv.innerHTML = '';
+        if (existingInput || tabDiv.hasAttribute('data-default-tab')) {
+          tabDiv.innerHTML = '';
+          tabDiv.removeAttribute('data-default-tab');
+        }
         const slotKey = `${win.id}:${vid}`;
         this.customTabSlots.set(slotKey, {
           key: slotKey,
@@ -421,6 +424,7 @@ export class FloatingLayerDom {
         });
       } else if (tabSlotFn && !isRenamingThis) {
         tabDiv.innerHTML = '';
+        tabDiv.removeAttribute('data-default-tab');
         const res = invokeDomSlotHandler(
           tabSlotFn,
           tabDiv,
@@ -434,6 +438,7 @@ export class FloatingLayerDom {
         }
       } else {
         tabDiv.innerHTML = '';
+        tabDiv.setAttribute('data-default-tab', 'true');
 
         const iconCleanup = renderIconIntoDom(
           tabDiv,

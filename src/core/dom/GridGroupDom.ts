@@ -520,7 +520,10 @@ export class GridGroupDom {
       if (isRenamingThis && existingInput) {
         // Preserve active rename input focus
       } else if (options.hasCustomRenderTab && !isRenamingThis) {
-        tabDiv.innerHTML = '';
+        if (existingInput || tabDiv.hasAttribute('data-default-tab')) {
+          tabDiv.innerHTML = '';
+          tabDiv.removeAttribute('data-default-tab');
+        }
         const slotKey = `${groupId}:${vid}`;
         this.customTabSlots.set(slotKey, {
           key: slotKey,
@@ -529,6 +532,7 @@ export class GridGroupDom {
         });
       } else if (tabSlotFn && !isRenamingThis) {
         tabDiv.innerHTML = '';
+        tabDiv.removeAttribute('data-default-tab');
         const res = invokeDomSlotHandler(
           tabSlotFn,
           tabDiv,
@@ -542,6 +546,7 @@ export class GridGroupDom {
         }
       } else {
         tabDiv.innerHTML = '';
+        tabDiv.setAttribute('data-default-tab', 'true');
         this.populateDefaultTabContent(
           tabDiv,
           viewSpec,
@@ -626,11 +631,15 @@ export class GridGroupDom {
           : undefined;
 
       if (options.hasCustomRenderEmptyCenter) {
-        entry.emptyCenterEl.innerHTML = '';
+        if (entry.emptyCenterEl.hasAttribute('data-default-empty')) {
+          entry.emptyCenterEl.innerHTML = '';
+          entry.emptyCenterEl.removeAttribute('data-default-empty');
+        }
         this.customEmptyCenterSlots.set(groupId, entry.emptyCenterEl);
       } else if (emptyCenterSlotFn) {
         if (!entry.customEmptyCleanup && !entry.customEmptyUpdate) {
           entry.emptyCenterEl.innerHTML = '';
+          entry.emptyCenterEl.removeAttribute('data-default-empty');
           const res = invokeDomSlotHandler(
             emptyCenterSlotFn,
             entry.emptyCenterEl,
@@ -648,6 +657,7 @@ export class GridGroupDom {
         }
       } else {
         entry.emptyCenterEl.innerHTML = '';
+        entry.emptyCenterEl.setAttribute('data-default-empty', 'true');
         const boxSvg = createSvgIconElement('Box', 'rd-empty-center-svg');
         if (boxSvg) entry.emptyCenterEl.appendChild(boxSvg);
         const msg = document.createElement('div');
@@ -935,14 +945,16 @@ export class GridGroupDom {
         : undefined;
 
     if (hasCustomRenderGroupHeaderActions) {
-      const slotSpan = document.createElement('span');
-      slotSpan.style.display = 'inline-flex';
-      slotSpan.style.alignItems = 'center';
-      slotSpan.style.gap = '2px';
-      entry.actionsWrapEl.appendChild(slotSpan);
+      if (!entry.customHeaderSlotEl) {
+        entry.customHeaderSlotEl = document.createElement('span');
+        entry.customHeaderSlotEl.style.display = 'inline-flex';
+        entry.customHeaderSlotEl.style.alignItems = 'center';
+        entry.customHeaderSlotEl.style.gap = '2px';
+      }
+      entry.actionsWrapEl.appendChild(entry.customHeaderSlotEl);
       this.customHeaderSlots.set(groupId, {
         groupId,
-        hostEl: slotSpan,
+        hostEl: entry.customHeaderSlotEl,
         props: headerProps,
       });
     } else if (headerSlotFn) {
