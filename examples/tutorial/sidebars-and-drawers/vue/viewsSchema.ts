@@ -1,4 +1,4 @@
-import type { RedDokiaViewSchema } from 'reddokia';
+import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
 import CopilotDrawerPanel from './CopilotDrawerPanel.vue';
 import EditorPanel from './EditorPanel.vue';
 import ExplorerPanel from './ExplorerPanel.vue';
@@ -12,25 +12,25 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'explorer',
     title: 'Explorer',
-    icon: 'FolderTree',
+    icon: RedDokiaIcons.FolderTree,
     component: ExplorerPanel,
   },
   {
     id: 'editor',
     title: 'Editor',
-    icon: 'FileCode',
+    icon: RedDokiaIcons.FileCode,
     component: EditorPanel,
   },
   {
     id: 'copilot-drawer',
     title: 'Copilot Drawer',
-    icon: 'Sparkles',
+    icon: RedDokiaIcons.Sparkles,
     component: CopilotDrawerPanel,
   },
   {
     id: 'terminal',
     title: 'Terminal',
-    icon: 'Terminal',
+    icon: RedDokiaIcons.Terminal,
     component: TerminalPanel,
   },
 ];

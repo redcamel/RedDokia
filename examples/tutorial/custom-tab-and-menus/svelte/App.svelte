@@ -3,8 +3,7 @@
    * [EN] Mounts the Custom Tab (`renderTab`), Group Header Actions (`renderGroupHeaderActions`), and Tab Context Menu (`getTabContextMenuItems`) workspace in Svelte 5.
    * [KO] Svelte 5 환경에서 커스텀 탭 스니펫(`renderTab`), 그룹 헤더 버튼(`renderGroupHeaderActions`), 탭 우클릭 메뉴(`getTabContextMenuItems`)가 결합된 워크스페이스를 렌더링합니다.
    */
-  import type {
-    RedDokiaGroupHeaderRenderProps,
+  import { RedDokiaIcons, type RedDokiaGroupHeaderRenderProps,
     RedDokiaTabContextMenuProps,
     RedDokiaTabRenderProps,
   } from 'reddokia';
@@ -29,7 +28,7 @@
       {
         id: 'toggle-verified-tag',
         label: 'Toggle [VERIFIED] Tag',
-        icon: 'CheckCircle2' as const,
+        icon: RedDokiaIcons.CheckCircle2,
         dividerBefore: true,
         action: () => {
           const current = viewSpec?.title || viewId;
@@ -101,7 +100,7 @@
         templateId: 'api-gateway',
         targetGroupId: group.id,
         title: `Worker #${seq}`,
-        icon: 'Activity',
+        icon: RedDokiaIcons.Activity,
         params: { status: 'healthy', latency: '8ms' },
       });
     }}
@@ -124,7 +123,7 @@
     id: `${sourceViewId}-dup-${++seq}`,
     templateId: 'api-gateway',
     title: `Replica #${seq}`,
-    icon: 'Activity',
+    icon: RedDokiaIcons.Activity,
     params: { status: 'healthy', latency: '6ms' },
   })}
 />

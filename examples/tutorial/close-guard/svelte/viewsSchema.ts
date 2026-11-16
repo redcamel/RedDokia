@@ -1,4 +1,4 @@
-import type { RedDokiaViewSchema } from 'reddokia';
+import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
 import CloseGuardPanel from './CloseGuardPanel.svelte';
 
 /**
@@ -9,14 +9,14 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'unsaved-doc',
     title: 'Close Guard (Unsaved)',
-    icon: 'FileCode',
+    icon: RedDokiaIcons.FileCode,
     dirty: true,
     component: CloseGuardPanel,
   },
   {
     id: 'clean-doc',
     title: 'Close Guard (Saved)',
-    icon: 'FileText',
+    icon: RedDokiaIcons.FileText,
     dirty: false,
     component: CloseGuardPanel,
   },

@@ -1,4 +1,4 @@
-import { RedDokia } from 'reddokia';
+import { RedDokiaIcons, RedDokia } from 'reddokia';
 import { layoutSchema } from '../layoutSchema';
 import { viewsSchema } from './viewsSchema';
 
@@ -19,7 +19,7 @@ export const instance = new RedDokia(container, {
     id: `${sourceViewId}-dup-${++seq}`,
     templateId: 'api-gateway',
     title: `Replica #${seq}`,
-    icon: 'Activity',
+    icon: RedDokiaIcons.Activity,
     params: { status: 'healthy', latency: '6ms' },
   }),
   renderTab: (tabEl, { viewId, viewSpec, close }) => {
@@ -57,7 +57,7 @@ export const instance = new RedDokia(container, {
         templateId: 'api-gateway',
         targetGroupId: currentProps.group.id,
         title: `Worker #${seq}`,
-        icon: 'Activity',
+        icon: RedDokiaIcons.Activity,
         params: { status: 'healthy', latency: '8ms' },
       });
     });
@@ -72,7 +72,7 @@ export const instance = new RedDokia(container, {
     {
       id: 'toggle-verified-tag',
       label: 'Toggle [VERIFIED] Tag',
-      icon: 'CheckCircle2',
+      icon: RedDokiaIcons.CheckCircle2,
       dividerBefore: true,
       action: () => {
         const current = viewSpec?.title || viewId;

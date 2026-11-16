@@ -1,4 +1,4 @@
-import type { RedDokiaViewSchema } from 'reddokia';
+import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
 import DockTargetPanel from './DockTargetPanel.svelte';
 import FloatingControlPanel from './FloatingControlPanel.svelte';
 import StatefulCounterPanel from './StatefulCounterPanel.svelte';
@@ -11,7 +11,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'stateful-canvas',
     title: 'Stateful Counter',
-    icon: 'Activity',
+    icon: RedDokiaIcons.Activity,
     closable: false,
     eagerMount: true,
     component: StatefulCounterPanel,
@@ -19,14 +19,14 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'floating-deck',
     title: 'Floating Control',
-    icon: 'Layers',
+    icon: RedDokiaIcons.Layers,
     eagerMount: true,
     component: FloatingControlPanel,
   },
   {
     id: 'dock-target',
     title: 'Dock Target',
-    icon: 'Compass',
+    icon: RedDokiaIcons.Compass,
     component: DockTargetPanel,
   },
 ];

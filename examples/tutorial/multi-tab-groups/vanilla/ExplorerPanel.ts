@@ -10,7 +10,7 @@ const ExplorerPanel: RedDokiaViewMountHandler = (
       <ul>
         <li data-size>Slot: <code>left</code> (${Math.round(width)} × ${Math.round(height)}px)</li>
         <li><code>closable: false</code> hides the tab close (<code>×</code>) button</li>
-        <li><code>icon: 'FolderTree'</code> renders a built-in tab icon</li>
+        <li><code>icon: RedDokiaIcons.FolderTree</code> renders a built-in tab icon</li>
       </ul>
       <div style="display: flex; gap: 8px; flex-wrap: wrap">
         <button type="button" data-a>Focus Editor A</button>

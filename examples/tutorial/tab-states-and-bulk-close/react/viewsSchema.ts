@@ -1,4 +1,4 @@
-import type { RedDokiaViewSchema } from 'reddokia';
+import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
 import TabStateControlPanel from './TabStateControlPanel';
 
 /**
@@ -9,7 +9,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'dashboard',
     title: 'Tab State (Pinned)',
-    icon: 'Pin',
+    icon: RedDokiaIcons.Pin,
     pinned: true,
     closable: false,
     component: TabStateControlPanel,
@@ -17,7 +17,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'shader-dirty',
     title: 'Tab State (Dirty)',
-    icon: 'Flame',
+    icon: RedDokiaIcons.Flame,
     dirty: true,
     badge: 3,
     component: TabStateControlPanel,
@@ -25,13 +25,13 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'scene-saved',
     title: 'Tab State A (Saved)',
-    icon: 'FileCode',
+    icon: RedDokiaIcons.FileCode,
     component: TabStateControlPanel,
   },
   {
     id: 'utils-saved',
     title: 'Tab State B (Saved)',
-    icon: 'FileText',
+    icon: RedDokiaIcons.FileText,
     component: TabStateControlPanel,
   },
 ];

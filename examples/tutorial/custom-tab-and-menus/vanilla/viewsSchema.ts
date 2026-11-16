@@ -1,4 +1,4 @@
-import type { RedDokiaViewSchema } from 'reddokia';
+import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
 import ServiceTabPanel from './ServiceTabPanel';
 
 /**
@@ -9,21 +9,21 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'api-gateway',
     title: 'Service Tab (API)',
-    icon: 'Activity',
+    icon: RedDokiaIcons.Activity,
     params: { status: 'healthy', latency: '12ms' },
     component: ServiceTabPanel,
   },
   {
     id: 'auth-worker',
     title: 'Service Tab (Auth)',
-    icon: 'ShieldAlert',
+    icon: RedDokiaIcons.Shield,
     params: { status: 'warning', latency: '84ms' },
     component: ServiceTabPanel,
   },
   {
     id: 'runtime-logs',
     title: 'Service Tab (Logs)',
-    icon: 'Terminal',
+    icon: RedDokiaIcons.Terminal,
     params: { status: 'healthy', latency: '4ms' },
     component: ServiceTabPanel,
   },

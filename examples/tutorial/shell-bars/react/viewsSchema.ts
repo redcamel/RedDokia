@@ -1,4 +1,4 @@
-import type { RedDokiaViewSchema } from 'reddokia';
+import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
 import EditorPanel from './EditorPanel';
 import WorkspacePanel from './WorkspacePanel';
 
@@ -10,13 +10,13 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'workspace',
     title: 'Workspace',
-    icon: 'Layers',
+    icon: RedDokiaIcons.Layers,
     component: WorkspacePanel,
   },
   {
     id: 'editor',
     title: 'Editor',
-    icon: 'Code2',
+    icon: RedDokiaIcons.Code2,
     component: EditorPanel,
   },
 ];

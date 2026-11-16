@@ -3,7 +3,7 @@
    * [EN] Mounts the Layout Presets and Command Palette (`Ctrl+K`) workspace in Svelte 5.
    * [KO] Svelte 5 환경에서 레이아웃 프리셋(`presets`)과 커맨드 팔레트(`Ctrl+K`) 워크스페이스를 렌더링합니다.
    */
-  import type { RedDokiaCommandItem, RedDokiaController } from 'reddokia';
+  import { RedDokiaIcons, type RedDokiaCommandItem, RedDokiaController } from 'reddokia';
   import { RedDokia } from 'reddokia/svelte';
   import { layoutSchema, presets } from '../layoutSchema';
   import { viewsSchema } from './viewsSchema';
@@ -18,14 +18,14 @@
       label: 'Run Frame Profiler Capture',
       category: 'Diagnostics',
       shortcut: 'Alt+P',
-      icon: 'Zap',
+      icon: RedDokiaIcons.Zap,
       action: () => controllerRef?.activateView('debugger'),
     },
     {
       id: 'cmd-clear-build-log',
       label: 'Focus Build Console',
       category: 'Build',
-      icon: 'Terminal',
+      icon: RedDokiaIcons.Terminal,
       action: () => controllerRef?.activateView('console'),
     },
   ];

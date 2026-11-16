@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { RedDokia } from 'reddokia/react';
+import { RedDokiaIcons, RedDokia } from 'reddokia/react';
 import { layoutSchema } from '../layoutSchema';
 import { viewsSchema } from './viewsSchema';
 
@@ -88,7 +88,7 @@ export default function App() {
               templateId: 'api-gateway',
               targetGroupId: group.id,
               title: `Worker #${n}`,
-              icon: 'Activity',
+              icon: RedDokiaIcons.Activity,
               params: { status: 'healthy', latency: '8ms' },
             });
           }}
@@ -102,7 +102,7 @@ export default function App() {
         {
           id: 'toggle-verified-tag',
           label: 'Toggle [VERIFIED] Tag',
-          icon: 'CheckCircle2',
+          icon: RedDokiaIcons.CheckCircle2,
           dividerBefore: true,
           action: () => {
             const current = viewSpec?.title || viewId;
@@ -122,7 +122,7 @@ export default function App() {
           id: `${sourceViewId}-dup-${n}`,
           templateId: 'api-gateway',
           title: `Replica #${n}`,
-          icon: 'Activity',
+          icon: RedDokiaIcons.Activity,
           params: { status: 'healthy', latency: '6ms' },
         };
       }}

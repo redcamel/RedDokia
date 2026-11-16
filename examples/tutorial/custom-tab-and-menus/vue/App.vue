@@ -3,7 +3,7 @@
  * [EN] Mounts the Custom Tab (`#tab`), Group Header Actions (`#group-header-actions`), and Tab Context Menu (`getTabContextMenuItems`) workspace in Vue 3.
  * [KO] Vue 3 환경에서 `#tab` 슬롯, `#group-header-actions` 슬롯, 탭 우클릭 메뉴(`getTabContextMenuItems`)가 결합된 워크스페이스를 렌더링합니다.
  */
-import type { RedDokiaTabContextMenuProps } from 'reddokia';
+import { RedDokiaIcons, type RedDokiaTabContextMenuProps } from 'reddokia';
 import { RedDokia } from 'reddokia/vue';
 import { layoutSchema } from '../layoutSchema';
 import { viewsSchema } from './viewsSchema';
@@ -25,7 +25,7 @@ function getTabContextMenuItems({
     {
       id: 'toggle-verified-tag',
       label: 'Toggle [VERIFIED] Tag',
-      icon: 'CheckCircle2' as const,
+      icon: RedDokiaIcons.CheckCircle2,
       dividerBefore: true,
       action: () => {
         const current = viewSpec?.title || viewId;
@@ -53,7 +53,7 @@ function getTabContextMenuItems({
         id: `${sourceViewId}-dup-${++seq}`,
         templateId: 'api-gateway',
         title: `Replica #${seq}`,
-        icon: 'Activity',
+        icon: RedDokiaIcons.Activity,
         params: { status: 'healthy', latency: '6ms' },
       })
     "
@@ -119,7 +119,7 @@ function getTabContextMenuItems({
             templateId: 'api-gateway',
             targetGroupId: group.id,
             title: `Worker #${seq}`,
-            icon: 'Activity',
+            icon: RedDokiaIcons.Activity,
             params: { status: 'healthy', latency: '8ms' },
           });
         "

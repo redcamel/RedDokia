@@ -1,4 +1,4 @@
-import type { RedDokiaViewSchema } from 'reddokia';
+import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
 import ResizeStreamPanel from './ResizeStreamPanel.vue';
 import ResponsiveSidebarPanel from './ResponsiveSidebarPanel.vue';
 
@@ -10,20 +10,20 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'left-sidebar',
     title: 'Responsive Sidebar (Left)',
-    icon: 'PanelLeft',
+    icon: RedDokiaIcons.PanelLeft,
     component: ResponsiveSidebarPanel,
   },
   {
     id: 'resize-viewport',
     title: 'Resize Stream',
-    icon: 'Maximize2',
+    icon: RedDokiaIcons.Maximize2,
     closable: false,
     component: ResizeStreamPanel,
   },
   {
     id: 'right-inspector',
     title: 'Responsive Sidebar (Right)',
-    icon: 'PanelRight',
+    icon: RedDokiaIcons.PanelRight,
     component: ResponsiveSidebarPanel,
   },
 ];

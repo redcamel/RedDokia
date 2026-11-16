@@ -1,4 +1,4 @@
-import type { RedDokiaViewSchema } from 'reddokia';
+import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
 import MonitorAPanel from './MonitorAPanel.vue';
 import MonitorBPanel from './MonitorBPanel.vue';
 import PopControlPanel from './PopControlPanel.vue';
@@ -11,21 +11,21 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'control',
     title: 'Pop Control',
-    icon: 'ExternalLink',
+    icon: RedDokiaIcons.ExternalLink,
     closable: false,
     component: PopControlPanel,
   },
   {
     id: 'monitor-a',
     title: 'Monitor A',
-    icon: 'Monitor',
+    icon: RedDokiaIcons.Monitor,
     badge: 'SYNC',
     component: MonitorAPanel,
   },
   {
     id: 'monitor-b',
     title: 'Monitor B',
-    icon: 'Tv',
+    icon: RedDokiaIcons.AppWindow,
     component: MonitorBPanel,
   },
 ];

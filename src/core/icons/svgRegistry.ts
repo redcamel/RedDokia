@@ -12,11 +12,102 @@
 export type RedDokiaSvgChildNode = readonly [tag: string, attrs: Readonly<Record<string, string>>];
 
 /**
- * Public built-in view icon names (57 icons).
+ * Public built-in view icon names.
  *
- * @ko 기본 제공되는 57종의 공개 뷰 아이콘 이름 목록입니다.
+ * @ko 기본 제공되는 공개 뷰 아이콘 이름 목록입니다.
  */
-export const REDDOKIA_VIEW_ICON_NAMES = ["Activity","AlertCircle","AppWindow","BarChart2","Bell","BookOpen","Bot","Box","Bug","CheckCircle2","Clock","Code2","Columns","Compass","Cpu","Database","Eye","FileCode","FileText","Filter","Flame","FolderTree","Frame","Gauge","GitBranch","Globe","History","Image","Layers","Layout","ListTree","Lock","Maximize2","MessageSquare","Monitor","Package","Palette","PanelBottom","PanelLeft","PanelRight","Play","Puzzle","Redo2","RotateCcw","Rows","Search","Server","Settings","Shield","Sliders","Sparkles","Table","Terminal","Undo2","Wand2","Wrench","Zap"] as const;
+export const REDDOKIA_VIEW_ICON_NAMES = ["Activity","AlertCircle","AppWindow","ArrowRightToLine","BarChart2","Bell","BookOpen","Bot","Box","Bug","Check","CheckCircle2","ChevronDown","ChevronRight","ChevronUp","Clock","Code2","Columns","Command","Compass","Cpu","Database","ExternalLink","Eye","FileCode","FileText","Filter","Flame","FolderTree","Frame","Gauge","GitBranch","Globe","GripVertical","History","Image","Layers","Layout","ListTree","Lock","Maximize2","MessageSquare","Minimize2","Minus","Monitor","Package","Palette","PanelBottom","PanelLeft","PanelRight","Pencil","Pin","PinOff","Play","Puzzle","Redo2","RotateCcw","Rows","Search","Server","Settings","Shield","Sliders","Sparkles","Table","Terminal","Trash2","Undo2","Unlock","Wand2","Wrench","X","XCircle","Zap"] as const;
+
+/**
+ * Strongly-typed constant map of all built-in RedDokia SVG icon names.
+ * Use `RedDokiaIcons.FolderTree`, `RedDokiaIcons.Terminal`, etc. in `viewsSchema`, `commands`, and context menus for full IDE autocomplete and type safety.
+ *
+ * @ko RedDokia에 내장된 전체 SVG 아이콘 이름 상수 객체입니다. `viewsSchema`, `commands`, 컨텍스트 메뉴 등에서 `RedDokiaIcons.FolderTree`, `RedDokiaIcons.Terminal` 형태로 사용하면 IDE 자동완성과 타입 안전성을 보장받을 수 있습니다.
+ */
+export const RedDokiaIcons = {
+  Activity: 'Activity',
+  AlertCircle: 'AlertCircle',
+  AppWindow: 'AppWindow',
+  ArrowRightToLine: 'ArrowRightToLine',
+  BarChart2: 'BarChart2',
+  Bell: 'Bell',
+  BookOpen: 'BookOpen',
+  Bot: 'Bot',
+  Box: 'Box',
+  Bug: 'Bug',
+  Check: 'Check',
+  CheckCircle2: 'CheckCircle2',
+  ChevronDown: 'ChevronDown',
+  ChevronRight: 'ChevronRight',
+  ChevronUp: 'ChevronUp',
+  Clock: 'Clock',
+  Code2: 'Code2',
+  Columns: 'Columns',
+  Command: 'Command',
+  Compass: 'Compass',
+  Cpu: 'Cpu',
+  Database: 'Database',
+  ExternalLink: 'ExternalLink',
+  Eye: 'Eye',
+  FileCode: 'FileCode',
+  FileText: 'FileText',
+  Filter: 'Filter',
+  Flame: 'Flame',
+  FolderTree: 'FolderTree',
+  Frame: 'Frame',
+  Gauge: 'Gauge',
+  GitBranch: 'GitBranch',
+  Globe: 'Globe',
+  GripVertical: 'GripVertical',
+  History: 'History',
+  Image: 'Image',
+  Layers: 'Layers',
+  Layout: 'Layout',
+  ListTree: 'ListTree',
+  Lock: 'Lock',
+  Maximize2: 'Maximize2',
+  MessageSquare: 'MessageSquare',
+  Minimize2: 'Minimize2',
+  Minus: 'Minus',
+  Monitor: 'Monitor',
+  Package: 'Package',
+  Palette: 'Palette',
+  PanelBottom: 'PanelBottom',
+  PanelLeft: 'PanelLeft',
+  PanelRight: 'PanelRight',
+  Pencil: 'Pencil',
+  Pin: 'Pin',
+  PinOff: 'PinOff',
+  Play: 'Play',
+  Puzzle: 'Puzzle',
+  Redo2: 'Redo2',
+  RotateCcw: 'RotateCcw',
+  Rows: 'Rows',
+  Search: 'Search',
+  Server: 'Server',
+  Settings: 'Settings',
+  Shield: 'Shield',
+  Sliders: 'Sliders',
+  Sparkles: 'Sparkles',
+  Table: 'Table',
+  Terminal: 'Terminal',
+  Trash2: 'Trash2',
+  Undo2: 'Undo2',
+  Unlock: 'Unlock',
+  Wand2: 'Wand2',
+  Wrench: 'Wrench',
+  X: 'X',
+  XCircle: 'XCircle',
+  Zap: 'Zap',
+} as const;
+
+/**
+ * Union type of all built-in RedDokia SVG icon names (`keyof typeof RedDokiaIcons`).
+ *
+ * @ko RedDokia에 내장된 모든 SVG 아이콘 이름의 유니온 타입입니다.
+ */
+export type RedDokiaIconName =
+  (typeof RedDokiaIcons)[keyof typeof RedDokiaIcons];
 
 /**
  * Complete built-in SVG icon geometry dictionary (74 icons: 57 view icons + 17 workbench chrome icons).

@@ -1,4 +1,4 @@
-import type { RedDokiaViewSchema } from 'reddokia';
+import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
 import ExplorerPanel from './ExplorerPanel.vue';
 import EditorPanel from './EditorPanel.vue';
 import InspectorPanel from './InspectorPanel.vue';
@@ -13,38 +13,38 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'explorer',
     title: 'Explorer',
-    icon: 'FolderTree',
+    icon: RedDokiaIcons.FolderTree,
     closable: false,
     component: ExplorerPanel,
   },
   {
     id: 'editor-a',
     title: 'Editor A',
-    icon: 'FileCode',
+    icon: RedDokiaIcons.FileCode,
     component: EditorPanel,
   },
   {
     id: 'editor-b',
     title: 'Editor B',
-    icon: 'Sparkles',
+    icon: RedDokiaIcons.Sparkles,
     component: EditorPanel,
   },
   {
     id: 'inspector',
     title: 'Inspector',
-    icon: 'Sliders',
+    icon: RedDokiaIcons.Sliders,
     component: InspectorPanel,
   },
   {
     id: 'console',
     title: 'Console',
-    icon: 'Terminal',
+    icon: RedDokiaIcons.Terminal,
     component: ConsolePanel,
   },
   {
     id: 'problems',
     title: 'Problems',
-    icon: 'AlertTriangle',
+    icon: RedDokiaIcons.AlertCircle,
     component: ProblemsPanel,
   },
 ];

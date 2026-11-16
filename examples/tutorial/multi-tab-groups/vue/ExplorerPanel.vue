@@ -15,7 +15,7 @@ defineProps<RedDokiaViewRenderProps>();
         <code>closable: false</code> hides the tab close (<code>×</code>) button
       </li>
       <li>
-        <code>icon: 'FolderTree'</code> renders a built-in tab icon
+        <code>icon: RedDokiaIcons.FolderTree</code> renders a built-in tab icon
       </li>
     </ul>
     <div style="display: flex; gap: 8px; flex-wrap: wrap">

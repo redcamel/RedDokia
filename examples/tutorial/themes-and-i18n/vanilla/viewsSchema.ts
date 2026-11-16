@@ -1,4 +1,4 @@
-import type { RedDokiaViewSchema } from 'reddokia';
+import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
 import ThemeStudioPanel from './ThemeStudioPanel';
 import TokenPreviewPanel from './TokenPreviewPanel';
 
@@ -10,14 +10,14 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'theme-studio',
     title: 'Theme Studio',
-    icon: 'Palette',
+    icon: RedDokiaIcons.Palette,
     closable: false,
     component: ThemeStudioPanel,
   },
   {
     id: 'token-preview',
     title: 'Token Preview',
-    icon: 'Sparkles',
+    icon: RedDokiaIcons.Sparkles,
     component: TokenPreviewPanel,
   },
 ];

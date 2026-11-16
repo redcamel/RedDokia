@@ -1,4 +1,4 @@
-import type { RedDokiaViewSchema } from 'reddokia';
+import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
 import PersistenceStudioPanel from './PersistenceStudioPanel.svelte';
 import SandboxPanel from './SandboxPanel.svelte';
 
@@ -10,26 +10,26 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'persistence-studio',
     title: 'Persistence Studio',
-    icon: 'Database',
+    icon: RedDokiaIcons.Database,
     closable: false,
     component: PersistenceStudioPanel,
   },
   {
     id: 'sandbox-a',
     title: 'Sandbox A',
-    icon: 'Box',
+    icon: RedDokiaIcons.Box,
     component: SandboxPanel,
   },
   {
     id: 'sandbox-b',
     title: 'Sandbox B',
-    icon: 'Layers',
+    icon: RedDokiaIcons.Layers,
     component: SandboxPanel,
   },
   {
     id: 'sandbox-c',
     title: 'Sandbox C',
-    icon: 'Sparkles',
+    icon: RedDokiaIcons.Sparkles,
     component: SandboxPanel,
   },
 ];

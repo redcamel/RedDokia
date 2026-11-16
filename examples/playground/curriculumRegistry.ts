@@ -256,13 +256,13 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Multi-Tab Groups & Standard 4-Zone Layout — views Array, activeViewId, icon & closable',
     },
     summary: {
-      ko: "{ left, center: ['editor-a', 'editor-b'], right, bottom }으로 표준 4영역 IDE 레이아웃과 멀티 탭 그룹을 구성합니다.\nactiveViewId 옵션으로 초기 활성 탭을 지정하고, icon 및 closable: false로 탭 아이콘과 닫기 방지 옵션을 설정합니다.",
-      en: "Configure a standard 4-zone IDE layout ({ left, center, right, bottom }) and stack multiple tabs per group.\nSpecify the initial active tab via activeViewId, and configure built-in tab icons (icon) and non-closable panels (closable: false).",
+      ko: "{ left, center: ['editor-a', 'editor-b'], right, bottom }으로 표준 4영역 IDE 레이아웃과 멀티 탭 그룹을 구성합니다.\nactiveViewId 옵션으로 초기 활성 탭을 지정하고, RedDokiaIcons 상수 및 closable: false로 탭 아이콘과 닫기 방지 옵션을 설정합니다.",
+      en: "Configure a standard 4-zone IDE layout ({ left, center, right, bottom }) and stack multiple tabs per group.\nSpecify the initial active tab via activeViewId, and configure built-in tab icons (RedDokiaIcons) and non-closable panels (closable: false).",
     },
     apiTags: [
       "center: ['a', 'b']",
       '{ views, activeViewId }',
-      'icon',
+      'RedDokiaIcons',
       'closable: false',
     ],
     keywords: [

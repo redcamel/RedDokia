@@ -1,6 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import {
-  RedDokia,
+import { RedDokiaIcons, RedDokia,
   type RedDokiaCommandItem,
   type RedDokiaController,
 } from 'reddokia/react';
@@ -24,7 +23,7 @@ export default function App() {
         label: 'Run Frame Profiler Capture',
         category: 'Diagnostics',
         shortcut: 'Alt+P',
-        icon: 'Zap',
+        icon: RedDokiaIcons.Zap,
         action: () => {
           controllerRef.current?.activateView('debugger');
           setLastCmd('Profiler Captured');
@@ -34,7 +33,7 @@ export default function App() {
         id: 'cmd-clear-build-log',
         label: 'Focus Build Console',
         category: 'Build',
-        icon: 'Terminal',
+        icon: RedDokiaIcons.Terminal,
         action: () => {
           controllerRef.current?.activateView('console');
           setLastCmd('Console Focused');

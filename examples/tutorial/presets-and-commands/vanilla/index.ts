@@ -1,5 +1,4 @@
-import {
-  RedDokia,
+import { RedDokiaIcons, RedDokia,
   type RedDokiaCommandItem,
   type RedDokiaController,
 } from 'reddokia';
@@ -20,14 +19,14 @@ const customCommands: RedDokiaCommandItem[] = [
     label: 'Run Frame Profiler Capture',
     category: 'Diagnostics',
     shortcut: 'Alt+P',
-    icon: 'Zap',
+    icon: RedDokiaIcons.Zap,
     action: () => controllerRef?.activateView('debugger'),
   },
   {
     id: 'cmd-clear-build-log',
     label: 'Focus Build Console',
     category: 'Build',
-    icon: 'Terminal',
+    icon: RedDokiaIcons.Terminal,
     action: () => controllerRef?.activateView('console'),
   },
 ];

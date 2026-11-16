@@ -1,4 +1,4 @@
-import type { RedDokiaViewSchema } from 'reddokia';
+import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
 import FileTreePanel from './FileTreePanel';
 import DocumentPanel from './DocumentPanel';
 
@@ -10,20 +10,20 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'file-tree',
     title: 'File Tree',
-    icon: 'FolderTree',
+    icon: RedDokiaIcons.FolderTree,
     component: FileTreePanel,
   },
   {
     id: 'readme',
     title: 'Document (Permanent)',
-    icon: 'BookOpen',
+    icon: RedDokiaIcons.BookOpen,
     renamable: true,
     component: DocumentPanel,
   },
   {
     id: 'file-a',
     title: 'Document A',
-    icon: 'FileCode',
+    icon: RedDokiaIcons.FileCode,
     preview: true,
     renamable: true,
     component: DocumentPanel,
@@ -31,7 +31,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'file-b',
     title: 'Document B',
-    icon: 'Sparkles',
+    icon: RedDokiaIcons.Sparkles,
     preview: true,
     renamable: true,
     component: DocumentPanel,
@@ -39,7 +39,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'file-c',
     title: 'Document C',
-    icon: 'Cpu',
+    icon: RedDokiaIcons.Cpu,
     preview: true,
     renamable: true,
     component: DocumentPanel,

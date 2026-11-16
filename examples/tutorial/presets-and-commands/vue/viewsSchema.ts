@@ -1,4 +1,4 @@
-import type { RedDokiaViewSchema } from 'reddokia';
+import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
 import ConsolePanel from './ConsolePanel.vue';
 import DebuggerPanel from './DebuggerPanel.vue';
 import EditorPanel from './EditorPanel.vue';
@@ -11,19 +11,19 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'editor',
     title: 'Editor',
-    icon: 'Code2',
+    icon: RedDokiaIcons.Code2,
     component: EditorPanel,
   },
   {
     id: 'console',
     title: 'Console',
-    icon: 'Terminal',
+    icon: RedDokiaIcons.Terminal,
     component: ConsolePanel,
   },
   {
     id: 'debugger',
     title: 'Debugger',
-    icon: 'Bug',
+    icon: RedDokiaIcons.Bug,
     component: DebuggerPanel,
   },
 ];

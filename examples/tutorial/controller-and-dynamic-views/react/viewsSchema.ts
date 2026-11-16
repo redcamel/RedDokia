@@ -1,4 +1,4 @@
-import type { RedDokiaViewSchema } from 'reddokia';
+import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
 import EntityDetailPanel from './EntityDetailPanel';
 import InspectorPanel from './InspectorPanel';
 import SpawnerPanel from './SpawnerPanel';
@@ -11,7 +11,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'spawner',
     title: 'Spawner',
-    icon: 'PlusCircle',
+    icon: RedDokiaIcons.Sparkles,
     closable: false,
     component: SpawnerPanel,
   },
@@ -19,7 +19,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
     id: 'entity-template',
     templateId: 'entity-template',
     title: 'Entity Detail #1',
-    icon: 'Box',
+    icon: RedDokiaIcons.Box,
     renamable: true,
     params: {
       entityName: 'PlayerRig',
@@ -30,7 +30,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'inspector',
     title: 'Inspector',
-    icon: 'Sliders',
+    icon: RedDokiaIcons.Sliders,
     component: InspectorPanel,
   },
 ];

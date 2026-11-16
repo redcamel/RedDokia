@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  RedDokia,
+import { RedDokiaIcons, RedDokia,
   type RedDokiaCommandItem,
   type RedDokiaController,
   type RedDokiaLayoutSchema,
@@ -204,7 +203,7 @@ const renderStep11HeaderActionsDom = (
       templateId: 'api-gateway',
       targetGroupId: group.id,
       title: `Worker #${n}`,
-      icon: 'Activity',
+      icon: RedDokiaIcons.Activity,
       params: { status: 'healthy', latency: '8ms' },
     });
   });
@@ -261,7 +260,7 @@ export function createStandardStepStageHost(
           label: 'Run Frame Profiler Capture',
           category: 'Diagnostics',
           shortcut: 'Alt+P',
-          icon: 'Zap',
+          icon: RedDokiaIcons.Zap,
           action: () => {
             controllerRef.current?.activateView('debugger');
             setLastCmd('Profiler Captured');
@@ -271,7 +270,7 @@ export function createStandardStepStageHost(
           id: 'cmd-clear-build-log',
           label: 'Focus Build Console',
           category: 'Build',
-          icon: 'Terminal',
+          icon: RedDokiaIcons.Terminal,
           action: () => {
             controllerRef.current?.activateView('console');
             setLastCmd('Console Focused');
@@ -355,7 +354,7 @@ export function createStandardStepStageHost(
             {
               id: 'toggle-verified-tag',
               label: 'Toggle [VERIFIED] Tag',
-              icon: 'CheckCircle2',
+              icon: RedDokiaIcons.CheckCircle2,
               dividerBefore: true,
               action: () => {
                 const current = viewSpec?.title || viewId;
@@ -634,7 +633,7 @@ export function createStandardStepStageHost(
                 templateId: 'api-gateway',
                 targetGroupId: group.id,
                 title: `Worker #${n}`,
-                icon: 'Activity',
+                icon: RedDokiaIcons.Activity,
                 params: { status: 'healthy', latency: '8ms' },
               });
             }}
@@ -650,7 +649,7 @@ export function createStandardStepStageHost(
           {
             id: 'toggle-verified-tag',
             label: 'Toggle [VERIFIED] Tag',
-            icon: 'CheckCircle2',
+            icon: RedDokiaIcons.CheckCircle2,
             dividerBefore: true,
             action: () => {
               const current = viewSpec?.title || viewId;

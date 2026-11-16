@@ -6,6 +6,7 @@
  */
 
 import type React from 'react';
+import type { RedDokiaIconName } from '../icons/svgRegistry';
 
 /**
  * Axis direction along which a split container arranges its children.
@@ -1124,10 +1125,10 @@ export interface RedDokiaViewSchema<TParams = Record<string, any>> {
   title?: string;
 
   /**
-   * Icon rendered alongside the view title (built-in icon name, React node, or icon component).
-   * @ko 뷰 제목 옆에 표시되는 아이콘 (내장 아이콘 이름 문자열, React 노드 또는 아이콘 컴포넌트).
+   * Icon rendered alongside the view title (`RedDokiaIcons.*` constant, built-in icon name, React node, or icon component).
+   * @ko 뷰 제목 옆에 표시되는 아이콘 (`RedDokiaIcons.*` 상수, 내장 아이콘 이름 문자열, React 노드 또는 아이콘 컴포넌트).
    */
-  icon?: string | React.ReactNode | React.ComponentType<{ className?: string }>;
+  icon?: RedDokiaIconValue;
 
   /**
    * Preferred group role (`'tool'`, `'document'`, or `'any'`) when opening this view without an explicit target group.
@@ -1253,10 +1254,10 @@ export interface RedDokiaOpenViewOptions<TParams = Record<string, any>> {
   title?: string;
 
   /**
-   * Override icon for the opened view.
-   * @ko 열리는 뷰에 적용할 아이콘 오버라이드.
+   * Override icon for the opened view (`RedDokiaIcons.*` constant, built-in icon name, React node, or icon component).
+   * @ko 열리는 뷰에 적용할 아이콘 오버라이드 (`RedDokiaIcons.*` 상수, 내장 아이콘 이름, React 노드 또는 아이콘 컴포넌트).
    */
-  icon?: string | React.ReactNode | React.ComponentType<{ className?: string }>;
+  icon?: RedDokiaIconValue;
 
   /**
    * Override badge value for the opened view.
@@ -1596,7 +1597,7 @@ export interface RedDokiaCommandItem {
    * Optional icon rendered next to the command label.
    * @ko 명령어 항목 좌측에 표시할 선택적 아이콘.
    */
-  icon?: string | React.ReactNode | React.ComponentType<{ className?: string }>;
+  icon?: RedDokiaIconValue;
 
   /**
    * Callback invoked when the user triggers the command.
@@ -1632,7 +1633,7 @@ export interface RedDokiaLayoutPreset {
    * Optional leading icon for the preset menu item.
    * @ko 프리셋 메뉴 항목에 표시할 선택적 아이콘.
    */
-  icon?: string | React.ReactNode | React.ComponentType<{ className?: string }>;
+  icon?: RedDokiaIconValue;
 
   /**
    * Optional theme ID automatically applied when this preset is selected.
@@ -2695,11 +2696,12 @@ export interface RedDokiaProps {
 }
 
 /**
- * Union of supported icon inputs across React and Vanilla RedDokia engines.
- * @ko React 및 Vanilla RedDokia 엔진에서 지원하는 아이콘 입력 값 유니온 타입입니다.
+ * Union of supported icon inputs across React and Vanilla RedDokia engines (`RedDokiaIcons.*` constant, built-in icon name string, DOM `Node`, or React node/component).
+ * @ko React 및 Vanilla RedDokia 엔진에서 지원하는 아이콘 입력 값 유니온 타입입니다 (`RedDokiaIcons.*` 상수, 내장 아이콘 이름 문자열, DOM 노드 또는 React 노드/컴포넌트).
  */
 export type RedDokiaIconValue =
-  | string
+  | RedDokiaIconName
+  | (string & {})
   | Node
   | ((className: string) => Node | null)
   | React.ReactNode

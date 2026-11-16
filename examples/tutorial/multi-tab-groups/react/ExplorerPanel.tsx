@@ -17,7 +17,7 @@ export default function ExplorerPanel({
           button
         </li>
         <li>
-          <code>icon: &apos;FolderTree&apos;</code> renders a built-in tab icon
+          <code>icon: RedDokiaIcons.FolderTree</code> renders a built-in tab icon
         </li>
       </ul>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
