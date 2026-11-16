@@ -5,13 +5,13 @@
 </script>
 
 <!--
-  [EN] Left docked sidebar panel ('explorer') in `left-top`.
+  [EN] Left docked sidebar panel ('explorer') configured via `leftTopEdgeBar`.
   [KO] 중앙 영역을 분할하며 열리는 좌측 고정 도킹 사이드바 패널입니다.
 -->
 <div style="padding: 20px">
   <h3>Explorer</h3>
   <ul>
-    <li>Mode: <strong>Pinned Grid Dock</strong> (<code>left-top</code>)</li>
+    <li>Slot: <code>leftTopEdgeBar</code> (<strong>Pinned Grid Dock</strong>)</li>
     <li>Size: {Math.round(width)} × {Math.round(height)}px</li>
     <li>Resizes the center editor width when expanded or collapsed</li>
   </ul>

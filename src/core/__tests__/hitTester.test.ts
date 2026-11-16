@@ -212,8 +212,8 @@ describe('hitTester (5-Zone, Root-Zone, Floating-Group, and Tab-Bar Hit Testing)
 
   it('allows EdgeBar items to reorder and dock across EdgeBar slots while ignoring non-EdgeBar groups', () => {
     const edgeSchema: RedDokiaLayoutSchema = {
-      leftEdgeBar: ['explorer', 'search', 'git'],
-      rightEdgeBar: ['inspector'],
+      leftTopEdgeBar: ['explorer', 'search', 'git'],
+      rightTopEdgeBar: ['inspector'],
       center: ['editor']
     };
     let edgeTree = compileLayoutSchema(edgeSchema);

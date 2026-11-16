@@ -205,9 +205,9 @@ function buildZoneNodeSchema(
 export function expandZoneLayoutShorthand(
   zone: RedDokiaZoneLayoutShorthand
 ): RedDokiaSplitSchema {
-  const leftEdgeTopSpec = toEdgeBarSpec(zone.leftEdgeBar);
+  const leftEdgeTopSpec = toEdgeBarSpec(zone.leftTopEdgeBar);
   const leftEdgeBottomSpec = toEdgeBarSpec(zone.leftBottomEdgeBar);
-  const rightEdgeTopSpec = toEdgeBarSpec(zone.rightEdgeBar);
+  const rightEdgeTopSpec = toEdgeBarSpec(zone.rightTopEdgeBar);
   const rightEdgeBottomSpec = toEdgeBarSpec(zone.rightBottomEdgeBar);
 
   const claimedEdgeViews = new Set<string>([
@@ -300,41 +300,12 @@ export function expandZoneLayoutShorthand(
   if (leftGridNode) rootChildren.push(leftGridNode);
 
   if (!omitCenter) {
-    const centerNode = buildZoneNodeSchema(zone.center, {
-      id: 'group-editor-1',
-      role: 'document',
-      centerStage: true,
-      size: hasBottom ? 720 : centerSize,
-    });
-
-    if (hasBottom) {
-      const bottomNode = buildZoneNodeSchema(zone.bottom, {
-        id: 'group-bottom',
-        role: 'tool',
-        edgeSlot: 'bottom',
-        size: 280,
-        minSize: 120,
-      });
-      rootChildren.push({
-        type: 'col',
-        id: 'split-center',
+    rootChildren.push(
+      buildZoneNodeSchema(zone.center, {
+        id: 'group-editor-1',
+        role: 'document',
         centerStage: true,
         size: centerSize,
-        children: [centerNode, bottomNode],
-      });
-    } else {
-      rootChildren.push(centerNode);
-    }
-  } else if (hasBottom) {
-    rootChildren.push(
-      buildZoneNodeSchema(zone.bottom, {
-        id: 'group-bottom',
-        role: 'tool',
-        edgeSlot: 'bottom',
-        size:
-          extractZoneExplicitSize(zone.bottom) ??
-          (hasLeft || hasRight ? 500 : 1000),
-        minSize: 120,
       })
     );
   }
@@ -368,6 +339,48 @@ export function expandZoneLayoutShorthand(
     }
   );
   if (rightEdgeNode) rootChildren.push(rightEdgeNode);
+
+  if (hasBottom) {
+    const bottomSize =
+      extractZoneExplicitSize(zone.bottom) ??
+      (rootChildren.length === 0 ? 1000 : 280);
+    const bottomNode = buildZoneNodeSchema(zone.bottom, {
+      id: 'group-bottom',
+      role: 'tool',
+      edgeSlot: 'bottom',
+      size: bottomSize,
+      minSize: 120,
+    });
+
+    if (rootChildren.length === 0) {
+      return {
+        type: 'col',
+        id: 'root-split',
+        children: [bottomNode],
+      };
+    }
+
+    const topRowSize = Math.max(200, 1000 - bottomSize);
+    const topRowNode: RedDokiaLayoutNodeSchema =
+      rootChildren.length === 1
+        ? {
+            ...(rootChildren[0] as Exclude<RedDokiaLayoutNodeSchema, string[]>),
+            size: topRowSize,
+          }
+        : {
+            type: 'row',
+            id: 'split-main-row',
+            centerStage: !omitCenter,
+            size: topRowSize,
+            children: rootChildren,
+          };
+
+    return {
+      type: 'col',
+      id: 'root-split',
+      children: [topRowNode, bottomNode],
+    };
+  }
 
   return {
     type: 'row',
@@ -2025,24 +2038,20 @@ export function dockViewToEdgeSlotInTree(
           mainRow.children.push(createdGroup);
         }
       } else if (slot === 'bottom') {
-        const centerCol = mainRow.children.find(
-          c =>
-            c.type === 'split' &&
-            c.orientation === 'vertical' &&
-            (c.isCenterStage ||
-              !c.children.some(
-                ch =>
-                  ch.type === 'group' &&
-                  (ch.edgeSlot === 'left-top' ||
-                    ch.edgeSlot === 'left-bottom' ||
-                    ch.edgeSlot === 'right-top' ||
-                    ch.edgeSlot === 'right-bottom')
-              ))
-        ) as SplitNode | undefined;
-        if (centerCol) {
-          centerCol.children.push(createdGroup);
+        if (clone.orientation === 'vertical') {
+          clone.children.push(createdGroup);
         } else {
-          mainRow.children.push(createdGroup);
+          const wrappedMainRow: SplitNode = {
+            ...clone,
+            id: clone.id === 'root-split' ? 'split-main-row' : clone.id,
+            size: 720,
+            cachedSize: 720,
+          };
+          clone.id = 'root-split';
+          clone.orientation = 'vertical';
+          clone.size = 1000;
+          clone.cachedSize = 1000;
+          clone.children = [wrappedMainRow, createdGroup];
         }
       }
     }

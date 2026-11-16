@@ -585,10 +585,10 @@ export interface RedDokiaZoneLayoutShorthand {
   bottom?: RedDokiaZoneValue;
 
   /**
-   * Tool views pinned to the primary left peripheral `EdgeBar` rail (`edgeSlot: 'left-top'`).
+   * Tool views pinned to the primary upper-left peripheral `EdgeBar` rail (`edgeSlot: 'left-top'`).
    * @ko 좌측 상단 외곽 `EdgeBar` 아이콘 레일(`edgeSlot: 'left-top'`)에 고정 등록할 뷰 ID 배열 또는 그룹 옵션 객체.
    */
-  leftEdgeBar?: RedDokiaZoneValue;
+  leftTopEdgeBar?: RedDokiaZoneValue;
 
   /**
    * Tool views pinned to the secondary lower-left peripheral `EdgeBar` rail (`edgeSlot: 'left-bottom'`).
@@ -597,10 +597,10 @@ export interface RedDokiaZoneLayoutShorthand {
   leftBottomEdgeBar?: RedDokiaZoneValue;
 
   /**
-   * Tool views pinned to the primary right peripheral `EdgeBar` rail (`edgeSlot: 'right-top'`).
+   * Tool views pinned to the primary upper-right peripheral `EdgeBar` rail (`edgeSlot: 'right-top'`).
    * @ko 우측 상단 외곽 `EdgeBar` 아이콘 레일(`edgeSlot: 'right-top'`)에 고정 등록할 뷰 ID 배열 또는 그룹 옵션 객체.
    */
-  rightEdgeBar?: RedDokiaZoneValue;
+  rightTopEdgeBar?: RedDokiaZoneValue;
 
   /**
    * Tool views pinned to the secondary lower-right peripheral `EdgeBar` rail (`edgeSlot: 'right-bottom'`).

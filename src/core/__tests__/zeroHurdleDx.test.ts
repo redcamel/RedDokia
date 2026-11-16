@@ -43,8 +43,8 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
       right: ['inspector'],
       bottom: ['terminal'],
     });
-    expect(schema.type).toBe('row');
-    expect(schema.children.length).toBe(3);
+    expect(schema.type).toBe('col');
+    expect(schema.children.length).toBe(2);
 
     const store = new RedDokiaStore({
       layout: {
@@ -63,10 +63,9 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
 
     const state = store.controller.getLayoutState();
     const rootChildren = state.rootGrid.children;
-    expect(rootChildren.length).toBe(3);
-    expect(rootChildren[0].id).toBe('group-left-top');
-    expect(rootChildren[1].id).toBe('split-center');
-    expect(rootChildren[2].id).toBe('group-right-top');
+    expect(rootChildren.length).toBe(2);
+    expect(rootChildren[0].id).toBe('split-main-row');
+    expect(rootChildren[1].id).toBe('group-bottom');
 
     const edgeScan = store.getEdgeGroups();
     expect(edgeScan.leftTop?.views).toEqual(['explorer']);
@@ -85,10 +84,9 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     });
 
     const state = store.controller.getLayoutState();
-    expect(state.rootGrid.children.length).toBe(3);
-    expect(state.rootGrid.children[0].id).toBe('group-left-top');
-    expect(state.rootGrid.children[1].id).toBe('split-center');
-    expect(state.rootGrid.children[2].id).toBe('group-right-top');
+    expect(state.rootGrid.children.length).toBe(2);
+    expect(state.rootGrid.children[0].id).toBe('split-main-row');
+    expect(state.rootGrid.children[1].id).toBe('group-bottom');
 
     // Also test mixed defaultRole ('tool' + 'document') without defaultSlot
     const roleTree = createDefaultWorkbenchTree([
@@ -190,9 +188,14 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
       right: { views: ['inspector'], size: 260, fixed: true },
       bottom: { views: ['console'], size: 200, minSize: 120 },
     });
-    expect(richZone.children.length).toBe(3);
-    expect(richZone.children[0].constraints?.minSize).toBe(160);
-    expect(richZone.children[0].constraints?.fixed).toBe(true);
+    expect(richZone.children.length).toBe(2);
+    const mainRow = richZone.children[0];
+    expect(mainRow.type).toBe('split');
+    if (mainRow.type === 'split') {
+      expect(mainRow.children.length).toBe(3);
+      expect(mainRow.children[0].constraints?.minSize).toBe(160);
+      expect(mainRow.children[0].constraints?.fixed).toBe(true);
+    }
   });
 
   it('resolves semantic zone aliases (left, leftBottom, center, right, rightBottom, bottom, root) in controller operations (SPEC 137)', () => {
@@ -324,7 +327,7 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     expect(afterAllClosed[0].isCenterRootGroup).toBe(true);
   });
 
-  it('collapses a single-tab drawer slot instead of evicting its EdgeBar icon and creates separate columns when leftEdgeBar and left are both configured', () => {
+  it('collapses a single-tab drawer slot instead of evicting its EdgeBar icon and creates separate columns when leftTopEdgeBar and left are both configured', () => {
     const store = new RedDokiaStore({
       views: [
         { id: 'explorer', title: 'Explorer' },
@@ -333,9 +336,9 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
         { id: 'copilot', title: 'Copilot' },
       ],
       layout: {
-        leftEdgeBar: ['explorer'],
+        leftTopEdgeBar: ['explorer'],
         left: ['outline'],
-        rightEdgeBar: { views: ['copilot'], drawer: true },
+        rightTopEdgeBar: { views: ['copilot'], drawer: true },
         center: ['editor'],
       },
     });

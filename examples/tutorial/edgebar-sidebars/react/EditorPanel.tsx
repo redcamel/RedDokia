@@ -1,8 +1,8 @@
 import type { RedDokiaViewRenderProps } from 'reddokia';
 
 /**
- * [EN] Center editor panel ('editor') inside an EdgeBar workspace (`leftEdgeBar`, `leftBottomEdgeBar`, `rightEdgeBar`).
- * [KO] `leftEdgeBar`, `leftBottomEdgeBar`, `rightEdgeBar`와 함께 동작하는 중앙 에디터 패널입니다.
+ * [EN] Center editor panel ('editor') inside an EdgeBar workspace (`leftTopEdgeBar`, `leftBottomEdgeBar`, `rightTopEdgeBar`).
+ * [KO] `leftTopEdgeBar`, `leftBottomEdgeBar`, `rightTopEdgeBar`와 함께 동작하는 중앙 에디터 패널입니다.
  */
 export default function EditorPanel({
   width,
@@ -15,7 +15,7 @@ export default function EditorPanel({
       </h3>
       <ul>
         <li>
-          <strong>leftEdgeBar: [&apos;explorer&apos;, &apos;search&apos;]</strong>:
+          <strong>leftTopEdgeBar: [&apos;explorer&apos;, &apos;search&apos;]</strong>:
           pins Explorer &amp; Search to the top-left icon rail
         </li>
         <li>

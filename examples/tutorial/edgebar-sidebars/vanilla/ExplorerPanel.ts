@@ -1,8 +1,8 @@
 import type { RedDokiaViewMountHandler } from 'reddokia';
 
 /**
- * [EN] Left EdgeBar tool window ('explorer') pinned to the `left-top` EdgeSlot.
- * [KO] `leftEdgeBar`에 등록된 좌측 탐색기 툴 윈도우 DOM 마운트 핸들러입니다.
+ * [EN] Left-top EdgeBar tool window ('explorer') registered in `leftTopEdgeBar`.
+ * [KO] `leftTopEdgeBar`에 등록되어 좌측 상단 아이콘 레일과 연동되는 탐색기 툴 윈도우 핸들러입니다.
  */
 const ExplorerPanel: RedDokiaViewMountHandler = (
   container,
@@ -12,7 +12,7 @@ const ExplorerPanel: RedDokiaViewMountHandler = (
     <div style="padding: 20px">
       <h3>Explorer</h3>
       <ul>
-        <li>Slot: <code>left-top</code> (<code>leftEdgeBar</code>)</li>
+        <li>Slot: <code>leftTopEdgeBar</code></li>
         <li data-size>Size: ${Math.round(width)} × ${Math.round(height)}px</li>
         <li>Click the left EdgeBar icon or header minus button to collapse</li>
       </ul>

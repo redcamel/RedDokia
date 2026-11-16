@@ -5,14 +5,14 @@
 </script>
 
 <!--
-  [EN] Center editor panel ('editor') inside an EdgeBar workspace (`leftEdgeBar`, `leftBottomEdgeBar`, `rightEdgeBar`).
-  [KO] `leftEdgeBar`, `leftBottomEdgeBar`, `rightEdgeBar`와 함께 동작하는 중앙 에디터 패널입니다.
+  [EN] Center editor panel ('editor') inside an EdgeBar workspace (`leftTopEdgeBar`, `leftBottomEdgeBar`, `rightTopEdgeBar`).
+  [KO] `leftTopEdgeBar`, `leftBottomEdgeBar`, `rightTopEdgeBar`와 함께 동작하는 중앙 에디터 패널입니다.
 -->
 <div style="padding: 20px">
   <h3>Editor ({Math.round(width)} × {Math.round(height)}px)</h3>
   <ul>
     <li>
-      <strong>leftEdgeBar: ['explorer', 'search']</strong>: pins Explorer &amp;
+      <strong>leftTopEdgeBar: ['explorer', 'search']</strong>: pins Explorer &amp;
       Search to the top-left icon rail
     </li>
     <li>

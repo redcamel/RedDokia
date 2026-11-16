@@ -1,7 +1,7 @@
 import type { RedDokiaViewMountHandler } from 'reddokia';
 
 /**
- * [EN] Right slide-over drawer panel ('copilot-drawer') configured via `drawer: true`.
+ * [EN] Right slide-over drawer panel ('copilot-drawer') configured via `rightTopEdgeBar` with `drawer: true`.
  * [KO] 우측 슬라이드 오버 드로어('copilot-drawer')를 위한 순수 DOM 마운트 핸들러입니다.
  */
 const CopilotDrawerPanel: RedDokiaViewMountHandler = (
@@ -12,7 +12,7 @@ const CopilotDrawerPanel: RedDokiaViewMountHandler = (
     <div style="padding: 20px">
       <h3>Copilot Drawer</h3>
       <ul>
-        <li>Slot: <code>right-top</code> (<code>drawer: true</code>)</li>
+        <li>Slot: <code>rightTopEdgeBar</code> (<code>drawer: true</code>)</li>
         <li data-size>Size: ${Math.round(width)} × ${Math.round(height)}px</li>
         <li>Slides over the workspace without shrinking the center editor</li>
       </ul>
