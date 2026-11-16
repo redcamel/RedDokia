@@ -1220,6 +1220,8 @@ button:disabled,
   color: #F8FAFC;
   letter-spacing: -0.02em;
   line-height: 1.3;
+  user-select: text;
+  -webkit-user-select: text;
 }
 
 .pg-guide-title-compact {
@@ -1233,6 +1235,8 @@ button:disabled,
   font-size: 13.5px;
   line-height: 1.52;
   color: #CAD3E2;
+  user-select: text;
+  -webkit-user-select: text;
 }
 
 .pg-guide-summary-list {
@@ -1244,6 +1248,8 @@ button:disabled,
   font-size: 13.5px;
   line-height: 1.5;
   color: #CAD3E2;
+  user-select: text;
+  -webkit-user-select: text;
 }
 
 .pg-guide-summary-list li::marker {

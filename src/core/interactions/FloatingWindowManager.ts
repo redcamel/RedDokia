@@ -249,14 +249,23 @@ export class FloatingWindowManager {
 
   public bringFloatingWindowToFront(floatingGroupId: string): void {
     this.store.setLayoutState(
-      (prev) => ({
-        ...prev,
-        activeGroupId: floatingGroupId,
-        floatingGroups: normalizeFloatingZOrders(
-          prev.floatingGroups || [],
-          floatingGroupId
-        ),
-      }),
+      (prev) => {
+        const list = prev.floatingGroups || [];
+        const maxZ = list.reduce((m, fg) => Math.max(m, fg.zOrder || 0), 0);
+        const target = list.find((fg) => fg.id === floatingGroupId);
+        if (
+          prev.activeGroupId === floatingGroupId &&
+          target &&
+          (target.zOrder || 0) === maxZ
+        ) {
+          return prev;
+        }
+        return {
+          ...prev,
+          activeGroupId: floatingGroupId,
+          floatingGroups: normalizeFloatingZOrders(list, floatingGroupId),
+        };
+      },
       { recordHistory: false }
     );
   }
