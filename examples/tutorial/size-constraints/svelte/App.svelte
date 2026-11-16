@@ -11,4 +11,5 @@
 <RedDokia
   views={viewsSchema}
   layout={layoutSchema}
+  showEdgeBars
 />

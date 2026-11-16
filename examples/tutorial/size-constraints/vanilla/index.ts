@@ -11,4 +11,5 @@ const container = document.getElementById('app')!;
 export const dock = new RedDokia(container, {
   views: viewsSchema,
   layout: layoutSchema,
+  showEdgeBars: true,
 });

@@ -323,4 +323,24 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     expect(afterAllClosed[0].views).toEqual([]);
     expect(afterAllClosed[0].isCenterRootGroup).toBe(true);
   });
+
+  it('collapses a single-tab edge sidebar instead of evicting its EdgeBar icon when showEdgeBars is enabled', () => {
+    const store = new RedDokiaStore({
+      showEdgeBars: true,
+      views: [
+        { id: 'explorer', title: 'Explorer' },
+        { id: 'editor', title: 'Editor' },
+      ],
+      layout: {
+        left: ['explorer'],
+        center: ['editor'],
+      },
+    });
+
+    store.controller.closeView('explorer');
+    const leftGroup = store.getEdgeGroups().leftTop;
+    expect(leftGroup).toBeTruthy();
+    expect(leftGroup?.views).toEqual(['explorer']);
+    expect(leftGroup?.collapsed).toBe(true);
+  });
 });

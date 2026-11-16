@@ -1072,12 +1072,34 @@ export class RedDokiaStore {
                     : fg
                 );
         } else {
-          nextTree = closeViewByIdInTree(
-            prev.rootGrid,
-            viewId,
-            createFallbackCenterTree,
-            this.mruViewIds
-          );
+          const hostGrp = findGroupOfViewInTree(prev.rootGrid, viewId);
+          const isLeftEdgeSlot =
+            hostGrp?.edgeSlot === 'left-top' ||
+            hostGrp?.edgeSlot === 'left-bottom';
+          const isRightEdgeSlot =
+            hostGrp?.edgeSlot === 'right-top' ||
+            hostGrp?.edgeSlot === 'right-bottom';
+          const isProtectedByEdgeBar =
+            (isLeftEdgeSlot && prev.edgeBars.left) ||
+            (isRightEdgeSlot && prev.edgeBars.right);
+
+          if (
+            hostGrp &&
+            isProtectedByEdgeBar &&
+            hostGrp.views.length === 1 &&
+            hostGrp.views[0] === viewId
+          ) {
+            nextTree = hostGrp.collapsed
+              ? prev.rootGrid
+              : toggleNodeCollapseInTree(prev.rootGrid, hostGrp.id);
+          } else {
+            nextTree = closeViewByIdInTree(
+              prev.rootGrid,
+              viewId,
+              createFallbackCenterTree,
+              this.mruViewIds
+            );
+          }
         }
 
         const nextRuntimeViews = this.pruneEvictedDynamicViews(

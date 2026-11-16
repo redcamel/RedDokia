@@ -38,7 +38,15 @@ export class EdgeBarDom {
       ? this.store.layoutState.edgeBars.left
       : this.store.layoutState.edgeBars.right;
 
-    if (!showSide) {
+    const edgeGroups = this.store.getEdgeGroups();
+    const topSlot: EdgeSlot = isLeft ? 'left-top' : 'right-top';
+    const bottomSlot: EdgeSlot = isLeft ? 'left-bottom' : 'right-bottom';
+    const topGroup = isLeft ? edgeGroups.leftTop : edgeGroups.rightTop;
+    const bottomGroup = isLeft ? edgeGroups.leftBottom : edgeGroups.rightBottom;
+    const hasTopViews = Boolean(topGroup && topGroup.views.length > 0);
+    const hasBottomViews = Boolean(bottomGroup && bottomGroup.views.length > 0);
+
+    if (!showSide || (!hasTopViews && !hasBottomViews)) {
       if (this.asideEl) {
         this.asideEl.remove();
         this.asideEl = null;
@@ -60,17 +68,8 @@ export class EdgeBarDom {
 
     this.asideEl.innerHTML = '';
 
-    const edgeGroups = this.store.getEdgeGroups();
-    const topSlot: EdgeSlot = isLeft ? 'left-top' : 'right-top';
-    const bottomSlot: EdgeSlot = isLeft ? 'left-bottom' : 'right-bottom';
-    const topGroup = isLeft ? edgeGroups.leftTop : edgeGroups.rightTop;
-    const bottomGroup = isLeft ? edgeGroups.leftBottom : edgeGroups.rightBottom;
-
     this.asideEl.appendChild(this.renderSlotBucket(topSlot, topGroup, false));
-    if (
-      Boolean(topGroup && topGroup.views.length > 0) &&
-      Boolean(bottomGroup && bottomGroup.views.length > 0)
-    ) {
+    if (hasTopViews && hasBottomViews) {
       const sep = document.createElement('div');
       sep.className = 'rd-edgebar__sep';
       this.asideEl.appendChild(sep);
