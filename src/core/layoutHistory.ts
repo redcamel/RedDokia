@@ -177,9 +177,9 @@ export function isStructuralLayoutChange(
  * @ko 워크벤치의 구조적 레이아웃 상태 전이를 관리하는 고정 용량 실행 취소/다시 실행 매니저입니다.
  */
 export class LayoutHistoryManager {
-  private past: RedDokiaLayoutState[] = [];
-  private future: RedDokiaLayoutState[] = [];
-  private readonly maxEntries: number;
+  #past: RedDokiaLayoutState[] = [];
+  #future: RedDokiaLayoutState[] = [];
+  readonly #maxEntries: number;
 
   /**
    * Creates a bounded layout history manager.
@@ -189,7 +189,7 @@ export class LayoutHistoryManager {
    * @ko @param maxEntries - 보관할 최대 실행 취소 스냅샷 개수.
    */
   constructor(maxEntries: number = DEFAULT_MAX_HISTORY) {
-    this.maxEntries = Math.max(1, maxEntries);
+    this.#maxEntries = Math.max(1, maxEntries);
   }
 
   /**
@@ -201,12 +201,12 @@ export class LayoutHistoryManager {
    */
   public push(prevState: RedDokiaLayoutState): void {
     const snapshot = cloneLayoutStateSnapshot(prevState);
-    this.past.push(snapshot);
-    if (this.past.length > this.maxEntries) {
-      this.past.shift();
+    this.#past.push(snapshot);
+    if (this.#past.length > this.#maxEntries) {
+      this.#past.shift();
     }
     // Clear redo stack whenever a new structural state diverges from history
-    this.future.length = 0;
+    this.#future.length = 0;
   }
 
   /**
@@ -219,9 +219,9 @@ export class LayoutHistoryManager {
    * @ko @returns 복원된 이전 레이아웃 상태, 또는 이력이 비어 있으면 `null`.
    */
   public undo(currentState: RedDokiaLayoutState): RedDokiaLayoutState | null {
-    if (this.past.length === 0) return null;
-    const previous = this.past.pop()!;
-    this.future.push(cloneLayoutStateSnapshot(currentState));
+    if (this.#past.length === 0) return null;
+    const previous = this.#past.pop()!;
+    this.#future.push(cloneLayoutStateSnapshot(currentState));
     return cloneLayoutStateSnapshot(previous);
   }
 
@@ -235,11 +235,11 @@ export class LayoutHistoryManager {
    * @ko @returns 재적용된 레이아웃 상태, 또는 다시 실행 이력이 비어 있으면 `null`.
    */
   public redo(currentState: RedDokiaLayoutState): RedDokiaLayoutState | null {
-    if (this.future.length === 0) return null;
-    const next = this.future.pop()!;
-    this.past.push(cloneLayoutStateSnapshot(currentState));
-    if (this.past.length > this.maxEntries) {
-      this.past.shift();
+    if (this.#future.length === 0) return null;
+    const next = this.#future.pop()!;
+    this.#past.push(cloneLayoutStateSnapshot(currentState));
+    if (this.#past.length > this.#maxEntries) {
+      this.#past.shift();
     }
     return cloneLayoutStateSnapshot(next);
   }
@@ -252,7 +252,7 @@ export class LayoutHistoryManager {
    * @ko @returns 실행 취소가 가능하면 `true`, 아니면 `false`.
    */
   public canUndo(): boolean {
-    return this.past.length > 0;
+    return this.#past.length > 0;
   }
 
   /**
@@ -263,6 +263,6 @@ export class LayoutHistoryManager {
    * @ko @returns 다시 실행이 가능하면 `true`, 아니면 `false`.
    */
   public canRedo(): boolean {
-    return this.future.length > 0;
+    return this.#future.length > 0;
   }
 }

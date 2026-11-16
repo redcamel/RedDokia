@@ -95,40 +95,40 @@ export class RedDokia implements RedDokiaInstance {
   public readonly store: RedDokiaStore;
   public readonly controller: RedDokiaController;
   public readonly rootElement: HTMLDivElement;
-  private readonly mainAreaElement: HTMLDivElement;
-  private readonly gridElement: HTMLElement;
+  readonly #mainAreaElement: HTMLDivElement;
+  readonly #gridElement: HTMLElement;
   /** @internal */
   public readonly parkingFrameElement: HTMLDivElement;
 
-  private hostContainer: HTMLElement;
-  private bridge?: RedDokiaAdapterBridge;
+  #hostContainer: HTMLElement;
+  #bridge?: RedDokiaAdapterBridge;
 
-  private sashManager: SashResizeManager;
-  private drawerResizeManager: DrawerResizeManager;
-  private floatingManager: FloatingWindowManager;
-  private dragManager: DockDragManager;
-  private shortcutManager: ShortcutManager;
+  #sashManager: SashResizeManager;
+  #drawerResizeManager: DrawerResizeManager;
+  #floatingManager: FloatingWindowManager;
+  #dragManager: DockDragManager;
+  #shortcutManager: ShortcutManager;
 
-  private topBarDom: TopBarDom;
-  private leftEdgeBarDom: EdgeBarDom;
-  private rightEdgeBarDom: EdgeBarDom;
-  private gridGroupDom: GridGroupDom;
-  private floatingLayerDom: FloatingLayerDom;
-  private sashLayerDom: SashLayerDom;
-  private dockOverlaysDom: DockOverlaysDom;
-  private contextMenuDom: TabContextMenuDom;
-  private commandPaletteDom: CommandPaletteDom;
-  private statusBarDom: StatusBarDom;
-  private popoutWindowDom: PopoutWindowDom;
+  #topBarDom: TopBarDom;
+  #leftEdgeBarDom: EdgeBarDom;
+  #rightEdgeBarDom: EdgeBarDom;
+  #gridGroupDom: GridGroupDom;
+  #floatingLayerDom: FloatingLayerDom;
+  #sashLayerDom: SashLayerDom;
+  #dockOverlaysDom: DockOverlaysDom;
+  #contextMenuDom: TabContextMenuDom;
+  #commandPaletteDom: CommandPaletteDom;
+  #statusBarDom: StatusBarDom;
+  #popoutWindowDom: PopoutWindowDom;
 
-  private viewHostElements: Map<string, HTMLDivElement> = new Map();
-  private viewRenderContexts: Map<string, RedDokiaViewRenderProps> = new Map();
-  private mountedVanillaViews: Map<string, MountedVanillaViewEntry> = new Map();
-  private prevViewSizes: Map<string, string> = new Map();
+  #viewHostElements: Map<string, HTMLDivElement> = new Map();
+  #viewRenderContexts: Map<string, RedDokiaViewRenderProps> = new Map();
+  #mountedVanillaViews: Map<string, MountedVanillaViewEntry> = new Map();
+  #prevViewSizes: Map<string, string> = new Map();
 
-  private resizeObserver: ResizeObserver | null = null;
-  private unsubscribeStore: () => void;
-  private destroyed = false;
+  #resizeObserver: ResizeObserver | null = null;
+  #unsubscribeStore: () => void;
+  #destroyed = false;
 
   constructor(container: HTMLElement, options: RedDokiaOptions);
   /** @internal */
@@ -143,8 +143,8 @@ export class RedDokia implements RedDokiaInstance {
     bridge?: RedDokiaAdapterBridge
   ) {
     ensureRedDokiaStyles(container?.ownerDocument);
-    this.hostContainer = container;
-    this.bridge = bridge;
+    this.#hostContainer = container;
+    this.#bridge = bridge;
     this.store = new RedDokiaStore(options);
     this.controller = this.store.controller;
     Object.assign(this, this.controller);
@@ -173,141 +173,142 @@ export class RedDokia implements RedDokiaInstance {
         this.store.activeTopMenu = null;
         changed = true;
       }
-      this.gridGroupDom.closeOverflowDropdown();
+      this.#gridGroupDom.closeOverflowDropdown();
       if (changed) {
         this.store.notify();
       }
     });
 
-    this.mainAreaElement = document.createElement('div');
-    this.mainAreaElement.className = 'rd-main-area';
-    this.mainAreaElement.style.flex = '1 1 0%';
-    this.mainAreaElement.style.minWidth = '0';
-    this.mainAreaElement.style.minHeight = '0';
-    this.mainAreaElement.style.display = 'flex';
-    this.mainAreaElement.style.position = 'relative';
-    this.mainAreaElement.style.overflow = 'hidden';
+    this.#mainAreaElement = document.createElement('div');
+    this.#mainAreaElement.className = 'rd-main-area';
+    this.#mainAreaElement.style.flex = '1 1 0%';
+    this.#mainAreaElement.style.minWidth = '0';
+    this.#mainAreaElement.style.minHeight = '0';
+    this.#mainAreaElement.style.display = 'flex';
+    this.#mainAreaElement.style.position = 'relative';
+    this.#mainAreaElement.style.overflow = 'hidden';
 
-    this.gridElement = document.createElement('main');
-    this.gridElement.className = 'rd-grid-container';
-    this.gridElement.style.flex = '1 1 0%';
-    this.gridElement.style.minWidth = '0';
-    this.gridElement.style.minHeight = '0';
-    this.gridElement.style.position = 'relative';
-    this.gridElement.style.overflow = 'hidden';
-    this.gridElement.setAttribute('aria-label', 'Workspace docking grid');
+    this.#gridElement = document.createElement('main');
+    this.#gridElement.className = 'rd-grid-container';
+    this.#gridElement.style.flex = '1 1 0%';
+    this.#gridElement.style.minWidth = '0';
+    this.#gridElement.style.minHeight = '0';
+    this.#gridElement.style.position = 'relative';
+    this.#gridElement.style.overflow = 'hidden';
+    this.#gridElement.setAttribute('aria-label', 'Workspace docking grid');
 
     this.parkingFrameElement = document.createElement('div');
     this.parkingFrameElement.setAttribute('aria-hidden', 'true');
     this.parkingFrameElement.style.display = 'none';
 
-    this.mainAreaElement.appendChild(this.gridElement);
-    this.rootElement.appendChild(this.mainAreaElement);
+    this.#mainAreaElement.appendChild(this.#gridElement);
+    this.rootElement.appendChild(this.#mainAreaElement);
     this.rootElement.appendChild(this.parkingFrameElement);
-    this.hostContainer.appendChild(this.rootElement);
+    this.#hostContainer.appendChild(this.rootElement);
 
     // Initialize interaction managers
-    this.sashManager = new SashResizeManager(
+    this.#sashManager = new SashResizeManager(
       this.store,
-      () => this.gridElement
+      () => this.#gridElement
     );
-    this.drawerResizeManager = new DrawerResizeManager(this.store);
-    this.floatingManager = new FloatingWindowManager(this.store);
-    this.dragManager = new DockDragManager(
+    this.#drawerResizeManager = new DrawerResizeManager(this.store);
+    this.#floatingManager = new FloatingWindowManager(this.store);
+    this.#dragManager = new DockDragManager(
       this.store,
       () => this.rootElement,
-      () => this.gridElement,
+      () => this.#gridElement,
       () => {
-        if (!this.destroyed) {
+        if (!this.#destroyed) {
           const geom = this.store.solveGeometry();
-          this.dockOverlaysDom.sync(geom, this.dragManager.dragSession);
+          this.#dockOverlaysDom.sync(geom, this.#dragManager.dragSession);
         }
       }
     );
 
     const getOrCreateHost = (viewId: string) =>
-      this.getOrCreateViewHostElement(viewId);
+      this.#getOrCreateViewHostElement(viewId);
 
     // Initialize DOM controllers
-    this.topBarDom = new TopBarDom(
+    const customIconBridge = bridge?.customIconBridge;
+    this.#topBarDom = new TopBarDom(
       this.store,
       this.rootElement,
-      bridge?.customIconBridge
+      customIconBridge
     );
-    this.leftEdgeBarDom = new EdgeBarDom(
+    this.#leftEdgeBarDom = new EdgeBarDom(
       'left',
       this.store,
-      this.mainAreaElement,
-      bridge?.customIconBridge,
-      this.dragManager
+      this.#mainAreaElement,
+      customIconBridge,
+      this.#dragManager
     );
-    this.rightEdgeBarDom = new EdgeBarDom(
+    this.#rightEdgeBarDom = new EdgeBarDom(
       'right',
       this.store,
-      this.mainAreaElement,
-      bridge?.customIconBridge,
-      this.dragManager
+      this.#mainAreaElement,
+      customIconBridge,
+      this.#dragManager
     );
-    this.gridGroupDom = new GridGroupDom(
+    this.#gridGroupDom = new GridGroupDom(
       this.store,
-      this.gridElement,
-      this.dragManager,
-      this.drawerResizeManager,
+      this.#gridElement,
+      this.#dragManager,
+      this.#drawerResizeManager,
       getOrCreateHost,
-      bridge?.customIconBridge
+      customIconBridge
     );
-    this.floatingLayerDom = new FloatingLayerDom(
+    this.#floatingLayerDom = new FloatingLayerDom(
       this.store,
-      this.gridElement,
-      this.floatingManager,
-      this.dragManager,
+      this.#gridElement,
+      this.#floatingManager,
+      this.#dragManager,
       getOrCreateHost,
-      bridge?.customIconBridge
+      customIconBridge
     );
-    this.sashLayerDom = new SashLayerDom(
+    this.#sashLayerDom = new SashLayerDom(
       this.store,
-      this.gridElement,
-      this.sashManager
+      this.#gridElement,
+      this.#sashManager
     );
-    this.dockOverlaysDom = new DockOverlaysDom(
+    this.#dockOverlaysDom = new DockOverlaysDom(
       this.store,
       this.rootElement,
-      this.gridElement
+      this.#gridElement
     );
-    this.contextMenuDom = new TabContextMenuDom(
+    this.#contextMenuDom = new TabContextMenuDom(
       this.store,
       this.rootElement,
-      bridge?.customIconBridge
+      customIconBridge
     );
-    this.commandPaletteDom = new CommandPaletteDom(
+    this.#commandPaletteDom = new CommandPaletteDom(
       this.store,
       this.rootElement,
       () => {
         const geom = this.store.solveGeometry();
-        this.sashManager.startKeyboardResizeActiveSash(geom);
+        this.#sashManager.startKeyboardResizeActiveSash(geom);
       },
-      bridge?.customIconBridge
+      customIconBridge
     );
-    this.statusBarDom = new StatusBarDom(
+    this.#statusBarDom = new StatusBarDom(
       this.store,
       this.rootElement,
-      bridge?.customIconBridge,
-      this.dragManager
+      customIconBridge,
+      this.#dragManager
     );
-    this.popoutWindowDom = new PopoutWindowDom(
+    this.#popoutWindowDom = new PopoutWindowDom(
       this.store,
       getOrCreateHost,
       this.parkingFrameElement
     );
 
     this.store.setOpenCommandPaletteHook(() => {
-      this.commandPaletteDom.focusInput();
+      this.#commandPaletteDom.focusInput();
     });
 
-    this.shortcutManager = new ShortcutManager(
+    this.#shortcutManager = new ShortcutManager(
       this.store,
       () => this.rootElement,
-      () => this.commandPaletteDom.focusInput()
+      () => this.#commandPaletteDom.focusInput()
     );
 
     // Sync TopBar, Left & Right EdgeBars, and StatusBar BEFORE measuring gridElement
@@ -318,24 +319,26 @@ export class RedDokia implements RedDokiaInstance {
       initTheme,
       this.store.options.style as Record<string, unknown> | undefined
     );
-    this.topBarDom.sync(
-      Boolean(this.bridge?.hasRenderTopBarRight?.()),
-      () => this.commandPaletteDom.focusInput()
+    this.#topBarDom.sync(
+      Boolean(this.#bridge?.hasRenderTopBarRight?.()),
+      () => this.#commandPaletteDom.focusInput()
     );
-    this.leftEdgeBarDom.sync(this.gridElement);
-    this.rightEdgeBarDom.sync(null);
-    this.statusBarDom.sync(Boolean(this.bridge?.hasRenderStatusBarRight?.()));
+    this.#leftEdgeBarDom.sync(this.#gridElement);
+    this.#rightEdgeBarDom.sync(null);
+    this.#statusBarDom.sync(
+      Boolean(this.#bridge?.hasRenderStatusBarRight?.())
+    );
 
     // Measure initial grid size & observe resizes
-    this.setupResizeObserver();
+    this.#setupResizeObserver();
 
     // Subscribe to store updates
-    this.unsubscribeStore = this.store.subscribe(() => {
-      this.syncAll();
+    this.#unsubscribeStore = this.store.subscribe(() => {
+      this.#syncAll();
     });
 
     // Initial full render pass
-    this.syncAll();
+    this.#syncAll();
 
     // Notify onReady
     this.store.options.onReady?.(this.controller);
@@ -343,40 +346,34 @@ export class RedDokia implements RedDokiaInstance {
     // Emit dev diagnostic warning if host container rendered with 0px height in browser layout
     if (typeof requestAnimationFrame === 'function') {
       requestAnimationFrame(() => {
-        if (this.destroyed) return;
-        const hostRect = this.hostContainer.getBoundingClientRect();
-        checkZeroHeightContainerWarning(hostRect.width, hostRect.height);
+        if (this.#destroyed) return;
+        const { width, height } = this.#hostContainer.getBoundingClientRect();
+        checkZeroHeightContainerWarning(width, height);
       });
     }
   }
 
-  private setupResizeObserver(): void {
-    const rect = this.gridElement.getBoundingClientRect();
-    if (rect.width > 0 && rect.height > 0) {
-      this.store.setContainerSize(
-        Math.round(rect.width),
-        Math.round(rect.height)
-      );
+  #setupResizeObserver(): void {
+    const { width, height } = this.#gridElement.getBoundingClientRect();
+    if (width > 0 && height > 0) {
+      this.store.setContainerSize(Math.round(width), Math.round(height));
     }
 
     if (typeof ResizeObserver !== 'undefined') {
-      this.resizeObserver = new ResizeObserver((entries) => {
+      this.#resizeObserver = new ResizeObserver((entries) => {
         for (let i = 0; i < entries.length; i++) {
-          const cr = entries[i].contentRect;
-          if (cr.width > 0 && cr.height > 0) {
-            this.store.setContainerSize(
-              Math.round(cr.width),
-              Math.round(cr.height)
-            );
+          const { width: crW, height: crH } = entries[i].contentRect;
+          if (crW > 0 && crH > 0) {
+            this.store.setContainerSize(Math.round(crW), Math.round(crH));
           }
         }
       });
-      this.resizeObserver.observe(this.gridElement);
+      this.#resizeObserver.observe(this.#gridElement);
     }
   }
 
-  private getOrCreateViewHostElement(viewId: string): HTMLDivElement {
-    let hostEl = this.viewHostElements.get(viewId);
+  #getOrCreateViewHostElement(viewId: string): HTMLDivElement {
+    let hostEl = this.#viewHostElements.get(viewId);
     if (!hostEl) {
       hostEl = document.createElement('div');
       hostEl.id = `rd-tabpanel-${viewId}`;
@@ -390,13 +387,13 @@ export class RedDokia implements RedDokiaInstance {
       hostEl.style.minHeight = '0';
       hostEl.style.position = 'relative';
       this.parkingFrameElement.appendChild(hostEl);
-      this.viewHostElements.set(viewId, hostEl);
+      this.#viewHostElements.set(viewId, hostEl);
     }
     return hostEl;
   }
 
   public getViewHostElement(viewId: string): HTMLElement | null {
-    return this.viewHostElements.get(viewId) ?? null;
+    return this.#viewHostElements.get(viewId) ?? null;
   }
 
   /** @internal */
@@ -411,8 +408,8 @@ export class RedDokia implements RedDokiaInstance {
       renderProps: RedDokiaViewRenderProps;
     }> = [];
     for (const viewId of this.store.everMountedViewIds) {
-      const hostEl = this.viewHostElements.get(viewId);
-      const renderProps = this.viewRenderContexts.get(viewId);
+      const hostEl = this.#viewHostElements.get(viewId);
+      const renderProps = this.#viewRenderContexts.get(viewId);
       if (hostEl && renderProps) {
         out.push({ viewId, hostEl, renderProps });
       }
@@ -422,13 +419,13 @@ export class RedDokia implements RedDokiaInstance {
 
   /** @internal */
   public getCustomTabSlots(): Map<string, CustomTabSlotRegistration> {
-    if (this.floatingLayerDom.customTabSlots.size === 0) {
-      return this.gridGroupDom.customTabSlots;
+    if (this.#floatingLayerDom.customTabSlots.size === 0) {
+      return this.#gridGroupDom.customTabSlots;
     }
     const merged = new Map<string, CustomTabSlotRegistration>(
-      this.gridGroupDom.customTabSlots
+      this.#gridGroupDom.customTabSlots
     );
-    for (const [k, v] of this.floatingLayerDom.customTabSlots.entries()) {
+    for (const [k, v] of this.#floatingLayerDom.customTabSlots.entries()) {
       merged.set(k, v);
     }
     return merged;
@@ -439,26 +436,26 @@ export class RedDokia implements RedDokiaInstance {
     string,
     CustomGroupHeaderSlotRegistration
   > {
-    return this.gridGroupDom.customHeaderSlots;
+    return this.#gridGroupDom.customHeaderSlots;
   }
 
   /** @internal */
   public getCustomEmptyCenterSlots(): Map<string, HTMLElement> {
-    return this.gridGroupDom.customEmptyCenterSlots;
+    return this.#gridGroupDom.customEmptyCenterSlots;
   }
 
   /** @internal */
   public getCustomTopBarRightElement(): HTMLElement | null {
-    return this.topBarDom.getCustomRightSlotElement();
+    return this.#topBarDom.getCustomRightSlotElement();
   }
 
   /** @internal */
   public getCustomStatusBarRightElement(): HTMLElement | null {
-    return this.statusBarDom.getCustomRightSlotElement();
+    return this.#statusBarDom.getCustomRightSlotElement();
   }
 
   public setOptions(nextOptions: Partial<RedDokiaOptions>): void {
-    if (this.destroyed) return;
+    if (this.#destroyed) return;
     if (nextOptions.className !== undefined) {
       this.rootElement.className = `reddokia-root${
         nextOptions.className ? ` ${nextOptions.className}` : ''
@@ -467,8 +464,8 @@ export class RedDokia implements RedDokiaInstance {
     this.store.updateOptions(nextOptions);
   }
 
-  private syncAll(): void {
-    if (this.destroyed) return;
+  #syncAll(): void {
+    if (this.#destroyed) return;
 
     const theme = this.store.getActiveTheme();
     applyThemeCssVars(
@@ -478,18 +475,20 @@ export class RedDokia implements RedDokiaInstance {
     );
 
     // 1. Sync TopBar
-    this.topBarDom.sync(
-      Boolean(this.bridge?.hasRenderTopBarRight?.()),
-      () => this.commandPaletteDom.focusInput()
+    this.#topBarDom.sync(
+      Boolean(this.#bridge?.hasRenderTopBarRight?.()),
+      () => this.#commandPaletteDom.focusInput()
     );
 
     // 2. Sync Left & Right EdgeBars around gridElement before solving geometry
-    this.leftEdgeBarDom.sync(this.gridElement);
-    this.rightEdgeBarDom.sync(null);
-    this.statusBarDom.sync(Boolean(this.bridge?.hasRenderStatusBarRight?.()));
+    this.#leftEdgeBarDom.sync(this.#gridElement);
+    this.#rightEdgeBarDom.sync(null);
+    this.#statusBarDom.sync(
+      Boolean(this.#bridge?.hasRenderStatusBarRight?.())
+    );
 
-    const gridW = this.gridElement.clientWidth;
-    const gridH = this.gridElement.clientHeight;
+    const gridW = this.#gridElement.clientWidth;
+    const gridH = this.#gridElement.clientHeight;
     if (
       gridW > 0 &&
       gridH > 0 &&
@@ -503,46 +502,46 @@ export class RedDokia implements RedDokiaInstance {
 
     // Ensure every ever-mounted view has a persistent hostEl
     for (const vid of this.store.everMountedViewIds) {
-      this.getOrCreateViewHostElement(vid);
+      this.#getOrCreateViewHostElement(vid);
     }
 
     // Evict and clean up any dynamically created views that were closed and removed from everMountedViewIds
-    for (const [vid, hostEl] of Array.from(this.viewHostElements.entries())) {
+    for (const [vid, hostEl] of Array.from(this.#viewHostElements.entries())) {
       if (!this.store.everMountedViewIds.has(vid)) {
-        const mountedEntry = this.mountedVanillaViews.get(vid);
+        const mountedEntry = this.#mountedVanillaViews.get(vid);
         if (mountedEntry) {
           try {
             mountedEntry.cleanup?.();
           } catch {
             // Ignore cleanup errors
           }
-          this.mountedVanillaViews.delete(vid);
+          this.#mountedVanillaViews.delete(vid);
         }
         hostEl.remove();
-        this.viewHostElements.delete(vid);
-        this.viewRenderContexts.delete(vid);
-        this.prevViewSizes.delete(vid);
+        this.#viewHostElements.delete(vid);
+        this.#viewRenderContexts.delete(vid);
+        this.#prevViewSizes.delete(vid);
       }
     }
 
-    const hasCustomRenderTab = Boolean(this.bridge?.hasRenderTab?.());
+    const hasCustomRenderTab = Boolean(this.#bridge?.hasRenderTab?.());
 
     // 3. Sync Docked & Drawer Groups (moves active docked/drawer view hostEls into their group bodies)
-    this.gridGroupDom.sync(geometry, {
+    this.#gridGroupDom.sync(geometry, {
       hasCustomRenderTab,
       hasCustomRenderGroupHeaderActions: Boolean(
-        this.bridge?.hasRenderGroupHeaderActions?.()
+        this.#bridge?.hasRenderGroupHeaderActions?.()
       ),
       hasCustomRenderEmptyCenter: Boolean(
-        this.bridge?.hasRenderEmptyCenter?.()
+        this.#bridge?.hasRenderEmptyCenter?.()
       ),
     });
 
     // 4. Sync Floating Windows (moves active floating view hostEls into floating bodies)
-    this.floatingLayerDom.sync({ hasCustomRenderTab });
+    this.#floatingLayerDom.sync({ hasCustomRenderTab });
 
     // 5. Sync Pop-out Windows (moves active pop-out view hostEls into pop-out bodies)
-    this.popoutWindowDom.sync();
+    this.#popoutWindowDom.sync();
 
     // 6. Park any inactive or hidden view hostEls in parkingFrameElement without unmounting
     const activePlacedIds = new Set<string>();
@@ -551,29 +550,30 @@ export class RedDokia implements RedDokiaInstance {
         activePlacedIds.add(gRect.node.activeViewId);
       }
     }
-    for (const fg of this.store.layoutState.floatingGroups || []) {
-      if (!fg.collapsed) {
-        const activeVid = fg.activeViewId || fg.views[0];
+    for (const { collapsed, activeViewId, views } of this.store.layoutState
+      .floatingGroups || []) {
+      if (!collapsed) {
+        const activeVid = activeViewId || views[0];
         if (activeVid) activePlacedIds.add(activeVid);
       }
     }
-    for (const pw of this.store.popoutWindows) {
-      const list = pw.views && pw.views.length > 0 ? pw.views : [pw.viewId];
-      const activeVid = list.includes(pw.viewId) ? pw.viewId : list[0];
+    for (const { views, viewId } of this.store.popoutWindows) {
+      const list = views && views.length > 0 ? views : [viewId];
+      const activeVid = list.includes(viewId) ? viewId : list[0];
       if (activeVid) activePlacedIds.add(activeVid);
     }
 
     const viewsMap = this.store.getViewsMap();
     for (const vid of this.store.everMountedViewIds) {
-      const hostEl = this.getOrCreateViewHostElement(vid);
+      const hostEl = this.#getOrCreateViewHostElement(vid);
       if (!activePlacedIds.has(vid)) {
         hostEl.style.display = 'none';
         safeMoveElement(this.parkingFrameElement, hostEl);
       }
 
       const vRect = geometry.viewRects[vid];
-      const popWin = this.store.popoutWindows.find((p) => {
-        const list = p.views && p.views.length > 0 ? p.views : [p.viewId];
+      const popWin = this.store.popoutWindows.find(({ views, viewId }) => {
+        const list = views && views.length > 0 ? views : [viewId];
         return list.includes(vid);
       });
       const spec = viewsMap.get(vid);
@@ -594,18 +594,22 @@ export class RedDokia implements RedDokiaInstance {
         geometry,
         controller: this.controller,
       };
-      this.viewRenderContexts.set(vid, renderProps);
+      this.#viewRenderContexts.set(vid, renderProps);
 
       // If view provides a `component(container, ctx)` callback or adapter dynamic mounter, invoke/update it
       const mountHandler: RedDokiaViewMountHandler | undefined =
-        spec?.component && this.bridge?.mountDynamicComponent
+        spec?.component && this.#bridge?.mountDynamicComponent
           ? (container, ctx) =>
-              this.bridge!.mountDynamicComponent!(spec.component, container, ctx)
-          : !this.bridge && typeof spec?.component === 'function'
+              this.#bridge!.mountDynamicComponent!(
+                spec.component,
+                container,
+                ctx
+              )
+          : !this.#bridge && typeof spec?.component === 'function'
             ? (spec.component as RedDokiaViewMountHandler)
             : undefined;
       if (mountHandler) {
-        let mountedEntry = this.mountedVanillaViews.get(vid);
+        let mountedEntry = this.#mountedVanillaViews.get(vid);
         if (!mountedEntry) {
           const result = mountHandler(hostEl, renderProps);
           let cleanup: (() => void) | null = null;
@@ -618,7 +622,7 @@ export class RedDokia implements RedDokiaInstance {
             cleanup = lc.unmount ?? null;
           }
           mountedEntry = { viewId: vid, cleanup, update };
-          this.mountedVanillaViews.set(vid, mountedEntry);
+          this.#mountedVanillaViews.set(vid, mountedEntry);
         } else if (mountedEntry.update) {
           mountedEntry.update(renderProps);
         }
@@ -626,70 +630,73 @@ export class RedDokia implements RedDokiaInstance {
     }
 
     // 7. Sync Sashes, Overlays, Context Menu, Command Palette, StatusBar
-    this.sashLayerDom.sync(geometry);
-    this.dockOverlaysDom.sync(geometry, this.dragManager.dragSession);
-    this.contextMenuDom.sync();
-    this.commandPaletteDom.sync();
-    this.statusBarDom.sync(Boolean(this.bridge?.hasRenderStatusBarRight?.()));
+    this.#sashLayerDom.sync(geometry);
+    this.#dockOverlaysDom.sync(geometry, this.#dragManager.dragSession);
+    this.#contextMenuDom.sync();
+    this.#commandPaletteDom.sync();
+    this.#statusBarDom.sync(
+      Boolean(this.#bridge?.hasRenderStatusBarRight?.())
+    );
 
     // 8. Emit onViewResize for visible views whose solved dimensions changed
     const onResizeCb = this.store.options.onViewResize;
     if (onResizeCb) {
       for (const [vid, vRect] of Object.entries(geometry.viewRects)) {
-        if (!vRect.visible) continue;
-        const key = `${vRect.groupId}:${vRect.width}x${vRect.height}`;
-        if (this.prevViewSizes.get(vid) !== key) {
-          this.prevViewSizes.set(vid, key);
+        const { visible, groupId, top, left, width, height } = vRect;
+        if (!visible) continue;
+        const key = `${groupId}:${width}x${height}`;
+        if (this.#prevViewSizes.get(vid) !== key) {
+          this.#prevViewSizes.set(vid, key);
           onResizeCb({
             viewId: vid,
-            groupId: vRect.groupId,
-            top: vRect.top,
-            left: vRect.left,
-            width: vRect.width,
-            height: vRect.height,
+            groupId,
+            top,
+            left,
+            width,
+            height,
           });
         }
       }
     }
 
     // 9. Notify host framework adapter (e.g. React Portal Adapter)
-    this.bridge?.onSync?.();
+    this.#bridge?.onSync?.();
   }
 
   public destroy(): void {
-    if (this.destroyed) return;
-    this.destroyed = true;
+    if (this.#destroyed) return;
+    this.#destroyed = true;
 
-    this.unsubscribeStore();
-    this.resizeObserver?.disconnect();
-    this.resizeObserver = null;
+    this.#unsubscribeStore();
+    this.#resizeObserver?.disconnect();
+    this.#resizeObserver = null;
 
-    for (const entry of this.mountedVanillaViews.values()) {
+    for (const entry of this.#mountedVanillaViews.values()) {
       entry.cleanup?.();
     }
-    this.mountedVanillaViews.clear();
+    this.#mountedVanillaViews.clear();
 
-    this.shortcutManager.destroy();
-    this.dragManager.destroy();
-    this.floatingManager.destroy();
-    this.drawerResizeManager.destroy();
-    this.sashManager.destroy();
+    this.#shortcutManager.destroy();
+    this.#dragManager.destroy();
+    this.#floatingManager.destroy();
+    this.#drawerResizeManager.destroy();
+    this.#sashManager.destroy();
 
-    this.popoutWindowDom.destroy();
-    this.commandPaletteDom.destroy();
-    this.contextMenuDom.destroy();
-    this.dockOverlaysDom.destroy();
-    this.sashLayerDom.destroy();
-    this.floatingLayerDom.destroy();
-    this.gridGroupDom.destroy();
-    this.leftEdgeBarDom.destroy();
-    this.rightEdgeBarDom.destroy();
-    this.topBarDom.destroy();
-    this.statusBarDom.destroy();
+    this.#popoutWindowDom.destroy();
+    this.#commandPaletteDom.destroy();
+    this.#contextMenuDom.destroy();
+    this.#dockOverlaysDom.destroy();
+    this.#sashLayerDom.destroy();
+    this.#floatingLayerDom.destroy();
+    this.#gridGroupDom.destroy();
+    this.#leftEdgeBarDom.destroy();
+    this.#rightEdgeBarDom.destroy();
+    this.#topBarDom.destroy();
+    this.#statusBarDom.destroy();
 
     this.store.destroy();
     this.rootElement.remove();
-    this.viewHostElements.clear();
-    this.viewRenderContexts.clear();
+    this.#viewHostElements.clear();
+    this.#viewRenderContexts.clear();
   }
 }

@@ -9,13 +9,13 @@ import { type CustomIconBridge, renderIconIntoDom } from './domUtils';
  * @ko 좌·우 외곽 사이드바 스트라이프 레일(`.rd-edgebar`)을 렌더링하는 Vanilla DOM 컨트롤러입니다.
  */
 export class EdgeBarDom {
-  private side: 'left' | 'right';
-  private store: RedDokiaStore;
-  private parentEl: HTMLElement;
-  private dragManager?: DockDragManager;
-  private customIconBridge?: CustomIconBridge;
-  private asideEl: HTMLElement | null = null;
-  private iconCleanups: Array<() => void> = [];
+  #side: 'left' | 'right';
+  #store: RedDokiaStore;
+  #parentEl: HTMLElement;
+  #dragManager?: DockDragManager;
+  #customIconBridge?: CustomIconBridge;
+  #asideEl: HTMLElement | null = null;
+  #iconCleanups: Array<() => void> = [];
 
   constructor(
     side: 'left' | 'right',
@@ -24,33 +24,27 @@ export class EdgeBarDom {
     customIconBridge?: CustomIconBridge,
     dragManager?: DockDragManager
   ) {
-    this.side = side;
-    this.store = store;
-    this.parentEl = parentEl;
-    this.customIconBridge = customIconBridge;
-    this.dragManager = dragManager;
+    this.#side = side;
+    this.#store = store;
+    this.#parentEl = parentEl;
+    this.#customIconBridge = customIconBridge;
+    this.#dragManager = dragManager;
   }
 
   public sync(anchorBefore?: Node | null): void {
-    this.clearIconCleanups();
-    const isLeft = this.side === 'left';
-    const showSide = isLeft
-      ? this.store.layoutState.edgeBars.left
-      : this.store.layoutState.edgeBars.right;
+    this.#clearIconCleanups();
+    const isLeft = this.#side === 'left';
+    const { edgeBars, edgeDrawerSlots } = this.#store.layoutState;
+    const showSide = isLeft ? edgeBars.left : edgeBars.right;
 
-    const edgeGroups = this.store.getEdgeGroups();
+    const { leftTop, leftBottom, rightTop, rightBottom } =
+      this.#store.getEdgeGroups();
     const topSlot: EdgeSlot = isLeft ? 'left-top' : 'right-top';
     const bottomSlot: EdgeSlot = isLeft ? 'left-bottom' : 'right-bottom';
-    const rawTopGroup = isLeft ? edgeGroups.leftTop : edgeGroups.rightTop;
-    const rawBottomGroup = isLeft
-      ? edgeGroups.leftBottom
-      : edgeGroups.rightBottom;
-    const isTopDrawer = Boolean(
-      this.store.layoutState.edgeDrawerSlots?.[topSlot]
-    );
-    const isBottomDrawer = Boolean(
-      this.store.layoutState.edgeDrawerSlots?.[bottomSlot]
-    );
+    const rawTopGroup = isLeft ? leftTop : rightTop;
+    const rawBottomGroup = isLeft ? leftBottom : rightBottom;
+    const isTopDrawer = Boolean(edgeDrawerSlots?.[topSlot]);
+    const isBottomDrawer = Boolean(edgeDrawerSlots?.[bottomSlot]);
 
     // When the side EdgeBar is enabled (JetBrains / VS Code style), keep the rail persistently visible
     // whether expanded or collapsed so clicking icons toggles the tool window without layout shift.
@@ -66,75 +60,81 @@ export class EdgeBarDom {
     const hasBottomViews = Boolean(bottomGroup && bottomGroup.views.length > 0);
 
     if (!hasTopViews && !hasBottomViews) {
-      if (this.asideEl) {
-        this.asideEl.remove();
-        this.asideEl = null;
+      if (this.#asideEl) {
+        this.#asideEl.remove();
+        this.#asideEl = null;
       }
       return;
     }
 
-    if (!this.asideEl) {
-      this.asideEl = document.createElement('aside');
-      this.asideEl.className = `rd-edgebar ${
+    if (!this.#asideEl) {
+      this.#asideEl = document.createElement('aside');
+      this.#asideEl.className = `rd-edgebar ${
         isLeft ? 'rd-edgebar--left' : 'rd-edgebar--right'
       }`;
       if (anchorBefore) {
-        this.parentEl.insertBefore(this.asideEl, anchorBefore);
+        this.#parentEl.insertBefore(this.#asideEl, anchorBefore);
       } else {
-        this.parentEl.appendChild(this.asideEl);
+        this.#parentEl.appendChild(this.#asideEl);
       }
     }
 
-    this.asideEl.innerHTML = '';
+    this.#asideEl.innerHTML = '';
 
-    this.asideEl.appendChild(this.renderSlotBucket(topSlot, topGroup, false));
+    this.#asideEl.appendChild(this.#renderSlotBucket(topSlot, topGroup, false));
     if (hasTopViews && hasBottomViews) {
       const sep = document.createElement('div');
       sep.className = 'rd-edgebar__sep';
-      this.asideEl.appendChild(sep);
+      this.#asideEl.appendChild(sep);
     }
-    this.asideEl.appendChild(
-      this.renderSlotBucket(bottomSlot, bottomGroup, true)
+    this.#asideEl.appendChild(
+      this.#renderSlotBucket(bottomSlot, bottomGroup, true)
     );
   }
 
-  private renderSlotBucket(
+  #renderSlotBucket(
     slot: EdgeSlot,
     groupNode: GroupNode | null,
     alignBottom: boolean
   ): HTMLDivElement {
-    const isLeft = this.side === 'left';
+    const isLeft = this.#side === 'left';
     const bucket = document.createElement('div');
     bucket.className = `rd-edgebar__bucket${
       alignBottom ? ' rd-edgebar__bucket--bottom' : ''
     }`;
     bucket.setAttribute('data-edge-slot', slot);
 
-    const viewsMap = this.store.getViewsMap();
+    const viewsMap = this.#store.getViewsMap();
     const isDrawerSlot = Boolean(
-      this.store.layoutState.edgeDrawerSlots?.[slot]
+      this.#store.layoutState.edgeDrawerSlots?.[slot]
     );
 
     if (groupNode && groupNode.views.length > 0) {
-      const allowedEdgeViews = groupNode.edgeBarViews;
-      for (let i = 0; i < groupNode.views.length; i++) {
-        const vid = groupNode.views[i];
+      const {
+        id: groupId,
+        views,
+        edgeBarViews: allowedEdgeViews,
+        collapsed,
+        activeViewId,
+      } = groupNode;
+      for (let i = 0; i < views.length; i++) {
+        const vid = views[i];
         if (allowedEdgeViews && !allowedEdgeViews.includes(vid)) continue;
         const v = viewsMap.get(vid);
         if (!v) continue;
 
-        const isActive =
-          !groupNode.collapsed && groupNode.activeViewId === vid;
+        const { title, icon, dirty, badge } = v;
+        const isActive = !collapsed && activeViewId === vid;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.setAttribute('aria-label', v.title || vid);
+        btn.setAttribute('aria-label', title || vid);
         btn.setAttribute('aria-expanded', String(isActive));
         btn.setAttribute('data-edge-slot', slot);
         btn.setAttribute('data-edge-view-id', vid);
         btn.className = `rd-edgebar__btn${
           isActive ? ' rd-edgebar__btn--active' : ''
         }${isDrawerSlot ? ' rd-edgebar__btn--drawer' : ''}`;
-        btn.title = `${v.title || vid}${isDrawerSlot ? ' (Drawer)' : ''}`;
+        btn.title = `${title || vid}${isDrawerSlot ? ' (Drawer)' : ''}`;
 
         if (isActive) {
           const ind = document.createElement('span');
@@ -152,38 +152,33 @@ export class EdgeBarDom {
 
         const iconCleanup = renderIconIntoDom(
           btn,
-          v.icon || 'AppWindow',
+          icon || 'AppWindow',
           'rd-icon-md',
-          this.customIconBridge
+          this.#customIconBridge
         );
-        if (iconCleanup) this.iconCleanups.push(iconCleanup);
+        if (iconCleanup) this.#iconCleanups.push(iconCleanup);
 
-        if (v.dirty) {
+        if (dirty) {
           const dirtyDot = document.createElement('span');
           dirtyDot.className = 'rd-edgebar__dirty-dot';
           btn.appendChild(dirtyDot);
         }
 
-        if (v.badge !== undefined && v.badge !== '') {
+        if (badge !== undefined && badge !== '') {
           const badgeSpan = document.createElement('span');
           badgeSpan.className = 'rd-edgebar__badge';
-          badgeSpan.textContent = String(v.badge);
+          badgeSpan.textContent = String(badge);
           btn.appendChild(badgeSpan);
         }
 
         btn.ondragstart = (e) => e.preventDefault();
         btn.addEventListener('pointerdown', (e) => {
-          if (e.button !== 0 || !this.dragManager) return;
-          this.dragManager.startDockDragSession(
-            e,
-            'edge-item',
-            vid,
-            groupNode.id
-          );
+          if (e.button !== 0 || !this.#dragManager) return;
+          this.#dragManager.startDockDragSession(e, 'edge-item', vid, groupId);
         });
         btn.addEventListener('click', () => {
-          if (this.dragManager?.consumeClickSuppression()) return;
-          this.store.activateTabInEdgeSlot(slot, vid);
+          if (this.#dragManager?.consumeClickSuppression()) return;
+          this.#store.activateTabInEdgeSlot(slot, vid);
         });
         bucket.appendChild(btn);
       }
@@ -192,18 +187,18 @@ export class EdgeBarDom {
     return bucket;
   }
 
-  private clearIconCleanups(): void {
-    for (let i = 0; i < this.iconCleanups.length; i++) {
-      this.iconCleanups[i]();
+  #clearIconCleanups(): void {
+    for (let i = 0; i < this.#iconCleanups.length; i++) {
+      this.#iconCleanups[i]();
     }
-    this.iconCleanups.length = 0;
+    this.#iconCleanups.length = 0;
   }
 
   public destroy(): void {
-    this.clearIconCleanups();
-    if (this.asideEl) {
-      this.asideEl.remove();
-      this.asideEl = null;
+    this.#clearIconCleanups();
+    if (this.#asideEl) {
+      this.#asideEl.remove();
+      this.#asideEl = null;
     }
   }
 }

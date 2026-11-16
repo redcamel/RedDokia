@@ -462,112 +462,110 @@ export function buildTabContextMenuItems(
  * @ko 탭 우클릭 컨텍스트 메뉴(`.rd-context-menu`)를 렌더링하는 Vanilla DOM 컨트롤러입니다.
  */
 export class TabContextMenuDom {
-  private store: RedDokiaStore;
-  private rootEl: HTMLElement;
-  private customIconBridge?: CustomIconBridge;
-  private menuEl: HTMLDivElement | null = null;
-  private iconCleanups: Array<() => void> = [];
+  #store: RedDokiaStore;
+  #rootEl: HTMLElement;
+  #customIconBridge?: CustomIconBridge;
+  #menuEl: HTMLDivElement | null = null;
+  #iconCleanups: Array<() => void> = [];
 
   constructor(
     store: RedDokiaStore,
     rootEl: HTMLElement,
     customIconBridge?: CustomIconBridge
   ) {
-    this.store = store;
-    this.rootEl = rootEl;
-    this.customIconBridge = customIconBridge;
+    this.#store = store;
+    this.#rootEl = rootEl;
+    this.#customIconBridge = customIconBridge;
   }
 
   public sync(): void {
-    this.clearIconCleanups();
-    const ctx = this.store.contextMenu;
+    this.#clearIconCleanups();
+    const ctx = this.#store.contextMenu;
     if (!ctx) {
-      if (this.menuEl) {
-        this.menuEl.remove();
-        this.menuEl = null;
+      if (this.#menuEl) {
+        this.#menuEl.remove();
+        this.#menuEl = null;
       }
       return;
     }
 
-    if (!this.menuEl) {
-      this.menuEl = document.createElement('div');
-      this.menuEl.className = 'rd-context-menu';
-      this.menuEl.setAttribute('role', 'menu');
-      this.menuEl.addEventListener('pointerdown', (e) => e.stopPropagation());
-      this.rootEl.appendChild(this.menuEl);
+    if (!this.#menuEl) {
+      this.#menuEl = document.createElement('div');
+      this.#menuEl.className = 'rd-context-menu';
+      this.#menuEl.setAttribute('role', 'menu');
+      this.#menuEl.addEventListener('pointerdown', (e) => e.stopPropagation());
+      this.#rootEl.appendChild(this.#menuEl);
     }
 
-    const pos = clampContextMenuPosition(ctx.x, ctx.y);
-    this.menuEl.style.left = `${pos.x}px`;
-    this.menuEl.style.top = `${pos.y}px`;
-    this.menuEl.innerHTML = '';
+    const { x, y, viewId, groupId } = ctx;
+    const pos = clampContextMenuPosition(x, y);
+    this.#menuEl.style.left = `${pos.x}px`;
+    this.#menuEl.style.top = `${pos.y}px`;
+    this.#menuEl.innerHTML = '';
 
-    const items = buildTabContextMenuItems(
-      this.store,
-      ctx.viewId,
-      ctx.groupId
-    );
+    const items = buildTabContextMenuItems(this.#store, viewId, groupId);
 
     for (let i = 0; i < items.length; i++) {
-      const item = items[i];
-      if (item.dividerBefore && i > 0) {
+      const { dividerBefore, danger, icon, label, shortcut, onClick } =
+        items[i];
+      if (dividerBefore && i > 0) {
         const div = document.createElement('div');
         div.className = 'rd-context-divider';
-        this.menuEl.appendChild(div);
+        this.#menuEl.appendChild(div);
       }
 
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `rd-context-item${item.danger ? ' danger' : ''}`;
+      btn.className = `rd-context-item${danger ? ' danger' : ''}`;
 
       const labelWrap = document.createElement('span');
       labelWrap.className = 'rd-context-item-label';
-      if (item.icon) {
-        if (typeof item.icon === 'string') {
-          const svg = createSvgIconElement(item.icon, 'rd-context-svg-icon');
+      if (icon) {
+        if (typeof icon === 'string') {
+          const svg = createSvgIconElement(icon, 'rd-context-svg-icon');
           if (svg) labelWrap.appendChild(svg);
         } else {
           const cleanup = renderIconIntoDom(
             labelWrap,
-            item.icon,
+            icon,
             'rd-context-svg-icon',
-            this.customIconBridge
+            this.#customIconBridge
           );
-          if (cleanup) this.iconCleanups.push(cleanup);
+          if (cleanup) this.#iconCleanups.push(cleanup);
         }
       }
       const textNode = document.createElement('span');
-      textNode.textContent = item.label;
+      textNode.textContent = label;
       labelWrap.appendChild(textNode);
       btn.appendChild(labelWrap);
 
-      if (item.shortcut) {
+      if (shortcut) {
         const kbd = document.createElement('span');
         kbd.className = 'rd-kbd';
-        kbd.textContent = item.shortcut;
+        kbd.textContent = shortcut;
         btn.appendChild(kbd);
       }
 
       btn.addEventListener('click', () => {
-        item.onClick();
+        onClick();
       });
 
-      this.menuEl.appendChild(btn);
+      this.#menuEl.appendChild(btn);
     }
   }
 
-  private clearIconCleanups(): void {
-    for (let i = 0; i < this.iconCleanups.length; i++) {
-      this.iconCleanups[i]();
+  #clearIconCleanups(): void {
+    for (let i = 0; i < this.#iconCleanups.length; i++) {
+      this.#iconCleanups[i]();
     }
-    this.iconCleanups.length = 0;
+    this.#iconCleanups.length = 0;
   }
 
   public destroy(): void {
-    this.clearIconCleanups();
-    if (this.menuEl) {
-      this.menuEl.remove();
-      this.menuEl = null;
+    this.#clearIconCleanups();
+    if (this.#menuEl) {
+      this.#menuEl.remove();
+      this.#menuEl = null;
     }
   }
 }

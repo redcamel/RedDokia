@@ -377,18 +377,18 @@ export class RedDokiaStore {
   public readonly history = new LayoutHistoryManager(30);
   public readonly controller: RedDokiaController;
 
-  private autoCollapsedTargets: Set<AutoCollapseTarget> = new Set();
-  private geometryBuffer: SolvedGeometry = createSolvedGeometryBuffer();
-  private listeners: Set<RedDokiaStoreListener> = new Set();
-  private toastTimer: ReturnType<typeof setTimeout> | null = null;
-  private onOpenCommandPaletteHook?: () => void;
+  #autoCollapsedTargets: Set<AutoCollapseTarget> = new Set();
+  #geometryBuffer: SolvedGeometry = createSolvedGeometryBuffer();
+  #listeners: Set<RedDokiaStoreListener> = new Set();
+  #toastTimer: ReturnType<typeof setTimeout> | null = null;
+  #onOpenCommandPaletteHook?: () => void;
 
   constructor(options: RedDokiaOptions) {
     this.options = options;
-    this.layoutState = this.createInitialState(options);
-    this.syncEverMountedViews();
-    this.syncInitialMru();
-    this.controller = this.buildController();
+    this.layoutState = this.#createInitialState(options);
+    this.#syncEverMountedViews();
+    this.#syncInitialMru();
+    this.controller = this.#buildController();
   }
 
   public getFallbackTreeFactory(): () => SplitNode {
@@ -411,13 +411,21 @@ export class RedDokiaStore {
   }
 
   public isTopBarEnabled(opts: RedDokiaOptions = this.options): boolean {
-    if (opts.showTopBar !== undefined) return opts.showTopBar;
+    const {
+      showTopBar,
+      title,
+      logoText,
+      renderTopBarRight,
+      presets,
+      commands,
+    } = opts;
+    if (showTopBar !== undefined) return showTopBar;
     return (
-      opts.title !== undefined ||
-      opts.logoText !== undefined ||
-      opts.renderTopBarRight !== undefined ||
-      Boolean(opts.presets && opts.presets.length > 0) ||
-      Boolean(opts.commands && opts.commands.length > 0)
+      title !== undefined ||
+      logoText !== undefined ||
+      renderTopBarRight !== undefined ||
+      Boolean(presets && presets.length > 0) ||
+      Boolean(commands && commands.length > 0)
     );
   }
 
@@ -425,12 +433,13 @@ export class RedDokiaStore {
     opts: RedDokiaOptions = this.options,
     rootGrid?: LayoutNode
   ): boolean {
-    if (opts.showStatusBar !== undefined) return opts.showStatusBar;
+    const { showStatusBar, renderStatusBarRight } = opts;
+    if (showStatusBar !== undefined) return showStatusBar;
     const tree = rootGrid || this.layoutState?.rootGrid;
     const hasBottomDrawer = tree
       ? Boolean(extractEdgeDrawerSlotsFromTree(tree).bottom)
       : false;
-    return opts.renderStatusBarRight !== undefined || hasBottomDrawer;
+    return renderStatusBarRight !== undefined || hasBottomDrawer;
   }
 
   public isLeftEdgeBarEnabled(
@@ -457,7 +466,7 @@ export class RedDokiaStore {
     );
   }
 
-  private createInitialState(
+  #createInitialState(
     opts: RedDokiaOptions
   ): RedDokiaLayoutState {
     const versionStr =
@@ -527,20 +536,20 @@ export class RedDokiaStore {
   }
 
   public subscribe(listener: RedDokiaStoreListener): () => void {
-    this.listeners.add(listener);
+    this.#listeners.add(listener);
     return () => {
-      this.listeners.delete(listener);
+      this.#listeners.delete(listener);
     };
   }
 
   public notify(): void {
-    for (const listener of this.listeners) {
+    for (const listener of this.#listeners) {
       listener();
     }
   }
 
   public setOpenCommandPaletteHook(cb: () => void): void {
-    this.onOpenCommandPaletteHook = cb;
+    this.#onOpenCommandPaletteHook = cb;
   }
 
   public updateOptions(nextOptions: Partial<RedDokiaOptions>): void {
@@ -616,7 +625,7 @@ export class RedDokiaStore {
     }
 
     if (shouldNotify) {
-      this.syncEverMountedViews();
+      this.#syncEverMountedViews();
       this.notify();
     }
   }
@@ -771,7 +780,7 @@ export class RedDokiaStore {
         width: this.containerSize.width,
         height: this.containerSize.height,
       },
-      this.geometryBuffer,
+      this.#geometryBuffer,
       this.layoutState.maximizedGroupId,
       theme.islandGap,
       this.layoutState.floatingGroups || [],
@@ -828,7 +837,7 @@ export class RedDokiaStore {
     );
   }
 
-  private syncEverMountedViews(): void {
+  #syncEverMountedViews(): void {
     const viewsMap = this.getViewsMap();
     for (const [id, spec] of viewsMap.entries()) {
       if (spec.eagerMount) {
@@ -859,14 +868,14 @@ export class RedDokiaStore {
     }
   }
 
-  private syncInitialMru(): void {
+  #syncInitialMru(): void {
     const activeId = this.getActiveViewId();
     if (activeId && !this.mruViewIds.includes(activeId)) {
       this.mruViewIds = [activeId, ...this.mruViewIds].slice(0, 24);
     }
   }
 
-  private recordMru(viewId: string | null): void {
+  #recordMru(viewId: string | null): void {
     if (!viewId) return;
     if (this.mruViewIds[0] === viewId) return;
     this.mruViewIds = [
@@ -875,7 +884,7 @@ export class RedDokiaStore {
     ].slice(0, 24);
   }
 
-  private getAllPopoutViewIds(): string[] {
+  #getAllPopoutViewIds(): string[] {
     const out: string[] = [];
     for (let i = 0; i < this.popoutWindows.length; i++) {
       const p = this.popoutWindows[i];
@@ -887,13 +896,13 @@ export class RedDokiaStore {
     return out;
   }
 
-  private pruneEvictedDynamicViews(
+  #pruneEvictedDynamicViews(
     nextTree: SplitNode,
     currentRuntimeViews: Record<string, RedDokiaViewMetadataPatch> | undefined,
     nextFloating: RedDokiaFloatingGroup[] | undefined
   ): Record<string, RedDokiaViewMetadataPatch> | undefined {
     const baseViews = this.getBaseViewsRecord();
-    const popoutIds = this.getAllPopoutViewIds();
+    const popoutIds = this.#getAllPopoutViewIds();
     const nextRuntime = pruneClosedDynamicViews(
       nextTree,
       currentRuntimeViews,
@@ -935,7 +944,7 @@ export class RedDokiaStore {
     return nextRuntime;
   }
 
-  private persistStateIfNeeded(state: RedDokiaLayoutState): void {
+  #persistStateIfNeeded(state: RedDokiaLayoutState): void {
     if (!this.options.storageKey || typeof localStorage === 'undefined') return;
     try {
       const json = createSerializedSnapshotJson(
@@ -943,7 +952,7 @@ export class RedDokiaStore {
         this.options.storageVersion !== undefined
           ? String(this.options.storageVersion)
           : '1',
-        this.getAllPopoutViewIds(),
+        this.#getAllPopoutViewIds(),
         this.getFallbackTreeFactory()
       );
       localStorage.setItem(this.options.storageKey, json);
@@ -973,9 +982,9 @@ export class RedDokiaStore {
       next,
       this.mruViewIds
     );
-    this.syncEverMountedViews();
-    this.recordMru(this.getActiveViewId());
-    this.persistStateIfNeeded(next);
+    this.#syncEverMountedViews();
+    this.#recordMru(this.getActiveViewId());
+    this.#persistStateIfNeeded(next);
 
     this.notify();
     this.options.onLayoutChange?.(next);
@@ -990,8 +999,8 @@ export class RedDokiaStore {
       typeof updater === 'function' ? updater(this.popoutWindows) : updater;
     if (next === this.popoutWindows) return;
     this.popoutWindows = next;
-    this.syncEverMountedViews();
-    this.persistStateIfNeeded(this.layoutState);
+    this.#syncEverMountedViews();
+    this.#persistStateIfNeeded(this.layoutState);
     this.notify();
   }
 
@@ -1006,20 +1015,20 @@ export class RedDokiaStore {
     }
     this.containerSize = { width, height };
 
-    const evalRes = evaluateResponsiveCollapse(
+    const { nextAutoCollapsed, changed, nextRoot } = evaluateResponsiveCollapse(
       this.layoutState.rootGrid,
       width,
       height,
       this.options.responsiveCollapse,
-      this.autoCollapsedTargets
+      this.#autoCollapsedTargets
     );
-    this.autoCollapsedTargets = evalRes.nextAutoCollapsed;
-    if (evalRes.changed) {
+    this.#autoCollapsedTargets = nextAutoCollapsed;
+    if (changed) {
       this.layoutState = {
         ...this.layoutState,
-        rootGrid: evalRes.nextRoot,
+        rootGrid: nextRoot,
       };
-      this.syncEverMountedViews();
+      this.#syncEverMountedViews();
       this.options.onLayoutChange?.(this.layoutState);
     }
     this.notify();
@@ -1027,12 +1036,12 @@ export class RedDokiaStore {
 
   public triggerToast(msg: string): void {
     this.toastMessage = msg;
-    if (this.toastTimer) {
-      clearTimeout(this.toastTimer);
+    if (this.#toastTimer) {
+      clearTimeout(this.#toastTimer);
     }
-    this.toastTimer = setTimeout(() => {
+    this.#toastTimer = setTimeout(() => {
       this.toastMessage = null;
-      this.toastTimer = null;
+      this.#toastTimer = null;
       this.notify();
     }, 2200);
     this.notify();
@@ -1120,7 +1129,7 @@ export class RedDokiaStore {
           }
         }
 
-        const nextRuntimeViews = this.pruneEvictedDynamicViews(
+        const nextRuntimeViews = this.#pruneEvictedDynamicViews(
           nextTree,
           prev.runtimeViews,
           nextFloating
@@ -1164,7 +1173,7 @@ export class RedDokiaStore {
         : slot.startsWith('left')
           ? 'left'
           : 'right';
-    this.autoCollapsedTargets.delete(side);
+    this.#autoCollapsedTargets.delete(side);
     this.setLayoutState((prev) => ({
       ...prev,
       rootGrid: toggleEdgeSlotInTree(prev.rootGrid, slot),
@@ -1178,7 +1187,7 @@ export class RedDokiaStore {
         : slot.startsWith('left')
           ? 'left'
           : 'right';
-    this.autoCollapsedTargets.delete(side);
+    this.#autoCollapsedTargets.delete(side);
     const edgeGroups = this.getEdgeGroups();
     const map: Record<EdgeSlot, GroupNode | null> = {
       'left-top': edgeGroups.leftTop,
@@ -1260,7 +1269,7 @@ export class RedDokiaStore {
   }
 
   public toggleSidePanel(side: 'left' | 'right' | 'bottom'): void {
-    this.autoCollapsedTargets.delete(side);
+    this.#autoCollapsedTargets.delete(side);
     const edgeGroups = this.getEdgeGroups();
     if (side === 'left') {
       const targetNode =
@@ -1334,7 +1343,7 @@ export class RedDokiaStore {
       const all = listAllGroupsInTree(rootGrid);
       const center =
         all.find((g) => g.isCenterRootGroup || g.role === 'document') || all[0];
-      this.pruneEvictedDynamicViews(rootGrid, prev.runtimeViews, []);
+      this.#pruneEvictedDynamicViews(rootGrid, prev.runtimeViews, []);
       return {
         ...prev,
         edgeBars: {
@@ -1994,7 +2003,7 @@ export class RedDokiaStore {
     );
   }
 
-  private buildController(): RedDokiaController {
+  #buildController(): RedDokiaController {
     return {
       openView: (
         viewId: string,
@@ -2187,7 +2196,7 @@ export class RedDokiaStore {
             params: spec.params,
           });
         } else {
-          this.syncEverMountedViews();
+          this.#syncEverMountedViews();
           this.notify();
         }
       },
@@ -2238,7 +2247,7 @@ export class RedDokiaStore {
             createFallbackCenterTree,
             protectedSet
           );
-          const nextRuntimeViews = this.pruneEvictedDynamicViews(
+          const nextRuntimeViews = this.#pruneEvictedDynamicViews(
             nextTree,
             prev.runtimeViews,
             prev.floatingGroups
@@ -2267,7 +2276,7 @@ export class RedDokiaStore {
             protectedSet,
             this.mruViewIds
           );
-          const nextRuntimeViews = this.pruneEvictedDynamicViews(
+          const nextRuntimeViews = this.#pruneEvictedDynamicViews(
             nextTree,
             prev.runtimeViews,
             prev.floatingGroups
@@ -2294,7 +2303,7 @@ export class RedDokiaStore {
             keepSet,
             this.mruViewIds
           );
-          const nextRuntimeViews = this.pruneEvictedDynamicViews(
+          const nextRuntimeViews = this.#pruneEvictedDynamicViews(
             nextTree,
             prev.runtimeViews,
             prev.floatingGroups
@@ -2318,7 +2327,7 @@ export class RedDokiaStore {
             protectedSet,
             this.mruViewIds
           );
-          const nextRuntimeViews = this.pruneEvictedDynamicViews(
+          const nextRuntimeViews = this.#pruneEvictedDynamicViews(
             nextTree,
             prev.runtimeViews,
             prev.floatingGroups
@@ -2500,7 +2509,7 @@ export class RedDokiaStore {
         this.popoutGroup(targetId, rect);
       },
 
-      getPopoutViewIds: () => this.getAllPopoutViewIds(),
+      getPopoutViewIds: () => this.#getAllPopoutViewIds(),
 
       dockBackPopoutView: (
         viewId: string,
@@ -2683,7 +2692,7 @@ export class RedDokiaStore {
         this.commandPaletteOpen = true;
         this.commandQuery = '';
         this.commandIndex = 0;
-        this.onOpenCommandPaletteHook?.();
+        this.#onOpenCommandPaletteHook?.();
         this.notify();
       },
 
@@ -2693,7 +2702,7 @@ export class RedDokiaStore {
           this.options.storageVersion !== undefined
             ? String(this.options.storageVersion)
             : '1',
-          this.getAllPopoutViewIds(),
+          this.#getAllPopoutViewIds(),
           this.getFallbackTreeFactory()
         ),
 
@@ -2730,8 +2739,8 @@ export class RedDokiaStore {
           prev,
           this.mruViewIds
         );
-        this.syncEverMountedViews();
-        this.persistStateIfNeeded(prev);
+        this.#syncEverMountedViews();
+        this.#persistStateIfNeeded(prev);
         this.options.onLayoutChange?.(prev);
         this.notify();
         return true;
@@ -2746,8 +2755,8 @@ export class RedDokiaStore {
           next,
           this.mruViewIds
         );
-        this.syncEverMountedViews();
-        this.persistStateIfNeeded(next);
+        this.#syncEverMountedViews();
+        this.#persistStateIfNeeded(next);
         this.options.onLayoutChange?.(next);
         this.notify();
         return true;
@@ -2760,10 +2769,10 @@ export class RedDokiaStore {
   }
 
   public destroy(): void {
-    if (this.toastTimer) {
-      clearTimeout(this.toastTimer);
-      this.toastTimer = null;
+    if (this.#toastTimer) {
+      clearTimeout(this.#toastTimer);
+      this.#toastTimer = null;
     }
-    this.listeners.clear();
+    this.#listeners.clear();
   }
 }

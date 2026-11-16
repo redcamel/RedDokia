@@ -23,87 +23,92 @@ import type { RedDokiaStore } from '../RedDokiaStore';
  * @ko `prepareSashAxisSession` 및 `applySashAxisDelta` 정적 TypedArray 스크래치 버퍼를 활용하여 1축 분할 새시, 2D 직교 코너 교차점 드래그 및 키보드 방향키 새시 리사이즈를 무할당(Zero-Allocation) 120fps로 처리하는 매니저입니다.
  */
 export class SashResizeManager {
-  private store: RedDokiaStore;
-  private getGridElement: () => HTMLElement | null;
-  private rafId = 0;
+  #store: RedDokiaStore;
+  #getGridElement: () => HTMLElement | null;
+  #rafId = 0;
 
   // Reusable active session state (zero per-frame heap allocation)
-  private active1D = false;
-  private workingTree: SplitNode | null = null;
-  private initialDragState: RedDokiaLayoutState | null = null;
-  private recordedDragHistory = false;
-  private session1D: PreparedSashAxisSession | null = null;
-  private isHoriz1D = true;
-  private startX = 0;
-  private startY = 0;
-  private currentX = 0;
-  private currentY = 0;
+  #active1D = false;
+  #workingTree: SplitNode | null = null;
+  #initialDragState: RedDokiaLayoutState | null = null;
+  #recordedDragHistory = false;
+  #session1D: PreparedSashAxisSession | null = null;
+  #isHoriz1D = true;
+  #startX = 0;
+  #startY = 0;
+  #currentX = 0;
+  #currentY = 0;
 
-  private active2D = false;
-  private sessionHoriz2D: PreparedSashAxisSession | null = null;
-  private sessionVert2D: PreparedSashAxisSession | null = null;
+  #active2D = false;
+  #sessionHoriz2D: PreparedSashAxisSession | null = null;
+  #sessionVert2D: PreparedSashAxisSession | null = null;
 
-  private boundOnMove1D: (ev: PointerEvent) => void;
-  private boundOnUp1D: () => void;
-  private boundOnMove2D: (ev: PointerEvent) => void;
-  private boundOnUp2D: () => void;
-  private boundApply1DFrame: () => void;
-  private boundApply2DFrame: () => void;
+  #boundOnMove1D: (ev: PointerEvent) => void;
+  #boundOnUp1D: () => void;
+  #boundOnMove2D: (ev: PointerEvent) => void;
+  #boundOnUp2D: () => void;
+  #boundApply1DFrame: () => void;
+  #boundApply2DFrame: () => void;
 
   constructor(
     store: RedDokiaStore,
     getGridElement: () => HTMLElement | null
   ) {
-    this.store = store;
-    this.getGridElement = getGridElement;
+    this.#store = store;
+    this.#getGridElement = getGridElement;
 
-    this.boundApply1DFrame = () => {
-      this.rafId = 0;
-      if (!this.active1D || !this.session1D || !this.workingTree) return;
-      const deltaPx = this.isHoriz1D
-        ? this.currentX - this.startX
-        : this.currentY - this.startY;
-      if (Math.abs(deltaPx) > 0 && !this.recordedDragHistory && this.initialDragState) {
-        this.store.history.push(this.initialDragState);
-        this.recordedDragHistory = true;
+    this.#boundApply1DFrame = () => {
+      this.#rafId = 0;
+      if (!this.#active1D || !this.#session1D || !this.#workingTree) return;
+      const deltaPx = this.#isHoriz1D
+        ? this.#currentX - this.#startX
+        : this.#currentY - this.#startY;
+      if (
+        Math.abs(deltaPx) > 0 &&
+        !this.#recordedDragHistory &&
+        this.#initialDragState
+      ) {
+        this.#store.history.push(this.#initialDragState);
+        this.#recordedDragHistory = true;
       }
-      applySashAxisDelta(this.session1D, deltaPx);
-      this.store.layoutState = {
-        ...this.store.layoutState,
-        rootGrid: this.workingTree,
+      applySashAxisDelta(this.#session1D, deltaPx);
+      this.#store.layoutState = {
+        ...this.#store.layoutState,
+        rootGrid: this.#workingTree,
       };
-      this.store.notify();
+      this.#store.notify();
     };
 
-    this.boundOnMove1D = (ev: PointerEvent) => {
-      if (!this.active1D) return;
-      this.currentX = ev.clientX;
-      this.currentY = ev.clientY;
-      if (!this.rafId) {
-        this.rafId = requestAnimationFrame(this.boundApply1DFrame);
+    this.#boundOnMove1D = (ev: PointerEvent) => {
+      if (!this.#active1D) return;
+      const { clientX, clientY } = ev;
+      this.#currentX = clientX;
+      this.#currentY = clientY;
+      if (!this.#rafId) {
+        this.#rafId = requestAnimationFrame(this.#boundApply1DFrame);
       }
     };
 
-    this.boundOnUp1D = () => {
-      if (!this.active1D) return;
-      this.active1D = false;
-      this.session1D = null;
-      const finalTree = this.workingTree;
-      const didMove = this.recordedDragHistory;
-      this.workingTree = null;
-      this.initialDragState = null;
-      this.recordedDragHistory = false;
-      if (this.rafId) {
-        cancelAnimationFrame(this.rafId);
-        this.rafId = 0;
+    this.#boundOnUp1D = () => {
+      if (!this.#active1D) return;
+      this.#active1D = false;
+      this.#session1D = null;
+      const finalTree = this.#workingTree;
+      const didMove = this.#recordedDragHistory;
+      this.#workingTree = null;
+      this.#initialDragState = null;
+      this.#recordedDragHistory = false;
+      if (this.#rafId) {
+        cancelAnimationFrame(this.#rafId);
+        this.#rafId = 0;
       }
       document.body.style.cursor = '';
       document.body.style.userSelect = '';
       document.body.removeAttribute('data-reddokia-dragging');
-      window.removeEventListener('pointermove', this.boundOnMove1D);
-      window.removeEventListener('pointerup', this.boundOnUp1D);
+      window.removeEventListener('pointermove', this.#boundOnMove1D);
+      window.removeEventListener('pointerup', this.#boundOnUp1D);
       if (finalTree && didMove) {
-        this.store.setLayoutState(
+        this.#store.setLayoutState(
           (prev) => ({
             ...prev,
             rootGrid: finalTree,
@@ -113,61 +118,66 @@ export class SashResizeManager {
       }
     };
 
-    this.boundApply2DFrame = () => {
-      this.rafId = 0;
+    this.#boundApply2DFrame = () => {
+      this.#rafId = 0;
       if (
-        !this.active2D ||
-        !this.sessionHoriz2D ||
-        !this.sessionVert2D ||
-        !this.workingTree
+        !this.#active2D ||
+        !this.#sessionHoriz2D ||
+        !this.#sessionVert2D ||
+        !this.#workingTree
       ) {
         return;
       }
-      const dx = this.currentX - this.startX;
-      const dy = this.currentY - this.startY;
-      if ((Math.abs(dx) > 0 || Math.abs(dy) > 0) && !this.recordedDragHistory && this.initialDragState) {
-        this.store.history.push(this.initialDragState);
-        this.recordedDragHistory = true;
+      const dx = this.#currentX - this.#startX;
+      const dy = this.#currentY - this.#startY;
+      if (
+        (Math.abs(dx) > 0 || Math.abs(dy) > 0) &&
+        !this.#recordedDragHistory &&
+        this.#initialDragState
+      ) {
+        this.#store.history.push(this.#initialDragState);
+        this.#recordedDragHistory = true;
       }
-      applySashAxisDelta(this.sessionHoriz2D, dx);
-      applySashAxisDelta(this.sessionVert2D, dy);
-      this.store.layoutState = {
-        ...this.store.layoutState,
-        rootGrid: this.workingTree,
+      applySashAxisDelta(this.#sessionHoriz2D, dx);
+      applySashAxisDelta(this.#sessionVert2D, dy);
+      this.#store.layoutState = {
+        ...this.#store.layoutState,
+        rootGrid: this.#workingTree,
       };
-      this.store.notify();
+      this.#store.notify();
     };
 
-    this.boundOnMove2D = (ev: PointerEvent) => {
-      if (!this.active2D) return;
-      this.currentX = ev.clientX;
-      this.currentY = ev.clientY;
-      if (!this.rafId) {
-        this.rafId = requestAnimationFrame(this.boundApply2DFrame);
+    this.#boundOnMove2D = (ev: PointerEvent) => {
+      if (!this.#active2D) return;
+      const { clientX, clientY } = ev;
+      this.#currentX = clientX;
+      this.#currentY = clientY;
+      if (!this.#rafId) {
+        this.#rafId = requestAnimationFrame(this.#boundApply2DFrame);
       }
     };
 
-    this.boundOnUp2D = () => {
-      if (!this.active2D) return;
-      this.active2D = false;
-      this.sessionHoriz2D = null;
-      this.sessionVert2D = null;
-      const finalTree = this.workingTree;
-      const didMove = this.recordedDragHistory;
-      this.workingTree = null;
-      this.initialDragState = null;
-      this.recordedDragHistory = false;
-      if (this.rafId) {
-        cancelAnimationFrame(this.rafId);
-        this.rafId = 0;
+    this.#boundOnUp2D = () => {
+      if (!this.#active2D) return;
+      this.#active2D = false;
+      this.#sessionHoriz2D = null;
+      this.#sessionVert2D = null;
+      const finalTree = this.#workingTree;
+      const didMove = this.#recordedDragHistory;
+      this.#workingTree = null;
+      this.#initialDragState = null;
+      this.#recordedDragHistory = false;
+      if (this.#rafId) {
+        cancelAnimationFrame(this.#rafId);
+        this.#rafId = 0;
       }
       document.body.style.cursor = '';
       document.body.style.userSelect = '';
       document.body.removeAttribute('data-reddokia-dragging');
-      window.removeEventListener('pointermove', this.boundOnMove2D);
-      window.removeEventListener('pointerup', this.boundOnUp2D);
+      window.removeEventListener('pointermove', this.#boundOnMove2D);
+      window.removeEventListener('pointerup', this.#boundOnUp2D);
       if (finalTree && didMove) {
-        this.store.setLayoutState(
+        this.#store.setLayoutState(
           (prev) => ({
             ...prev,
             rootGrid: finalTree,
@@ -186,35 +196,37 @@ export class SashResizeManager {
     e.preventDefault();
     e.stopPropagation();
 
-    const cloned = cloneLayoutTree(this.store.layoutState.rootGrid);
+    const { rootGrid, edgeDrawerSlots } = this.#store.layoutState;
+    const cloned = cloneLayoutTree(rootGrid);
     const session = prepareSashAxisSession(
       cloned,
       sash,
       geometry.nodeRects,
       0,
-      this.store.getViewsRecord(),
-      this.store.layoutState.edgeDrawerSlots
+      this.#store.getViewsRecord(),
+      edgeDrawerSlots
     );
     if (!session) return;
 
-    this.active1D = true;
-    this.workingTree = cloned;
-    this.initialDragState = this.store.layoutState;
-    this.recordedDragHistory = false;
-    this.session1D = session;
-    this.isHoriz1D = sash.orientation === 'horizontal';
-    this.startX = e.clientX;
-    this.startY = e.clientY;
-    this.currentX = e.clientX;
-    this.currentY = e.clientY;
+    const { clientX, clientY } = e;
+    const isHoriz = sash.orientation === 'horizontal';
+    this.#active1D = true;
+    this.#workingTree = cloned;
+    this.#initialDragState = this.#store.layoutState;
+    this.#recordedDragHistory = false;
+    this.#session1D = session;
+    this.#isHoriz1D = isHoriz;
+    this.#startX = clientX;
+    this.#startY = clientY;
+    this.#currentX = clientX;
+    this.#currentY = clientY;
 
-    document.body.style.cursor =
-      sash.orientation === 'horizontal' ? 'col-resize' : 'row-resize';
+    document.body.style.cursor = isHoriz ? 'col-resize' : 'row-resize';
     document.body.style.userSelect = 'none';
     document.body.setAttribute('data-reddokia-dragging', 'true');
 
-    window.addEventListener('pointermove', this.boundOnMove1D);
-    window.addEventListener('pointerup', this.boundOnUp1D);
+    window.addEventListener('pointermove', this.#boundOnMove1D);
+    window.addEventListener('pointerup', this.#boundOnUp1D);
   }
 
   public handleCornerSashPointerDown(
@@ -225,63 +237,65 @@ export class SashResizeManager {
     e.preventDefault();
     e.stopPropagation();
 
-    const cloned = cloneLayoutTree(this.store.layoutState.rootGrid);
-    const viewsRec = this.store.getViewsRecord();
-    const drawers = this.store.layoutState.edgeDrawerSlots;
+    const { rootGrid, edgeDrawerSlots: drawers } = this.#store.layoutState;
+    const { horizSash, vertSash } = corner;
+    const { nodeRects } = geometry;
+    const cloned = cloneLayoutTree(rootGrid);
+    const viewsRec = this.#store.getViewsRecord();
     const sessionH = prepareSashAxisSession(
       cloned,
-      corner.horizSash,
-      geometry.nodeRects,
+      horizSash,
+      nodeRects,
       0,
       viewsRec,
       drawers
     );
     const sessionV = prepareSashAxisSession(
       cloned,
-      corner.vertSash,
-      geometry.nodeRects,
+      vertSash,
+      nodeRects,
       1,
       viewsRec,
       drawers
     );
     if (!sessionH || !sessionV) return;
 
-    this.active2D = true;
-    this.workingTree = cloned;
-    this.initialDragState = this.store.layoutState;
-    this.recordedDragHistory = false;
-    this.sessionHoriz2D = sessionH;
-    this.sessionVert2D = sessionV;
-    this.startX = e.clientX;
-    this.startY = e.clientY;
-    this.currentX = e.clientX;
-    this.currentY = e.clientY;
+    const { clientX, clientY } = e;
+    this.#active2D = true;
+    this.#workingTree = cloned;
+    this.#initialDragState = this.#store.layoutState;
+    this.#recordedDragHistory = false;
+    this.#sessionHoriz2D = sessionH;
+    this.#sessionVert2D = sessionV;
+    this.#startX = clientX;
+    this.#startY = clientY;
+    this.#currentX = clientX;
+    this.#currentY = clientY;
 
     document.body.style.cursor = 'move';
     document.body.style.userSelect = 'none';
     document.body.setAttribute('data-reddokia-dragging', 'true');
 
-    window.addEventListener('pointermove', this.boundOnMove2D);
-    window.addEventListener('pointerup', this.boundOnUp2D);
+    window.addEventListener('pointermove', this.#boundOnMove2D);
+    window.addEventListener('pointerup', this.#boundOnUp2D);
   }
 
   public handleSashDoubleClick(sash: SashGeometry): void {
-    this.store.setLayoutState((prev) => ({
+    const { splitId } = sash;
+    this.#store.setLayoutState((prev) => ({
       ...prev,
-      rootGrid: equalizeSplitChildrenInTree(prev.rootGrid, sash.splitId),
+      rootGrid: equalizeSplitChildrenInTree(prev.rootGrid, splitId),
     }));
   }
 
   public handleCornerSashDoubleClick(corner: SashIntersectionGeometry): void {
-    this.store.setLayoutState((prev) => {
+    const { horizSash, vertSash } = corner;
+    this.#store.setLayoutState((prev) => {
       const step1 = equalizeSplitChildrenInTree(
         prev.rootGrid,
-        corner.horizSash.splitId
+        horizSash.splitId
       );
-      const step2 = equalizeSplitChildrenInTree(
-        step1,
-        corner.vertSash.splitId
-      );
+      const step2 = equalizeSplitChildrenInTree(step1, vertSash.splitId);
       return {
         ...prev,
         rootGrid: step2,
@@ -294,81 +308,84 @@ export class SashResizeManager {
     sash: SashGeometry,
     geometry: SolvedGeometry
   ): void {
-    if (e.key === 'Enter' || e.key === ' ') {
+    const { key, shiftKey } = e;
+    const { id: sashId, splitId, orientation } = sash;
+    if (key === 'Enter' || key === ' ') {
       e.preventDefault();
       e.stopPropagation();
-      this.store.keyboardResizingSashId =
-        this.store.keyboardResizingSashId === sash.id ? null : sash.id;
-      this.store.notify();
+      this.#store.keyboardResizingSashId =
+        this.#store.keyboardResizingSashId === sashId ? null : sashId;
+      this.#store.notify();
       return;
     }
 
-    if (e.key === 'Escape') {
-      if (this.store.keyboardResizingSashId === sash.id) {
+    if (key === 'Escape') {
+      if (this.#store.keyboardResizingSashId === sashId) {
         e.preventDefault();
         e.stopPropagation();
-        this.store.keyboardResizingSashId = null;
-        this.store.notify();
+        this.#store.keyboardResizingSashId = null;
+        this.#store.notify();
       }
       return;
     }
 
-    if (e.key === 'Home' || e.key === 'End') {
+    if (key === 'Home' || key === 'End') {
       e.preventDefault();
       e.stopPropagation();
-      this.store.setLayoutState((prev) => ({
+      this.#store.setLayoutState((prev) => ({
         ...prev,
-        rootGrid: equalizeSplitChildrenInTree(prev.rootGrid, sash.splitId),
+        rootGrid: equalizeSplitChildrenInTree(prev.rootGrid, splitId),
       }));
       return;
     }
 
-    const isHoriz = sash.orientation === 'horizontal';
+    const isHoriz = orientation === 'horizontal';
     const isMinus =
-      (isHoriz && e.key === 'ArrowLeft') || (!isHoriz && e.key === 'ArrowUp');
+      (isHoriz && key === 'ArrowLeft') || (!isHoriz && key === 'ArrowUp');
     const isPlus =
-      (isHoriz && e.key === 'ArrowRight') ||
-      (!isHoriz && e.key === 'ArrowDown');
+      (isHoriz && key === 'ArrowRight') || (!isHoriz && key === 'ArrowDown');
 
     if (!isMinus && !isPlus) return;
 
     e.preventDefault();
     e.stopPropagation();
-    const stepPx = e.shiftKey ? 48 : 16;
+    const stepPx = shiftKey ? 48 : 16;
     const deltaPx = isPlus ? stepPx : -stepPx;
 
-    const cloned = cloneLayoutTree(this.store.layoutState.rootGrid);
+    const { rootGrid, edgeDrawerSlots } = this.#store.layoutState;
+    const cloned = cloneLayoutTree(rootGrid);
     const session = prepareSashAxisSession(
       cloned,
       sash,
       geometry.nodeRects,
       0,
-      this.store.getViewsRecord(),
-      this.store.layoutState.edgeDrawerSlots
+      this.#store.getViewsRecord(),
+      edgeDrawerSlots
     );
     if (!session) return;
     applySashAxisDelta(session, deltaPx);
-    this.store.setLayoutState((prev) => ({
+    this.#store.setLayoutState((prev) => ({
       ...prev,
       rootGrid: cloned,
     }));
   }
 
   public startKeyboardResizeActiveSash(geometry: SolvedGeometry): void {
-    if (geometry.sashes.length === 0) return;
-    const firstSash = geometry.sashes[0];
-    this.store.focusedSashId = firstSash.id;
-    this.store.keyboardResizingSashId = firstSash.id;
-    this.store.notify();
-    const gridEl = this.getGridElement();
+    const { sashes } = geometry;
+    if (sashes.length === 0) return;
+    const { id: firstSashId } = sashes[0];
+    this.#store.focusedSashId = firstSashId;
+    this.#store.keyboardResizingSashId = firstSashId;
+    this.#store.notify();
+    const gridEl = this.#getGridElement();
     const sashEl = gridEl?.querySelector<HTMLElement>(
-      `[data-sash-id="${firstSash.id}"]`
+      `[data-sash-id="${firstSashId}"]`
     );
     sashEl?.focus();
   }
 
   public destroy(): void {
-    this.boundOnUp1D();
-    this.boundOnUp2D();
+    this.#boundOnUp1D();
+    this.#boundOnUp2D();
   }
 }

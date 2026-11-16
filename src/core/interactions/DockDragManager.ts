@@ -34,36 +34,36 @@ export interface ActiveDragSessionState {
 }
 
 /**
- * Pure TypeScript 120fps tab and group drag-and-dock session manager.
+ * Pure TypeScript 120fps tab, group, and EdgeBar item drag-and-dock session manager.
  *
- * @ko 탭 및 그룹 헤더의 드래그 앤 도킹 세션(6px 임계값, 자동 스크롤, 5-Zone 컴퍼스, 루트 외곽 도킹, Alt 플로팅 분리, Esc 취소)을 처리하는 순수 TypeScript 매니저입니다.
+ * @ko 탭, 그룹 헤더 및 에지바 아이템의 드래그 앤 도킹 세션(6px 임계값, 자동 스크롤, 루트 외곽 도킹, Alt 플로팅 분리, Esc 취소)을 처리하는 순수 TypeScript 매니저입니다.
  */
 export class DockDragManager {
-  private store: RedDokiaStore;
-  private getRootElement: () => HTMLElement | null;
-  private getGridElement: () => HTMLElement | null;
-  private onDragSessionChange: () => void;
+  #store: RedDokiaStore;
+  #getRootElement: () => HTMLElement | null;
+  #getGridElement: () => HTMLElement | null;
+  #onDragSessionChange: () => void;
 
   public dragSession: ActiveDragSessionState | null = null;
-  private hitBuffer: DockHitTarget = createDockHitTargetBuffer();
-  private rafId = 0;
+  #hitBuffer: DockHitTarget = createDockHitTargetBuffer();
+  #rafId = 0;
 
-  private isPending = false;
-  private isDragging = false;
-  private suppressNextClick = false;
-  private mode: 'tab' | 'group' | 'edge-item' = 'tab';
-  private viewId = '';
-  private sourceGroupId = '';
-  private startX = 0;
-  private startY = 0;
-  private curX = 0;
-  private curY = 0;
-  private altKey = false;
+  #isPending = false;
+  #isDragging = false;
+  #suppressNextClick = false;
+  #mode: 'tab' | 'group' | 'edge-item' = 'tab';
+  #viewId = '';
+  #sourceGroupId = '';
+  #startX = 0;
+  #startY = 0;
+  #curX = 0;
+  #curY = 0;
+  #altKey = false;
 
-  private boundOnMove: (ev: PointerEvent) => void;
-  private boundOnUp: () => void;
-  private boundOnKeyDown: (ev: KeyboardEvent) => void;
-  private boundApplyFrame: () => void;
+  #boundOnMove: (ev: PointerEvent) => void;
+  #boundOnUp: () => void;
+  #boundOnKeyDown: (ev: KeyboardEvent) => void;
+  #boundApplyFrame: () => void;
 
   constructor(
     store: RedDokiaStore,
@@ -71,55 +71,56 @@ export class DockDragManager {
     getGridElement: () => HTMLElement | null,
     onDragSessionChange: () => void
   ) {
-    this.store = store;
-    this.getRootElement = getRootElement;
-    this.getGridElement = getGridElement;
-    this.onDragSessionChange = onDragSessionChange;
+    this.#store = store;
+    this.#getRootElement = getRootElement;
+    this.#getGridElement = getGridElement;
+    this.#onDragSessionChange = onDragSessionChange;
 
-    this.boundApplyFrame = () => {
-      this.rafId = 0;
-      if (!this.isDragging) return;
-      this.updateDragFrame();
+    this.#boundApplyFrame = () => {
+      this.#rafId = 0;
+      if (!this.#isDragging) return;
+      this.#updateDragFrame();
     };
 
-    this.boundOnMove = (ev: PointerEvent) => {
-      if (!this.isPending && !this.isDragging) return;
-      this.curX = ev.clientX;
-      this.curY = ev.clientY;
-      this.altKey = ev.altKey;
+    this.#boundOnMove = (ev: PointerEvent) => {
+      if (!this.#isPending && !this.#isDragging) return;
+      const { clientX, clientY, altKey } = ev;
+      this.#curX = clientX;
+      this.#curY = clientY;
+      this.#altKey = altKey;
 
-      if (!this.isDragging) {
+      if (!this.#isDragging) {
         const dist = Math.hypot(
-          this.curX - this.startX,
-          this.curY - this.startY
+          this.#curX - this.#startX,
+          this.#curY - this.#startY
         );
         if (dist < 6) return;
-        this.isDragging = true;
+        this.#isDragging = true;
         document.body.style.cursor = 'grabbing';
         document.body.style.userSelect = 'none';
         document.body.setAttribute('data-reddokia-dragging', 'true');
       }
 
-      if (!this.rafId) {
-        this.rafId = requestAnimationFrame(this.boundApplyFrame);
+      if (!this.#rafId) {
+        this.#rafId = requestAnimationFrame(this.#boundApplyFrame);
       }
     };
 
-    this.boundOnUp = () => {
-      this.finishDrag(false);
+    this.#boundOnUp = () => {
+      this.#finishDrag(false);
     };
 
-    this.boundOnKeyDown = (ev: KeyboardEvent) => {
+    this.#boundOnKeyDown = (ev: KeyboardEvent) => {
       if (ev.key === 'Escape') {
         ev.preventDefault();
-        this.finishDrag(true);
+        this.#finishDrag(true);
       }
     };
   }
 
   public consumeClickSuppression(): boolean {
-    if (this.suppressNextClick) {
-      this.suppressNextClick = false;
+    if (this.#suppressNextClick) {
+      this.#suppressNextClick = false;
       return true;
     }
     return false;
@@ -133,33 +134,35 @@ export class DockDragManager {
   ): void {
     if (e.button !== 0) return;
 
-    this.suppressNextClick = false;
-    this.isPending = true;
-    this.isDragging = false;
-    this.mode = mode;
-    this.viewId = viewId;
-    this.sourceGroupId = sourceGroupId;
-    this.startX = e.clientX;
-    this.startY = e.clientY;
-    this.curX = e.clientX;
-    this.curY = e.clientY;
-    this.altKey = e.altKey;
+    const { clientX, clientY, altKey } = e;
+    this.#suppressNextClick = false;
+    this.#isPending = true;
+    this.#isDragging = false;
+    this.#mode = mode;
+    this.#viewId = viewId;
+    this.#sourceGroupId = sourceGroupId;
+    this.#startX = clientX;
+    this.#startY = clientY;
+    this.#curX = clientX;
+    this.#curY = clientY;
+    this.#altKey = altKey;
 
-    window.addEventListener('pointermove', this.boundOnMove);
-    window.addEventListener('pointerup', this.boundOnUp);
-    window.addEventListener('keydown', this.boundOnKeyDown);
+    window.addEventListener('pointermove', this.#boundOnMove);
+    window.addEventListener('pointerup', this.#boundOnUp);
+    window.addEventListener('keydown', this.#boundOnKeyDown);
   }
 
-  private updateDragFrame(): void {
-    const gridEl = this.getGridElement();
-    const rootEl = this.getRootElement();
+  #updateDragFrame(): void {
+    const gridEl = this.#getGridElement();
+    const rootEl = this.#getRootElement();
     if (!gridEl || !rootEl) return;
 
     const rootBounds = rootEl.getBoundingClientRect();
     const gridBounds = gridEl.getBoundingClientRect();
-    const localX = this.curX - gridBounds.left;
-    const localY = this.curY - gridBounds.top;
-    const geometry = this.store.solveGeometry();
+    const localX = this.#curX - gridBounds.left;
+    const localY = this.#curY - gridBounds.top;
+    const geometry = this.#store.solveGeometry();
+    const { width: containerW, height: containerH } = this.#store.containerSize;
 
     let edgeHoverSlot: EdgeSlot | null = null;
     let edgeInsertIndex: number | undefined;
@@ -168,7 +171,7 @@ export class DockDragManager {
     let pinHorizontal = false;
     let pinSpan: number | undefined;
 
-    if (this.mode === 'edge-item') {
+    if (this.#mode === 'edge-item') {
       const leftBar = rootEl.querySelector(
         '.rd-edgebar--left'
       ) as HTMLElement | null;
@@ -181,10 +184,10 @@ export class DockDragManager {
       if (leftBar) {
         const r = leftBar.getBoundingClientRect();
         if (
-          this.curX >= r.left - 8 &&
-          this.curX <= r.right + 8 &&
-          this.curY >= r.top &&
-          this.curY <= r.bottom
+          this.#curX >= r.left - 8 &&
+          this.#curX <= r.right + 8 &&
+          this.#curY >= r.top &&
+          this.#curY <= r.bottom
         ) {
           hoveredSide = 'left';
           hoveredBarEl = leftBar;
@@ -193,26 +196,22 @@ export class DockDragManager {
       if (!hoveredSide && rightBar) {
         const r = rightBar.getBoundingClientRect();
         if (
-          this.curX >= r.left - 8 &&
-          this.curX <= r.right + 8 &&
-          this.curY >= r.top &&
-          this.curY <= r.bottom
+          this.#curX >= r.left - 8 &&
+          this.#curX <= r.right + 8 &&
+          this.#curY >= r.top &&
+          this.#curY <= r.bottom
         ) {
           hoveredSide = 'right';
           hoveredBarEl = rightBar;
         }
       }
       if (!hoveredSide) {
-        if (
-          localX <= 24 &&
-          localY >= 0 &&
-          localY <= this.store.containerSize.height
-        ) {
+        if (localX <= 24 && localY >= 0 && localY <= containerH) {
           hoveredSide = 'left';
         } else if (
-          localX >= this.store.containerSize.width - 24 &&
+          localX >= containerW - 24 &&
           localY >= 0 &&
-          localY <= this.store.containerSize.height
+          localY <= containerH
         ) {
           hoveredSide = 'right';
         }
@@ -252,9 +251,9 @@ export class DockDragManager {
             Boolean(
               bottomBtns &&
                 bottomBtns.length > 0 &&
-                this.curY >= firstBottomBtnTop - 16
+                this.#curY >= firstBottomBtnTop - 16
             ) ||
-            this.curY >=
+            this.#curY >=
               Math.max(
                 lastTopBtnBottom + 16,
                 barRect.top + barRect.height * 0.6
@@ -271,7 +270,7 @@ export class DockDragManager {
             for (let i = 0; i < targetBtns.length; i++) {
               const bRect = targetBtns[i].getBoundingClientRect();
               const midY = bRect.top + bRect.height * 0.5;
-              if (this.curY < midY) {
+              if (this.#curY < midY) {
                 idx = i;
                 pinTop = bRect.top - rootBounds.top - 2;
                 break;
@@ -287,10 +286,7 @@ export class DockDragManager {
               rootBounds.top;
           }
         } else {
-          edgeHoverSlot =
-            localY < this.store.containerSize.height * 0.5
-              ? topSlot
-              : bottomSlot;
+          edgeHoverSlot = localY < containerH * 0.5 ? topSlot : bottomSlot;
           edgeInsertIndex = 0;
         }
       }
@@ -299,16 +295,16 @@ export class DockDragManager {
     const hitTarget = hitTestDockTarget(
       localX,
       localY,
-      this.store.containerSize.width,
-      this.store.containerSize.height,
+      containerW,
+      containerH,
       geometry.groupRects,
       edgeHoverSlot,
-      this.hitBuffer,
-      this.store.layoutState.floatingGroups || [],
-      this.sourceGroupId,
-      this.mode === 'group',
-      this.altKey,
-      this.mode === 'edge-item'
+      this.#hitBuffer,
+      this.#store.layoutState.floatingGroups || [],
+      this.#sourceGroupId,
+      this.#mode === 'group',
+      this.#altKey,
+      this.#mode === 'edge-item'
     );
 
     if (edgeInsertIndex !== undefined && hitTarget.kind === 'edge-slot') {
@@ -323,7 +319,7 @@ export class DockDragManager {
           `[data-tab-list-group="${gid}"]`
         ) as HTMLElement | null;
         if (tabListEl) {
-          applyTabDragEdgeAutoScroll(tabListEl, this.curX);
+          applyTabDragEdgeAutoScroll(tabListEl, this.#curX);
         }
 
         const tabEls = rootEl.querySelectorAll(
@@ -336,7 +332,7 @@ export class DockDragManager {
         for (let i = 0; i < tabEls.length; i++) {
           const rect = tabEls[i].getBoundingClientRect();
           const midX = rect.left + rect.width / 2;
-          if (this.curX < midX) {
+          if (this.#curX < midX) {
             idx = i;
             pinLeft = rect.left - gridBounds.left;
             break;
@@ -349,78 +345,83 @@ export class DockDragManager {
     }
 
     this.dragSession = {
-      mode: this.mode,
-      viewId: this.viewId,
-      sourceGroupId: this.sourceGroupId,
-      cursorX: this.curX,
-      cursorY: this.curY,
+      mode: this.#mode,
+      viewId: this.#viewId,
+      sourceGroupId: this.#sourceGroupId,
+      cursorX: this.#curX,
+      cursorY: this.#curY,
       hitTarget,
       pinLeft,
       pinTop,
       pinHorizontal,
       pinSpan,
     };
-    this.onDragSessionChange();
+    this.#onDragSessionChange();
   }
 
-  private finishDrag(cancelled: boolean): void {
-    if (this.rafId) {
-      cancelAnimationFrame(this.rafId);
-      this.rafId = 0;
+  #finishDrag(cancelled: boolean): void {
+    if (this.#rafId) {
+      cancelAnimationFrame(this.#rafId);
+      this.#rafId = 0;
     }
-    window.removeEventListener('pointermove', this.boundOnMove);
-    window.removeEventListener('pointerup', this.boundOnUp);
-    window.removeEventListener('keydown', this.boundOnKeyDown);
+    window.removeEventListener('pointermove', this.#boundOnMove);
+    window.removeEventListener('pointerup', this.#boundOnUp);
+    window.removeEventListener('keydown', this.#boundOnKeyDown);
 
     document.body.style.cursor = '';
     document.body.style.userSelect = '';
     document.body.removeAttribute('data-reddokia-dragging');
 
-    const wasDragging = this.isDragging;
+    const wasDragging = this.#isDragging;
     const session = this.dragSession;
-    this.isPending = false;
-    this.isDragging = false;
+    this.#isPending = false;
+    this.#isDragging = false;
     this.dragSession = null;
     if (wasDragging) {
-      this.suppressNextClick = true;
+      this.#suppressNextClick = true;
     }
 
     if (!wasDragging || cancelled || !session?.hitTarget) {
-      this.onDragSessionChange();
+      this.#onDragSessionChange();
       return;
     }
 
-    const hit = session.hitTarget;
-    const mode = session.mode;
-    const viewId = session.viewId;
-    const sourceGroupId = session.sourceGroupId;
-    const localeStrings = this.store.getLocaleStrings();
+    const { hitTarget: hit, mode, viewId, sourceGroupId } = session;
+    const {
+      kind,
+      groupId: hitGroupId,
+      zone: hitZone,
+      edgeSlot,
+      tabInsertIndex,
+      previewRect,
+    } = hit;
+    const localeStrings = this.#store.getLocaleStrings();
 
     if (mode === 'group') {
       if (
-        (hit.kind === 'group-zone' || hit.kind === 'tab-bar') &&
-        hit.groupId &&
-        hit.groupId !== sourceGroupId
+        (kind === 'group-zone' || kind === 'tab-bar') &&
+        hitGroupId &&
+        hitGroupId !== sourceGroupId
       ) {
-        if (hit.kind === 'tab-bar' || hit.zone === 'center') {
-          this.store.setLayoutState((prev) => ({
+        if (kind === 'tab-bar' || hitZone === 'center') {
+          this.#store.setLayoutState((prev) => ({
             ...prev,
-            activeGroupId: hit.groupId!,
+            activeGroupId: hitGroupId,
             rootGrid: swapGroupsInTree(
               prev.rootGrid,
               sourceGroupId,
-              hit.groupId!
+              hitGroupId
             ),
           }));
-          this.store.triggerToast(localeStrings.toastGroupSwapped);
-        } else if (hit.zone) {
-          this.store.setLayoutState((prev) => {
+          this.#store.triggerToast(localeStrings.toastGroupSwapped);
+        } else if (hitZone) {
+          this.#store.setLayoutState((prev) => {
             const docked = dockGroupToTargetInTree(
               prev.rootGrid,
               sourceGroupId,
-              hit.groupId!,
-              hit.zone!,
-              this.store.getFallbackTreeFactory()
+              hitGroupId,
+              hitZone,
+              this.#store.getFallbackTreeFactory()
             );
             return {
               ...prev,
@@ -428,18 +429,18 @@ export class DockDragManager {
               rootGrid: docked.rootGrid,
             };
           });
-          this.store.triggerToast(
-            `${localeStrings.toastGroupMovedSplit || '그룹 분할 이동:'} ${hit.zone.toUpperCase()}`
+          this.#store.triggerToast(
+            `${localeStrings.toastGroupMovedSplit || '그룹 분할 이동:'} ${hitZone.toUpperCase()}`
           );
         }
-      } else if (hit.kind === 'root-zone' && hit.zone && hit.zone !== 'center') {
-        const rootZone = hit.zone as 'left' | 'right' | 'top' | 'bottom';
-        this.store.setLayoutState((prev) => {
+      } else if (kind === 'root-zone' && hitZone && hitZone !== 'center') {
+        const rootZone = hitZone as 'left' | 'right' | 'top' | 'bottom';
+        this.#store.setLayoutState((prev) => {
           const docked = dockGroupToRootEdgeInTree(
             prev.rootGrid,
             sourceGroupId,
             rootZone,
-            this.store.getFallbackTreeFactory()
+            this.#store.getFallbackTreeFactory()
           );
           return {
             ...prev,
@@ -447,19 +448,19 @@ export class DockDragManager {
             rootGrid: docked.rootGrid,
           };
         });
-        this.store.triggerToast(
+        this.#store.triggerToast(
           `${localeStrings.toastGroupMovedRootEdge || '최외곽 루트 그룹 분할:'} ${rootZone.toUpperCase()}`
         );
-      } else if (hit.kind === 'tear-off-float') {
-        this.store.floatGroup(sourceGroupId, hit.previewRect);
+      } else if (kind === 'tear-off-float') {
+        this.#store.floatGroup(sourceGroupId, previewRect);
       }
-      this.onDragSessionChange();
+      this.#onDragSessionChange();
       return;
     }
 
-    // Tab drag commit
-    if (hit.kind === 'edge-slot' && hit.edgeSlot) {
-      this.store.setLayoutState((prev) => {
+    // Tab or EdgeBar item drag commit
+    if (kind === 'edge-slot' && edgeSlot) {
+      this.#store.setLayoutState((prev) => {
         const nextFloats = (prev.floatingGroups || [])
           .map((fg) =>
             fg.views.includes(viewId)
@@ -477,9 +478,9 @@ export class DockDragManager {
         const docked = dockViewToEdgeSlotInTree(
           prev.rootGrid,
           viewId,
-          hit.edgeSlot!,
-          this.store.getFallbackTreeFactory(),
-          hit.tabInsertIndex
+          edgeSlot,
+          this.#store.getFallbackTreeFactory(),
+          tabInsertIndex
         );
         return {
           ...prev,
@@ -488,13 +489,13 @@ export class DockDragManager {
           floatingGroups: nextFloats,
         };
       });
-      this.store.triggerToast(
-        `${localeStrings.toastTabDockedEdge || '도킹 완료:'} ${hit.edgeSlot}`
+      this.#store.triggerToast(
+        `${localeStrings.toastTabDockedEdge || '도킹 완료:'} ${edgeSlot}`
       );
-    } else if (hit.kind === 'root-zone' && hit.zone && hit.zone !== 'center') {
-      const rootZone = hit.zone as 'left' | 'right' | 'top' | 'bottom';
-      const spec = this.store.getViewsMap().get(viewId);
-      this.store.setLayoutState((prev) => {
+    } else if (kind === 'root-zone' && hitZone && hitZone !== 'center') {
+      const rootZone = hitZone as 'left' | 'right' | 'top' | 'bottom';
+      const spec = this.#store.getViewsMap().get(viewId);
+      this.#store.setLayoutState((prev) => {
         const nextFloats = (prev.floatingGroups || [])
           .map((fg) =>
             fg.views.includes(viewId)
@@ -514,7 +515,7 @@ export class DockDragManager {
           viewId,
           rootZone,
           spec?.defaultRole || 'document',
-          this.store.getFallbackTreeFactory()
+          this.#store.getFallbackTreeFactory()
         );
         return {
           ...prev,
@@ -523,32 +524,32 @@ export class DockDragManager {
           floatingGroups: nextFloats,
         };
       });
-      this.store.triggerToast(
+      this.#store.triggerToast(
         `${localeStrings.toastTabDockedRootEdge || '루트 외곽 분할 도킹:'} ${rootZone.toUpperCase()}`
       );
     } else if (
-      (hit.kind === 'floating-group' ||
-        (hit.kind === 'tab-bar' &&
-          (this.store.layoutState.floatingGroups || []).some(
-            (fg) => fg.id === hit.groupId
+      (kind === 'floating-group' ||
+        (kind === 'tab-bar' &&
+          (this.#store.layoutState.floatingGroups || []).some(
+            (fg) => fg.id === hitGroupId
           ))) &&
-      hit.groupId
+      hitGroupId
     ) {
-      this.store.setLayoutState((prev) => {
+      this.#store.setLayoutState((prev) => {
         const nextTree = closeViewByIdInTree(
           prev.rootGrid,
           viewId,
-          this.store.getFallbackTreeFactory(),
-          this.store.mruViewIds
+          this.#store.getFallbackTreeFactory(),
+          this.#store.mruViewIds
         );
         const nextFloats = (prev.floatingGroups || [])
           .map((fg) => {
-            if (fg.id === hit.groupId) {
+            if (fg.id === hitGroupId) {
               const without = fg.views.filter((v) => v !== viewId);
               const nextViews = [...without];
               const insertAt =
-                hit.tabInsertIndex !== null
-                  ? Math.min(hit.tabInsertIndex, nextViews.length)
+                tabInsertIndex !== null
+                  ? Math.min(tabInsertIndex, nextViews.length)
                   : nextViews.length;
               nextViews.splice(insertAt, 0, viewId);
               return {
@@ -573,40 +574,40 @@ export class DockDragManager {
 
         return {
           ...prev,
-          activeGroupId: hit.groupId!,
+          activeGroupId: hitGroupId,
           rootGrid: nextTree,
-          floatingGroups: normalizeFloatingZOrders(nextFloats, hit.groupId!),
+          floatingGroups: normalizeFloatingZOrders(nextFloats, hitGroupId),
         };
       });
-      this.store.triggerToast(
+      this.#store.triggerToast(
         localeStrings.toastTabMergedFloating || '플로팅 창 탭 병합 완료'
       );
-    } else if (hit.kind === 'tear-off-float') {
-      this.store.floatView(viewId, hit.previewRect);
+    } else if (kind === 'tear-off-float') {
+      this.#store.floatView(viewId, previewRect);
     } else if (
-      (hit.kind === 'tab-bar' || hit.kind === 'group-zone') &&
-      hit.groupId
+      (kind === 'tab-bar' || kind === 'group-zone') &&
+      hitGroupId
     ) {
       const targetGroup = findGroupByIdInTree(
-        this.store.layoutState.rootGrid,
-        hit.groupId
+        this.#store.layoutState.rootGrid,
+        hitGroupId
       );
       if (!targetGroup?.locked) {
-        const zone = hit.zone || 'center';
+        const zone = hitZone || 'center';
         if (
-          sourceGroupId === hit.groupId &&
+          sourceGroupId === hitGroupId &&
           zone !== 'center' &&
           targetGroup &&
           targetGroup.views.length <= 1
         ) {
-          this.store.splitGroupWithOptionalDuplicate(
+          this.#store.splitGroupWithOptionalDuplicate(
             sourceGroupId,
             viewId,
             zone
           );
         } else {
-          const spec = this.store.getViewsMap().get(viewId);
-          this.store.setLayoutState((prev) => {
+          const spec = this.#store.getViewsMap().get(viewId);
+          this.#store.setLayoutState((prev) => {
             const nextFloats = (prev.floatingGroups || [])
               .map((fg) =>
                 fg.views.includes(viewId)
@@ -622,18 +623,18 @@ export class DockDragManager {
               )
               .filter((fg) => fg.views.length > 0);
 
-            if (hit.kind === 'tab-bar' || zone === 'center') {
+            if (kind === 'tab-bar' || zone === 'center') {
               const reordered = reorderGroupViewInTree(
                 prev.rootGrid,
-                hit.groupId!,
+                hitGroupId,
                 viewId,
-                hit.tabInsertIndex ?? 999,
-                this.store.getFallbackTreeFactory(),
-                this.store.getPinnedViewIdsSet()
+                tabInsertIndex ?? 999,
+                this.#store.getFallbackTreeFactory(),
+                this.#store.getPinnedViewIdsSet()
               );
               return {
                 ...prev,
-                activeGroupId: hit.groupId!,
+                activeGroupId: hitGroupId,
                 rootGrid: reordered,
                 floatingGroups: nextFloats,
               };
@@ -642,10 +643,10 @@ export class DockDragManager {
             const docked = dockViewToTargetInTree(
               prev.rootGrid,
               viewId,
-              hit.groupId!,
+              hitGroupId,
               zone,
               spec?.defaultRole || 'document',
-              this.store.getFallbackTreeFactory()
+              this.#store.getFallbackTreeFactory()
             );
             return {
               ...prev,
@@ -658,10 +659,10 @@ export class DockDragManager {
       }
     }
 
-    this.onDragSessionChange();
+    this.#onDragSessionChange();
   }
 
   public destroy(): void {
-    this.finishDrag(true);
+    this.#finishDrag(true);
   }
 }

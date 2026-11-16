@@ -58,17 +58,17 @@ interface GroupDomEntry {
  * @ko 도킹 그리드 및 슬라이드 오버 드로어 그룹(`.rd-group`)을 키 기반 DOM 캐싱으로 렌더링하고, `safeMoveElement`를 통해 영구 뷰 호스트 컨테이너를 언마운트 없이 이동시키는 컨트롤러입니다.
  */
 export class GridGroupDom {
-  private store: RedDokiaStore;
-  private gridEl: HTMLElement;
-  private dragManager: DockDragManager;
-  private drawerResizeManager: DrawerResizeManager;
-  private getOrCreateViewHost: (viewId: string) => HTMLElement;
-  private customIconBridge?: CustomIconBridge;
+  #store: RedDokiaStore;
+  #gridEl: HTMLElement;
+  #dragManager: DockDragManager;
+  #drawerResizeManager: DrawerResizeManager;
+  #getOrCreateViewHost: (viewId: string) => HTMLElement;
+  #customIconBridge?: CustomIconBridge;
 
-  private groupEntries: Map<string, GroupDomEntry> = new Map();
-  private overflowDropdownGroupId: string | null = null;
-  private iconCleanups: Array<() => void> = [];
-  private tabSlotCleanups: Array<() => void> = [];
+  #groupEntries: Map<string, GroupDomEntry> = new Map();
+  #overflowDropdownGroupId: string | null = null;
+  #iconCleanups: Array<() => void> = [];
+  #tabSlotCleanups: Array<() => void> = [];
 
   public customTabSlots: Map<string, CustomTabSlotRegistration> = new Map();
   public customHeaderSlots: Map<string, CustomGroupHeaderSlotRegistration> =
@@ -83,18 +83,18 @@ export class GridGroupDom {
     getOrCreateViewHost: (viewId: string) => HTMLElement,
     customIconBridge?: CustomIconBridge
   ) {
-    this.store = store;
-    this.gridEl = gridEl;
-    this.dragManager = dragManager;
-    this.drawerResizeManager = drawerResizeManager;
-    this.getOrCreateViewHost = getOrCreateViewHost;
-    this.customIconBridge = customIconBridge;
+    this.#store = store;
+    this.#gridEl = gridEl;
+    this.#dragManager = dragManager;
+    this.#drawerResizeManager = drawerResizeManager;
+    this.#getOrCreateViewHost = getOrCreateViewHost;
+    this.#customIconBridge = customIconBridge;
   }
 
   public closeOverflowDropdown(): void {
-    if (this.overflowDropdownGroupId !== null) {
-      this.overflowDropdownGroupId = null;
-      this.store.notify();
+    if (this.#overflowDropdownGroupId !== null) {
+      this.#overflowDropdownGroupId = null;
+      this.#store.notify();
     }
   }
 
@@ -106,7 +106,7 @@ export class GridGroupDom {
       hasCustomRenderEmptyCenter: boolean;
     }
   ): void {
-    this.clearTransientCleanups();
+    this.#clearTransientCleanups();
     this.customTabSlots.clear();
     this.customHeaderSlots.clear();
     this.customEmptyCenterSlots.clear();
@@ -118,19 +118,19 @@ export class GridGroupDom {
       const [groupId, gRect] = entries[i];
       if (gRect.collapsed) continue;
       visibleGroupIds.add(groupId);
-      this.syncSingleGroup(groupId, gRect, options);
+      this.#syncSingleGroup(groupId, gRect, options);
     }
 
-    for (const [gid, entry] of this.groupEntries.entries()) {
+    for (const [gid, entry] of this.#groupEntries.entries()) {
       if (!visibleGroupIds.has(gid)) {
-        this.cleanupGroupEntry(entry);
+        this.#cleanupGroupEntry(entry);
         entry.sectionEl.remove();
-        this.groupEntries.delete(gid);
+        this.#groupEntries.delete(gid);
       }
     }
   }
 
-  private syncSingleGroup(
+  #syncSingleGroup(
     groupId: string,
     gRect: GroupGeometry,
     options: {
@@ -139,7 +139,7 @@ export class GridGroupDom {
       hasCustomRenderEmptyCenter: boolean;
     }
   ): void {
-    let entry = this.groupEntries.get(groupId);
+    let entry = this.#groupEntries.get(groupId);
     if (!entry) {
       const sectionEl = document.createElement('section');
       sectionEl.setAttribute('data-group-id', groupId);
@@ -152,7 +152,7 @@ export class GridGroupDom {
         if ((e.target as HTMLElement).closest('button, input, .rd-tab')) {
           return;
         }
-        this.store.activateGroup(groupId);
+        this.#store.activateGroup(groupId);
       });
 
       const headerEl = document.createElement('div');
@@ -206,7 +206,7 @@ export class GridGroupDom {
 
       sectionEl.appendChild(headerEl);
       sectionEl.appendChild(bodyEl);
-      this.gridEl.appendChild(sectionEl);
+      this.#gridEl.appendChild(sectionEl);
 
       entry = {
         groupId,
@@ -225,24 +225,36 @@ export class GridGroupDom {
         drawerHandleEl: null,
         lastActiveViewId: null,
       };
-      this.groupEntries.set(groupId, entry);
+      this.#groupEntries.set(groupId, entry);
     }
 
-    const isFocused = this.store.layoutState.activeGroupId === groupId;
-    const isMaximized = this.store.layoutState.maximizedGroupId === groupId;
-    const isLocked = Boolean(gRect.node.locked);
-    const isDrawer = Boolean(gRect.drawer);
-    const showHeader = gRect.node.showHeader !== false;
+    const { top, left, width, height, drawer, node } = gRect;
+    const {
+      locked,
+      showHeader: rawShowHeader,
+      edgeBar,
+      drawer: nodeDrawer,
+      views,
+      activeViewId: activeVid,
+      edgeSlot,
+    } = node;
+    const { activeGroupId, maximizedGroupId } = this.#store.layoutState;
+    const isFocused = activeGroupId === groupId;
+    const isMaximized = maximizedGroupId === groupId;
+    const isLocked = Boolean(locked);
+    const isDrawer = Boolean(drawer);
+    const showHeader = rawShowHeader !== false;
 
-    const localeStrings = this.store.getLocaleStrings();
-    const viewsMap = this.store.getViewsMap();
-    const isEdgeBarGroup =
-      Boolean(gRect.node.edgeBar || gRect.node.drawer) || isDrawer;
+    const localeStrings = this.#store.getLocaleStrings();
+    const viewsMap = this.#store.getViewsMap();
+    const isEdgeBarGroup = Boolean(edgeBar || nodeDrawer) || isDrawer;
+    const {
+      hasCustomRenderTab,
+      hasCustomRenderGroupHeaderActions,
+      hasCustomRenderEmptyCenter,
+    } = options;
 
-    entry.sectionEl.setAttribute(
-      'aria-label',
-      `Panel group ${groupId}`
-    );
+    entry.sectionEl.setAttribute('aria-label', `Panel group ${groupId}`);
     entry.sectionEl.className = [
       'rd-group',
       isFocused ? 'focused' : '',
@@ -252,10 +264,10 @@ export class GridGroupDom {
     ]
       .filter(Boolean)
       .join(' ');
-    entry.sectionEl.style.top = `${gRect.top}px`;
-    entry.sectionEl.style.left = `${gRect.left}px`;
-    entry.sectionEl.style.width = `${gRect.width}px`;
-    entry.sectionEl.style.height = `${gRect.height}px`;
+    entry.sectionEl.style.top = `${top}px`;
+    entry.sectionEl.style.left = `${left}px`;
+    entry.sectionEl.style.width = `${width}px`;
+    entry.sectionEl.style.height = `${height}px`;
     entry.sectionEl.style.zIndex = isDrawer ? '75' : isFocused ? '2' : '1';
     entry.headerEl.style.display = showHeader ? 'flex' : 'none';
 
@@ -263,7 +275,7 @@ export class GridGroupDom {
       const targetEl = e.target as HTMLElement;
       if (targetEl.closest('button, input, .rd-group-actions')) return;
       if (!isEdgeBarGroup && targetEl.closest('.rd-tab')) return;
-      this.store.toggleMaximizeGroup(groupId);
+      this.#store.toggleMaximizeGroup(groupId);
     };
 
     entry.headerEl.oncontextmenu = isEdgeBarGroup
@@ -275,17 +287,17 @@ export class GridGroupDom {
           ) {
             return;
           }
-          const targetVid = gRect.node.activeViewId || gRect.node.views[0];
+          const targetVid = activeVid || views[0];
           if (!targetVid) return;
           e.preventDefault();
           e.stopPropagation();
-          this.store.contextMenu = {
+          this.#store.contextMenu = {
             x: e.clientX,
             y: e.clientY,
             viewId: targetVid,
             groupId,
           };
-          this.store.notify();
+          this.#store.notify();
         }
       : null;
 
@@ -298,13 +310,13 @@ export class GridGroupDom {
           ) {
             return;
           }
-          const targetVid = gRect.node.activeViewId || gRect.node.views[0];
+          const targetVid = activeVid || views[0];
           if (!targetVid) return;
           if (!isFocused) {
-            this.store.activateGroup(groupId);
+            this.#store.activateGroup(groupId);
           }
           if (!isLocked) {
-            this.dragManager.startDockDragSession(
+            this.#dragManager.startDockDragSession(
               e,
               'edge-item',
               targetVid,
@@ -322,7 +334,7 @@ export class GridGroupDom {
       existingPills[i].remove();
     }
 
-    if (!isLocked && !isEdgeBarGroup && gRect.node.views.length > 0) {
+    if (!isLocked && !isEdgeBarGroup && views.length > 0) {
       const gripBtn = document.createElement('button');
       gripBtn.type = 'button';
       gripBtn.className = 'rd-group-drag-grip';
@@ -332,9 +344,9 @@ export class GridGroupDom {
       gripBtn.ondragstart = (e) => e.preventDefault();
       gripBtn.addEventListener('pointerdown', (e) => {
         e.stopPropagation();
-        const leadView = gRect.node.activeViewId || gRect.node.views[0];
+        const leadView = activeVid || views[0];
         if (leadView) {
-          this.dragManager.startDockDragSession(e, 'group', leadView, groupId);
+          this.#dragManager.startDockDragSession(e, 'group', leadView, groupId);
         }
       });
       entry.headerEl.insertBefore(gripBtn, entry.tabListEl);
@@ -361,30 +373,34 @@ export class GridGroupDom {
       entry.headerEl.insertBefore(lockedPill, entry.tabListEl);
     }
 
-    const activeVid = gRect.node.activeViewId;
     let newlyActivatedTabEl: HTMLElement | null = null;
     const activeTabIdsInGroup = new Set<string>();
     const headerViews = isEdgeBarGroup
       ? activeVid
         ? [activeVid]
-        : gRect.node.views.slice(0, 1)
-      : gRect.node.views;
+        : views.slice(0, 1)
+      : views;
 
     for (let idx = 0; idx < headerViews.length; idx++) {
       const vid = headerViews[idx];
       const viewSpec = viewsMap.get(vid);
       if (!viewSpec) continue;
       activeTabIdsInGroup.add(vid);
+      const {
+        title: specTitle,
+        pinned,
+        closable,
+        preview,
+        renamable,
+      } = viewSpec;
 
       const isActive = activeVid === vid;
       const isClosable =
-        !viewSpec.pinned &&
-        (isEdgeBarGroup
-          ? viewSpec.closable === true
-          : viewSpec.closable !== false);
+        !pinned &&
+        (isEdgeBarGroup ? closable === true : closable !== false);
       const isRenamingThis =
-        this.store.renamingTab?.groupId === groupId &&
-        this.store.renamingTab?.viewId === vid;
+        this.#store.renamingTab?.groupId === groupId &&
+        this.#store.renamingTab?.viewId === vid;
 
       let tabDiv = entry.tabElements.get(vid);
       if (!tabDiv) {
@@ -406,17 +422,17 @@ export class GridGroupDom {
         'rd-tab',
         isActive ? 'active' : '',
         isEdgeBarGroup ? 'edgebar-single' : '',
-        viewSpec.pinned ? 'pinned' : '',
-        viewSpec.preview ? 'preview' : '',
+        pinned ? 'pinned' : '',
+        preview ? 'preview' : '',
       ]
         .filter(Boolean)
         .join(' ');
-      tabDiv.title = `${viewSpec.title}${
-        viewSpec.preview ? ' (Preview - Double click to keep open)' : ''
-      }${viewSpec.pinned ? ' [Pinned]' : ''}`;
+      tabDiv.title = `${specTitle}${
+        preview ? ' (Preview - Double click to keep open)' : ''
+      }${pinned ? ' [Pinned]' : ''}`;
 
       const activateThisTab = () => {
-        this.store.setLayoutState(
+        this.#store.setLayoutState(
           (prev) => ({
             ...prev,
             activeGroupId: groupId,
@@ -427,7 +443,7 @@ export class GridGroupDom {
       };
 
       const closeThisTab = () => {
-        this.store.requestCloseView(vid);
+        this.#store.requestCloseView(vid);
       };
 
       tabDiv.ondragstart = (e) => e.preventDefault();
@@ -443,7 +459,7 @@ export class GridGroupDom {
           activateThisTab();
         }
         if (!isLocked) {
-          this.dragManager.startDockDragSession(
+          this.#dragManager.startDockDragSession(
             e,
             isEdgeBarGroup ? 'edge-item' : 'tab',
             vid,
@@ -469,48 +485,48 @@ export class GridGroupDom {
           return;
         }
         e.stopPropagation();
-        if (viewSpec.preview) {
-          this.store.controller.promotePreviewView(vid);
+        if (preview) {
+          this.#store.controller.promotePreviewView(vid);
           return;
         }
-        if (viewSpec.renamable) {
-          this.store.renamingTab = {
+        if (renamable) {
+          this.#store.renamingTab = {
             groupId,
             viewId: vid,
-            value: viewSpec.title,
+            value: specTitle,
           };
-          this.store.notify();
+          this.#store.notify();
           return;
         }
         if (isEdgeBarGroup) {
-          this.store.toggleMaximizeGroup(groupId);
+          this.#store.toggleMaximizeGroup(groupId);
         }
       };
 
       tabDiv.oncontextmenu = (e) => {
         e.preventDefault();
         e.stopPropagation();
-        this.store.contextMenu = {
+        this.#store.contextMenu = {
           x: e.clientX,
           y: e.clientY,
           viewId: vid,
           groupId,
         };
-        this.store.notify();
+        this.#store.notify();
       };
 
       tabDiv.onkeydown = (e) => {
         if (isRenamingThis) return;
-        const viewsList = gRect.node.views;
-        if (viewsList.length === 0) return;
+        if (views.length === 0) return;
 
-        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        const { key } = e;
+        if (key === 'ArrowRight' || key === 'ArrowLeft') {
           e.preventDefault();
           e.stopPropagation();
-          const step = e.key === 'ArrowRight' ? 1 : -1;
-          const nextIdx = (idx + step + viewsList.length) % viewsList.length;
-          const nextVid = viewsList[nextIdx];
-          this.store.setLayoutState(
+          const step = key === 'ArrowRight' ? 1 : -1;
+          const nextIdx = (idx + step + views.length) % views.length;
+          const nextVid = views[nextIdx];
+          this.#store.setLayoutState(
             (prev) => ({
               ...prev,
               activeGroupId: groupId,
@@ -526,12 +542,12 @@ export class GridGroupDom {
             `[data-tab-view-id="${nextVid}"]`
           );
           nextEl?.focus();
-        } else if (e.key === 'Home' || e.key === 'End') {
+        } else if (key === 'Home' || key === 'End') {
           e.preventDefault();
           e.stopPropagation();
           const nextVid =
-            e.key === 'Home' ? viewsList[0] : viewsList[viewsList.length - 1];
-          this.store.setLayoutState(
+            key === 'Home' ? views[0] : views[views.length - 1];
+          this.#store.setLayoutState(
             (prev) => ({
               ...prev,
               activeGroupId: groupId,
@@ -547,58 +563,58 @@ export class GridGroupDom {
             `[data-tab-view-id="${nextVid}"]`
           );
           nextEl?.focus();
-        } else if (e.key === 'Enter' || e.key === ' ') {
+        } else if (key === 'Enter' || key === ' ') {
           e.preventDefault();
           activateThisTab();
-        } else if (e.key === 'Delete' && isClosable) {
+        } else if (key === 'Delete' && isClosable) {
           e.preventDefault();
           e.stopPropagation();
           closeThisTab();
-        } else if (e.key === 'F2' && viewSpec.renamable) {
+        } else if (key === 'F2' && renamable) {
           e.preventDefault();
           e.stopPropagation();
-          this.store.renamingTab = {
+          this.#store.renamingTab = {
             groupId,
             viewId: vid,
-            value: viewSpec.title,
+            value: specTitle,
           };
-          this.store.notify();
+          this.#store.notify();
         }
       };
 
       const tabPropsBase: Omit<RedDokiaTabRenderProps, 'defaultTab'> = {
         viewId: vid,
         viewSpec,
-        group: gRect.node,
+        group: node,
         groupId,
         isActive,
         focused: isFocused,
-        isPreview: Boolean(viewSpec.preview),
+        isPreview: Boolean(preview),
         isRenaming: isRenamingThis,
         startRename: () => {
-          this.store.renamingTab = {
+          this.#store.renamingTab = {
             groupId,
             viewId: vid,
-            value: viewSpec.title,
+            value: specTitle,
           };
-          this.store.notify();
+          this.#store.notify();
         },
         activate: activateThisTab,
         close: closeThisTab,
-        togglePin: () => this.store.controller.togglePinView(vid),
-        controller: this.store.controller,
+        togglePin: () => this.#store.controller.togglePinView(vid),
+        controller: this.#store.controller,
       };
 
       const existingInput = tabDiv.querySelector('.rd-tab-rename-input');
       const tabSlotFn =
-        !options.hasCustomRenderTab &&
-        typeof this.store.options.renderTab === 'function'
-          ? (this.store.options.renderTab as any)
+        !hasCustomRenderTab &&
+        typeof this.#store.options.renderTab === 'function'
+          ? (this.#store.options.renderTab as any)
           : undefined;
 
       if (isRenamingThis && existingInput) {
         // Preserve active rename input focus
-      } else if (options.hasCustomRenderTab && !isRenamingThis) {
+      } else if (hasCustomRenderTab && !isRenamingThis) {
         if (existingInput || tabDiv.hasAttribute('data-default-tab')) {
           tabDiv.innerHTML = '';
           tabDiv.removeAttribute('data-default-tab');
@@ -619,20 +635,20 @@ export class GridGroupDom {
           tabPropsBase
         );
         if (typeof res === 'function') {
-          this.tabSlotCleanups.push(res);
+          this.#tabSlotCleanups.push(res);
         } else if (res && typeof res === 'object' && res.unmount) {
-          this.tabSlotCleanups.push(res.unmount);
+          this.#tabSlotCleanups.push(res.unmount);
         }
       } else {
         tabDiv.innerHTML = '';
         tabDiv.setAttribute('data-default-tab', 'true');
-        this.populateDefaultTabContent(
+        this.#populateDefaultTabContent(
           tabDiv,
           viewSpec,
           isClosable && !isLocked,
           isRenamingThis,
           closeThisTab,
-          () => this.store.controller.togglePinView(vid)
+          () => this.#store.controller.togglePinView(vid)
         );
       }
 
@@ -659,17 +675,16 @@ export class GridGroupDom {
     syncTabListScrollIndicators(entry.tabListEl);
 
     // Rebuild group header actions
-    this.syncGroupHeaderActions(
+    this.#syncGroupHeaderActions(
       entry,
       gRect,
       isFocused,
       isMaximized,
       isLocked,
-      options.hasCustomRenderGroupHeaderActions
+      hasCustomRenderGroupHeaderActions
     );
 
     // Drawer resize handle
-    const edgeSlot = gRect.node.edgeSlot;
     if (isDrawer && edgeSlot) {
       if (!entry.drawerHandleEl) {
         entry.drawerHandleEl = document.createElement('div');
@@ -685,7 +700,7 @@ export class GridGroupDom {
       entry.drawerHandleEl.title =
         localeStrings.drawerResizeTooltip || '드래그하여 드로어 오버레이 크기 조절';
       entry.drawerHandleEl.onpointerdown = (e) => {
-        this.drawerResizeManager.handleDrawerResizePointerDown(
+        this.#drawerResizeManager.handleDrawerResizePointerDown(
           e,
           edgeSlot,
           gRect
@@ -697,19 +712,19 @@ export class GridGroupDom {
     }
 
     // Body content: either empty center or active view hostEl
-    if (gRect.node.views.length === 0) {
+    if (views.length === 0) {
       if (!entry.emptyCenterEl) {
         entry.emptyCenterEl = document.createElement('div');
         entry.emptyCenterEl.className = 'rd-empty-center';
         entry.bodyEl.appendChild(entry.emptyCenterEl);
       }
       const emptyCenterSlotFn =
-        !options.hasCustomRenderEmptyCenter &&
-        typeof this.store.options.renderEmptyCenter === 'function'
-          ? (this.store.options.renderEmptyCenter as any)
+        !hasCustomRenderEmptyCenter &&
+        typeof this.#store.options.renderEmptyCenter === 'function'
+          ? (this.#store.options.renderEmptyCenter as any)
           : undefined;
 
-      if (options.hasCustomRenderEmptyCenter) {
+      if (hasCustomRenderEmptyCenter) {
         if (entry.emptyCenterEl.hasAttribute('data-default-empty')) {
           entry.emptyCenterEl.innerHTML = '';
           entry.emptyCenterEl.removeAttribute('data-default-empty');
@@ -722,8 +737,8 @@ export class GridGroupDom {
           const res = invokeDomSlotHandler(
             emptyCenterSlotFn,
             entry.emptyCenterEl,
-            this.store.controller,
-            { controller: this.store.controller }
+            this.#store.controller,
+            { controller: this.#store.controller }
           );
           if (typeof res === 'function') {
             entry.customEmptyCleanup = res;
@@ -732,7 +747,7 @@ export class GridGroupDom {
             entry.customEmptyCleanup = res.unmount ?? null;
           }
         } else if (entry.customEmptyUpdate) {
-          entry.customEmptyUpdate(this.store.controller);
+          entry.customEmptyUpdate(this.#store.controller);
         }
       } else {
         entry.emptyCenterEl.innerHTML = '';
@@ -761,14 +776,14 @@ export class GridGroupDom {
         entry.emptyCenterEl = null;
       }
       if (activeVid) {
-        const hostEl = this.getOrCreateViewHost(activeVid);
+        const hostEl = this.#getOrCreateViewHost(activeVid);
         hostEl.style.display = 'flex';
         safeMoveElement(entry.bodyEl, hostEl);
       }
     }
   }
 
-  private populateDefaultTabContent(
+  #populateDefaultTabContent(
     tabDiv: HTMLElement,
     viewSpec: ReturnType<RedDokiaStore['getViewsMap']> extends Map<
       string,
@@ -781,41 +796,42 @@ export class GridGroupDom {
     closeThisTab: () => void,
     togglePinThisTab: () => void
   ): void {
-    const localeStrings = this.store.getLocaleStrings();
+    const localeStrings = this.#store.getLocaleStrings();
+    const { icon, preview, title, badge, pinned, dirty } = viewSpec;
 
     const iconCleanup = renderIconIntoDom(
       tabDiv,
-      viewSpec.icon,
+      icon,
       'rd-tab-svg-icon rd-tab__icon',
-      this.customIconBridge
+      this.#customIconBridge
     );
-    if (iconCleanup) this.iconCleanups.push(iconCleanup);
+    if (iconCleanup) this.#iconCleanups.push(iconCleanup);
 
-    if (isRenamingThis && this.store.renamingTab) {
+    if (isRenamingThis && this.#store.renamingTab) {
       const input = document.createElement('input');
       input.type = 'text';
       input.className = 'rd-tab-rename-input rd-tab__rename-input';
-      input.value = this.store.renamingTab.value;
+      input.value = this.#store.renamingTab.value;
       input.addEventListener('pointerdown', (e) => e.stopPropagation());
       input.addEventListener('click', (e) => e.stopPropagation());
       input.addEventListener('dblclick', (e) => e.stopPropagation());
       input.addEventListener('input', () => {
-        if (this.store.renamingTab) {
-          this.store.renamingTab.value = input.value;
+        if (this.#store.renamingTab) {
+          this.#store.renamingTab.value = input.value;
         }
       });
       input.addEventListener('blur', () => {
-        this.store.commitTabRename();
+        this.#store.commitTabRename();
       });
       input.addEventListener('keydown', (e) => {
         e.stopPropagation();
         if (e.key === 'Enter') {
           e.preventDefault();
-          this.store.commitTabRename();
+          this.#store.commitTabRename();
         } else if (e.key === 'Escape') {
           e.preventDefault();
-          this.store.renamingTab = null;
-          this.store.notify();
+          this.#store.renamingTab = null;
+          this.#store.notify();
         }
       });
       tabDiv.appendChild(input);
@@ -826,20 +842,20 @@ export class GridGroupDom {
     } else {
       const titleSpan = document.createElement('span');
       titleSpan.className = `rd-tab-title rd-tab__title${
-        viewSpec.preview ? ' rd-tab__title--preview' : ''
+        preview ? ' rd-tab__title--preview' : ''
       }`;
-      titleSpan.textContent = viewSpec.title;
+      titleSpan.textContent = title;
       tabDiv.appendChild(titleSpan);
     }
 
-    if (viewSpec.badge !== undefined && viewSpec.badge !== '') {
-      const badge = document.createElement('span');
-      badge.className = 'rd-tab-badge';
-      badge.textContent = String(viewSpec.badge);
-      tabDiv.appendChild(badge);
+    if (badge !== undefined && badge !== '') {
+      const badgeEl = document.createElement('span');
+      badgeEl.className = 'rd-tab-badge';
+      badgeEl.textContent = String(badge);
+      tabDiv.appendChild(badgeEl);
     }
 
-    if (viewSpec.pinned) {
+    if (pinned) {
       const pinBtn = document.createElement('button');
       pinBtn.type = 'button';
       pinBtn.className = 'rd-tab__btn rd-tab__btn--pin';
@@ -852,7 +868,7 @@ export class GridGroupDom {
         togglePinThisTab();
       });
       tabDiv.appendChild(pinBtn);
-    } else if (viewSpec.dirty) {
+    } else if (dirty) {
       if (isClosable) {
         const dirtyBtn = document.createElement('button');
         dirtyBtn.type = 'button';
@@ -894,7 +910,7 @@ export class GridGroupDom {
     }
   }
 
-  private syncGroupHeaderActions(
+  #syncGroupHeaderActions(
     entry: GroupDomEntry,
     gRect: GroupGeometry,
     isFocused: boolean,
@@ -902,20 +918,29 @@ export class GridGroupDom {
     isLocked: boolean,
     hasCustomRenderGroupHeaderActions: boolean
   ): void {
-    const groupId = entry.groupId;
-    const localeStrings = this.store.getLocaleStrings();
-    const viewsMap = this.store.getViewsMap();
+    const { groupId, actionsWrapEl } = entry;
+    const { node, drawer } = gRect;
+    const {
+      edgeBar,
+      drawer: nodeDrawer,
+      views,
+      activeViewId,
+      edgeSlot,
+      isCenterRootGroup,
+      role,
+    } = node;
+    const localeStrings = this.#store.getLocaleStrings();
+    const viewsMap = this.#store.getViewsMap();
     const showGroupHeaderActions =
-      this.store.options.showGroupHeaderActions ?? false;
-    const isOverflowOpen = this.overflowDropdownGroupId === groupId;
+      this.#store.options.showGroupHeaderActions ?? false;
+    const isOverflowOpen = this.#overflowDropdownGroupId === groupId;
 
-    entry.actionsWrapEl.innerHTML = '';
+    actionsWrapEl.innerHTML = '';
 
-    const isEdgeBarGroup =
-      Boolean(gRect.node.edgeBar || gRect.node.drawer) || Boolean(gRect.drawer);
+    const isEdgeBarGroup = Boolean(edgeBar || nodeDrawer) || Boolean(drawer);
 
     // 1. Overflow dropdown button when tabs >= 2 (non-EdgeBar groups only)
-    if (!isEdgeBarGroup && gRect.node.views.length >= 2) {
+    if (!isEdgeBarGroup && views.length >= 2) {
       const overWrap = document.createElement('div');
       overWrap.className = 'rd-tab-overflow-wrap';
 
@@ -924,7 +949,7 @@ export class GridGroupDom {
       overBtn.className = `rd-group-action-btn rd-tab-overflow-btn${
         isOverflowOpen ? ' active' : ''
       }`;
-      overBtn.title = `${localeStrings.overflowTabsTooltip} (${gRect.node.views.length})`;
+      overBtn.title = `${localeStrings.overflowTabsTooltip} (${views.length})`;
       const chevSvg = createSvgIconElement(
         'ChevronDown',
         'rd-group-action-svg'
@@ -932,12 +957,12 @@ export class GridGroupDom {
       if (chevSvg) overBtn.appendChild(chevSvg);
       const countSpan = document.createElement('span');
       countSpan.className = 'rd-tab-overflow-count';
-      countSpan.textContent = String(gRect.node.views.length);
+      countSpan.textContent = String(views.length);
       overBtn.appendChild(countSpan);
       overBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        this.overflowDropdownGroupId = isOverflowOpen ? null : groupId;
-        this.store.notify();
+        this.#overflowDropdownGroupId = isOverflowOpen ? null : groupId;
+        this.#store.notify();
       });
       overWrap.appendChild(overBtn);
 
@@ -946,11 +971,11 @@ export class GridGroupDom {
         drop.className = 'rd-tab-overflow-dropdown';
         drop.addEventListener('pointerdown', (e) => e.stopPropagation());
 
-        for (let i = 0; i < gRect.node.views.length; i++) {
-          const vid = gRect.node.views[i];
+        for (let i = 0; i < views.length; i++) {
+          const vid = views[i];
           const v = viewsMap.get(vid);
           if (!v) continue;
-          const isAct = gRect.node.activeViewId === vid;
+          const isAct = activeViewId === vid;
 
           const itemBtn = document.createElement('button');
           itemBtn.type = 'button';
@@ -966,9 +991,9 @@ export class GridGroupDom {
             lbl,
             v.icon,
             'rd-context-svg-icon',
-            this.customIconBridge
+            this.#customIconBridge
           );
-          if (cleanup) this.iconCleanups.push(cleanup);
+          if (cleanup) this.#iconCleanups.push(cleanup);
           const txt = document.createElement('span');
           txt.textContent = v.title;
           lbl.appendChild(txt);
@@ -984,7 +1009,7 @@ export class GridGroupDom {
           itemBtn.appendChild(lbl);
           itemBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            this.store.setLayoutState(
+            this.#store.setLayoutState(
               (prev) => ({
                 ...prev,
                 activeGroupId: groupId,
@@ -996,34 +1021,32 @@ export class GridGroupDom {
               }),
               { recordHistory: false }
             );
-            this.overflowDropdownGroupId = null;
-            this.store.notify();
+            this.#overflowDropdownGroupId = null;
+            this.#store.notify();
           });
           drop.appendChild(itemBtn);
         }
         overWrap.appendChild(drop);
       }
 
-      entry.actionsWrapEl.appendChild(overWrap);
+      actionsWrapEl.appendChild(overWrap);
     }
 
     // 2. Custom Group Header Actions Slot
     const headerProps: RedDokiaGroupHeaderRenderProps = {
       groupId,
-      group: gRect.node,
-      activeViewId: gRect.node.activeViewId,
-      activeViewSpec: gRect.node.activeViewId
-        ? viewsMap.get(gRect.node.activeViewId)
-        : undefined,
+      group: node,
+      activeViewId,
+      activeViewSpec: activeViewId ? viewsMap.get(activeViewId) : undefined,
       focused: isFocused,
       maximized: isMaximized,
-      controller: this.store.controller,
+      controller: this.#store.controller,
     };
 
     const headerSlotFn =
       !hasCustomRenderGroupHeaderActions &&
-      typeof this.store.options.renderGroupHeaderActions === 'function'
-        ? (this.store.options.renderGroupHeaderActions as any)
+      typeof this.#store.options.renderGroupHeaderActions === 'function'
+        ? (this.#store.options.renderGroupHeaderActions as any)
         : undefined;
 
     if (hasCustomRenderGroupHeaderActions) {
@@ -1033,7 +1056,7 @@ export class GridGroupDom {
         entry.customHeaderSlotEl.style.alignItems = 'center';
         entry.customHeaderSlotEl.style.gap = '2px';
       }
-      entry.actionsWrapEl.appendChild(entry.customHeaderSlotEl);
+      actionsWrapEl.appendChild(entry.customHeaderSlotEl);
       this.customHeaderSlots.set(groupId, {
         groupId,
         hostEl: entry.customHeaderSlotEl,
@@ -1060,7 +1083,7 @@ export class GridGroupDom {
       } else if (entry.customHeaderUpdate) {
         entry.customHeaderUpdate(headerProps);
       }
-      entry.actionsWrapEl.appendChild(entry.customHeaderSlotEl);
+      actionsWrapEl.appendChild(entry.customHeaderSlotEl);
     }
 
     if (isLocked) {
@@ -1070,84 +1093,79 @@ export class GridGroupDom {
         localeStrings.lockedGroupTooltip || '잠긴 그룹 (분할 및 탭 이동 제한)';
       const lSvg = createSvgIconElement('Lock', 'rd-group-action-svg');
       if (lSvg) lockBadge.appendChild(lSvg);
-      entry.actionsWrapEl.appendChild(lockBadge);
+      actionsWrapEl.appendChild(lockBadge);
     }
 
-    const edgeSlot = gRect.node.edgeSlot;
-    const isDrawerSlot = Boolean(
-      edgeSlot && this.store.layoutState.edgeDrawerSlots?.[edgeSlot]
-    );
-    const hasTopBar = this.store.isTopBarEnabled();
-    const edgeBars = this.store.layoutState.edgeBars;
+    const { edgeDrawerSlots, edgeBars, statusBarVisible } =
+      this.#store.layoutState;
+    const isDrawerSlot = Boolean(edgeSlot && edgeDrawerSlots?.[edgeSlot]);
+    const hasTopBar = this.#store.isTopBarEnabled();
     const canRestoreCollapsedEdge = Boolean(
       edgeSlot &&
         ((edgeSlot.startsWith('left') && (edgeBars.left || hasTopBar)) ||
           (edgeSlot.startsWith('right') && (edgeBars.right || hasTopBar)) ||
           (edgeSlot === 'bottom' &&
-            (edgeBars.bottom ||
-              this.store.layoutState.statusBarVisible ||
-              hasTopBar)))
+            (edgeBars.bottom || statusBarVisible || hasTopBar)))
     );
 
     if (edgeSlot && (showGroupHeaderActions || isDrawerSlot)) {
-      const dBtn = this.createActionBtn(
+      const dBtn = this.#createActionBtn(
         'Layers',
         isDrawerSlot
           ? localeStrings.drawerActiveTooltip
           : localeStrings.drawerInactiveTooltip,
-        () => this.store.toggleEdgeSlotDrawerMode(edgeSlot)
+        () => this.#store.toggleEdgeSlotDrawerMode(edgeSlot)
       );
       if (isDrawerSlot) {
         dBtn.style.color = '#60a5fa';
       }
-      entry.actionsWrapEl.appendChild(dBtn);
+      actionsWrapEl.appendChild(dBtn);
     }
 
     if (showGroupHeaderActions) {
-      if (!isLocked && !gRect.node.edgeBar && gRect.node.activeViewId) {
-        const activeId = gRect.node.activeViewId;
-        entry.actionsWrapEl.appendChild(
-          this.createActionBtn(
+      if (!isLocked && !edgeBar && activeViewId) {
+        actionsWrapEl.appendChild(
+          this.#createActionBtn(
             'Columns',
             localeStrings.splitRightHeaderTooltip,
             () =>
-              this.store.splitGroupWithOptionalDuplicate(
+              this.#store.splitGroupWithOptionalDuplicate(
                 groupId,
-                activeId,
+                activeViewId,
                 'right'
               )
           )
         );
-        entry.actionsWrapEl.appendChild(
-          this.createActionBtn(
+        actionsWrapEl.appendChild(
+          this.#createActionBtn(
             'Rows',
             localeStrings.splitDownHeaderTooltip,
             () =>
-              this.store.splitGroupWithOptionalDuplicate(
+              this.#store.splitGroupWithOptionalDuplicate(
                 groupId,
-                activeId,
+                activeViewId,
                 'bottom'
               )
           )
         );
-        entry.actionsWrapEl.appendChild(
-          this.createActionBtn(
+        actionsWrapEl.appendChild(
+          this.#createActionBtn(
             'AppWindow',
             localeStrings.floatViewHeaderTooltip,
-            () => this.store.floatView(activeId)
+            () => this.#store.floatView(activeViewId)
           )
         );
       }
     }
 
     if (showGroupHeaderActions || isMaximized) {
-      entry.actionsWrapEl.appendChild(
-        this.createActionBtn(
+      actionsWrapEl.appendChild(
+        this.#createActionBtn(
           isMaximized ? 'Minimize2' : 'Maximize2',
           isMaximized
             ? localeStrings.restoreGroupTooltip
             : localeStrings.maximizeGroupTooltip,
-          () => this.store.toggleMaximizeGroup(groupId)
+          () => this.#store.toggleMaximizeGroup(groupId)
         )
       );
     }
@@ -1157,17 +1175,16 @@ export class GridGroupDom {
     const shouldShowCollapseBtn =
       !isLocked &&
       !isMaximized &&
-      !gRect.node.isCenterRootGroup &&
-      (canRestoreCollapsedEdge ||
-        (showGroupHeaderActions && gRect.node.role === 'tool'));
+      !isCenterRootGroup &&
+      (canRestoreCollapsedEdge || (showGroupHeaderActions && role === 'tool'));
 
     if (shouldShowCollapseBtn) {
-      entry.actionsWrapEl.appendChild(
-        this.createActionBtn(
+      actionsWrapEl.appendChild(
+        this.#createActionBtn(
           'Minus',
           localeStrings.collapsePanelTooltip,
           () => {
-            this.store.setLayoutState((prev) => ({
+            this.#store.setLayoutState((prev) => ({
               ...prev,
               rootGrid: setGroupCollapsedInTree(prev.rootGrid, groupId, true),
             }));
@@ -1177,7 +1194,7 @@ export class GridGroupDom {
     }
   }
 
-  private createActionBtn(
+  #createActionBtn(
     iconName: string,
     title: string,
     onClick: () => void
@@ -1195,19 +1212,19 @@ export class GridGroupDom {
     return btn;
   }
 
-  private clearTransientCleanups(): void {
-    for (let i = 0; i < this.iconCleanups.length; i++) {
-      this.iconCleanups[i]();
+  #clearTransientCleanups(): void {
+    for (let i = 0; i < this.#iconCleanups.length; i++) {
+      this.#iconCleanups[i]();
     }
-    this.iconCleanups.length = 0;
+    this.#iconCleanups.length = 0;
 
-    for (let i = 0; i < this.tabSlotCleanups.length; i++) {
-      this.tabSlotCleanups[i]();
+    for (let i = 0; i < this.#tabSlotCleanups.length; i++) {
+      this.#tabSlotCleanups[i]();
     }
-    this.tabSlotCleanups.length = 0;
+    this.#tabSlotCleanups.length = 0;
   }
 
-  private cleanupGroupEntry(entry: GroupDomEntry): void {
+  #cleanupGroupEntry(entry: GroupDomEntry): void {
     if (entry.customHeaderCleanup) {
       entry.customHeaderCleanup();
       entry.customHeaderCleanup = null;
@@ -1219,11 +1236,11 @@ export class GridGroupDom {
   }
 
   public destroy(): void {
-    this.clearTransientCleanups();
-    for (const entry of this.groupEntries.values()) {
-      this.cleanupGroupEntry(entry);
+    this.#clearTransientCleanups();
+    for (const entry of this.#groupEntries.values()) {
+      this.#cleanupGroupEntry(entry);
       entry.sectionEl.remove();
     }
-    this.groupEntries.clear();
+    this.#groupEntries.clear();
   }
 }

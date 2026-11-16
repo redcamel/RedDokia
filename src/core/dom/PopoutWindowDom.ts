@@ -25,55 +25,55 @@ interface PopoutWindowDomEntry {
  * @ko 별도 OS 브라우저 창(`window.open`)으로 분리된 팝아웃 윈도우를 관리하고 스타일시트 동기화 및 뷰 `hostEl` 이동/복귀를 처리하는 Vanilla DOM 매니저입니다.
  */
 export class PopoutWindowDom {
-  private store: RedDokiaStore;
-  private getOrCreateViewHost: (viewId: string) => HTMLElement;
-  private parkingFrameEl: HTMLElement;
-
-  private entries: Map<string, PopoutWindowDomEntry> = new Map();
+  #store: RedDokiaStore;
+  #getOrCreateViewHost: (viewId: string) => HTMLElement;
+  #parkingFrameEl: HTMLElement;
+  #entries: Map<string, PopoutWindowDomEntry> = new Map();
 
   constructor(
     store: RedDokiaStore,
     getOrCreateViewHost: (viewId: string) => HTMLElement,
     parkingFrameEl: HTMLElement
   ) {
-    this.store = store;
-    this.getOrCreateViewHost = getOrCreateViewHost;
-    this.parkingFrameEl = parkingFrameEl;
+    this.#store = store;
+    this.#getOrCreateViewHost = getOrCreateViewHost;
+    this.#parkingFrameEl = parkingFrameEl;
   }
 
   public sync(): void {
     if (typeof window === 'undefined') return;
 
-    const popouts = this.store.popoutWindows;
+    const { popoutWindows } = this.#store;
     const activeIds = new Set<string>();
 
-    for (let i = 0; i < popouts.length; i++) {
-      const p = popouts[i];
+    for (let i = 0; i < popoutWindows.length; i++) {
+      const p = popoutsItem(popoutWindows[i]);
       const popId = p.id || p.viewId;
       activeIds.add(popId);
-      this.syncSinglePopout(popId, p);
+      this.#syncSinglePopout(popId, p);
     }
 
-    for (const [popId, entry] of this.entries.entries()) {
+    for (const [popId, entry] of this.#entries.entries()) {
       if (!activeIds.has(popId)) {
-        this.closePopoutEntry(entry);
-        this.entries.delete(popId);
+        this.#closePopoutEntry(entry);
+        this.#entries.delete(popId);
       }
     }
   }
 
-  private syncSinglePopout(popId: string, p: RedDokiaPopoutWindow): void {
-    const viewsList = p.views && p.views.length > 0 ? p.views : [p.viewId];
-    const activeViewId = viewsList.includes(p.viewId) ? p.viewId : viewsList[0];
-    const viewsMap = this.store.getViewsMap();
-    const localeStrings = this.store.getLocaleStrings();
-    const theme = this.store.getActiveTheme();
+  #syncSinglePopout(popId: string, p: RedDokiaPopoutWindow): void {
+    const { views, viewId, width, height } = p;
+    const viewsList = views && views.length > 0 ? views : [viewId];
+    const activeViewId = viewsList.includes(viewId) ? viewId : viewsList[0];
+    const viewsMap = this.#store.getViewsMap();
+    const localeStrings = this.#store.getLocaleStrings();
+    const theme = this.#store.getActiveTheme();
     const activeSpec = viewsMap.get(activeViewId);
 
-    let entry = this.entries.get(popId);
+    let entry = this.#entries.get(popId);
     if (!entry || entry.childWin.closed) {
-      const features = `width=${p.width || 760},height=${
-        p.height || 540
+      const features = `width=${width || 760},height=${
+        height || 540
       },menubar=no,toolbar=no,location=no,status=no,resizable=yes`;
       const childWin = window.open('', `reddokia_popout_${popId}`, features);
       if (!childWin) return;
@@ -100,10 +100,7 @@ export class PopoutWindowDom {
         headNodes.forEach((node) => {
           if (node.id === REDDOKIA_STYLE_ELEMENT_ID) return;
           const clone = node.cloneNode(true) as HTMLElement;
-          if (
-            node.tagName === 'LINK' &&
-            (node as HTMLLinkElement).href
-          ) {
+          if (node.tagName === 'LINK' && (node as HTMLLinkElement).href) {
             (clone as HTMLLinkElement).href = (node as HTMLLinkElement).href;
           }
           clone.setAttribute('data-rd-synced-style', 'true');
@@ -178,29 +175,31 @@ export class PopoutWindowDom {
         observer,
         mountedViewId: null,
       };
-      this.entries.set(popId, entry);
+      this.#entries.set(popId, entry);
 
       childWin.addEventListener('beforeunload', () => {
         if (entry?.mountedViewId) {
-          const hostEl = this.getOrCreateViewHost(entry.mountedViewId);
+          const hostEl = this.#getOrCreateViewHost(entry.mountedViewId);
           hostEl.style.display = 'none';
-          this.parkingFrameEl.appendChild(hostEl);
+          this.#parkingFrameEl.appendChild(hostEl);
         }
         entry?.observer?.disconnect();
-        this.entries.delete(popId);
-        this.store.recallPopoutView(activeViewId);
+        this.#entries.delete(popId);
+        this.#store.recallPopoutView(activeViewId);
       });
     }
 
-    const doc = entry.childWin.document;
+    const { childWin, rootEl, tabListEl, actionsEl, bodyEl, mountedViewId } =
+      entry;
+    const doc = childWin.document;
     doc.title = `${activeSpec?.title || activeViewId}${
       viewsList.length > 1 ? ` (+${viewsList.length - 1})` : ''
     } — RedDokia Pop-out`;
 
-    applyThemeCssVars(entry.rootEl, theme);
+    applyThemeCssVars(rootEl, theme);
 
     // Sync pop-out tab bar
-    entry.tabListEl.innerHTML = '';
+    tabListEl.innerHTML = '';
     for (let idx = 0; idx < viewsList.length; idx++) {
       const vid = viewsList[idx];
       const spec = viewsMap.get(vid);
@@ -267,19 +266,19 @@ export class PopoutWindowDom {
         if (xSvg) recallTabBtn.appendChild(xSvg);
         recallTabBtn.addEventListener('click', (e) => {
           e.stopPropagation();
-          this.store.recallSingleViewFromPopout(vid);
+          this.#store.recallSingleViewFromPopout(vid);
         });
         tabDiv.appendChild(recallTabBtn);
       }
 
       tabDiv.addEventListener('click', () => {
-        this.store.activatePopoutTab(popId, vid);
+        this.#store.activatePopoutTab(popId, vid);
       });
       tabDiv.addEventListener('auxclick', (e) => {
         if (e.button === 1 && viewsList.length > 1) {
           e.preventDefault();
           e.stopPropagation();
-          this.store.recallSingleViewFromPopout(vid);
+          this.#store.recallSingleViewFromPopout(vid);
         }
       });
       tabDiv.addEventListener('keydown', (e) => {
@@ -287,18 +286,18 @@ export class PopoutWindowDom {
           e.preventDefault();
           const step = e.key === 'ArrowRight' ? 1 : -1;
           const nextIdx = (idx + step + viewsList.length) % viewsList.length;
-          this.store.activatePopoutTab(popId, viewsList[nextIdx]);
+          this.#store.activatePopoutTab(popId, viewsList[nextIdx]);
         } else if (e.key === 'Delete' && viewsList.length > 1) {
           e.preventDefault();
-          this.store.recallSingleViewFromPopout(vid);
+          this.#store.recallSingleViewFromPopout(vid);
         }
       });
 
-      entry.tabListEl.appendChild(tabDiv);
+      tabListEl.appendChild(tabDiv);
     }
 
     // Sync pop-out actions
-    entry.actionsEl.innerHTML = '';
+    actionsEl.innerHTML = '';
     const dockBackBtn = doc.createElement('button');
     dockBackBtn.type = 'button';
     dockBackBtn.className = 'rd-popout__dock-btn';
@@ -308,33 +307,34 @@ export class PopoutWindowDom {
     span.textContent = localeStrings.dockBackToMainWindow;
     dockBackBtn.appendChild(span);
     dockBackBtn.addEventListener('click', () => {
-      this.store.recallPopoutView(activeViewId);
+      this.#store.recallPopoutView(activeViewId);
     });
-    entry.actionsEl.appendChild(dockBackBtn);
+    actionsEl.appendChild(dockBackBtn);
 
     // Mount active view hostEl into pop-out bodyEl
-    if (entry.mountedViewId && entry.mountedViewId !== activeViewId) {
-      const prevHost = this.getOrCreateViewHost(entry.mountedViewId);
+    if (mountedViewId && mountedViewId !== activeViewId) {
+      const prevHost = this.#getOrCreateViewHost(mountedViewId);
       prevHost.style.display = 'none';
-      this.parkingFrameEl.appendChild(prevHost);
+      this.#parkingFrameEl.appendChild(prevHost);
     }
-    const activeHostEl = this.getOrCreateViewHost(activeViewId);
+    const activeHostEl = this.#getOrCreateViewHost(activeViewId);
     activeHostEl.style.display = 'flex';
-    safeMoveElement(entry.bodyEl, activeHostEl);
+    safeMoveElement(bodyEl, activeHostEl);
     entry.mountedViewId = activeViewId;
   }
 
-  private closePopoutEntry(entry: PopoutWindowDomEntry): void {
-    entry.observer?.disconnect();
-    if (entry.mountedViewId) {
-      const hostEl = this.getOrCreateViewHost(entry.mountedViewId);
+  #closePopoutEntry(entry: PopoutWindowDomEntry): void {
+    const { observer, mountedViewId, childWin } = entry;
+    observer?.disconnect();
+    if (mountedViewId) {
+      const hostEl = this.#getOrCreateViewHost(mountedViewId);
       hostEl.style.display = 'none';
-      this.parkingFrameEl.appendChild(hostEl);
+      this.#parkingFrameEl.appendChild(hostEl);
       entry.mountedViewId = null;
     }
-    if (!entry.childWin.closed) {
+    if (!childWin.closed) {
       try {
-        entry.childWin.close();
+        childWin.close();
       } catch {
         // Ignore cross-window close errors
       }
@@ -342,9 +342,13 @@ export class PopoutWindowDom {
   }
 
   public destroy(): void {
-    for (const entry of this.entries.values()) {
-      this.closePopoutEntry(entry);
+    for (const entry of this.#entries.values()) {
+      this.#closePopoutEntry(entry);
     }
-    this.entries.clear();
+    this.#entries.clear();
   }
+}
+
+function popoutsItem(p: RedDokiaPopoutWindow): RedDokiaPopoutWindow {
+  return p;
 }
