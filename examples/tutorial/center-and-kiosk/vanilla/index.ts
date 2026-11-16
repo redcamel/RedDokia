@@ -11,7 +11,7 @@ const container = document.getElementById('app')!;
 export const dock = new RedDokia(container, {
   views: viewsSchema,
   layout: layoutSchema,
-  renderEmptyCenter: (emptyContainer, controller) => {
+  renderEmptyCenter: (emptyContainer) => {
     emptyContainer.innerHTML = `
       <div style="padding: 24px; text-align: center">
         <h3>Center Stage Stays Open</h3>
@@ -19,21 +19,7 @@ export const dock = new RedDokia(container, {
           Unlike sidebars, <code>center</code> remains open when all document
           tabs are closed and renders <code>renderEmptyCenter</code>.
         </p>
-        <div style="display: flex; gap: 8px; justify-content: center">
-          <button type="button" data-reopen>Reopen Document A</button>
-          <button type="button" data-reset>Reset Layout</button>
-        </div>
       </div>
     `;
-    emptyContainer
-      .querySelector('[data-reopen]')!
-      .addEventListener('click', () => {
-        controller.openView('main-doc', 'center');
-      });
-    emptyContainer
-      .querySelector('[data-reset]')!
-      .addEventListener('click', () => {
-        controller.resetLayout();
-      });
   },
 });

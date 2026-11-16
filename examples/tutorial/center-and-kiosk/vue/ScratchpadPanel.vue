@@ -1,9 +1,3 @@
-<script setup lang="ts">
-import type { RedDokiaViewRenderProps } from 'reddokia';
-
-defineProps<RedDokiaViewRenderProps>();
-</script>
-
 <template>
   <!--
     [EN] Normal tool panel in `left` that collapses automatically when its last tab is closed.
@@ -14,12 +8,9 @@ defineProps<RedDokiaViewRenderProps>();
     <ul>
       <li>Standard <code>left</code> sidebar group</li>
       <li>
-        Closing this tab collapses the group automatically so the center stage
-        expands
+        Click the tab close (<code>×</code>) button to collapse this group so
+        the center stage expands
       </li>
     </ul>
-    <button type="button" @click="controller.closeView(viewId)">
-      Close Scratchpad Tab
-    </button>
   </div>
 </template>

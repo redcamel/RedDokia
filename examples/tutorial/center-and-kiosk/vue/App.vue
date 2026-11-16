@@ -13,24 +13,13 @@ import { viewsSchema } from './viewsSchema';
     :views="viewsSchema"
     :layout="layoutSchema"
   >
-    <template #empty-center="{ controller }">
+    <template #empty-center>
       <div style="padding: 24px; text-align: center">
         <h3>Center Stage Stays Open</h3>
         <p>
           Unlike sidebars, <code>center</code> remains open when all document
           tabs are closed and renders <code>#empty-center</code>.
         </p>
-        <div style="display: flex; gap: 8px; justify-content: center">
-          <button
-            type="button"
-            @click="controller.openView('main-doc', 'center')"
-          >
-            Reopen Document A
-          </button>
-          <button type="button" @click="controller.resetLayout()">
-            Reset Layout
-          </button>
-        </div>
       </div>
     </template>
   </RedDokia>

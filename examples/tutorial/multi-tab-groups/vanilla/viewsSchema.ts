@@ -1,13 +1,14 @@
 import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
 import ExplorerPanel from './ExplorerPanel';
-import EditorPanel from './EditorPanel';
+import EditorAPanel from './EditorAPanel';
+import EditorBPanel from './EditorBPanel';
 import InspectorPanel from './InspectorPanel';
 import ConsolePanel from './ConsolePanel';
 import ProblemsPanel from './ProblemsPanel';
 
 /**
- * [EN] Register views with built-in Lucide `icon` names and `closable: false` for essential panels.
- * [KO] 내장 Lucide 아이콘 이름(`icon`)과 필수 패널 닫기 방지(`closable: false`) 옵션을 함께 등록합니다.
+ * [EN] Register views with built-in `RedDokiaIcons`, custom SVG paths (`'/favicon.svg'`), and `closable: false`.
+ * [KO] 내장 아이콘(`RedDokiaIcons`), 외부 SVG 경로(`'/favicon.svg'`), 닫기 방지(`closable: false`) 옵션을 등록합니다.
  */
 export const viewsSchema: RedDokiaViewSchema[] = [
   {
@@ -20,14 +21,14 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'editor-a',
     title: 'Editor A',
-    icon: RedDokiaIcons.FileCode,
-    component: EditorPanel,
+    icon: '/favicon.svg',
+    component: EditorAPanel,
   },
   {
     id: 'editor-b',
     title: 'Editor B',
     icon: RedDokiaIcons.Sparkles,
-    component: EditorPanel,
+    component: EditorBPanel,
   },
   {
     id: 'inspector',

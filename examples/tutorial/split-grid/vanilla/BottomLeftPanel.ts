@@ -5,7 +5,7 @@
 export default function BottomLeftPanel(container: HTMLElement) {
   container.innerHTML = `
     <div style="padding: 20px">
-      <h3>Bottom-Left Pane</h3>
+      <h3>Bottom-Left</h3>
       <ul>
         <li>Mapped via <code>leftBottom: ['bottom-left']</code></li>
         <li>Double-click any divider to equalize sizes 50:50</li>

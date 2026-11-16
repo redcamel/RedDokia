@@ -5,7 +5,7 @@
 export default function TopLeftPanel() {
   return (
     <div style={{ padding: 20 }}>
-      <h3>Top-Left Pane</h3>
+      <h3>Top-Left</h3>
       <ul>
         <li>
           Mapped via <code>left: [&apos;top-left&apos;]</code>

@@ -92,28 +92,15 @@ const PRIMARY_BTN_STYLE: React.CSSProperties = {
   color: 'var(--rd-text-on-accent, #ffffff)',
 };
 
-const renderEmptyCenterDom = (
-  emptyContainer: HTMLElement,
-  controller: RedDokiaController
-) => {
+const renderEmptyCenterDom = (emptyContainer: HTMLElement) => {
   emptyContainer.innerHTML = `
     <div style="height: 100%; padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center;">
       <h3 style="margin: 0;">Center Stage Stays Open</h3>
       <p style="margin: 0; max-width: 420px; color: var(--rd-text-muted);">
         Unlike sidebars, <code>center</code> remains open when all document tabs are closed and renders <code>renderEmptyCenter</code>.
       </p>
-      <div style="display: flex; gap: 8px; justify-content: center;">
-        <button type="button" style="background: var(--rd-accent); border-color: var(--rd-accent); color: var(--rd-text-on-accent, #fff);" data-reopen>Reopen Document A</button>
-        <button type="button" data-reset>Reset Layout</button>
-      </div>
     </div>
   `;
-  emptyContainer
-    .querySelector('[data-reopen]')
-    ?.addEventListener('click', () => controller.openView('main-doc', 'center'));
-  emptyContainer
-    .querySelector('[data-reset]')
-    ?.addEventListener('click', () => controller.resetLayout());
 };
 
 const renderStep06TopBarRightDom = (
@@ -489,7 +476,7 @@ export function createStandardStepStageHost(
       const extraReactProps: Partial<RedDokiaProps> = {};
 
       if (stepDirName === 'center-and-kiosk') {
-        extraReactProps.renderEmptyCenter = ({ controller }) => (
+        extraReactProps.renderEmptyCenter = () => (
           <div style={{ padding: 24, textAlign: 'center' }}>
             <h3>Center Stage Stays Open</h3>
             <p>
@@ -497,21 +484,6 @@ export function createStandardStepStageHost(
               document tabs are closed and renders{' '}
               <code>renderEmptyCenter</code>.
             </p>
-            <div style={{ display: 'flex', gap: 8, justifyContent: 'center' }}>
-              <button
-                type="button"
-                style={PRIMARY_BTN_STYLE}
-                onClick={() => controller.openView('main-doc', 'center')}
-              >
-                Reopen Document A
-              </button>
-              <button
-                type="button"
-                onClick={() => controller.resetLayout()}
-              >
-                Reset Layout
-              </button>
-            </div>
           </div>
         );
       } else if (stepDirName === 'shell-bars') {

@@ -4,7 +4,7 @@
     [KO] `rightBottom: ['bottom-right']` 슬롯으로 배치된 우하단 패널입니다.
   -->
   <div style="padding: 20px">
-    <h3>Bottom-Right Pane</h3>
+    <h3>Bottom-Right</h3>
     <ul>
       <li>Mapped via <code>rightBottom: ['bottom-right']</code></li>
       <li>

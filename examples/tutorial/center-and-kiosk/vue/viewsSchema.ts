@@ -1,6 +1,7 @@
 import type { RedDokiaViewSchema } from 'reddokia';
 import ScratchpadPanel from './ScratchpadPanel.vue';
-import DocumentPanel from './DocumentPanel.vue';
+import DocumentAPanel from './DocumentAPanel.vue';
+import DocumentBPanel from './DocumentBPanel.vue';
 import LockedPreviewPanel from './LockedPreviewPanel.vue';
 
 /**
@@ -9,7 +10,7 @@ import LockedPreviewPanel from './LockedPreviewPanel.vue';
  */
 export const viewsSchema: RedDokiaViewSchema[] = [
   { id: 'scratchpad', title: 'Scratchpad', component: ScratchpadPanel },
-  { id: 'main-doc', title: 'Document A', component: DocumentPanel },
-  { id: 'readme-doc', title: 'Document B', component: DocumentPanel },
+  { id: 'main-doc', title: 'Document A', component: DocumentAPanel },
+  { id: 'readme-doc', title: 'Document B', component: DocumentBPanel },
   { id: 'live-preview', title: 'Locked Preview', component: LockedPreviewPanel },
 ];

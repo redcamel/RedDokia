@@ -1,16 +1,10 @@
-import type { RedDokiaViewRenderProps } from 'reddokia';
-
-export default function ExplorerPanel({
-  width,
-  height,
-  controller,
-}: RedDokiaViewRenderProps) {
+export default function ExplorerPanel() {
   return (
     <div style={{ padding: 20 }}>
       <h3>Explorer</h3>
       <ul>
         <li>
-          Slot: <code>left</code> ({Math.round(width)} × {Math.round(height)}px)
+          Slot: <code>left</code>
         </li>
         <li>
           <code>closable: false</code> hides the tab close (<code>×</code>)
@@ -19,15 +13,11 @@ export default function ExplorerPanel({
         <li>
           <code>icon: RedDokiaIcons.FolderTree</code> renders a built-in tab icon
         </li>
+        <li>
+          <code>icon: &apos;/favicon.svg&apos;</code> (on <code>Editor A</code>)
+          loads an external SVG path directly
+        </li>
       </ul>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <button type="button" onClick={() => controller.openView('editor-a')}>
-          Focus Editor A
-        </button>
-        <button type="button" onClick={() => controller.openView('editor-b')}>
-          Focus Editor B
-        </button>
-      </div>
     </div>
   );
 }

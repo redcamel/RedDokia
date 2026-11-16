@@ -5,7 +5,7 @@
 export default function BottomRightPanel() {
   return (
     <div style={{ padding: 20 }}>
-      <h3>Bottom-Right Pane</h3>
+      <h3>Bottom-Right</h3>
       <ul>
         <li>
           Mapped via <code>rightBottom: [&apos;bottom-right&apos;]</code>

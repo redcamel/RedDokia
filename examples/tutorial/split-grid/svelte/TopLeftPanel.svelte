@@ -3,7 +3,7 @@
   [KO] `left: ['top-left']` 슬롯으로 배치된 좌상단 패널입니다.
 -->
 <div style="padding: 20px">
-  <h3>Top-Left Pane</h3>
+  <h3>Top-Left</h3>
   <ul>
     <li>Mapped via <code>left: ['top-left']</code></li>
     <li>

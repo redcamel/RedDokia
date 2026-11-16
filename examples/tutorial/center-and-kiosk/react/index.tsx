@@ -11,27 +11,15 @@ export default function App() {
     <RedDokia
       views={viewsSchema}
       layout={layoutSchema}
-      renderEmptyCenter={({ controller }) => (
+      renderEmptyCenter={() => (
         <div style={{ padding: 24, textAlign: 'center' }}>
           <h3>Center Stage Stays Open</h3>
           <p>
             Unlike sidebars, <code>center</code> remains open when all document
             tabs are closed and renders <code>renderEmptyCenter</code>.
           </p>
-          <div style={{ display: 'flex', gap: 8, justifyContent: 'center' }}>
-            <button
-              type="button"
-              onClick={() => controller.openView('main-doc', 'center')}
-            >
-              Reopen Document A
-            </button>
-            <button type="button" onClick={() => controller.resetLayout()}>
-              Reset Layout
-            </button>
-          </div>
         </div>
       )}
     />
   );
 }
-

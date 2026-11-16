@@ -5,7 +5,7 @@
 export default function BottomLeftPanel() {
   return (
     <div style={{ padding: 20 }}>
-      <h3>Bottom-Left Pane</h3>
+      <h3>Bottom-Left</h3>
       <ul>
         <li>
           Mapped via <code>leftBottom: [&apos;bottom-left&apos;]</code>

@@ -5,7 +5,7 @@
 export default function TopLeftPanel(container: HTMLElement) {
   container.innerHTML = `
     <div style="padding: 20px">
-      <h3>Top-Left Pane</h3>
+      <h3>Top-Left</h3>
       <ul>
         <li>Mapped via <code>left: ['top-left']</code></li>
         <li>Drag the center <strong>(+)</strong> intersection to resize all 4 panes at once</li>
