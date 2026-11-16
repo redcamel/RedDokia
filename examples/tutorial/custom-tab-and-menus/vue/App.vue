@@ -44,8 +44,6 @@ function getTabContextMenuItems({
     :views="viewsSchema"
     :layout="layoutSchema"
     :showGroupHeaderActions="true"
-    :showTopBar="false"
-    :showStatusBar="false"
     :getTabContextMenuItems="getTabContextMenuItems"
     :onDuplicateView="
       (sourceViewId: string) => ({

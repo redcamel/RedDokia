@@ -18,8 +18,6 @@
     <RedDokia
       views={viewsSchema}
       layout={layoutSchema}
-      showTopBar={false}
-      showStatusBar={false}
       onRenameView={(viewId: string, newTitle: string) => {
         lastRenamed = `${viewId} -> ${newTitle}`;
       }}

@@ -20,8 +20,6 @@ const lastRenamed = ref('Press F2 on a focused tab or click Rename below');
       <RedDokia
         :views="viewsSchema"
         :layout="layoutSchema"
-        :showTopBar="false"
-        :showStatusBar="false"
         @rename-view="(viewId: string, newTitle: string) => (lastRenamed = `${viewId} -> ${newTitle}`)"
       />
     </div>

@@ -10,7 +10,7 @@ const container = document.getElementById('app')!;
  * [EN] Mounts the workbench shell with TopBar, StatusBar, and custom right slots directly into `container`.
  * [KO] 내장 TopBar·StatusBar 및 우측 커스텀 액션 슬롯(`renderTopBarRight`, `renderStatusBarRight`)을 갖춘 워크벤치 쉘을 `container`에 직접 마운트합니다.
  */
-export const instance = new RedDokia(container, {
+export const dock = new RedDokia(container, {
   views: viewsSchema,
   layout: layoutSchema,
   showTopBar: true,

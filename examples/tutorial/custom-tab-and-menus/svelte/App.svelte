@@ -113,8 +113,6 @@
   views={viewsSchema}
   layout={layoutSchema}
   showGroupHeaderActions={true}
-  showTopBar={false}
-  showStatusBar={false}
   renderTab={customTab}
   renderGroupHeaderActions={headerActions}
   {getTabContextMenuItems}

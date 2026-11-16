@@ -411,7 +411,8 @@ export class RedDokiaStore {
       opts.title !== undefined ||
       opts.logoText !== undefined ||
       opts.renderTopBarRight !== undefined ||
-      Boolean(opts.presets && opts.presets.length > 0)
+      Boolean(opts.presets && opts.presets.length > 0) ||
+      Boolean(opts.commands && opts.commands.length > 0)
     );
   }
 
@@ -419,8 +420,6 @@ export class RedDokiaStore {
     if (opts.showStatusBar !== undefined) return opts.showStatusBar;
     return (
       opts.renderStatusBarRight !== undefined ||
-      opts.title !== undefined ||
-      opts.logoText !== undefined ||
       Boolean(normalizeEdgeDrawerSlots(opts.edgeDrawerSlots).bottom)
     );
   }
@@ -527,7 +526,11 @@ export class RedDokiaStore {
       shouldNotify = true;
     }
 
-    if (nextOptions.showStatusBar !== prev.showStatusBar) {
+    if (
+      nextOptions.showStatusBar !== prev.showStatusBar ||
+      nextOptions.renderStatusBarRight !== prev.renderStatusBarRight ||
+      nextOptions.edgeDrawerSlots !== prev.edgeDrawerSlots
+    ) {
       const nextBottom = this.isStatusBarEnabled(this.options);
       this.layoutState = {
         ...this.layoutState,

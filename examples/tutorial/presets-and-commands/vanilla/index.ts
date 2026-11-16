@@ -35,13 +35,11 @@ const customCommands: RedDokiaCommandItem[] = [
  * [EN] Mounts the Layout Presets and Command Palette (`Ctrl+K`) workspace directly into `container`.
  * [KO] 레이아웃 프리셋(`presets`) 및 커맨드 팔레트(`Ctrl+K`) 워크스페이스를 `container`에 직접 마운트합니다.
  */
-export const instance = new RedDokia(container, {
+export const dock = new RedDokia(container, {
   views: viewsSchema,
   layout: layoutSchema,
   presets: presets,
   commands: customCommands,
-  showTopBar: true,
-  showStatusBar: true,
   onReady: (ctrl) => {
     controllerRef = ctrl;
   },

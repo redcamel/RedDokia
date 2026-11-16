@@ -40,8 +40,6 @@
   <RedDokia
     views={viewsSchema}
     layout={layoutSchema}
-    showTopBar={false}
-    showStatusBar={false}
     onBeforeCloseView={handleBeforeClose}
   />
 

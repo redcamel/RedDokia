@@ -49,8 +49,6 @@ export default function App() {
       layout={layoutSchema}
       presets={presets}
       commands={customCommands}
-      showTopBar={true}
-      showStatusBar={true}
       renderStatusBarRight={() => <span>Last Action: {lastCmd}</span>}
       onReady={(ctrl) => {
         controllerRef.current = ctrl;

@@ -12,7 +12,5 @@ import { viewsSchema } from './viewsSchema';
   <RedDokia
     :views="viewsSchema"
     :layout="layoutSchema"
-    :showTopBar="false"
-    :showStatusBar="false"
   />
 </template>
