@@ -1,0 +1,29 @@
+import type { RedDokiaViewSchema } from 'reddokia';
+import ResizeStreamPanel from './ResizeStreamPanel.vue';
+import ResponsiveSidebarPanel from './ResponsiveSidebarPanel.vue';
+
+/**
+ * [EN] View registry mapping the Responsive Sidebars and Live Resize Viewport in Vue 3.
+ * [KO] Vue 3 환경에서 반응형 좌·우 사이드바와 실시간 리사이즈 뷰포트 패널을 매핑하는 뷰 레지스트리입니다.
+ */
+export const viewsSchema: RedDokiaViewSchema[] = [
+  {
+    id: 'left-sidebar',
+    title: 'Responsive Sidebar (Left)',
+    icon: 'PanelLeft',
+    component: ResponsiveSidebarPanel,
+  },
+  {
+    id: 'resize-viewport',
+    title: 'Resize Stream',
+    icon: 'Maximize2',
+    closable: false,
+    component: ResizeStreamPanel,
+  },
+  {
+    id: 'right-inspector',
+    title: 'Responsive Sidebar (Right)',
+    icon: 'PanelRight',
+    component: ResponsiveSidebarPanel,
+  },
+];

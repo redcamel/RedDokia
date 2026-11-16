@@ -7,9 +7,9 @@ import {
   type RedDokiaProps,
   type RedDokiaViewSchema,
 } from 'reddokia/react';
-import { step07Presets } from '../../tutorial/step07-presets-and-commands/layoutSchema';
-import { writeResizeStreamDom as writeReactResizeStreamDom } from '../../tutorial/step16-responsive-and-resize/react/ResizeStreamPanel';
-import { writeResizeStreamDom as writeVanillaResizeStreamDom } from '../../tutorial/step16-responsive-and-resize/vanilla/ResizeStreamPanel';
+import { presets } from '../../tutorial/presets-and-commands/layoutSchema';
+import { writeResizeStreamDom as writeReactResizeStreamDom } from '../../tutorial/responsive-and-resize/react/ResizeStreamPanel';
+import { writeResizeStreamDom as writeVanillaResizeStreamDom } from '../../tutorial/responsive-and-resize/vanilla/ResizeStreamPanel';
 import type { PlaygroundFramework } from '../components/CodeInspectorDrawer';
 
 const layoutModules = import.meta.glob<Record<string, RedDokiaLayoutSchema>>(
@@ -41,8 +41,9 @@ function extractExport<T>(
   if (!mod) return undefined;
   const keys = Object.keys(mod);
   if (suffix) {
+    const lowerSuffix = suffix.toLowerCase();
     for (let i = 0; i < keys.length; i++) {
-      if (keys[i].endsWith(suffix) && mod[keys[i]] !== undefined) {
+      if (keys[i].toLowerCase().endsWith(lowerSuffix) && mod[keys[i]] !== undefined) {
         return mod[keys[i]];
       }
     }
@@ -295,10 +296,10 @@ export function createStandardStepStageHost(
     };
 
     const getStepSpecificDomOptions = (): Record<string, unknown> => {
-      if (stepDirName === 'step04-center-and-kiosk') {
+      if (stepDirName === 'center-and-kiosk') {
         return { renderEmptyCenter: renderEmptyCenterDom };
       }
-      if (stepDirName === 'step06-shell-bars') {
+      if (stepDirName === 'shell-bars') {
         return {
           showTopBar: true,
           showStatusBar: true,
@@ -308,27 +309,27 @@ export function createStandardStepStageHost(
           renderStatusBarRight: renderStep06StatusBarRightDom,
         };
       }
-      if (stepDirName === 'step07-presets-and-commands') {
+      if (stepDirName === 'presets-and-commands') {
         return {
-          presets: step07Presets,
+          presets,
           commands: step07Commands,
           showTopBar: true,
           showStatusBar: true,
         };
       }
-      if (stepDirName === 'step08-preview-and-rename') {
+      if (stepDirName === 'preview-and-rename') {
         return {
           onRenameView: (viewId: string, newTitle: string) => {
             setLastRenamed(`${viewId} -> ${newTitle}`);
           },
         };
       }
-      if (stepDirName === 'step10-close-guard') {
+      if (stepDirName === 'close-guard') {
         return {
           onBeforeCloseView: handleBeforeCloseView,
         };
       }
-      if (stepDirName === 'step11-custom-tab-and-menus') {
+      if (stepDirName === 'custom-tab-and-menus') {
         return {
           showGroupHeaderActions: true,
           onDuplicateView: (sourceViewId: string) => {
@@ -336,7 +337,7 @@ export function createStandardStepStageHost(
             const n = step11DomSeq;
             return {
               id: `${sourceViewId}-clone-${n}`,
-              title: `Gateway Clone #${n}`,
+              title: `Service Tab Clone #${n}`,
               params: { status: 'healthy', latency: '9ms' },
             };
           },
@@ -367,7 +368,7 @@ export function createStandardStepStageHost(
           ],
         };
       }
-      if (stepDirName === 'step17-themes-and-i18n') {
+      if (stepDirName === 'themes-and-i18n') {
         return {
           showTopBar: true,
           showStatusBar: true,
@@ -415,7 +416,7 @@ export function createStandardStepStageHost(
         onViewResize: (
           evt: Parameters<NonNullable<RedDokiaProps['onViewResize']>>[0]
         ) => {
-          if (stepDirName === 'step16-responsive-and-resize') {
+          if (stepDirName === 'responsive-and-resize') {
             writeVanillaResizeStreamDom(evt.viewId, evt.width, evt.height);
           }
           propsRef.current.onViewResize?.(evt);
@@ -488,7 +489,7 @@ export function createStandardStepStageHost(
     const renderReactCore = () => {
       const extraReactProps: Partial<RedDokiaProps> = {};
 
-      if (stepDirName === 'step04-center-and-kiosk') {
+      if (stepDirName === 'center-and-kiosk') {
         extraReactProps.renderEmptyCenter = ({ controller }) => (
           <div style={{ padding: 24, textAlign: 'center' }}>
             <h3>Center Stage Stays Open</h3>
@@ -514,7 +515,7 @@ export function createStandardStepStageHost(
             </div>
           </div>
         );
-      } else if (stepDirName === 'step06-shell-bars') {
+      } else if (stepDirName === 'shell-bars') {
         extraReactProps.showTopBar = true;
         extraReactProps.showStatusBar = true;
         extraReactProps.title = 'RedDokia Studio';
@@ -559,28 +560,28 @@ export function createStandardStepStageHost(
             FPS: 120 · Branch: main
           </span>
         );
-      } else if (stepDirName === 'step07-presets-and-commands') {
-        extraReactProps.presets = step07Presets;
+      } else if (stepDirName === 'presets-and-commands') {
+        extraReactProps.presets = presets;
         extraReactProps.commands = step07Commands;
         extraReactProps.showTopBar = true;
         extraReactProps.showStatusBar = true;
         extraReactProps.renderStatusBarRight = () => (
           <span>Last Action: {lastCmd}</span>
         );
-      } else if (stepDirName === 'step08-preview-and-rename') {
+      } else if (stepDirName === 'preview-and-rename') {
         extraReactProps.onRenameView = (viewId, newTitle) => {
           setLastRenamed(`${viewId} -> ${newTitle}`);
         };
-      } else if (stepDirName === 'step10-close-guard') {
+      } else if (stepDirName === 'close-guard') {
         extraReactProps.onBeforeCloseView = handleBeforeCloseView;
-      } else if (stepDirName === 'step11-custom-tab-and-menus') {
+      } else if (stepDirName === 'custom-tab-and-menus') {
         extraReactProps.showGroupHeaderActions = true;
         extraReactProps.onDuplicateView = (sourceViewId) => {
           step11SeqRef.current += 1;
           const n = step11SeqRef.current;
           return {
             id: `${sourceViewId}-clone-${n}`,
-            title: `Gateway Clone #${n}`,
+            title: `Service Tab Clone #${n}`,
             params: { status: 'healthy', latency: '9ms' },
           };
         };
@@ -660,7 +661,7 @@ export function createStandardStepStageHost(
             },
           },
         ];
-      } else if (stepDirName === 'step17-themes-and-i18n') {
+      } else if (stepDirName === 'themes-and-i18n') {
         extraReactProps.showTopBar = true;
         extraReactProps.showStatusBar = true;
         extraReactProps.customTheme = {
@@ -684,7 +685,7 @@ export function createStandardStepStageHost(
             props.onReady?.(ctrl);
           }}
           onViewResize={(evt) => {
-            if (stepDirName === 'step16-responsive-and-resize') {
+            if (stepDirName === 'responsive-and-resize') {
               writeReactResizeStreamDom(evt.viewId, evt.width, evt.height);
             }
             props.onViewResize?.(evt);
@@ -700,7 +701,7 @@ export function createStandardStepStageHost(
         <div ref={hostRef} style={HOST_STAGE_STYLE} />
       );
 
-    if (stepDirName === 'step08-preview-and-rename') {
+    if (stepDirName === 'preview-and-rename') {
       return (
         <div style={HOST_SHELL_COL_STYLE}>
           <div style={HOST_BAR_STYLE}>
@@ -713,7 +714,7 @@ export function createStandardStepStageHost(
       );
     }
 
-    if (stepDirName === 'step10-close-guard') {
+    if (stepDirName === 'close-guard') {
       return (
         <div style={{ ...HOST_STAGE_STYLE, position: 'relative' }}>
           {coreStage}
@@ -789,7 +790,7 @@ export function createStandardStepStageHost(
       );
     }
 
-    if (stepDirName === 'step12-controller-and-dynamic-views') {
+    if (stepDirName === 'controller-and-dynamic-views') {
       return (
         <div style={HOST_SHELL_COL_STYLE}>
           <header style={HOST_BAR_STYLE}>
@@ -836,7 +837,7 @@ export function createStandardStepStageHost(
                 controllerRef.current?.openView(`entity-ext-${n}`, {
                   templateId: 'entity-template',
                   targetGroupId: 'center',
-                  title: `Entity #${n} (Toolbar)`,
+                  title: `Entity Detail #${n} (Toolbar)`,
                   params: { entityName: `TurretUnit_${n}`, hp: 100 + n * 50 },
                 });
               }}
@@ -856,8 +857,8 @@ export function createStandardStepStageHost(
     }
 
     if (
-      stepDirName === 'step03-size-constraints' ||
-      stepDirName === 'step16-responsive-and-resize'
+      stepDirName === 'size-constraints' ||
+      stepDirName === 'responsive-and-resize'
     ) {
       return (
         <div style={HOST_SHELL_COL_STYLE}>

@@ -1264,15 +1264,15 @@ export function LandingApp() {
               <div className="ld-editorial-list">
                 <div className="ld-index-group-label">
                   {lang === 'ko'
-                    ? '17-STEP CURRICULUM (4 TRACKS)'
-                    : '17-STEP CURRICULUM (4 TRACKS)'}
+                    ? '18-STEP CURRICULUM (4 TRACKS)'
+                    : '18-STEP CURRICULUM (4 TRACKS)'}
                 </div>
 
                 <a
-                  href={`${examplesUrl}#step01-quickstart`}
+                  href={`${examplesUrl}#quickstart`}
                   className="ld-index-row"
                 >
-                  <span className="ld-index-num">01–04</span>
+                  <span className="ld-index-num">TRACK 1</span>
                   <div className="ld-index-main">
                     <strong className="ld-index-title">
                       {lang === 'ko'
@@ -1281,18 +1281,18 @@ export function LandingApp() {
                     </strong>
                     <span className="ld-index-summary">
                       {lang === 'ko'
-                        ? 'Hello World, 2×2 다중 분할 & 십자(+) 리사이즈, 고정 폭·최소/최대 제약, 빈 에디터 화면 & 고정 뷰포트'
-                        : 'Hello World, 2×2 multi-split & (+) resize, fixed/min/max bounds, empty center & locked kiosk'}
+                        ? 'Hello World, 멀티 탭 그룹 & 표준 4영역, 2×2 다중 분할 & 십자(+) 리사이즈, 고정 폭·최소/최대 제약, 빈 에디터 화면 & 고정 뷰포트'
+                        : 'Hello World, multi-tab 4-zone layout, 2×2 multi-split & (+) resize, fixed/min/max bounds, empty center & locked kiosk'}
                     </span>
                   </div>
                   <ArrowRight size={15} className="ld-index-arrow" />
                 </a>
 
                 <a
-                  href={`${examplesUrl}#step05-sidebars-and-drawers`}
+                  href={`${examplesUrl}#sidebars-and-drawers`}
                   className="ld-index-row"
                 >
-                  <span className="ld-index-num">05–07</span>
+                  <span className="ld-index-num">TRACK 2</span>
                   <div className="ld-index-main">
                     <strong className="ld-index-title">
                       {lang === 'ko'
@@ -1309,10 +1309,10 @@ export function LandingApp() {
                 </a>
 
                 <a
-                  href={`${examplesUrl}#step08-preview-and-rename`}
+                  href={`${examplesUrl}#preview-and-rename`}
                   className="ld-index-row"
                 >
-                  <span className="ld-index-num">08–11</span>
+                  <span className="ld-index-num">TRACK 3</span>
                   <div className="ld-index-main">
                     <strong className="ld-index-title">
                       {lang === 'ko'
@@ -1329,10 +1329,10 @@ export function LandingApp() {
                 </a>
 
                 <a
-                  href={`${examplesUrl}#step12-controller-and-dynamic-views`}
+                  href={`${examplesUrl}#controller-and-dynamic-views`}
                   className="ld-index-row"
                 >
-                  <span className="ld-index-num">12–17</span>
+                  <span className="ld-index-num">TRACK 4</span>
                   <div className="ld-index-main">
                     <strong className="ld-index-title">
                       {lang === 'ko'

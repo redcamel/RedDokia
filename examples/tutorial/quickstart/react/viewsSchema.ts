@@ -1,0 +1,12 @@
+import type { RedDokiaViewSchema } from 'reddokia';
+import ExplorerPanel from './ExplorerPanel';
+import PreviewPanel from './PreviewPanel';
+
+/**
+ * [EN] Register each view with a unique `id`, tab `title`, and `component`.
+ * [KO] 각 패널의 고유 `id`, 탭 제목(`title`), 렌더링할 `component`를 등록합니다.
+ */
+export const viewsSchema: RedDokiaViewSchema[] = [
+  { id: 'explorer', title: 'Explorer', component: ExplorerPanel },
+  { id: 'preview', title: 'Preview', component: PreviewPanel },
+];

@@ -85,10 +85,13 @@ function getInitialCodeDrawerOpen(): boolean {
 }
 
 function getStepIdFromHash(): string {
-  if (typeof window === 'undefined') return 'step01-quickstart';
+  if (typeof window === 'undefined') return 'quickstart';
   const raw = window.location.hash.replace(/^#/, '').trim();
-  const found = CURRICULUM_STEPS.find(s => s.id === raw);
-  return found ? found.id : 'step01-quickstart';
+  const normalized = raw.replace(/^step[0-9a-z]+-/, '');
+  const found = CURRICULUM_STEPS.find(
+    s => s.id === raw || s.id === normalized
+  );
+  return found ? found.id : 'quickstart';
 }
 
 function getStepBadgeIndex(step: CurriculumStepItem): string {
@@ -364,7 +367,7 @@ export function App() {
   const activeStepDisplayTitle = getStepNavTitle(currentStep, pgLang);
 
   const bridgedLocale =
-    currentStep.id === 'step17-themes-and-i18n' ? undefined : pgLang;
+    currentStep.id === 'themes-and-i18n' ? undefined : pgLang;
 
   return (
     <div

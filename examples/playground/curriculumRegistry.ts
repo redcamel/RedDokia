@@ -16,16 +16,16 @@ const rawModules = import.meta.glob<string>(
 );
 
 const STANDARD_STEP_STATIC_PROPS: Record<string, Partial<RedDokiaProps>> = {
-  'step03-size-constraints': { showEdgeBars: true },
-  'step05-sidebars-and-drawers': {
+  'size-constraints': { showEdgeBars: true },
+  'sidebars-and-drawers': {
     showEdgeBars: true,
     edgeDrawerSlots: ['right-top'],
   },
-  'step15-persistence-and-history': {
-    storageKey: 'reddokia-tutorial-step15',
+  'persistence-and-history': {
+    storageKey: 'reddokia-tutorial-persistence',
     storageVersion: 'v1',
   },
-  'step16-responsive-and-resize': {
+  'responsive-and-resize': {
     showEdgeBars: true,
     responsiveCollapse: {
       rightCollapseWidth: 920,
@@ -157,10 +157,12 @@ async function loadStepSourceFiles(
 }
 
 function defineCurriculumStep(
-  def: CurriculumStepDefinition
+  def: CurriculumStepDefinition,
+  index: number
 ): CurriculumStepItem {
   return {
     ...def,
+    stepBadge: `STEP ${String(index + 1).padStart(2, '0')}`,
     Component: getLazyComponent(def.folderPath),
     loadFiles: (framework?: PlaygroundFramework) =>
       loadStepSourceFiles(def, framework),
@@ -215,9 +217,9 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
   // Track 1 · Core Layout & Size Constraints (Steps 01–04)
   // ============================================================================
   {
-    id: 'step01-quickstart',
+    id: 'quickstart',
     category: 'tutorial',
-    folderPath: 'examples/tutorial/step01-quickstart',
+    folderPath: 'examples/tutorial/quickstart',
     trackId: 'track1',
     stepBadge: 'STEP 01',
     shortTitle: 'Hello World (Quickstart)',
@@ -242,9 +244,45 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     ],
   },
   {
-    id: 'step02-split-grid',
+    id: 'multi-tab-groups',
     category: 'tutorial',
-    folderPath: 'examples/tutorial/step02-split-grid',
+    folderPath: 'examples/tutorial/multi-tab-groups',
+    trackId: 'track1',
+    stepBadge: 'STEP 02',
+    shortTitle: 'Multi-Tab Groups & 4-Zone Layout',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
+    title: {
+      ko: '멀티 탭 그룹 & 표준 4영역 배치 — views 배열 · activeViewId · icon · closable',
+      en: 'Multi-Tab Groups & Standard 4-Zone Layout — views Array, activeViewId, icon & closable',
+    },
+    summary: {
+      ko: "{ left, center: ['editor-a', 'editor-b'], right, bottom }으로 표준 4영역 IDE 레이아웃과 멀티 탭 그룹을 구성합니다.\nactiveViewId 옵션으로 초기 활성 탭을 지정하고, icon 및 closable: false로 탭 아이콘과 닫기 방지 옵션을 설정합니다.",
+      en: "Configure a standard 4-zone IDE layout ({ left, center, right, bottom }) and stack multiple tabs per group.\nSpecify the initial active tab via activeViewId, and configure built-in tab icons (icon) and non-closable panels (closable: false).",
+    },
+    apiTags: [
+      "center: ['a', 'b']",
+      '{ views, activeViewId }',
+      'icon',
+      'closable: false',
+    ],
+    keywords: [
+      'multi-tab',
+      'tabs',
+      'group',
+      'active',
+      'bottom',
+      'icon',
+      'closable',
+      '멀티탭',
+      '그룹',
+      '아이콘',
+      '하단',
+    ],
+  },
+  {
+    id: 'split-grid',
+    category: 'tutorial',
+    folderPath: 'examples/tutorial/split-grid',
     trackId: 'track1',
     stepBadge: 'STEP 02',
     shortTitle: '2×2 Split Grid & Center (+) Resize',
@@ -271,9 +309,9 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     ],
   },
   {
-    id: 'step03-size-constraints',
+    id: 'size-constraints',
     category: 'tutorial',
-    folderPath: 'examples/tutorial/step03-size-constraints',
+    folderPath: 'examples/tutorial/size-constraints',
     trackId: 'track1',
     stepBadge: 'STEP 03',
     shortTitle: 'Fixed Width, Min/Max & Snap',
@@ -299,9 +337,9 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     ],
   },
   {
-    id: 'step04-center-and-kiosk',
+    id: 'center-and-kiosk',
     category: 'tutorial',
-    folderPath: 'examples/tutorial/step04-center-and-kiosk',
+    folderPath: 'examples/tutorial/center-and-kiosk',
     trackId: 'track1',
     stepBadge: 'STEP 04',
     shortTitle: 'Empty Center & Headerless Kiosk',
@@ -333,9 +371,9 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
   // Track 2 · Workbench Shell, Sidebars & Presets (Steps 05–07)
   // ============================================================================
   {
-    id: 'step05-sidebars-and-drawers',
+    id: 'sidebars-and-drawers',
     category: 'tutorial',
-    folderPath: 'examples/tutorial/step05-sidebars-and-drawers',
+    folderPath: 'examples/tutorial/sidebars-and-drawers',
     trackId: 'track2',
     stepBadge: 'STEP 05',
     shortTitle: 'EdgeBar Sidebars & Slide-Over Drawers',
@@ -366,9 +404,9 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     ],
   },
   {
-    id: 'step06-shell-bars',
+    id: 'shell-bars',
     category: 'tutorial',
-    folderPath: 'examples/tutorial/step06-shell-bars',
+    folderPath: 'examples/tutorial/shell-bars',
     trackId: 'track2',
     stepBadge: 'STEP 06',
     shortTitle: 'TopBar, StatusBar & Custom Slots',
@@ -390,9 +428,9 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     keywords: ['topbar', 'statusbar', 'shell', 'chrome', '상단바', '상태바'],
   },
   {
-    id: 'step07-presets-and-commands',
+    id: 'presets-and-commands',
     category: 'tutorial',
-    folderPath: 'examples/tutorial/step07-presets-and-commands',
+    folderPath: 'examples/tutorial/presets-and-commands',
     trackId: 'track2',
     stepBadge: 'STEP 07',
     shortTitle: 'Layout Presets & Command Palette',
@@ -421,9 +459,9 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
   // Track 3 · Tab Lifecycle, Close Guard & Custom Chrome (Steps 08–11)
   // ============================================================================
   {
-    id: 'step08-preview-and-rename',
+    id: 'preview-and-rename',
     category: 'tutorial',
-    folderPath: 'examples/tutorial/step08-preview-and-rename',
+    folderPath: 'examples/tutorial/preview-and-rename',
     trackId: 'track3',
     stepBadge: 'STEP 08',
     shortTitle: 'Preview Tabs & Inline Rename (F2)',
@@ -453,9 +491,9 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     ],
   },
   {
-    id: 'step09-tab-states-and-bulk-close',
+    id: 'tab-states-and-bulk-close',
     category: 'tutorial',
-    folderPath: 'examples/tutorial/step09-tab-states-and-bulk-close',
+    folderPath: 'examples/tutorial/tab-states-and-bulk-close',
     trackId: 'track3',
     stepBadge: 'STEP 09',
     shortTitle: 'Pinned, Dirty (●), Badges & Bulk Close',
@@ -483,9 +521,9 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     ],
   },
   {
-    id: 'step10-close-guard',
+    id: 'close-guard',
     category: 'tutorial',
-    folderPath: 'examples/tutorial/step10-close-guard',
+    folderPath: 'examples/tutorial/close-guard',
     trackId: 'track3',
     stepBadge: 'STEP 10',
     shortTitle: 'Async Close Guard (Promise Modal)',
@@ -510,9 +548,9 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     ],
   },
   {
-    id: 'step11-custom-tab-and-menus',
+    id: 'custom-tab-and-menus',
     category: 'tutorial',
-    folderPath: 'examples/tutorial/step11-custom-tab-and-menus',
+    folderPath: 'examples/tutorial/custom-tab-and-menus',
     trackId: 'track3',
     stepBadge: 'STEP 11',
     shortTitle: 'Custom Tab Chrome & Context Menus',
@@ -545,9 +583,9 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
   // Track 4 · External Control, Multi-Window & Persistence (Steps 12–16)
   // ============================================================================
   {
-    id: 'step12-controller-and-dynamic-views',
+    id: 'controller-and-dynamic-views',
     category: 'tutorial',
-    folderPath: 'examples/tutorial/step12-controller-and-dynamic-views',
+    folderPath: 'examples/tutorial/controller-and-dynamic-views',
     trackId: 'track4',
     stepBadge: 'STEP 12',
     shortTitle: 'External Controller & Dynamic Views',
@@ -578,9 +616,9 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     ],
   },
   {
-    id: 'step13-floating-and-state-keepalive',
+    id: 'floating-and-state-keepalive',
     category: 'tutorial',
-    folderPath: 'examples/tutorial/step13-floating-and-state-keepalive',
+    folderPath: 'examples/tutorial/floating-and-state-keepalive',
     trackId: 'track4',
     stepBadge: 'STEP 13',
     shortTitle: 'Floating Windows & State Keep-Alive',
@@ -610,9 +648,9 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     ],
   },
   {
-    id: 'step14-popout-window',
+    id: 'popout-window',
     category: 'tutorial',
-    folderPath: 'examples/tutorial/step14-popout-window',
+    folderPath: 'examples/tutorial/popout-window',
     trackId: 'track4',
     stepBadge: 'STEP 14',
     shortTitle: 'Multi-Monitor OS Pop-out Window',
@@ -636,9 +674,9 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     ],
   },
   {
-    id: 'step15-persistence-and-history',
+    id: 'persistence-and-history',
     category: 'tutorial',
-    folderPath: 'examples/tutorial/step15-persistence-and-history',
+    folderPath: 'examples/tutorial/persistence-and-history',
     trackId: 'track4',
     stepBadge: 'STEP 15',
     shortTitle: 'Auto-Save, JSON Snapshot & Undo (Alt+Z)',
@@ -672,9 +710,9 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     ],
   },
   {
-    id: 'step16-responsive-and-resize',
+    id: 'responsive-and-resize',
     category: 'tutorial',
-    folderPath: 'examples/tutorial/step16-responsive-and-resize',
+    folderPath: 'examples/tutorial/responsive-and-resize',
     trackId: 'track4',
     stepBadge: 'STEP 16',
     shortTitle: 'Responsive Collapse & Live Resize',
@@ -702,9 +740,9 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     ],
   },
   {
-    id: 'step17-themes-and-i18n',
+    id: 'themes-and-i18n',
     category: 'tutorial',
-    folderPath: 'examples/tutorial/step17-themes-and-i18n',
+    folderPath: 'examples/tutorial/themes-and-i18n',
     trackId: 'track4',
     stepBadge: 'STEP 17',
     shortTitle: 'Themes, Brand Tokens & i18n',
@@ -740,4 +778,4 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
 ];
 
 export const CURRICULUM_STEPS: CurriculumStepItem[] =
-  RAW_CURRICULUM_STEPS.map(defineCurriculumStep);
+  RAW_CURRICULUM_STEPS.map((def, idx) => defineCurriculumStep(def, idx));
