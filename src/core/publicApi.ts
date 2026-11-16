@@ -8,11 +8,8 @@
  */
 
 export type {
-  ConstraintPriority,
   DockZone,
   EdgeSlot,
-  EmptyBehavior,
-  GroupGeometry,
   GroupNode,
   GroupRole,
   LayoutNode,
@@ -39,10 +36,8 @@ export type {
   RedDokiaLocaleStrings,
   RedDokiaOpenViewOptions,
   RedDokiaOptions,
-  RedDokiaPopoutWindow,
   RedDokiaProps,
   RedDokiaResizeEvent,
-  RedDokiaSerializedSnapshot,
   RedDokiaSplitSchema,
   RedDokiaStatusBarRightMountHandler,
   RedDokiaTabContextMenuItem,
@@ -59,11 +54,7 @@ export type {
   RedDokiaZoneLayoutShorthand,
   RedDokiaZoneValue,
   ResponsiveCollapsePolicy,
-  SashGeometry,
-  SashIntersectionGeometry,
-  SolvedGeometry,
   SplitNode,
-  ViewGeometry,
 } from './types';
 
 export {

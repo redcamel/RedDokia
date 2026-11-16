@@ -192,7 +192,7 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     });
     expect(richZone.children.length).toBe(3);
     expect(richZone.children[0].constraints?.minSize).toBe(160);
-    expect(richZone.children[0].constraints?.priority).toBe('fixed');
+    expect(richZone.children[0].constraints?.fixed).toBe(true);
   });
 
   it('resolves semantic zone aliases (left, leftBottom, center, right, rightBottom, bottom, root) in controller operations (SPEC 137)', () => {
@@ -275,7 +275,7 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     // 1. Default locale is 'en'
     expect(store.getActiveLocale()).toBe('en');
 
-    // 2. Symmetric left/right sizes (240 / 240), unified minSize (120 for sidebars, 180 for center), and normal priority unless fixed: true
+    // 2. Symmetric left/right sizes (240 / 240), unified minSize (120 for sidebars, 180 for center), and fixed: false unless fixed: true
     const [leftNode, centerNode, rightNode] =
       store.controller.getLayoutState().rootGrid.children;
     expect(leftNode.size).toBe(240);
@@ -283,9 +283,9 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     expect(leftNode.constraints?.minSize).toBe(120);
     expect(rightNode.constraints?.minSize).toBe(120);
     expect(centerNode.constraints?.minSize).toBe(180);
-    expect(leftNode.constraints?.priority).toBe('normal');
-    expect(rightNode.constraints?.priority).toBe('normal');
-    expect(centerNode.constraints?.priority).toBe('high');
+    expect(leftNode.constraints?.fixed).toBe(false);
+    expect(rightNode.constraints?.fixed).toBe(false);
+    expect(centerNode.constraints?.fixed).toBe(false);
 
     // 3. renamable is false by default in context menu unless renamable: true
     const leftMenu = buildTabContextMenuItems(store, 'v-left', leftNode.id);

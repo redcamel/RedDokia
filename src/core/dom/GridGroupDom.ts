@@ -162,7 +162,7 @@ export class GridGroupDom {
       headerEl.style.flexShrink = '0';
 
       const tabListEl = document.createElement('div');
-      tabListEl.className = 'rd-tab-list rd-tablist-scroll';
+      tabListEl.className = 'rd-tab-list';
       tabListEl.style.display = 'flex';
       tabListEl.style.alignItems = 'center';
       tabListEl.style.flex = '1 1 0%';
@@ -234,6 +234,11 @@ export class GridGroupDom {
     const isDrawer = Boolean(gRect.drawer);
     const showHeader = gRect.node.showHeader !== false;
 
+    const localeStrings = this.store.getLocaleStrings();
+    const viewsMap = this.store.getViewsMap();
+    const isEdgeBarGroup =
+      Boolean(gRect.node.edgeBar || gRect.node.drawer) || isDrawer;
+
     entry.sectionEl.setAttribute(
       'aria-label',
       `Panel group ${groupId}`
@@ -242,6 +247,7 @@ export class GridGroupDom {
       'rd-group',
       isFocused ? 'focused' : '',
       isDrawer ? 'drawer-overlay' : '',
+      isEdgeBarGroup ? 'edgebar-group' : '',
       isLocked ? 'locked' : '',
     ]
       .filter(Boolean)
@@ -265,11 +271,6 @@ export class GridGroupDom {
     for (let i = 0; i < existingPills.length; i++) {
       existingPills[i].remove();
     }
-
-    const localeStrings = this.store.getLocaleStrings();
-    const viewsMap = this.store.getViewsMap();
-    const isEdgeBarGroup =
-      Boolean(gRect.node.edgeBar || gRect.node.drawer) || isDrawer;
 
     if (!isLocked && !isEdgeBarGroup && gRect.node.views.length > 0) {
       const gripBtn = document.createElement('button');
@@ -335,7 +336,13 @@ export class GridGroupDom {
         tabDiv = document.createElement('div');
         entry.tabElements.set(vid, tabDiv);
       }
-      tabDiv.style.cursor = isLocked || isEdgeBarGroup ? 'pointer' : '';
+      const isSingleEdgeBarTitle =
+        isEdgeBarGroup && gRect.node.views.length === 1;
+      tabDiv.style.cursor = isSingleEdgeBarTitle
+        ? 'default'
+        : isLocked || isEdgeBarGroup
+          ? 'pointer'
+          : '';
       tabDiv.setAttribute('role', 'tab');
       tabDiv.setAttribute('aria-selected', String(isActive));
       tabDiv.setAttribute('aria-controls', `rd-tabpanel-${vid}`);
@@ -345,6 +352,8 @@ export class GridGroupDom {
       tabDiv.className = [
         'rd-tab',
         isActive ? 'active' : '',
+        isEdgeBarGroup ? 'edgebar-tab' : '',
+        isSingleEdgeBarTitle ? 'edgebar-single' : '',
         viewSpec.pinned ? 'pinned' : '',
         viewSpec.preview ? 'preview' : '',
       ]

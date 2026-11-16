@@ -95,24 +95,6 @@ async function buildAllEntries() {
       },
     },
   });
-
-  // 5. Headless Core entry (`reddokia/core` — Pure math/tree/solver/history, zero DOM/framework dependencies, Pure ESM)
-  await build({
-    configFile: false,
-    root: rootDir,
-    build: {
-      outDir: 'dist',
-      emptyOutDir: false,
-      lib: {
-        entry: path.resolve(rootDir, 'src/core/index.ts'),
-        formats: ['es'],
-        fileName: () => 'core.js',
-      },
-      rollupOptions: {
-        external: [],
-      },
-    },
-  });
 }
 
 buildAllEntries().catch((err) => {

@@ -61,10 +61,7 @@ export class StatusBarDom {
     return this.customRightSlotEl;
   }
 
-  public sync(
-    hasCustomRightSlot: boolean,
-    onCustomSlotHostChange?: () => void
-  ): void {
+  public sync(hasCustomRightSlot: boolean): void {
     this.clearIconCleanups();
     const visible = this.store.layoutState.statusBarVisible;
 
@@ -76,14 +73,11 @@ export class StatusBarDom {
         this.leftClusterEl = null;
         this.rightClusterEl = null;
         this.customRightSlotEl = null;
-        onCustomSlotHostChange?.();
       }
       return;
     }
 
-    let created = false;
     if (!this.barEl) {
-      created = true;
       this.barEl = document.createElement('footer');
       this.barEl.className = 'rd-statusbar';
 
@@ -314,7 +308,6 @@ export class StatusBarDom {
               this.customSlotCleanup = res.unmount ?? null;
             }
           }
-          onCustomSlotHostChange?.();
         } else if (this.customSlotUpdate) {
           this.customSlotUpdate(this.store.controller);
         }
@@ -322,7 +315,6 @@ export class StatusBarDom {
       } else if (this.customRightSlotEl) {
         this.teardownCustomSlot();
         this.customRightSlotEl = null;
-        onCustomSlotHostChange?.();
       }
 
       const themeSpan = document.createElement('span');
@@ -340,10 +332,6 @@ export class StatusBarDom {
         this.store.containerSize.width
       )}×${Math.round(this.store.containerSize.height)}`;
       this.rightClusterEl.appendChild(sizeSpan);
-    }
-
-    if (created) {
-      onCustomSlotHostChange?.();
     }
   }
 

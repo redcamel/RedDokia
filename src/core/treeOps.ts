@@ -416,9 +416,8 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
           maxWidth: s.maxWidth,
           minHeight: s.minHeight,
           maxHeight: s.maxHeight,
-          priority: s.fixed ? 'fixed' : isCenter ? 'high' : 'normal',
           snap: s.snap ?? false,
-          fixed: s.fixed
+          fixed: s.fixed ?? false
         },
         children: compiledChildren
       };
@@ -472,9 +471,8 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
         maxWidth: g.maxWidth,
         minHeight: g.minHeight,
         maxHeight: g.maxHeight,
-        priority: g.fixed ? 'fixed' : isCenterRoot ? 'high' : 'normal',
         snap: g.snap ?? false,
-        fixed: g.fixed
+        fixed: g.fixed ?? false
       },
       views,
       activeViewId,
@@ -580,46 +578,6 @@ export function resolveGroupIdInTree(
 }
 
 /**
- * Resolves a split identifier or zone alias (`'root'`, `'left'`, `'center'`, `'right'`) to an actual `SplitNode.id` in `root`.
- * @ko 분할 노드 ID 또는 영역 별칭(`'root'`, `'left'`, `'center'`, `'right'`)을 트리 내 실제 `SplitNode.id`로 해석합니다.
- */
-export function resolveSplitIdInTree(
-  root: SplitNode,
-  splitIdOrAlias: string
-): string {
-  if (!splitIdOrAlias) return splitIdOrAlias;
-  if (splitIdOrAlias === 'root') return root.id;
-
-  let exactMatch = false;
-  function checkExact(n: LayoutNode) {
-    if (n.type === 'split') {
-      if (n.id === splitIdOrAlias) exactMatch = true;
-      for (let i = 0; i < n.children.length; i++) {
-        checkExact(n.children[i]);
-      }
-    }
-  }
-  checkExact(root);
-  if (exactMatch) return splitIdOrAlias;
-
-  const scanned = scanEdgeGroups(root);
-  if (splitIdOrAlias === 'left') {
-    if (scanned.leftCol) return scanned.leftCol.id;
-    if (root.children[0]?.type === 'split') return root.children[0].id;
-  } else if (splitIdOrAlias === 'right') {
-    if (scanned.rightCol) return scanned.rightCol.id;
-    const last = root.children[root.children.length - 1];
-    if (last?.type === 'split') return last.id;
-  } else if (splitIdOrAlias === 'center') {
-    for (let i = 0; i < root.children.length; i++) {
-      const c = root.children[i];
-      if (c.type === 'split' && c.isCenterStage) return c.id;
-    }
-  }
-  return splitIdOrAlias;
-}
-
-/**
  * Deeply clones a layout tree node and its descendant splits, constraints, and view ID arrays.
  * @ko 레이아웃 트리 노드와 하위 분할 구조, 제약 조건 및 뷰 ID 배열을 깊은 복제합니다.
  *
@@ -670,7 +628,7 @@ export function isSubtreeCollapsed(
 ): boolean {
   if (!node) return true;
   if (node.type === 'split') {
-    if (node.isCenterStage || node.id === 'split-editors') return false;
+    if (node.isCenterStage) return false;
     if (node.collapsed) return true;
     const children = node.children;
     for (let i = 0; i < children.length; i++) {
@@ -816,7 +774,7 @@ export function createFallbackCenterTree(): SplitNode {
         type: 'split',
         orientation: 'vertical',
         size: 1000,
-        constraints: { minSize: 280, priority: 'high', snap: false },
+        constraints: { minSize: 280, snap: false },
         children: [
           {
             id: 'split-editors',
@@ -824,7 +782,7 @@ export function createFallbackCenterTree(): SplitNode {
             orientation: 'horizontal',
             size: 1000,
             isCenterStage: true,
-            constraints: { minSize: 180, priority: 'high', snap: false },
+            constraints: { minSize: 180, snap: false },
             children: [
               {
                 id: 'group-editor-1',
@@ -835,7 +793,7 @@ export function createFallbackCenterTree(): SplitNode {
                 role: 'document',
                 isCenterRootGroup: true,
                 emptyBehavior: 'keep',
-                constraints: { minSize: 180, priority: 'high', snap: false },
+                constraints: { minSize: 180, snap: false },
                 views: [],
                 activeViewId: null
               }
@@ -961,10 +919,7 @@ export function normalizeTree(
   }
 
   const isProtectedSplit =
-    node.id === 'split-left-col' ||
-    node.id === 'split-right-col' ||
     node.id === 'split-center' ||
-    node.id === 'split-editors' ||
     Boolean(node.isCenterStage);
 
   const nextChildren: LayoutNode[] = [];
@@ -974,10 +929,7 @@ export function normalizeTree(
     if (
       child.type === 'split' &&
       child.orientation === node.orientation &&
-      !child.isCenterStage &&
-      child.id !== 'split-left-col' &&
-      child.id !== 'split-right-col' &&
-      child.id !== 'split-editors'
+      !child.isCenterStage
     ) {
       for (let j = 0; j < child.children.length; j++) {
         nextChildren.push(child.children[j]);
@@ -988,7 +940,7 @@ export function normalizeTree(
   }
 
   // Preserve Protected CenterStage even when all document tabs are closed
-  if (node.id === 'split-editors' || node.isCenterStage) {
+  if (node.isCenterStage) {
     if (nextChildren.length === 0) {
       nextChildren.push({
         id: 'group-editor-1',
@@ -999,7 +951,7 @@ export function normalizeTree(
         role: 'document',
         isCenterRootGroup: true,
         emptyBehavior: 'keep',
-        constraints: { minSize: 150, priority: 'high', snap: false },
+        constraints: { minSize: 150, snap: false },
         views: [],
         activeViewId: null
       });
@@ -1052,7 +1004,9 @@ export function toggleNodeCollapseInTree(root: SplitNode, targetId: string): Spl
   const resolvedTargetId =
     grpResolved !== targetId
       ? grpResolved
-      : resolveSplitIdInTree(root, targetId);
+      : targetId === 'root'
+        ? root.id
+        : targetId;
   const clone = cloneLayoutTree(root);
 
   function walk(node: LayoutNode, parentSplit: SplitNode | null = null): boolean {
@@ -1786,7 +1740,7 @@ export function dockViewToTargetInTree(
             collapsed: false,
             role: defaultRole,
             emptyBehavior: 'prune',
-            constraints: { minSize: 120, priority: 'normal', snap: false },
+            constraints: { minSize: 120, snap: false },
             views: [viewId],
             activeViewId: viewId
           };
@@ -1800,7 +1754,6 @@ export function dockViewToTargetInTree(
                 : undefined
               : {
                   minSize: 120,
-                  priority: child.isCenterRootGroup ? 'high' : 'normal',
                   snap: false
                 }
           };
@@ -1902,7 +1855,6 @@ export function dockViewToEdgeSlotInTree(
         constraints: {
           minSize: 120,
           maxSize: slot === 'bottom' ? 520 : 560,
-          priority: 'normal',
           snap: false
         },
         views: [viewId],
@@ -1944,7 +1896,7 @@ export function dockViewToEdgeSlotInTree(
               size: existing.size || 240,
               cachedSize: existing.cachedSize || 240,
               collapsed: false,
-              constraints: { minSize: 120, maxSize: 520, priority: 'normal', snap: false },
+              constraints: { minSize: 120, maxSize: 520, snap: false },
               children:
                 slot === 'left-top'
                   ? [createdGroup, existing]
@@ -1981,7 +1933,7 @@ export function dockViewToEdgeSlotInTree(
               size: existing.size || 270,
               cachedSize: existing.cachedSize || 270,
               collapsed: false,
-              constraints: { minSize: 120, maxSize: 560, priority: 'normal', snap: false },
+              constraints: { minSize: 120, maxSize: 560, snap: false },
               children:
                 slot === 'right-top'
                   ? [createdGroup, existing]
@@ -2094,7 +2046,7 @@ export function dockViewToRootEdgeInTree(
     collapsed: false,
     role: defaultRole,
     emptyBehavior: 'prune',
-    constraints: { minSize: 120, priority: 'normal', snap: false },
+    constraints: { minSize: 120, snap: false },
     views: [viewId],
     activeViewId: viewId
   };
@@ -2210,7 +2162,7 @@ export function reorderGroupViewInTree(
  * @ko @returns 자식 비율이 균등화된 복제 루트 분할 노드.
  */
 export function equalizeSplitChildrenInTree(root: SplitNode, splitId: string): SplitNode {
-  splitId = resolveSplitIdInTree(root, splitId);
+  if (splitId === 'root') splitId = root.id;
   const clone = cloneLayoutTree(root);
 
   function walk(node: LayoutNode): boolean {
@@ -2299,33 +2251,6 @@ export function scanEdgeGroups(root: SplitNode): EdgeGroupsScanResult {
       (result.rightBottom && !isSubtreeCollapsed(result.rightBottom))
   );
   return result;
-}
-
-/**
- * Parses and normalizes a serialized `SplitNode` JSON string, returning `null` if malformed.
- * @ko 직렬화된 `SplitNode` JSON 문자열을 파싱 및 정규화하며, 형식이 잘못된 경우 `null`을 반환합니다.
- *
- * @param rawJson - Raw JSON string representing a root split node.
- * @ko @param rawJson - 루트 분할 노드를 나타내는 원시 JSON 문자열.
- * @param fallbackFactory - Factory used if normalization prunes all children.
- * @ko @param fallbackFactory - 정규화 결과 모든 자식이 제거될 때 사용할 폴백 팩토리.
- * @returns Normalized root split node, or `null` on invalid JSON or root type.
- * @ko @returns 정규화된 루트 분할 노드, 또는 유효하지 않은 입력일 경우 `null`.
- */
-export function deserializeLayoutTree(
-  rawJson: string,
-  fallbackFactory: () => SplitNode = createFallbackCenterTree
-): SplitNode | null {
-  try {
-    const parsed = JSON.parse(rawJson);
-    if (!parsed || typeof parsed !== 'object' || parsed.type !== 'split') {
-      return null;
-    }
-    const normalized = normalizeTree(parsed as SplitNode, true, fallbackFactory);
-    return normalized && normalized.type === 'split' ? normalized : null;
-  } catch {
-    return null;
-  }
 }
 
 /**
@@ -2521,7 +2446,7 @@ export function dockGroupToTargetInTree(
             collapsed: false,
             role: extractedRole,
             emptyBehavior: 'prune',
-            constraints: { minSize: 120, priority: 'normal', snap: false },
+            constraints: { minSize: 120, snap: false },
             views: extractedViews,
             activeViewId: extractedActive || extractedViews[0] || null
           };
@@ -2535,7 +2460,6 @@ export function dockGroupToTargetInTree(
                 : undefined
               : {
                   minSize: 120,
-                  priority: child.isCenterRootGroup ? 'high' : 'normal',
                   snap: false
                 }
           };
@@ -2633,7 +2557,7 @@ export function dockGroupToRootEdgeInTree(
     collapsed: false,
     role: extractedRole,
     emptyBehavior: 'prune',
-    constraints: { minSize: 120, priority: 'normal', snap: false },
+    constraints: { minSize: 120, snap: false },
     views: extractedViews,
     activeViewId: extractedActive || extractedViews[0] || null
   };

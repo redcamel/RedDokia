@@ -29,7 +29,7 @@ import {
   isVueComponentDefinition,
   normalizeVueViews,
 } from '../RedDokiaVue';
-import type { RedDokiaViewSchema } from '../../core';
+import type { RedDokiaViewSchema } from '../../core/types';
 import { RedDokiaStore } from '../../core/RedDokiaStore';
 
 describe('reddokia/vue official adapter', () => {

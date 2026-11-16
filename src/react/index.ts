@@ -1,8 +1,8 @@
 /**
  * Official React 18 / 19 Adapter Entrypoint (`reddokia/react`).
- * Exports `<RedDokia />`, `<ViewIcon />`, and all public types, themes, and locales.
+ * Exports `<RedDokia />` and all public types, themes, and locales.
  *
- * @ko RedDokia의 React 전용 공식 어댑터 엔트리(`reddokia/react`)입니다. `<RedDokia />`, `<ViewIcon />` 컴포넌트와 공개 타입, 테마, 다국어 사전을 내보냅니다.
+ * @ko RedDokia의 React 전용 공식 어댑터 엔트리(`reddokia/react`)입니다. `<RedDokia />` 컴포넌트와 공개 타입, 테마, 다국어 사전을 내보냅니다.
  *
  * @packageDocumentation
  */
@@ -13,6 +13,5 @@ import { RedDokia } from './RedDokiaReact';
 
 ensureRedDokiaStyles();
 
-export { ViewIcon, type ViewIconProps } from './ViewIcon';
 export { RedDokia };
 export * from '../core/publicApi';

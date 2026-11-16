@@ -252,8 +252,7 @@ export default defineConfig({
       'reddokia',
       'reddokia/react',
       'reddokia/vue',
-      'reddokia/svelte',
-      'reddokia/core'
+      'reddokia/svelte'
     ]
   },
   resolve: {
@@ -269,10 +268,6 @@ export default defineConfig({
       {
         find: 'reddokia/svelte',
         replacement: path.resolve(import.meta.dirname, 'dist/svelte.js')
-      },
-      {
-        find: 'reddokia/core',
-        replacement: path.resolve(import.meta.dirname, 'dist/core.js')
       },
       {
         find: 'reddokia',

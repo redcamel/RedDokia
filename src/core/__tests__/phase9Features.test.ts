@@ -1,17 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import {
   compileLayoutSchema,
+  cloneLayoutTree,
+} from '../treeOps';
+import {
   solveLayoutGeometry,
   TAB_HEADER_HEIGHT,
+} from '../geometrySolver';
+import {
   isStructuralTreeChange,
-  cloneLayoutTree,
-  applyTabDragEdgeAutoScroll,
+  LayoutHistoryManager,
+} from '../layoutHistory';
+import { applyTabDragEdgeAutoScroll } from '../tabScrollErgonomics';
+import {
   createSerializedSnapshotJson,
   parseAndReconcileSnapshot,
-  hitTestDockTarget,
-  prepareSashAxisSession,
-  LayoutHistoryManager
-} from '../index';
+} from '../snapshotSerializer';
+import { hitTestDockTarget } from '../hitTester';
+import { prepareSashAxisSession } from '../sashResizeController';
 import type { GroupNode, RedDokiaLayoutSchema, RedDokiaLayoutState } from '../types';
 
 describe('Phase 9: Drawer Headerless Parity, Undo/Redo Group Options, Auto-Scroll, Multi-Tab Popout & Headless Core', () => {

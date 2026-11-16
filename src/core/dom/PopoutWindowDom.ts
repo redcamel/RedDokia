@@ -302,7 +302,7 @@ export class PopoutWindowDom {
     const dockBackBtn = doc.createElement('button');
     dockBackBtn.type = 'button';
     dockBackBtn.className = 'rd-popout__dock-btn';
-    const laySvg = createSvgIconElement('CornerDownLeft', 'rd-icon-xs', doc);
+    const laySvg = createSvgIconElement('Layout', 'rd-icon-xs', doc);
     if (laySvg) dockBackBtn.appendChild(laySvg);
     const span = doc.createElement('span');
     span.textContent = localeStrings.dockBackToMainWindow;

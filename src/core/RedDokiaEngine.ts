@@ -95,8 +95,8 @@ export class RedDokia implements RedDokiaInstance {
   public readonly store: RedDokiaStore;
   public readonly controller: RedDokiaController;
   public readonly rootElement: HTMLDivElement;
-  public readonly mainAreaElement: HTMLDivElement;
-  public readonly gridElement: HTMLElement;
+  private readonly mainAreaElement: HTMLDivElement;
+  private readonly gridElement: HTMLElement;
   /** @internal */
   public readonly parkingFrameElement: HTMLDivElement;
 
@@ -238,15 +238,13 @@ export class RedDokia implements RedDokiaInstance {
       'left',
       this.store,
       this.mainAreaElement,
-      bridge?.customIconBridge,
-      this.dragManager
+      bridge?.customIconBridge
     );
     this.rightEdgeBarDom = new EdgeBarDom(
       'right',
       this.store,
       this.mainAreaElement,
-      bridge?.customIconBridge,
-      this.dragManager
+      bridge?.customIconBridge
     );
     this.gridGroupDom = new GridGroupDom(
       this.store,
@@ -345,18 +343,9 @@ export class RedDokia implements RedDokiaInstance {
       requestAnimationFrame(() => {
         if (this.destroyed) return;
         const hostRect = this.hostContainer.getBoundingClientRect();
-        this.checkContainerHeightWarning(hostRect.width, hostRect.height);
+        checkZeroHeightContainerWarning(hostRect.width, hostRect.height);
       });
     }
-  }
-
-  /**
-   * Logs a developer warning when the host container has a non-zero width but `0px` height.
-   *
-   * @ko 호스트 컨테이너에 너비는 있으나 높이가 `0px`일 때 해결 방법을 안내하는 개발자 경고를 출력합니다.
-   */
-  public checkContainerHeightWarning(width: number, height: number): boolean {
-    return checkZeroHeightContainerWarning(width, height);
   }
 
   private setupResizeObserver(): void {
@@ -391,7 +380,7 @@ export class RedDokia implements RedDokiaInstance {
       hostEl.id = `rd-tabpanel-${viewId}`;
       hostEl.setAttribute('role', 'tabpanel');
       hostEl.setAttribute('data-view-host', viewId);
-      hostEl.className = 'rd-view-host rd-view-host-portal';
+      hostEl.className = 'rd-view-host';
       hostEl.style.width = '100%';
       hostEl.style.height = '100%';
       hostEl.style.flex = '1 1 0%';

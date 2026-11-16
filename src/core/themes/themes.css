@@ -127,15 +127,11 @@
 :where(
   .reddokia-root > header button,
   .reddokia-root > footer button,
-  .reddokia-root .rd-workbench__body > aside button,
   .reddokia-root .rd-main-area > aside button,
-  .reddokia-root .rd-tabbar button,
   .reddokia-root .rd-group-header button,
   .reddokia-root .rd-floating-header button,
   .reddokia-root .rd-popout__header button,
   .reddokia-root .rd-context-menu button,
-  .reddokia-root .rd-palette button,
-  .reddokia-root .rd-palette input,
   .reddokia-root .rd-cmd-modal button,
   .reddokia-root .rd-cmd-modal input,
   .reddokia-root .rd-tab__rename-input,
@@ -188,7 +184,7 @@
 }
 
 /* Custom Thin Scrollbars */
-:where(.reddokia-root *):not(.rd-tablist-scroll):not(.rd-tab-list):not(.rd-statusbar__bottom-tabs) {
+:where(.reddokia-root *):not(.rd-tab-list):not(.rd-statusbar__bottom-tabs) {
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--rd-border) 85%, transparent) transparent;
 }

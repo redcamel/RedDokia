@@ -33,12 +33,6 @@ export type GroupRole = 'tool' | 'document' | 'any';
 export type EmptyBehavior = 'keep' | 'prune';
 
 /**
- * Space allocation priority evaluated by the layout geometry solver during container resizing.
- * @ko 컨테이너 리사이즈 시 지오메트리 솔버가 공간 배분 순서를 결정할 때 사용하는 제약 우선순위입니다.
- */
-export type ConstraintPriority = 'fixed' | 'high' | 'normal';
-
-/**
  * Directional drop zone within a target group or root container during drag-and-dock gestures.
  * @ko 드래그 앤 도킹 시 대상 그룹 또는 루트 컨테이너 내부의 드롭 분할 방향 영역입니다.
  */
@@ -114,12 +108,6 @@ export interface NodeConstraints {
    * @ko 분할 방향과 무관하게 적용되는 최대 세로 높이 (px).
    */
   maxHeight?: number;
-
-  /**
-   * Resize allocation priority relative to sibling nodes.
-   * @ko 형제 노드 대비 리사이즈 공간 배분 우선순위.
-   */
-  priority?: ConstraintPriority;
 
   /**
    * Whether dragging past the minimum size threshold snaps the node into a collapsed state (`false` by default).
@@ -2180,12 +2168,6 @@ export interface RedDokiaController {
    * @ko 다음(또는 `reverse: true`일 때 이전) 가시 도킹 그룹으로 포커스를 순환 이동합니다.
    */
   focusNextGroup: (reverse?: boolean) => void;
-
-  /**
-   * Focuses the most recently used (MRU) view tab.
-   * @ko 최근 사용한(MRU) 이전 뷰 탭으로 포커스를 전환합니다.
-   */
-  focusLastRecentView: () => void;
 }
 
 /**

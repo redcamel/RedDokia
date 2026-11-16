@@ -265,13 +265,4 @@ export class LayoutHistoryManager {
   public canRedo(): boolean {
     return this.future.length > 0;
   }
-
-  /**
-   * Clears both undo and redo history stacks.
-   * @ko 실행 취소 및 다시 실행 히스토리 스택을 모두 초기화합니다.
-   */
-  public clear(): void {
-    this.past.length = 0;
-    this.future.length = 0;
-  }
 }

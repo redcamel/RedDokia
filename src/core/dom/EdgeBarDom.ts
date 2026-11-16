@@ -19,8 +19,7 @@ export class EdgeBarDom {
     side: 'left' | 'right',
     store: RedDokiaStore,
     parentEl: HTMLElement,
-    customIconBridge?: CustomIconBridge,
-    _dragManager?: unknown
+    customIconBridge?: CustomIconBridge
   ) {
     this.side = side;
     this.store = store;

@@ -43,8 +43,7 @@ export class TopBarDom {
 
   public sync(
     hasCustomRightSlot: boolean,
-    onFocusPaletteInput: () => void,
-    onCustomSlotHostChange?: () => void
+    onFocusPaletteInput: () => void
   ): void {
     this.clearIconCleanups();
     const showTopBar = this.store.isTopBarEnabled();
@@ -56,7 +55,6 @@ export class TopBarDom {
         this.leftClusterEl = null;
         this.rightClusterEl = null;
         this.customRightSlotEl = null;
-        onCustomSlotHostChange?.();
       }
       return;
     }
@@ -342,7 +340,6 @@ export class TopBarDom {
               this.customSlotCleanup = res.unmount ?? null;
             }
           }
-          onCustomSlotHostChange?.();
         } else if (this.customSlotUpdate) {
           this.customSlotUpdate(this.store.controller);
         }
@@ -350,7 +347,6 @@ export class TopBarDom {
       } else if (this.customRightSlotEl) {
         this.teardownCustomSlot();
         this.customRightSlotEl = null;
-        onCustomSlotHostChange?.();
       }
 
       const openPalette = () => {
@@ -464,9 +460,9 @@ export class TopBarDom {
   }
 
   private buildDropdownMenu(
-    id: 'view' | 'layout' | 'theme',
+    id: 'view' | 'layout',
     label: string,
-    activeTopMenu: 'view' | 'layout' | 'theme' | null,
+    activeTopMenu: 'view' | 'layout' | null,
     populate: (dropEl: HTMLDivElement) => void
   ): HTMLDivElement {
     const wrap = document.createElement('div');

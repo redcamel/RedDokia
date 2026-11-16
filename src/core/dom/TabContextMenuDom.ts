@@ -42,7 +42,6 @@ export interface ContextMenuActionItem {
   shortcut?: string;
   icon?: unknown;
   danger?: boolean;
-  disabled?: boolean;
   dividerBefore?: boolean;
   onClick: () => void;
 }
@@ -443,9 +442,6 @@ export class TabContextMenuDom {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `rd-context-item${item.danger ? ' danger' : ''}`;
-      if (item.disabled) {
-        btn.disabled = true;
-      }
 
       const labelWrap = document.createElement('span');
       labelWrap.className = 'rd-context-item-label';

@@ -80,7 +80,7 @@ export class DockOverlaysDom {
     ) {
       if (!this.previewEl) {
         this.previewEl = document.createElement('div');
-        this.previewEl.className = 'rd-dock-preview rd-drop-preview';
+        this.previewEl.className = 'rd-drop-preview';
         this.gridEl.appendChild(this.previewEl);
       }
       const isSelfCenterNoOp =

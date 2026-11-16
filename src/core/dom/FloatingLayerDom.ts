@@ -117,7 +117,7 @@ export class FloatingLayerDom {
       headerEl.className = 'rd-floating-header';
 
       const tabListEl = document.createElement('div');
-      tabListEl.className = 'rd-tab-list rd-tablist-scroll';
+      tabListEl.className = 'rd-tab-list';
       tabListEl.setAttribute('role', 'tablist');
       tabListEl.setAttribute('data-tab-list-group', winId);
       tabListEl.style.flex = '1';
@@ -154,7 +154,7 @@ export class FloatingLayerDom {
       for (let i = 0; i < RESIZE_DIRECTIONS.length; i++) {
         const dir = RESIZE_DIRECTIONS[i];
         const hEl = document.createElement('div');
-        hEl.className = `rd-floating-resize-handle rd-floating__resizer rd-floating__resizer--${dir} ${dir}`;
+        hEl.className = `rd-floating-resize-handle ${dir}`;
         if (dir === 'se') {
           const cornerEl = document.createElement('span');
           cornerEl.className = 'rd-floating__se-corner';

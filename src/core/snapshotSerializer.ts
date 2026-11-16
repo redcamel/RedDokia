@@ -8,7 +8,7 @@ import type {
   SplitNode
 } from './types';
 import {
-  deserializeLayoutTree,
+  normalizeTree,
   openViewInDocumentGroupInTree,
   reconcileRestoredTree
 } from './treeOps';
@@ -264,10 +264,16 @@ export function parseAndReconcileSnapshot(
         return null;
       }
 
-      const restoredTree = deserializeLayoutTree(
-        JSON.stringify(parsed.rootGrid),
+      if (parsed.rootGrid.type !== 'split') return null;
+      const normalizedRestored = normalizeTree(
+        parsed.rootGrid as SplitNode,
+        true,
         fallbackTreeFactory
       );
+      const restoredTree =
+        normalizedRestored && normalizedRestored.type === 'split'
+          ? normalizedRestored
+          : null;
       if (!restoredTree) return null;
 
       const validViewIds = new Set<string>(Object.keys(baseViews));

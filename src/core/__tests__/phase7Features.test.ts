@@ -1,7 +1,8 @@
 import React from 'react';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { RedDokia, ViewIcon } from '../../react';
+import { RedDokia } from '../../react';
+import { ViewIcon } from '../../react/ViewIcon';
 import { isValidViewIconValue } from '../icons/svgRegistry';
 import { cloneLayoutTree, compileLayoutSchema } from '../treeOps';
 import { solveLayoutGeometry, TAB_HEADER_HEIGHT } from '../geometrySolver';

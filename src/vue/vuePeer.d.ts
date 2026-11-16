@@ -14,7 +14,6 @@ declare module 'vue' {
   ): () => void;
   export function h(type: any, propsOrChildren?: any, children?: any): any;
   export const Teleport: any;
-  export const Fragment: any;
   export function defineComponent(options: any): any;
   export function createApp(
     rootComponent: any,

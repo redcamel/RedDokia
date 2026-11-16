@@ -1,9 +1,11 @@
-/* RedDokia Drag-and-Drop Overlays, Dock Compass, Context Menu & Command Palette */
+/* RedDokia Drag-and-Drop Overlays, Context Menu & Command Palette */
 
 /* Dock Zone & Tear-Off Drop Preview */
 .rd-drop-preview {
+  position: absolute;
   pointer-events: none;
   z-index: 200;
+  display: flex;
   border-radius: 8px;
   border: 2px solid var(--rd-accent-teal);
   background-color: color-mix(in srgb, var(--rd-accent) 22%, transparent);
@@ -29,7 +31,7 @@
   color: var(--rd-text-muted);
 }
 
-.rd-drop-preview[data-preview-mode="tearoff"] {
+.rd-drop-preview[data-preview-mode="float"] {
   border-radius: var(--rd-island-radius);
   border-color: var(--rd-accent-teal);
   background-color: color-mix(in srgb, var(--rd-accent-teal) 18%, transparent);
@@ -95,6 +97,7 @@
 
 /* Tab Right-Click Context Menu */
 .rd-context-menu {
+  position: fixed;
   z-index: 300;
   min-width: 256px;
   max-height: min(440px, 80vh);
@@ -108,217 +111,6 @@
   font-size: 12.5px;
   user-select: none;
   animation: rd-popover-in 120ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.rd-context-menu__item {
-  width: 100%;
-  padding: 7px 10px;
-  border-radius: 6px;
-  text-align: left;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  transition: background-color 140ms ease, color 140ms ease;
-}
-
-.rd-context-menu__item:hover:not(:disabled),
-.rd-context-menu__item:focus-visible:not(:disabled) {
-  background-color: color-mix(in srgb, var(--rd-accent) 14%, transparent);
-}
-
-.rd-context-menu__item:disabled {
-  opacity: 0.38;
-}
-
-.rd-context-menu__item--danger {
-  color: var(--rd-color-danger);
-}
-
-.rd-context-menu__item--danger:hover:not(:disabled),
-.rd-context-menu__item--danger:focus-visible:not(:disabled) {
-  background-color: var(--rd-color-danger-bg);
-}
-
-.rd-context-menu__shortcut {
-  margin-left: auto;
-  padding-left: 12px;
-  font-family: var(--rd-font-mono);
-  font-size: 11px;
-  color: var(--rd-text-muted);
-  flex-shrink: 0;
-}
-
-/* Command Palette Modal */
-.rd-modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 400;
-  background-color: var(--rd-backdrop-bg);
-  backdrop-filter: blur(3px);
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding-top: 80px;
-  padding-left: 16px;
-  padding-right: 16px;
-  user-select: none;
-}
-
-.rd-palette {
-  width: 100%;
-  max-width: 540px;
-  border-radius: 12px;
-  border: 1px solid var(--rd-border);
-  background-color: var(--rd-panel-bg);
-  color: var(--rd-text-main);
-  box-shadow: var(--rd-shadow-modal);
-  overflow: hidden;
-  animation: rd-popover-in 140ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.rd-palette__header {
-  height: 48px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 0 16px;
-  background-color: var(--rd-editor-bg);
-  border-bottom: 1px solid var(--rd-border);
-}
-
-.rd-palette__input {
-  flex: 1 1 0%;
-  background-color: transparent;
-  color: var(--rd-text-main);
-  font-size: 13.5px;
-  outline: none;
-  border: 0;
-}
-
-.rd-palette__list {
-  max-height: 320px;
-  overflow-y: auto;
-  padding: 6px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.rd-palette__empty {
-  padding: 32px 0;
-  text-align: center;
-  font-size: 13px;
-  color: var(--rd-text-muted);
-}
-
-.rd-palette__item {
-  width: 100%;
-  padding: 8px 12px;
-  border-radius: 8px;
-  text-align: left;
-  font-size: 13px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  transition: background-color 140ms ease, color 140ms ease;
-}
-
-.rd-palette__item:hover {
-  background-color: color-mix(in srgb, var(--rd-accent) 10%, transparent);
-}
-
-.rd-palette__item--selected,
-.rd-palette__item--selected:hover {
-  background-color: color-mix(in srgb, var(--rd-accent) 18%, transparent);
-  color: var(--rd-text-main);
-}
-
-.rd-palette__item-left {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.rd-palette__item-icon {
-  flex-shrink: 0;
-  opacity: 0.88;
-}
-
-.rd-palette__category {
-  background-color: var(--rd-group-header-bg);
-  border: 1px solid color-mix(in srgb, var(--rd-border) 70%, transparent);
-  padding: 2px 7px;
-  border-radius: 5px;
-  color: var(--rd-accent-teal);
-  font-family: var(--rd-font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  flex-shrink: 0;
-}
-
-.rd-palette__label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: 500;
-}
-
-.rd-palette__clear-btn {
-  width: 22px;
-  height: 22px;
-  border-radius: 5px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--rd-text-muted);
-  transition: background-color 140ms ease, color 140ms ease;
-}
-
-.rd-palette__clear-btn:hover {
-  background-color: color-mix(in srgb, var(--rd-border) 55%, transparent);
-  color: var(--rd-text-main);
-}
-
-.rd-palette__footer {
-  height: 28px;
-  padding: 0 14px;
-  border-top: 1px solid var(--rd-border);
-  background-color: var(--rd-group-header-bg);
-  color: var(--rd-text-muted);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 11px;
-  font-family: var(--rd-font-mono);
-}
-
-.rd-palette__count {
-  padding: 1px 6px;
-  border-radius: 999px;
-  background-color: color-mix(in srgb, var(--rd-accent) 16%, transparent);
-  color: var(--rd-accent-teal);
-  font-weight: 600;
-}
-
-/* Vanilla Engine (reddokia/vanilla) Overlays, Context Menu & Command Palette */
-.rd-dock-preview {
-  position: absolute;
-  pointer-events: none;
-  z-index: 200;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 8px;
-  border: 2px solid var(--rd-accent-teal);
-  background-color: color-mix(in srgb, var(--rd-accent) 22%, transparent);
-  backdrop-filter: blur(2px);
-  transition:
-    top 130ms cubic-bezier(0.22, 1, 0.36, 1),
-    left 130ms cubic-bezier(0.22, 1, 0.36, 1),
-    width 130ms cubic-bezier(0.22, 1, 0.36, 1),
-    height 130ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .rd-snap-guide-v {
@@ -343,93 +135,6 @@
   z-index: 195;
 }
 
-.rd-compass {
-  position: absolute;
-  z-index: 215;
-  pointer-events: none;
-  transform: translate(-50%, -50%);
-  width: 108px;
-  height: 108px;
-  border-radius: 16px;
-  background-color: color-mix(in srgb, var(--rd-panel-bg) 94%, transparent);
-  border: 1px solid color-mix(in srgb, var(--rd-border) 90%, transparent);
-  box-shadow: var(--rd-shadow-popover);
-  backdrop-filter: blur(8px);
-  padding: 8px;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-  align-items: center;
-  justify-items: center;
-}
-
-.rd-compass-btn.top {
-  grid-column: 2;
-  grid-row: 1;
-  align-items: flex-start;
-  justify-content: center;
-}
-.rd-compass-btn.left {
-  grid-column: 1;
-  grid-row: 2;
-  align-items: center;
-  justify-content: flex-start;
-}
-.rd-compass-btn.center {
-  grid-column: 2;
-  grid-row: 2;
-  align-items: center;
-  justify-content: center;
-}
-.rd-compass-btn.right {
-  grid-column: 3;
-  grid-row: 2;
-  align-items: center;
-  justify-content: flex-end;
-}
-.rd-compass-btn.bottom {
-  grid-column: 2;
-  grid-row: 3;
-  align-items: flex-end;
-  justify-content: center;
-}
-
-.rd-compass-btn.active {
-  border-color: var(--rd-accent-teal);
-  background-color: color-mix(in srgb, var(--rd-accent-teal) 24%, var(--rd-panel-bg));
-  color: var(--rd-accent-teal);
-  transform: scale(1.12);
-}
-
-.rd-root-compass-btn {
-  position: absolute;
-  z-index: 215;
-  pointer-events: none;
-  border-radius: 999px;
-  background-color: var(--rd-panel-bg);
-  border: 1px solid var(--rd-border);
-  color: var(--rd-text-muted);
-  font-family: var(--rd-font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  box-shadow: var(--rd-shadow-group);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.rd-root-compass-btn.top { top: 8px; left: 50%; transform: translateX(-50%); }
-.rd-root-compass-btn.bottom { bottom: 8px; left: 50%; transform: translateX(-50%); }
-.rd-root-compass-btn.left { left: 8px; top: 50%; transform: translateY(-50%); }
-.rd-root-compass-btn.right { right: 8px; top: 50%; transform: translateY(-50%); }
-
-.rd-root-compass-btn.active {
-  border-color: var(--rd-accent-teal);
-  background-color: color-mix(in srgb, var(--rd-accent-teal) 25%, var(--rd-panel-bg));
-  color: var(--rd-accent-teal);
-}
-
 .rd-drag-ghost {
   position: fixed;
   display: flex;
@@ -440,10 +145,6 @@
   width: 15px;
   height: 15px;
   flex-shrink: 0;
-}
-
-.rd-context-menu {
-  position: fixed;
 }
 
 .rd-context-item {

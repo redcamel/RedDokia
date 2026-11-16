@@ -30,10 +30,6 @@
       "types": "./dist/svelte/index.d.ts",
       "import": "./dist/svelte.js"
     },
-    "./core": {
-      "types": "./dist/core/index.d.ts",
-      "import": "./dist/core.js"
-    },
     "./style.css": "./dist/style.css"
   },
   "files": [
