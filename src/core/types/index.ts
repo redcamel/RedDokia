@@ -194,6 +194,18 @@ export interface GroupNode {
   edgeSlot?: EdgeSlot;
 
   /**
+   * Enables the peripheral tool window icon rail (`EdgeBar`) for this group's side (`left` or `right`).
+   * @ko 이 그룹이 속한 방향(`left` 또는 `right`)의 외곽 툴 윈도우 아이콘 레일(`EdgeBar`)을 활성화할지 여부.
+   */
+  edgeBar?: boolean;
+
+  /**
+   * Configures this edge group as a slide-over overlay drawer (`true` also enables `edgeBar`).
+   * @ko 이 외곽 그룹을 중앙 영역을 가리지 않는 슬라이드 오버 서랍(Drawer) 모드로 동작시킬지 여부 (`true` 시 `edgeBar`도 자동 활성화).
+   */
+  drawer?: boolean;
+
+  /**
    * Min/max dimension bounds and snap/fixed constraints for this group.
    * @ko 이 그룹에 적용되는 최소/최대 크기 및 스냅·고정 제약 조건.
    */
@@ -390,6 +402,18 @@ export interface RedDokiaGroupSchema {
    * @ko 이 그룹을 특정 외곽 사이드바/하단 슬롯(`EdgeSlot`)에 바인딩합니다.
    */
   edgeSlot?: EdgeSlot;
+
+  /**
+   * Enables the peripheral tool window icon rail (`EdgeBar`) for this group's side (`left` or `right`).
+   * @ko 이 그룹이 속한 방향(`left` 또는 `right`)의 외곽 툴 윈도우 아이콘 레일(`EdgeBar`)을 활성화할지 여부.
+   */
+  edgeBar?: boolean;
+
+  /**
+   * Configures this edge group as a slide-over overlay drawer (`true` also enables `edgeBar`).
+   * @ko 이 외곽 그룹을 중앙 영역을 가리지 않는 슬라이드 오버 서랍(Drawer) 모드로 동작시킬지 여부 (`true` 시 `edgeBar`도 자동 활성화).
+   */
+  drawer?: boolean;
 
   /**
    * Designates this group as the persistent center document root area.
@@ -2589,24 +2613,6 @@ export interface RedDokiaProps {
   showTopBar?: boolean;
 
   /**
-   * Controls visibility of the left and right peripheral tool window stripe rails (auto-enabled when `edgeDrawerSlots` or `responsiveCollapse` is configured).
-   * @ko 좌·우 외곽 툴 윈도우 아이콘 레일(EdgeBar) 표시 여부 (`edgeDrawerSlots` 또는 `responsiveCollapse` 설정 시 자동 활성화).
-   */
-  showEdgeBars?: boolean;
-
-  /**
-   * Overrides visibility of the left peripheral edge bar individually.
-   * @ko 좌측 외곽 엣지 바의 개별 표시 여부 오버라이드.
-   */
-  showLeftEdgeBar?: boolean;
-
-  /**
-   * Overrides visibility of the right peripheral edge bar individually.
-   * @ko 우측 외곽 엣지 바의 개별 표시 여부 오버라이드.
-   */
-  showRightEdgeBar?: boolean;
-
-  /**
    * Controls visibility of the bottom workbench status bar (`false` by default).
    * @ko 하단 상태 표시줄(StatusBar) 표시 여부 (기본값 `false`).
    */
@@ -2659,12 +2665,6 @@ export interface RedDokiaProps {
    * @ko 뷰포트 크기에 따른 주변 패널 자동 접기 설정 (`boolean` 또는 세부 {@link ResponsiveCollapsePolicy} 객체).
    */
   responsiveCollapse?: boolean | ResponsiveCollapsePolicy;
-
-  /**
-   * Initial `EdgeSlot` list or map that should open as Slide-Over Drawers instead of pinned grid panels.
-   * @ko 초기부터 그리드 고정 대신 슬라이드 오버(Slide-Over) 드로어 모드로 동작할 `EdgeSlot` 배열 또는 맵.
-   */
-  edgeDrawerSlots?: EdgeSlot[] | Partial<Record<EdgeSlot, boolean>>;
 
   /**
    * Shows or hides built-in quick-split, float, and maximize buttons on group headers (`false` by default).

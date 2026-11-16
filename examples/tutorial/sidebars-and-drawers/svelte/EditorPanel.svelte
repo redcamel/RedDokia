@@ -16,7 +16,7 @@
       <code>bottom</code>): resize the center grid when toggled
     </li>
     <li>
-      <strong>Slide-Over Drawer</strong> (<code>edgeDrawerSlots=['right-top']</code>):
+      <strong>Slide-Over Drawer</strong> (<code>drawer: true</code>):
       floats over the workspace without resizing the editor
     </li>
   </ul>

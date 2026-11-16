@@ -13,7 +13,7 @@ const EditorPanel: RedDokiaViewMountHandler = (
       <h3 data-title>Editor (${Math.round(width)} × ${Math.round(height)}px)</h3>
       <ul>
         <li><strong>Push Sidebars</strong> (<code>left-top</code>, <code>bottom</code>): resize the center grid when toggled</li>
-        <li><strong>Slide-Over Drawer</strong> (<code>edgeDrawerSlots=['right-top']</code>): floats over the workspace without resizing the editor</li>
+        <li><strong>Slide-Over Drawer</strong> (<code>drawer: true</code>): floats over the workspace without resizing the editor</li>
       </ul>
       <div style="display: flex; gap: 8px; flex-wrap: wrap">
         <button type="button" data-left>Toggle Left Sidebar</button>

@@ -21,7 +21,7 @@ export default function EditorPanel({
         </li>
         <li>
           <strong>Slide-Over Drawer</strong> (
-          <code>{"edgeDrawerSlots: ['right-top']"}</code>): floats over the
+          <code>{"drawer: true"}</code>): floats over the
           workspace without resizing the editor
         </li>
       </ul>

@@ -324,16 +324,15 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     expect(afterAllClosed[0].isCenterRootGroup).toBe(true);
   });
 
-  it('collapses a single-tab drawer slot instead of evicting its EdgeBar icon when edgeDrawerSlots is configured', () => {
+  it('collapses a single-tab drawer slot instead of evicting its EdgeBar icon when drawer: true is configured in layoutSchema', () => {
     const store = new RedDokiaStore({
-      edgeDrawerSlots: ['right-top'],
       views: [
         { id: 'editor', title: 'Editor' },
         { id: 'copilot', title: 'Copilot' },
       ],
       layout: {
         center: ['editor'],
-        right: ['copilot'],
+        right: { views: ['copilot'], drawer: true },
       },
     });
 

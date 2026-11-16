@@ -109,7 +109,6 @@ describe('Stage 1: Single Core Engine Stabilization (C-01 ~ C-05)', () => {
         { id: 'explorer', title: 'Explorer', icon: 'FolderTree' },
         { id: 'editor', title: 'Editor', icon: 'Code2' },
       ],
-      edgeDrawerSlots: ['left-top'],
       layout: {
         type: 'row',
         children: [
@@ -117,6 +116,7 @@ describe('Stage 1: Single Core Engine Stabilization (C-01 ~ C-05)', () => {
             type: 'group',
             id: 'grp_left',
             edgeSlot: 'left-top',
+            drawer: true,
             size: 260,
             views: ['explorer'],
             activeViewId: 'explorer',

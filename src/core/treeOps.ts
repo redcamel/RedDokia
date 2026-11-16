@@ -397,6 +397,8 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
       isCenterRootGroup: isCenterRoot || undefined,
       emptyBehavior: g.emptyBehavior ?? (isCenterRoot ? 'keep' : 'prune'),
       edgeSlot: g.edgeSlot,
+      edgeBar: g.edgeBar || g.drawer || undefined,
+      drawer: g.drawer || undefined,
       constraints: g.constraints || {
         minSize: g.minSize ?? (isCenterRoot ? 180 : 120),
         maxSize: g.maxSize,

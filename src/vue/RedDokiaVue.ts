@@ -147,16 +147,12 @@ const VUE_PROP_KEYS = [
   'title',
   'logoText',
   'showTopBar',
-  'showEdgeBars',
-  'showLeftEdgeBar',
-  'showRightEdgeBar',
   'showStatusBar',
   'showGroupHeaderActions',
   'enableShortcuts',
   'commands',
   'presets',
   'responsiveCollapse',
-  'edgeDrawerSlots',
   'className',
   'style',
 ];
@@ -210,7 +206,6 @@ function createRedDokiaVueComponent(
           showTopBar:
             (props.showTopBar as boolean | undefined) ??
             (getSlot('top-bar-right', 'topBarRight') ? true : undefined),
-          showEdgeBars: props.showEdgeBars as boolean | undefined,
           showStatusBar:
             (props.showStatusBar as boolean | undefined) ??
             (getSlot('status-bar-right', 'statusBarRight') ? true : undefined),
@@ -279,9 +274,6 @@ function createRedDokiaVueComponent(
           props.title,
           props.logoText,
           props.showTopBar,
-          props.showEdgeBars,
-          props.showLeftEdgeBar,
-          props.showRightEdgeBar,
           props.showStatusBar,
           props.showGroupHeaderActions,
           props.className,

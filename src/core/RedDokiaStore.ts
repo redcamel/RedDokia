@@ -71,22 +71,27 @@ import {
 } from './interactions/floatingUtils';
 
 /**
- * Normalizes the `edgeDrawerSlots` prop into a boolean lookup map per `EdgeSlot`.
+ * Extracts the initial `edgeDrawerSlots` boolean lookup map from `GroupNode.drawer` declarations in a compiled layout tree.
  *
- * @ko `edgeDrawerSlots` 옵션을 `EdgeSlot`별 불리언 맵으로 정규화합니다.
+ * @ko 컴파일된 레이아웃 트리의 `GroupNode.drawer` 선언으로부터 `EdgeSlot`별 드로어 여부 맵을 추출합니다.
  */
-function normalizeEdgeDrawerSlots(
-  input?: EdgeSlot[] | Partial<Record<EdgeSlot, boolean>>
+function extractEdgeDrawerSlotsFromTree(
+  root: LayoutNode
 ): Partial<Record<EdgeSlot, boolean>> {
-  if (!input) return {};
-  if (Array.isArray(input)) {
-    const out: Partial<Record<EdgeSlot, boolean>> = {};
-    for (let i = 0; i < input.length; i++) {
-      out[input[i]] = true;
+  const out: Partial<Record<EdgeSlot, boolean>> = {};
+  const walk = (node: LayoutNode) => {
+    if (node.type === 'group') {
+      if (node.edgeSlot && node.drawer) {
+        out[node.edgeSlot] = true;
+      }
+    } else {
+      for (let i = 0; i < node.children.length; i++) {
+        walk(node.children[i]);
+      }
     }
-    return out;
-  }
-  return { ...input };
+  };
+  walk(root);
+  return out;
 }
 
 /**
@@ -416,29 +421,42 @@ export class RedDokiaStore {
     );
   }
 
-  public isStatusBarEnabled(opts: RedDokiaOptions = this.options): boolean {
+  public isStatusBarEnabled(
+    opts: RedDokiaOptions = this.options,
+    rootGrid?: LayoutNode
+  ): boolean {
     if (opts.showStatusBar !== undefined) return opts.showStatusBar;
-    return (
-      opts.renderStatusBarRight !== undefined ||
-      Boolean(normalizeEdgeDrawerSlots(opts.edgeDrawerSlots).bottom)
+    const tree = rootGrid || this.layoutState?.rootGrid;
+    const hasBottomDrawer = tree
+      ? Boolean(extractEdgeDrawerSlotsFromTree(tree).bottom)
+      : false;
+    return opts.renderStatusBarRight !== undefined || hasBottomDrawer;
+  }
+
+  public isLeftEdgeBarEnabled(
+    opts: RedDokiaOptions = this.options,
+    rootGrid?: LayoutNode
+  ): boolean {
+    if (opts.responsiveCollapse) return true;
+    const tree = rootGrid || this.layoutState?.rootGrid;
+    if (!tree) return false;
+    const all = listAllGroupsInTree(tree);
+    return all.some(
+      (g) => Boolean(g.edgeSlot?.startsWith('left') && (g.edgeBar || g.drawer))
     );
   }
 
-  public isEdgeBarsEnabled(opts: RedDokiaOptions = this.options): boolean {
-    if (opts.showEdgeBars !== undefined) return opts.showEdgeBars;
-    return (
-      Boolean(opts.responsiveCollapse) ||
-      (opts.edgeDrawerSlots !== undefined &&
-        Object.keys(normalizeEdgeDrawerSlots(opts.edgeDrawerSlots)).length > 0)
+  public isRightEdgeBarEnabled(
+    opts: RedDokiaOptions = this.options,
+    rootGrid?: LayoutNode
+  ): boolean {
+    if (opts.responsiveCollapse) return true;
+    const tree = rootGrid || this.layoutState?.rootGrid;
+    if (!tree) return false;
+    const all = listAllGroupsInTree(tree);
+    return all.some(
+      (g) => Boolean(g.edgeSlot?.startsWith('right') && (g.edgeBar || g.drawer))
     );
-  }
-
-  public isLeftEdgeBarEnabled(opts: RedDokiaOptions = this.options): boolean {
-    return opts.showLeftEdgeBar ?? this.isEdgeBarsEnabled(opts);
-  }
-
-  public isRightEdgeBarEnabled(opts: RedDokiaOptions = this.options): boolean {
-    return opts.showRightEdgeBar ?? this.isEdgeBarsEnabled(opts);
   }
 
   private createInitialState(
@@ -446,15 +464,15 @@ export class RedDokiaStore {
   ): RedDokiaLayoutState {
     const versionStr =
       opts.storageVersion !== undefined ? String(opts.storageVersion) : '1';
-    const initialEdgeDrawers = normalizeEdgeDrawerSlots(opts.edgeDrawerSlots);
     const defaultThemeId = opts.defaultThemeId || DEFAULT_THEME_ID;
-    const showLeftEdgeBar = this.isLeftEdgeBarEnabled(opts);
-    const showRightEdgeBar = this.isRightEdgeBarEnabled(opts);
-    const showStatusBar = this.isStatusBarEnabled(opts);
 
     const fallbackFactory = () =>
       resolveInitialLayoutTree(opts.layout, opts.views);
     const rootGrid = fallbackFactory();
+    const initialEdgeDrawers = extractEdgeDrawerSlotsFromTree(rootGrid);
+    const showLeftEdgeBar = this.isLeftEdgeBarEnabled(opts, rootGrid);
+    const showRightEdgeBar = this.isRightEdgeBarEnabled(opts, rootGrid);
+    const showStatusBar = this.isStatusBarEnabled(opts, rootGrid);
     const allGroups = listAllGroupsInTree(rootGrid);
     const centerGrp =
       allGroups.find((g) => g.isCenterRootGroup || g.role === 'document') ||
@@ -546,17 +564,22 @@ export class RedDokiaStore {
     }
 
     if (
-      nextOptions.showEdgeBars !== prev.showEdgeBars ||
-      nextOptions.showLeftEdgeBar !== prev.showLeftEdgeBar ||
-      nextOptions.showRightEdgeBar !== prev.showRightEdgeBar ||
       nextOptions.showStatusBar !== prev.showStatusBar ||
       nextOptions.renderStatusBarRight !== prev.renderStatusBarRight ||
-      nextOptions.edgeDrawerSlots !== prev.edgeDrawerSlots ||
       nextOptions.responsiveCollapse !== prev.responsiveCollapse
     ) {
-      const nextLeft = this.isLeftEdgeBarEnabled(this.options);
-      const nextRight = this.isRightEdgeBarEnabled(this.options);
-      const nextBottom = this.isStatusBarEnabled(this.options);
+      const nextLeft = this.isLeftEdgeBarEnabled(
+        this.options,
+        this.layoutState.rootGrid
+      );
+      const nextRight = this.isRightEdgeBarEnabled(
+        this.options,
+        this.layoutState.rootGrid
+      );
+      const nextBottom = this.isStatusBarEnabled(
+        this.options,
+        this.layoutState.rootGrid
+      );
       this.layoutState = {
         ...this.layoutState,
         edgeBars: {
@@ -579,9 +602,6 @@ export class RedDokiaStore {
       nextOptions.title !== prev.title ||
       nextOptions.logoText !== prev.logoText ||
       nextOptions.showTopBar !== prev.showTopBar ||
-      nextOptions.showEdgeBars !== prev.showEdgeBars ||
-      nextOptions.showLeftEdgeBar !== prev.showLeftEdgeBar ||
-      nextOptions.showRightEdgeBar !== prev.showRightEdgeBar ||
       nextOptions.showStatusBar !== prev.showStatusBar ||
       nextOptions.showGroupHeaderActions !== prev.showGroupHeaderActions ||
       nextOptions.className !== prev.className ||
@@ -1300,18 +1320,19 @@ export class RedDokiaStore {
 
   public resetLayout(): void {
     const localeStrings = this.getLocaleStrings();
-    const initialEdgeDrawers = normalizeEdgeDrawerSlots(
-      this.options.edgeDrawerSlots
-    );
-    const showLeftEdgeBar = this.isLeftEdgeBarEnabled(this.options);
-    const showRightEdgeBar = this.isRightEdgeBarEnabled(this.options);
-    const showStatusBar = this.isStatusBarEnabled(this.options);
 
     this.setLayoutState((prev) => {
       const rootGrid = resolveInitialLayoutTree(
         this.options.layout,
         this.options.views
       );
+      const initialEdgeDrawers = extractEdgeDrawerSlotsFromTree(rootGrid);
+      const showLeftEdgeBar = this.isLeftEdgeBarEnabled(this.options, rootGrid);
+      const showRightEdgeBar = this.isRightEdgeBarEnabled(
+        this.options,
+        rootGrid
+      );
+      const showStatusBar = this.isStatusBarEnabled(this.options, rootGrid);
       const all = listAllGroupsInTree(rootGrid);
       const center =
         all.find((g) => g.isCenterRootGroup || g.role === 'document') || all[0];
@@ -1348,12 +1369,26 @@ export class RedDokiaStore {
     const localeStrings = this.getLocaleStrings();
     this.setLayoutState((prev) => {
       const rootGrid = compileLayoutSchema(schema);
+      const presetEdgeDrawers = extractEdgeDrawerSlotsFromTree(rootGrid);
+      const showLeftEdgeBar = this.isLeftEdgeBarEnabled(this.options, rootGrid);
+      const showRightEdgeBar = this.isRightEdgeBarEnabled(
+        this.options,
+        rootGrid
+      );
+      const showStatusBar = this.isStatusBarEnabled(this.options, rootGrid);
       const all = listAllGroupsInTree(rootGrid);
       const center =
         all.find((g) => g.isCenterRootGroup || g.role === 'document') || all[0];
       return {
         ...prev,
         themeId: preset.themeId || prev.themeId,
+        edgeBars: {
+          left: showLeftEdgeBar,
+          right: showRightEdgeBar,
+          bottom: showStatusBar,
+        },
+        edgeDrawerSlots: presetEdgeDrawers,
+        statusBarVisible: showStatusBar,
         activeGroupId: center?.id || prev.activeGroupId,
         maximizedGroupId: null,
         rootGrid,
