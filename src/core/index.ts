@@ -17,10 +17,6 @@ export {
   type RedDokiaIconName,
   type RedDokiaSvgChildNode,
 } from './icons/svgRegistry';
-export {
-  REDDOKIA_STYLE_ELEMENT_ID,
-  ensureRedDokiaStyles,
-} from './styles/ensureRedDokiaStyles';
 export * from './treeOps';
 export * from './snapshotSerializer';
 export * from './geometrySolver';
@@ -29,5 +25,3 @@ export * from './sashResizeController';
 export * from './layoutHistory';
 export * from './responsiveCollapse';
 export * from './tabScrollErgonomics';
-export { RedDokia, type RedDokiaAdapterBridge } from './RedDokiaEngine';
-export { RedDokiaStore } from './RedDokiaStore';
