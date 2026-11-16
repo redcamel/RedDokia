@@ -20,7 +20,6 @@
       layout={layoutSchema}
       showTopBar={false}
       showStatusBar={false}
-      showEdgeBars={false}
       onRenameView={(viewId: string, newTitle: string) => {
         lastRenamed = `${viewId} -> ${newTitle}`;
       }}

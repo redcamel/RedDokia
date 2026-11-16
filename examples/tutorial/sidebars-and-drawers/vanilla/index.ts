@@ -13,6 +13,5 @@ const container = document.getElementById('app')!;
 export const instance = new RedDokia(container, {
   views: viewsSchema,
   layout: layoutSchema,
-  showEdgeBars: true,
   edgeDrawerSlots: ['right-top'],
 });

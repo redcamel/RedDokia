@@ -107,7 +107,6 @@ export class StatusBarDom {
     const openGroupsCount = allGroups.filter((g) => !g.collapsed).length;
     const activeTheme = this.store.getActiveTheme();
 
-    const showEdgeBars = this.store.isEdgeBarsEnabled();
     const bottomBarEnabled = this.store.layoutState.edgeBars.bottom;
     const bottomGroup = edgeGroups.bottom;
     const isBottomOpen = Boolean(bottomGroup && !bottomGroup.collapsed);
@@ -123,7 +122,7 @@ export class StatusBarDom {
 
       if (
         bottomBarEnabled &&
-        (showEdgeBars || Boolean(bottomGroup && bottomGroup.views.length > 0))
+        Boolean(bottomGroup && bottomGroup.views.length > 0)
       ) {
         const bottomBtn = document.createElement('button');
         bottomBtn.type = 'button';

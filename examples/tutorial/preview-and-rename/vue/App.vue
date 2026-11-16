@@ -22,7 +22,6 @@ const lastRenamed = ref('Press F2 on a focused tab or click Rename below');
         :layout="layoutSchema"
         :showTopBar="false"
         :showStatusBar="false"
-        :showEdgeBars="false"
         @rename-view="(viewId: string, newTitle: string) => (lastRenamed = `${viewId} -> ${newTitle}`)"
       />
     </div>

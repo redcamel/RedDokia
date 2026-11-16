@@ -11,7 +11,6 @@ export default function App() {
     <RedDokia
       views={viewsSchema}
       layout={layoutSchema}
-      showEdgeBars={true}
       edgeDrawerSlots={['right-top']}
     />
   );

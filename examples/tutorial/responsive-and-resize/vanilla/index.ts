@@ -12,7 +12,6 @@ const container = document.getElementById('app')!;
 export const dock = new RedDokia(container, {
   views: viewsSchema,
   layout: layoutSchema,
-  showEdgeBars: true,
   responsiveCollapse: { rightCollapseWidth: 920, leftCollapseWidth: 680 },
   onViewResize: event => {
     writeResizeStreamDom(event.viewId, event.width, event.height);

@@ -12,7 +12,6 @@ import { viewsSchema } from './viewsSchema';
   <RedDokia
     :views="viewsSchema"
     :layout="layoutSchema"
-    :showEdgeBars="true"
     :edgeDrawerSlots="['right-top']"
   />
 </template>

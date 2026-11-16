@@ -115,7 +115,6 @@
   showGroupHeaderActions={true}
   showTopBar={false}
   showStatusBar={false}
-  showEdgeBars={false}
   renderTab={customTab}
   renderGroupHeaderActions={headerActions}
   {getTabContextMenuItems}

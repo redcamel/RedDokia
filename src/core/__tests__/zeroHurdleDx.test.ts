@@ -324,23 +324,23 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     expect(afterAllClosed[0].isCenterRootGroup).toBe(true);
   });
 
-  it('collapses a single-tab edge sidebar instead of evicting its EdgeBar icon when showEdgeBars is enabled', () => {
+  it('collapses a single-tab drawer slot instead of evicting its EdgeBar icon when edgeDrawerSlots is configured', () => {
     const store = new RedDokiaStore({
-      showEdgeBars: true,
+      edgeDrawerSlots: ['right-top'],
       views: [
-        { id: 'explorer', title: 'Explorer' },
         { id: 'editor', title: 'Editor' },
+        { id: 'copilot', title: 'Copilot' },
       ],
       layout: {
-        left: ['explorer'],
         center: ['editor'],
+        right: ['copilot'],
       },
     });
 
-    store.controller.closeView('explorer');
-    const leftGroup = store.getEdgeGroups().leftTop;
-    expect(leftGroup).toBeTruthy();
-    expect(leftGroup?.views).toEqual(['explorer']);
-    expect(leftGroup?.collapsed).toBe(true);
+    store.controller.closeView('copilot');
+    const rightGroup = store.getEdgeGroups().rightTop;
+    expect(rightGroup).toBeTruthy();
+    expect(rightGroup?.views).toEqual(['copilot']);
+    expect(rightGroup?.collapsed).toBe(true);
   });
 });

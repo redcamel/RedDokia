@@ -987,8 +987,8 @@ export class GridGroupDom {
     const edgeBars = this.store.layoutState.edgeBars;
     const canRestoreCollapsedEdge = Boolean(
       edgeSlot &&
-        ((edgeSlot.startsWith('left') && (edgeBars.left || hasTopBar)) ||
-          (edgeSlot.startsWith('right') && (edgeBars.right || hasTopBar)) ||
+        (edgeSlot.startsWith('left') ||
+          edgeSlot.startsWith('right') ||
           (edgeSlot === 'bottom' &&
             (edgeBars.bottom ||
               this.store.layoutState.statusBarVisible ||

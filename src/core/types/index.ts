@@ -2589,24 +2589,6 @@ export interface RedDokiaProps {
   showTopBar?: boolean;
 
   /**
-   * Master visibility toggle for both left and right peripheral edge stripe bars (`false` by default).
-   * @ko 좌·우 외곽 엣지 스트라이프 바 전체 표시 여부 (기본값 `false`).
-   */
-  showEdgeBars?: boolean;
-
-  /**
-   * Overrides visibility of the left peripheral edge bar individually.
-   * @ko 좌측 외곽 엣지 바의 개별 표시 여부 오버라이드.
-   */
-  showLeftEdgeBar?: boolean;
-
-  /**
-   * Overrides visibility of the right peripheral edge bar individually.
-   * @ko 우측 외곽 엣지 바의 개별 표시 여부 오버라이드.
-   */
-  showRightEdgeBar?: boolean;
-
-  /**
    * Controls visibility of the bottom workbench status bar (`false` by default).
    * @ko 하단 상태 표시줄(StatusBar) 표시 여부 (기본값 `false`).
    */

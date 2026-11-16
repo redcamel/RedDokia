@@ -14,6 +14,5 @@ import { viewsSchema } from './viewsSchema';
     :layout="layoutSchema"
     :showTopBar="false"
     :showStatusBar="false"
-    :showEdgeBars="false"
   />
 </template>

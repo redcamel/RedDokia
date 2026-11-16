@@ -38,6 +38,14 @@ export class EdgeBarDom {
       ? this.store.layoutState.edgeBars.left
       : this.store.layoutState.edgeBars.right;
 
+    if (!showSide) {
+      if (this.asideEl) {
+        this.asideEl.remove();
+        this.asideEl = null;
+      }
+      return;
+    }
+
     const edgeGroups = this.store.getEdgeGroups();
     const topSlot: EdgeSlot = isLeft ? 'left-top' : 'right-top';
     const bottomSlot: EdgeSlot = isLeft ? 'left-bottom' : 'right-bottom';
@@ -45,13 +53,19 @@ export class EdgeBarDom {
     const rawBottomGroup = isLeft
       ? edgeGroups.leftBottom
       : edgeGroups.rightBottom;
+    const isTopDrawer = Boolean(
+      this.store.layoutState.edgeDrawerSlots?.[topSlot]
+    );
+    const isBottomDrawer = Boolean(
+      this.store.layoutState.edgeDrawerSlots?.[bottomSlot]
+    );
 
-    // When showEdgeBars is false, only surface collapsed edge groups (e.g. snapped shut via snap: true)
-    // so the user can restore them with one click, and hide the rail completely while expanded.
+    // Surface an edge slot in the rail only when it is collapsed or configured as a slide-over drawer,
+    // avoiding duplicate tab bars while normal tiled sidebars are expanded.
     const topGroup =
-      showSide || rawTopGroup?.collapsed ? rawTopGroup : null;
+      isTopDrawer || rawTopGroup?.collapsed ? rawTopGroup : null;
     const bottomGroup =
-      showSide || rawBottomGroup?.collapsed ? rawBottomGroup : null;
+      isBottomDrawer || rawBottomGroup?.collapsed ? rawBottomGroup : null;
 
     const hasTopViews = Boolean(topGroup && topGroup.views.length > 0);
     const hasBottomViews = Boolean(bottomGroup && bottomGroup.views.length > 0);

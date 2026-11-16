@@ -425,25 +425,6 @@ export class RedDokiaStore {
     );
   }
 
-  public isEdgeBarsEnabled(opts: RedDokiaOptions = this.options): boolean {
-    if (opts.showEdgeBars !== undefined) return opts.showEdgeBars;
-    return (
-      this.isTopBarEnabled(opts) ||
-      this.isStatusBarEnabled(opts) ||
-      Boolean(opts.responsiveCollapse) ||
-      (opts.edgeDrawerSlots !== undefined &&
-        Object.keys(normalizeEdgeDrawerSlots(opts.edgeDrawerSlots)).length > 0)
-    );
-  }
-
-  public isLeftEdgeBarEnabled(opts: RedDokiaOptions = this.options): boolean {
-    return opts.showLeftEdgeBar ?? this.isEdgeBarsEnabled(opts);
-  }
-
-  public isRightEdgeBarEnabled(opts: RedDokiaOptions = this.options): boolean {
-    return opts.showRightEdgeBar ?? this.isEdgeBarsEnabled(opts);
-  }
-
   private createInitialState(
     opts: RedDokiaOptions
   ): RedDokiaLayoutState {
@@ -451,8 +432,6 @@ export class RedDokiaStore {
       opts.storageVersion !== undefined ? String(opts.storageVersion) : '1';
     const initialEdgeDrawers = normalizeEdgeDrawerSlots(opts.edgeDrawerSlots);
     const defaultThemeId = opts.defaultThemeId || DEFAULT_THEME_ID;
-    const showLeftEdgeBar = this.isLeftEdgeBarEnabled(opts);
-    const showRightEdgeBar = this.isRightEdgeBarEnabled(opts);
     const showStatusBar = this.isStatusBarEnabled(opts);
 
     const fallbackFactory = () =>
@@ -498,8 +477,8 @@ export class RedDokiaStore {
     return {
       themeId: defaultThemeId,
       edgeBars: {
-        left: showLeftEdgeBar,
-        right: showRightEdgeBar,
+        left: true,
+        right: true,
         bottom: showStatusBar,
       },
       edgeDrawerSlots: initialEdgeDrawers,
@@ -548,20 +527,12 @@ export class RedDokiaStore {
       shouldNotify = true;
     }
 
-    if (
-      nextOptions.showEdgeBars !== prev.showEdgeBars ||
-      nextOptions.showLeftEdgeBar !== prev.showLeftEdgeBar ||
-      nextOptions.showRightEdgeBar !== prev.showRightEdgeBar ||
-      nextOptions.showStatusBar !== prev.showStatusBar
-    ) {
-      const nextLeft = this.isLeftEdgeBarEnabled(this.options);
-      const nextRight = this.isRightEdgeBarEnabled(this.options);
+    if (nextOptions.showStatusBar !== prev.showStatusBar) {
       const nextBottom = this.isStatusBarEnabled(this.options);
       this.layoutState = {
         ...this.layoutState,
         edgeBars: {
-          left: nextLeft,
-          right: nextRight,
+          ...this.layoutState.edgeBars,
           bottom: nextBottom,
         },
         statusBarVisible: nextBottom,
@@ -579,9 +550,6 @@ export class RedDokiaStore {
       nextOptions.title !== prev.title ||
       nextOptions.logoText !== prev.logoText ||
       nextOptions.showTopBar !== prev.showTopBar ||
-      nextOptions.showEdgeBars !== prev.showEdgeBars ||
-      nextOptions.showLeftEdgeBar !== prev.showLeftEdgeBar ||
-      nextOptions.showRightEdgeBar !== prev.showRightEdgeBar ||
       nextOptions.showStatusBar !== prev.showStatusBar ||
       nextOptions.showGroupHeaderActions !== prev.showGroupHeaderActions ||
       nextOptions.className !== prev.className ||
@@ -1073,19 +1041,13 @@ export class RedDokiaStore {
                 );
         } else {
           const hostGrp = findGroupOfViewInTree(prev.rootGrid, viewId);
-          const isLeftEdgeSlot =
-            hostGrp?.edgeSlot === 'left-top' ||
-            hostGrp?.edgeSlot === 'left-bottom';
-          const isRightEdgeSlot =
-            hostGrp?.edgeSlot === 'right-top' ||
-            hostGrp?.edgeSlot === 'right-bottom';
-          const isProtectedByEdgeBar =
-            (isLeftEdgeSlot && prev.edgeBars.left) ||
-            (isRightEdgeSlot && prev.edgeBars.right);
+          const isDrawerSlot = Boolean(
+            hostGrp?.edgeSlot && prev.edgeDrawerSlots?.[hostGrp.edgeSlot]
+          );
 
           if (
             hostGrp &&
-            isProtectedByEdgeBar &&
+            isDrawerSlot &&
             hostGrp.views.length === 1 &&
             hostGrp.views[0] === viewId
           ) {
@@ -1303,8 +1265,6 @@ export class RedDokiaStore {
     const initialEdgeDrawers = normalizeEdgeDrawerSlots(
       this.options.edgeDrawerSlots
     );
-    const showLeftEdgeBar = this.isLeftEdgeBarEnabled(this.options);
-    const showRightEdgeBar = this.isRightEdgeBarEnabled(this.options);
     const showStatusBar = this.isStatusBarEnabled(this.options);
 
     this.setLayoutState((prev) => {
@@ -1319,8 +1279,8 @@ export class RedDokiaStore {
       return {
         ...prev,
         edgeBars: {
-          left: showLeftEdgeBar,
-          right: showRightEdgeBar,
+          left: true,
+          right: true,
           bottom: showStatusBar,
         },
         edgeDrawerSlots: initialEdgeDrawers,

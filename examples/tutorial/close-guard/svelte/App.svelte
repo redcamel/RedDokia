@@ -42,7 +42,6 @@
     layout={layoutSchema}
     showTopBar={false}
     showStatusBar={false}
-    showEdgeBars={false}
     onBeforeCloseView={handleBeforeClose}
   />
 

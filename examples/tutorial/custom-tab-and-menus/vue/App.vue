@@ -46,7 +46,6 @@ function getTabContextMenuItems({
     :showGroupHeaderActions="true"
     :showTopBar="false"
     :showStatusBar="false"
-    :showEdgeBars="false"
     :getTabContextMenuItems="getTabContextMenuItems"
     :onDuplicateView="
       (sourceViewId: string) => ({

@@ -17,7 +17,6 @@ const rawModules = import.meta.glob<string>(
 
 const STANDARD_STEP_STATIC_PROPS: Record<string, Partial<RedDokiaProps>> = {
   'sidebars-and-drawers': {
-    showEdgeBars: true,
     edgeDrawerSlots: ['right-top'],
   },
   'persistence-and-history': {
@@ -25,7 +24,6 @@ const STANDARD_STEP_STATIC_PROPS: Record<string, Partial<RedDokiaProps>> = {
     storageVersion: 'v1',
   },
   'responsive-and-resize': {
-    showEdgeBars: true,
     responsiveCollapse: {
       rightCollapseWidth: 920,
       leftCollapseWidth: 680,
@@ -382,11 +380,10 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'EdgeBar Sidebars & Slide-Over Overlay Drawers',
     },
     summary: {
-      ko: 'showEdgeBars: true — 좌·우·하단 외곽에 VS Code 스타일의 사이드바 토글 아이콘 레일(EdgeBar)을 표시합니다.\nedgeDrawerSlots: [\'right-top\'] — 지정한 슬롯을 중앙 에디터 폭 변화 없이 부드럽게 덮는 오버레이 서랍(Slide-Over Drawer)으로 전환합니다.',
-      en: 'showEdgeBars: true — Displays peripheral EdgeBar icon rails along the left, right, and bottom edges.\nedgeDrawerSlots: [\'right-top\'] — Turns specified slots into slide-over overlay drawers without shrinking the center stage.',
+      ko: "사이드바 그룹을 접으면(`—`) 외곽 아이콘 레일(EdgeBar)이 자동으로 나타나 원클릭으로 다시 펼칠 수 있습니다.\nedgeDrawerSlots: ['right-top'] — 지정한 슬롯을 중앙 에디터 폭 변화 없이 부드럽게 덮는 오버레이 서랍(Slide-Over Drawer)으로 전환합니다.",
+      en: "Collapsing a sidebar group (`—`) automatically surfaces the peripheral EdgeBar icon rail for one-click restoration.\nedgeDrawerSlots: ['right-top'] — Turns specified slots into slide-over overlay drawers without shrinking the center stage.",
     },
     apiTags: [
-      'showEdgeBars',
       'edgeDrawerSlots',
       'toggleEdgeSlot()',
       'toggleEdgeSlotDrawer()',

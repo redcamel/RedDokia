@@ -12,7 +12,6 @@ export default function App() {
     <RedDokia
       views={viewsSchema}
       layout={layoutSchema}
-      showEdgeBars={true}
       responsiveCollapse={{ rightCollapseWidth: 920, leftCollapseWidth: 680 }}
       onViewResize={event =>
         writeResizeStreamDom(event.viewId, event.width, event.height)
