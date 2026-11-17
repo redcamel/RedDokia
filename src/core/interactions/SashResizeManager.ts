@@ -24,7 +24,6 @@ import type { RedDokiaStore } from '../RedDokiaStore';
  */
 export class SashResizeManager {
   #store: RedDokiaStore;
-  #getGridElement: () => HTMLElement | null;
   #rafId = 0;
 
   // Reusable active session state (zero per-frame heap allocation)
@@ -50,12 +49,8 @@ export class SashResizeManager {
   #boundApply1DFrame: () => void;
   #boundApply2DFrame: () => void;
 
-  constructor(
-    store: RedDokiaStore,
-    getGridElement: () => HTMLElement | null
-  ) {
+  constructor(store: RedDokiaStore) {
     this.#store = store;
-    this.#getGridElement = getGridElement;
 
     this.#boundApply1DFrame = () => {
       this.#rafId = 0;
@@ -368,20 +363,6 @@ export class SashResizeManager {
       ...prev,
       rootGrid: cloned,
     }));
-  }
-
-  public startKeyboardResizeActiveSash(geometry: SolvedGeometry): void {
-    const { sashes } = geometry;
-    if (sashes.length === 0) return;
-    const { id: firstSashId } = sashes[0];
-    this.#store.focusedSashId = firstSashId;
-    this.#store.keyboardResizingSashId = firstSashId;
-    this.#store.notify();
-    const gridEl = this.#getGridElement();
-    const sashEl = gridEl?.querySelector<HTMLElement>(
-      `[data-sash-id="${firstSashId}"]`
-    );
-    sashEl?.focus();
   }
 
   public destroy(): void {

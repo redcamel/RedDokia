@@ -91,13 +91,7 @@ export class SashLayerDom {
             this.#sashManager.handleSashDoubleClick(curSash);
           }
         });
-        el.addEventListener('focus', () => {
-          this.#store.focusedSashId = sashId;
-        });
         el.addEventListener('blur', () => {
-          if (this.#store.focusedSashId === sashId) {
-            this.#store.focusedSashId = null;
-          }
           if (this.#store.keyboardResizingSashId === sashId) {
             this.#store.keyboardResizingSashId = null;
             this.#store.notify();

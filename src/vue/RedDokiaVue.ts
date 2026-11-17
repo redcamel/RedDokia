@@ -267,19 +267,19 @@ function createRedDokiaVueComponent(
           hasRenderTopBarRight: () =>
             Boolean(slots['top-bar-right']) ||
             isVueComponentDefinition(
-              engineRef.value?.store.getActiveTopBarSpec()?.renderRight ??
+              engineRef.value?.getActiveTopBarSpec()?.renderRight ??
                 extractTopBarRenderRight(props.layout)
             ),
           hasRenderStatusBarRight: () =>
             Boolean(slots['status-bar-right']) ||
             isVueComponentDefinition(
-              engineRef.value?.store.getActiveStatusBarSpec()?.renderRight ??
+              engineRef.value?.getActiveStatusBarSpec()?.renderRight ??
                 extractStatusBarRenderRight(props.layout)
             ),
           hasRenderEmptyContents: () =>
             Boolean(slots['empty-contents']) ||
             isVueComponentDefinition(
-              engineRef.value?.store.getActiveEmptyContentsRenderer() ??
+              engineRef.value?.getActiveEmptyContentsRenderer() ??
                 extractEmptyContentsRenderer(props.layout)
             ),
           mountDynamicComponent: (comp, containerEl, ctx) => {
@@ -373,13 +373,13 @@ function createRedDokiaVueComponent(
         const engine = engineRef.value;
         if (engine) {
           const topRightSlot = slots['top-bar-right'];
-          const topRightComp = engine.store.getActiveTopBarSpec()?.renderRight;
+          const topRightComp = engine.getActiveTopBarSpec()?.renderRight;
           if (topRightSlot || isVueComponentDefinition(topRightComp)) {
             const topRightEl = engine.getCustomTopBarRightElement();
             if (topRightEl) {
               const slotProps = {
                 controller: engine.controller,
-                layoutState: engine.store.layoutState,
+                layoutState: engine.getLayoutState(),
               };
               if (topRightSlot) {
                 teleports.push(
@@ -404,13 +404,13 @@ function createRedDokiaVueComponent(
 
           const statusRightSlot = slots['status-bar-right'];
           const statusRightComp =
-            engine.store.getActiveStatusBarSpec()?.renderRight;
+            engine.getActiveStatusBarSpec()?.renderRight;
           if (statusRightSlot || isVueComponentDefinition(statusRightComp)) {
             const statusRightEl = engine.getCustomStatusBarRightElement();
             if (statusRightEl) {
               const slotProps = {
                 controller: engine.controller,
-                layoutState: engine.store.layoutState,
+                layoutState: engine.getLayoutState(),
               };
               if (statusRightSlot) {
                 teleports.push(
@@ -435,7 +435,7 @@ function createRedDokiaVueComponent(
 
           const emptyContentsSlot = slots['empty-contents'];
           const emptyContentsComp =
-            engine.store.getActiveEmptyContentsRenderer();
+            engine.getActiveEmptyContentsRenderer();
           if (
             emptyContentsSlot ||
             isVueComponentDefinition(emptyContentsComp)

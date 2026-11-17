@@ -44,9 +44,13 @@ export class DockDragManager {
   #getGridElement: () => HTMLElement | null;
   #onDragSessionChange: () => void;
 
-  public dragSession: ActiveDragSessionState | null = null;
+  #dragSession: ActiveDragSessionState | null = null;
   #hitBuffer: DockHitTarget = createDockHitTargetBuffer();
   #rafId = 0;
+
+  public get dragSession(): ActiveDragSessionState | null {
+    return this.#dragSession;
+  }
 
   #isPending = false;
   #isDragging = false;
@@ -382,7 +386,7 @@ export class DockDragManager {
       }
     }
 
-    this.dragSession = {
+    this.#dragSession = {
       mode: this.#mode,
       viewId: this.#viewId,
       sourceGroupId: this.#sourceGroupId,
@@ -411,10 +415,10 @@ export class DockDragManager {
     document.body.removeAttribute('data-reddokia-dragging');
 
     const wasDragging = this.#isDragging;
-    const session = this.dragSession;
+    const session = this.#dragSession;
     this.#isPending = false;
     this.#isDragging = false;
-    this.dragSession = null;
+    this.#dragSession = null;
     if (wasDragging) {
       this.#suppressNextClick = true;
     }

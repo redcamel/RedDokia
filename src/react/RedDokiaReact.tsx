@@ -197,17 +197,17 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         {
           hasRenderTopBarRight: () =>
             isReactSlotCallback(
-              engineRef.current?.store.getActiveTopBarSpec()?.renderRight ??
+              engineRef.current?.getActiveTopBarSpec()?.renderRight ??
                 extractTopBarRenderRight(latestPropsRef.current.layout)
             ),
           hasRenderStatusBarRight: () =>
             isReactSlotCallback(
-              engineRef.current?.store.getActiveStatusBarSpec()?.renderRight ??
+              engineRef.current?.getActiveStatusBarSpec()?.renderRight ??
                 extractStatusBarRenderRight(latestPropsRef.current.layout)
             ),
           hasRenderEmptyContents: () =>
             isReactSlotCallback(
-              engineRef.current?.store.getActiveEmptyContentsRenderer() ??
+              engineRef.current?.getActiveEmptyContentsRenderer() ??
                 extractEmptyContentsRenderer(latestPropsRef.current.layout)
             ),
           customIconBridge: (slotEl, iconValue, className) => {
@@ -311,7 +311,7 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
       }
 
       // 2. Custom TopBar Right (`topBar.renderRight`)
-      const topRightRender = engine.store.getActiveTopBarSpec()?.renderRight;
+      const topRightRender = engine.getActiveTopBarSpec()?.renderRight;
       if (isReactSlotCallback(topRightRender)) {
         const TopRightComp =
           topRightRender as React.ComponentType<RedDokiaSlotRenderProps>;
@@ -321,7 +321,7 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
             createPortal(
               <TopRightComp
                 controller={engine.controller}
-                layoutState={engine.store.layoutState}
+                layoutState={engine.getLayoutState()}
               />,
               topRightEl,
               'topbar-right'
@@ -332,7 +332,7 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
 
       // 5. Custom StatusBar Right (`statusBar.renderRight`)
       const statusRightRender =
-        engine.store.getActiveStatusBarSpec()?.renderRight;
+        engine.getActiveStatusBarSpec()?.renderRight;
       if (isReactSlotCallback(statusRightRender)) {
         const StatusRightComp =
           statusRightRender as React.ComponentType<RedDokiaSlotRenderProps>;
@@ -342,7 +342,7 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
             createPortal(
               <StatusRightComp
                 controller={engine.controller}
-                layoutState={engine.store.layoutState}
+                layoutState={engine.getLayoutState()}
               />,
               statusRightEl,
               'statusbar-right'
@@ -353,7 +353,7 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
 
       // 6. Custom Empty Contents (`renderEmptyContents` in `layout`)
       const emptyContentsRender =
-        engine.store.getActiveEmptyContentsRenderer();
+        engine.getActiveEmptyContentsRenderer();
       if (isReactSlotCallback(emptyContentsRender)) {
         const EmptyContentsComp = emptyContentsRender as React.ComponentType<{
           controller: RedDokiaController;

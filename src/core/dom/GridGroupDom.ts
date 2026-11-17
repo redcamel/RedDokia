@@ -61,8 +61,11 @@ export class GridGroupDom {
   #groupEntries: Map<string, GroupDomEntry> = new Map();
   #overflowDropdownGroupId: string | null = null;
   #iconCleanups: Array<() => void> = [];
+  #customEmptyContentsSlots: Map<string, HTMLElement> = new Map();
 
-  public customEmptyContentsSlots: Map<string, HTMLElement> = new Map();
+  public get customEmptyContentsSlots(): ReadonlyMap<string, HTMLElement> {
+    return this.#customEmptyContentsSlots;
+  }
 
   constructor(
     store: RedDokiaStore,
@@ -100,7 +103,7 @@ export class GridGroupDom {
     }
   ): void {
     this.#clearTransientCleanups();
-    this.customEmptyContentsSlots.clear();
+    this.#customEmptyContentsSlots.clear();
 
     const visibleGroupIds = new Set<string>();
     const entries = Object.entries(geometry.groupRects);
@@ -617,7 +620,7 @@ export class GridGroupDom {
           entry.emptyContentsEl.innerHTML = '';
           entry.emptyContentsEl.removeAttribute('data-default-empty');
         }
-        this.customEmptyContentsSlots.set(groupId, entry.emptyContentsEl);
+        this.#customEmptyContentsSlots.set(groupId, entry.emptyContentsEl);
       } else if (emptyContentsRenderer) {
         const { controller } = this.#store;
         if (
