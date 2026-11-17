@@ -1885,7 +1885,6 @@ export interface RedDokiaLocaleStrings {
 
   // StatusBar
   statusBarActive: string;
-  statusBarPanels: string;
 
   // Drag HUD & Toasts
   hudSwapGroups?: string;

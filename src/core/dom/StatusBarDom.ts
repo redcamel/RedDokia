@@ -99,11 +99,8 @@ export class StatusBarDom {
     const viewsMap = this.#store.getViewsMap();
     const activeViewId = this.#store.getActiveViewId();
     const activeViewSpec = activeViewId ? viewsMap.get(activeViewId) : undefined;
-    const allGroups = this.#store.getAllGroups();
-    const openGroupsCount = allGroups.filter((g) => !g.collapsed).length;
 
     const activeLabel = localeStrings.statusBarActive || 'Active';
-    const panelsLabel = localeStrings.statusBarPanels || 'Panels';
 
     if (this.#leftClusterEl) {
       this.#leftClusterEl.innerHTML = '';
@@ -122,20 +119,6 @@ export class StatusBarDom {
         activeViewSpec?.title || activeViewId || activeGroupId;
       activeInfo.appendChild(activeTitle);
       this.#leftClusterEl.appendChild(activeInfo);
-
-      const lgSep = document.createElement('span');
-      lgSep.className = 'rd-divider-v rd-statusbar__lg-sep';
-      lgSep.setAttribute('aria-hidden', 'true');
-      this.#leftClusterEl.appendChild(lgSep);
-
-      const panelsBadge = document.createElement('span');
-      panelsBadge.className = 'rd-statusbar__panels-badge';
-      const zap = createSvgIconElement('Zap', 'rd-icon-xs');
-      if (zap) panelsBadge.appendChild(zap);
-      const pTxt = document.createElement('span');
-      pTxt.textContent = `${panelsLabel.replace(/:$/, '')}: ${openGroupsCount}`;
-      panelsBadge.appendChild(pTxt);
-      this.#leftClusterEl.appendChild(panelsBadge);
 
       const { popoutWindows } = this.#store;
       if (popoutWindows.length > 0) {

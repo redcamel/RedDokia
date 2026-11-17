@@ -110,7 +110,6 @@ export const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
 
   // StatusBar
   statusBarActive: 'Active',
-  statusBarPanels: 'Panels',
 
   // Drag HUD & Toasts
   hudSwapGroups: 'SWAP GROUPS · 위치 맞바꾸기',
@@ -237,7 +236,6 @@ export const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
 
   // StatusBar
   statusBarActive: 'Active',
-  statusBarPanels: 'Panels',
 
   // Drag HUD & Toasts
   hudSwapGroups: 'SWAP GROUPS',

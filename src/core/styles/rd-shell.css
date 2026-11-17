@@ -370,30 +370,6 @@
   white-space: nowrap;
 }
 
-.rd-statusbar__panels-badge {
-  display: none;
-  align-items: center;
-  gap: 4px;
-  color: var(--rd-color-success);
-  font-weight: 600;
-  font-size: 11.5px;
-  font-variant-numeric: tabular-nums;
-}
-
-.rd-statusbar__lg-sep {
-  display: none;
-}
-
-@media (min-width: 1024px) {
-  .rd-statusbar__panels-badge {
-    display: flex;
-  }
-
-  .rd-statusbar__lg-sep {
-    display: inline-block;
-  }
-}
-
 .rd-statusbar__right {
   display: flex;
   align-items: center;
