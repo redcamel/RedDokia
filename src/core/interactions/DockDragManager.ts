@@ -5,13 +5,10 @@ import {
 import { applyTabDragEdgeAutoScroll } from '../tabScrollErgonomics';
 import {
   closeViewByIdInTree,
-  dockGroupToRootEdgeInTree,
-  dockGroupToTargetInTree,
   dockViewToEdgeSlotInTree,
   dockViewToRootEdgeInTree,
   dockViewToTargetInTree,
   reorderGroupViewInTree,
-  swapGroupsInTree,
 } from '../treeOps';
 import type { DockHitTarget, EdgeSlot } from '../types';
 import {
@@ -21,7 +18,7 @@ import {
 import { normalizeFloatingZOrders } from './floatingUtils';
 
 export interface ActiveDragSessionState {
-  mode: 'tab' | 'group' | 'edge-item';
+  mode: 'tab' | 'edge-item';
   viewId: string;
   sourceGroupId: string;
   cursorX: number;
@@ -34,9 +31,9 @@ export interface ActiveDragSessionState {
 }
 
 /**
- * Pure TypeScript 120fps tab, group, and EdgeBar item drag-and-dock session manager.
+ * Pure TypeScript 120fps tab and EdgeBar item drag-and-dock session manager.
  *
- * @ko 탭, 그룹 헤더 및 에지바 아이템의 드래그 앤 도킹 세션(6px 임계값, 자동 스크롤, 루트 외곽 도킹, Alt 플로팅 분리, Esc 취소)을 처리하는 순수 TypeScript 매니저입니다.
+ * @ko 탭 및 에지바 아이템의 드래그 앤 도킹 세션(6px 임계값, 자동 스크롤, 루트 외곽 도킹, Alt 플로팅 분리, Esc 취소)을 처리하는 순수 TypeScript 매니저입니다.
  */
 export class DockDragManager {
   #store: RedDokiaStore;
@@ -55,7 +52,7 @@ export class DockDragManager {
   #isPending = false;
   #isDragging = false;
   #suppressNextClick = false;
-  #mode: 'tab' | 'group' | 'edge-item' = 'tab';
+  #mode: 'tab' | 'edge-item' = 'tab';
   #viewId = '';
   #sourceGroupId = '';
   #startX = 0;
@@ -132,7 +129,7 @@ export class DockDragManager {
 
   public startDockDragSession(
     e: PointerEvent,
-    mode: 'tab' | 'group' | 'edge-item',
+    mode: 'tab' | 'edge-item',
     viewId: string,
     sourceGroupId: string
   ): void {
@@ -344,7 +341,6 @@ export class DockDragManager {
       this.#hitBuffer,
       this.#store.layoutState.floatingGroups || [],
       this.#sourceGroupId,
-      this.#mode === 'group',
       this.#altKey,
       this.#mode === 'edge-item'
     );
@@ -428,7 +424,7 @@ export class DockDragManager {
       return;
     }
 
-    const { hitTarget: hit, mode, viewId, sourceGroupId } = session;
+    const { hitTarget: hit, viewId, sourceGroupId } = session;
     const {
       kind,
       groupId: hitGroupId,
@@ -437,60 +433,6 @@ export class DockDragManager {
       tabInsertIndex,
       previewRect,
     } = hit;
-
-    if (mode === 'group') {
-      if (
-        (kind === 'group-zone' || kind === 'tab-bar') &&
-        hitGroupId &&
-        hitGroupId !== sourceGroupId
-      ) {
-        if (kind === 'tab-bar' || hitZone === 'center') {
-          this.#store.setLayoutState((prev) => ({
-            ...prev,
-            activeGroupId: hitGroupId,
-            rootGrid: swapGroupsInTree(
-              prev.rootGrid,
-              sourceGroupId,
-              hitGroupId
-            ),
-          }));
-        } else if (hitZone) {
-          this.#store.setLayoutState((prev) => {
-            const docked = dockGroupToTargetInTree(
-              prev.rootGrid,
-              sourceGroupId,
-              hitGroupId,
-              hitZone,
-              this.#store.getFallbackTreeFactory()
-            );
-            return {
-              ...prev,
-              activeGroupId: docked.activeGroupId,
-              rootGrid: docked.rootGrid,
-            };
-          });
-        }
-      } else if (kind === 'root-zone' && hitZone && hitZone !== 'center') {
-        const rootZone = hitZone as 'left' | 'right' | 'top' | 'bottom';
-        this.#store.setLayoutState((prev) => {
-          const docked = dockGroupToRootEdgeInTree(
-            prev.rootGrid,
-            sourceGroupId,
-            rootZone,
-            this.#store.getFallbackTreeFactory()
-          );
-          return {
-            ...prev,
-            activeGroupId: docked.activeGroupId,
-            rootGrid: docked.rootGrid,
-          };
-        });
-      } else if (kind === 'tear-off-float') {
-        this.#store.floatGroup(sourceGroupId, previewRect);
-      }
-      this.#onDragSessionChange();
-      return;
-    }
 
     // Tab or EdgeBar item drag commit
     if (kind === 'edge-slot' && edgeSlot) {

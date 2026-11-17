@@ -176,7 +176,6 @@ describe('Phase 7 Critical Architecture & Zero-Defect Audit Fixes', () => {
         out,
         floatingGroups,
         'grp_left',
-        false,
         false
       );
       expect(hitBelowHeader.kind).toBe('group-zone');
@@ -192,7 +191,6 @@ describe('Phase 7 Critical Architecture & Zero-Defect Audit Fixes', () => {
         out,
         floatingGroups,
         'grp_left',
-        false,
         false
       );
       expect(hitOnHeader.kind).toBe('tab-bar');

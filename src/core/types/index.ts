@@ -1818,7 +1818,6 @@ export type RedDokiaLocale = 'ko' | 'en';
  */
 export interface RedDokiaLocaleStrings {
   // GridGroupView & Sash
-  groupDragTooltip: string;
   pinnedTooltip: string;
   dirtyClosableTooltip: string;
   dirtyTooltip: string;
@@ -1863,7 +1862,6 @@ export interface RedDokiaLocaleStrings {
   statusBarActive: string;
 
   // Drag HUD
-  hudSwapGroups?: string;
   hudHoldAltTearOff?: string;
 }
 
@@ -2041,12 +2039,6 @@ export interface RedDokiaController {
    * @ko 현재 활성 탭을 지정한 방향의 인접 그룹으로 즉시 이동시킵니다.
    */
   moveActiveViewToAdjacentGroup: (direction: 'left' | 'right' | 'up' | 'down') => boolean;
-
-  /**
-   * Swaps the hosted tab lists and active tabs between two docked groups in place.
-   * @ko 두 도킹 그룹의 위치(보유 탭 목록 및 활성 탭)를 서로 맞바꿉니다.
-   */
-  swapGroups: (sourceGroupId: string, targetGroupId: string) => void;
 
   /**
    * Toggles the collapsed/expanded state of a docked group.

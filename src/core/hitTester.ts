@@ -103,8 +103,6 @@ function writeTearOffFloatPreview(
  * @ko @param floatingGroups - 활성 플로팅 창 그룹 목록.
  * @param sourceGroupId - Optional ID of the group from which the drag originated.
  * @ko @param sourceGroupId - 드래그가 시작된 원본 그룹 ID.
- * @param isGroupDrag - Whether an entire group header is being dragged rather than a single tab.
- * @ko @param isGroupDrag - 단일 탭이 아닌 그룹 전체 헤더 드래그 여부.
  * @param forceTearOffFloat - Whether modifier keys force immediate tear-off floating preview.
  * @ko @param forceTearOffFloat - 보조 키 입력 등으로 즉시 플로팅 분리 프리뷰를 강제할지 여부.
  * @returns Mutated `targetBuffer` describing the resolved hit target and preview bounds.
@@ -120,7 +118,6 @@ export function hitTestDockTarget(
   targetBuffer: DockHitTarget = _defaultHitBuffer,
   floatingGroups?: RedDokiaFloatingGroup[],
   sourceGroupId?: string | null,
-  isGroupDrag = false,
   forceTearOffFloat = false,
   isEdgeBarDrag = false
 ): DockHitTarget {
@@ -315,7 +312,7 @@ export function hitTestDockTarget(
   }
 
   // Select the topmost floating window by zOrder before testing underlying grid groups
-  if (!isGroupDrag && floatingGroups && floatingGroups.length > 0) {
+  if (floatingGroups && floatingGroups.length > 0) {
     let bestFg: RedDokiaFloatingGroup | null = null;
     let bestZ = -Infinity;
     let bestEffLeft = 0;

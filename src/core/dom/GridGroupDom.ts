@@ -303,30 +303,10 @@ export class GridGroupDom {
         }
       : null;
 
-    // Rebuild tab list & group drag handle + mode pills
-    const existingGrip = entry.headerEl.querySelector('.rd-group-drag-grip');
-    if (existingGrip) existingGrip.remove();
+    // Rebuild tab list & mode pills
     const existingPills = entry.headerEl.querySelectorAll('.rd-mode-pill');
     for (let i = 0; i < existingPills.length; i++) {
       existingPills[i].remove();
-    }
-
-    if (!isLocked && !isEdgeBarGroup && views.length > 0) {
-      const gripBtn = document.createElement('button');
-      gripBtn.type = 'button';
-      gripBtn.className = 'rd-group-drag-grip';
-      gripBtn.title = localeStrings.groupDragTooltip;
-      const gripSvg = createSvgIconElement('GripVertical', 'rd-group-grip-svg');
-      if (gripSvg) gripBtn.appendChild(gripSvg);
-      gripBtn.ondragstart = (e) => e.preventDefault();
-      gripBtn.addEventListener('pointerdown', (e) => {
-        e.stopPropagation();
-        const leadView = activeVid || views[0];
-        if (leadView) {
-          this.#dragManager.startDockDragSession(e, 'group', leadView, groupId);
-        }
-      });
-      entry.headerEl.insertBefore(gripBtn, entry.tabListEl);
     }
 
     if (isLocked) {

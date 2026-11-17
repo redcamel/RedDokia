@@ -35,7 +35,6 @@ import {
   reorderGroupViewInTree,
   resolveGroupIdInTree,
   scanEdgeGroups,
-  swapGroupsInTree,
   toggleEdgeSlotInTree,
   toggleNodeCollapseInTree,
 } from './treeOps';
@@ -2405,13 +2404,6 @@ export class RedDokiaStore {
           }),
           { recordHistory: false }
         );
-      },
-
-      swapGroups: (groupAId: string, groupBId: string) => {
-        this.setLayoutState((prev) => ({
-          ...prev,
-          rootGrid: swapGroupsInTree(prev.rootGrid, groupAId, groupBId),
-        }));
       },
 
       toggleGroupCollapse: (groupId: string) => {

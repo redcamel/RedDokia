@@ -233,10 +233,6 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     expect(store.getEdgeGroups().leftTopEdgeBar?.locked).toBe(true);
     store.controller.setGroupOptions('leftTopEdgeBar', { locked: false });
 
-    store.controller.swapGroups('leftTopEdgeBar', 'rightTopEdgeBar');
-    expect(store.getEdgeGroups().leftTopEdgeBar?.views).toEqual(['inspector']);
-    expect(store.getEdgeGroups().rightTopEdgeBar?.views).toEqual(['nav']);
-
     store.controller.equalizeSplit('root');
     const rootSizes = store.controller
       .getLayoutState()

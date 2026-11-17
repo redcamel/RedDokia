@@ -5,7 +5,6 @@ import {
   dockViewToTargetInTree,
   reconcileRestoredTree,
   reorderGroupViewInTree,
-  swapGroupsInTree
 } from '../treeOps';
 import type { RedDokiaLayoutSchema } from '../types';
 
@@ -77,20 +76,6 @@ describe('treeOps (Core Layout Tree Operations)', () => {
 
     const json = JSON.stringify(res.rootGrid);
     expect(json).toContain('doc2');
-  });
-
-  it('swaps two groups cleanly via swapGroupsInTree while preserving slot identity', () => {
-    const tree = createDefaultTree();
-    const swapped = swapGroupsInTree(tree, 'group-left', 'group-editor-1');
-
-    const first = swapped.children[0];
-    const second = swapped.children[1];
-    expect(first.id).toBe('group-left');
-    expect(second.id).toBe('group-editor-1');
-    if (first.type === 'group' && second.type === 'group') {
-      expect(first.views).toEqual(['pin1', 'doc1', 'doc2']);
-      expect(second.views).toEqual(['explorer']);
-    }
   });
 
   it('prunes deleted views and normalizes tree via reconcileRestoredTree', () => {

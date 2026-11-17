@@ -8,7 +8,6 @@ import {
   compileLayoutSchema,
   dockViewToRootEdgeInTree,
   dockViewToTargetInTree,
-  swapGroupsInTree,
   toggleNodeCollapseInTree
 } from '../treeOps';
 import type {
@@ -144,12 +143,8 @@ describe('stressAndInvariants', () => {
           'any',
           createDefault
         ).rootGrid;
-      } else if (actionRoll < 0.75) {
+      } else if (actionRoll < 0.8) {
         tree = closeViewByIdInTree(tree, randomView, createDefault);
-      } else if (actionRoll < 0.9 && groups.length >= 2) {
-        const gA = groups[Math.floor(nextRand() * groups.length)];
-        const gB = groups[Math.floor(nextRand() * groups.length)];
-        tree = swapGroupsInTree(tree, gA.id, gB.id);
       } else if (randomGroup) {
         tree = toggleNodeCollapseInTree(tree, randomGroup.id);
       }

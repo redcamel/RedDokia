@@ -222,17 +222,6 @@ export class FloatingLayerDom {
       this.#store.controller.toggleFloatingCollapse(winId);
     };
 
-    const existingGrip = headerEl.querySelector('.rd-floating-grip-svg');
-    if (!existingGrip) {
-      const gripSvg = createSvgIconElement(
-        'GripVertical',
-        'rd-floating-grip-svg'
-      );
-      if (gripSvg) {
-        headerEl.insertBefore(gripSvg, tabListEl);
-      }
-    }
-
     let newlyActivatedTabEl: HTMLElement | null = null;
     const activeTabIdsInWin = new Set<string>();
     for (let idx = 0; idx < views.length; idx++) {

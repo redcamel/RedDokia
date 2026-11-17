@@ -160,7 +160,6 @@ describe('Phase 8: Edge-Case Hardening, Fiber Isolation, Headerless & Locked Gro
       out,
       undefined,
       'grp_unlocked',
-      false,
       false
     );
     expect(hitLocked.kind).toBe('tear-off-float');
@@ -176,7 +175,6 @@ describe('Phase 8: Edge-Case Hardening, Fiber Isolation, Headerless & Locked Gro
       out,
       undefined,
       'grp_locked',
-      false,
       false
     );
     expect(hitUnlocked.kind).toBe('group-zone');

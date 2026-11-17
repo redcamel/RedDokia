@@ -142,7 +142,6 @@ describe('hitTester (5-Zone, Root-Zone, Floating-Group, and Tab-Bar Hit Testing)
       out,
       undefined,
       'g-left',
-      false,
       true
     );
     expect(altHit.kind).toBe('tear-off-float');
@@ -159,7 +158,6 @@ describe('hitTester (5-Zone, Root-Zone, Floating-Group, and Tab-Bar Hit Testing)
       out,
       undefined,
       'g-left',
-      false,
       false
     );
     expect(outsideHit.kind).toBe('tear-off-float');
@@ -193,7 +191,6 @@ describe('hitTester (5-Zone, Root-Zone, Floating-Group, and Tab-Bar Hit Testing)
       undefined,
       'group-left-top',
       false,
-      false,
       true
     );
     expect(hitLeftBottomEdgeBar.kind).toBe('edge-slot');
@@ -210,7 +207,6 @@ describe('hitTester (5-Zone, Root-Zone, Floating-Group, and Tab-Bar Hit Testing)
       out,
       undefined,
       'group-left-top',
-      false,
       false,
       true
     );

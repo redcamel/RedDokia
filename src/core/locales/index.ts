@@ -6,8 +6,6 @@ import type { RedDokiaLocale, RedDokiaLocaleStrings } from '../types';
  */
 export const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
   // GridGroupView & Sash
-  groupDragTooltip:
-    '드래그하여 이 그룹 전체 이동 또는 다른 그룹과 위치 맞바꾸기 (Group Drag & Swap)',
   pinnedTooltip: '고정됨 (클릭하여 고정 해제)',
   dirtyClosableTooltip: '저장되지 않은 변경사항 (클릭하여 닫기)',
   dirtyTooltip: '저장되지 않은 변경사항',
@@ -55,7 +53,6 @@ export const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
   statusBarActive: 'Active',
 
   // Drag HUD
-  hudSwapGroups: 'SWAP GROUPS · 위치 맞바꾸기',
   hudHoldAltTearOff: 'HOLD [ALT] OR DRAG OUTSIDE TO TEAR-OFF FLOAT'
 };
 
@@ -65,8 +62,6 @@ export const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
  */
 export const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
   // GridGroupView & Sash
-  groupDragTooltip:
-    'Drag to move entire group or swap with another group',
   pinnedTooltip: 'Pinned (Click to unpin)',
   dirtyClosableTooltip: 'Unsaved changes (Click to close)',
   dirtyTooltip: 'Unsaved changes',
@@ -114,7 +109,6 @@ export const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
   statusBarActive: 'Active',
 
   // Drag HUD
-  hudSwapGroups: 'SWAP GROUPS',
   hudHoldAltTearOff: 'HOLD [ALT] OR DRAG OUTSIDE TO TEAR-OFF FLOAT'
 };
 

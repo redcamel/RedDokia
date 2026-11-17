@@ -5,7 +5,6 @@ import {
   findAdjacentGroupId
 } from '../treeOps';
 import { solveLayoutGeometry } from '../geometrySolver';
-import { hitTestDockTarget } from '../hitTester';
 import { computeMagneticFloatingSnap } from '../interactions/floatingUtils';
 import type { RedDokiaFloatingGroup, RedDokiaLayoutSchema } from '../types';
 
@@ -105,58 +104,6 @@ describe('Phase 5 Deep-Tech Features', () => {
       });
       expect(geom.groupRects['secondary-group']).toBeUndefined();
       expect(geom.groupRects['center-main'].width).toBe(1000);
-    });
-
-    it('detects tear-off-float hit when dragging an entire group with forceTearOffFloat or outside stage', () => {
-      const schema: RedDokiaLayoutSchema = {
-        type: 'row',
-        id: 'root',
-        children: [
-          {
-            id: 'g1',
-            size: 100,
-            children: ['v1', 'v2'],
-            activeViewId: 'v1'
-          }
-        ]
-      };
-      const root = compileLayoutSchema(schema);
-      const geom = solveLayoutGeometry(root, {
-        top: 0,
-        left: 0,
-        width: 1000,
-        height: 600
-      });
-
-      const hitShift = hitTestDockTarget(
-        400,
-        300,
-        1000,
-        600,
-        geom.groupRects,
-        null,
-        undefined,
-        undefined,
-        'g1',
-        true,
-        true
-      );
-      expect(hitShift.kind).toBe('tear-off-float');
-
-      const hitOutside = hitTestDockTarget(
-        -40,
-        200,
-        1000,
-        600,
-        geom.groupRects,
-        null,
-        undefined,
-        undefined,
-        'g1',
-        true,
-        false
-      );
-      expect(hitOutside.kind).toBe('tear-off-float');
     });
   });
 

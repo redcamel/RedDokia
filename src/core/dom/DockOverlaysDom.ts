@@ -81,11 +81,11 @@ export class DockOverlaysDom {
       }
       const { kind, groupId, zone, edgeSlot, previewRect } = hit;
       const { top, left, width, height } = previewRect;
-      const { sourceGroupId, mode } = dragSession;
+      const { sourceGroupId } = dragSession;
       const isSelfCenterNoOp =
         kind === 'group-zone' &&
         groupId === sourceGroupId &&
-        (zone === 'center' || mode === 'group');
+        zone === 'center';
       this.#previewEl.style.top = `${top}px`;
       this.#previewEl.style.left = `${left}px`;
       this.#previewEl.style.width = `${width}px`;
@@ -125,11 +125,7 @@ export class DockOverlaysDom {
               ? `FLOAT MERGE : ${groupId}`
               : kind === 'tear-off-float'
                 ? 'DETACH FLOATING WINDOW'
-                : mode === 'group'
-                  ? zone === 'center'
-                    ? `SWAP GROUP : ${groupId}`
-                    : `GROUP SPLIT : ${zone?.toUpperCase()}`
-                  : `${groupId} : ${zone?.toUpperCase()}`;
+                : `${groupId} : ${zone?.toUpperCase()}`;
     } else if (this.#previewEl) {
       this.#previewEl.remove();
       this.#previewEl = null;
@@ -177,7 +173,7 @@ export class DockOverlaysDom {
 
     // 3. Drag ghost HUD
     if (dragSession) {
-      const { cursorX, cursorY, mode, sourceGroupId, viewId } = dragSession;
+      const { cursorX, cursorY, mode, viewId } = dragSession;
       if (!this.#ghostEl) {
         this.#ghostEl = document.createElement('div');
         this.#ghostEl.className = 'rd-drag-ghost';
@@ -188,19 +184,16 @@ export class DockOverlaysDom {
       this.#ghostEl.innerHTML = '';
 
       const iconSvg = createSvgIconElement(
-        mode === 'group' ? 'Layers' : 'AppWindow',
+        'AppWindow',
         'rd-drag-ghost-svg'
       );
       if (iconSvg) this.#ghostEl.appendChild(iconSvg);
 
       const viewsMap = this.#store.getViewsMap();
-      const { hudSwapGroups, hudHoldAltTearOff } =
+      const { hudHoldAltTearOff } =
         this.#store.getLocaleStrings();
       const titleSpan = document.createElement('span');
-      titleSpan.textContent =
-        mode === 'group'
-          ? `Group: ${sourceGroupId}`
-          : viewsMap.get(viewId)?.title || viewId;
+      titleSpan.textContent = viewsMap.get(viewId)?.title || viewId;
       this.#ghostEl.appendChild(titleSpan);
 
       if (hit && hit.kind !== 'none') {
@@ -220,13 +213,9 @@ export class DockOverlaysDom {
                 ? `→ Merge Float [${groupId}]`
                 : kind === 'tear-off-float'
                   ? '→ Float Window'
-                  : mode === 'group'
-                    ? zone === 'center' || kind === 'tab-bar'
-                      ? `⇄ ${hudSwapGroups || 'Swap Groups'} [${groupId}]`
-                      : `→ Move Group [${groupId} : ${zone?.toUpperCase()}]`
-                    : kind === 'tab-bar'
-                      ? `→ Tab #${(tabInsertIndex ?? 0) + 1}`
-                      : `→ ${groupId} [${zone?.toUpperCase()}]`;
+                  : kind === 'tab-bar'
+                    ? `→ Tab #${(tabInsertIndex ?? 0) + 1}`
+                    : `→ ${groupId} [${zone?.toUpperCase()}]`;
         this.#ghostEl.appendChild(badge);
       } else {
         const hint = document.createElement('span');
