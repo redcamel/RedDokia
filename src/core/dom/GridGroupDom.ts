@@ -303,26 +303,7 @@ export class GridGroupDom {
         }
       : null;
 
-    // Rebuild tab list & mode pills
-    const existingPills = entry.headerEl.querySelectorAll('.rd-mode-pill');
-    for (let i = 0; i < existingPills.length; i++) {
-      existingPills[i].remove();
-    }
-
-    if (isLocked) {
-      const lockedPill = document.createElement('span');
-      lockedPill.className = 'rd-mode-pill rd-mode-pill--locked';
-      lockedPill.title =
-        localeStrings.lockedGroupTooltip ||
-        '외부 탭 드롭 잠금 활성화됨 (Locked Group)';
-      const lockSvg = createSvgIconElement('Lock', 'rd-icon-xs');
-      if (lockSvg) lockedPill.appendChild(lockSvg);
-      const lockTxt = document.createElement('span');
-      lockTxt.textContent = 'LOCKED';
-      lockedPill.appendChild(lockTxt);
-      entry.headerEl.insertBefore(lockedPill, entry.tabListEl);
-    }
-
+    // Rebuild tab list
     let newlyActivatedTabEl: HTMLElement | null = null;
     const activeTabIdsInGroup = new Set<string>();
     const headerViews = isEdgeBarGroup
