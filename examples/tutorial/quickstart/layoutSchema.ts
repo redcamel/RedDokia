@@ -1,15 +1,12 @@
 import type { RedDokiaLayoutSchema } from 'reddokia';
 
 /**
- * [EN] Simplest layout: place view IDs in `leftTopEdgeBar` and `contents` arrays.
- * [KO] 가장 단순한 레이아웃 정의: `leftTopEdgeBar`(좌측)와 `contents`(중앙)에 표시할 뷰 ID를 배열로 나열합니다.
+ * [EN] Simplest workspace layout inside `contents`: place 2 panels side by side with `type: 'row'`.
+ * [KO] `contents` 영역 안에 `type: 'row'`로 2개의 패널(`explorer`, `preview`)을 나란히 배치하는 가장 단순한 레이아웃입니다.
  */
 export const layoutSchema: RedDokiaLayoutSchema = {
-  // [EN] Left sidebar panel
-  // [KO] 좌측 사이드바 영역에 배치할 탭 목록
-  leftTopEdgeBar: ['explorer'],
-
-  // [EN] Main contents workspace panel
-  // [KO] 중앙 메인 작업 영역에 배치할 탭 목록
-  contents: ['preview'],
+  contents: {
+    type: 'row',
+    children: [['explorer'], ['preview']],
+  },
 };

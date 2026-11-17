@@ -1,14 +1,14 @@
 <!--
-  [EN] Normal tool panel in `leftTopEdgeBar` that collapses automatically when its last tab is closed.
-  [KO] 마지막 탭을 닫으면 `leftTopEdgeBar` 그룹이 자동으로 접히는 일반 도구 패널입니다.
+  [EN] Normal group in `contents` (`{ children: ['scratchpad'], size: 220 }`) that is removed from the grid when its last tab is closed.
+  [KO] 마지막 탭을 닫으면 그리드에서 자동으로 제거되는 일반 그룹(`{ children: ['scratchpad'], size: 220 }`)입니다.
 -->
 <div style="padding: 20px">
   <h3>Scratchpad</h3>
   <ul>
-    <li>Standard <code>leftTopEdgeBar</code> sidebar group</li>
+    <li>Standard group without <code>contentsStage: true</code></li>
     <li>
-      Click the tab close (<code>×</code>) button to collapse this group so the
-      contents stage expands
+      Click the tab close (<code>×</code>) button to remove this group so the
+      adjacent panels expand
     </li>
   </ul>
 </div>

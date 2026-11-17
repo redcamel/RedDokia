@@ -4,11 +4,8 @@ export default function ConsolePanel() {
       <h3>Console</h3>
       <ul>
         <li>
-          Slot: <code>bottomLeftEdgeBar</code>
-        </li>
-        <li>
           Grouped with <code>Problems</code> inside{' '}
-          <code>{`bottomLeftEdgeBar: { views: ['console', 'problems'], activeViewId: 'problems' }`}</code>
+          <code>{`{ children: ['console', 'problems'], activeViewId: 'problems' }`}</code>
         </li>
       </ul>
     </div>

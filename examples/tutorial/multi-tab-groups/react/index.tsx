@@ -3,8 +3,8 @@ import { layoutSchema } from '../layoutSchema';
 import { viewsSchema } from './viewsSchema';
 
 /**
- * [EN] Standard 4-Zone IDE Layout (`left`, `center`, `right`, `bottom`) with Multi-Tab Groups.
- * [KO] 멀티 탭 그룹(`views` 배열, `activeViewId`) 및 표준 4영역(`left`, `center`, `right`, `bottom`) 배치 예제입니다.
+ * [EN] Multi-Tab Groups inside `contents` (`children` array, `activeViewId`, `icon`, `closable`).
+ * [KO] `contents` 내부 멀티 탭 그룹(`children` 배열, `activeViewId`, `icon`, `closable`) 구성 예제입니다.
  */
 export default function App() {
   return (

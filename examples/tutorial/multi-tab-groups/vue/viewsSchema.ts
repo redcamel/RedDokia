@@ -2,7 +2,6 @@ import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
 import ExplorerPanel from './ExplorerPanel.vue';
 import EditorAPanel from './EditorAPanel.vue';
 import EditorBPanel from './EditorBPanel.vue';
-import InspectorPanel from './InspectorPanel.vue';
 import ConsolePanel from './ConsolePanel.vue';
 import ProblemsPanel from './ProblemsPanel.vue';
 
@@ -29,12 +28,6 @@ export const viewsSchema: RedDokiaViewSchema[] = [
     title: 'Editor B',
     icon: RedDokiaIcons.Sparkles,
     component: EditorBPanel,
-  },
-  {
-    id: 'inspector',
-    title: 'Inspector',
-    icon: RedDokiaIcons.Sliders,
-    component: InspectorPanel,
   },
   {
     id: 'console',

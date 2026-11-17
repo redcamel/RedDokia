@@ -208,7 +208,7 @@ export const CURRICULUM_TRACKS: CurriculumTrackMeta[] = [
 
 const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
   // ============================================================================
-  // Track 1 · Core Layout & Size Constraints (Steps 01–04)
+  // Track 1 · Core Layout & Size Constraints (Steps 01–05)
   // ============================================================================
   {
     id: 'quickstart',
@@ -223,10 +223,10 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Hello World — Your First Workspace',
     },
     summary: {
-      ko: '일반 컴포넌트 2개를 views 배열에 등록하고 { leftTopEdgeBar, contents } 슬롯으로 배치하는 가장 단순한 Hello World 예제입니다.\n탭 헤더를 드래그해 위치를 바꾸거나 경계선을 움직여 크기를 조절해 보세요.',
-      en: 'Register 2 plain components in views and place them in { leftTopEdgeBar, contents } with zero boilerplate.\nDrag tab headers to rearrange or drag the divider to resize.',
+      ko: "일반 컴포넌트 2개를 views 배열에 등록하고 contents: { type: 'row', children: [['explorer'], ['preview']] }로 나란히 배치하는 가장 단순한 Hello World 예제입니다.\n탭 헤더를 드래그해 위치를 바꾸거나 경계선을 움직여 크기를 조절해 보세요.",
+      en: "Register 2 plain components in views and place them side by side inside contents ({ type: 'row', children: [['explorer'], ['preview']] }) with zero boilerplate.\nDrag tab headers to rearrange or drag the divider to resize.",
     },
-    apiTags: ['RedDokia', 'views', '{ leftTopEdgeBar, contents }'],
+    apiTags: ['RedDokia', 'views', 'contents', "type: 'row'"],
     keywords: [
       'quickstart',
       'hello',
@@ -243,19 +243,19 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     folderPath: 'examples/tutorial/multi-tab-groups',
     trackId: 'track1',
     stepBadge: 'STEP 02',
-    shortTitle: 'Multi-Tab Groups & 4-Zone Layout',
+    shortTitle: 'Multi-Tab Groups & Group Options',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '멀티 탭 그룹 & 표준 4영역 배치 — views 배열 · activeViewId · icon · closable',
-      en: 'Multi-Tab Groups & Standard 4-Zone Layout — views Array, activeViewId, icon & closable',
+      ko: '멀티 탭 그룹 & 그룹 객체 설정 — children 배열 · activeViewId · icon · closable',
+      en: 'Multi-Tab Groups & Group Object Config — children Array, activeViewId, icon & closable',
     },
     summary: {
-      ko: "{ leftTopEdgeBar, contents: ['editor-a', 'editor-b'], rightTopEdgeBar, bottomLeftEdgeBar }으로 표준 4영역 IDE 레이아웃과 멀티 탭 그룹을 구성합니다.\nactiveViewId 옵션으로 초기 활성 탭을 지정하고, RedDokiaIcons 상수 및 closable: false로 탭 아이콘과 닫기 방지 옵션을 설정합니다.",
-      en: "Configure a standard 4-zone IDE layout ({ leftTopEdgeBar, contents, rightTopEdgeBar, bottomLeftEdgeBar }) and stack multiple tabs per group.\nSpecify the initial active tab via activeViewId, and configure built-in tab icons (RedDokiaIcons) and non-closable panels (closable: false).",
+      ko: "contents 내부에서 배열 축약형(['editor-a', 'editor-b'])과 상세 그룹 객체({ children: ['console', 'problems'], activeViewId: 'problems' })로 멀티 탭 그룹을 구성합니다.\nactiveViewId로 초기 활성 탭을 지정하고, RedDokiaIcons 상수 및 closable: false로 탭 아이콘과 닫기 방지 옵션을 설정합니다.",
+      en: "Stack multiple tabs in a group inside contents using array shorthand (['editor-a', 'editor-b']) or a group object ({ children: ['console', 'problems'], activeViewId: 'problems' }).\nSpecify the initial active tab via activeViewId, and configure built-in tab icons (RedDokiaIcons) and non-closable panels (closable: false).",
     },
     apiTags: [
-      "contents: ['a', 'b']",
-      '{ views, activeViewId }',
+      "['editor-a', 'editor-b']",
+      '{ children, activeViewId }',
       'RedDokiaIcons',
       'closable: false',
     ],
@@ -264,13 +264,12 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       'tabs',
       'group',
       'active',
-      'bottom',
+      'children',
       'icon',
       'closable',
       '멀티탭',
       '그룹',
       '아이콘',
-      '하단',
     ],
   },
   {
@@ -278,16 +277,16 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     category: 'tutorial',
     folderPath: 'examples/tutorial/split-grid',
     trackId: 'track1',
-    stepBadge: 'STEP 02',
-    shortTitle: '2×2 Split Grid & Center (+) Resize',
+    stepBadge: 'STEP 03',
+    shortTitle: '2×2 Split Grid & Nested Splits',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '다중 분할 그리드 — 상·하 분할과 정중앙 십자(+) 동시 리사이즈',
-      en: 'Multi-Split Grid — 2×2 Layout & Center (+) 4-Way Resize',
+      ko: '다중 중첩 분할 그리드 — row(수평 분할) · col(수직 분할) 중첩과 균등 분할',
+      en: 'Nested Split Grid — Combining row & col Splits with 50:50 Equalize',
     },
     summary: {
-      ko: "contents 내부에 { type: 'col', children: [...] }(수직 분할)과 { type: 'row', children: [...] }(수평 분할) 중첩 분할을 선언해 다중 분할 그리드를 구성합니다.\n각 구분선을 드래그해 비율을 조절하거나, 구분선 더블클릭으로 50:50 균등 분할합니다.",
-      en: "Declare { type: 'col', children: [...] } (vertical split) and { type: 'row', children: [...] } (horizontal split) inside contents to form a multi-split grid.\nDrag any divider to resize or double-click any divider to equalize 50:50.",
+      ko: "contents 내부에 { type: 'col', children: [...] }(수직 분할)과 { type: 'row', children: [...] }(수평 분할)을 중첩 선언해 다중 분할 그리드를 구성합니다.\n각 구분선을 드래그해 비율을 조절하거나, 구분선 더블클릭으로 50:50 균등 분할합니다.",
+      en: "Nest { type: 'col', children: [...] } (vertical split) and { type: 'row', children: [...] } (horizontal split) inside contents to form a multi-split grid.\nDrag any divider to resize or double-click any divider to equalize 50:50.",
     },
     apiTags: ["type: 'col'", "type: 'row'", 'children', 'contents'],
     keywords: [
@@ -307,7 +306,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     category: 'tutorial',
     folderPath: 'examples/tutorial/size-constraints',
     trackId: 'track1',
-    stepBadge: 'STEP 03',
+    stepBadge: 'STEP 04',
     shortTitle: 'Fixed Width, Min/Max & Snap',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -315,8 +314,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Size Constraints — Fixed Width, Min/Max Bounds & Snap Collapse',
     },
     summary: {
-      ko: 'fixed: true — 브라우저 창 크기가 바뀌어도 좌측 사이드바의 픽셀 폭(220px)을 고정합니다.\nminSize / maxSize — 드래그 리사이즈 허용 범위를 제한하며, snap: true 설정 시 최소 폭의 절반 이하로 밀면 자동으로 접힙니다.',
-      en: 'fixed: true — Locks sidebar pixel width (220px) when the browser window resizes.\nminSize / maxSize & snap: true — Clamps drag resize bounds and snaps shut when dragged past half of minSize.',
+      ko: 'contents 내부의 각 분할 그룹에 크기 제약 옵션을 부여합니다.\nfixed: true로 창 리사이즈 시 픽셀 폭(220px)을 고정하고, minSize / maxSize로 드래그 범위를 제한하며, snap: true로 최소 폭 절반 이하로 밀면 자동으로 접히게 설정합니다.',
+      en: 'Configure size constraints on split groups inside contents.\nLock pixel width (220px) on window resize via fixed: true, clamp drag resize bounds via minSize / maxSize, and snap shut when dragged past half of minSize via snap: true.',
     },
     apiTags: ['size', 'minSize / maxSize', 'fixed: true', 'snap: true'],
     keywords: [
@@ -335,20 +334,26 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     category: 'tutorial',
     folderPath: 'examples/tutorial/center-and-kiosk',
     trackId: 'track1',
-    stepBadge: 'STEP 04',
+    stepBadge: 'STEP 05',
     shortTitle: 'Empty Contents & Headerless Kiosk',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '그룹 보호 옵션 — 빈 에디터 화면(renderEmptyContents) & 헤더리스 잠금 패널',
-      en: 'Protected Groups — Empty Contents Screen & Headerless Locked Kiosk',
+      ko: '그룹 보호 옵션 — 메인 스테이지 보호(contentsStage · renderEmptyContents) & 헤더리스 잠금 패널',
+      en: 'Protected Groups — Protected Contents Stage (contentsStage · renderEmptyContents) & Headerless Locked Kiosk',
     },
     summary: {
-      ko: 'renderEmptyContents — 일반 사이드바와 달리 중앙(contents) 영역은 모든 문서 탭을 닫아도 사라지지 않고 커스텀 시작 화면을 표시합니다.\nshowHeader: false & locked: true — 탭 바를 숨기고 외부 탭 병합·분할 드롭을 차단하여 고정 프리뷰/캔버스 영역을 보호합니다.',
-      en: 'renderEmptyContents — Keeps the contents stage open with a custom welcome screen when all document tabs are closed.\nshowHeader: false & locked: true — Hides the tab bar and blocks external tab drops/splits.',
+      ko: 'contentsStage: true & renderEmptyContents — 탭을 모두 닫으면 사라지는 일반 그룹과 달리, 메인 작업 영역은 모든 문서 탭을 닫아도 유지되며 커스텀 시작 화면을 표시합니다.\nshowHeader: false & locked: true — 탭 바를 숨기고 외부 탭 병합·분할 드롭을 차단하여 고정 프리뷰/캔버스 영역을 보호합니다.',
+      en: 'contentsStage: true & renderEmptyContents — Unlike normal groups that disappear when their last tab closes, the protected main stage stays open with a custom welcome screen.\nshowHeader: false & locked: true — Hides the tab bar and blocks external tab drops/splits.',
     },
-    apiTags: ['renderEmptyContents', 'showHeader: false', 'locked: true'],
+    apiTags: [
+      'contentsStage: true',
+      'renderEmptyContents',
+      'showHeader: false',
+      'locked: true',
+    ],
     keywords: [
       'contents',
+      'contentsstage',
       'empty',
       'welcome',
       'headerless',
