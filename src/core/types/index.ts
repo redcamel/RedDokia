@@ -1778,48 +1778,6 @@ export interface RedDokiaCommandItem {
 }
 
 /**
- * Named workspace layout preset selectable from the TopBar Layout menu or Command Palette.
- * @ko 상단 Layout 메뉴 또는 커맨드 팔레트에서 즉시 전환할 수 있는 워크스페이스 레이아웃 프리셋입니다.
- */
-export interface RedDokiaLayoutPreset {
-  /**
-   * Unique preset identifier.
-   * @ko 프리셋 고유 식별자.
-   */
-  id: string;
-
-  /**
-   * Display name of the preset shown in menus.
-   * @ko 메뉴 및 팔레트에 표시되는 프리셋 이름.
-   */
-  label: string;
-
-  /**
-   * Optional short description or subtitle explaining the preset layout.
-   * @ko 프리셋 구성을 설명하는 선택적 보조 설명 문구.
-   */
-  description?: string;
-
-  /**
-   * Optional leading icon for the preset menu item.
-   * @ko 프리셋 메뉴 항목에 표시할 선택적 아이콘.
-   */
-  icon?: RedDokiaIconValue;
-
-  /**
-   * Optional theme ID automatically applied when this preset is selected.
-   * @ko 프리셋 선택 시 함께 적용할 선택적 테마 ID.
-   */
-  themeId?: string;
-
-  /**
-   * Declarative layout schema or factory function applied when this preset is selected.
-   * @ko 프리셋 선택 시 적용할 정적 레이아웃 스키마 또는 동적 생성 팩토리 함수.
-   */
-  layout: RedDokiaLayoutSchema | (() => RedDokiaLayoutSchema);
-}
-
-/**
  * Built-in locale code supported by RedDokia (`'ko'` for Korean, `'en'` for English).
  * @ko RedDokia가 기본 지원하는 UI 언어 로케일 코드입니다 (`'ko'`: 한국어, `'en'`: 영어).
  */
@@ -1904,7 +1862,6 @@ export interface RedDokiaLocaleStrings {
   cmdExportLayoutJson?: string;
   cmdOpenViewPrefix?: string;
   cmdThemePrefix?: string;
-  cmdPresetPrefix?: string;
   cmdFocusLeftGroup?: string;
   cmdFocusRightGroup?: string;
   cmdFocusUpGroup?: string;
@@ -1935,7 +1892,6 @@ export interface RedDokiaLocaleStrings {
   hudHoldAltTearOff?: string;
   toastLayoutReset: string;
   toastGroupSwapped: string;
-  toastPresetApplied?: string;
   toastLayoutJsonCopied?: string;
   toastGroupMovedRootEdge?: string;
   toastGroupMovedSplit?: string;
@@ -2286,10 +2242,10 @@ export interface RedDokiaController {
   focusNextGroup: (reverse?: boolean) => void;
 
   /**
-   * Applies a registered layout preset by `presetId`.
-   * @ko 등록된 레이아웃 프리셋(`presets`) 중 `presetId`에 해당하는 레이아웃을 즉시 적용합니다.
+   * Switches the active workbench layout to the given declarative `layout` schema.
+   * @ko 현재 워크벤치 레이아웃을 지정한 `layout` 스키마로 즉시 전환합니다.
    */
-  applyPreset: (presetId: string) => void;
+  setLayout: (layout: RedDokiaLayoutSchema) => void;
 }
 
 /**
@@ -2747,12 +2703,6 @@ export interface RedDokiaProps {
    * @ko 커맨드 팔레트(`Ctrl/Cmd+K`)에 추가 등록할 사용자 정의 명령어 목록.
    */
   commands?: RedDokiaCommandItem[];
-
-  /**
-   * Switchable workspace layout presets exposed in the TopBar Layout menu and Command Palette.
-   * @ko 상단 Layout 메뉴 및 커맨드 팔레트에서 선택 가능한 레이아웃 프리셋 목록.
-   */
-  presets?: RedDokiaLayoutPreset[];
 
   /**
    * Fired whenever the workbench layout state changes.

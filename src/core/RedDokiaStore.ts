@@ -346,7 +346,7 @@ export class RedDokiaStore {
   public everMountedViewIds: Set<string> = new Set();
   public dynamicRegisteredSpecs: Map<string, RedDokiaViewSchema> = new Map();
   public localeOverride: RedDokiaLocale | null = null;
-  public activePresetId: string | null = null;
+  public activeLayoutSchema: RedDokiaLayoutSchema | null = null;
   public containerSize: { width: number; height: number } = {
     width: 1280,
     height: 800,
@@ -412,17 +412,15 @@ export class RedDokiaStore {
   public getActiveTopBarSpec(
     opts: RedDokiaOptions = this.options
   ): RedDokiaTopBarSchema | null {
-    if (this.activePresetId && opts.presets) {
-      const p = opts.presets.find((item) => item.id === this.activePresetId);
-      if (p) {
-        const pSchema =
-          typeof p.layout === 'function' ? p.layout() : p.layout;
-        if (pSchema && typeof pSchema === 'object' && 'topBar' in pSchema) {
-          const tb = (pSchema as RedDokiaZoneLayoutShorthand).topBar;
-          if (!tb) return null;
-          return tb === true ? {} : tb;
-        }
-      }
+    const activeSchema = this.activeLayoutSchema;
+    if (
+      activeSchema &&
+      typeof activeSchema === 'object' &&
+      'topBar' in activeSchema
+    ) {
+      const tb = (activeSchema as RedDokiaZoneLayoutShorthand).topBar;
+      if (!tb) return null;
+      return tb === true ? {} : tb;
     }
     const baseSchema = opts.layout;
     if (
@@ -440,17 +438,15 @@ export class RedDokiaStore {
   public getActiveStatusBarSpec(
     opts: RedDokiaOptions = this.options
   ): RedDokiaStatusBarSchema | null {
-    if (this.activePresetId && opts.presets) {
-      const p = opts.presets.find((item) => item.id === this.activePresetId);
-      if (p) {
-        const pSchema =
-          typeof p.layout === 'function' ? p.layout() : p.layout;
-        if (pSchema && typeof pSchema === 'object' && 'statusBar' in pSchema) {
-          const sb = (pSchema as RedDokiaZoneLayoutShorthand).statusBar;
-          if (!sb) return null;
-          return sb === true ? {} : sb;
-        }
-      }
+    const activeSchema = this.activeLayoutSchema;
+    if (
+      activeSchema &&
+      typeof activeSchema === 'object' &&
+      'statusBar' in activeSchema
+    ) {
+      const sb = (activeSchema as RedDokiaZoneLayoutShorthand).statusBar;
+      if (!sb) return null;
+      return sb === true ? {} : sb;
     }
     const baseSchema = opts.layout;
     if (
@@ -635,7 +631,6 @@ export class RedDokiaStore {
       nextOptions.showGroupHeaderActions !== prev.showGroupHeaderActions ||
       nextOptions.className !== prev.className ||
       nextOptions.style !== prev.style ||
-      nextOptions.presets !== prev.presets ||
       nextOptions.commands !== prev.commands ||
       nextOptions.renderTab !== prev.renderTab ||
       nextOptions.renderGroupHeaderActions !== prev.renderGroupHeaderActions ||
@@ -1368,6 +1363,7 @@ export class RedDokiaStore {
 
   public resetLayout(): void {
     const localeStrings = this.getLocaleStrings();
+    this.activeLayoutSchema = null;
 
     this.setLayoutState((prev) => {
       const rootGrid = resolveInitialLayoutTree(
@@ -1400,21 +1396,15 @@ export class RedDokiaStore {
     });
     this.setPopoutWindows([]);
     this.drawerSizeOverrides = {};
-    this.activePresetId = null;
     this.triggerToast(localeStrings.toastLayoutReset);
   }
 
-  public applyPreset(presetId: string): void {
-    const preset = this.options.presets?.find((p) => p.id === presetId);
-    if (!preset) return;
-    const schema =
-      typeof preset.layout === 'function' ? preset.layout() : preset.layout;
+  public setLayout(schema: RedDokiaLayoutSchema): void {
     if (!schema) return;
-    const localeStrings = this.getLocaleStrings();
-    this.activePresetId = presetId;
+    this.activeLayoutSchema = schema;
     this.setLayoutState((prev) => {
       const rootGrid = compileLayoutSchema(schema);
-      const presetEdgeDrawers = extractEdgeDrawerSlotsFromTree(rootGrid);
+      const nextEdgeDrawers = extractEdgeDrawerSlotsFromTree(rootGrid);
       const showLeftEdgeBar = this.isLeftEdgeBarEnabled(rootGrid);
       const showRightEdgeBar = this.isRightEdgeBarEnabled(rootGrid);
       const showStatusBar = this.isStatusBarEnabled(this.options);
@@ -1423,12 +1413,11 @@ export class RedDokiaStore {
         all.find((g) => g.isContentsRootGroup || g.role === 'document') || all[0];
       return {
         ...prev,
-        themeId: preset.themeId || prev.themeId,
         edgeBars: {
           left: showLeftEdgeBar,
           right: showRightEdgeBar,
         },
-        edgeDrawerSlots: presetEdgeDrawers,
+        edgeDrawerSlots: nextEdgeDrawers,
         statusBarVisible: showStatusBar,
         activeGroupId: contents?.id || prev.activeGroupId,
         maximizedGroupId: null,
@@ -1436,9 +1425,6 @@ export class RedDokiaStore {
         floatingGroups: [],
       };
     });
-    this.triggerToast(
-      `${localeStrings.toastPresetApplied || '프리셋 적용:'} ${preset.label}`
-    );
   }
 
   public commitTabRename(): void {
@@ -2731,8 +2717,8 @@ export class RedDokiaStore {
         this.resetLayout();
       },
 
-      applyPreset: (presetId: string) => {
-        this.applyPreset(presetId);
+      setLayout: (layout: RedDokiaLayoutSchema) => {
+        this.setLayout(layout);
       },
 
       setTheme: (themeId: string) => {

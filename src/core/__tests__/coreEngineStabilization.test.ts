@@ -154,16 +154,6 @@ describe('Stage 1: Single Core Engine Stabilization (C-01 ~ C-05)', () => {
     const store = new RedDokiaStore({
       locale: 'en',
       views: [{ id: 'v1', title: 'Main View', icon: 'Box' }],
-      presets: [
-        {
-          id: 'default',
-          label: 'Default Workspace',
-          layout: {
-            type: 'row',
-            children: [{ id: 'g1', children: ['v1'] }],
-          },
-        },
-      ],
     });
 
     const enCommands = buildWorkbenchCommands(store, () => {});

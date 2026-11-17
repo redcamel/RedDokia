@@ -6,7 +6,11 @@ import { RedDokiaIcons, RedDokia,
   type RedDokiaProps,
   type RedDokiaViewSchema,
 } from 'reddokia/react';
-import { presets } from '../../tutorial/presets-and-commands/layoutSchema';
+import {
+  debugLayoutSchema,
+  focusLayoutSchema,
+  layoutSchema as codingLayoutSchema,
+} from '../../tutorial/presets-and-commands/layoutSchema';
 import { writeResizeStreamDom as writeReactResizeStreamDom } from '../../tutorial/responsive-and-resize/react/ResizeStreamPanel';
 import { writeResizeStreamDom as writeVanillaResizeStreamDom } from '../../tutorial/responsive-and-resize/vanilla/ResizeStreamPanel';
 import type { PlaygroundFramework } from '../components/CodeInspectorDrawer';
@@ -215,13 +219,40 @@ export function createStandardStepStageHost(
     const presetsStepCommands = useMemo<RedDokiaCommandItem[]>(
       () => [
         {
+          id: 'cmd-layout-coding',
+          label: 'Layout: Coding Workspace',
+          category: 'Layout',
+          icon: RedDokiaIcons.Layout,
+          action: (ctrl) => {
+            ctrl.setLayout(codingLayoutSchema);
+          },
+        },
+        {
+          id: 'cmd-layout-debug',
+          label: 'Layout: Debug Triage (50/50 Stack)',
+          category: 'Layout',
+          icon: RedDokiaIcons.Layout,
+          action: (ctrl) => {
+            ctrl.setLayout(debugLayoutSchema);
+          },
+        },
+        {
+          id: 'cmd-layout-focus',
+          label: 'Layout: Deep Focus Mode',
+          category: 'Layout',
+          icon: RedDokiaIcons.Layout,
+          action: (ctrl) => {
+            ctrl.setLayout(focusLayoutSchema);
+          },
+        },
+        {
           id: 'cmd-run-profiler',
           label: 'Run Frame Profiler Capture',
           category: 'Diagnostics',
           shortcut: 'Alt+P',
           icon: RedDokiaIcons.Zap,
-          action: () => {
-            controllerRef.current?.openView('debugger');
+          action: (ctrl) => {
+            ctrl.openView('debugger');
           },
         },
         {
@@ -229,8 +260,8 @@ export function createStandardStepStageHost(
           label: 'Focus Build Console',
           category: 'Build',
           icon: RedDokiaIcons.Terminal,
-          action: () => {
-            controllerRef.current?.openView('console');
+          action: (ctrl) => {
+            ctrl.openView('console');
           },
         },
       ],
@@ -257,7 +288,6 @@ export function createStandardStepStageHost(
       }
       if (stepDirName === 'presets-and-commands') {
         return {
-          presets,
           commands: presetsStepCommands,
         };
       }
@@ -449,7 +479,6 @@ export function createStandardStepStageHost(
           </div>
         );
       } else if (stepDirName === 'presets-and-commands') {
-        extraReactProps.presets = presets;
         extraReactProps.commands = presetsStepCommands;
       } else if (stepDirName === 'preview-and-rename') {
         extraReactProps.onRenameView = (viewId, newTitle) => {

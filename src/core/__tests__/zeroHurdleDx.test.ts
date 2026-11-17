@@ -522,4 +522,34 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
       renderRight: renderStatusRight,
     });
   });
+
+  it('switches workspace layouts directly via controller.setLayout(layoutSchema) and resets back to initial layout (SPEC 154)', () => {
+    const store = new RedDokiaStore({
+      views: [{ id: 'editor' }, { id: 'debugger' }, { id: 'console' }],
+      layout: {
+        contents: ['editor'],
+        rightTopEdgeBar: ['debugger'],
+        bottomLeftEdgeBar: ['console'],
+      },
+    });
+
+    expect(store.getEdgeGroups().rightTopEdgeBar?.views).toEqual(['debugger']);
+    expect(store.getEdgeGroups().leftTopEdgeBar).toBeNull();
+
+    // Switch layout at runtime via setLayout
+    store.controller.setLayout({
+      leftTopEdgeBar: { children: ['debugger'], size: 380 },
+      contents: ['editor'],
+      bottomLeftEdgeBar: ['console'],
+    });
+
+    expect(store.getEdgeGroups().leftTopEdgeBar?.views).toEqual(['debugger']);
+    expect(store.getEdgeGroups().leftTopEdgeBar?.size).toBe(380);
+    expect(store.getEdgeGroups().rightTopEdgeBar).toBeNull();
+
+    // Reset layout restores initial layout
+    store.controller.resetLayout();
+    expect(store.getEdgeGroups().rightTopEdgeBar?.views).toEqual(['debugger']);
+    expect(store.getEdgeGroups().leftTopEdgeBar).toBeNull();
+  });
 });

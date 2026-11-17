@@ -32,7 +32,6 @@ export type {
   RedDokiaIconValue,
   RedDokiaInstance,
   RedDokiaLayoutNodeSchema,
-  RedDokiaLayoutPreset,
   RedDokiaLayoutSchema,
   RedDokiaLayoutState,
   RedDokiaLocale,

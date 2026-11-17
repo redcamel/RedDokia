@@ -1,8 +1,13 @@
 import type { RedDokiaViewRenderProps } from 'reddokia';
+import {
+  debugLayoutSchema,
+  focusLayoutSchema,
+  layoutSchema,
+} from '../layoutSchema';
 
 /**
- * [EN] Main code editor panel ('editor') demonstrating preset switching via `applyPreset()` and the Command Palette (`Ctrl+K`).
- * [KO] `applyPreset()`으로 레이아웃 프리셋을 전환하고 커맨드 팔레트(`Ctrl+K`)를 여는 메인 코드 에디터 패널입니다.
+ * [EN] Main code editor panel ('editor') demonstrating layout switching via `setLayout()` and the Command Palette (`Ctrl+K`).
+ * [KO] `setLayout()`으로 레이아웃 스키마를 즉시 전환하고 커맨드 팔레트(`Ctrl+K`)를 여는 메인 코드 에디터 패널입니다.
  */
 export default function EditorPanel({
   width,
@@ -16,8 +21,8 @@ export default function EditorPanel({
       </h3>
       <ul>
         <li>
-          Switch workspace presets (<code>Coding</code>, <code>Debug (50/50)</code>,{' '}
-          <code>Deep Focus</code>) via <code>applyPreset()</code> or{' '}
+          Switch workspace layouts (<code>Coding</code>, <code>Debug (50/50)</code>,{' '}
+          <code>Deep Focus</code>) via <code>setLayout()</code> or{' '}
           <code>Ctrl+K</code>
         </li>
         <li>
@@ -28,21 +33,21 @@ export default function EditorPanel({
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <button
           type="button"
-          onClick={() => controller.applyPreset('preset-coding')}
+          onClick={() => controller.setLayout(layoutSchema)}
         >
-          Preset: Coding
+          Layout: Coding
         </button>
         <button
           type="button"
-          onClick={() => controller.applyPreset('preset-debug')}
+          onClick={() => controller.setLayout(debugLayoutSchema)}
         >
-          Preset: Debug (50/50)
+          Layout: Debug (50/50)
         </button>
         <button
           type="button"
-          onClick={() => controller.applyPreset('preset-focus')}
+          onClick={() => controller.setLayout(focusLayoutSchema)}
         >
-          Preset: Deep Focus
+          Layout: Deep Focus
         </button>
         <button type="button" onClick={() => controller.openCommandPalette()}>
           Command Palette (Ctrl+K)

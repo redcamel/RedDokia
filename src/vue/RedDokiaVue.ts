@@ -145,7 +145,6 @@ const VUE_PROP_KEYS = [
   'showGroupHeaderActions',
   'enableShortcuts',
   'commands',
-  'presets',
   'responsiveCollapse',
   'className',
   'style',

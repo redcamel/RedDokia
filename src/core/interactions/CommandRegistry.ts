@@ -11,7 +11,7 @@ export function buildWorkbenchCommands(
   onStartKeyboardResizeSash: () => void
 ): RedDokiaCommandItem[] {
   const { options, controller, commandQuery } = store;
-  const { presets, commands } = options;
+  const { commands } = options;
   const localeStrings = store.getLocaleStrings();
   const views = store.getNormalizedViewsList();
   const themes = store.getThemes();
@@ -244,13 +244,6 @@ export function buildWorkbenchCommands(
       category: 'Theme',
       icon: 'Palette',
       action: () => controller.setTheme(id),
-    })),
-    ...(presets || []).map(({ id, label, icon }) => ({
-      id: `preset:${id}`,
-      label: `${localeStrings.cmdPresetPrefix || '레이아웃 프리셋:'} ${label}`,
-      category: 'Preset',
-      icon: icon || 'Layout',
-      action: () => store.applyPreset(id),
     })),
     {
       id: 'layout:export-json',

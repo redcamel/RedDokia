@@ -479,14 +479,14 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     shortTitle: 'Layout Presets & Command Palette',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '레이아웃 프리셋 원클릭 전환 & 커맨드 팔레트(Ctrl+K)',
-      en: 'Workspace Layout Presets & Command Palette (Ctrl+K)',
+      ko: '레이아웃 스키마 전환(setLayout) & 커맨드 팔레트(Ctrl+K)',
+      en: 'Workspace Layout Switching (setLayout) & Command Palette (Ctrl+K)',
     },
     summary: {
-      ko: 'presets — 코딩·디버깅·집중 모드 등 사전 정의된 레이아웃 구성을 등록하고 applyPreset()이나 커맨드 팔레트(Ctrl+K)로 즉시 전환합니다.\ncommands — Ctrl+K 커맨드 팔레트에 앱 고유 명령과 단축키를 통합하여 퍼지 검색으로 실행합니다.',
-      en: 'presets — Registers predefined workspace layouts and switches between them via applyPreset() or the Command Palette (Ctrl+K).\ncommands — Integrates custom host commands and shortcuts into the Ctrl+K fuzzy-search Command Palette.',
+      ko: 'setLayout() — 코딩·디버깅·집중 모드 등 여러 레이아웃 스키마를 setLayout()이나 커맨드 팔레트(Ctrl+K)로 즉시 전환합니다.\ncommands — Ctrl+K 커맨드 팔레트에 앱 고유 명령과 단축키를 통합하여 퍼지 검색으로 실행합니다.',
+      en: 'setLayout() — Switches between workspace layout schemas at runtime via setLayout() or the Command Palette (Ctrl+K).\ncommands — Integrates custom host commands and shortcuts into the Ctrl+K fuzzy-search Command Palette.',
     },
-    apiTags: ['presets', 'commands', 'applyPreset()', 'Ctrl+K'],
+    apiTags: ['setLayout()', 'commands', 'Ctrl+K'],
     keywords: [
       'preset',
       'command',
