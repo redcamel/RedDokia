@@ -1860,9 +1860,6 @@ export interface RedDokiaLocaleStrings {
 
   // StatusBar
   statusBarActive: string;
-
-  // Drag HUD
-  hudHoldAltTearOff?: string;
 }
 
 /**

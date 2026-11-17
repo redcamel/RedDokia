@@ -50,10 +50,7 @@ export const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
   floatingResizeTooltip: '드래그하여 플로팅 창 크기 조절 (8방향 지원)',
 
   // StatusBar
-  statusBarActive: 'Active',
-
-  // Drag HUD
-  hudHoldAltTearOff: 'HOLD [ALT] OR DRAG OUTSIDE TO TEAR-OFF FLOAT'
+  statusBarActive: 'Active'
 };
 
 /**
@@ -106,10 +103,7 @@ export const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
   floatingResizeTooltip: 'Drag to resize Floating Window (8-way)',
 
   // StatusBar
-  statusBarActive: 'Active',
-
-  // Drag HUD
-  hudHoldAltTearOff: 'HOLD [ALT] OR DRAG OUTSIDE TO TEAR-OFF FLOAT'
+  statusBarActive: 'Active'
 };
 
 /**

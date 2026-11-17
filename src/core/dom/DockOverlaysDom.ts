@@ -79,7 +79,7 @@ export class DockOverlaysDom {
         this.#previewEl.className = 'rd-drop-preview';
         this.#gridEl.appendChild(this.#previewEl);
       }
-      const { kind, groupId, zone, edgeSlot, previewRect } = hit;
+      const { kind, groupId, zone, previewRect } = hit;
       const { top, left, width, height } = previewRect;
       const { sourceGroupId } = dragSession;
       const isSelfCenterNoOp =
@@ -106,26 +106,6 @@ export class DockOverlaysDom {
               ? 'root'
               : 'dock'
       );
-
-      let labelEl = this.#previewEl.querySelector(
-        '.rd-drop-preview__label'
-      ) as HTMLSpanElement | null;
-      if (!labelEl) {
-        labelEl = document.createElement('span');
-        labelEl.className = 'rd-drop-preview__label';
-        this.#previewEl.appendChild(labelEl);
-      }
-      labelEl.textContent = isSelfCenterNoOp
-        ? 'NO-OP (SAME GROUP)'
-        : kind === 'edge-slot'
-          ? `EDGE : ${edgeSlot?.toUpperCase()}`
-          : kind === 'root-zone'
-            ? `ROOT SPLIT : ${zone?.toUpperCase()}`
-            : kind === 'floating-group'
-              ? `FLOAT MERGE : ${groupId}`
-              : kind === 'tear-off-float'
-                ? 'DETACH FLOATING WINDOW'
-                : `${groupId} : ${zone?.toUpperCase()}`;
     } else if (this.#previewEl) {
       this.#previewEl.remove();
       this.#previewEl = null;
@@ -173,7 +153,7 @@ export class DockOverlaysDom {
 
     // 3. Drag ghost HUD
     if (dragSession) {
-      const { cursorX, cursorY, mode, viewId } = dragSession;
+      const { cursorX, cursorY, viewId } = dragSession;
       if (!this.#ghostEl) {
         this.#ghostEl = document.createElement('div');
         this.#ghostEl.className = 'rd-drag-ghost';
@@ -190,43 +170,9 @@ export class DockOverlaysDom {
       if (iconSvg) this.#ghostEl.appendChild(iconSvg);
 
       const viewsMap = this.#store.getViewsMap();
-      const { hudHoldAltTearOff } =
-        this.#store.getLocaleStrings();
       const titleSpan = document.createElement('span');
       titleSpan.textContent = viewsMap.get(viewId)?.title || viewId;
       this.#ghostEl.appendChild(titleSpan);
-
-      if (hit && hit.kind !== 'none') {
-        const { kind, edgeSlot, tabInsertIndex, zone, groupId } = hit;
-        const badge = document.createElement('span');
-        badge.style.color = '#60a5fa';
-        badge.style.fontFamily = 'var(--rd-font-mono)';
-        badge.style.fontSize = '10.5px';
-        badge.textContent =
-          kind === 'edge-slot'
-            ? `→ Edge [${edgeSlot}${
-                tabInsertIndex !== null ? ` #${tabInsertIndex + 1}` : ''
-              }]`
-            : kind === 'root-zone'
-              ? `→ Root Edge [${zone?.toUpperCase()}]`
-              : kind === 'floating-group'
-                ? `→ Merge Float [${groupId}]`
-                : kind === 'tear-off-float'
-                  ? '→ Float Window'
-                  : kind === 'tab-bar'
-                    ? `→ Tab #${(tabInsertIndex ?? 0) + 1}`
-                    : `→ ${groupId} [${zone?.toUpperCase()}]`;
-        this.#ghostEl.appendChild(badge);
-      } else {
-        const hint = document.createElement('span');
-        hint.style.color = 'var(--rd-text-muted)';
-        hint.style.fontSize = '10px';
-        hint.textContent =
-          mode === 'edge-item'
-            ? 'Drop on Left / Right EdgeBar'
-            : hudHoldAltTearOff || '(Hold Alt to Float)';
-        this.#ghostEl.appendChild(hint);
-      }
     } else if (this.#ghostEl) {
       this.#ghostEl.remove();
       this.#ghostEl = null;
