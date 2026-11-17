@@ -12,7 +12,6 @@ import { viewsSchema } from './viewsSchema';
   <RedDokia
     :views="viewsSchema"
     :layout="layoutSchema"
-    storageKey="reddokia-tutorial-persistence"
-    storageVersion="v1"
+    storageKey="reddokia-tutorial-persistence-v1"
   />
 </template>

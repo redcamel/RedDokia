@@ -11,8 +11,7 @@ export default function App() {
     <RedDokia
       views={viewsSchema}
       layout={layoutSchema}
-      storageKey="reddokia-tutorial-persistence"
-      storageVersion="v1"
+      storageKey="reddokia-tutorial-persistence-v1"
     />
   );
 }

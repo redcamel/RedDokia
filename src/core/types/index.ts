@@ -2158,10 +2158,10 @@ export interface RedDokiaController {
   resetLayout: () => void;
 
   /**
-   * Switches the active workbench theme by ID.
-   * @ko 지정한 테마 ID로 워크벤치 활성 테마를 변경합니다.
+   * Switches the active workbench theme (`'dark'` or `'light'`).
+   * @ko 지정한 테마 ID(`'dark'` 또는 `'light'`)로 워크벤치 활성 테마를 변경합니다.
    */
-  setTheme: (themeId: string) => void;
+  setTheme: (themeId: RedDokiaThemeId) => void;
 
   /**
    * Changes the active UI locale (`'ko'` or `'en'`) at runtime.
@@ -2447,6 +2447,12 @@ export interface ResponsiveCollapsePolicy {
 }
 
 /**
+ * Built-in theme identifier (`'dark'` or `'light'`).
+ * @ko RedDokia가 기본 지원하는 내장 테마 식별자입니다 (`'dark'` 또는 `'light'`).
+ */
+export type RedDokiaThemeId = 'dark' | 'light';
+
+/**
  * Props accepted by the top-level `<RedDokia />` component.
  * @ko 최상위 `<RedDokia />` 올인원 워크벤치 컴포넌트에 전달하는 Props 인터페이스입니다.
  */
@@ -2499,22 +2505,16 @@ export interface RedDokiaProps {
   ) => boolean | void | Promise<boolean>;
 
   /**
-   * Additional or replacement theme dictionary or array merged with `REDDOKIA_THEMES`.
-   * @ko 기본 `REDDOKIA_THEMES`와 병합할 커스텀 테마 레지스트리 맵 또는 배열.
-   */
-  themes?: Record<string, RedDokiaTheme> | RedDokiaTheme[];
-
-  /**
    * Design-token overrides applied on top of whichever theme is currently active.
    * @ko 현재 활성 테마 위에 즉석으로 덮어쓸 디자인 토큰 부분 오버라이드 객체.
    */
   customTheme?: Partial<RedDokiaTheme>;
 
   /**
-   * Initial theme ID (`'dark'` by default).
-   * @ko 초기 적용할 기본 테마 ID (기본값 `'dark'`).
+   * Initial theme ID (`'dark'` or `'light'`, `'dark'` by default).
+   * @ko 초기 적용할 기본 테마 ID (`'dark'` 또는 `'light'`, 기본값 `'dark'`).
    */
-  defaultThemeId?: string;
+  defaultThemeId?: RedDokiaThemeId;
 
   /**
    * Enables built-in keyboard shortcuts for command palette, undo/redo, focus navigation, and Zen mode (`true` by default).
@@ -2527,12 +2527,6 @@ export interface RedDokiaProps {
    * @ko 새로고침 간 레이아웃 스냅샷을 자동 저장·복원할 `localStorage` 키 이름.
    */
   storageKey?: string;
-
-  /**
-   * Schema version tag paired with `storageKey`; mismatched stored snapshots fall back cleanly to `layout`.
-   * @ko `storageKey`와 함께 검증되는 스키마 버전 값 (버전 불일치 시 안전하게 `layout`으로 초기화).
-   */
-  storageVersion?: string | number;
 
   /**
    * Custom application commands registered into the Command Palette (`Ctrl/Cmd+K`).

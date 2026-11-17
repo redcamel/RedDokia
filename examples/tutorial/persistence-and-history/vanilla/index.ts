@@ -11,6 +11,5 @@ const container = document.getElementById('app')!;
 export const dock = new RedDokia(container, {
   views: viewsSchema,
   layout: layoutSchema,
-  storageKey: 'reddokia-tutorial-persistence',
-  storageVersion: 'v1',
+  storageKey: 'reddokia-tutorial-persistence-v1',
 });

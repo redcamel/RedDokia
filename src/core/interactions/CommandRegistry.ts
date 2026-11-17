@@ -1,4 +1,4 @@
-import type { RedDokiaCommandItem } from '../types';
+import type { RedDokiaCommandItem, RedDokiaThemeId } from '../types';
 import type { RedDokiaStore } from '../RedDokiaStore';
 
 /**
@@ -243,7 +243,7 @@ export function buildWorkbenchCommands(
       label: `${localeStrings.cmdThemePrefix || '테마 변경:'} ${label}`,
       category: 'Theme',
       icon: 'Palette',
-      action: () => controller.setTheme(id),
+      action: () => controller.setTheme(id as RedDokiaThemeId),
     })),
     {
       id: 'layout:export-json',

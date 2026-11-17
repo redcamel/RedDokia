@@ -527,14 +527,12 @@ export class RedDokiaStore {
     opts: RedDokiaOptions
   ): RedDokiaLayoutState {
     const {
-      storageVersion,
       defaultThemeId: optDefaultThemeId,
       layout,
       views,
       storageKey,
     } = opts;
-    const versionStr =
-      storageVersion !== undefined ? String(storageVersion) : '1';
+    const versionStr = '1';
     const defaultThemeId = optDefaultThemeId || DEFAULT_THEME_ID;
 
     const fallbackFactory = () => resolveInitialLayoutTree(layout, views);
@@ -560,7 +558,7 @@ export class RedDokiaStore {
           }
           const restored = parseAndReconcileSnapshot(raw, {
             storageVersion: versionStr,
-            requireVersionMatch: storageVersion !== undefined,
+            requireVersionMatch: false,
             baseViews,
             fallbackTreeFactory: fallbackFactory,
             defaultThemeId,
@@ -653,7 +651,6 @@ export class RedDokiaStore {
       nextOptions.views !== prev.views ||
       nextOptions.layout !== prev.layout ||
       nextOptions.customTheme !== prev.customTheme ||
-      nextOptions.themes !== prev.themes ||
       nextOptions.locale !== prev.locale ||
       nextOptions.localeStrings !== prev.localeStrings ||
       nextOptions.className !== prev.className ||
@@ -681,27 +678,13 @@ export class RedDokiaStore {
   }
 
   public getThemes(): RedDokiaTheme[] {
-    const { themes } = this.options;
-    if (themes) {
-      if (Array.isArray(themes)) {
-        if (themes.length > 0) return themes;
-      } else {
-        const merged = { ...REDDOKIA_THEMES, ...themes };
-        return Object.values(merged);
-      }
-    }
     return Object.values(REDDOKIA_THEMES);
   }
 
   public getActiveTheme(): RedDokiaTheme {
-    const themes = this.getThemes();
     const { themeId } = this.layoutState;
     const { customTheme } = this.options;
-    const base =
-      themes.find((t) => t.id === themeId) ||
-      REDDOKIA_THEMES[themeId] ||
-      themes[0] ||
-      REDDOKIA_THEMES.dark;
+    const base = REDDOKIA_THEMES[themeId] || REDDOKIA_THEMES.dark;
     if (customTheme) {
       return { ...base, ...customTheme };
     }
@@ -999,9 +982,7 @@ export class RedDokiaStore {
     try {
       const json = createSerializedSnapshotJson(
         state,
-        this.options.storageVersion !== undefined
-          ? String(this.options.storageVersion)
-          : '1',
+        '1',
         this.#getAllPopoutViewIds(),
         this.getFallbackTreeFactory()
       );
@@ -2683,21 +2664,15 @@ export class RedDokiaStore {
       exportLayoutJson: () =>
         createSerializedSnapshotJson(
           this.layoutState,
-          this.options.storageVersion !== undefined
-            ? String(this.options.storageVersion)
-            : '1',
+          '1',
           this.#getAllPopoutViewIds(),
           this.getFallbackTreeFactory()
         ),
 
       importLayoutJson: (jsonString: string) => {
-        const versionStr =
-          this.options.storageVersion !== undefined
-            ? String(this.options.storageVersion)
-            : '1';
         const restored = parseAndReconcileSnapshot(jsonString, {
-          storageVersion: versionStr,
-          requireVersionMatch: this.options.storageVersion !== undefined,
+          storageVersion: '1',
+          requireVersionMatch: false,
           baseViews: this.getBaseViewsRecord(),
           fallbackTreeFactory: this.getFallbackTreeFactory(),
           defaultThemeId: this.options.defaultThemeId || DEFAULT_THEME_ID,

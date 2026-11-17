@@ -17,8 +17,7 @@ const rawModules = import.meta.glob<string>(
 
 const STANDARD_STEP_STATIC_PROPS: Record<string, Partial<RedDokiaProps>> = {
   'persistence-and-history': {
-    storageKey: 'reddokia-tutorial-persistence',
-    storageVersion: 'v1',
+    storageKey: 'reddokia-tutorial-persistence-v1',
   },
   'responsive-and-resize': {
     responsiveCollapse: {
@@ -724,8 +723,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Auto Persistence (storageKey), JSON Snapshot & Layout Undo (Alt+Z)',
     },
     summary: {
-      ko: 'storageKey & storageVersion — 레이아웃 변경 시 localStorage에 자동 저장하고 버전 호환성을 검증합니다.\nexportLayoutJson() / importLayoutJson() — 동적 탭(params)과 플로팅 창까지 포함한 전체 상태를 JSON으로 직렬화·복원합니다.\nundoLayout() / redoLayout() — 최대 50단계의 레이아웃 변경 이력을 Alt+Z / Alt+Shift+Z로 되돌립니다.',
-      en: 'storageKey & storageVersion — Automatically persists layout changes to localStorage with version migration safety.\nexportLayoutJson() / importLayoutJson() — Serializes and restores full workspace snapshots including dynamic views.\nundoLayout() / redoLayout() — Traverses up to 50 layout history steps via Alt+Z / Alt+Shift+Z.',
+      ko: 'storageKey — 레이아웃 변경 시 localStorage에 자동 저장하고 새로고침 시 복원합니다.\nexportLayoutJson() / importLayoutJson() — 동적 탭(params)과 플로팅 창까지 포함한 전체 상태를 JSON으로 직렬화·복원합니다.\nundoLayout() / redoLayout() — 최대 50단계의 레이아웃 변경 이력을 Alt+Z / Alt+Shift+Z로 되돌립니다.',
+      en: 'storageKey — Automatically persists layout changes to localStorage and restores them across reloads.\nexportLayoutJson() / importLayoutJson() — Serializes and restores full workspace snapshots including dynamic views.\nundoLayout() / redoLayout() — Traverses up to 50 layout history steps via Alt+Z / Alt+Shift+Z.',
     },
     apiTags: [
       'storageKey',
