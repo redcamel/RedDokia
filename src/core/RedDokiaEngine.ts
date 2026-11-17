@@ -169,10 +169,6 @@ export class RedDokia implements RedDokiaInstance {
         this.store.contextMenu = null;
         changed = true;
       }
-      if (this.store.activeTopMenu) {
-        this.store.activeTopMenu = null;
-        changed = true;
-      }
       this.#gridGroupDom.closeOverflowDropdown();
       if (changed) {
         this.store.notify();
@@ -230,11 +226,7 @@ export class RedDokia implements RedDokiaInstance {
 
     // Initialize DOM controllers
     const customIconBridge = bridge?.customIconBridge;
-    this.#topBarDom = new TopBarDom(
-      this.store,
-      this.rootElement,
-      customIconBridge
-    );
+    this.#topBarDom = new TopBarDom(this.store, this.rootElement);
     this.#leftEdgeBarDom = new EdgeBarDom(
       'left',
       this.store,
@@ -314,10 +306,7 @@ export class RedDokia implements RedDokiaInstance {
       initTheme,
       this.store.options.style as Record<string, unknown> | undefined
     );
-    this.#topBarDom.sync(
-      Boolean(this.#bridge?.hasRenderTopBarRight?.()),
-      () => this.#commandPaletteDom.focusInput()
-    );
+    this.#topBarDom.sync(Boolean(this.#bridge?.hasRenderTopBarRight?.()));
     this.#leftEdgeBarDom.sync(this.#gridElement);
     this.#rightEdgeBarDom.sync(null);
     this.#statusBarDom.sync(
@@ -470,10 +459,7 @@ export class RedDokia implements RedDokiaInstance {
     );
 
     // 1. Sync TopBar
-    this.#topBarDom.sync(
-      Boolean(this.#bridge?.hasRenderTopBarRight?.()),
-      () => this.#commandPaletteDom.focusInput()
-    );
+    this.#topBarDom.sync(Boolean(this.#bridge?.hasRenderTopBarRight?.()));
 
     // 2. Sync Left & Right EdgeBars around gridElement before solving geometry
     this.#leftEdgeBarDom.sync(this.#gridElement);

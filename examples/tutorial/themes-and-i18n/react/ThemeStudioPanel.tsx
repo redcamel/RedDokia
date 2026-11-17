@@ -128,9 +128,8 @@ export default function ThemeStudioPanel({
           </button>
         </div>
         <div style={{ fontSize: 11.5, color: 'var(--rd-text-muted)' }}>
-          Tip: After switching, open the TopBar <strong>View / Layout</strong>{' '}
-          menus or right-click any tab header to compare Korean vs. English UI
-          labels!
+          Tip: After switching, right-click any tab header or press{' '}
+          <strong>Ctrl+K</strong> to compare Korean vs. English UI labels!
         </div>
       </div>
 

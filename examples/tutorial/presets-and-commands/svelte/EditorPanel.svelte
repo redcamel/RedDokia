@@ -5,15 +5,15 @@
 </script>
 
 <!--
-  [EN] Main code editor panel ('editor') demonstrating preset switching via the TopBar Layout menu and Command Palette (`Ctrl+K`).
-  [KO] 상단바 `Layout` 메뉴로 프리셋을 전환하고 커맨드 팔레트(`Ctrl+K`)를 여는 메인 코드 에디터 패널입니다.
+  [EN] Main code editor panel ('editor') demonstrating preset switching via `applyPreset()` and the Command Palette (`Ctrl+K`).
+  [KO] `applyPreset()`으로 레이아웃 프리셋을 전환하고 커맨드 팔레트(`Ctrl+K`)를 여는 메인 코드 에디터 패널입니다.
 -->
 <div style="padding: 20px">
   <h3>Editor ({Math.round(width)} × {Math.round(height)}px)</h3>
   <ul>
     <li>
       Switch workspace presets (<code>Coding</code>, <code>Debug (50/50)</code>,
-      <code>Deep Focus</code>) from the TopBar <code>Layout</code> menu or
+      <code>Deep Focus</code>) via <code>applyPreset()</code> or
       <code>Ctrl+K</code>
     </li>
     <li>
@@ -22,14 +22,26 @@
     </li>
   </ul>
   <div style="display: flex; gap: 8px; flex-wrap: wrap">
+    <button
+      type="button"
+      onclick={() => controller.applyPreset('preset-coding')}
+    >
+      Preset: Coding
+    </button>
+    <button
+      type="button"
+      onclick={() => controller.applyPreset('preset-debug')}
+    >
+      Preset: Debug (50/50)
+    </button>
+    <button
+      type="button"
+      onclick={() => controller.applyPreset('preset-focus')}
+    >
+      Preset: Deep Focus
+    </button>
     <button type="button" onclick={() => controller.openCommandPalette()}>
       Command Palette (Ctrl+K)
-    </button>
-    <button type="button" onclick={() => controller.openView('debugger')}>
-      Focus Debugger
-    </button>
-    <button type="button" onclick={() => controller.openView('console')}>
-      Focus Console
     </button>
     <button type="button" onclick={() => controller.resetLayout()}>
       Reset Layout

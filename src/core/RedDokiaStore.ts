@@ -363,7 +363,6 @@ export class RedDokiaStore {
   public commandIndex = 0;
   public quickSwitchOpen = false;
   public quickSwitchIndex = 0;
-  public activeTopMenu: 'view' | 'layout' | null = null;
   public focusedSashId: string | null = null;
   public keyboardResizingSashId: string | null = null;
   public floatingSnapGuides: { x: number | null; y: number | null } = {

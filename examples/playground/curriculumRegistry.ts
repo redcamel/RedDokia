@@ -403,11 +403,35 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     ],
   },
   {
+    id: 'shell-bars',
+    category: 'tutorial',
+    folderPath: 'examples/tutorial/shell-bars',
+    trackId: 'track2',
+    stepBadge: 'STEP 07',
+    shortTitle: 'TopBar, StatusBar & Custom Slots',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
+    title: {
+      ko: '상단바(TopBar) · 상태바(StatusBar) & 우측 커스텀 액션 슬롯',
+      en: 'TopBar, StatusBar & Custom Right Action Slots',
+    },
+    summary: {
+      ko: 'showTopBar / showStatusBar — 상단 툴바(logoText, title)와 하단 상태바를 활성화합니다.\nrenderTopBarRight / renderStatusBarRight — 상단바와 상태바 우측 슬롯에 앱 고유 액션 버튼과 상태 배지를 주입합니다.',
+      en: 'showTopBar / showStatusBar — Enables the top workbench bar (logoText, title) and bottom status bar.\nrenderTopBarRight / renderStatusBarRight — Injects custom host action buttons and telemetry badges into the right slots.',
+    },
+    apiTags: [
+      'showTopBar',
+      'showStatusBar',
+      'renderTopBarRight',
+      'renderStatusBarRight',
+    ],
+    keywords: ['topbar', 'statusbar', 'shell', 'chrome', '상단바', '상태바'],
+  },
+  {
     id: 'slide-over-drawers',
     category: 'tutorial',
     folderPath: 'examples/tutorial/slide-over-drawers',
     trackId: 'track2',
-    stepBadge: 'STEP 07',
+    stepBadge: 'STEP 08',
     shortTitle: 'Slide-Over Overlay Drawers',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -434,30 +458,6 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     ],
   },
   {
-    id: 'shell-bars',
-    category: 'tutorial',
-    folderPath: 'examples/tutorial/shell-bars',
-    trackId: 'track2',
-    stepBadge: 'STEP 08',
-    shortTitle: 'TopBar, StatusBar & Custom Slots',
-    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
-    title: {
-      ko: '상단바(TopBar) · 상태바(StatusBar) & 우측 커스텀 액션 슬롯',
-      en: 'TopBar, StatusBar & Custom Right Action Slots',
-    },
-    summary: {
-      ko: 'showTopBar / showStatusBar — 내장 View·Layout 드롭다운 메뉴, 검색 트리거, 하단 상태바 카운터를 활성화합니다.\nrenderTopBarRight / renderStatusBarRight — 상단바와 상태바 우측 슬롯에 앱 고유 액션 버튼과 상태 배지를 주입합니다.',
-      en: 'showTopBar / showStatusBar — Enables built-in View/Layout menus, search trigger, and status bar counters.\nrenderTopBarRight / renderStatusBarRight — Injects custom host action buttons and telemetry badges into the right slots.',
-    },
-    apiTags: [
-      'showTopBar',
-      'showStatusBar',
-      'renderTopBarRight',
-      'renderStatusBarRight',
-    ],
-    keywords: ['topbar', 'statusbar', 'shell', 'chrome', '상단바', '상태바'],
-  },
-  {
     id: 'presets-and-commands',
     category: 'tutorial',
     folderPath: 'examples/tutorial/presets-and-commands',
@@ -470,8 +470,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Workspace Layout Presets & Command Palette (Ctrl+K)',
     },
     summary: {
-      ko: 'presets — 코딩·디버깅·집중 모드 등 사전 정의된 레이아웃 구성을 상단 Layout 메뉴와 팔레트에 등록합니다.\ncommands — Ctrl+K 커맨드 팔레트에 앱 고유 명령과 단축키를 통합하여 퍼지 검색으로 즉시 실행합니다.',
-      en: 'presets — Registers predefined workspace layouts into the TopBar Layout menu and Command Palette.\ncommands — Integrates custom host commands and shortcuts into the Ctrl+K fuzzy-search Command Palette.',
+      ko: 'presets — 코딩·디버깅·집중 모드 등 사전 정의된 레이아웃 구성을 등록하고 applyPreset()이나 커맨드 팔레트(Ctrl+K)로 즉시 전환합니다.\ncommands — Ctrl+K 커맨드 팔레트에 앱 고유 명령과 단축키를 통합하여 퍼지 검색으로 실행합니다.',
+      en: 'presets — Registers predefined workspace layouts and switches between them via applyPreset() or the Command Palette (Ctrl+K).\ncommands — Integrates custom host commands and shortcuts into the Ctrl+K fuzzy-search Command Palette.',
     },
     apiTags: ['presets', 'commands', 'applyPreset()', 'Ctrl+K'],
     keywords: [
@@ -782,7 +782,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Built-in Themes (setTheme), Brand Tokens (customTheme) & Runtime i18n (locale)',
     },
     summary: {
-      ko: 'setTheme(\'dark\' | \'light\') & customTheme — 내장 다크·라이트 테마를 즉시 전환하고, 브랜드 액센트 색상·라운드 등 개별 CSS 디자인 토큰을 오버라이드합니다.\nlocale / setLocale(\'ko\' | \'en\') & localeStrings — 상단 메뉴·컨텍스트 메뉴·커맨드 팔레트의 UI 언어를 실시간 전환하고 특정 문구를 커스터마이징합니다.',
+      ko: 'setTheme(\'dark\' | \'light\') & customTheme — 내장 다크·라이트 테마를 즉시 전환하고, 브랜드 액센트 색상·라운드 등 개별 CSS 디자인 토큰을 오버라이드합니다.\nlocale / setLocale(\'ko\' | \'en\') & localeStrings — 컨텍스트 메뉴·커맨드 팔레트(Ctrl+K)의 UI 언어를 실시간 전환하고 특정 문구를 커스터마이징합니다.',
       en: 'setTheme(\'dark\' | \'light\') & customTheme — Switch built-in dark/light themes at runtime and override individual brand CSS tokens.\nlocale / setLocale(\'ko\' | \'en\') & localeStrings — Toggle Korean/English UI menus at runtime and customize specific dictionary strings.',
     },
     apiTags: [

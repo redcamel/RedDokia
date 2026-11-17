@@ -1,7 +1,7 @@
 import type { RedDokiaViewMountHandler } from 'reddokia';
 
 /**
- * [EN] Left workspace sidebar panel ('workspace') synchronized with the TopBar View menu and EdgeBar rail.
+ * [EN] Left workspace sidebar panel ('workspace') synchronized with the EdgeBar rail and StatusBar.
  * [KO] 좌측 워크스페이스 사이드바('workspace')의 순수 DOM 마운트 핸들러입니다.
  */
 const WorkspacePanel: RedDokiaViewMountHandler = (
@@ -13,7 +13,7 @@ const WorkspacePanel: RedDokiaViewMountHandler = (
       <h3>Workspace</h3>
       <ul>
         <li data-size>Size: ${Math.round(width)} × ${Math.round(height)}px</li>
-        <li>Synced with TopBar View menu, EdgeBar rail, and StatusBar</li>
+        <li>Synced with left EdgeBar rail and StatusBar</li>
       </ul>
       <button type="button" data-hide>Hide Sidebar</button>
     </div>
