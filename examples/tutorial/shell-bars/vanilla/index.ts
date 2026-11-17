@@ -7,8 +7,8 @@ import { viewsSchema } from './viewsSchema';
 const container = document.getElementById('app')!;
 
 /**
- * [EN] Mounts the workbench shell with TopBar, StatusBar, and custom right slots directly into `container`.
- * [KO] 내장 TopBar·StatusBar 및 우측 커스텀 액션 슬롯(`renderTopBarRight`, `renderStatusBarRight`)을 갖춘 워크벤치 쉘을 `container`에 직접 마운트합니다.
+ * [EN] Mounts the workbench shell with TopBar (`renderTopBarRight` theme switcher) and StatusBar (`renderStatusBarRight` current theme label) directly into `container`.
+ * [KO] 상단바 우측(`renderTopBarRight`)에 테마 변경 버튼을, 하단 상태바 우측(`renderStatusBarRight`)에 현재 테마 텍스트를 표시하는 워크벤치 쉘을 마운트합니다.
  */
 export const dock = new RedDokia(container, {
   views: viewsSchema,
@@ -18,23 +18,33 @@ export const dock = new RedDokia(container, {
   title: 'RedDokia Studio',
   logoText: 'RD',
   renderTopBarRight: (slotEl, controller) => {
-    let deploys = 1;
-    slotEl.innerHTML = `
-      <div style="display: flex; align-items: center; gap: 8px">
-        <button type="button" data-zen>Zen</button>
-        <button type="button" data-deploy>Deploy #1</button>
-      </div>
-    `;
-    const deployBtn = slotEl.querySelector('[data-deploy]')!;
-    slotEl.querySelector('[data-zen]')!.addEventListener('click', () => {
-      controller.toggleMaximizeGroup('contents');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    const syncBtn = (ctrl = controller) => {
+      const nextTheme =
+        ctrl.getLayoutState().themeId === 'dark' ? 'light' : 'dark';
+      btn.textContent = `Switch to ${nextTheme === 'light' ? 'Light' : 'Dark'} Theme`;
+    };
+    btn.addEventListener('click', () => {
+      const nextTheme =
+        controller.getLayoutState().themeId === 'dark' ? 'light' : 'dark';
+      controller.setTheme(nextTheme);
     });
-    deployBtn.addEventListener('click', () => {
-      deploys += 1;
-      deployBtn.textContent = `Deploy #${deploys}`;
-    });
+    syncBtn(controller);
+    slotEl.appendChild(btn);
+    return {
+      update: (ctrl) => syncBtn(ctrl),
+    };
   },
-  renderStatusBarRight: (slotEl) => {
-    slotEl.innerHTML = `<span>FPS: 120 · Branch: main</span>`;
+  renderStatusBarRight: (slotEl, controller) => {
+    const span = document.createElement('span');
+    const syncSpan = (ctrl = controller) => {
+      span.textContent = `Theme: ${ctrl.getLayoutState().themeId}`;
+    };
+    syncSpan(controller);
+    slotEl.appendChild(span);
+    return {
+      update: (ctrl) => syncSpan(ctrl),
+    };
   },
 });

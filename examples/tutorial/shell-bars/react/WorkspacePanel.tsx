@@ -7,7 +7,6 @@ import type { RedDokiaViewRenderProps } from 'reddokia';
 export default function WorkspacePanel({
   width,
   height,
-  controller,
 }: RedDokiaViewRenderProps) {
   return (
     <div style={{ padding: 20 }}>
@@ -18,9 +17,6 @@ export default function WorkspacePanel({
         </li>
         <li>Synced with left EdgeBar rail and StatusBar</li>
       </ul>
-      <button type="button" onClick={() => controller.toggleLeftColumn()}>
-        Hide Sidebar
-      </button>
     </div>
   );
 }

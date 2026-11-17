@@ -405,16 +405,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.rd-statusbar__sm-only {
-  display: none;
-}
-
-@media (min-width: 640px) {
-  .rd-statusbar__sm-only {
-    display: inline-block;
-  }
-}
-
 /* Main Workspace Container */
 .rd-main-area {
   flex: 1 1 0%;

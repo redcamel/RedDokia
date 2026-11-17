@@ -1,15 +1,12 @@
-import { useState } from 'react';
 import { RedDokia } from 'reddokia/react';
 import { layoutSchema } from '../layoutSchema';
 import { viewsSchema } from './viewsSchema';
 
 /**
- * [EN] Mounts the workbench shell with TopBar, StatusBar, and custom right slots in React.
- * [KO] React 환경에서 내장 TopBar·StatusBar 및 우측 커스텀 액션 슬롯(`renderTopBarRight`, `renderStatusBarRight`)을 갖춘 워크벤치 쉘을 렌더링합니다.
+ * [EN] Mounts the workbench shell with TopBar (`renderTopBarRight` theme switcher) and StatusBar (`renderStatusBarRight` current theme label) in React.
+ * [KO] React 환경에서 상단바 우측(`renderTopBarRight`)에 테마 변경 버튼을, 하단 상태바 우측(`renderStatusBarRight`)에 현재 테마 텍스트를 표시합니다.
  */
 export default function App() {
-  const [deploys, setDeploys] = useState(1);
-
   return (
     <RedDokia
       views={viewsSchema}
@@ -18,21 +15,21 @@ export default function App() {
       showStatusBar={true}
       title="RedDokia Studio"
       logoText="RD"
-      renderTopBarRight={({ controller }) => (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+      renderTopBarRight={({ controller }) => {
+        const currentTheme = controller.getLayoutState().themeId;
+        const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        return (
           <button
             type="button"
-            onClick={() => controller.toggleMaximizeGroup('contents')}
+            onClick={() => controller.setTheme(nextTheme)}
           >
-            Zen
+            Switch to {nextTheme === 'light' ? 'Light' : 'Dark'} Theme
           </button>
-          <button type="button" onClick={() => setDeploys((n) => n + 1)}>
-            Deploy #{deploys}
-          </button>
-        </div>
+        );
+      }}
+      renderStatusBarRight={({ controller }) => (
+        <span>Theme: {controller.getLayoutState().themeId}</span>
       )}
-      renderStatusBarRight={() => <span>FPS: 120 · Branch: main</span>}
     />
   );
 }
-

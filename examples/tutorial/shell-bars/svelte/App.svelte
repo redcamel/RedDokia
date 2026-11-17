@@ -1,32 +1,24 @@
 <script lang="ts">
   /**
-   * [EN] Mounts the workbench shell with TopBar, StatusBar, and custom `topBarRight` / `statusBarRight` snippets in Svelte 5.
-   * [KO] Svelte 5 환경에서 내장 TopBar·StatusBar 및 우측 커스텀 액션 스니펫을 갖춘 워크벤치 쉘을 렌더링합니다.
+   * [EN] Mounts the workbench shell with TopBar (`renderTopBarRight` theme switcher) and StatusBar (`renderStatusBarRight` current theme label) in Svelte 5.
+   * [KO] Svelte 5 환경에서 상단바 우측(`renderTopBarRight`)에 테마 변경 버튼을, 하단 상태바 우측(`renderStatusBarRight`)에 현재 테마 텍스트를 표시합니다.
    */
   import type { RedDokiaController } from 'reddokia';
   import { RedDokia } from 'reddokia/svelte';
   import { layoutSchema } from '../layoutSchema';
   import { viewsSchema } from './viewsSchema';
-
-  let deploys = $state(1);
 </script>
 
 {#snippet topBarRight({ controller }: { controller: RedDokiaController })}
-  <div style="display: flex; align-items: center; gap: 8px">
-    <button
-      type="button"
-      onclick={() => controller.toggleMaximizeGroup('contents')}
-    >
-      Zen
-    </button>
-    <button type="button" onclick={() => (deploys += 1)}>
-      Deploy #{deploys}
-    </button>
-  </div>
+  {@const nextTheme =
+    controller.getLayoutState().themeId === 'dark' ? 'light' : 'dark'}
+  <button type="button" onclick={() => controller.setTheme(nextTheme)}>
+    Switch to {nextTheme === 'light' ? 'Light' : 'Dark'} Theme
+  </button>
 {/snippet}
 
-{#snippet statusBarRight()}
-  <span>FPS: 120 · Branch: main</span>
+{#snippet statusBarRight({ controller }: { controller: RedDokiaController })}
+  <span>Theme: {controller.getLayoutState().themeId}</span>
 {/snippet}
 
 <RedDokia

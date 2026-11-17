@@ -82,12 +82,6 @@ const HOST_BAR_STYLE: React.CSSProperties = {
   flexShrink: 0,
 };
 
-const PRIMARY_BTN_STYLE: React.CSSProperties = {
-  background: 'var(--rd-accent)',
-  borderColor: 'var(--rd-accent)',
-  color: 'var(--rd-text-on-accent, #ffffff)',
-};
-
 const renderEmptyContentsDom = (emptyContainer: HTMLElement) => {
   emptyContainer.innerHTML = `
     <div style="height: 100%; padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center;">
@@ -103,25 +97,43 @@ const renderShellBarsTopBarRightDom = (
   slotEl: HTMLElement,
   controller: RedDokiaController
 ) => {
-  let deploys = 1;
-  slotEl.innerHTML = `
-    <div style="display: flex; align-items: center; gap: 8px; margin-right: 6px;">
-      <button type="button" style="min-height: 28px; padding: 4px 10px;" data-zen>Zen</button>
-      <button type="button" style="min-height: 28px; padding: 4px 10px; background: var(--rd-accent); border-color: var(--rd-accent); color: var(--rd-text-on-accent, #fff);" data-deploy>Deploy #1</button>
-    </div>
-  `;
-  const deployBtn = slotEl.querySelector('[data-deploy]')!;
-  slotEl
-    .querySelector('[data-zen]')
-    ?.addEventListener('click', () => controller.toggleMaximizeGroup('contents'));
-  deployBtn.addEventListener('click', () => {
-    deploys += 1;
-    deployBtn.textContent = `Deploy #${deploys}`;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.style.minHeight = '28px';
+  btn.style.padding = '4px 10px';
+  const syncBtn = (ctrl = controller) => {
+    const nextTheme =
+      ctrl.getLayoutState().themeId === 'dark' ? 'light' : 'dark';
+    btn.textContent = `Switch to ${nextTheme === 'light' ? 'Light' : 'Dark'} Theme`;
+  };
+  btn.addEventListener('click', () => {
+    const nextTheme =
+      controller.getLayoutState().themeId === 'dark' ? 'light' : 'dark';
+    controller.setTheme(nextTheme);
   });
+  syncBtn(controller);
+  slotEl.appendChild(btn);
+  return {
+    update: (ctrl: RedDokiaController) => syncBtn(ctrl),
+  };
 };
 
-const renderShellBarsStatusBarRightDom = (slotEl: HTMLElement) => {
-  slotEl.innerHTML = `<span style="font-family: var(--rd-font-mono); font-size: 11.5px; color: var(--rd-accent-teal);">FPS: 120 · Branch: main</span>`;
+const renderShellBarsStatusBarRightDom = (
+  slotEl: HTMLElement,
+  controller: RedDokiaController
+) => {
+  const span = document.createElement('span');
+  span.style.fontFamily = 'var(--rd-font-mono)';
+  span.style.fontSize = '11.5px';
+  span.style.color = 'var(--rd-accent-teal)';
+  const syncSpan = (ctrl = controller) => {
+    span.textContent = `Theme: ${ctrl.getLayoutState().themeId}`;
+  };
+  syncSpan(controller);
+  slotEl.appendChild(span);
+  return {
+    update: (ctrl: RedDokiaController) => syncSpan(ctrl),
+  };
 };
 
 const renderCustomTabDom = (
@@ -222,7 +234,6 @@ export function createStandardStepStageHost(
     const [, setTick] = useState(0);
 
     // Step-specific interactive states
-    const [deploys, setDeploys] = useState(1);
     const [lastCmd, setLastCmd] = useState('Ready');
     const [lastRenamed, setLastRenamed] = useState(
       'Press F2 on a focused tab or click Rename below'
@@ -497,36 +508,20 @@ export function createStandardStepStageHost(
         extraReactProps.showStatusBar = true;
         extraReactProps.title = 'RedDokia Studio';
         extraReactProps.logoText = 'RD';
-        extraReactProps.renderTopBarRight = ({ controller }) => (
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              marginRight: 6,
-            }}
-          >
+        extraReactProps.renderTopBarRight = ({ controller }) => {
+          const nextTheme =
+            controller.getLayoutState().themeId === 'dark' ? 'light' : 'dark';
+          return (
             <button
               type="button"
               style={{ minHeight: 28, padding: '4px 10px' }}
-              onClick={() => controller.toggleMaximizeGroup('contents')}
+              onClick={() => controller.setTheme(nextTheme)}
             >
-              Zen
+              Switch to {nextTheme === 'light' ? 'Light' : 'Dark'} Theme
             </button>
-            <button
-              type="button"
-              style={{
-                ...PRIMARY_BTN_STYLE,
-                minHeight: 28,
-                padding: '4px 10px',
-              }}
-              onClick={() => setDeploys((n) => n + 1)}
-            >
-              Deploy #{deploys}
-            </button>
-          </div>
-        );
-        extraReactProps.renderStatusBarRight = () => (
+          );
+        };
+        extraReactProps.renderStatusBarRight = ({ controller }) => (
           <span
             style={{
               fontFamily: 'var(--rd-font-mono)',
@@ -534,7 +529,7 @@ export function createStandardStepStageHost(
               color: 'var(--rd-accent-teal)',
             }}
           >
-            FPS: 120 · Branch: main
+            Theme: {controller.getLayoutState().themeId}
           </span>
         );
       } else if (stepDirName === 'presets-and-commands') {

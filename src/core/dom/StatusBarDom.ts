@@ -85,7 +85,6 @@ export class StatusBarDom {
     const activeViewSpec = activeViewId ? viewsMap.get(activeViewId) : undefined;
     const allGroups = this.#store.getAllGroups();
     const openGroupsCount = allGroups.filter((g) => !g.collapsed).length;
-    const activeTheme = this.#store.getActiveTheme();
 
     const activeLabel = localeStrings.statusBarActive || 'Active';
     const panelsLabel = localeStrings.statusBarPanels || 'Panels';
@@ -182,21 +181,6 @@ export class StatusBarDom {
         this.#teardownCustomSlot();
         this.#customRightSlotEl = null;
       }
-
-      const themeSpan = document.createElement('span');
-      themeSpan.className = 'rd-statusbar__sm-only';
-      themeSpan.textContent = activeTheme.label;
-      this.#rightClusterEl.appendChild(themeSpan);
-
-      const sep = document.createElement('span');
-      sep.className = 'rd-divider-v rd-statusbar__sm-only';
-      sep.setAttribute('aria-hidden', 'true');
-      this.#rightClusterEl.appendChild(sep);
-
-      const { width, height } = this.#store.containerSize;
-      const sizeSpan = document.createElement('span');
-      sizeSpan.textContent = `${Math.round(width)}×${Math.round(height)}`;
-      this.#rightClusterEl.appendChild(sizeSpan);
     }
   }
 

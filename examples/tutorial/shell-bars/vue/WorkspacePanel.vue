@@ -15,8 +15,5 @@ defineProps<RedDokiaViewRenderProps>();
       <li>Size: {{ Math.round(width) }} × {{ Math.round(height) }}px</li>
       <li>Synced with left EdgeBar rail and StatusBar</li>
     </ul>
-    <button type="button" @click="controller.toggleLeftColumn()">
-      Hide Sidebar
-    </button>
   </div>
 </template>

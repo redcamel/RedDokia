@@ -6,7 +6,7 @@ import type { RedDokiaViewMountHandler } from 'reddokia';
  */
 const WorkspacePanel: RedDokiaViewMountHandler = (
   container,
-  { width, height, controller }
+  { width, height }
 ) => {
   container.innerHTML = `
     <div style="padding: 20px">
@@ -15,14 +15,10 @@ const WorkspacePanel: RedDokiaViewMountHandler = (
         <li data-size>Size: ${Math.round(width)} × ${Math.round(height)}px</li>
         <li>Synced with left EdgeBar rail and StatusBar</li>
       </ul>
-      <button type="button" data-hide>Hide Sidebar</button>
     </div>
   `;
 
   const sizeEl = container.querySelector('[data-size]')!;
-  container.querySelector('[data-hide]')!.addEventListener('click', () => {
-    controller.toggleLeftColumn();
-  });
 
   return {
     update: ({ width: w, height: h }) => {

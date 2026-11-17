@@ -415,8 +415,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'TopBar, StatusBar & Custom Right Action Slots',
     },
     summary: {
-      ko: 'showTopBar / showStatusBar — 상단 툴바(logoText, title)와 하단 상태바를 활성화합니다.\nrenderTopBarRight / renderStatusBarRight — 상단바와 상태바 우측 슬롯에 앱 고유 액션 버튼과 상태 배지를 주입합니다.',
-      en: 'showTopBar / showStatusBar — Enables the top workbench bar (logoText, title) and bottom status bar.\nrenderTopBarRight / renderStatusBarRight — Injects custom host action buttons and telemetry badges into the right slots.',
+      ko: 'showTopBar / showStatusBar — 상단 툴바(logoText, title)와 하단 상태바를 활성화합니다.\nrenderTopBarRight에는 테마 변경 버튼을, renderStatusBarRight에는 현재 활성화된 테마 텍스트를 주입하여 연동합니다.',
+      en: 'showTopBar / showStatusBar — Enables the top workbench bar (logoText, title) and bottom status bar.\nInjects a theme switch button into renderTopBarRight and displays the active theme label in renderStatusBarRight.',
     },
     apiTags: [
       'showTopBar',

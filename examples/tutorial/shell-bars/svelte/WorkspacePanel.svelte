@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { RedDokiaViewRenderProps } from 'reddokia';
 
-  let { width, height, controller }: RedDokiaViewRenderProps = $props();
+  let { width, height }: RedDokiaViewRenderProps = $props();
 </script>
 
 <!--
@@ -14,7 +14,4 @@
     <li>Size: {Math.round(width)} × {Math.round(height)}px</li>
     <li>Synced with left EdgeBar rail and StatusBar</li>
   </ul>
-  <button type="button" onclick={() => controller.toggleLeftColumn()}>
-    Hide Sidebar
-  </button>
 </div>

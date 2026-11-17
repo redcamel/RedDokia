@@ -1,14 +1,11 @@
 <script setup lang="ts">
 /**
- * [EN] Mounts the workbench shell with TopBar, StatusBar, and custom `#top-bar-right` / `#status-bar-right` slots in Vue 3.
- * [KO] Vue 3 환경에서 내장 TopBar·StatusBar 및 `#top-bar-right` / `#status-bar-right` 슬롯을 갖춘 워크벤치 쉘을 렌더링합니다.
+ * [EN] Mounts the workbench shell with TopBar (`#top-bar-right` theme switcher) and StatusBar (`#status-bar-right` current theme label) in Vue 3.
+ * [KO] Vue 3 환경에서 상단바 우측(`#top-bar-right`)에 테마 변경 버튼을, 하단 상태바 우측(`#status-bar-right`)에 현재 테마 텍스트를 표시합니다.
  */
-import { ref } from 'vue';
 import { RedDokia } from 'reddokia/vue';
 import { layoutSchema } from '../layoutSchema';
 import { viewsSchema } from './viewsSchema';
-
-const deploys = ref(1);
 </script>
 
 <template>
@@ -21,21 +18,24 @@ const deploys = ref(1);
     logoText="RD"
   >
     <template #top-bar-right="{ controller }">
-      <div style="display: flex; align-items: center; gap: 8px">
-        <button
-          type="button"
-          @click="controller.toggleMaximizeGroup('contents')"
-        >
-          Zen
-        </button>
-        <button type="button" @click="deploys += 1">
-          Deploy #{{ deploys }}
-        </button>
-      </div>
+      <button
+        type="button"
+        @click="
+          controller.setTheme(
+            controller.getLayoutState().themeId === 'dark' ? 'light' : 'dark'
+          )
+        "
+      >
+        Switch to
+        {{
+          controller.getLayoutState().themeId === 'dark' ? 'Light' : 'Dark'
+        }}
+        Theme
+      </button>
     </template>
 
-    <template #status-bar-right>
-      <span>FPS: 120 · Branch: main</span>
+    <template #status-bar-right="{ controller }">
+      <span>Theme: {{ controller.getLayoutState().themeId }}</span>
     </template>
   </RedDokia>
 </template>
