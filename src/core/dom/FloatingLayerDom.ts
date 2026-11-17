@@ -297,7 +297,7 @@ export class FloatingLayerDom {
       };
 
       tabDiv.onpointerdown = (e) => {
-        if ((e.target as HTMLElement).closest('.rd-tab__btn, input')) {
+        if ((e.target as HTMLElement).closest('.rd-tab__btn')) {
           return;
         }
         e.stopPropagation();

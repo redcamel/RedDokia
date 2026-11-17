@@ -133,7 +133,6 @@ export function createSerializedSnapshotJson(
 ): string {
   const {
     rootGrid,
-    version,
     themeId,
     edgeBars,
     edgeDrawerSlots,
@@ -159,7 +158,7 @@ export function createSerializedSnapshotJson(
 
   const snapshot: RedDokiaSerializedSnapshot = {
     __reddokiaSnapshot: true,
-    version: String(version ?? fallbackVersion),
+    version: String(fallbackVersion),
     themeId,
     edgeBars,
     edgeDrawerSlots,
@@ -178,15 +177,15 @@ export function createSerializedSnapshotJson(
  */
 export interface ParseSnapshotOptions {
   /**
-   * Expected snapshot storage version string.
-   * @ko 기대하는 스냅샷 스토리지 버전 문자열.
+   * Expected snapshot storage version string (`'1'` by default).
+   * @ko 기대하는 스냅샷 스토리지 버전 문자열 (기본값 `'1'`).
    */
-  storageVersion: string;
+  storageVersion?: string;
   /**
-   * Whether snapshots with mismatched `version` strings must be rejected.
-   * @ko 스냅샷의 `version`이 일치하지 않을 때 복원을 거부할지 여부.
+   * Whether snapshots with mismatched `version` strings must be rejected (`false` by default).
+   * @ko 스냅샷의 `version`이 일치하지 않을 때 복원을 거부할지 여부 (기본값 `false`).
    */
-  requireVersionMatch: boolean;
+  requireVersionMatch?: boolean;
   /**
    * Registered static base view specifications keyed by view ID.
    * @ko 뷰 ID를 키로 하는 정적 기본 뷰 명세 맵.
@@ -250,8 +249,8 @@ export function parseAndReconcileSnapshot(
   options: ParseSnapshotOptions
 ): RedDokiaLayoutState | null {
   const {
-    storageVersion,
-    requireVersionMatch,
+    storageVersion = '1',
+    requireVersionMatch = false,
     baseViews,
     fallbackTreeFactory,
     defaultThemeId,
@@ -363,7 +362,6 @@ export function parseAndReconcileSnapshot(
       }
 
       return {
-        version: targetVersion,
         themeId:
           parsedThemeId ||
           existingState?.themeId ||

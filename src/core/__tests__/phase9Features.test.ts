@@ -130,7 +130,6 @@ describe('Phase 9: Drawer Headerless Parity, Undo/Redo Group Options, Auto-Scrol
     };
     const rootGrid = compileLayoutSchema(schema);
     const state: RedDokiaLayoutState = {
-      version: '2',
       themeId: 'dark',
       edgeBars: { left: true, right: true },
       statusBarVisible: true,

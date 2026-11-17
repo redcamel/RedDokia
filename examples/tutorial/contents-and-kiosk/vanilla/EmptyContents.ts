@@ -1,10 +1,10 @@
-import type { RedDokiaEmptyContentsMountHandler } from 'reddokia';
+import type { RedDokiaSlotMountHandler } from 'reddokia';
 
 /**
  * [EN] Pure DOM empty-state mount handler rendered inside `contents` when all closable tabs are closed.
  * [KO] `contents` 영역의 닫을 수 있는 탭이 모두 닫혔을 때 표시되는 순수 DOM 빈 화면 마운트 핸들러입니다.
  */
-const EmptyContents: RedDokiaEmptyContentsMountHandler = (
+const EmptyContents: RedDokiaSlotMountHandler = (
   container,
   controller
 ) => {

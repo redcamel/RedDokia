@@ -74,7 +74,6 @@ describe('Phase 11: Popout-Layout Reconciliation, Atomic Multi-Tab Dock-Back & S
       });
 
     const initialState: RedDokiaLayoutState = {
-      version: '2',
       themeId: 'dark',
       edgeBars: { left: true, right: true },
       statusBarVisible: true,

@@ -13,7 +13,7 @@ import type {
   RedDokiaController,
   RedDokiaLayoutSchema,
   RedDokiaLayoutState,
-  RedDokiaOptions,
+  RedDokiaProps,
   RedDokiaResizeEvent,
   RedDokiaViewMountHandler,
   RedDokiaViewRenderProps,
@@ -100,8 +100,8 @@ function ensureVueViewComponentProps<T>(comp: T): T {
  * @ko `viewsSchema.ts` 배열의 Vue 컴포넌트가 표준 `RedDokiaViewRenderProps`를 수용하도록 정규화합니다.
  */
 export function normalizeVueViews(
-  views: RedDokiaOptions['views'] | undefined
-): RedDokiaOptions['views'] {
+  views: RedDokiaProps['views'] | undefined
+): RedDokiaProps['views'] {
   if (!views) return [];
   if (Array.isArray(views)) {
     return views.map((spec) => {
@@ -217,7 +217,7 @@ function createRedDokiaVueComponent(
         return undefined;
       };
 
-      const buildOptions = (): RedDokiaOptions => {
+      const buildOptions = (): RedDokiaProps => {
         const rawLayout = props.layout as RedDokiaLayoutSchema | undefined;
         let resolvedLayout = rawLayout;
         if (
@@ -237,9 +237,9 @@ function createRedDokiaVueComponent(
           };
         }
         return {
-          ...(props as Partial<RedDokiaOptions>),
+          ...(props as Partial<RedDokiaProps>),
           views: normalizeVueViews(
-            props.views as RedDokiaOptions['views']
+            props.views as RedDokiaProps['views']
           ),
           layout: resolvedLayout,
           onReady: (ctrl: RedDokiaController) => {

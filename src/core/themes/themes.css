@@ -35,7 +35,6 @@
   --rd-text-on-accent: #ffffff;
   --rd-text-on-teal: #041316;
   --rd-sash-grip: rgba(255, 255, 255, 0.78);
-  --rd-backdrop-bg: rgba(5, 7, 12, 0.62);
 
   --rd-shadow-group: 0 4px 14px rgba(0, 0, 0, 0.24);
   --rd-shadow-group-active:
@@ -53,7 +52,6 @@
   --rd-shadow-popover:
     0 18px 38px rgba(0, 0, 0, 0.48),
     0 4px 12px rgba(0, 0, 0, 0.28);
-  --rd-shadow-modal: 0 28px 64px rgba(0, 0, 0, 0.62);
   --rd-shadow-toast: 0 12px 28px rgba(0, 0, 0, 0.42);
 }
 
@@ -80,7 +78,6 @@
   --rd-text-on-accent: #ffffff;
   --rd-text-on-teal: #ffffff;
   --rd-sash-grip: rgba(255, 255, 255, 0.92);
-  --rd-backdrop-bg: rgba(15, 23, 42, 0.36);
 
   --rd-shadow-group:
     0 2px 8px rgba(15, 23, 42, 0.06),
@@ -100,7 +97,6 @@
   --rd-shadow-popover:
     0 14px 32px rgba(15, 23, 42, 0.16),
     0 2px 8px rgba(15, 23, 42, 0.08);
-  --rd-shadow-modal: 0 24px 54px rgba(15, 23, 42, 0.24);
   --rd-shadow-toast: 0 10px 24px rgba(15, 23, 42, 0.2);
 }
 

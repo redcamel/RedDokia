@@ -1,7 +1,7 @@
 import type {
   RedDokiaController,
   RedDokiaInstance,
-  RedDokiaOptions,
+  RedDokiaProps,
   RedDokiaViewLifecycle,
   RedDokiaViewMountHandler,
   RedDokiaViewRenderProps,
@@ -122,16 +122,16 @@ export class RedDokia implements RedDokiaInstance {
   #unsubscribeStore: () => void;
   #destroyed = false;
 
-  constructor(container: HTMLElement, options: RedDokiaOptions);
+  constructor(container: HTMLElement, options: RedDokiaProps);
   /** @internal */
   constructor(
     container: HTMLElement,
-    options: RedDokiaOptions,
+    options: RedDokiaProps,
     bridge?: RedDokiaAdapterBridge
   );
   constructor(
     container: HTMLElement,
-    options: RedDokiaOptions,
+    options: RedDokiaProps,
     bridge?: RedDokiaAdapterBridge
   ) {
     ensureRedDokiaStyles(container?.ownerDocument);
@@ -404,7 +404,7 @@ export class RedDokia implements RedDokiaInstance {
     return this.#statusBarDom.getCustomRightSlotElement();
   }
 
-  public setOptions(nextOptions: Partial<RedDokiaOptions>): void {
+  public setOptions(nextOptions: Partial<RedDokiaProps>): void {
     if (this.#destroyed) return;
     if (nextOptions.className !== undefined) {
       this.rootElement.className = `reddokia-root${

@@ -428,7 +428,7 @@ export class GridGroupDom {
 
       tabDiv.ondragstart = (e) => e.preventDefault();
       tabDiv.onpointerdown = (e) => {
-        if ((e.target as HTMLElement).closest('.rd-tab__btn, input')) {
+        if ((e.target as HTMLElement).closest('.rd-tab__btn')) {
           return;
         }
         if (!isActive || !isFocused) {
@@ -682,7 +682,7 @@ export class GridGroupDom {
         sub.style.opacity = '0.75';
         sub.textContent =
           localeStrings.emptyContentsSubMessage ||
-          'Use Top Menu → View or Ctrl+K to open a panel';
+          'Drag a tab here or customize via renderEmptyContents';
         entry.emptyContentsEl.appendChild(sub);
       }
     } else {

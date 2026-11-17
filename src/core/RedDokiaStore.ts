@@ -56,8 +56,8 @@ import type {
   RedDokiaLocale,
   RedDokiaLocaleStrings,
   RedDokiaOpenViewOptions,
-  RedDokiaOptions,
   RedDokiaPopoutWindow,
+  RedDokiaProps,
   RedDokiaStatusBarSchema,
   RedDokiaTheme,
   RedDokiaTopBarSchema,
@@ -339,7 +339,7 @@ export type RedDokiaStoreListener = () => void;
  * @ko 프레임워크 의존성이 전혀 없는 순수 TypeScript 상태 저장소이자 42개 메서드를 제공하는 `RedDokiaController` 상태 머신 클래스입니다.
  */
 export class RedDokiaStore {
-  public options: RedDokiaOptions;
+  public options: RedDokiaProps;
   public layoutState: RedDokiaLayoutState;
   public popoutWindows: RedDokiaPopoutWindow[] = [];
   public mruViewIds: string[] = [];
@@ -374,7 +374,7 @@ export class RedDokiaStore {
   #listeners: Set<RedDokiaStoreListener> = new Set();
   #toastTimer: ReturnType<typeof setTimeout> | null = null;
 
-  constructor(options: RedDokiaOptions) {
+  constructor(options: RedDokiaProps) {
     this.options = options;
     this.layoutState = this.#createInitialState(options);
     this.#syncEverMountedViews();
@@ -402,7 +402,7 @@ export class RedDokiaStore {
   }
 
   public getActiveTopBarSpec(
-    opts: RedDokiaOptions = this.options
+    opts: RedDokiaProps = this.options
   ): RedDokiaTopBarSchema | null {
     const activeSchema = this.activeLayoutSchema;
     if (
@@ -428,7 +428,7 @@ export class RedDokiaStore {
   }
 
   public getActiveStatusBarSpec(
-    opts: RedDokiaOptions = this.options
+    opts: RedDokiaProps = this.options
   ): RedDokiaStatusBarSchema | null {
     const activeSchema = this.activeLayoutSchema;
     if (
@@ -453,16 +453,16 @@ export class RedDokiaStore {
     return null;
   }
 
-  public isTopBarEnabled(opts: RedDokiaOptions = this.options): boolean {
+  public isTopBarEnabled(opts: RedDokiaProps = this.options): boolean {
     return this.getActiveTopBarSpec(opts) !== null;
   }
 
-  public isStatusBarEnabled(opts: RedDokiaOptions = this.options): boolean {
+  public isStatusBarEnabled(opts: RedDokiaProps = this.options): boolean {
     return this.getActiveStatusBarSpec(opts) !== null;
   }
 
   public getActiveEmptyContentsRenderer(
-    opts: RedDokiaOptions = this.options
+    opts: RedDokiaProps = this.options
   ): unknown {
     const extractFromSchema = (schema?: RedDokiaLayoutSchema | null): unknown => {
       if (!schema || typeof schema !== 'object') return undefined;
@@ -518,7 +518,7 @@ export class RedDokiaStore {
   }
 
   #createInitialState(
-    opts: RedDokiaOptions
+    opts: RedDokiaProps
   ): RedDokiaLayoutState {
     const {
       defaultThemeId: optDefaultThemeId,
@@ -526,7 +526,6 @@ export class RedDokiaStore {
       views,
       storageKey,
     } = opts;
-    const versionStr = '1';
     const defaultThemeId = optDefaultThemeId || DEFAULT_THEME_ID;
 
     const fallbackFactory = () => resolveInitialLayoutTree(layout, views);
@@ -551,8 +550,6 @@ export class RedDokiaStore {
             baseViews[list[i].id] = list[i];
           }
           const restored = parseAndReconcileSnapshot(raw, {
-            storageVersion: versionStr,
-            requireVersionMatch: false,
             baseViews,
             fallbackTreeFactory: fallbackFactory,
             defaultThemeId,
@@ -584,7 +581,6 @@ export class RedDokiaStore {
       rootGrid,
       floatingGroups: [],
       runtimeViews: {},
-      version: versionStr,
     };
   }
 
@@ -601,7 +597,7 @@ export class RedDokiaStore {
     }
   }
 
-  public updateOptions(nextOptions: Partial<RedDokiaOptions>): void {
+  public updateOptions(nextOptions: Partial<RedDokiaProps>): void {
     const prev = this.options;
     this.options = { ...prev, ...nextOptions };
 
@@ -664,10 +660,6 @@ export class RedDokiaStore {
       this.getActiveLocale(),
       this.options.localeStrings
     );
-  }
-
-  public getThemes(): RedDokiaTheme[] {
-    return Object.values(REDDOKIA_THEMES);
   }
 
   public getActiveTheme(): RedDokiaTheme {
@@ -2652,8 +2644,6 @@ export class RedDokiaStore {
 
       importLayoutJson: (jsonString: string) => {
         const restored = parseAndReconcileSnapshot(jsonString, {
-          storageVersion: '1',
-          requireVersionMatch: false,
           baseViews: this.getBaseViewsRecord(),
           fallbackTreeFactory: this.getFallbackTreeFactory(),
           defaultThemeId: this.options.defaultThemeId || DEFAULT_THEME_ID,

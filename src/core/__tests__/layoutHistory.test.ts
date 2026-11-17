@@ -19,7 +19,6 @@ function createBaseState(): RedDokiaLayoutState {
   });
 
   return {
-    version: '1',
     themeId: 'dark',
     edgeBars: { left: true, right: true },
     statusBarVisible: true,

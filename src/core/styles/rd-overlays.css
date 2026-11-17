@@ -1,4 +1,4 @@
-/* RedDokia Drag-and-Drop Overlays, Context Menu & Command Palette */
+/* RedDokia Drag-and-Drop Overlays & Tab Context Menu */
 
 /* Dock Zone & Tear-Off Drop Preview */
 .rd-drop-preview {
@@ -53,6 +53,8 @@
 
 /* Floating Drag Ghost & Tab Reorder Insert Pin */
 .rd-drag-ghost {
+  position: fixed;
+  display: flex;
   pointer-events: none;
   z-index: 400;
   padding: 7px 13px;
@@ -133,11 +135,6 @@
   box-shadow: 0 0 8px var(--rd-accent-teal);
   pointer-events: none;
   z-index: 195;
-}
-
-.rd-drag-ghost {
-  position: fixed;
-  display: flex;
 }
 
 .rd-drag-ghost-svg,

@@ -92,7 +92,6 @@ describe('& Phase-2 Features', () => {
   it('preserves edgeDrawerSlots and preview/title metadata across snapshot serialization', () => {
     const root = compileLayoutSchema(TEST_SCHEMA);
     const state: RedDokiaLayoutState = {
-      version: '1',
       themeId: 'dark',
       edgeBars: { left: true, right: true },
       edgeDrawerSlots: { 'left-top': true },

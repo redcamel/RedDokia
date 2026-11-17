@@ -297,8 +297,8 @@ export interface SplitNode {
 export type LayoutNode = GroupNode | SplitNode;
 
 /**
- * Declarative authoring schema for defining a tabbed group in `layout` or layout presets.
- * @ko 초기 레이아웃(`layout`)이나 프리셋 정의 시 탭 그룹을 선언적으로 작성하기 위한 스키마입니다.
+ * Declarative authoring schema for defining a tabbed group in `layout`.
+ * @ko 초기 레이아웃(`layout`) 정의 시 탭 그룹을 선언적으로 작성하기 위한 스키마입니다.
  */
 export interface RedDokiaGroupSchema {
   /**
@@ -396,7 +396,7 @@ export interface RedDokiaGroupSchema {
    * @ko 본문(`contents`) 루트 그룹의 모든 탭이 닫혔을 때 표시할 커스텀 빈 화면 컴포넌트 또는 DOM 마운트 핸들러.
    */
   renderEmptyContents?:
-    | RedDokiaEmptyContentsMountHandler
+    | RedDokiaSlotMountHandler
     | ((props: RedDokiaEmptyContentsRenderProps) => any)
     | unknown;
 }
@@ -593,7 +593,7 @@ export interface RedDokiaSplitSchema {
    * @ko 본문(`contents`) 영역의 모든 탭이 닫혔을 때 표시할 커스텀 빈 화면 컴포넌트 또는 DOM 마운트 핸들러.
    */
   renderEmptyContents?:
-    | RedDokiaEmptyContentsMountHandler
+    | RedDokiaSlotMountHandler
     | ((props: RedDokiaEmptyContentsRenderProps) => any)
     | unknown;
 }
@@ -669,7 +669,7 @@ export interface RedDokiaTopBarSchema {
    * @ko 상단 바 우측 끝에 렌더링할 커스텀 컴포넌트(React/Vue/Svelte) 또는 DOM 마운트 핸들러(Vanilla).
    */
   renderRight?:
-    | RedDokiaTopBarRightMountHandler
+    | RedDokiaSlotMountHandler
     | ((props: RedDokiaSlotRenderProps) => any)
     | unknown;
 }
@@ -685,14 +685,14 @@ export interface RedDokiaStatusBarSchema {
    * @ko 하단 상태 표시줄 우측 끝에 렌더링할 커스텀 컴포넌트(React/Vue/Svelte) 또는 DOM 마운트 핸들러(Vanilla).
    */
   renderRight?:
-    | RedDokiaStatusBarRightMountHandler
+    | RedDokiaSlotMountHandler
     | ((props: RedDokiaSlotRenderProps) => any)
     | unknown;
 }
 
 /**
- * Concise flat zone map shorthand accepted by `layout` and layout presets in place of a nested split tree.
- * @ko 중첩 분할 트리 대신 `layout` 및 프리셋에 바로 전달할 수 있는 평면 영역(Zone) 축약 레이아웃 명세입니다.
+ * Concise flat zone map shorthand accepted by `layout` in place of a nested split tree.
+ * @ko 중첩 분할 트리 대신 `layout`에 바로 전달할 수 있는 평면 영역(Zone) 축약 레이아웃 명세입니다.
  */
 export interface RedDokiaZoneLayoutShorthand {
   /**
@@ -754,7 +754,7 @@ export interface RedDokiaZoneLayoutShorthand {
    * @ko 본문(`contents`) 영역의 모든 탭이 닫혔을 때 표시할 커스텀 빈 화면 컴포넌트 또는 DOM 마운트 핸들러.
    */
   renderEmptyContents?:
-    | RedDokiaEmptyContentsMountHandler
+    | RedDokiaSlotMountHandler
     | ((props: RedDokiaEmptyContentsRenderProps) => any)
     | unknown;
 }
@@ -1605,12 +1605,6 @@ export interface RedDokiaLayoutState {
    * @ko 런타임에 수정되었거나 동적 생성된 뷰들의 메타데이터 패치 맵 (뷰 ID 기준).
    */
   runtimeViews?: Record<string, RedDokiaViewMetadataPatch>;
-
-  /**
-   * Optional schema version string used for persistence compatibility checks.
-   * @ko 스토리지 영속성 호환성 검증에 사용되는 선택적 스키마 버전 문자열.
-   */
-  version?: string;
 }
 
 /**
@@ -1761,36 +1755,16 @@ export type RedDokiaLocale = 'ko' | 'en';
  * @ko RedDokia 전반의 메뉴, 툴팁, 컨텍스트 메뉴, 상태바 및 토스트 알림에 사용되는 다국어 UI 문자열 사전 인터페이스입니다. `RedDokia`의 `localeStrings` prop에 부분 객체를 전달하여 원하는 문구만 개별 커스터마이징할 수 있습니다.
  */
 export interface RedDokiaLocaleStrings {
-  // TopBar & Layout Actions
-  menuView: string;
-  menuLayout: string;
-  undoLayout: string;
-  redoLayout: string;
-  splitRight: string;
-  splitDown: string;
-  toggleZenMode: string;
-  resetLayout: string;
-  resetLayoutTooltip: string;
-  undoTooltip: string;
-  redoTooltip: string;
-
   // GridGroupView & Sash
   groupDragTooltip: string;
-  tabDragTooltip: string;
-  previewTabTooltip: string;
   pinnedTooltip: string;
   dirtyClosableTooltip: string;
   dirtyTooltip: string;
   closeTabTooltip: string;
   overflowTabsTooltip: string;
-  splitRightHeaderTooltip: string;
-  splitDownHeaderTooltip: string;
-  floatViewHeaderTooltip: string;
-  maximizeGroupTooltip: string;
   restoreGroupTooltip: string;
   collapsePanelTooltip: string;
   drawerActiveTooltip: string;
-  drawerInactiveTooltip: string;
   lockedGroupTooltip?: string;
   emptyContentsMessage: string;
   emptyContentsSubMessage?: string;
@@ -1839,7 +1813,6 @@ export interface RedDokiaLocaleStrings {
   hudHoldAltTearOff?: string;
   toastLayoutReset: string;
   toastGroupSwapped: string;
-  toastLayoutJsonCopied?: string;
   toastGroupMovedRootEdge?: string;
   toastGroupMovedSplit?: string;
   toastTabDockedEdge?: string;
@@ -2446,8 +2419,8 @@ export interface RedDokiaProps {
   defaultThemeId?: RedDokiaThemeId;
 
   /**
-   * Enables built-in keyboard shortcuts for command palette, undo/redo, focus navigation, and Zen mode (`true` by default).
-   * @ko 커맨드 팔레트, 실행 취소/다시 실행, 그룹 포커스 이동 등 내장 키보드 단축키 활성화 여부 (기본값 `true`).
+   * Enables built-in keyboard shortcuts for undo/redo, directional group focus navigation, and Zen mode (`true` by default).
+   * @ko 실행 취소/다시 실행, 방향키 기반 그룹 포커스 이동, Zen 모드 등 내장 키보드 단축키 활성화 여부 (기본값 `true`).
    */
   enableShortcuts?: boolean;
 
@@ -2528,8 +2501,8 @@ export type RedDokiaViewMountHandler<TParams = Record<string, any>> = (
 ) => void | (() => void) | RedDokiaViewLifecycle<TParams>;
 
 /**
- * Lifecycle returned by custom DOM slot callbacks (`renderTopBarRight`, `renderStatusBarRight`, etc.).
- * @ko 커스텀 DOM 슬롯 콜백(`renderTopBarRight`, `renderStatusBarRight` 등)이 반환할 수 있는 생명주기 핸들입니다.
+ * Lifecycle returned by custom DOM slot callbacks (`topBar.renderRight`, `statusBar.renderRight`, `renderEmptyContents`).
+ * @ko 커스텀 DOM 슬롯 콜백(`topBar.renderRight`, `statusBar.renderRight`, `renderEmptyContents`)이 반환할 수 있는 생명주기 핸들입니다.
  */
 export interface RedDokiaDomSlotLifecycle<TContext = RedDokiaController> {
   /**
@@ -2546,43 +2519,18 @@ export interface RedDokiaDomSlotLifecycle<TContext = RedDokiaController> {
 }
 
 /**
- * Function signature for rendering/mounting custom controls on the right side of the top bar.
- * @ko 상단 툴바(TopBar) 우측 영역에 커스텀 DOM 요소를 렌더링/마운트하는 함수 시그니처입니다.
+ * Function signature for rendering/mounting custom DOM elements into a shell slot (`topBar.renderRight`, `statusBar.renderRight`, or `renderEmptyContents`).
+ * @ko 상단 툴바(`topBar.renderRight`), 하단 상태바(`statusBar.renderRight`), 또는 빈 본문 영역(`renderEmptyContents`)에 커스텀 DOM 요소를 마운트하는 함수 시그니처입니다.
  */
-export type RedDokiaTopBarRightMountHandler = (
+export type RedDokiaSlotMountHandler = (
   container: HTMLElement,
   controller: RedDokiaController
 ) => void | (() => void) | RedDokiaDomSlotLifecycle<RedDokiaController>;
 
 /**
- * Function signature for rendering/mounting custom indicators on the right side of the status bar.
- * @ko 하단 상태 표시줄(StatusBar) 우측 영역에 커스텀 DOM 요소를 렌더링/마운트하는 함수 시그니처입니다.
- */
-export type RedDokiaStatusBarRightMountHandler = (
-  container: HTMLElement,
-  controller: RedDokiaController
-) => void | (() => void) | RedDokiaDomSlotLifecycle<RedDokiaController>;
-
-/**
- * Function signature for rendering/mounting custom DOM into the empty contents document stage.
- * @ko 본문(contents) 문서 영역이 비어 있을 때 커스텀 빈 화면 DOM을 렌더링/마운트하는 함수 시그니처입니다.
- */
-export type RedDokiaEmptyContentsMountHandler = (
-  container: HTMLElement,
-  controller: RedDokiaController
-) => void | (() => void) | RedDokiaDomSlotLifecycle<RedDokiaController>;
-
-/**
- * Universal options accepted by `new RedDokia(container, options)` and framework adapters.
- * Supports all workbench features with zero external dependencies.
- * @ko `new RedDokia(container, options)` 및 모든 프레임워크 어댑터에서 공용으로 사용하는 설정 옵션 인터페이스입니다.
- */
-export interface RedDokiaOptions extends RedDokiaProps {}
-
-/**
- * Active RedDokia workbench instance returned by `new RedDokia(container, options)`.
+ * Active RedDokia workbench instance returned by `new RedDokia(container, props)`.
  * Directly exposes all {@link RedDokiaController} methods (`openView`, `closeView`, etc.) as well as `.controller`.
- * @ko `new RedDokia(container, options)` 생성 시 반환되는 활성 워크벤치 인스턴스 핸들입니다. 모든 {@link RedDokiaController} 메서드를 직접 호출할 수 있으며 `.controller` 참조도 함께 제공합니다.
+ * @ko `new RedDokia(container, props)` 생성 시 반환되는 활성 워크벤치 인스턴스 핸들입니다. 모든 {@link RedDokiaController} 메서드를 직접 호출할 수 있으며 `.controller` 참조도 함께 제공합니다.
  */
 export interface RedDokiaInstance extends RedDokiaController {
   /**
@@ -2598,10 +2546,10 @@ export interface RedDokiaInstance extends RedDokiaController {
   readonly rootElement: HTMLElement;
 
   /**
-   * Updates workbench options dynamically without destroying or remounting views.
+   * Updates workbench props dynamically without destroying or remounting views.
    * @ko 뷰 언마운트 없이 워크벤치 설정 옵션을 동적으로 갱신합니다.
    */
-  setOptions: (nextOptions: Partial<RedDokiaOptions>) => void;
+  setOptions: (nextProps: Partial<RedDokiaProps>) => void;
 
   /**
    * Returns the persistent `HTMLElement` host container for a mounted view ID, or `null` if not yet mounted.

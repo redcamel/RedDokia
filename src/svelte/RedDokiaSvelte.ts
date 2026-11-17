@@ -1,7 +1,7 @@
 import { ensureRedDokiaStyles } from '../core/styles/ensureRedDokiaStyles';
 import type {
   RedDokiaController,
-  RedDokiaOptions,
+  RedDokiaProps,
   RedDokiaViewLifecycle,
   RedDokiaViewMountHandler,
   RedDokiaViewRenderProps,
@@ -16,7 +16,7 @@ import { RedDokia as RedDokiaCore } from '../core/RedDokiaEngine';
  */
 export interface RedDokiaSvelteActionReturn extends RedDokiaController {
   readonly controller: RedDokiaController;
-  update(nextProps: RedDokiaOptions): void;
+  update(nextProps: RedDokiaProps): void;
   destroy(): void;
 }
 
@@ -28,7 +28,7 @@ export interface RedDokiaSvelteActionReturn extends RedDokiaController {
  */
 export interface RedDokiaSvelteComponentInstance extends RedDokiaController {
   readonly controller: RedDokiaController;
-  $set(nextProps: Partial<RedDokiaOptions>): void;
+  $set(nextProps: Partial<RedDokiaProps>): void;
   $destroy(): void;
   destroy(): void;
 }
@@ -42,11 +42,11 @@ export interface RedDokiaSvelteComponent {
   new (options: {
     target: HTMLElement;
     anchor?: Node | null;
-    props?: RedDokiaOptions;
+    props?: RedDokiaProps;
   }): RedDokiaSvelteComponentInstance;
   (
     targetOrAnchor: HTMLElement | Comment | Node,
-    props?: RedDokiaOptions
+    props?: RedDokiaProps
   ): RedDokiaSvelteComponentInstance;
 }
 
@@ -126,7 +126,7 @@ export function mountSvelteViewComponent(
 function createSvelteAction() {
   return function redDokiaAction(
     node: HTMLElement,
-    props: RedDokiaOptions
+    props: RedDokiaProps
   ): RedDokiaSvelteActionReturn {
     ensureRedDokiaStyles();
 
@@ -140,7 +140,7 @@ function createSvelteAction() {
       get controller() {
         return engine.controller;
       },
-      update(nextProps: RedDokiaOptions) {
+      update(nextProps: RedDokiaProps) {
         engine.setOptions(nextProps);
       },
       destroy() {
@@ -164,17 +164,17 @@ function createUniversalSvelteComponent(): RedDokiaSvelteComponent {
       | {
           target: HTMLElement;
           anchor?: Node | null;
-          props?: RedDokiaOptions;
+          props?: RedDokiaProps;
         }
       | HTMLElement
       | Comment
       | Node,
-    secondArg?: RedDokiaOptions
+    secondArg?: RedDokiaProps
   ): RedDokiaSvelteComponentInstance {
     ensureRedDokiaStyles();
 
     let hostContainer: HTMLElement;
-    let initialProps: RedDokiaOptions;
+    let initialProps: RedDokiaProps;
     let ownsWrapper = false;
 
     // Detect Svelte 4 `new RedDokia({ target, anchor, props })` vs Svelte 5 `RedDokia(anchor, props)`
@@ -185,10 +185,10 @@ function createUniversalSvelteComponent(): RedDokiaSvelteComponent {
       firstArg.target instanceof HTMLElement
     ) {
       hostContainer = firstArg.target;
-      initialProps = firstArg.props ?? ({ views: [] } as RedDokiaOptions);
+      initialProps = firstArg.props ?? ({ views: [] } as RedDokiaProps);
     } else if (firstArg instanceof HTMLElement) {
       hostContainer = firstArg;
-      initialProps = secondArg ?? ({ views: [] } as RedDokiaOptions);
+      initialProps = secondArg ?? ({ views: [] } as RedDokiaProps);
     } else if (
       firstArg instanceof Node &&
       firstArg.parentNode instanceof HTMLElement
@@ -204,7 +204,7 @@ function createUniversalSvelteComponent(): RedDokiaSvelteComponent {
       firstArg.parentNode.insertBefore(wrapper, firstArg);
       hostContainer = wrapper;
       ownsWrapper = true;
-      initialProps = secondArg ?? ({ views: [] } as RedDokiaOptions);
+      initialProps = secondArg ?? ({ views: [] } as RedDokiaProps);
     } else {
       throw new Error(
         '[RedDokia Svelte] Invalid target container passed to RedDokia component.'
@@ -221,7 +221,7 @@ function createUniversalSvelteComponent(): RedDokiaSvelteComponent {
       get controller() {
         return actionHandle.controller;
       },
-      $set(nextProps: Partial<RedDokiaOptions>) {
+      $set(nextProps: Partial<RedDokiaProps>) {
         initialProps = { ...initialProps, ...nextProps };
         actionHandle.update(initialProps);
       },

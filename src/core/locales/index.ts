@@ -5,39 +5,18 @@ import type { RedDokiaLocale, RedDokiaLocaleStrings } from '../types';
  * @ko RedDokia 내장 한국어(`ko`) UI 문자열 사전입니다.
  */
 export const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
-  // TopBar
-  menuView: 'View',
-  menuLayout: 'Layout',
-  undoLayout: '레이아웃 실행 취소 (Undo)',
-  redoLayout: '레이아웃 다시 실행 (Redo)',
-  splitRight: '우측 분할 (Split Right)',
-  splitDown: '하단 분할 (Split Down)',
-  toggleZenMode: '그룹 최대화 토글 (Zen Mode)',
-  resetLayout: '기본 레이아웃 초기화',
-  resetLayoutTooltip: '기본 레이아웃으로 초기화',
-  undoTooltip: '레이아웃 실행 취소 (Alt+Z)',
-  redoTooltip: '레이아웃 다시 실행 (Alt+Shift+Z)',
-
   // GridGroupView & Sash
   groupDragTooltip:
     '드래그하여 이 그룹 전체 이동 또는 다른 그룹과 위치 맞바꾸기 (Group Drag & Swap)',
-  tabDragTooltip: '드래그하여 도킹/순서 변경 · 휠클릭 닫기 · 우클릭 메뉴',
-  previewTabTooltip: '프리뷰 탭 (더블클릭하여 정규 탭으로 유지 · 우클릭 메뉴)',
   pinnedTooltip: '고정됨 (클릭하여 고정 해제)',
   dirtyClosableTooltip: '저장되지 않은 변경사항 (클릭하여 닫기)',
   dirtyTooltip: '저장되지 않은 변경사항',
   closeTabTooltip: '탭 닫기',
   overflowTabsTooltip: '열려 있는 전체 탭 목록 보기',
-  splitRightHeaderTooltip: '우측으로 빠른 분할 (Split Right · Alt+클릭 시 하단 분할)',
-  splitDownHeaderTooltip: '하단으로 빠른 분할 (Split Down)',
-  floatViewHeaderTooltip: '활성 탭을 플로팅 창으로 분리 (Float)',
-  maximizeGroupTooltip: '그룹 최대화 (Maximize Group)',
   restoreGroupTooltip: '그룹 크기 복원 (Restore Group)',
   collapsePanelTooltip: '패널 접기',
   drawerActiveTooltip:
     '현재 Slide-Over 드로어 모드 (클릭하여 그리드 고정 도킹으로 전환)',
-  drawerInactiveTooltip:
-    '현재 그리드 고정 도킹 모드 (클릭하여 Slide-Over 오버레이 드로어로 전환)',
   lockedGroupTooltip: '외부 탭 드롭 잠금 활성화됨 (Locked Group)',
   emptyContentsMessage: '열려 있는 탭이 없습니다',
   emptyContentsSubMessage:
@@ -89,7 +68,6 @@ export const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
   hudHoldAltTearOff: 'HOLD [ALT] OR DRAG OUTSIDE TO TEAR-OFF FLOAT',
   toastLayoutReset: '레이아웃이 기본 상태로 초기화되었습니다.',
   toastGroupSwapped: '두 그룹의 위치가 맞바뀌었습니다 (Swapped).',
-  toastLayoutJsonCopied: '레이아웃 JSON이 클립보드에 복사되었습니다.',
   toastGroupMovedRootEdge: '그룹 전체가 최외곽 영역으로 이동되었습니다.',
   toastGroupMovedSplit: '그룹 전체가 분할 영역으로 이동되었습니다.',
   toastTabDockedEdge: '탭이 사이드 슬롯에 도킹되었습니다.',
@@ -106,39 +84,18 @@ export const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
  * @ko RedDokia 내장 영어(`en`) UI 문자열 사전입니다.
  */
 export const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
-  // TopBar
-  menuView: 'View',
-  menuLayout: 'Layout',
-  undoLayout: 'Undo Layout',
-  redoLayout: 'Redo Layout',
-  splitRight: 'Split Right',
-  splitDown: 'Split Down',
-  toggleZenMode: 'Toggle Maximize Group (Zen Mode)',
-  resetLayout: 'Reset Default Layout',
-  resetLayoutTooltip: 'Reset to default layout',
-  undoTooltip: 'Undo Layout (Alt+Z)',
-  redoTooltip: 'Redo Layout (Alt+Shift+Z)',
-
   // GridGroupView & Sash
   groupDragTooltip:
     'Drag to move entire group or swap with another group',
-  tabDragTooltip: 'Drag to dock/reorder · Middle-click to close · Right-click menu',
-  previewTabTooltip: 'Preview tab (Double-click to keep open · Right-click menu)',
   pinnedTooltip: 'Pinned (Click to unpin)',
   dirtyClosableTooltip: 'Unsaved changes (Click to close)',
   dirtyTooltip: 'Unsaved changes',
   closeTabTooltip: 'Close Tab',
   overflowTabsTooltip: 'Show all open tabs',
-  splitRightHeaderTooltip: 'Split Right (Alt+Click to Split Down)',
-  splitDownHeaderTooltip: 'Split Down',
-  floatViewHeaderTooltip: 'Float Active Tab',
-  maximizeGroupTooltip: 'Maximize Group',
   restoreGroupTooltip: 'Restore Group',
   collapsePanelTooltip: 'Collapse Panel',
   drawerActiveTooltip:
     'Slide-Over Drawer Mode (Click to switch to Grid Dock)',
-  drawerInactiveTooltip:
-    'Grid Dock Mode (Click to switch to Slide-Over Drawer)',
   lockedGroupTooltip: 'External tab drop locked (Locked Group)',
   emptyContentsMessage: 'No open tabs',
   emptyContentsSubMessage:
@@ -190,7 +147,6 @@ export const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
   hudHoldAltTearOff: 'HOLD [ALT] OR DRAG OUTSIDE TO TEAR-OFF FLOAT',
   toastLayoutReset: 'Layout has been reset to default.',
   toastGroupSwapped: 'Groups have been swapped.',
-  toastLayoutJsonCopied: 'Layout JSON copied to clipboard.',
   toastGroupMovedRootEdge: 'Entire group moved to root edge.',
   toastGroupMovedSplit: 'Entire group moved to split zone.',
   toastTabDockedEdge: 'Tab docked to edge slot.',

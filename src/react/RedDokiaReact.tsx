@@ -10,7 +10,6 @@ import { createPortal } from 'react-dom';
 import { ensureRedDokiaStyles } from '../core/styles/ensureRedDokiaStyles';
 import type {
   RedDokiaController,
-  RedDokiaOptions,
   RedDokiaProps,
   RedDokiaSlotRenderProps,
   RedDokiaViewLifecycle,
@@ -143,7 +142,7 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
       return undefined;
     };
 
-    const buildEngineOptions = (p: RedDokiaProps): RedDokiaOptions => {
+    const buildEngineOptions = (p: RedDokiaProps): RedDokiaProps => {
       const {
         views,
         layout,

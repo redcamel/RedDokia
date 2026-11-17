@@ -305,7 +305,6 @@ describe('Phase 7 Critical Architecture & Zero-Defect Audit Fixes', () => {
 
       const forwardRefIcon = React.forwardRef(() => null);
       const state: RedDokiaLayoutState = {
-        version: '1',
         themeId: 'dark',
         edgeBars: { left: true, right: true },
         statusBarVisible: true,

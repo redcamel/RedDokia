@@ -37,7 +37,6 @@ describe('snapshotSerializer', () => {
     });
 
     const initialState: RedDokiaLayoutState = {
-      version: '2',
       themeId: 'light',
       edgeBars: { left: true, right: false },
       statusBarVisible: false,

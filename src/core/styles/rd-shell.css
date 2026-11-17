@@ -1,6 +1,6 @@
 /* RedDokia Workbench Shell, TopBar, EdgeBars & StatusBar Styles */
 
-/* Shared Icon, Kbd & Divider Primitives */
+/* Shared Icon & Kbd Primitives */
 .rd-icon-wrap {
   display: inline-flex;
   align-items: center;
@@ -31,20 +31,6 @@
   flex-shrink: 0;
 }
 
-.rd-icon-accent {
-  color: var(--rd-accent);
-}
-
-.rd-icon-teal {
-  color: var(--rd-accent-teal);
-}
-
-.rd-truncate {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .rd-kbd {
   display: inline-flex;
   align-items: center;
@@ -58,19 +44,6 @@
   font-weight: 500;
   line-height: 1;
   flex-shrink: 0;
-}
-
-.rd-divider-v {
-  display: inline-block;
-  width: 1px;
-  height: 13px;
-  background-color: var(--rd-border);
-  flex-shrink: 0;
-}
-
-.rd-divider-h {
-  margin: 5px 6px;
-  border-top: 1px solid var(--rd-border);
 }
 
 /* Toast Notification */
