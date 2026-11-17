@@ -1,8 +1,8 @@
 import type { RedDokiaViewRenderProps } from 'reddokia';
 
 /**
- * [EN] Document editor panel demonstrating both preview tab promotion (`promotePreviewView`) and inline tab rename (`F2` / `renameView`).
- * [KO] 프리뷰 탭 영구 승격(`promotePreviewView`)과 탭 이름 변경(`F2` / `renameView`)을 함께 시연하는 에디터 패널입니다.
+ * [EN] Document editor panel demonstrating preview tab promotion (`promotePreviewView`) and runtime title update (`updateView`).
+ * [KO] 프리뷰 탭 영구 승격(`promotePreviewView`)과 런타임 탭 제목 변경(`updateView`)을 함께 시연하는 에디터 패널입니다.
  */
 export default function DocumentPanel({
   viewId,
@@ -19,11 +19,11 @@ export default function DocumentPanel({
         <li>
           <code>preview: {String(isPreview)}</code> —{' '}
           {isPreview
-            ? 'Transient italic preview slot (reused on 1-click in Explorer)'
+            ? 'Transient italic preview slot (reused on 1-click in Explorer; double-click tab to keep open)'
             : 'Permanent tab (kept open when browsing other files)'}
         </li>
         <li>
-          <code>renamable: true</code> — Press <code>F2</code> or double-click the tab header to rename inline
+          <code>updateView(id, &#123; title &#125;)</code> — Updates the tab title programmatically at runtime
         </li>
       </ul>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -37,7 +37,9 @@ export default function DocumentPanel({
         )}
         <button
           type="button"
-          onClick={() => controller.renameView(viewId, 'RenamedFile.ts')}
+          onClick={() =>
+            controller.updateView(viewId, { title: 'RenamedFile.ts' })
+          }
         >
           Rename to &ldquo;RenamedFile.ts&rdquo;
         </button>

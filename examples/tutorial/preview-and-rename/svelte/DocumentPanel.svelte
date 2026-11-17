@@ -11,11 +11,11 @@
     <li>
       <code>preview: {String(isPreview)}</code> —
       {isPreview
-        ? 'Transient italic preview slot (reused on 1-click in Explorer)'
+        ? 'Transient italic preview slot (reused on 1-click in Explorer; double-click tab to keep open)'
         : 'Permanent tab (kept open when browsing other files)'}
     </li>
     <li>
-      <code>renamable: true</code> — Press <code>F2</code> or double-click the tab header to rename inline
+      <code>updateView(id, &#123; title &#125;)</code> — Updates the tab title programmatically at runtime
     </li>
   </ul>
   <div style="display: flex; gap: 8px; flex-wrap: wrap">
@@ -29,7 +29,8 @@
     {/if}
     <button
       type="button"
-      onclick={() => controller.renameView(viewId, 'RenamedFile.ts')}
+      onclick={() =>
+        controller.updateView(viewId, { title: 'RenamedFile.ts' })}
     >
       Rename to &ldquo;RenamedFile.ts&rdquo;
     </button>

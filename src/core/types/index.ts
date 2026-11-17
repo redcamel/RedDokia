@@ -1325,12 +1325,6 @@ export interface RedDokiaViewSchema<TParams = Record<string, any>> {
   pinned?: boolean;
 
   /**
-   * Allows inline double-click/context-menu tab title renaming by the user (`false` by default).
-   * @ko 사용자가 탭 제목을 인라인 편집으로 변경할 수 있는지 여부 (기본값 `false`).
-   */
-  renamable?: boolean;
-
-  /**
    * Opens the view in transient italic preview mode until promoted or edited.
    * @ko 확정되기 전까지 임시 이탤릭체 프리뷰 탭 모드로 열지 여부.
    */
@@ -1448,12 +1442,6 @@ export interface RedDokiaOpenViewOptions<TParams = Record<string, any>> {
   pinned?: boolean;
 
   /**
-   * Whether the opened tab allows inline renaming.
-   * @ko 탭 제목 인라인 이름 변경 허용 여부.
-   */
-  renamable?: boolean;
-
-  /**
    * Opens as a transient preview tab (replaces any existing preview tab in the target group).
    * @ko 대상 그룹의 기존 프리뷰 탭을 대체하는 임시 프리뷰 모드로 열지 여부.
    */
@@ -1520,7 +1508,6 @@ export type RedDokiaViewMetadataPatch<TParams = Record<string, any>> = Partial<
     | 'closable'
     | 'dirty'
     | 'pinned'
-    | 'renamable'
     | 'preview'
     | 'minWidth'
     | 'maxWidth'
@@ -1829,7 +1816,6 @@ export interface RedDokiaLocaleStrings {
 
   // TabContextMenu
   keepOpenPreview: string;
-  renameTab: string;
   pinTab: string;
   unpinTab: string;
   closeTab: string;
@@ -1944,12 +1930,6 @@ export interface RedDokiaController {
    * @ko 특정 뷰 탭의 미저장 변경사항(`dirty`) 표시 상태를 설정하거나 해제합니다.
    */
   setViewDirty: (viewId: string, dirty: boolean) => void;
-
-  /**
-   * Updates the display title of a view tab.
-   * @ko 특정 뷰 탭의 표시 제목을 새 이름으로 변경합니다.
-   */
-  renameView: (viewId: string, newTitle: string) => void;
 
   /**
    * Promotes a transient italic preview tab into a permanent open tab.
@@ -2521,12 +2501,6 @@ export interface RedDokiaProps {
    * @ko 워크벤치 마운트 완료 시 명령형 {@link RedDokiaController} 인스턴스를 전달하는 콜백.
    */
   onReady?: (controller: RedDokiaController) => void;
-
-  /**
-   * Notified whenever a user renames a tab title inline.
-   * @ko 사용자가 탭 제목을 인라인으로 변경 완료했을 때 호출되는 이벤트 콜백.
-   */
-  onRenameView?: (viewId: string, newTitle: string) => void;
 
   /**
    * Custom empty-state renderer displayed inside the contents document root group when all tabs are closed.

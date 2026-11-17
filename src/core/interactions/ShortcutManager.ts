@@ -117,10 +117,6 @@ export class ShortcutManager {
           storeRef.contextMenu = null;
           changed = true;
         }
-        if (storeRef.renamingTab) {
-          storeRef.renamingTab = null;
-          changed = true;
-        }
         if (changed) {
           storeRef.notify();
           return;

@@ -20,7 +20,6 @@ export const viewsSchema: RedDokiaViewSchema[] = [
     templateId: 'entity-template',
     title: 'Entity Detail #1',
     icon: RedDokiaIcons.Box,
-    renamable: true,
     params: {
       entityName: 'PlayerRig',
       hp: 100,

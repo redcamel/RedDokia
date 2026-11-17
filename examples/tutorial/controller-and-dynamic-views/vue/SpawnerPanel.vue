@@ -14,7 +14,6 @@ function spawnDragon() {
     targetGroupId: 'contents',
     title: 'Dragon Boss',
     badge: 'BOSS',
-    renamable: true,
     params: { entityName: 'DragonBoss', hp: 950 },
   });
 }
@@ -25,7 +24,6 @@ function spawnCustomEntity() {
     templateId: 'entity-template',
     targetGroupId: 'contents',
     title: `Entity Detail #${n}`,
-    renamable: true,
     params: { entityName: `ScoutDrone_${n}`, hp: 80 + n * 25 },
   });
 }

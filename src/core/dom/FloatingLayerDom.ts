@@ -252,15 +252,11 @@ export class FloatingLayerDom {
         closable,
         pinned,
         preview,
-        renamable,
         badge,
         dirty,
       } = spec;
       const isTabActive = activeVid === vid;
       const isClosable = closable !== false && !pinned;
-      const isRenamingThis =
-        this.#store.renamingTab?.groupId === winId &&
-        this.#store.renamingTab?.viewId === vid;
 
       let tabDiv = tabElements.get(vid);
       if (!tabDiv) {
@@ -320,21 +316,12 @@ export class FloatingLayerDom {
       };
 
       tabDiv.ondblclick = (e) => {
-        if ((e.target as HTMLElement).closest('.rd-tab__btn, input')) {
+        if ((e.target as HTMLElement).closest('.rd-tab__btn')) {
           return;
         }
         e.stopPropagation();
         if (preview) {
           this.#store.controller.promotePreviewView(vid);
-          return;
-        }
-        if (renamable) {
-          this.#store.renamingTab = {
-            groupId: winId,
-            viewId: vid,
-            value: title,
-          };
-          this.#store.notify();
         }
       };
 
@@ -351,7 +338,6 @@ export class FloatingLayerDom {
       };
 
       tabDiv.onkeydown = (e) => {
-        if (isRenamingThis) return;
         if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
           e.preventDefault();
           e.stopPropagation();
@@ -372,134 +358,85 @@ export class FloatingLayerDom {
           e.preventDefault();
           e.stopPropagation();
           closeFloatingTab();
-        } else if (e.key === 'F2' && renamable) {
-          e.preventDefault();
-          e.stopPropagation();
-          this.#store.renamingTab = {
-            groupId: winId,
-            viewId: vid,
-            value: title,
-          };
-          this.#store.notify();
         }
       };
 
-      const existingInput = tabDiv.querySelector('.rd-tab__rename-input');
+      tabDiv.innerHTML = '';
+      tabDiv.setAttribute('data-default-tab', 'true');
 
-      if (isRenamingThis && existingInput) {
-        // Keep focus on active rename input
-      } else {
-        tabDiv.innerHTML = '';
-        tabDiv.setAttribute('data-default-tab', 'true');
+      const iconCleanup = renderIconIntoDom(
+        tabDiv,
+        icon,
+        'rd-tab__icon',
+        this.#customIconBridge
+      );
+      if (iconCleanup) this.#iconCleanups.push(iconCleanup);
 
-        const iconCleanup = renderIconIntoDom(
-          tabDiv,
-          icon,
-          'rd-tab__icon',
-          this.#customIconBridge
+      const titleSpan = document.createElement('span');
+      titleSpan.className = `rd-tab__title${
+        preview ? ' rd-tab__title--preview' : ''
+      }`;
+      titleSpan.textContent = title;
+      tabDiv.appendChild(titleSpan);
+
+      if (badge !== undefined && badge !== '') {
+        const badgeEl = document.createElement('span');
+        badgeEl.className = 'rd-tab-badge';
+        badgeEl.textContent = String(badge);
+        tabDiv.appendChild(badgeEl);
+      }
+
+      if (pinned) {
+        const pinBtn = document.createElement('button');
+        pinBtn.type = 'button';
+        pinBtn.className = 'rd-tab__btn rd-tab__btn--pin';
+        pinBtn.title =
+          localeStrings.pinnedTooltip || '고정됨 (클릭하여 고정 해제)';
+        const pinSvg = createSvgIconElement(
+          'Pin',
+          'rd-icon-xs rd-tab-pin-svg'
         );
-        if (iconCleanup) this.#iconCleanups.push(iconCleanup);
-
-        if (isRenamingThis && this.#store.renamingTab) {
-          const input = document.createElement('input');
-          input.type = 'text';
-          input.className = 'rd-tab__rename-input';
-          input.value = this.#store.renamingTab.value;
-          input.addEventListener('pointerdown', (e) => e.stopPropagation());
-          input.addEventListener('click', (e) => e.stopPropagation());
-          input.addEventListener('dblclick', (e) => e.stopPropagation());
-          input.addEventListener('input', () => {
-            if (this.#store.renamingTab) {
-              this.#store.renamingTab.value = input.value;
-            }
-          });
-          input.addEventListener('blur', () => {
-            this.#store.commitTabRename();
-          });
-          input.addEventListener('keydown', (e) => {
-            e.stopPropagation();
-            if (e.key === 'Enter') {
-              e.preventDefault();
-              this.#store.commitTabRename();
-            } else if (e.key === 'Escape') {
-              e.preventDefault();
-              this.#store.renamingTab = null;
-              this.#store.notify();
-            }
-          });
-          tabDiv.appendChild(input);
-          setTimeout(() => {
-            input.focus();
-            input.select();
-          }, 0);
-        } else {
-          const titleSpan = document.createElement('span');
-          titleSpan.className = `rd-tab__title${
-            preview ? ' rd-tab__title--preview' : ''
-          }`;
-          titleSpan.textContent = title;
-          tabDiv.appendChild(titleSpan);
-        }
-
-        if (badge !== undefined && badge !== '') {
-          const badgeEl = document.createElement('span');
-          badgeEl.className = 'rd-tab-badge';
-          badgeEl.textContent = String(badge);
-          tabDiv.appendChild(badgeEl);
-        }
-
-        if (pinned) {
-          const pinBtn = document.createElement('button');
-          pinBtn.type = 'button';
-          pinBtn.className = 'rd-tab__btn rd-tab__btn--pin';
-          pinBtn.title =
-            localeStrings.pinnedTooltip || '고정됨 (클릭하여 고정 해제)';
-          const pinSvg = createSvgIconElement(
-            'Pin',
-            'rd-icon-xs rd-tab-pin-svg'
-          );
-          if (pinSvg) pinBtn.appendChild(pinSvg);
-          pinBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            this.#store.controller.togglePinView(vid);
-          });
-          tabDiv.appendChild(pinBtn);
-        } else if (dirty) {
-          if (isClosable) {
-            const dirtyBtn = document.createElement('button');
-            dirtyBtn.type = 'button';
-            dirtyBtn.className = 'rd-tab__btn rd-tab__btn--dirty';
-            dirtyBtn.title =
-              localeStrings.dirtyClosableTooltip ||
-              '저장되지 않은 변경사항 (클릭하여 닫기)';
-            const dot = document.createElement('span');
-            dot.className = 'rd-tab__dirty-dot';
-            dirtyBtn.appendChild(dot);
-            const xSvg = createSvgIconElement('X', 'rd-tab__dirty-close-icon');
-            if (xSvg) dirtyBtn.appendChild(xSvg);
-            dirtyBtn.addEventListener('click', (e) => {
-              e.stopPropagation();
-              closeFloatingTab();
-            });
-            tabDiv.appendChild(dirtyBtn);
-          } else {
-            const dot = document.createElement('span');
-            dot.className = 'rd-tab__dirty-dot';
-            tabDiv.appendChild(dot);
-          }
-        } else if (isClosable) {
-          const closeBtn = document.createElement('button');
-          closeBtn.type = 'button';
-          closeBtn.className = 'rd-tab__btn rd-tab__btn--close';
-          closeBtn.title = localeStrings.closeTabTooltip;
-          const xSvg = createSvgIconElement('X', 'rd-icon-sm');
-          if (xSvg) closeBtn.appendChild(xSvg);
-          closeBtn.addEventListener('click', (e) => {
+        if (pinSvg) pinBtn.appendChild(pinSvg);
+        pinBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.#store.controller.togglePinView(vid);
+        });
+        tabDiv.appendChild(pinBtn);
+      } else if (dirty) {
+        if (isClosable) {
+          const dirtyBtn = document.createElement('button');
+          dirtyBtn.type = 'button';
+          dirtyBtn.className = 'rd-tab__btn rd-tab__btn--dirty';
+          dirtyBtn.title =
+            localeStrings.dirtyClosableTooltip ||
+            '저장되지 않은 변경사항 (클릭하여 닫기)';
+          const dot = document.createElement('span');
+          dot.className = 'rd-tab__dirty-dot';
+          dirtyBtn.appendChild(dot);
+          const xSvg = createSvgIconElement('X', 'rd-tab__dirty-close-icon');
+          if (xSvg) dirtyBtn.appendChild(xSvg);
+          dirtyBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             closeFloatingTab();
           });
-          tabDiv.appendChild(closeBtn);
+          tabDiv.appendChild(dirtyBtn);
+        } else {
+          const dot = document.createElement('span');
+          dot.className = 'rd-tab__dirty-dot';
+          tabDiv.appendChild(dot);
         }
+      } else if (isClosable) {
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'rd-tab__btn rd-tab__btn--close';
+        closeBtn.title = localeStrings.closeTabTooltip;
+        const xSvg = createSvgIconElement('X', 'rd-icon-sm');
+        if (xSvg) closeBtn.appendChild(xSvg);
+        closeBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          closeFloatingTab();
+        });
+        tabDiv.appendChild(closeBtn);
       }
 
       const currentChildAtIdx = tabListEl.children[idx];

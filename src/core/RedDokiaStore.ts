@@ -353,8 +353,6 @@ export class RedDokiaStore {
   };
   public drawerSizeOverrides: Partial<Record<EdgeSlot, number>> = {};
   public toastMessage: string | null = null;
-  public renamingTab: { groupId: string; viewId: string; value: string } | null =
-    null;
   public contextMenu: {
     x: number;
     y: number;
@@ -1426,18 +1424,6 @@ export class RedDokiaStore {
     });
   }
 
-  public commitTabRename(): void {
-    if (!this.renamingTab) return;
-    const { viewId, value } = this.renamingTab;
-    const trimmed = value.trim();
-    this.renamingTab = null;
-    if (trimmed.length > 0) {
-      this.controller.renameView(viewId, trimmed);
-    } else {
-      this.notify();
-    }
-  }
-
   public splitGroupWithOptionalDuplicate(
     sourceGroupId: string,
     viewId: string,
@@ -1502,7 +1488,6 @@ export class RedDokiaStore {
                   closable: dupSpec.closable,
                   dirty: dupSpec.dirty,
                   pinned: dupSpec.pinned,
-                  renamable: dupSpec.renamable,
                   preview: dupSpec.preview,
                   params: dupSpec.params,
                 },
@@ -1548,7 +1533,6 @@ export class RedDokiaStore {
               closable: true,
               dirty: autoDupSpec.dirty,
               pinned: autoDupSpec.pinned,
-              renamable: autoDupSpec.renamable,
               preview: autoDupSpec.preview,
               params: autoDupSpec.params,
             },
@@ -2046,7 +2030,6 @@ export class RedDokiaStore {
           closable,
           dirty,
           pinned,
-          renamable,
           preview,
           minWidth,
           maxWidth,
@@ -2074,7 +2057,6 @@ export class RedDokiaStore {
           closable !== undefined ||
           dirty !== undefined ||
           pinned !== undefined ||
-          renamable !== undefined ||
           preview !== undefined ||
           minWidth !== undefined ||
           maxWidth !== undefined ||
@@ -2100,7 +2082,6 @@ export class RedDokiaStore {
             if (closable !== undefined) patchToMerge.closable = closable;
             if (dirty !== undefined) patchToMerge.dirty = dirty;
             if (pinned !== undefined) patchToMerge.pinned = pinned;
-            if (renamable !== undefined) patchToMerge.renamable = renamable;
             if (preview !== undefined) patchToMerge.preview = preview;
             if (minWidth !== undefined) patchToMerge.minWidth = minWidth;
             if (maxWidth !== undefined) patchToMerge.maxWidth = maxWidth;
@@ -2223,7 +2204,6 @@ export class RedDokiaStore {
           closable,
           dirty,
           pinned,
-          renamable,
           preview,
           params,
         } = spec;
@@ -2238,7 +2218,6 @@ export class RedDokiaStore {
             closable,
             dirty,
             pinned,
-            renamable,
             preview,
             params,
           });
@@ -2262,13 +2241,6 @@ export class RedDokiaStore {
           dirty,
           ...(dirty ? { preview: false } : {}),
         });
-      },
-
-      renameView: (viewId: string, newTitle: string) => {
-        const trimmed = newTitle.trim();
-        if (!trimmed) return;
-        this.controller.updateView(viewId, { title: trimmed });
-        this.options.onRenameView?.(viewId, trimmed);
       },
 
       promotePreviewView: (viewId: string) => {

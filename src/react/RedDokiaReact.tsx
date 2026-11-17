@@ -175,9 +175,6 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
           const guard = latestPropsRef.current.onBeforeCloseView;
           return guard ? guard(viewId, spec) : true;
         },
-        onRenameView: (viewId, newTitle) => {
-          latestPropsRef.current.onRenameView?.(viewId, newTitle);
-        },
         onDuplicateView: onDuplicateView
           ? (sourceViewId, groupId, direction) =>
               latestPropsRef.current.onDuplicateView?.(

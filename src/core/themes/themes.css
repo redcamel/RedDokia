@@ -139,8 +139,7 @@
   .reddokia-root .rd-popout__header button,
   .reddokia-root .rd-context-menu button,
   .reddokia-root .rd-cmd-modal button,
-  .reddokia-root .rd-cmd-modal input,
-  .reddokia-root .rd-tab__rename-input
+  .reddokia-root .rd-cmd-modal input
 ) {
   font-family: inherit;
   color: inherit;

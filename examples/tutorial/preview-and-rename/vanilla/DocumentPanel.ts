@@ -4,8 +4,8 @@ import type {
 } from 'reddokia';
 
 /**
- * [EN] Pure DOM panel mount handler demonstrating preview tab promotion (`promotePreviewView`) and inline rename (`renameView`).
- * [KO] 프리뷰 탭 영구 승격(`promotePreviewView`)과 탭 이름 변경(`renameView`)을 함께 시연하는 순수 DOM 마운트 핸들러입니다.
+ * [EN] Pure DOM panel mount handler demonstrating preview tab promotion (`promotePreviewView`) and runtime title update (`updateView`).
+ * [KO] 프리뷰 탭 영구 승격(`promotePreviewView`)과 런타임 탭 제목 변경(`updateView`)을 함께 시연하는 순수 DOM 마운트 핸들러입니다.
  */
 const DocumentPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   let currentProps: RedDokiaViewRenderProps = initialProps;
@@ -15,7 +15,7 @@ const DocumentPanel: RedDokiaViewMountHandler = (container, initialProps) => {
       <h3 data-title></h3>
       <ul>
         <li data-preview-item></li>
-        <li><code>renamable: true</code> — Press <code>F2</code> or double-click the tab header to rename inline</li>
+        <li><code>updateView(id, { title })</code> — Updates the tab title programmatically at runtime</li>
       </ul>
       <div style="display: flex; gap: 8px; flex-wrap: wrap">
         <button type="button" data-promote-btn>
@@ -38,7 +38,9 @@ const DocumentPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   });
 
   renameBtn.addEventListener('click', () => {
-    currentProps.controller.renameView(currentProps.viewId, 'RenamedFile.ts');
+    currentProps.controller.updateView(currentProps.viewId, {
+      title: 'RenamedFile.ts',
+    });
   });
 
   const syncDOM = (p: RedDokiaViewRenderProps) => {
@@ -47,7 +49,7 @@ const DocumentPanel: RedDokiaViewMountHandler = (container, initialProps) => {
     titleEl.textContent = p.viewSpec?.title ?? p.viewId;
     previewItemEl.innerHTML = `<code>preview: ${String(isPreview)}</code> — ${
       isPreview
-        ? 'Transient italic preview slot (reused on 1-click in Explorer)'
+        ? 'Transient italic preview slot (reused on 1-click in Explorer; double-click tab to keep open)'
         : 'Permanent tab (kept open when browsing other files)'
     }`;
     promoteBtn.style.display = isPreview ? '' : 'none';

@@ -115,35 +115,33 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     const checkControllerMethods = (
       ctrlLike: Pick<
         RedDokiaInstance & RedDokiaVueExpose & RedDokiaSvelteComponentInstance,
-        'openView' | 'closeView' | 'renameView' | 'getLayoutState'
+        'openView' | 'closeView' | 'updateView' | 'getLayoutState'
       >
     ) => {
       expect(typeof ctrlLike.openView).toBe('function');
       expect(typeof ctrlLike.closeView).toBe('function');
-      expect(typeof ctrlLike.renameView).toBe('function');
+      expect(typeof ctrlLike.updateView).toBe('function');
       expect(typeof ctrlLike.getLayoutState).toBe('function');
     };
 
     checkControllerMethods(store.controller);
   });
 
-  it('invokes event callbacks (onLayoutChange, onRenameView, onBeforeCloseView)', () => {
+  it('invokes event callbacks (onLayoutChange, onBeforeCloseView)', () => {
     const onLayoutChange = vi.fn();
-    const onRenameView = vi.fn();
     const onBeforeCloseView = vi.fn(() => false);
 
     const store = new RedDokiaStore({
       views: [
-        { id: 'doc-1', renamable: true },
+        { id: 'doc-1' },
         { id: 'doc-2', closable: true },
       ],
       onLayoutChange,
-      onRenameView,
       onBeforeCloseView,
     });
 
-    store.controller.renameView('doc-1', 'Renamed Doc');
-    expect(onRenameView).toHaveBeenCalledWith('doc-1', 'Renamed Doc');
+    store.controller.updateView('doc-1', { title: 'Renamed Doc' });
+    expect(store.getViewsMap().get('doc-1')?.title).toBe('Renamed Doc');
     expect(onLayoutChange).toHaveBeenCalled();
 
     store.controller.closeView('doc-2');
@@ -270,12 +268,12 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     expect(rightGroup?.constraints?.snap).toBe(true);
   });
 
-  it('enforces standardized intuitive defaults across locale, renamable, zone sizes, minSize, and priority (SPEC 138)', () => {
+  it('enforces standardized intuitive defaults across locale, zone sizes, minSize, and priority (SPEC 138)', () => {
     const store = new RedDokiaStore({
       views: [
         { id: 'v-left', title: 'Left' },
         { id: 'v-center', title: 'Center' },
-        { id: 'v-right', title: 'Right', renamable: true },
+        { id: 'v-right', title: 'Right' },
       ],
       layout: {
         leftTopEdgeBar: ['v-left'],
@@ -299,11 +297,11 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     expect(rightNode.constraints?.fixed).toBe(false);
     expect(centerNode.constraints?.fixed).toBe(false);
 
-    // 3. renamable is false by default in context menu unless renamable: true
+    // 3. Context menu does not contain inline rename-tab (SPEC 156)
     const leftMenu = buildTabContextMenuItems(store, 'v-left', leftNode.id);
     const rightMenu = buildTabContextMenuItems(store, 'v-right', rightNode.id);
     expect(leftMenu.some((i) => i.id === 'rename-tab')).toBe(false);
-    expect(rightMenu.some((i) => i.id === 'rename-tab')).toBe(true);
+    expect(rightMenu.some((i) => i.id === 'rename-tab')).toBe(false);
   });
 
   it('does not inject an implicit contents zone or promote edge groups to ContentsRootGroup when contents is omitted', () => {

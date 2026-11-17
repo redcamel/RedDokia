@@ -94,23 +94,6 @@ export function buildTabContextMenuItems(
   const items: ContextMenuActionItem[] = [];
 
   if (isEdgeBarManaged) {
-    if (targetViewSpec?.renamable) {
-      items.push({
-        id: 'rename-tab',
-        label: localeStrings.renameTab,
-        icon: 'Pencil',
-        onClick: () => {
-          store.contextMenu = null;
-          store.renamingTab = {
-            groupId,
-            viewId,
-            value: targetViewSpec?.title || viewId,
-          };
-          closeMenu();
-        },
-      });
-    }
-
     if (isClosable) {
       items.push({
         id: 'close-tab',
@@ -176,23 +159,6 @@ export function buildTabContextMenuItems(
         onClick: () => {
           store.contextMenu = null;
           store.controller.promotePreviewView(viewId);
-          closeMenu();
-        },
-      });
-    }
-
-    if (targetViewSpec?.renamable) {
-      items.push({
-        id: 'rename-tab',
-        label: localeStrings.renameTab,
-        icon: 'Pencil',
-        onClick: () => {
-          store.contextMenu = null;
-          store.renamingTab = {
-            groupId,
-            viewId,
-            value: targetViewSpec?.title || viewId,
-          };
           closeMenu();
         },
       });

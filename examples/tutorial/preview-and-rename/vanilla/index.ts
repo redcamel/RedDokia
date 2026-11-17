@@ -7,13 +7,10 @@ import { viewsSchema } from './viewsSchema';
 const container = document.getElementById('app')!;
 
 /**
- * [EN] Mounts the Italic Preview Tab (`preview: true`) & Inline Tab Rename (`renamable: true`, `F2`) workspace into `container`.
- * [KO] 이탤릭 프리뷰 탭(`preview: true`) 승격 및 인라인 탭 이름 변경(`renamable: true`, `F2`) 워크스페이스를 `container`에 직접 마운트합니다.
+ * [EN] Mounts the Italic Preview Tab (`preview: true`) & Runtime Tab Title Update (`updateView`) workspace into `container`.
+ * [KO] 이탤릭 프리뷰 탭(`preview: true`) 승격 및 `updateView()`를 통한 탭 제목 변경 워크스페이스를 `container`에 직접 마운트합니다.
  */
 export const dock = new RedDokia(container, {
   views: viewsSchema,
   layout: layoutSchema,
-  onRenameView: (viewId, newTitle) => {
-    console.log(`[onRenameView] ${viewId} -> ${newTitle}`);
-  },
 });

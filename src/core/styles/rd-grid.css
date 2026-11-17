@@ -111,21 +111,6 @@
   opacity: 1;
 }
 
-.rd-tab__rename-input {
-  height: 22px;
-  min-width: 84px;
-  max-width: 184px;
-  padding: 0 7px;
-  border-radius: 5px;
-  background-color: var(--rd-editor-bg);
-  border: 1px solid var(--rd-accent-teal);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--rd-accent-teal) 24%, transparent);
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--rd-text-main);
-  outline: none;
-}
-
 .rd-tab__title {
   overflow: hidden;
   text-overflow: ellipsis;

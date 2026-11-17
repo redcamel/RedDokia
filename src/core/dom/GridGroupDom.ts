@@ -381,16 +381,12 @@ export class GridGroupDom {
         pinned,
         closable,
         preview,
-        renamable,
       } = viewSpec;
 
       const isActive = activeVid === vid;
       const isClosable =
         !pinned &&
         (isEdgeBarGroup ? closable === true : closable !== false);
-      const isRenamingThis =
-        this.#store.renamingTab?.groupId === groupId &&
-        this.#store.renamingTab?.viewId === vid;
 
       let tabDiv = entry.tabElements.get(vid);
       if (!tabDiv) {
@@ -463,21 +459,12 @@ export class GridGroupDom {
       };
 
       tabDiv.ondblclick = (e) => {
-        if ((e.target as HTMLElement).closest('.rd-tab__btn, input')) {
+        if ((e.target as HTMLElement).closest('.rd-tab__btn')) {
           return;
         }
         e.stopPropagation();
         if (preview) {
           this.#store.controller.promotePreviewView(vid);
-          return;
-        }
-        if (renamable) {
-          this.#store.renamingTab = {
-            groupId,
-            viewId: vid,
-            value: specTitle,
-          };
-          this.#store.notify();
           return;
         }
         if (isEdgeBarGroup) {
@@ -498,7 +485,6 @@ export class GridGroupDom {
       };
 
       tabDiv.onkeydown = (e) => {
-        if (isRenamingThis) return;
         if (views.length === 0) return;
 
         const { key } = e;
@@ -552,34 +538,18 @@ export class GridGroupDom {
           e.preventDefault();
           e.stopPropagation();
           closeThisTab();
-        } else if (key === 'F2' && renamable) {
-          e.preventDefault();
-          e.stopPropagation();
-          this.#store.renamingTab = {
-            groupId,
-            viewId: vid,
-            value: specTitle,
-          };
-          this.#store.notify();
         }
       };
 
-      const existingInput = tabDiv.querySelector('.rd-tab__rename-input');
-
-      if (isRenamingThis && existingInput) {
-        // Preserve active rename input focus
-      } else {
-        tabDiv.innerHTML = '';
-        tabDiv.setAttribute('data-default-tab', 'true');
-        this.#populateDefaultTabContent(
-          tabDiv,
-          viewSpec,
-          isClosable && !isLocked,
-          isRenamingThis,
-          closeThisTab,
-          () => this.#store.controller.togglePinView(vid)
-        );
-      }
+      tabDiv.innerHTML = '';
+      tabDiv.setAttribute('data-default-tab', 'true');
+      this.#populateDefaultTabContent(
+        tabDiv,
+        viewSpec,
+        isClosable && !isLocked,
+        closeThisTab,
+        () => this.#store.controller.togglePinView(vid)
+      );
 
       const currentChildAtIdx = entry.tabListEl.children[idx];
       if (currentChildAtIdx !== tabDiv) {
@@ -723,7 +693,6 @@ export class GridGroupDom {
       ? V
       : never,
     isClosable: boolean,
-    isRenamingThis: boolean,
     closeThisTab: () => void,
     togglePinThisTab: () => void
   ): void {
@@ -738,46 +707,12 @@ export class GridGroupDom {
     );
     if (iconCleanup) this.#iconCleanups.push(iconCleanup);
 
-    if (isRenamingThis && this.#store.renamingTab) {
-      const input = document.createElement('input');
-      input.type = 'text';
-      input.className = 'rd-tab__rename-input';
-      input.value = this.#store.renamingTab.value;
-      input.addEventListener('pointerdown', (e) => e.stopPropagation());
-      input.addEventListener('click', (e) => e.stopPropagation());
-      input.addEventListener('dblclick', (e) => e.stopPropagation());
-      input.addEventListener('input', () => {
-        if (this.#store.renamingTab) {
-          this.#store.renamingTab.value = input.value;
-        }
-      });
-      input.addEventListener('blur', () => {
-        this.#store.commitTabRename();
-      });
-      input.addEventListener('keydown', (e) => {
-        e.stopPropagation();
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          this.#store.commitTabRename();
-        } else if (e.key === 'Escape') {
-          e.preventDefault();
-          this.#store.renamingTab = null;
-          this.#store.notify();
-        }
-      });
-      tabDiv.appendChild(input);
-      setTimeout(() => {
-        input.focus();
-        input.select();
-      }, 0);
-    } else {
-      const titleSpan = document.createElement('span');
-      titleSpan.className = `rd-tab__title${
-        preview ? ' rd-tab__title--preview' : ''
-      }`;
-      titleSpan.textContent = title;
-      tabDiv.appendChild(titleSpan);
-    }
+    const titleSpan = document.createElement('span');
+    titleSpan.className = `rd-tab__title${
+      preview ? ' rd-tab__title--preview' : ''
+    }`;
+    titleSpan.textContent = title;
+    tabDiv.appendChild(titleSpan);
 
     if (badge !== undefined && badge !== '') {
       const badgeEl = document.createElement('span');

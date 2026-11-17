@@ -170,9 +170,6 @@ export function createStandardStepStageHost(
     const [, setTick] = useState(0);
 
     // Step-specific interactive states
-    const [lastRenamed, setLastRenamed] = useState(
-      'Press F2 on a focused tab or click Rename below'
-    );
     const [pendingClose, setPendingClose] = useState<{
       viewId: string;
       title: string;
@@ -258,13 +255,6 @@ export function createStandardStepStageHost(
           commands: presetsStepCommands,
         };
       }
-      if (stepDirName === 'preview-and-rename') {
-        return {
-          onRenameView: (viewId: string, newTitle: string) => {
-            setLastRenamed(`${viewId} -> ${newTitle}`);
-          },
-        };
-      }
       if (stepDirName === 'close-guard') {
         return {
           onBeforeCloseView: handleBeforeCloseView,
@@ -304,7 +294,7 @@ export function createStandardStepStageHost(
                 const nextTitle = current.startsWith('[VERIFIED] ')
                   ? current.replace('[VERIFIED] ', '')
                   : `[VERIFIED] ${current}`;
-                controller.renameView(viewId, nextTitle);
+                controller.updateView(viewId, { title: nextTitle });
               },
             },
           ],
@@ -446,10 +436,6 @@ export function createStandardStepStageHost(
         );
       } else if (stepDirName === 'presets-and-commands') {
         extraReactProps.commands = presetsStepCommands;
-      } else if (stepDirName === 'preview-and-rename') {
-        extraReactProps.onRenameView = (viewId, newTitle) => {
-          setLastRenamed(`${viewId} -> ${newTitle}`);
-        };
       } else if (stepDirName === 'close-guard') {
         extraReactProps.onBeforeCloseView = handleBeforeCloseView;
       } else if (stepDirName === 'custom-tab-and-menus') {
@@ -500,7 +486,7 @@ export function createStandardStepStageHost(
               const nextTitle = current.startsWith('[VERIFIED] ')
                 ? current.replace('[VERIFIED] ', '')
                 : `[VERIFIED] ${current}`;
-              controller.renameView(viewId, nextTitle);
+              controller.updateView(viewId, { title: nextTitle });
             },
           },
         ];
@@ -541,19 +527,6 @@ export function createStandardStepStageHost(
       ) : (
         <div ref={hostRef} style={HOST_STAGE_STYLE} />
       );
-
-    if (stepDirName === 'preview-and-rename') {
-      return (
-        <div className="pg-stage-host-shell" style={HOST_SHELL_COL_STYLE}>
-          <div className="pg-stage-host-bar" style={HOST_BAR_STYLE}>
-            <span style={{ fontFamily: 'var(--rd-font-mono)', fontSize: 12.5 }}>
-              onRenameView: <strong>{lastRenamed}</strong>
-            </span>
-          </div>
-          <div style={HOST_STAGE_STYLE}>{coreStage}</div>
-        </div>
-      );
-    }
 
     if (stepDirName === 'close-guard') {
       return (

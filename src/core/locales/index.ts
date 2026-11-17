@@ -51,7 +51,6 @@ export const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
 
   // TabContextMenu
   keepOpenPreview: '정규 탭으로 유지 (Keep Open)',
-  renameTab: '탭 이름 변경 (Rename Tab)',
   pinTab: '탭 고정 (Pin Tab)',
   unpinTab: '탭 고정 해제 (Unpin Tab)',
   closeTab: '탭 닫기 (Close)',
@@ -179,7 +178,6 @@ export const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
 
   // TabContextMenu
   keepOpenPreview: 'Keep Open',
-  renameTab: 'Rename Tab',
   pinTab: 'Pin Tab',
   unpinTab: 'Unpin Tab',
   closeTab: 'Close',

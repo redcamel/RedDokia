@@ -89,7 +89,7 @@ describe('& Phase-2 Features', () => {
     expect(drawerGeo.viewRects['inspector'].drawer).toBe(true);
   });
 
-  it('preserves edgeDrawerSlots and preview/renamable metadata across snapshot serialization', () => {
+  it('preserves edgeDrawerSlots and preview/title metadata across snapshot serialization', () => {
     const root = compileLayoutSchema(TEST_SCHEMA);
     const state: RedDokiaLayoutState = {
       version: '1',
@@ -101,7 +101,7 @@ describe('& Phase-2 Features', () => {
       maximizedGroupId: null,
       rootGrid: root,
       runtimeViews: {
-        'main.ts': { title: 'Renamed.ts', renamable: true, preview: false }
+        'main.ts': { title: 'Renamed.ts', preview: false }
       }
     };
 

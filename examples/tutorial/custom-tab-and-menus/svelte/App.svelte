@@ -30,7 +30,7 @@
           const nextTitle = current.startsWith('[VERIFIED] ')
             ? current.replace('[VERIFIED] ', '')
             : `[VERIFIED] ${current}`;
-          controller.renameView(viewId, nextTitle);
+          controller.updateView(viewId, { title: nextTitle });
         },
       },
     ];

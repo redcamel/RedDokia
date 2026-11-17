@@ -127,7 +127,6 @@ const VUE_PROP_KEYS = [
   'onLayoutChange',
   'onBeforeCloseView',
   'onViewResize',
-  'onRenameView',
   'onDuplicateView',
   'onReady',
   'getTabContextMenuItems',
@@ -155,7 +154,7 @@ function createRedDokiaVueComponent(
   return defineComponent({
     name: componentName,
     props: VUE_PROP_KEYS,
-    emits: ['ready', 'layoutChange', 'viewResize', 'renameView'],
+    emits: ['ready', 'layoutChange', 'viewResize'],
     setup(
       props: Record<string, any>,
       {
@@ -240,10 +239,6 @@ function createRedDokiaVueComponent(
           onViewResize: (evt: RedDokiaResizeEvent) => {
             props.onViewResize?.(evt);
             emit('viewResize', evt);
-          },
-          onRenameView: (viewId: string, newTitle: string) => {
-            props.onRenameView?.(viewId, newTitle);
-            emit('renameView', viewId, newTitle);
           },
         };
       };
