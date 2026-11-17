@@ -90,11 +90,11 @@ describe('Stage 1: Single Core Engine Stabilization (C-01 ~ C-05)', () => {
     expect(store.everMountedViewIds.has('dyn_dirty')).toBe(false);
     expect(store.dynamicRegisteredSpecs.has('dyn_dirty')).toBe(false);
 
-    // 6. resetLayout dynamic eviction (including auto-duplicated split view)
-    ctrl.openView('base_1', 'grp_main');
-    ctrl.splitGroup('grp_main', 'horizontal');
-    const allGroupsAfterSplit = store.getAllGroups();
-    expect(allGroupsAfterSplit.length).toBe(2);
+    // 6. resetLayout dynamic eviction
+    ctrl.registerView(
+      { id: 'dyn_reset', title: 'Dynamic Reset' },
+      { open: true, targetGroupId: 'grp_main' }
+    );
     expect(store.dynamicRegisteredSpecs.size).toBe(1);
 
     ctrl.resetLayout();

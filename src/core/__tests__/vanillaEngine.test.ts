@@ -144,7 +144,7 @@ describe('Universal Vanilla Engine & Headless Store (reddokia)', () => {
     expect(mountCalls.length).toBe(0);
   });
 
-  it('auto-duplicates sole tab when splitting a single-tab group and switches tabs in multi-tab groups', () => {
+  it('does not create fake duplicate tabs when splitting a single-tab group, and splits cleanly when group has 2+ tabs', () => {
     const store = new RedDokiaStore({
       views: [
         { id: 'qs_welcome', title: 'Welcome', icon: 'Compass' },
@@ -169,16 +169,19 @@ describe('Universal Vanilla Engine & Headless Store (reddokia)', () => {
 
     expect(store.getAllGroups().length).toBe(2);
 
-    // Split 1-tab group without onDuplicateView -> should auto-duplicate and create 3rd group
+    // Split 1-tab group -> no-op (never spawns fake __split_ duplicate views)
     store.controller.splitGroup('qs-right', 'vertical');
-    const groupsAfterSplit = store.getAllGroups();
-    expect(groupsAfterSplit.length).toBe(3);
+    expect(store.getAllGroups().length).toBe(2);
+    expect(store.dynamicRegisteredSpecs.size).toBe(0);
 
-    // Merge a tab into qs-left and verify tab switching
+    // Merge a tab into qs-left and verify tab switching + multi-tab split
     store.controller.dockViewToGroup('qs_live_bounds', 'qs-left', 'center');
     const leftGrp = store.getAllGroups().find((g) => g.id === 'qs-left');
     expect(leftGrp?.views).toEqual(['qs_welcome', 'qs_live_bounds']);
     expect(leftGrp?.activeViewId).toBe('qs_live_bounds');
+
+    store.controller.splitGroup('qs-left', 'vertical');
+    expect(store.getAllGroups().length).toBe(2);
   });
 
   it('guarantees zero react, react-dom, and lucide-react runtime imports in dist/reddokia.js and dist/core.js', async () => {

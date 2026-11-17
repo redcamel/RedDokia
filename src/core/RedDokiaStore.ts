@@ -1331,7 +1331,7 @@ export class RedDokiaStore {
     });
   }
 
-  public splitGroupWithOptionalDuplicate(
+  public splitGroupWithView(
     sourceGroupId: string,
     viewId: string,
     zone: 'left' | 'right' | 'top' | 'bottom'
@@ -1339,50 +1339,7 @@ export class RedDokiaStore {
     const grp = findGroupByIdInTree(this.layoutState.rootGrid, sourceGroupId);
     if (!grp || grp.locked) return;
 
-    if (grp.views.length <= 1) {
-      const soleViewId = grp.views[0] || viewId;
-      const soleSpec = this.getViewsMap().get(soleViewId);
-      if (!soleSpec) return;
-      const dupId = `${soleViewId}__split_${Date.now().toString(36).slice(-4)}`;
-      const templateId = soleSpec.templateId || soleViewId;
-      const autoDupSpec: RedDokiaViewSchema = {
-        ...soleSpec,
-        id: dupId,
-        templateId,
-        title: `${soleSpec.title || soleViewId} (Split)`,
-        closable: true,
-      };
-      this.#dynamicRegisteredSpecs.set(dupId, autoDupSpec);
-      this.setLayoutState((prev) => {
-        const docked = dockViewToTargetInTree(
-          prev.rootGrid,
-          dupId,
-          sourceGroupId,
-          zone,
-          autoDupSpec.defaultRole || grp.role || 'document',
-          this.getFallbackTreeFactory()
-        );
-        return {
-          ...prev,
-          activeGroupId: docked.activeGroupId,
-          maximizedGroupId: null,
-          rootGrid: docked.rootGrid,
-          runtimeViews: {
-            ...(prev.runtimeViews || {}),
-            [dupId]: {
-              templateId,
-              title: autoDupSpec.title,
-              icon: autoDupSpec.icon,
-              badge: autoDupSpec.badge,
-              closable: true,
-              dirty: autoDupSpec.dirty,
-              pinned: autoDupSpec.pinned,
-              preview: autoDupSpec.preview,
-              params: autoDupSpec.params,
-            },
-          },
-        };
-      });
+    if (grp.views.includes(viewId) && grp.views.length <= 1) {
       return;
     }
 
@@ -2182,13 +2139,13 @@ export class RedDokiaStore {
 
       splitGroup: (groupId: string, direction: LayoutOrientation) => {
         const grp = findGroupByIdInTree(this.layoutState.rootGrid, groupId);
-        if (!grp || grp.locked) return;
+        if (!grp || grp.locked || grp.views.length <= 1) return;
         const viewToMove =
           grp.activeViewId || grp.views[grp.views.length - 1];
         if (!viewToMove) return;
         const zone: 'right' | 'bottom' =
           direction === 'horizontal' ? 'right' : 'bottom';
-        this.splitGroupWithOptionalDuplicate(grp.id, viewToMove, zone);
+        this.splitGroupWithView(grp.id, viewToMove, zone);
       },
 
       splitActiveGroup: (direction: LayoutOrientation, newViewId?: string) => {
@@ -2201,7 +2158,7 @@ export class RedDokiaStore {
         if (!viewToMove) return;
         const zone: 'right' | 'bottom' =
           direction === 'horizontal' ? 'right' : 'bottom';
-        this.splitGroupWithOptionalDuplicate(activeGrp.id, viewToMove, zone);
+        this.splitGroupWithView(activeGrp.id, viewToMove, zone);
       },
 
       dockViewToGroup: (

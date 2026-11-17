@@ -1938,8 +1938,8 @@ export interface RedDokiaController {
   closeAllViews: (groupId?: string) => void;
 
   /**
-   * Splits `groupId` along `direction` (`'horizontal'` = right, `'vertical'` = down), moving or duplicating its active tab.
-   * @ko 지정한 그룹을 가로(`'horizontal'`) 또는 세로(`'vertical'`) 방향으로 분할합니다.
+   * Splits `groupId` along `direction` (`'horizontal'` = right, `'vertical'` = down), moving its active tab when the group has multiple tabs.
+   * @ko 지정한 그룹에 탭이 2개 이상 있을 때 가로(`'horizontal'`) 또는 세로(`'vertical'`) 방향으로 분할하여 활성 탭을 이동합니다.
    */
   splitGroup: (groupId: string, direction: LayoutOrientation) => void;
 

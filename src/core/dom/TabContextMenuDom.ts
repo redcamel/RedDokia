@@ -218,7 +218,7 @@ export function buildTabContextMenuItems(
       );
     }
 
-    if (!isFloatingContext && !isGroupLocked) {
+    if (!isFloatingContext && !isGroupLocked && groupViewsCount > 1) {
       items.push(
         {
           id: 'split-right',
@@ -227,7 +227,7 @@ export function buildTabContextMenuItems(
           dividerBefore: true,
           onClick: () => {
             store.contextMenu = null;
-            store.splitGroupWithOptionalDuplicate(groupId, viewId, 'right');
+            store.splitGroupWithView(groupId, viewId, 'right');
             closeMenu();
           },
         },
@@ -237,7 +237,7 @@ export function buildTabContextMenuItems(
           icon: 'Rows',
           onClick: () => {
             store.contextMenu = null;
-            store.splitGroupWithOptionalDuplicate(groupId, viewId, 'bottom');
+            store.splitGroupWithView(groupId, viewId, 'bottom');
             closeMenu();
           },
         }
