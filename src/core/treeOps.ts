@@ -30,10 +30,12 @@ interface InternalGroupSchema extends RedDokiaGroupSchema {
   edgeSlot?: EdgeSlot;
   edgeBar?: boolean;
   drawer?: boolean;
+  collapsed?: boolean;
   contentsStage?: boolean;
 }
 
 interface InternalSplitSchema extends Omit<RedDokiaSplitSchema, 'children'> {
+  collapsed?: boolean;
   contentsStage?: boolean;
   children: InternalNodeSchema[];
 }

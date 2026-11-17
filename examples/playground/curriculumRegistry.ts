@@ -380,14 +380,15 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Peripheral Tool Window Bars (EdgeBar) — leftTopEdgeBar, leftBottomEdgeBar & rightTopEdgeBar',
     },
     summary: {
-      ko: 'leftTopEdgeBar / leftBottomEdgeBar / rightTopEdgeBar — 좌·우 외곽 아이콘 레일(EdgeBar)에 고정할 툴 윈도우 목록을 선언하며 JetBrains 스타일의 툴 윈도우 헤더로 렌더링됩니다.\ntoggleEdgeSlot() — 레일 아이콘 클릭 또는 컨트롤러 API로 좌·우·하단 고정 사이드바를 열고 접습니다.',
-      en: 'leftTopEdgeBar / leftBottomEdgeBar / rightTopEdgeBar — Explicitly declares tool windows pinned to the left and right peripheral EdgeBar rails with a JetBrains-style Tool Window header.\ntoggleEdgeSlot() — Expands and collapses docked left, right, and bottom tool sidebars via the rail or controller API.',
+      ko: "leftTopEdgeBar / leftBottomEdgeBar / rightTopEdgeBar / bottomLeftEdgeBar — 좌·우·하단 외곽 아이콘 레일(EdgeBar)에 고정할 툴 윈도우 목록을 선언하며, collapsed: true로 초기에는 레일로 접어둔 채 시작할 수 있습니다.\n우측 레일의 Inspector 아이콘을 클릭해 접혀 있던 사이드바를 펼치거나, 레일 아이콘을 드래그해 슬롯 위치를 재배치해 보세요.",
+      en: "leftTopEdgeBar / leftBottomEdgeBar / rightTopEdgeBar / bottomLeftEdgeBar — Pins tool windows to peripheral EdgeBar rails, with collapsed: true to start folded into the rail.\nClick the Inspector icon on the right rail to expand it, or drag rail icons across slots to reorganize.",
     },
     apiTags: [
       'leftTopEdgeBar',
       'leftBottomEdgeBar',
       'rightTopEdgeBar',
       'bottomLeftEdgeBar',
+      'collapsed: true',
     ],
     keywords: [
       'edgebar',

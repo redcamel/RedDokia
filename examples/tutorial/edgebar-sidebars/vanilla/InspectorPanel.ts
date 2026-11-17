@@ -1,8 +1,8 @@
 import type { RedDokiaViewMountHandler } from 'reddokia';
 
 /**
- * [EN] Right-top EdgeBar tool window ('inspector') registered in `rightTopEdgeBar`.
- * [KO] `rightTopEdgeBar`에 등록되어 우측 아이콘 레일과 연동되는 인스펙터 툴 윈도우 핸들러입니다.
+ * [EN] Right-top EdgeBar tool window ('inspector') registered in `rightTopEdgeBar` with `collapsed: true`.
+ * [KO] `rightTopEdgeBar`에 초기 접힘 상태(`collapsed: true`)로 등록되어 우측 아이콘 레일과 연동되는 인스펙터 툴 윈도우 핸들러입니다.
  */
 const InspectorPanel: RedDokiaViewMountHandler = (
   container,
@@ -12,9 +12,9 @@ const InspectorPanel: RedDokiaViewMountHandler = (
     <div style="padding: 20px">
       <h3>Inspector</h3>
       <ul>
-        <li>Slot: <code>rightTopEdgeBar</code></li>
+        <li>Slot: <code>rightTopEdgeBar: { children: ['inspector'], collapsed: true }</code></li>
+        <li>Starts collapsed into the right EdgeBar rail until clicked</li>
         <li data-size>Size: ${Math.round(width)} × ${Math.round(height)}px</li>
-        <li>Drag EdgeBar items across left and right EdgeBar rails to reorganize</li>
       </ul>
     </div>
   `;

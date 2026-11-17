@@ -380,12 +380,6 @@ export interface RedDokiaGroupSchema {
   fixed?: boolean;
 
   /**
-   * Whether the group starts in a collapsed state.
-   * @ko 초기 렌더링 시 접힌 상태로 시작할지 여부.
-   */
-  collapsed?: boolean;
-
-  /**
    * Whether to display the group tab header bar (`true` by default).
    * @ko 그룹 상단 탭 헤더 바 표시 여부 (기본값 `true`).
    */
@@ -578,12 +572,6 @@ export interface RedDokiaSplitSchema {
    * @ko 이 분할 컨테이너의 크기를 고정할지 여부.
    */
   fixed?: boolean;
-
-  /**
-   * Whether the split container starts collapsed.
-   * @ko 초기 렌더링 시 접힌 상태로 시작할지 여부.
-   */
-  collapsed?: boolean;
 
   /**
    * Child split or group schemas arranged along this container's axis.
