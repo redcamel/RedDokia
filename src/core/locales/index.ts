@@ -54,20 +54,9 @@ export const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
   // StatusBar
   statusBarActive: 'Active',
 
-  // Drag HUD & Toasts
+  // Drag HUD
   hudSwapGroups: 'SWAP GROUPS · 위치 맞바꾸기',
-  hudHoldAltTearOff: 'HOLD [ALT] OR DRAG OUTSIDE TO TEAR-OFF FLOAT',
-  toastLayoutReset: '레이아웃이 기본 상태로 초기화되었습니다.',
-  toastGroupSwapped: '두 그룹의 위치가 맞바뀌었습니다 (Swapped).',
-  toastGroupMovedRootEdge: '그룹 전체가 최외곽 영역으로 이동되었습니다.',
-  toastGroupMovedSplit: '그룹 전체가 분할 영역으로 이동되었습니다.',
-  toastTabDockedEdge: '탭이 사이드 슬롯에 도킹되었습니다.',
-  toastTabDockedRootEdge: '탭이 최외곽 분할 영역에 도킹되었습니다.',
-  toastTabMergedFloating: '탭이 플로팅 창에 병합되었습니다.',
-  toastTabFloated: '탭이 Zero-Unmount 플로팅 창으로 분리되었습니다.',
-  toastGroupFloated: '그룹 전체가 Zero-Unmount 플로팅 창으로 분리되었습니다.',
-  toastTabPoppedOut: '탭이 별도 OS 브라우저 팝아웃 창으로 분리되었습니다.',
-  toastGroupPoppedOut: '그룹이 다중 탭 OS 브라우저 팝아웃 창으로 분리되었습니다.'
+  hudHoldAltTearOff: 'HOLD [ALT] OR DRAG OUTSIDE TO TEAR-OFF FLOAT'
 };
 
 /**
@@ -124,20 +113,9 @@ export const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
   // StatusBar
   statusBarActive: 'Active',
 
-  // Drag HUD & Toasts
+  // Drag HUD
   hudSwapGroups: 'SWAP GROUPS',
-  hudHoldAltTearOff: 'HOLD [ALT] OR DRAG OUTSIDE TO TEAR-OFF FLOAT',
-  toastLayoutReset: 'Layout has been reset to default.',
-  toastGroupSwapped: 'Groups have been swapped.',
-  toastGroupMovedRootEdge: 'Entire group moved to root edge.',
-  toastGroupMovedSplit: 'Entire group moved to split zone.',
-  toastTabDockedEdge: 'Tab docked to edge slot.',
-  toastTabDockedRootEdge: 'Tab docked to root split zone.',
-  toastTabMergedFloating: 'Tab merged into floating window.',
-  toastTabFloated: 'Tab detached to Zero-Unmount floating window.',
-  toastGroupFloated: 'Entire group detached to Zero-Unmount floating window.',
-  toastTabPoppedOut: 'Tab detached to native OS browser pop-out window.',
-  toastGroupPoppedOut: 'Group detached to multi-tab OS browser pop-out window.'
+  hudHoldAltTearOff: 'HOLD [ALT] OR DRAG OUTSIDE TO TEAR-OFF FLOAT'
 };
 
 /**

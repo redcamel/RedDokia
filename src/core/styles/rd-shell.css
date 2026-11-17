@@ -46,25 +46,6 @@
   flex-shrink: 0;
 }
 
-/* Toast Notification */
-.rd-toast {
-  position: absolute;
-  bottom: 38px;
-  right: 16px;
-  z-index: 400;
-  padding: 9px 15px;
-  border-radius: 9px;
-  background-color: var(--rd-accent);
-  color: var(--rd-text-on-accent);
-  font-size: 12.5px;
-  font-weight: 600;
-  box-shadow: var(--rd-shadow-toast);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  animation: rd-toast-in 150ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
 /* Workbench TopBar */
 .rd-topbar {
   height: var(--rd-topbar-height, 40px);

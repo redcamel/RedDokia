@@ -208,7 +208,6 @@ export class FloatingWindowManager {
             fg.id === this.#resizeWinId
               ? {
                   ...fg,
-                  maximized: false,
                   collapsed: false,
                   left: Math.round(nextLeft),
                   top: Math.round(nextTop),

@@ -49,7 +49,6 @@
   --rd-shadow-popover:
     0 18px 38px rgba(0, 0, 0, 0.48),
     0 4px 12px rgba(0, 0, 0, 0.28);
-  --rd-shadow-toast: 0 12px 28px rgba(0, 0, 0, 0.42);
 }
 
 /* Light Theme Tokens */
@@ -91,7 +90,6 @@
   --rd-shadow-popover:
     0 14px 32px rgba(15, 23, 42, 0.16),
     0 2px 8px rgba(15, 23, 42, 0.08);
-  --rd-shadow-toast: 0 10px 24px rgba(15, 23, 42, 0.2);
 }
 
 /* Scoped Root Typography & Box-Sizing Reset */
@@ -215,22 +213,11 @@
   mask-image: linear-gradient(to right, transparent 0px, #000 20px, #000 calc(100% - 20px), transparent 100%);
 }
 
-/* Popover & Toast Keyframe Animations */
+/* Popover Keyframe Animation */
 @keyframes rd-popover-in {
   from {
     opacity: 0;
     transform: translateY(-4px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes rd-toast-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.97);
   }
   to {
     opacity: 1;

@@ -437,7 +437,6 @@ export class DockDragManager {
       tabInsertIndex,
       previewRect,
     } = hit;
-    const localeStrings = this.#store.getLocaleStrings();
 
     if (mode === 'group') {
       if (
@@ -455,7 +454,6 @@ export class DockDragManager {
               hitGroupId
             ),
           }));
-          this.#store.triggerToast(localeStrings.toastGroupSwapped);
         } else if (hitZone) {
           this.#store.setLayoutState((prev) => {
             const docked = dockGroupToTargetInTree(
@@ -471,9 +469,6 @@ export class DockDragManager {
               rootGrid: docked.rootGrid,
             };
           });
-          this.#store.triggerToast(
-            `${localeStrings.toastGroupMovedSplit || '그룹 분할 이동:'} ${hitZone.toUpperCase()}`
-          );
         }
       } else if (kind === 'root-zone' && hitZone && hitZone !== 'center') {
         const rootZone = hitZone as 'left' | 'right' | 'top' | 'bottom';
@@ -490,9 +485,6 @@ export class DockDragManager {
             rootGrid: docked.rootGrid,
           };
         });
-        this.#store.triggerToast(
-          `${localeStrings.toastGroupMovedRootEdge || '최외곽 루트 그룹 분할:'} ${rootZone.toUpperCase()}`
-        );
       } else if (kind === 'tear-off-float') {
         this.#store.floatGroup(sourceGroupId, previewRect);
       }
@@ -531,9 +523,6 @@ export class DockDragManager {
           floatingGroups: nextFloats,
         };
       });
-      this.#store.triggerToast(
-        `${localeStrings.toastTabDockedEdge || '도킹 완료:'} ${edgeSlot}`
-      );
     } else if (kind === 'root-zone' && hitZone && hitZone !== 'center') {
       const rootZone = hitZone as 'left' | 'right' | 'top' | 'bottom';
       const spec = this.#store.getViewsMap().get(viewId);
@@ -566,9 +555,6 @@ export class DockDragManager {
           floatingGroups: nextFloats,
         };
       });
-      this.#store.triggerToast(
-        `${localeStrings.toastTabDockedRootEdge || '루트 외곽 분할 도킹:'} ${rootZone.toUpperCase()}`
-      );
     } else if (
       (kind === 'floating-group' ||
         (kind === 'tab-bar' &&
@@ -621,9 +607,6 @@ export class DockDragManager {
           floatingGroups: normalizeFloatingZOrders(nextFloats, hitGroupId),
         };
       });
-      this.#store.triggerToast(
-        localeStrings.toastTabMergedFloating || '플로팅 창 탭 병합 완료'
-      );
     } else if (kind === 'tear-off-float') {
       this.#store.floatView(viewId, previewRect);
     } else if (

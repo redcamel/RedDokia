@@ -118,13 +118,13 @@ describe('Stage 1: Single Core Engine Stabilization (C-01 ~ C-05)', () => {
       }
     }
 
-    expect(hasHangul(enStrings.toastLayoutReset || '')).toBe(false);
+    expect(hasHangul(enStrings.closeTabTooltip)).toBe(false);
 
     // Switch to 'ko' at runtime and verify Korean labels
     store.controller.setLocale('ko');
     expect(store.controller.getLocale()).toBe('ko');
     const koStrings = store.getLocaleStrings();
-    expect(koStrings.toastLayoutReset).toContain('초기화');
+    expect(koStrings.closeTabTooltip).toContain('닫기');
   });
 
   it('[C-06] marks pruned groupRects as collapsed=true in reused geometryBuffer when merging step01-quickstart right panel into left panel', () => {

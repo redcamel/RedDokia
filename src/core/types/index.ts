@@ -1862,20 +1862,9 @@ export interface RedDokiaLocaleStrings {
   // StatusBar
   statusBarActive: string;
 
-  // Drag HUD & Toasts
+  // Drag HUD
   hudSwapGroups?: string;
   hudHoldAltTearOff?: string;
-  toastLayoutReset: string;
-  toastGroupSwapped: string;
-  toastGroupMovedRootEdge?: string;
-  toastGroupMovedSplit?: string;
-  toastTabDockedEdge?: string;
-  toastTabDockedRootEdge?: string;
-  toastTabMergedFloating?: string;
-  toastTabFloated?: string;
-  toastGroupFloated?: string;
-  toastTabPoppedOut?: string;
-  toastGroupPoppedOut?: string;
 }
 
 /**

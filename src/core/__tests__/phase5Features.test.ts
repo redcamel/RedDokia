@@ -4,7 +4,7 @@ import {
   extractGroupViewsForFloatingInTree,
   findAdjacentGroupId
 } from '../treeOps';
-import { solveLayoutGeometry, TAB_HEADER_HEIGHT } from '../geometrySolver';
+import { solveLayoutGeometry } from '../geometrySolver';
 import { hitTestDockTarget } from '../hitTester';
 import { computeMagneticFloatingSnap } from '../interactions/floatingUtils';
 import type { RedDokiaFloatingGroup, RedDokiaLayoutSchema } from '../types';

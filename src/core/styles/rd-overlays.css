@@ -137,8 +137,7 @@
   z-index: 195;
 }
 
-.rd-drag-ghost-svg,
-.rd-toast-svg {
+.rd-drag-ghost-svg {
   width: 15px;
   height: 15px;
   flex-shrink: 0;

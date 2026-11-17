@@ -327,7 +327,6 @@ export class RedDokiaStore {
     width: 1280,
     height: 800,
   };
-  #toastMessage: string | null = null;
   #contextMenu: {
     x: number;
     y: number;
@@ -346,7 +345,6 @@ export class RedDokiaStore {
   #autoCollapsedTargets: Set<AutoCollapseTarget> = new Set();
   #geometryBuffer: SolvedGeometry = createSolvedGeometryBuffer();
   #listeners: Set<RedDokiaStoreListener> = new Set();
-  #toastTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(options: RedDokiaProps) {
     this.#options = options;
@@ -390,10 +388,6 @@ export class RedDokiaStore {
 
   public set containerSize(next: { width: number; height: number }) {
     this.#containerSize = next;
-  }
-
-  public get toastMessage(): string | null {
-    return this.#toastMessage;
   }
 
   public get contextMenu(): {
@@ -1046,19 +1040,6 @@ export class RedDokiaStore {
     this.notify();
   }
 
-  public triggerToast(msg: string): void {
-    this.#toastMessage = msg;
-    if (this.#toastTimer) {
-      clearTimeout(this.#toastTimer);
-    }
-    this.#toastTimer = setTimeout(() => {
-      this.#toastMessage = null;
-      this.#toastTimer = null;
-      this.notify();
-    }, 2200);
-    this.notify();
-  }
-
   #getProtectedViewIdsSet(): Set<string> {
     const set = new Set<string>();
     for (const [id, spec] of this.getViewsMap().entries()) {
@@ -1294,7 +1275,6 @@ export class RedDokiaStore {
   }
 
   public resetLayout(): void {
-    const localeStrings = this.getLocaleStrings();
     this.#activeLayoutSchema = null;
 
     this.setLayoutState((prev) => {
@@ -1324,7 +1304,6 @@ export class RedDokiaStore {
       };
     });
     this.setPopoutWindows([]);
-    this.triggerToast(localeStrings.toastLayoutReset);
   }
 
   public setLayout(schema: RedDokiaLayoutSchema): void {
@@ -1429,13 +1408,11 @@ export class RedDokiaStore {
 
   public floatView(
     viewId: string,
-    rect?: Partial<Rect>,
-    silent?: boolean
+    rect?: Partial<Rect>
   ): void {
     const viewsMap = this.getViewsMap();
     const spec = viewsMap.get(viewId);
     if (!spec) return;
-    const localeStrings = this.getLocaleStrings();
 
     this.setPopoutWindows((prev) =>
       removeViewFromPopoutWindows(prev, viewId, this.mruViewIds)
@@ -1513,18 +1490,11 @@ export class RedDokiaStore {
         ),
       };
     });
-
-    if (!silent) {
-      this.triggerToast(
-        `${localeStrings.toastTabFloated || '플로팅 창 분리:'} ${spec.title}`
-      );
-    }
   }
 
   public floatGroup(groupId: string, rect?: Partial<Rect>): void {
     const grp = findGroupByIdInTree(this.layoutState.rootGrid, groupId);
     if (!grp || grp.locked || grp.views.length === 0) return;
-    const localeStrings = this.getLocaleStrings();
     const viewsToMove = [...grp.views];
 
     for (let i = 0; i < viewsToMove.length; i++) {
@@ -1583,10 +1553,6 @@ export class RedDokiaStore {
         ),
       };
     });
-
-    this.triggerToast(
-      `${localeStrings.toastGroupFloated || '그룹 플로팅 분리'} (${viewsToMove.length})`
-    );
   }
 
   public redockFloatingView(viewId: string, targetGroupId?: string): void {
@@ -1673,7 +1639,6 @@ export class RedDokiaStore {
     const viewsMap = this.getViewsMap();
     const spec = viewsMap.get(viewId);
     if (!spec) return;
-    const localeStrings = this.getLocaleStrings();
 
     this.setPopoutWindows((prev) => {
       const cleaned = removeViewFromPopoutWindows(
@@ -1723,17 +1688,12 @@ export class RedDokiaStore {
         floatingGroups: nextFloats,
       };
     });
-
-    this.triggerToast(
-      `${localeStrings.toastTabPoppedOut || '새 브라우저 창으로 분리:'} ${spec.title}`
-    );
   }
 
   public popoutGroup(
     groupId: string,
     size?: { width?: number; height?: number }
   ): void {
-    const localeStrings = this.getLocaleStrings();
     const floatGrp = (this.layoutState.floatingGroups || []).find(
       (fg) => fg.id === groupId
     );
@@ -1798,10 +1758,6 @@ export class RedDokiaStore {
         rootGrid: nextTree,
       };
     });
-
-    this.triggerToast(
-      `${localeStrings.toastGroupPoppedOut || '그룹 새 창 분리'} (${viewsList.length})`
-    );
   }
 
   public recallPopoutView(viewId: string, targetGroupId?: string): void {
@@ -2590,10 +2546,6 @@ export class RedDokiaStore {
   }
 
   public destroy(): void {
-    if (this.#toastTimer) {
-      clearTimeout(this.#toastTimer);
-      this.#toastTimer = null;
-    }
     this.#listeners.clear();
   }
 }

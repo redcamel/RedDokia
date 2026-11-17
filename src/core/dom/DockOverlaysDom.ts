@@ -4,9 +4,9 @@ import type { RedDokiaStore } from '../RedDokiaStore';
 import type { ActiveDragSessionState } from '../interactions/DockDragManager';
 
 /**
- * Vanilla DOM renderer for drag-and-dock visual overlays (drop preview, tab insert pin, magnetic snap guides, drag ghost HUD, and status toast).
+ * Vanilla DOM renderer for drag-and-dock visual overlays (drop preview, tab insert pin, magnetic snap guides, and drag ghost HUD).
  *
- * @ko 드래그 앤 도킹 시각 오버레이(드롭 프리뷰, 탭 삽입 핀, 플로팅 자석 스냅 가이드라인, 드래그 고스트 HUD, 토스트 알림)를 렌더링하는 Vanilla DOM 컨트롤러입니다.
+ * @ko 드래그 앤 도킹 시각 오버레이(드롭 프리뷰, 탭 삽입 핀, 플로팅 자석 스냅 가이드라인, 드래그 고스트 HUD)를 렌더링하는 Vanilla DOM 컨트롤러입니다.
  */
 export class DockOverlaysDom {
   #store: RedDokiaStore;
@@ -18,7 +18,6 @@ export class DockOverlaysDom {
   #previewEl: HTMLDivElement | null = null;
   #pinEl: HTMLDivElement | null = null;
   #ghostEl: HTMLDivElement | null = null;
-  #toastEl: HTMLDivElement | null = null;
 
   constructor(
     store: RedDokiaStore,
@@ -36,7 +35,6 @@ export class DockOverlaysDom {
   ): void {
     this.#syncSnapGuides();
     this.#syncDragOverlays(dragSession);
-    this.#syncToast();
   }
 
   #syncSnapGuides(): void {
@@ -246,36 +244,11 @@ export class DockOverlaysDom {
     }
   }
 
-  #syncToast(): void {
-    const msg = this.#store.toastMessage;
-    if (!msg) {
-      if (this.#toastEl) {
-        this.#toastEl.remove();
-        this.#toastEl = null;
-      }
-      return;
-    }
-
-    if (!this.#toastEl) {
-      this.#toastEl = document.createElement('div');
-      this.#toastEl.className = 'rd-toast';
-      this.#rootEl.appendChild(this.#toastEl);
-    }
-
-    this.#toastEl.innerHTML = '';
-    const svg = createSvgIconElement('CheckCircle2', 'rd-toast-svg');
-    if (svg) this.#toastEl.appendChild(svg);
-    const span = document.createElement('span');
-    span.textContent = msg;
-    this.#toastEl.appendChild(span);
-  }
-
   public destroy(): void {
     this.#snapGuideXEl?.remove();
     this.#snapGuideYEl?.remove();
     this.#previewEl?.remove();
     this.#pinEl?.remove();
     this.#ghostEl?.remove();
-    this.#toastEl?.remove();
   }
 }
