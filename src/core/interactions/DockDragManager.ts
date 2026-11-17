@@ -563,15 +563,10 @@ export class DockDragManager {
         const zone = hitZone || 'center';
         if (
           sourceGroupId === hitGroupId &&
-          zone !== 'center' &&
           targetGroup &&
           targetGroup.views.length <= 1
         ) {
-          this.#store.splitGroupWithOptionalDuplicate(
-            sourceGroupId,
-            viewId,
-            zone
-          );
+          // Single-tab group dropped onto itself is a no-op
         } else {
           const spec = this.#store.getViewsMap().get(viewId);
           this.#store.setLayoutState((prev) => {

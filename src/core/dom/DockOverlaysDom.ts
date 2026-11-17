@@ -30,11 +30,11 @@ export class DockOverlaysDom {
   }
 
   public sync(
-    _geometry: SolvedGeometry,
+    geometry: SolvedGeometry,
     dragSession: ActiveDragSessionState | null
   ): void {
     this.#syncSnapGuides();
-    this.#syncDragOverlays(dragSession);
+    this.#syncDragOverlays(geometry, dragSession);
   }
 
   #syncSnapGuides(): void {
@@ -64,7 +64,10 @@ export class DockOverlaysDom {
     }
   }
 
-  #syncDragOverlays(dragSession: ActiveDragSessionState | null): void {
+  #syncDragOverlays(
+    geometry: SolvedGeometry,
+    dragSession: ActiveDragSessionState | null
+  ): void {
     const hit = dragSession?.hitTarget;
 
     // 1. Preview box (hidden during tab-bar insertion where pin is shown instead)
@@ -82,10 +85,13 @@ export class DockOverlaysDom {
       const { kind, groupId, zone, previewRect } = hit;
       const { top, left, width, height } = previewRect;
       const { sourceGroupId } = dragSession;
+      const targetGroupViewsCount = groupId
+        ? geometry.groupRects[groupId]?.node.views.length ?? 0
+        : 0;
       const isSelfCenterNoOp =
         kind === 'group-zone' &&
         groupId === sourceGroupId &&
-        zone === 'center';
+        (zone === 'center' || targetGroupViewsCount <= 1);
       this.#previewEl.style.top = `${top}px`;
       this.#previewEl.style.left = `${left}px`;
       this.#previewEl.style.width = `${width}px`;
