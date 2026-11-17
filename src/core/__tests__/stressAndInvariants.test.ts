@@ -41,8 +41,7 @@ describe('stressAndInvariants', () => {
         cols.push({
           id: `g-${r}-${c}`,
           children: [`v-${idx}`],
-          minSize: 80,
-          contentsStage: r === 0 && c === 0
+          minSize: 80
         });
       }
       rows.push({
@@ -97,16 +96,12 @@ describe('stressAndInvariants', () => {
     ];
     const createDefault = (): SplitNode =>
       compileLayoutSchema({
-        type: 'row',
-        children: [
-          { id: 'g-left', children: ['v1', 'v2'], edgeSlot: 'left-top' },
-          {
-            id: 'g-center',
-            children: ['v3', 'v4', 'v5'],
-            contentsStage: true
-          },
-          { id: 'g-right', children: ['v6', 'v7'], edgeSlot: 'right-top' }
-        ]
+        leftTopEdgeBar: { id: 'g-left', children: ['v1', 'v2'] },
+        contents: {
+          id: 'g-center',
+          children: ['v3', 'v4', 'v5']
+        },
+        rightTopEdgeBar: { id: 'g-right', children: ['v6', 'v7'] }
       });
 
     let tree = createDefault();

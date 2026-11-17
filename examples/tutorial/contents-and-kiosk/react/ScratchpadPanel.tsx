@@ -1,6 +1,6 @@
 /**
- * [EN] Normal group in `contents` (`{ children: ['scratchpad'], size: 220 }`) that is removed from the grid when its last tab is closed.
- * [KO] 마지막 탭을 닫으면 그리드에서 자동으로 제거되는 일반 그룹(`{ children: ['scratchpad'], size: 220 }`)입니다.
+ * [EN] Single-tab group in `contents` (`{ children: ['scratchpad'], size: 220 }`) that collapses away when other document tabs remain open.
+ * [KO] 다른 문서 탭이 열려 있을 때 탭을 닫으면 그리드에서 제거되는 단일 탭 그룹(`{ children: ['scratchpad'], size: 220 }`)입니다.
  */
 export default function ScratchpadPanel() {
   return (
@@ -8,11 +8,11 @@ export default function ScratchpadPanel() {
       <h3>Scratchpad</h3>
       <ul>
         <li>
-          Standard group without <code>contentsStage: true</code>
+          Configured via <code>{`{ children: ['scratchpad'], size: 220 }`}</code>
         </li>
         <li>
-          Click the tab close (<code>×</code>) button to remove this group so
-          adjacent groups expand
+          Click the tab close (<code>×</code>) button — if other unlocked tabs
+          remain open, this group is removed so adjacent groups expand
         </li>
       </ul>
     </div>

@@ -18,35 +18,27 @@ import type {
 
 const createTestIdeTree = () => {
   const schema: RedDokiaLayoutSchema = {
-    type: 'row',
-    id: 'root',
-    children: [
-      {
-        id: 'grp_left',
-        edgeSlot: 'left-top',
-        size: 20,
-        minSize: 120,
-        children: ['explorer', 'search', 'git'],
-        activeViewId: 'explorer'
-      },
-      {
-        id: 'grp_center_doc',
-        contentsStage: true,
-        role: 'document',
-        size: 60,
-        minSize: 200,
-        children: ['welcome', 'editor'],
-        activeViewId: 'welcome'
-      },
-      {
-        id: 'grp_right',
-        edgeSlot: 'right-top',
-        size: 20,
-        minSize: 120,
-        children: ['inspector'],
-        activeViewId: 'inspector'
-      }
-    ]
+    leftTopEdgeBar: {
+      id: 'grp_left',
+      size: 20,
+      minSize: 120,
+      children: ['explorer', 'search', 'git'],
+      activeViewId: 'explorer'
+    },
+    contents: {
+      id: 'grp_center_doc',
+      size: 60,
+      minSize: 200,
+      children: ['welcome', 'editor'],
+      activeViewId: 'welcome'
+    },
+    rightTopEdgeBar: {
+      id: 'grp_right',
+      size: 20,
+      minSize: 120,
+      children: ['inspector'],
+      activeViewId: 'inspector'
+    }
   };
   return compileLayoutSchema(schema);
 };

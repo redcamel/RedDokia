@@ -109,24 +109,19 @@ describe('Stage 1: Single Core Engine Stabilization (C-01 ~ C-05)', () => {
         { id: 'editor', title: 'Editor', icon: 'Code2' },
       ],
       layout: {
-        type: 'row',
-        children: [
-          {
-            id: 'grp_left',
-            edgeSlot: 'left-top',
-            drawer: true,
-            size: 260,
-            children: ['explorer'],
-            activeViewId: 'explorer',
-          },
-          {
-            id: 'grp_center',
-            contentsStage: true,
-            size: 740,
-            children: ['editor'],
-            activeViewId: 'editor',
-          },
-        ],
+        leftTopEdgeBar: {
+          id: 'grp_left',
+          drawer: true,
+          size: 260,
+          children: ['explorer'],
+          activeViewId: 'explorer',
+        },
+        contents: {
+          id: 'grp_center',
+          size: 740,
+          children: ['editor'],
+          activeViewId: 'editor',
+        },
       },
     });
 
@@ -206,7 +201,6 @@ describe('Stage 1: Single Core Engine Stabilization (C-01 ~ C-05)', () => {
           {
             id: 'qs-left',
             size: 620,
-            contentsStage: true,
             children: ['qs-welcome'],
             activeViewId: 'qs-welcome',
           },

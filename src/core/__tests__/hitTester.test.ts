@@ -168,21 +168,16 @@ describe('hitTester (5-Zone, Root-Zone, Floating-Group, and Tab-Bar Hit Testing)
 
   it('prioritizes Slide-Over Drawer (z-28) over underlying ContentsStage grid group (z-10)', () => {
     const drawerSchema: RedDokiaLayoutSchema = {
-      type: 'row',
-      children: [
-        {
-          id: 'group-editor-1',
-          contentsStage: true,
-          size: 800,
-          children: ['editor']
-        },
-        {
-          id: 'group-right-drawer',
-          edgeSlot: 'right-top',
-          size: 300,
-          children: ['inspector']
-        }
-      ]
+      contents: {
+        id: 'group-editor-1',
+        size: 800,
+        children: ['editor']
+      },
+      rightTopEdgeBar: {
+        id: 'group-right-drawer',
+        size: 300,
+        children: ['inspector']
+      }
     };
     const drawerTree = compileLayoutSchema(drawerSchema);
     const drawerSolved = solveLayoutGeometry(
@@ -196,7 +191,8 @@ describe('hitTester (5-Zone, Root-Zone, Floating-Group, and Tab-Bar Hit Testing)
     );
 
     const out = createDockHitTargetBuffer();
-    const hit = hitTestDockTarget(
+    // 1. Normal document tab drag over the Slide-Over Drawer hits the drawer first (returning tear-off-float rather than docking into the underlying editor)
+    const hitDocDrag = hitTestDockTarget(
       850,
       250,
       1000,
@@ -205,8 +201,25 @@ describe('hitTester (5-Zone, Root-Zone, Floating-Group, and Tab-Bar Hit Testing)
       null,
       out
     );
-    expect(hit.kind).toBe('group-zone');
-    expect(hit.groupId).toBe('group-right-drawer');
+    expect(hitDocDrag.kind).toBe('tear-off-float');
+
+    // 2. EdgeBar item drag over the Slide-Over Drawer targets the drawer's edge-slot ('right-top')
+    const hitEdgeDrag = hitTestDockTarget(
+      850,
+      250,
+      1000,
+      600,
+      drawerSolved.groupRects,
+      null,
+      out,
+      undefined,
+      'group-left-top',
+      false,
+      false,
+      true
+    );
+    expect(hitEdgeDrag.kind).toBe('edge-slot');
+    expect(hitEdgeDrag.edgeSlot).toBe('right-top');
   });
 
   it('allows EdgeBar items to reorder and dock across EdgeBar slots while ignoring non-EdgeBar groups', () => {

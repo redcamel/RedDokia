@@ -115,7 +115,7 @@ describe('reddokia/svelte official adapter', () => {
         type: 'row',
         children: [
           { id: 'left', children: ['hierarchy'] },
-          { id: 'contents', contentsStage: true, children: ['viewport'] },
+          { id: 'contents', children: ['viewport'] },
         ],
       },
     });

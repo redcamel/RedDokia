@@ -327,31 +327,23 @@ const InspectorPreviewPanel: React.FC<RedDokiaViewRenderProps> = ({
 };
 
 const LANDING_DEMO_LAYOUT: RedDokiaLayoutSchema = {
-  type: 'row',
-  children: [
-    {
-      id: 'ld-left',
-      edgeSlot: 'left-top',
-      edgeBar: true,
-      size: 250,
-      minWidth: 180,
-      children: ['scene-tree']
-    },
-    {
-      id: 'ld-center',
-      contentsStage: true,
-      size: 620,
-      children: ['viewport-main', 'shader-preview']
-    },
-    {
-      id: 'ld-right',
-      edgeSlot: 'right-top',
-      edgeBar: true,
-      size: 270,
-      minWidth: 190,
-      children: ['inspector-prop']
-    }
-  ]
+  leftTopEdgeBar: {
+    id: 'ld-left',
+    size: 250,
+    minWidth: 180,
+    children: ['scene-tree']
+  },
+  contents: {
+    id: 'ld-center',
+    size: 620,
+    children: ['viewport-main', 'shader-preview']
+  },
+  rightTopEdgeBar: {
+    id: 'ld-right',
+    size: 270,
+    minWidth: 190,
+    children: ['inspector-prop']
+  }
 };
 
 const LANDING_DEMO_VIEWS: RedDokiaViewSchema[] = [
@@ -386,12 +378,9 @@ const SHARED_LAYOUT_SCHEMA_CODE = `// layoutSchema.ts — 100% identical across 
 import type { RedDokiaLayoutSchema } from 'reddokia';
 
 export const layoutSchema: RedDokiaLayoutSchema = {
-  type: 'row',
-  children: [
-    { edgeSlot: 'left-top', size: 250, views: ['hierarchy'] },
-    { contentsStage: true, size: 700, views: ['viewport', 'shader'] },
-    { edgeSlot: 'right-top', size: 280, views: ['inspector'] }
-  ]
+  leftTopEdgeBar: { size: 250, children: ['hierarchy'] },
+  contents: ['viewport', 'shader'],
+  rightTopEdgeBar: { size: 280, children: ['inspector'] }
 };`;
 
 const SHARED_VIEWS_SCHEMA_CODE = `// viewsSchema.ts — 100% identical structure across React, Vue, Svelte & Vanilla

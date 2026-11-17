@@ -66,7 +66,7 @@ describe('reddokia/vue official adapter', () => {
         type: 'row',
         children: [
           { id: 'left', children: ['v-vue'] },
-          { id: 'contents', contentsStage: true, children: ['v-dom'] },
+          { id: 'contents', children: ['v-dom'] },
         ],
       },
     });

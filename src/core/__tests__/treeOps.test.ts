@@ -11,19 +11,14 @@ import type { RedDokiaLayoutSchema } from '../types';
 
 const createDefaultTree = () => {
   const schema: RedDokiaLayoutSchema = {
-    type: 'row',
-    children: [
-      {
-        id: 'group-left',
-        children: ['explorer'],
-        edgeSlot: 'left-top'
-      },
-      {
-        id: 'group-editor-1',
-        children: ['pin1', 'doc1', 'doc2'],
-        contentsStage: true
-      }
-    ]
+    leftTopEdgeBar: {
+      id: 'group-left',
+      children: ['explorer']
+    },
+    contents: {
+      id: 'group-editor-1',
+      children: ['pin1', 'doc1', 'doc2']
+    }
   };
   return compileLayoutSchema(schema);
 };

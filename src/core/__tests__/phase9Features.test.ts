@@ -23,22 +23,17 @@ import type { GroupNode, RedDokiaLayoutSchema, RedDokiaLayoutState } from '../ty
 describe('Phase 9: Drawer Headerless Parity, Undo/Redo Group Options, Auto-Scroll, Multi-Tab Popout & Headless Core', () => {
   it('allocates full 100% drawer height to the active view when a Slide-Over Drawer group has showHeader: false', () => {
     const schema: RedDokiaLayoutSchema = {
-      type: 'row',
-      children: [
-        {
-          id: 'grp_left_drawer',
-          size: 260,
-          edgeSlot: 'left-top',
-          showHeader: false,
-          children: ['v_drawer']
-        },
-        {
-          id: 'grp_main',
-          size: 740,
-          contentsStage: true,
-          children: ['v_main']
-        }
-      ]
+      leftTopEdgeBar: {
+        id: 'grp_left_drawer',
+        size: 260,
+        showHeader: false,
+        children: ['v_drawer']
+      },
+      contents: {
+        id: 'grp_main',
+        size: 740,
+        children: ['v_main']
+      }
     };
 
     const root = compileLayoutSchema(schema);
@@ -131,7 +126,7 @@ describe('Phase 9: Drawer Headerless Parity, Undo/Redo Group Options, Auto-Scrol
   it('preserves all views from multi-tab popout windows during snapshot serialization and reconciliation', () => {
     const schema: RedDokiaLayoutSchema = {
       type: 'row',
-      children: [{ id: 'g_main', size: 1000, contentsStage: true, children: ['v_main'] }]
+      children: [{ id: 'g_main', size: 1000, children: ['v_main'] }]
     };
     const rootGrid = compileLayoutSchema(schema);
     const state: RedDokiaLayoutState = {

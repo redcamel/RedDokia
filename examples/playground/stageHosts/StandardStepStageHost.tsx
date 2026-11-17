@@ -91,9 +91,9 @@ const PRIMARY_BTN_STYLE: React.CSSProperties = {
 const renderEmptyContentsDom = (emptyContainer: HTMLElement) => {
   emptyContainer.innerHTML = `
     <div style="height: 100%; padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center;">
-      <h3 style="margin: 0;">Protected Contents Stage Stays Open</h3>
+      <h3 style="margin: 0;">Contents Stage Stays Open</h3>
       <p style="margin: 0; max-width: 420px; color: var(--rd-text-muted);">
-        Unlike normal groups, a <code>contentsStage: true</code> group stays open when all tabs are closed and renders <code>renderEmptyContents</code>.
+        When all closable tabs in <code>contents</code> are closed, the workspace stays open and renders <code>renderEmptyContents</code>.
       </p>
     </div>
   `;
@@ -474,11 +474,10 @@ export function createStandardStepStageHost(
       if (stepDirName === 'contents-and-kiosk') {
         extraReactProps.renderEmptyContents = () => (
           <div style={{ padding: 24, textAlign: 'center' }}>
-            <h3>Protected Contents Stage Stays Open</h3>
+            <h3>Contents Stage Stays Open</h3>
             <p>
-              Unlike normal groups, a <code>contentsStage: true</code> group
-              stays open when all tabs are closed and renders{' '}
-              <code>renderEmptyContents</code>.
+              When all closable tabs in <code>contents</code> are closed, the
+              workspace stays open and renders <code>renderEmptyContents</code>.
             </p>
           </div>
         );

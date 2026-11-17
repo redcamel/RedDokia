@@ -19,11 +19,8 @@ const baseViews: Record<string, RedDokiaViewSchema> = {
 
 const createFallbackTree = () => {
   const schema: RedDokiaLayoutSchema = {
-    type: 'row',
-    children: [
-      { id: 'group-left', children: ['explorer'], edgeSlot: 'left-top' },
-      { id: 'group-editor-1', children: ['shaderTemplate'], contentsStage: true }
-    ]
+    leftTopEdgeBar: { id: 'group-left', children: ['explorer'] },
+    contents: { id: 'group-editor-1', children: ['shaderTemplate'] }
   };
   return compileLayoutSchema(schema);
 };
@@ -31,16 +28,12 @@ const createFallbackTree = () => {
 describe('snapshotSerializer', () => {
   it('losslessly serializes and restores rootGrid, floatingGroups, runtimeViews, themeId, and edgeBars', () => {
     const rootGrid = compileLayoutSchema({
-      type: 'row',
-      children: [
-        { id: 'group-left', children: ['explorer'], edgeSlot: 'left-top' },
-        {
-          id: 'group-editor-1',
-          children: ['shaderTemplate', 'dyn-shader-1'],
-          activeViewId: 'dyn-shader-1',
-          contentsStage: true
-        }
-      ]
+      leftTopEdgeBar: { id: 'group-left', children: ['explorer'] },
+      contents: {
+        id: 'group-editor-1',
+        children: ['shaderTemplate', 'dyn-shader-1'],
+        activeViewId: 'dyn-shader-1'
+      }
     });
 
     const initialState: RedDokiaLayoutState = {
@@ -112,14 +105,10 @@ describe('snapshotSerializer', () => {
 
   it('prunes orphan runtime views that have no valid template and are not in baseViews', () => {
     const rootGrid = compileLayoutSchema({
-      type: 'row',
-      children: [
-        {
-          id: 'group-editor-1',
-          children: ['shaderTemplate', 'orphan-view'],
-          contentsStage: true
-        }
-      ]
+      contents: {
+        id: 'group-editor-1',
+        children: ['shaderTemplate', 'orphan-view']
+      }
     });
 
     const snapshot = {

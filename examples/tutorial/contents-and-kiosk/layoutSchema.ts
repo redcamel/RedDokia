@@ -1,8 +1,8 @@
 import type { RedDokiaLayoutSchema } from 'reddokia';
 
 /**
- * [EN] Compare a normal group (`['scratchpad']`), a protected `contentsStage: true` document group (`renderEmptyContents`), and a headerless locked preview group (`showHeader: false`, `locked: true`) inside `contents`.
- * [KO] `contents` 안에서 탭을 모두 닫으면 사라지는 일반 그룹(`['scratchpad']`), 빈 화면에서도 유지되는 메인 스테이지(`contentsStage: true`, `renderEmptyContents`), 탭 바를 숨기고 잠근 고정 프리뷰(`showHeader: false`, `locked: true`)를 비교합니다.
+ * [EN] Compare closable groups (`['scratchpad']`, `['main-doc', 'readme-doc']`) that reveal `renderEmptyContents` when all tabs close against a headerless locked preview group (`showHeader: false`, `locked: true`) inside `contents`.
+ * [KO] `contents` 안에서 탭을 모두 닫으면 빈 화면(`renderEmptyContents`)으로 전환되는 일반 그룹들(`['scratchpad']`, `['main-doc', 'readme-doc']`)과 탭 바를 숨기고 잠근 고정 프리뷰 그룹(`showHeader: false`, `locked: true`)을 비교합니다.
  */
 export const layoutSchema: RedDokiaLayoutSchema = {
   contents: {
@@ -11,10 +11,7 @@ export const layoutSchema: RedDokiaLayoutSchema = {
         children: ['scratchpad'],
         size: 220,
       },
-      {
-        children: ['main-doc', 'readme-doc'],
-        contentsStage: true,
-      },
+      ['main-doc', 'readme-doc'],
       {
         children: ['live-preview'],
         size: 260,

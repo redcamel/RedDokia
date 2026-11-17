@@ -28,25 +28,18 @@ import type {
 
 const createPhase7TestTree = () => {
   const schema: RedDokiaLayoutSchema = {
-    type: 'row',
-    id: 'root',
-    children: [
-      {
-        id: 'grp_left',
-        edgeSlot: 'left-top',
-        size: 25,
-        children: ['explorer', 'search'],
-        activeViewId: 'explorer'
-      },
-      {
-        id: 'grp_center',
-        contentsStage: true,
-        role: 'document',
-        size: 75,
-        children: ['editor_a', 'editor_b'],
-        activeViewId: 'editor_a'
-      }
-    ]
+    leftTopEdgeBar: {
+      id: 'grp_left',
+      size: 25,
+      children: ['explorer', 'search'],
+      activeViewId: 'explorer'
+    },
+    contents: {
+      id: 'grp_center',
+      size: 75,
+      children: ['editor_a', 'editor_b'],
+      activeViewId: 'editor_a'
+    }
   };
   return compileLayoutSchema(schema);
 };
@@ -390,29 +383,21 @@ describe('Phase 7 Critical Architecture & Zero-Defect Audit Fixes', () => {
             }
           ],
           layout: {
-            type: 'row',
-            children: [
-              {
-                id: 'grp_left',
-                role: 'tool',
-                edgeSlot: 'left-top',
-                size: 240,
-                children: ['left_view']
-              },
-              {
-                id: 'grp_center',
-                role: 'document',
-                size: 1,
-                children: ['center_view_1', 'center_view_2']
-              },
-              {
-                id: 'grp_bottom',
-                role: 'tool',
-                edgeSlot: 'bottom-left',
-                size: 200,
-                children: ['bottom_view']
-              }
-            ]
+            leftTopEdgeBar: {
+              id: 'grp_left',
+              size: 240,
+              children: ['left_view']
+            },
+            contents: {
+              id: 'grp_center',
+              size: 1,
+              children: ['center_view_1', 'center_view_2']
+            },
+            bottomLeftEdgeBar: {
+              id: 'grp_bottom',
+              size: 200,
+              children: ['bottom_view']
+            }
           }
         })
       );

@@ -8,19 +8,14 @@ import type { RedDokiaLayoutState } from '../types';
 
 function createBaseState(): RedDokiaLayoutState {
   const rootGrid = compileLayoutSchema({
-    type: 'row',
-    children: [
-      {
-        id: 'group-left',
-        edgeSlot: 'left-top',
-        children: ['explorer']
-      },
-      {
-        id: 'group-editor-1',
-        contentsStage: true,
-        children: ['doc-1', 'doc-2']
-      }
-    ]
+    leftTopEdgeBar: {
+      id: 'group-left',
+      children: ['explorer']
+    },
+    contents: {
+      id: 'group-editor-1',
+      children: ['doc-1', 'doc-2']
+    }
   });
 
   return {

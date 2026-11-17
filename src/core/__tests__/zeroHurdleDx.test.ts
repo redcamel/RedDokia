@@ -358,44 +358,99 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     expect(rightGroup?.collapsed).toBe(true);
   });
 
-  it('assigns unique group IDs and respects explicit contentsStage: true on a non-first child inside contents (center-and-kiosk regression)', () => {
+  it('keeps an empty contents group for renderEmptyContents when all unlocked tabs are closed in any order alongside a locked kiosk group (contents-and-kiosk regression)', () => {
+    const createKioskStore = () =>
+      new RedDokiaStore({
+        views: [
+          { id: 'scratchpad', title: 'Scratchpad' },
+          { id: 'main-doc', title: 'Document A' },
+          { id: 'readme-doc', title: 'Document B' },
+          { id: 'live-preview', title: 'Locked Preview' },
+        ],
+        layout: {
+          contents: {
+            children: [
+              { children: ['scratchpad'], size: 220 },
+              ['main-doc', 'readme-doc'],
+              {
+                children: ['live-preview'],
+                size: 260,
+                showHeader: false,
+                locked: true,
+              },
+            ],
+          },
+        },
+      });
+
+    // Order A: close Document A & B first, then Scratchpad
+    const storeA = createKioskStore();
+    expect(storeA.getAllGroups().length).toBe(3);
+    storeA.controller.closeView('main-doc');
+    storeA.controller.closeView('readme-doc');
+    // Since Scratchpad is still open, Document group is pruned and 2 groups remain
+    expect(storeA.getAllGroups().length).toBe(2);
+
+    // Closing the last unlocked tab ('scratchpad') keeps an empty contents group (views: []) alongside Locked Preview
+    storeA.controller.closeView('scratchpad');
+    const groupsAfterAllClosedA = storeA.getAllGroups();
+    expect(groupsAfterAllClosedA.length).toBe(2);
+    expect(
+      groupsAfterAllClosedA.find((g) => g.isContentsRootGroup)?.views
+    ).toEqual([]);
+    expect(groupsAfterAllClosedA.find((g) => g.locked)?.views).toEqual([
+      'live-preview',
+    ]);
+
+    // Order B: close Scratchpad first, then Document A & B
+    const storeB = createKioskStore();
+    storeB.controller.closeView('scratchpad');
+    expect(storeB.getAllGroups().length).toBe(2);
+    storeB.controller.closeView('main-doc');
+    storeB.controller.closeView('readme-doc');
+    const groupsAfterAllClosedB = storeB.getAllGroups();
+    expect(groupsAfterAllClosedB.length).toBe(2);
+    expect(
+      groupsAfterAllClosedB.find((g) => g.isContentsRootGroup)?.views
+    ).toEqual([]);
+    expect(groupsAfterAllClosedB.find((g) => g.locked)?.views).toEqual([
+      'live-preview',
+    ]);
+  });
+
+  it('keeps an empty contents group for renderEmptyContents when only closable: false views remain in sibling groups (SPEC 152)', () => {
     const store = new RedDokiaStore({
       views: [
-        { id: 'scratchpad', title: 'Scratchpad' },
-        { id: 'main-doc', title: 'Document A' },
-        { id: 'readme-doc', title: 'Document B' },
-        { id: 'live-preview', title: 'Locked Preview' },
+        { id: 'explorer', title: 'Explorer', closable: false },
+        { id: 'editor-a', title: 'Editor A' },
+        { id: 'editor-b', title: 'Editor B' },
+        { id: 'console', title: 'Console' },
       ],
       layout: {
         contents: {
           children: [
-            { children: ['scratchpad'], size: 220 },
-            { children: ['main-doc', 'readme-doc'], contentsStage: true },
-            {
-              children: ['live-preview'],
-              size: 260,
-              showHeader: false,
-              locked: true,
-            },
+            ['explorer'],
+            ['editor-a', 'editor-b'],
+            ['console'],
           ],
         },
       },
     });
 
-    const groups = store.getAllGroups();
-    expect(groups.length).toBe(3);
-    expect(new Set(groups.map((g) => g.id)).size).toBe(3);
-    expect(groups[0].views).toEqual(['scratchpad']);
-    expect(groups[0].isContentsRootGroup).toBeUndefined();
-    expect(groups[1].views).toEqual(['main-doc', 'readme-doc']);
-    expect(groups[1].isContentsRootGroup).toBe(true);
-    expect(groups[2].views).toEqual(['live-preview']);
-    expect(groups[2].showHeader).toBe(false);
-    expect(groups[2].locked).toBe(true);
+    expect(store.getAllGroups().length).toBe(3);
 
-    const geom = store.solveGeometry();
-    expect(geom.viewRects['scratchpad']?.visible).toBe(true);
-    expect(geom.viewRects['main-doc']?.visible).toBe(true);
-    expect(geom.viewRects['live-preview']?.visible).toBe(true);
+    // Close Editor A & B -> Console is still open, so Editor group is pruned (2 groups remain)
+    store.controller.closeView('editor-a');
+    store.controller.closeView('editor-b');
+    expect(store.getAllGroups().length).toBe(2);
+
+    // Close the last closable tab ('console') -> only 'explorer' (closable: false) remains in the sibling group,
+    // so the emptied group is preserved as an empty contents root group (views: []) to trigger renderEmptyContents!
+    store.controller.closeView('console');
+    const groupsAfterAllClosableClosed = store.getAllGroups();
+    expect(groupsAfterAllClosableClosed.length).toBe(2);
+    expect(groupsAfterAllClosableClosed[0].views).toEqual(['explorer']);
+    expect(groupsAfterAllClosableClosed[1].views).toEqual([]);
+    expect(groupsAfterAllClosableClosed[1].isContentsRootGroup).toBe(true);
   });
 });

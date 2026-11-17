@@ -28,7 +28,6 @@ describe('Phase 5 Deep-Tech Features', () => {
           {
             id: 'center-editor',
             size: 100,
-            contentsStage: true,
             children: ['editor-1'],
             activeViewId: 'editor-1'
           },
@@ -77,7 +76,6 @@ describe('Phase 5 Deep-Tech Features', () => {
           {
             id: 'center-main',
             size: 60,
-            contentsStage: true,
             children: ['v1'],
             activeViewId: 'v1'
           },
@@ -117,7 +115,6 @@ describe('Phase 5 Deep-Tech Features', () => {
           {
             id: 'g1',
             size: 100,
-            contentsStage: true,
             children: ['v1', 'v2'],
             activeViewId: 'v1'
           }
@@ -172,7 +169,6 @@ describe('Phase 5 Deep-Tech Features', () => {
           {
             id: 'g1',
             size: 100,
-            contentsStage: true,
             children: ['v1']
           }
         ]
@@ -296,7 +292,6 @@ describe('Phase 5 Deep-Tech Features', () => {
               {
                 id: 'center-top',
                 size: 70,
-                contentsStage: true,
                 children: ['v-top']
               },
               {

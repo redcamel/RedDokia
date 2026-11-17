@@ -27,8 +27,7 @@ describe('Phase 4 Roadmap Features', () => {
           {
             id: 'group-editor-1',
             children: ['tab-a', 'tab-b', 'tab-c', 'tab-d'],
-            activeViewId: 'tab-c',
-            contentsStage: true
+            activeViewId: 'tab-c'
           }
         ]
       });
@@ -62,8 +61,7 @@ describe('Phase 4 Roadmap Features', () => {
           {
             id: 'group-editor-1',
             children: ['tab-1', 'tab-2', 'tab-3', 'tab-4-pinned', 'tab-5'],
-            activeViewId: 'tab-5',
-            contentsStage: true
+            activeViewId: 'tab-5'
           }
         ]
       });
@@ -93,8 +91,7 @@ describe('Phase 4 Roadmap Features', () => {
           {
             id: 'group-editor-1',
             children: ['saved-1', 'dirty-2', 'saved-3', 'pinned-4'],
-            activeViewId: 'saved-3',
-            contentsStage: true
+            activeViewId: 'saved-3'
           }
         ]
       });
@@ -123,8 +120,7 @@ describe('Phase 4 Roadmap Features', () => {
           {
             id: 'group-editor-1',
             children: ['pinned-1', 'doc-2', 'doc-3'],
-            activeViewId: 'doc-3',
-            contentsStage: true
+            activeViewId: 'doc-3'
           }
         ]
       });
@@ -176,8 +172,7 @@ describe('Phase 4 Roadmap Features', () => {
           {
             id: 'group-editor-1',
             children: ['editor'],
-            size: 500,
-            contentsStage: true
+            size: 500
           }
         ]
       });
@@ -229,8 +224,7 @@ describe('Phase 4 Roadmap Features', () => {
         children: [
           {
             id: 'group-editor-1',
-            children: ['editor-1'],
-            contentsStage: true
+            children: ['editor-1']
           }
         ]
       });

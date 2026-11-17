@@ -11,30 +11,24 @@ import {
 import type { RedDokiaLayoutSchema, RedDokiaLayoutState } from '../types';
 
 const TEST_SCHEMA: RedDokiaLayoutSchema = {
-  type: 'row',
-  children: [
-    {
-      id: 'group-left',
-      edgeSlot: 'left-top',
-      size: 250,
-      children: ['explorer'],
-      activeViewId: 'explorer'
-    },
-    {
-      id: 'group-editor-1',
-      contentsStage: true,
-      size: 600,
-      children: ['main.ts', 'preview-1.ts'],
-      activeViewId: 'preview-1.ts'
-    },
-    {
-      id: 'group-right',
-      edgeSlot: 'right-top',
-      size: 250,
-      children: ['inspector'],
-      activeViewId: 'inspector'
-    }
-  ]
+  leftTopEdgeBar: {
+    id: 'group-left',
+    size: 250,
+    children: ['explorer'],
+    activeViewId: 'explorer'
+  },
+  contents: {
+    id: 'group-editor-1',
+    size: 600,
+    children: ['main.ts', 'preview-1.ts'],
+    activeViewId: 'preview-1.ts'
+  },
+  rightTopEdgeBar: {
+    id: 'group-right',
+    size: 250,
+    children: ['inspector'],
+    activeViewId: 'inspector'
+  }
 };
 
 describe('& Phase-2 Features', () => {

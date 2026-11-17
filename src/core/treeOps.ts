@@ -25,9 +25,27 @@ function createUniqueTreeId(prefix: string): string {
   return `${prefix}-${Date.now().toString(36).slice(-4)}-${_treeNodeUidCounter.toString(36)}`;
 }
 
+interface InternalGroupSchema extends RedDokiaGroupSchema {
+  role?: GroupRole;
+  edgeSlot?: EdgeSlot;
+  edgeBar?: boolean;
+  drawer?: boolean;
+  contentsStage?: boolean;
+}
+
+interface InternalSplitSchema extends Omit<RedDokiaSplitSchema, 'children'> {
+  contentsStage?: boolean;
+  children: InternalNodeSchema[];
+}
+
+type InternalNodeSchema =
+  | InternalSplitSchema
+  | InternalGroupSchema
+  | string[];
+
 function isSplitSchemaNode(
-  spec: RedDokiaContentsZoneValue | RedDokiaLayoutNodeSchema
-): spec is RedDokiaSplitSchema {
+  spec: RedDokiaContentsZoneValue | RedDokiaLayoutNodeSchema | InternalNodeSchema
+): spec is InternalSplitSchema {
   if (Array.isArray(spec) || typeof spec !== 'object' || spec === null) {
     return false;
   }
@@ -42,7 +60,7 @@ function isSplitSchemaNode(
 }
 
 function hasZoneValueContent(
-  spec: RedDokiaContentsZoneValue | RedDokiaEdgeBarZoneValue | undefined
+  spec: RedDokiaContentsZoneValue | RedDokiaEdgeBarZoneValue | InternalGroupSchema | undefined
 ): boolean {
   if (!spec) return false;
   if (Array.isArray(spec)) return spec.length > 0;
@@ -50,7 +68,7 @@ function hasZoneValueContent(
 }
 
 function extractZoneExplicitSize(
-  spec: RedDokiaContentsZoneValue | RedDokiaEdgeBarZoneValue | undefined
+  spec: RedDokiaContentsZoneValue | RedDokiaEdgeBarZoneValue | InternalGroupSchema | undefined
 ): number | undefined {
   if (!spec || Array.isArray(spec)) return undefined;
   return spec.size;
@@ -66,7 +84,7 @@ function extractEdgeBarViews(
 
 function toEdgeBarSpec(
   edgeBarSpec: RedDokiaEdgeBarZoneValue | undefined
-): RedDokiaGroupSchema | undefined {
+): InternalGroupSchema | undefined {
   if (!edgeBarSpec) return undefined;
   const edgeViews = extractEdgeBarViews(edgeBarSpec);
   const edgeObj = Array.isArray(edgeBarSpec)
@@ -80,8 +98,8 @@ function toEdgeBarSpec(
 }
 
 function buildSideColumnNode(
-  topSpec: RedDokiaGroupSchema | undefined,
-  bottomSpec: RedDokiaGroupSchema | undefined,
+  topSpec: InternalGroupSchema | undefined,
+  bottomSpec: InternalGroupSchema | undefined,
   options: {
     splitId: string;
     topId: string;
@@ -90,7 +108,7 @@ function buildSideColumnNode(
     bottomSlot?: EdgeSlot;
     colSize: number;
   }
-): RedDokiaLayoutNodeSchema | null {
+): InternalNodeSchema | null {
   const hasTop = hasZoneValueContent(topSpec);
   const hasBottom = hasZoneValueContent(bottomSpec);
   if (!hasTop && !hasBottom) return null;
@@ -140,7 +158,7 @@ function buildSideColumnNode(
 }
 
 function buildZoneNodeSchema(
-  spec: RedDokiaContentsZoneValue | undefined,
+  spec: RedDokiaContentsZoneValue | InternalGroupSchema | undefined,
   defaults: {
     id: string;
     role: GroupRole;
@@ -149,7 +167,7 @@ function buildZoneNodeSchema(
     size: number;
     minSize?: number;
   }
-): RedDokiaLayoutNodeSchema {
+): InternalNodeSchema {
   const {
     id: defId,
     role: defRole,
@@ -185,6 +203,7 @@ function buildZoneNodeSchema(
     };
   }
 
+  const gSpec = spec as InternalGroupSchema;
   const {
     id,
     role,
@@ -194,10 +213,10 @@ function buildZoneNodeSchema(
     minSize,
     children: rawChildren,
     activeViewId
-  } = spec;
+  } = gSpec;
   const children = Array.isArray(rawChildren) ? rawChildren.slice() : [];
   return {
-    ...spec,
+    ...gSpec,
     id: id ?? defId,
     role: role ?? defRole,
     edgeSlot: edgeSlot !== undefined ? edgeSlot : defEdgeSlot,
@@ -212,10 +231,10 @@ function buildZoneNodeSchema(
 }
 
 function buildBottomRowNode(
-  leftSpec: RedDokiaGroupSchema | undefined,
-  rightSpec: RedDokiaGroupSchema | undefined,
+  leftSpec: InternalGroupSchema | undefined,
+  rightSpec: InternalGroupSchema | undefined,
   rowSize: number
-): RedDokiaLayoutNodeSchema | null {
+): InternalNodeSchema | null {
   const hasLeft = hasZoneValueContent(leftSpec);
   const hasRight = hasZoneValueContent(rightSpec);
   if (!hasLeft && !hasRight) return null;
@@ -315,7 +334,7 @@ export function expandZoneLayoutShorthand(
   const contentsSize =
     explicitContentsSize ?? Math.max(200, 1000 - totalSideSize);
 
-  const rootChildren: RedDokiaLayoutNodeSchema[] = [];
+  const rootChildren: InternalNodeSchema[] = [];
 
   const leftEdgeNode = buildSideColumnNode(leftEdgeTopSpec, leftEdgeBottomSpec, {
     splitId: 'split-left',
@@ -368,14 +387,14 @@ export function expandZoneLayoutShorthand(
         type: 'col',
         id: 'root-split',
         children: [bottomNode],
-      };
+      } as RedDokiaSplitSchema;
     }
 
     const topRowSize = Math.max(200, 1000 - bottomSize);
-    const topRowNode: RedDokiaLayoutNodeSchema =
+    const topRowNode: InternalNodeSchema =
       rootChildren.length === 1
         ? {
-            ...(rootChildren[0] as Exclude<RedDokiaLayoutNodeSchema, string[]>),
+            ...(rootChildren[0] as Exclude<InternalNodeSchema, string[]>),
             size: topRowSize,
           }
         : {
@@ -390,7 +409,7 @@ export function expandZoneLayoutShorthand(
       type: 'col',
       id: 'root-split',
       children: [topRowNode, bottomNode],
-    };
+    } as RedDokiaSplitSchema;
   }
 
   if (
@@ -400,14 +419,14 @@ export function expandZoneLayoutShorthand(
     return {
       ...rootChildren[0],
       id: 'root-split',
-    };
+    } as RedDokiaSplitSchema;
   }
 
   return {
     type: 'row',
     id: 'root-split',
     children: rootChildren,
-  };
+  } as RedDokiaSplitSchema;
 }
 
 /**
@@ -425,15 +444,15 @@ export function expandZoneLayoutShorthand(
  * @ko @returns 컴파일된 런타임 루트 분할 노드.
  */
 export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
-  const resolvedSchema: RedDokiaSplitSchema =
+  const resolvedSchema: InternalSplitSchema =
     schema &&
     typeof schema === 'object' &&
     (('type' in schema && (schema.type === 'row' || schema.type === 'col')) ||
       ('children' in schema && Array.isArray(schema.children)))
-      ? (schema as RedDokiaSplitSchema)
-      : expandZoneLayoutShorthand(
+      ? (schema as InternalSplitSchema)
+      : (expandZoneLayoutShorthand(
           (schema || {}) as RedDokiaZoneLayoutShorthand
-        );
+        ) as InternalSplitSchema);
 
   let splitSeq = 0;
   let groupSeq = 0;
@@ -441,7 +460,7 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
   let assignedDefaultEditorId = false;
 
   function hasExplicitContentsGroupNode(
-    rawNode: RedDokiaLayoutNodeSchema
+    rawNode: InternalNodeSchema
   ): boolean {
     if (Array.isArray(rawNode) || !rawNode || typeof rawNode !== 'object') {
       return false;
@@ -460,11 +479,11 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
   const hasExplicitContentsGroup = hasExplicitContentsGroupNode(resolvedSchema);
 
   function compileNode(
-    rawNode: RedDokiaLayoutNodeSchema,
+    rawNode: InternalNodeSchema,
     inContentsStage: boolean,
     isRoot: boolean
   ): LayoutNode {
-    const node: Exclude<RedDokiaLayoutNodeSchema, string[]> = Array.isArray(
+    const node: Exclude<InternalNodeSchema, string[]> = Array.isArray(
       rawNode
     )
       ? { children: rawNode }
@@ -920,13 +939,32 @@ export function createFallbackContentsTree(): SplitNode {
  * @returns Normalized layout node, or `null` when a non-root branch is pruned.
  * @ko @returns 정규화된 레이아웃 노드, 또는 비루트 브랜치가 제거된 경우 `null`.
  */
-function hasNonEdgeViewsInTree(node: LayoutNode, excludeGroupId?: string): boolean {
+function hasNonEdgeViewsInTree(
+  node: LayoutNode,
+  excludeGroupId?: string,
+  nonClosableViewIds?: ReadonlySet<string>
+): boolean {
   if (node.type === 'group') {
     if (excludeGroupId && node.id === excludeGroupId) return false;
-    return !node.edgeSlot && node.views.length > 0;
+    if (node.edgeSlot || node.locked || node.showHeader === false) {
+      return false;
+    }
+    if (node.views.length === 0) return false;
+    if (nonClosableViewIds && nonClosableViewIds.size > 0) {
+      return node.views.some((vid) => !nonClosableViewIds.has(vid));
+    }
+    return true;
   }
   for (let i = 0; i < node.children.length; i++) {
-    if (hasNonEdgeViewsInTree(node.children[i], excludeGroupId)) return true;
+    if (
+      hasNonEdgeViewsInTree(
+        node.children[i],
+        excludeGroupId,
+        nonClosableViewIds
+      )
+    ) {
+      return true;
+    }
   }
   return false;
 }
@@ -943,13 +981,21 @@ function hasContentsRootInSubtree(node: LayoutNode): boolean {
 
 function promoteFirstContentsCandidate(
   node: LayoutNode,
-  allowEdgeGroup = false
+  allowEdgeGroup = false,
+  nonClosableViewIds?: ReadonlySet<string>
 ): boolean {
   if (node.type === 'group') {
+    const isOnlyNonClosable =
+      Boolean(nonClosableViewIds && nonClosableViewIds.size > 0) &&
+      node.views.length > 0 &&
+      node.views.every((vid) => nonClosableViewIds!.has(vid));
     if (
       (allowEdgeGroup || !node.edgeSlot) &&
       !node.edgeBar &&
-      !node.drawer
+      !node.drawer &&
+      !node.locked &&
+      node.showHeader !== false &&
+      !isOnlyNonClosable
     ) {
       node.isContentsRootGroup = true;
       node.emptyBehavior = 'keep';
@@ -959,18 +1005,50 @@ function promoteFirstContentsCandidate(
     return false;
   }
   for (let i = 0; i < node.children.length; i++) {
-    if (promoteFirstContentsCandidate(node.children[i], allowEdgeGroup)) {
+    if (
+      promoteFirstContentsCandidate(
+        node.children[i],
+        allowEdgeGroup,
+        nonClosableViewIds
+      )
+    ) {
       return true;
     }
   }
   return false;
 }
 
+function deduplicateContentsRootGroups(node: LayoutNode): void {
+  const roots: GroupNode[] = [];
+  const collect = (n: LayoutNode) => {
+    if (n.type === 'group') {
+      if (n.isContentsRootGroup) roots.push(n);
+    } else {
+      for (let i = 0; i < n.children.length; i++) {
+        collect(n.children[i]);
+      }
+    }
+  };
+  collect(node);
+  if (roots.length <= 1) return;
+  const preferred =
+    roots.find((g) => g.views.length === 0) || roots[roots.length - 1];
+  for (let i = 0; i < roots.length; i++) {
+    if (roots[i] !== preferred) {
+      roots[i].isContentsRootGroup = undefined;
+      if (!roots[i].edgeSlot) {
+        roots[i].emptyBehavior = 'prune';
+      }
+    }
+  }
+}
+
 export function normalizeTree(
   node: LayoutNode | null | undefined,
   isRoot = true,
   fallbackFactory: () => SplitNode = createFallbackContentsTree,
-  rootContext?: { hasOtherNonEdgeViews: (groupId: string) => boolean }
+  rootContext?: { hasOtherNonEdgeViews: (groupId: string) => boolean },
+  nonClosableViewIds?: ReadonlySet<string>
 ): LayoutNode | null {
   if (!node) return null;
 
@@ -980,24 +1058,47 @@ export function normalizeTree(
     (isRoot
       ? {
           hasOtherNonEdgeViews: (gid: string) =>
-            hasNonEdgeViewsInTree(node, gid),
+            hasNonEdgeViewsInTree(node, gid, nonClosableViewIds),
         }
       : undefined);
 
   if (node.type === 'group') {
-    if (node.isContentsRootGroup) {
-      if (
-        node.views.length === 0 &&
-        !isRoot &&
-        (node.emptyBehavior === 'prune' ||
-          Boolean(ctx?.hasOtherNonEdgeViews(node.id)))
-      ) {
+    const isNormalUnlockedDocGroup =
+      !node.edgeSlot &&
+      !node.edgeBar &&
+      !node.drawer &&
+      !node.locked &&
+      node.showHeader !== false;
+
+    if (node.views.length === 0) {
+      if (node.edgeSlot) {
+        if (node.emptyBehavior === 'prune' && !isRoot) {
+          return null;
+        }
+        return { ...node, collapsed: true, activeViewId: null };
+      }
+      if (isNormalUnlockedDocGroup) {
+        if (!isRoot && Boolean(ctx?.hasOtherNonEdgeViews(node.id))) {
+          return null;
+        }
+        return {
+          ...node,
+          isContentsRootGroup: true,
+          collapsed: false,
+          emptyBehavior: 'keep',
+          activeViewId: null
+        };
+      }
+      if (node.emptyBehavior === 'prune' && !isRoot) {
         return null;
       }
-      const validActive =
-        node.activeViewId && node.views.includes(node.activeViewId)
-          ? node.activeViewId
-          : node.views[0] || null;
+    }
+
+    const validActive =
+      node.activeViewId && node.views.includes(node.activeViewId)
+        ? node.activeViewId
+        : node.views[0] || null;
+    if (node.isContentsRootGroup) {
       return {
         ...node,
         collapsed: false,
@@ -1005,18 +1106,6 @@ export function normalizeTree(
         activeViewId: validActive
       };
     }
-    if (node.views.length === 0) {
-      if (node.emptyBehavior === 'prune' && !isRoot) {
-        return null;
-      }
-      if (node.edgeSlot) {
-        return { ...node, collapsed: true, activeViewId: null };
-      }
-    }
-    const validActive =
-      node.activeViewId && node.views.includes(node.activeViewId)
-        ? node.activeViewId
-        : node.views[0] || null;
     return { ...node, activeViewId: validActive };
   }
 
@@ -1026,7 +1115,13 @@ export function normalizeTree(
 
   const nextChildren: LayoutNode[] = [];
   for (let i = 0; i < node.children.length; i++) {
-    const child = normalizeTree(node.children[i], false, fallbackFactory, ctx);
+    const child = normalizeTree(
+      node.children[i],
+      false,
+      fallbackFactory,
+      ctx,
+      nonClosableViewIds
+    );
     if (!child) continue;
     if (
       child.type === 'split' &&
@@ -1059,7 +1154,13 @@ export function normalizeTree(
       });
     } else if (!hasContentsRootInSubtree({ ...node, children: nextChildren })) {
       for (let i = 0; i < nextChildren.length; i++) {
-        if (promoteFirstContentsCandidate(nextChildren[i])) {
+        if (
+          promoteFirstContentsCandidate(
+            nextChildren[i],
+            false,
+            nonClosableViewIds
+          )
+        ) {
           break;
         }
       }
@@ -1083,9 +1184,14 @@ export function normalizeTree(
     };
   }
   if (isRoot && hadContentsRootInitially && !hasContentsRootInSubtree(resultSplit)) {
-    if (!promoteFirstContentsCandidate(resultSplit, false)) {
-      promoteFirstContentsCandidate(resultSplit, true);
+    if (!promoteFirstContentsCandidate(resultSplit, false, nonClosableViewIds)) {
+      if (!promoteFirstContentsCandidate(resultSplit, false)) {
+        promoteFirstContentsCandidate(resultSplit, true);
+      }
     }
+  }
+  if (isRoot) {
+    deduplicateContentsRootGroups(resultSplit);
   }
   return resultSplit;
 }
@@ -1389,7 +1495,8 @@ export function closeViewByIdInTree(
   root: SplitNode,
   viewId: string,
   fallbackFactory?: () => SplitNode,
-  mruViewIds?: readonly string[]
+  mruViewIds?: readonly string[],
+  nonClosableViewIds?: ReadonlySet<string>
 ): SplitNode {
   const clone = cloneLayoutTree(root);
 
@@ -1414,7 +1521,15 @@ export function closeViewByIdInTree(
   }
 
   walk(clone);
-  return (normalizeTree(clone, true, fallbackFactory) as SplitNode) || clone;
+  return (
+    (normalizeTree(
+      clone,
+      true,
+      fallbackFactory,
+      undefined,
+      nonClosableViewIds
+    ) as SplitNode) || clone
+  );
 }
 
 /**
@@ -1468,7 +1583,15 @@ export function closeOtherViewsInGroupInTree(
   }
 
   walk(clone);
-  return (normalizeTree(clone, true, fallbackFactory) as SplitNode) || clone;
+  return (
+    (normalizeTree(
+      clone,
+      true,
+      fallbackFactory,
+      undefined,
+      protectedViewIds
+    ) as SplitNode) || clone
+  );
 }
 
 /**
@@ -1533,7 +1656,15 @@ export function closeViewsToRightInGroupInTree(
   }
 
   walk(clone);
-  return (normalizeTree(clone, true, fallbackFactory) as SplitNode) || clone;
+  return (
+    (normalizeTree(
+      clone,
+      true,
+      fallbackFactory,
+      undefined,
+      protectedViewIds
+    ) as SplitNode) || clone
+  );
 }
 
 /**
@@ -1558,7 +1689,8 @@ export function closeSavedViewsInGroupInTree(
   groupId: string,
   fallbackFactory?: () => SplitNode,
   keepViewIds?: ReadonlySet<string>,
-  mruViewIds?: readonly string[]
+  mruViewIds?: readonly string[],
+  nonClosableViewIds?: ReadonlySet<string>
 ): SplitNode {
   const resolvedGroupId = resolveGroupIdInTree(root, groupId);
   const clone = cloneLayoutTree(root);
@@ -1591,7 +1723,15 @@ export function closeSavedViewsInGroupInTree(
   }
 
   walk(clone);
-  return (normalizeTree(clone, true, fallbackFactory) as SplitNode) || clone;
+  return (
+    (normalizeTree(
+      clone,
+      true,
+      fallbackFactory,
+      undefined,
+      nonClosableViewIds ?? keepViewIds
+    ) as SplitNode) || clone
+  );
 }
 
 /**
@@ -1623,7 +1763,8 @@ export function closeAllViewsInGroupInTree(
     groupId,
     fallbackFactory,
     protectedViewIds,
-    mruViewIds
+    mruViewIds,
+    protectedViewIds
   );
 }
 

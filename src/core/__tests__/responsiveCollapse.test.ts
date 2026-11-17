@@ -11,39 +11,26 @@ import {
 
 function createStudioTree() {
   return compileLayoutSchema({
-    type: 'row',
-    children: [
-      {
-        id: 'group-left',
-        edgeSlot: 'left-top',
-        size: 240,
-        children: ['explorer']
-      },
-      {
-        type: 'col',
-        size: 600,
-        children: [
-          {
-            id: 'group-editor-1',
-            contentsStage: true,
-            size: 700,
-            children: ['scene']
-          },
-          {
-            id: 'group-bottom',
-            edgeSlot: 'bottom-left',
-            size: 300,
-            children: ['console']
-          }
-        ]
-      },
-      {
-        id: 'group-right',
-        edgeSlot: 'right-top',
-        size: 260,
-        children: ['inspector']
-      }
-    ]
+    leftTopEdgeBar: {
+      id: 'group-left',
+      size: 240,
+      children: ['explorer']
+    },
+    contents: {
+      id: 'group-editor-1',
+      size: 700,
+      children: ['scene']
+    },
+    rightTopEdgeBar: {
+      id: 'group-right',
+      size: 260,
+      children: ['inspector']
+    },
+    bottomLeftEdgeBar: {
+      id: 'group-bottom',
+      size: 300,
+      children: ['console']
+    }
   });
 }
 

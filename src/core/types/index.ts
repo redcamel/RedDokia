@@ -314,12 +314,6 @@ export interface RedDokiaGroupSchema {
   type?: never;
 
   /**
-   * Semantic role (`'tool'`, `'document'`, or `'any'`).
-   * @ko 그룹의 역할 구분 (`'tool'`, `'document'`, `'any'`).
-   */
-  role?: GroupRole;
-
-  /**
    * Initial ordered array of view IDs to open as tabs in this group.
    * @ko 초기 렌더링 시 이 그룹에 탭 순서대로 열릴 뷰 ID 배열.
    */
@@ -390,30 +384,6 @@ export interface RedDokiaGroupSchema {
    * @ko 초기 렌더링 시 접힌 상태로 시작할지 여부.
    */
   collapsed?: boolean;
-
-  /**
-   * Binds this group to a peripheral workbench edge-bar slot.
-   * @ko 이 그룹을 특정 외곽 사이드바/하단 슬롯(`EdgeSlot`)에 바인딩합니다.
-   */
-  edgeSlot?: EdgeSlot;
-
-  /**
-   * Enables the peripheral tool window icon rail (`EdgeBar`) for this group's side (`left` or `right`).
-   * @ko 이 그룹이 속한 방향(`left` 또는 `right`)의 외곽 툴 윈도우 아이콘 레일(`EdgeBar`)을 활성화할지 여부.
-   */
-  edgeBar?: boolean;
-
-  /**
-   * Configures this edge group as a slide-over overlay drawer (`true` also enables `edgeBar`).
-   * @ko 이 외곽 그룹을 중앙 영역을 가리지 않는 슬라이드 오버 서랍(Drawer) 모드로 동작시킬지 여부 (`true` 시 `edgeBar`도 자동 활성화).
-   */
-  drawer?: boolean;
-
-  /**
-   * Designates this group as the persistent contents document root area.
-   * @ko 모든 탭이 닫혀도 빈 영역이 유지되는 본문(contents) 메인 문서 루트 그룹으로 지정할지 여부.
-   */
-  contentsStage?: boolean;
 
   /**
    * Whether to display the group tab header bar (`true` by default).
@@ -614,12 +584,6 @@ export interface RedDokiaSplitSchema {
    * @ko 초기 렌더링 시 접힌 상태로 시작할지 여부.
    */
   collapsed?: boolean;
-
-  /**
-   * Marks this split branch as the primary contents workspace stage.
-   * @ko 이 분할 컨테이너를 본문(contents) 메인 작업 영역(`isContentsStage`)으로 지정할지 여부.
-   */
-  contentsStage?: boolean;
 
   /**
    * Child split or group schemas arranged along this container's axis.

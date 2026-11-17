@@ -39,20 +39,16 @@ describe('Universal Vanilla Engine & Headless Store (reddokia)', () => {
         { id: 'console', title: 'Console', icon: 'Terminal' },
       ],
       layout: {
-        type: 'row',
-        children: [
-          {
-            id: 'grp_main',
-            children: ['viewport', 'inspector'],
-            activeViewId: 'viewport',
-          },
-          {
-            id: 'grp_bottom',
-            edgeSlot: 'bottom-left',
-            children: ['console'],
-            activeViewId: 'console',
-          },
-        ],
+        contents: {
+          id: 'grp_main',
+          children: ['viewport', 'inspector'],
+          activeViewId: 'viewport',
+        },
+        bottomLeftEdgeBar: {
+          id: 'grp_bottom',
+          children: ['console'],
+          activeViewId: 'console',
+        },
       },
       onLayoutChange: (state) => {
         stateChanges.push(state.activeGroupId);

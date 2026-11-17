@@ -168,17 +168,12 @@ export function createDefaultWorkbenchTree(views: RedDokiaViewSchema[]): SplitNo
 
   const viewIds = views.map((v) => v.id);
   return compileLayoutSchema({
-    type: 'row',
-    children: [
-      {
-        id: 'group-editor-1',
-        role: 'document',
-        contentsStage: true,
-        size: 1000,
-        children: viewIds,
-        activeViewId: viewIds[0] || null,
-      },
-    ],
+    contents: {
+      id: 'group-editor-1',
+      size: 1000,
+      children: viewIds,
+      activeViewId: viewIds[0] || null,
+    },
   });
 }
 
@@ -1128,7 +1123,8 @@ export class RedDokiaStore {
               prev.rootGrid,
               viewId,
               createFallbackContentsTree,
-              this.mruViewIds
+              this.mruViewIds,
+              this.getProtectedViewIdsSet()
             );
           }
         }
@@ -1607,7 +1603,8 @@ export class RedDokiaStore {
         prev.rootGrid,
         viewId,
         createFallbackContentsTree,
-        this.mruViewIds
+        this.mruViewIds,
+        this.getProtectedViewIdsSet()
       );
       const maxZ = existingFloats.reduce(
         (m, f) => Math.max(m, f.zOrder || 0),
@@ -1853,7 +1850,8 @@ export class RedDokiaStore {
           prev.rootGrid,
           viewId,
           createFallbackContentsTree,
-          this.mruViewIds
+          this.mruViewIds,
+          this.getProtectedViewIdsSet()
         ),
         floatingGroups: nextFloats,
       };
@@ -1916,12 +1914,14 @@ export class RedDokiaStore {
         };
       }
       let nextTree = prev.rootGrid;
+      const protectedSet = this.getProtectedViewIdsSet();
       for (let i = 0; i < viewsList.length; i++) {
         nextTree = closeViewByIdInTree(
           nextTree,
           viewsList[i],
           createFallbackContentsTree,
-          this.mruViewIds
+          this.mruViewIds,
+          protectedSet
         );
       }
       return {
@@ -2318,7 +2318,8 @@ export class RedDokiaStore {
       },
 
       closeSavedViews: (groupId?: string) => {
-        const keepSet = this.getProtectedViewIdsSet();
+        const protectedSet = this.getProtectedViewIdsSet();
+        const keepSet = new Set(protectedSet);
         for (const [id, spec] of this.getViewsMap().entries()) {
           if (spec.dirty) keepSet.add(id);
         }
@@ -2329,7 +2330,8 @@ export class RedDokiaStore {
             targetGroupId,
             createFallbackContentsTree,
             keepSet,
-            this.mruViewIds
+            this.mruViewIds,
+            protectedSet
           );
           const nextRuntimeViews = this.#pruneEvictedDynamicViews(
             nextTree,
