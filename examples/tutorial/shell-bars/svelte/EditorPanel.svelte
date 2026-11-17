@@ -13,7 +13,7 @@
   <ul>
     <li>
       <code
-        >{`topBar: { title: 'RedDokia Studio', logoText: 'RD', renderRight: TopBarRight }`}</code
+        >{`topBar: { title: 'RedDokia Studio', logoText: 'RD', renderLeft: TopBarLeft, renderRight: TopBarRight }`}</code
       >
     </li>
     <li>

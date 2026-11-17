@@ -427,14 +427,14 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'TopBar, StatusBar & Custom Right Action Slots',
     },
     summary: {
-      ko: "layoutSchema의 topBar({ title, logoText, renderRight: TopBarRight })와 statusBar({ renderRight: StatusBarRight })로 상단바·상태바를 선언합니다.\nTopBarRight에는 테마 변경 버튼을, StatusBarRight에는 현재 활성화된 테마 텍스트를 개별 컴포넌트 파일로 분리해 연결합니다.",
-      en: "Configure topBar ({ title, logoText, renderRight: TopBarRight }) and statusBar ({ renderRight: StatusBarRight }) declaratively in layoutSchema.\nConnects a theme switch button in TopBarRight and the active theme label in StatusBarRight as separate component files.",
+      ko: "layoutSchema의 topBar({ title, logoText, renderLeft: TopBarLeft, renderRight: TopBarRight })와 statusBar({ renderRight: StatusBarRight })로 상단바·상태바를 선언합니다.\nTopBarLeft에는 좌측 사이드바 토글 버튼을, TopBarRight에는 테마 변경 버튼을, StatusBarRight에는 현재 활성화된 테마 텍스트를 개별 컴포넌트 파일로 분리해 연결합니다.",
+      en: "Configure topBar ({ title, logoText, renderLeft: TopBarLeft, renderRight: TopBarRight }) and statusBar ({ renderRight: StatusBarRight }) declaratively in layoutSchema.\nConnects a sidebar toggle button in TopBarLeft, a theme switch button in TopBarRight, and the active theme label in StatusBarRight as separate component files.",
     },
     apiTags: [
       'topBar',
       'statusBar',
-      'renderRight',
-      'TopBarRight / StatusBarRight',
+      'renderLeft / renderRight',
+      'TopBarLeft / TopBarRight / StatusBarRight',
     ],
     keywords: ['topbar', 'statusbar', 'shell', 'chrome', '상단바', '상태바'],
   },

@@ -16,7 +16,7 @@ export default function EditorPanel({
       </h3>
       <ul>
         <li>
-          <code>{`topBar: { title: 'RedDokia Studio', logoText: 'RD', renderRight: TopBarRight }`}</code>
+          <code>{`topBar: { title: 'RedDokia Studio', logoText: 'RD', renderLeft: TopBarLeft, renderRight: TopBarRight }`}</code>
         </li>
         <li>
           <code>{`statusBar: { renderRight: StatusBarRight }`}</code> (active

@@ -1,15 +1,17 @@
 import type { RedDokiaLayoutSchema } from 'reddokia';
 import StatusBarRight from './StatusBarRight';
+import TopBarLeft from './TopBarLeft';
 import TopBarRight from './TopBarRight';
 
 /**
- * [EN] Declarative workbench layout configuring `topBar` (`title`, `logoText`, `renderRight`), `leftTopEdgeBar`, `contents`, and `statusBar` (`renderRight`).
- * [KO] `topBar`(`title`, `logoText`, `renderRight`), `leftTopEdgeBar`, `contents`, `statusBar`(`renderRight`)를 한곳에 선언한 레이아웃 스키마입니다.
+ * [EN] Declarative workbench layout configuring `topBar` (`title`, `logoText`, `renderLeft`, `renderRight`), `leftTopEdgeBar`, `contents`, and `statusBar` (`renderRight`).
+ * [KO] `topBar`(`title`, `logoText`, `renderLeft`, `renderRight`), `leftTopEdgeBar`, `contents`, `statusBar`(`renderRight`)를 한곳에 선언한 레이아웃 스키마입니다.
  */
 export const layoutSchema: RedDokiaLayoutSchema = {
   topBar: {
     title: 'RedDokia Studio',
     logoText: 'RD',
+    renderLeft: TopBarLeft,
     renderRight: TopBarRight,
   },
   leftTopEdgeBar: {
