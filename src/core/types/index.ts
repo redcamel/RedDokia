@@ -1043,18 +1043,6 @@ export interface RedDokiaFloatingGroup {
    * @ko 플로팅 창이 헤더 타이틀 바만 남기고 접혀 있는(Roll-up) 상태인지 여부.
    */
   collapsed?: boolean;
-
-  /**
-   * Whether the floating window is maximized to fill the workbench container.
-   * @ko 플로팅 창이 워크벤치 전체 영역으로 최대화되어 있는지 여부.
-   */
-  maximized?: boolean;
-
-  /**
-   * Saved pre-maximize bounding rectangle restored when un-maximizing.
-   * @ko 최대화 해제 시 원래 위치와 크기로 되돌리기 위해 저장된 이전 영역 정보.
-   */
-  restoreRect?: Rect;
 }
 
 /**
@@ -2015,12 +2003,6 @@ export interface RedDokiaController {
    * @ko 플로팅 창의 헤더 바 접기/펼치기(Roll-up) 상태를 토글합니다.
    */
   toggleFloatingCollapse: (floatingId: string) => void;
-
-  /**
-   * Toggles full-workbench maximize/restore state on a floating window.
-   * @ko 플로팅 창의 최대화/이전 크기 복원 상태를 토글합니다.
-   */
-  toggleFloatingMaximize: (floatingId: string) => void;
 
   /**
    * Detaches a view into a native OS browser pop-out window via `window.open` React Portal.

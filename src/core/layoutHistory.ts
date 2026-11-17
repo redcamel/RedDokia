@@ -155,7 +155,6 @@ export function isStructuralLayoutChange(
       width: pWidth,
       height: pHeight,
       collapsed: pCollapsed,
-      maximized: pMaximized,
       views: pViews
     } = prevFloats[i];
     const {
@@ -165,7 +164,6 @@ export function isStructuralLayoutChange(
       width: nWidth,
       height: nHeight,
       collapsed: nCollapsed,
-      maximized: nMaximized,
       views: nViews
     } = nextFloats[i];
     if (
@@ -175,7 +173,6 @@ export function isStructuralLayoutChange(
       pWidth !== nWidth ||
       pHeight !== nHeight ||
       Boolean(pCollapsed) !== Boolean(nCollapsed) ||
-      Boolean(pMaximized) !== Boolean(nMaximized) ||
       pViews.length !== nViews.length
     ) {
       return true;

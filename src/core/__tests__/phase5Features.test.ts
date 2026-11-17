@@ -160,8 +160,8 @@ describe('Phase 5 Deep-Tech Features', () => {
     });
   });
 
-  describe('Floating Window Roll-up, Maximize & Magnetic Snap', () => {
-    it('projects floating group view geometry accurately for collapsed (roll-up) and maximized states', () => {
+  describe('Floating Window Roll-up & Magnetic Snap', () => {
+    it('projects floating group view geometry accurately for collapsed (roll-up) state', () => {
       const root = compileLayoutSchema({
         type: 'row',
         id: 'root',
@@ -198,35 +198,6 @@ describe('Phase 5 Deep-Tech Features', () => {
       );
       expect(geomCollapsed.viewRects['v-float'].visible).toBe(false);
       expect(geomCollapsed.viewRects['v-float'].height).toBe(0);
-
-      const floatingMax: RedDokiaFloatingGroup[] = [
-        {
-          id: 'float-1',
-          top: 50,
-          left: 60,
-          width: 400,
-          height: 300,
-          views: ['v-float'],
-          activeViewId: 'v-float',
-          zOrder: 1,
-          maximized: true
-        }
-      ];
-
-      const geomMax = solveLayoutGeometry(
-        root,
-        { top: 0, left: 0, width: 1200, height: 800 },
-        undefined,
-        null,
-        0,
-        floatingMax
-      );
-      expect(geomMax.viewRects['v-float'].visible).toBe(true);
-      expect(geomMax.viewRects['v-float'].top).toBe(TAB_HEADER_HEIGHT);
-      expect(geomMax.viewRects['v-float'].width).toBe(1200 - 2);
-      expect(geomMax.viewRects['v-float'].height).toBe(
-        800 - TAB_HEADER_HEIGHT - 1
-      );
     });
 
     it('snaps floating window to stage edges and sibling floating windows within threshold', () => {

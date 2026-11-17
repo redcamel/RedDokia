@@ -1275,7 +1275,6 @@ export class RedDokiaStore {
       (fg) => fg.id === rawId
     );
     if (isFloatingTarget) {
-      this.controller.toggleFloatingMaximize(rawId);
       return;
     }
     const resolvedGrp = findGroupByIdInTree(this.layoutState.rootGrid, rawId);
@@ -1502,7 +1501,6 @@ export class RedDokiaStore {
         activeViewId: viewId,
         zOrder: maxZ + 1,
         collapsed: false,
-        maximized: false,
       };
 
       return {
@@ -1571,7 +1569,6 @@ export class RedDokiaStore {
         activeViewId: extracted.extractedActiveViewId,
         zOrder: maxZ + 1,
         collapsed: false,
-        maximized: false,
       };
 
       return {
@@ -2337,50 +2334,9 @@ export class RedDokiaStore {
           ...prev,
           floatingGroups: (prev.floatingGroups || []).map((fg) =>
             fg.id === floatingGroupId
-              ? { ...fg, collapsed: !fg.collapsed, maximized: false }
+              ? { ...fg, collapsed: !fg.collapsed }
               : fg
           ),
-        }));
-      },
-
-      toggleFloatingMaximize: (floatingGroupId: string) => {
-        this.setLayoutState((prev) => ({
-          ...prev,
-          floatingGroups: (prev.floatingGroups || []).map((fg) => {
-            if (fg.id !== floatingGroupId) return fg;
-            if (fg.maximized) {
-              const r = fg.restoreRect || {
-                left: 60,
-                top: 40,
-                width: 460,
-                height: 320,
-              };
-              return {
-                ...fg,
-                maximized: false,
-                collapsed: false,
-                left: r.left,
-                top: r.top,
-                width: r.width,
-                height: r.height,
-              };
-            }
-            return {
-              ...fg,
-              maximized: true,
-              collapsed: false,
-              restoreRect: {
-                left: fg.left,
-                top: fg.top,
-                width: fg.width,
-                height: fg.height,
-              },
-              left: 8,
-              top: 8,
-              width: Math.max(280, this.containerSize.width - 16),
-              height: Math.max(200, this.containerSize.height - 16),
-            };
-          }),
         }));
       },
 

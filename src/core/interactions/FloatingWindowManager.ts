@@ -84,7 +84,6 @@ export class FloatingWindowManager {
               fg.id === this.#dragWinId
                 ? {
                     ...fg,
-                    maximized: false,
                     left: Math.round(rawLeft),
                     top: Math.round(rawTop),
                   }
@@ -121,7 +120,6 @@ export class FloatingWindowManager {
             fg.id === this.#dragWinId
               ? {
                   ...fg,
-                  maximized: false,
                   left: snapLeft,
                   top: snapTop,
                 }

@@ -327,7 +327,6 @@ export function hitTestDockTarget(
       const fg = floatingGroups[i];
       if (!fg) continue;
       const {
-        maximized,
         collapsed,
         left: fgLeft,
         top: fgTop,
@@ -335,16 +334,11 @@ export function hitTestDockTarget(
         height: fgHeight,
         zOrder
       } = fg;
-      const isMax = Boolean(maximized);
-      const isRolledUp = Boolean(collapsed && !isMax);
-      const effLeft = isMax ? 0 : fgLeft;
-      const effTop = isMax ? 0 : fgTop;
-      const effWidth = isMax ? containerWidth : fgWidth;
-      const effHeight = isMax
-        ? containerHeight
-        : isRolledUp
-          ? TAB_HEADER_HEIGHT
-          : fgHeight;
+      const isRolledUp = Boolean(collapsed);
+      const effLeft = fgLeft;
+      const effTop = fgTop;
+      const effWidth = fgWidth;
+      const effHeight = isRolledUp ? TAB_HEADER_HEIGHT : fgHeight;
 
       if (
         localX >= effLeft &&

@@ -167,7 +167,6 @@ export function solveLayoutGeometry(
       const {
         id: fgId,
         activeViewId,
-        maximized,
         collapsed,
         top: fgTop,
         left: fgLeft,
@@ -176,19 +175,14 @@ export function solveLayoutGeometry(
         zOrder
       } = floatingGroups[i];
       if (!activeViewId) continue;
-      const isMaximized = Boolean(maximized);
-      const isRolledUp = Boolean(collapsed && !isMaximized);
-      const effTop = isMaximized ? cTop : fgTop;
-      const effLeft = isMaximized ? cLeft : fgLeft;
-      const effWidth = isMaximized ? cWidth : fgWidth;
-      const effHeight = isMaximized ? cHeight : fgHeight;
+      const isRolledUp = Boolean(collapsed);
 
-      const vTop = effTop + TAB_HEADER_HEIGHT;
-      const vLeft = effLeft + 1;
-      const vWidth = !isRolledUp && effWidth > 2 ? effWidth - 2 : 0;
+      const vTop = fgTop + TAB_HEADER_HEIGHT;
+      const vLeft = fgLeft + 1;
+      const vWidth = !isRolledUp && fgWidth > 2 ? fgWidth - 2 : 0;
       const vHeight =
-        !isRolledUp && effHeight > TAB_HEADER_HEIGHT + 1
-          ? effHeight - TAB_HEADER_HEIGHT - 1
+        !isRolledUp && fgHeight > TAB_HEADER_HEIGHT + 1
+          ? fgHeight - TAB_HEADER_HEIGHT - 1
           : 0;
       const isVisible = !isRolledUp && vWidth > 0 && vHeight > 0;
 

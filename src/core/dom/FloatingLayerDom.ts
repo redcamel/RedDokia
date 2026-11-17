@@ -94,7 +94,6 @@ export class FloatingLayerDom {
       views,
       activeViewId,
       collapsed,
-      maximized,
       left,
       top,
       width,
@@ -207,7 +206,6 @@ export class FloatingLayerDom {
       'rd-floating-window',
       isFocused ? 'focused' : '',
       collapsed ? 'collapsed' : '',
-      maximized ? 'maximized' : '',
     ]
       .filter(Boolean)
       .join(' ');

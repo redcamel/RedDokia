@@ -139,7 +139,7 @@ describe('Phase 7 Critical Architecture & Zero-Defect Audit Fixes', () => {
     });
   });
 
-  describe('(Bug #7): Floating Roll-up & Maximize Effective Hit-Test Bounds', () => {
+  describe('(Bug #7): Floating Roll-up Effective Hit-Test Bounds', () => {
     it('passes through hit-testing below TAB_HEADER_HEIGHT when a floating window is rolled up (collapsed)', () => {
       const root = createPhase7TestTree();
       const floatingGroups: RedDokiaFloatingGroup[] = [
@@ -197,51 +197,6 @@ describe('Phase 7 Critical Architecture & Zero-Defect Audit Fixes', () => {
       );
       expect(hitOnHeader.kind).toBe('tab-bar');
       expect(hitOnHeader.groupId).toBe('float_rolled');
-    });
-
-    it('uses full container bounds when hit-testing a maximized floating window', () => {
-      const root = createPhase7TestTree();
-      const floatingGroups: RedDokiaFloatingGroup[] = [
-        {
-          id: 'float_max',
-          top: 200,
-          left: 300,
-          width: 320,
-          height: 220,
-          views: ['float_view'],
-          activeViewId: 'float_view',
-          zOrder: 1,
-          maximized: true
-        }
-      ];
-
-      const solved = solveLayoutGeometry(
-        root,
-        { top: 0, left: 0, width: 1200, height: 800 },
-        undefined,
-        null,
-        0,
-        floatingGroups
-      );
-      const out = createDockHitTargetBuffer();
-
-      const hit = hitTestDockTarget(
-        100,
-        500,
-        1200,
-        800,
-        solved.groupRects,
-        null,
-        out,
-        floatingGroups,
-        'grp_left',
-        false,
-        false
-      );
-      expect(hit.kind).toBe('floating-group');
-      expect(hit.groupId).toBe('float_max');
-      expect(hit.previewRect.width).toBe(1200);
-      expect(hit.previewRect.height).toBe(800);
     });
   });
 
