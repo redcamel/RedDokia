@@ -28,11 +28,16 @@ function createUniqueTreeId(prefix: string): string {
 function isSplitSchemaNode(
   spec: RedDokiaContentsZoneValue | RedDokiaLayoutNodeSchema
 ): spec is RedDokiaSplitSchema {
+  if (Array.isArray(spec) || typeof spec !== 'object' || spec === null) {
+    return false;
+  }
+  if (spec.type === 'row' || spec.type === 'col') {
+    return true;
+  }
   return (
-    !Array.isArray(spec) &&
-    typeof spec === 'object' &&
-    spec !== null &&
-    (spec.type === 'row' || spec.type === 'col')
+    Array.isArray(spec.children) &&
+    spec.children.length > 0 &&
+    typeof spec.children[0] !== 'string'
   );
 }
 
@@ -423,9 +428,9 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
   const resolvedSchema: RedDokiaSplitSchema =
     schema &&
     typeof schema === 'object' &&
-    'type' in schema &&
-    (schema.type === 'row' || schema.type === 'col')
-      ? schema
+    (('type' in schema && (schema.type === 'row' || schema.type === 'col')) ||
+      ('children' in schema && Array.isArray(schema.children)))
+      ? (schema as RedDokiaSplitSchema)
       : expandZoneLayoutShorthand(
           (schema || {}) as RedDokiaZoneLayoutShorthand
         );
@@ -433,6 +438,26 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
   let splitSeq = 0;
   let groupSeq = 0;
   let assignedContentsRoot = false;
+  let assignedDefaultEditorId = false;
+
+  function hasExplicitContentsGroupNode(
+    rawNode: RedDokiaLayoutNodeSchema
+  ): boolean {
+    if (Array.isArray(rawNode) || !rawNode || typeof rawNode !== 'object') {
+      return false;
+    }
+    if (isSplitSchemaNode(rawNode)) {
+      for (let i = 0; i < rawNode.children.length; i++) {
+        if (hasExplicitContentsGroupNode(rawNode.children[i])) {
+          return true;
+        }
+      }
+      return false;
+    }
+    return Boolean(rawNode.contentsStage);
+  }
+
+  const hasExplicitContentsGroup = hasExplicitContentsGroupNode(resolvedSchema);
 
   function compileNode(
     rawNode: RedDokiaLayoutNodeSchema,
@@ -448,7 +473,7 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
     if (isSplitSchemaNode(node)) {
       splitSeq += 1;
       const orientation: LayoutOrientation =
-        node.type === 'row' ? 'horizontal' : 'vertical';
+        node.type === 'col' ? 'vertical' : 'horizontal';
       const isContents = Boolean(node.contentsStage);
       const nextInContents = inContentsStage || isContents;
       const size = node.size ?? (isRoot || isContents ? 1000 : 500);
@@ -496,7 +521,10 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
     const isEdge = Boolean(g.edgeSlot);
     const isContentsRoot =
       Boolean(g.contentsStage) ||
-      (inContentsStage && !isEdge && !assignedContentsRoot);
+      (!hasExplicitContentsGroup &&
+        inContentsStage &&
+        !isEdge &&
+        !assignedContentsRoot);
 
     if (isContentsRoot) {
       assignedContentsRoot = true;
@@ -504,13 +532,17 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
 
     const size =
       g.size ?? (isContentsRoot ? 700 : isEdge ? 240 : 500);
-    const id =
-      g.id ||
-      (isContentsRoot
-        ? 'group-editor-1'
-        : g.edgeSlot
-          ? `group-${g.edgeSlot}`
-          : `group-${groupSeq}`);
+    let id = g.id;
+    if (!id) {
+      if (isContentsRoot && !assignedDefaultEditorId) {
+        assignedDefaultEditorId = true;
+        id = 'group-editor-1';
+      } else if (g.edgeSlot) {
+        id = `group-${g.edgeSlot}`;
+      } else {
+        id = `group-${groupSeq}`;
+      }
+    }
     const views = Array.isArray(g.children) ? g.children.slice() : [];
     const activeViewId =
       g.activeViewId !== undefined

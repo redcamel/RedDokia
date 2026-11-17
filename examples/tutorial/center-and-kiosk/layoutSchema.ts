@@ -6,7 +6,6 @@ import type { RedDokiaLayoutSchema } from 'reddokia';
  */
 export const layoutSchema: RedDokiaLayoutSchema = {
   contents: {
-    type: 'row',
     children: [
       {
         children: ['scratchpad'],

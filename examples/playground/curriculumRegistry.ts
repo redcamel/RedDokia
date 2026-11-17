@@ -223,10 +223,10 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Hello World — Your First Workspace',
     },
     summary: {
-      ko: "일반 컴포넌트 2개를 views 배열에 등록하고 contents: { type: 'row', children: [['explorer'], ['preview']] }로 나란히 배치하는 가장 단순한 Hello World 예제입니다.\n탭 헤더를 드래그해 위치를 바꾸거나 경계선을 움직여 크기를 조절해 보세요.",
-      en: "Register 2 plain components in views and place them side by side inside contents ({ type: 'row', children: [['explorer'], ['preview']] }) with zero boilerplate.\nDrag tab headers to rearrange or drag the divider to resize.",
+      ko: "일반 컴포넌트 2개를 views 배열에 등록하고 contents: { children: [['explorer'], ['preview']] }로 나란히 배치하는 가장 단순한 Hello World 예제입니다.\n탭 헤더를 드래그해 위치를 바꾸거나 경계선을 움직여 크기를 조절해 보세요.",
+      en: "Register 2 plain components in views and place them side by side inside contents ({ children: [['explorer'], ['preview']] }) with zero boilerplate.\nDrag tab headers to rearrange or drag the divider to resize.",
     },
-    apiTags: ['RedDokia', 'views', 'contents', "type: 'row'"],
+    apiTags: ['RedDokia', 'views', 'contents', 'children'],
     keywords: [
       'quickstart',
       'hello',

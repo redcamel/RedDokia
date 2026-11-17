@@ -171,7 +171,6 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
   it('supports Unified Zone Schema with 2x2 grid (contents omitted or nested), group options, and nested splits (SPEC 137)', () => {
     const grid2x2 = compileLayoutSchema({
       contents: {
-        type: 'row',
         children: [
           {
             type: 'col',
@@ -184,6 +183,7 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
         ],
       },
     });
+    expect(grid2x2.orientation).toBe('horizontal');
     expect(grid2x2.children.length).toBe(2);
     expect(grid2x2.children[0].type).toBe('split');
     expect(grid2x2.children[1].type).toBe('split');
@@ -356,5 +356,46 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     expect(rightGroup).toBeTruthy();
     expect(rightGroup?.views).toEqual(['copilot']);
     expect(rightGroup?.collapsed).toBe(true);
+  });
+
+  it('assigns unique group IDs and respects explicit contentsStage: true on a non-first child inside contents (center-and-kiosk regression)', () => {
+    const store = new RedDokiaStore({
+      views: [
+        { id: 'scratchpad', title: 'Scratchpad' },
+        { id: 'main-doc', title: 'Document A' },
+        { id: 'readme-doc', title: 'Document B' },
+        { id: 'live-preview', title: 'Locked Preview' },
+      ],
+      layout: {
+        contents: {
+          children: [
+            { children: ['scratchpad'], size: 220 },
+            { children: ['main-doc', 'readme-doc'], contentsStage: true },
+            {
+              children: ['live-preview'],
+              size: 260,
+              showHeader: false,
+              locked: true,
+            },
+          ],
+        },
+      },
+    });
+
+    const groups = store.getAllGroups();
+    expect(groups.length).toBe(3);
+    expect(new Set(groups.map((g) => g.id)).size).toBe(3);
+    expect(groups[0].views).toEqual(['scratchpad']);
+    expect(groups[0].isContentsRootGroup).toBeUndefined();
+    expect(groups[1].views).toEqual(['main-doc', 'readme-doc']);
+    expect(groups[1].isContentsRootGroup).toBe(true);
+    expect(groups[2].views).toEqual(['live-preview']);
+    expect(groups[2].showHeader).toBe(false);
+    expect(groups[2].locked).toBe(true);
+
+    const geom = store.solveGeometry();
+    expect(geom.viewRects['scratchpad']?.visible).toBe(true);
+    expect(geom.viewRects['main-doc']?.visible).toBe(true);
+    expect(geom.viewRects['live-preview']?.visible).toBe(true);
   });
 });

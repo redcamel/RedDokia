@@ -549,9 +549,11 @@ export interface RedDokiaSplitSchema {
 
   /**
    * Split axis direction (`'row'` for horizontal left-to-right, `'col'` for vertical top-to-bottom).
-   * @ko 분할 축 방향 (`'row'`: 좌우 배치, `'col'`: 상하 배치).
+   * Defaults to `'row'` when omitted.
+   * @ko 분할 축 방향 (`'row'`: 좌우 배치, `'col'`: 상하 배치, 생략 시 기본값 `'row'`).
+   * @defaultValue `'row'`
    */
-  type: 'row' | 'col';
+  type?: 'row' | 'col';
 
   /**
    * Relative flex weight or size share within the parent split.
