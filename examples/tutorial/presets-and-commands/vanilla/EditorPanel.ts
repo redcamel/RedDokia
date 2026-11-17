@@ -6,7 +6,7 @@ import {
 } from '../layoutSchema';
 
 /**
- * [EN] Main code editor panel ('editor') demonstrating layout switching via `setLayout()` and the Command Palette (`Ctrl+K`).
+ * [EN] Main code editor panel ('editor') demonstrating runtime layout switching via `setLayout()` and `resetLayout()`.
  * [KO] 메인 코드 에디터 패널('editor')을 위한 순수 DOM 마운트 핸들러입니다.
  */
 const EditorPanel: RedDokiaViewMountHandler = (
@@ -17,14 +17,13 @@ const EditorPanel: RedDokiaViewMountHandler = (
     <div style="padding: 20px">
       <h3 data-title>Editor (${Math.round(width)} × ${Math.round(height)}px)</h3>
       <ul>
-        <li>Switch workspace layouts (<code>Coding</code>, <code>Debug (50/50)</code>, <code>Deep Focus</code>) via <code>setLayout()</code> or <code>Ctrl+K</code></li>
-        <li>Press <code>Ctrl+K</code> to run custom commands registered in <code>commands</code></li>
+        <li>Switch workspace layouts (<code>Coding</code>, <code>Debug (50/50)</code>, <code>Deep Focus</code>) at runtime via <code>controller.setLayout(schema)</code></li>
+        <li>Call <code>controller.resetLayout()</code> to restore the initial <code>layout</code> schema</li>
       </ul>
       <div style="display: flex; gap: 8px; flex-wrap: wrap">
         <button type="button" data-layout="coding">Layout: Coding</button>
         <button type="button" data-layout="debug">Layout: Debug (50/50)</button>
         <button type="button" data-layout="focus">Layout: Deep Focus</button>
-        <button type="button" data-cmd>Command Palette (Ctrl+K)</button>
         <button type="button" data-reset>Reset Layout</button>
       </div>
     </div>
@@ -39,9 +38,6 @@ const EditorPanel: RedDokiaViewMountHandler = (
   });
   container.querySelector('[data-layout="focus"]')!.addEventListener('click', () => {
     controller.setLayout(focusLayoutSchema);
-  });
-  container.querySelector('[data-cmd]')!.addEventListener('click', () => {
-    controller.openCommandPalette();
   });
   container.querySelector('[data-reset]')!.addEventListener('click', () => {
     controller.resetLayout();

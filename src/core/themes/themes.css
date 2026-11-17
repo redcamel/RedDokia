@@ -137,9 +137,7 @@
   .reddokia-root .rd-group-header button,
   .reddokia-root .rd-floating-header button,
   .reddokia-root .rd-popout__header button,
-  .reddokia-root .rd-context-menu button,
-  .reddokia-root .rd-cmd-modal button,
-  .reddokia-root .rd-cmd-modal input
+  .reddokia-root .rd-context-menu button
 ) {
   font-family: inherit;
   color: inherit;

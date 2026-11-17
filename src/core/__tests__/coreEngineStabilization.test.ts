@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { buildTabContextMenuItems } from '../dom/TabContextMenuDom';
-import { buildWorkbenchCommands } from '../interactions/CommandRegistry';
 import { RedDokiaStore } from '../RedDokiaStore';
 import {
   isVueComponentDefinition,
@@ -150,33 +149,30 @@ describe('Stage 1: Single Core Engine Stabilization (C-01 ~ C-05)', () => {
     expect(geomAfterClear.groupRects['grp_left'].width).toBe(baseWidth);
   });
 
-  it('[C-04] localizes all built-in CommandRegistry labels and toasts cleanly in both ko and en locales with zero hardcoded Korean in English mode', () => {
+  it('[C-04] localizes all built-in locale strings and toasts cleanly in both ko and en locales with zero hardcoded Korean in English mode', () => {
     const store = new RedDokiaStore({
       locale: 'en',
       views: [{ id: 'v1', title: 'Main View', icon: 'Box' }],
     });
 
-    const enCommands = buildWorkbenchCommands(store, () => {});
-    expect(enCommands.length).toBeGreaterThan(15);
-
     const hasHangul = (str: string) => /[가-힣]/.test(str);
-    for (const cmd of enCommands) {
-      expect(
-        hasHangul(cmd.label),
-        `Expected English command label without Korean characters, got: "${cmd.label}" (id: ${cmd.id})`
-      ).toBe(false);
+    const enStrings = store.getLocaleStrings();
+    for (const [key, val] of Object.entries(enStrings)) {
+      if (typeof val === 'string') {
+        expect(
+          hasHangul(val),
+          `Expected English locale string without Korean characters, got: "${val}" (key: ${key})`
+        ).toBe(false);
+      }
     }
 
-    const enStrings = store.getLocaleStrings();
-    expect(hasHangul(enStrings.quickSwitcherTitle || '')).toBe(false);
     expect(hasHangul(enStrings.toastLayoutJsonCopied || '')).toBe(false);
 
     // Switch to 'ko' at runtime and verify Korean labels
     store.controller.setLocale('ko');
     expect(store.controller.getLocale()).toBe('ko');
-    const koCommands = buildWorkbenchCommands(store, () => {});
-    const mruCmd = koCommands.find((c) => c.id === 'focus:mru-view');
-    expect(mruCmd?.label).toContain('최근 사용 뷰');
+    const koStrings = store.getLocaleStrings();
+    expect(koStrings.resetLayout).toContain('초기화');
   });
 
   it('[C-06] marks pruned groupRects as collapsed=true in reused geometryBuffer when merging step01-quickstart right panel into left panel', () => {

@@ -7,7 +7,6 @@ import type {
   RedDokiaViewRenderProps,
 } from './types';
 import { RedDokiaStore } from './RedDokiaStore';
-import { CommandPaletteDom } from './dom/CommandPaletteDom';
 import { DockOverlaysDom } from './dom/DockOverlaysDom';
 import { EdgeBarDom } from './dom/EdgeBarDom';
 import { FloatingLayerDom } from './dom/FloatingLayerDom';
@@ -111,7 +110,6 @@ export class RedDokia implements RedDokiaInstance {
   #sashLayerDom: SashLayerDom;
   #dockOverlaysDom: DockOverlaysDom;
   #contextMenuDom: TabContextMenuDom;
-  #commandPaletteDom: CommandPaletteDom;
   #statusBarDom: StatusBarDom;
   #popoutWindowDom: PopoutWindowDom;
 
@@ -272,15 +270,6 @@ export class RedDokia implements RedDokiaInstance {
       this.rootElement,
       customIconBridge
     );
-    this.#commandPaletteDom = new CommandPaletteDom(
-      this.store,
-      this.rootElement,
-      () => {
-        const geom = this.store.solveGeometry();
-        this.#sashManager.startKeyboardResizeActiveSash(geom);
-      },
-      customIconBridge
-    );
     this.#statusBarDom = new StatusBarDom(
       this.store,
       this.rootElement,
@@ -292,14 +281,9 @@ export class RedDokia implements RedDokiaInstance {
       this.parkingFrameElement
     );
 
-    this.store.setOpenCommandPaletteHook(() => {
-      this.#commandPaletteDom.focusInput();
-    });
-
     this.#shortcutManager = new ShortcutManager(
       this.store,
-      () => this.rootElement,
-      () => this.#commandPaletteDom.focusInput()
+      () => this.rootElement
     );
 
     // Sync TopBar, Left & Right EdgeBars, and StatusBar BEFORE measuring gridElement
@@ -586,11 +570,10 @@ export class RedDokia implements RedDokiaInstance {
       }
     }
 
-    // 7. Sync Sashes, Overlays, Context Menu, Command Palette, StatusBar
+    // 7. Sync Sashes, Overlays, Context Menu, StatusBar
     this.#sashLayerDom.sync(geometry);
     this.#dockOverlaysDom.sync(geometry, this.#dragManager.dragSession);
     this.#contextMenuDom.sync();
-    this.#commandPaletteDom.sync();
     this.#statusBarDom.sync(
       Boolean(this.#bridge?.hasRenderStatusBarRight?.())
     );
@@ -640,7 +623,6 @@ export class RedDokia implements RedDokiaInstance {
     this.#sashManager.destroy();
 
     this.#popoutWindowDom.destroy();
-    this.#commandPaletteDom.destroy();
     this.#contextMenuDom.destroy();
     this.#dockOverlaysDom.destroy();
     this.#sashLayerDom.destroy();

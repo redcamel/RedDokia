@@ -359,11 +359,6 @@ export class RedDokiaStore {
     viewId: string;
     groupId: string;
   } | null = null;
-  public commandPaletteOpen = false;
-  public commandQuery = '';
-  public commandIndex = 0;
-  public quickSwitchOpen = false;
-  public quickSwitchIndex = 0;
   public focusedSashId: string | null = null;
   public keyboardResizingSashId: string | null = null;
   public floatingSnapGuides: { x: number | null; y: number | null } = {
@@ -378,7 +373,6 @@ export class RedDokiaStore {
   #geometryBuffer: SolvedGeometry = createSolvedGeometryBuffer();
   #listeners: Set<RedDokiaStoreListener> = new Set();
   #toastTimer: ReturnType<typeof setTimeout> | null = null;
-  #onOpenCommandPaletteHook?: () => void;
 
   constructor(options: RedDokiaOptions) {
     this.options = options;
@@ -607,10 +601,6 @@ export class RedDokiaStore {
     }
   }
 
-  public setOpenCommandPaletteHook(cb: () => void): void {
-    this.#onOpenCommandPaletteHook = cb;
-  }
-
   public updateOptions(nextOptions: Partial<RedDokiaOptions>): void {
     const prev = this.options;
     this.options = { ...prev, ...nextOptions };
@@ -654,8 +644,7 @@ export class RedDokiaStore {
       nextOptions.locale !== prev.locale ||
       nextOptions.localeStrings !== prev.localeStrings ||
       nextOptions.className !== prev.className ||
-      nextOptions.style !== prev.style ||
-      nextOptions.commands !== prev.commands
+      nextOptions.style !== prev.style
     ) {
       shouldNotify = true;
     }
@@ -2652,14 +2641,6 @@ export class RedDokiaStore {
       },
 
       getLocale: () => this.getActiveLocale(),
-
-      openCommandPalette: () => {
-        this.commandPaletteOpen = true;
-        this.commandQuery = '';
-        this.commandIndex = 0;
-        this.#onOpenCommandPaletteHook?.();
-        this.notify();
-      },
 
       exportLayoutJson: () =>
         createSerializedSnapshotJson(

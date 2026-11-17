@@ -14,7 +14,6 @@ export const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
   splitDown: '하단 분할 (Split Down)',
   toggleZenMode: '그룹 최대화 토글 (Zen Mode)',
   resetLayout: '기본 레이아웃 초기화',
-  searchCommandPlaceholder: '명령어 검색...',
   resetLayoutTooltip: '기본 레이아웃으로 초기화',
   undoTooltip: '레이아웃 실행 취소 (Alt+Z)',
   redoTooltip: '레이아웃 다시 실행 (Alt+Shift+Z)',
@@ -72,31 +71,6 @@ export const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
   switchToDrawerMode: 'Slide-Over 드로어 모드로 전환',
   switchToDockedMode: '그리드 고정 도킹 모드로 전환',
 
-  // CommandPalette
-  palettePlaceholder: '명령어, 뷰 이름, 테마 검색... (Enter 실행, Esc 닫기)',
-  paletteEmpty: '일치하는 명령어가 없습니다.',
-  paletteClearTooltip: '검색어 지우기',
-  paletteFooterHint: '↑↓ 이동 · Enter 실행 · Esc 닫기',
-  quickSwitcherTitle: '최근 사용 뷰 전환 (Quick Switcher)',
-  cmdQuickSwitcher: '최근 사용 뷰 빠른 전환 (Quick Switcher)',
-  cmdEqualizeSplits: '분할 비율 균등화 (Equalize Splits)',
-  cmdExportLayoutJson: '레이아웃 JSON 클립보드 복사 (Export JSON)',
-  cmdOpenViewPrefix: '뷰 열기',
-  cmdThemePrefix: '테마 변경',
-  cmdFocusLeftGroup: '좌측 인접 그룹으로 포커스 이동 (Focus Left Group)',
-  cmdFocusRightGroup: '우측 인접 그룹으로 포커스 이동 (Focus Right Group)',
-  cmdFocusUpGroup: '상단 인접 그룹으로 포커스 이동 (Focus Above Group)',
-  cmdFocusDownGroup: '하단 인접 그룹으로 포커스 이동 (Focus Below Group)',
-  cmdToggleLeftSidebar: '좌측 사이드바 토글 (Toggle Left Sidebar)',
-  cmdToggleBottomPanel: '하단 패널 토글 (Toggle Bottom Panel)',
-  cmdToggleRightSidebar: '우측 사이드바 토글 (Toggle Right Sidebar)',
-  cmdToggleLeftDrawer:
-    '좌측 사이드바 Slide-Over 드로어 모드 전환 (Toggle Left Drawer Mode)',
-  cmdToggleRightDrawer:
-    '우측 사이드바 Slide-Over 드로어 모드 전환 (Toggle Right Drawer Mode)',
-  cmdToggleBottomDrawer:
-    '하단 패널 Slide-Over 드로어 모드 전환 (Toggle Bottom Drawer Mode)',
-
   // Floating & Pop-out
   popoutButton: 'Pop-out',
   dockButton: 'Dock',
@@ -141,7 +115,6 @@ export const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
   splitDown: 'Split Down',
   toggleZenMode: 'Toggle Maximize Group (Zen Mode)',
   resetLayout: 'Reset Default Layout',
-  searchCommandPlaceholder: 'Search commands...',
   resetLayoutTooltip: 'Reset to default layout',
   undoTooltip: 'Undo Layout (Alt+Z)',
   redoTooltip: 'Redo Layout (Alt+Shift+Z)',
@@ -198,29 +171,6 @@ export const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
   unlockGroup: 'Unlock Group',
   switchToDrawerMode: 'Switch to Slide-Over Drawer Mode',
   switchToDockedMode: 'Switch to Pinned Grid Dock Mode',
-
-  // CommandPalette
-  palettePlaceholder:
-    'Search commands, views, themes... (Enter to run, Esc to close)',
-  paletteEmpty: 'No matching commands found.',
-  paletteClearTooltip: 'Clear search query',
-  paletteFooterHint: '↑↓ Navigate · Enter Run · Esc Close',
-  quickSwitcherTitle: 'Quick Switcher (Recent Views)',
-  cmdQuickSwitcher: 'Quick Switch Recent View',
-  cmdEqualizeSplits: 'Equalize Split Ratios',
-  cmdExportLayoutJson: 'Copy Layout JSON to Clipboard (Export JSON)',
-  cmdOpenViewPrefix: 'Open View',
-  cmdThemePrefix: 'Switch Theme',
-  cmdFocusLeftGroup: 'Focus Left Group',
-  cmdFocusRightGroup: 'Focus Right Group',
-  cmdFocusUpGroup: 'Focus Above Group',
-  cmdFocusDownGroup: 'Focus Below Group',
-  cmdToggleLeftSidebar: 'Toggle Left Sidebar',
-  cmdToggleBottomPanel: 'Toggle Bottom Panel',
-  cmdToggleRightSidebar: 'Toggle Right Sidebar',
-  cmdToggleLeftDrawer: 'Toggle Left Slide-Over Drawer Mode',
-  cmdToggleRightDrawer: 'Toggle Right Slide-Over Drawer Mode',
-  cmdToggleBottomDrawer: 'Toggle Bottom Slide-Over Drawer Mode',
 
   // Floating & Pop-out
   popoutButton: 'Pop-out',

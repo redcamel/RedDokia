@@ -3,22 +3,19 @@ import type { RedDokiaStore } from '../RedDokiaStore';
 /**
  * Pure TypeScript keyboard shortcut manager with nested `.reddokia-root` isolation.
  *
- * @ko 중첩된 `.reddokia-root` 인스턴스 간 이벤트 간섭을 격리하면서 워크벤치 전역 단축키(Ctrl+K, Shift+Esc, Alt+방향키, Alt+Z/Y 등)를 처리하는 순수 TypeScript 매니저입니다.
+ * @ko 중첩된 `.reddokia-root` 인스턴스 간 이벤트 간섭을 격리하면서 워크벤치 전역 단축키(Alt+방향키, Alt+Z/Y 등)를 처리하는 순수 TypeScript 매니저입니다.
  */
 export class ShortcutManager {
   #store: RedDokiaStore;
   #getRootElement: () => HTMLElement | null;
-  #onFocusPaletteInput: () => void;
   #boundOnKeyDown: (e: KeyboardEvent) => void;
 
   constructor(
     store: RedDokiaStore,
-    getRootElement: () => HTMLElement | null,
-    onFocusPaletteInput: () => void
+    getRootElement: () => HTMLElement | null
   ) {
     this.#store = store;
     this.#getRootElement = getRootElement;
-    this.#onFocusPaletteInput = onFocusPaletteInput;
 
     this.#boundOnKeyDown = (e: KeyboardEvent) => {
       const storeRef = this.#store;
@@ -39,85 +36,10 @@ export class ShortcutManager {
       const isMod = ctrlKey || metaKey;
       const lowerKey = key.toLowerCase();
 
-      // Ctrl/Cmd + K: Command Palette
-      if (isMod && lowerKey === 'k') {
-        e.preventDefault();
-        storeRef.commandPaletteOpen = !storeRef.commandPaletteOpen;
-        storeRef.commandQuery = '';
-        storeRef.commandIndex = 0;
-        storeRef.notify();
-        if (storeRef.commandPaletteOpen) {
-          this.#onFocusPaletteInput();
-        }
-        return;
-      }
-
-      // Shift + Escape: Quick MRU Switcher
-      if (shiftKey && key === 'Escape') {
-        e.preventDefault();
-        const { mruViewIds, quickSwitchOpen, quickSwitchIndex, controller } =
-          storeRef;
-        if (quickSwitchOpen) {
-          const targetId = mruViewIds[quickSwitchIndex] || mruViewIds[0];
-          storeRef.quickSwitchOpen = false;
-          if (targetId) {
-            controller.openView(targetId);
-          } else {
-            storeRef.notify();
-          }
-        } else {
-          storeRef.quickSwitchOpen = true;
-          storeRef.quickSwitchIndex = mruViewIds.length > 1 ? 1 : 0;
-          storeRef.notify();
-        }
-        return;
-      }
-
-      if (storeRef.quickSwitchOpen) {
-        const { mruViewIds, quickSwitchIndex, controller } = storeRef;
-        if (key === 'ArrowDown' || key === 'Tab') {
-          e.preventDefault();
-          const len = Math.max(1, mruViewIds.length);
-          storeRef.quickSwitchIndex = (quickSwitchIndex + 1) % len;
-          storeRef.notify();
-          return;
-        }
-        if (key === 'ArrowUp') {
-          e.preventDefault();
-          const len = Math.max(1, mruViewIds.length);
-          storeRef.quickSwitchIndex = (quickSwitchIndex - 1 + len) % len;
-          storeRef.notify();
-          return;
-        }
-        if (key === 'Enter') {
-          e.preventDefault();
-          const targetId = mruViewIds[quickSwitchIndex] || mruViewIds[0];
-          storeRef.quickSwitchOpen = false;
-          if (targetId) {
-            controller.openView(targetId);
-          } else {
-            storeRef.notify();
-          }
-          return;
-        }
-      }
-
-      // Escape: close transient modals or exit Zen Mode
+      // Escape: close context menu or exit Zen Mode
       if (key === 'Escape') {
-        let changed = false;
-        if (storeRef.commandPaletteOpen) {
-          storeRef.commandPaletteOpen = false;
-          changed = true;
-        }
-        if (storeRef.quickSwitchOpen) {
-          storeRef.quickSwitchOpen = false;
-          changed = true;
-        }
         if (storeRef.contextMenu) {
           storeRef.contextMenu = null;
-          changed = true;
-        }
-        if (changed) {
           storeRef.notify();
           return;
         }

@@ -1,16 +1,12 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { RedDokiaIcons, RedDokia,
-  type RedDokiaCommandItem,
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  RedDokiaIcons,
+  RedDokia,
   type RedDokiaController,
   type RedDokiaLayoutSchema,
   type RedDokiaProps,
   type RedDokiaViewSchema,
 } from 'reddokia/react';
-import {
-  debugLayoutSchema,
-  focusLayoutSchema,
-  layoutSchema as codingLayoutSchema,
-} from '../../tutorial/presets-and-commands/layoutSchema';
 import { writeResizeStreamDom as writeReactResizeStreamDom } from '../../tutorial/responsive-and-resize/react/ResizeStreamPanel';
 import { writeResizeStreamDom as writeVanillaResizeStreamDom } from '../../tutorial/responsive-and-resize/vanilla/ResizeStreamPanel';
 import type { PlaygroundFramework } from '../components/CodeInspectorDrawer';
@@ -132,58 +128,6 @@ export function createStandardStepStageHost(
     const [simWidth, setSimWidth] = useState<number | null>(null);
     const nonReactRszTickRef = useRef(0);
 
-    const presetsStepCommands = useMemo<RedDokiaCommandItem[]>(
-      () => [
-        {
-          id: 'cmd-layout-coding',
-          label: 'Layout: Coding Workspace',
-          category: 'Layout',
-          icon: RedDokiaIcons.Layout,
-          action: (ctrl) => {
-            ctrl.setLayout(codingLayoutSchema);
-          },
-        },
-        {
-          id: 'cmd-layout-debug',
-          label: 'Layout: Debug Triage (50/50 Stack)',
-          category: 'Layout',
-          icon: RedDokiaIcons.Layout,
-          action: (ctrl) => {
-            ctrl.setLayout(debugLayoutSchema);
-          },
-        },
-        {
-          id: 'cmd-layout-focus',
-          label: 'Layout: Deep Focus Mode',
-          category: 'Layout',
-          icon: RedDokiaIcons.Layout,
-          action: (ctrl) => {
-            ctrl.setLayout(focusLayoutSchema);
-          },
-        },
-        {
-          id: 'cmd-run-profiler',
-          label: 'Run Frame Profiler Capture',
-          category: 'Diagnostics',
-          shortcut: 'Alt+P',
-          icon: RedDokiaIcons.Zap,
-          action: (ctrl) => {
-            ctrl.openView('debugger');
-          },
-        },
-        {
-          id: 'cmd-clear-build-log',
-          label: 'Focus Build Console',
-          category: 'Build',
-          icon: RedDokiaIcons.Terminal,
-          action: (ctrl) => {
-            ctrl.openView('console');
-          },
-        },
-      ],
-      []
-    );
-
     const handleBeforeCloseView = async (
       viewId: string,
       viewSpec?: RedDokiaViewSchema
@@ -199,11 +143,6 @@ export function createStandardStepStageHost(
     };
 
     const getStepSpecificDomOptions = (): Record<string, unknown> => {
-      if (stepDirName === 'presets-and-commands') {
-        return {
-          commands: presetsStepCommands,
-        };
-      }
       if (stepDirName === 'close-guard') {
         return {
           onBeforeCloseView: handleBeforeCloseView,
@@ -243,7 +182,7 @@ export function createStandardStepStageHost(
             islandRadius: '10px',
           },
           localeStrings: {
-            searchCommandPlaceholder: '명령어 또는 탭 검색 (Ctrl+K)...',
+            statusBarActive: '활성 탭',
           },
         };
       }
@@ -360,9 +299,7 @@ export function createStandardStepStageHost(
     const renderReactCore = () => {
       const extraReactProps: Partial<RedDokiaProps> = {};
 
-      if (stepDirName === 'presets-and-commands') {
-        extraReactProps.commands = presetsStepCommands;
-      } else if (stepDirName === 'close-guard') {
+      if (stepDirName === 'close-guard') {
         extraReactProps.onBeforeCloseView = handleBeforeCloseView;
       } else if (stepDirName === 'custom-tab-and-menus') {
         extraReactProps.getTabContextMenuItems = ({
@@ -390,7 +327,7 @@ export function createStandardStepStageHost(
           islandRadius: '10px',
         };
         extraReactProps.localeStrings = {
-          searchCommandPlaceholder: '명령어 또는 탭 검색 (Ctrl+K)...',
+          statusBarActive: '활성 탭',
         };
       }
 

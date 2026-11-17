@@ -6,8 +6,8 @@ import {
 } from '../layoutSchema';
 
 /**
- * [EN] Main code editor panel ('editor') demonstrating layout switching via `setLayout()` and the Command Palette (`Ctrl+K`).
- * [KO] `setLayout()`으로 레이아웃 스키마를 즉시 전환하고 커맨드 팔레트(`Ctrl+K`)를 여는 메인 코드 에디터 패널입니다.
+ * [EN] Main code editor panel ('editor') demonstrating runtime layout switching via `setLayout()` and `resetLayout()`.
+ * [KO] `setLayout()`과 `resetLayout()`으로 레이아웃 스키마를 즉시 전환하는 메인 코드 에디터 패널입니다.
  */
 export default function EditorPanel({
   width,
@@ -22,12 +22,11 @@ export default function EditorPanel({
       <ul>
         <li>
           Switch workspace layouts (<code>Coding</code>, <code>Debug (50/50)</code>,{' '}
-          <code>Deep Focus</code>) via <code>setLayout()</code> or{' '}
-          <code>Ctrl+K</code>
+          <code>Deep Focus</code>) at runtime via <code>controller.setLayout(schema)</code>
         </li>
         <li>
-          Press <code>Ctrl+K</code> to run custom commands registered in{' '}
-          <code>commands</code>
+          Call <code>controller.resetLayout()</code> to restore the initial{' '}
+          <code>layout</code> schema
         </li>
       </ul>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -48,9 +47,6 @@ export default function EditorPanel({
           onClick={() => controller.setLayout(focusLayoutSchema)}
         >
           Layout: Deep Focus
-        </button>
-        <button type="button" onClick={() => controller.openCommandPalette()}>
-          Command Palette (Ctrl+K)
         </button>
         <button type="button" onClick={() => controller.resetLayout()}>
           Reset Layout

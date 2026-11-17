@@ -1750,60 +1750,18 @@ export interface EdgeGroupsScanResult {
 }
 
 /**
- * Custom or built-in executable command entry displayed in the Command Palette (`Ctrl/Cmd+K`).
- * @ko 커맨드 팔레트(`Ctrl/Cmd+K`)에 등록되어 검색 및 실행 가능한 명령어 항목입니다.
- */
-export interface RedDokiaCommandItem {
-  /**
-   * Unique identifier of the command.
-   * @ko 명령어의 고유 식별자.
-   */
-  id: string;
-
-  /**
-   * Searchable display label shown in the command palette list.
-   * @ko 커맨드 팔레트 목록에 표시되고 검색 대상이 되는 명령어 이름.
-   */
-  label: string;
-
-  /**
-   * Optional category prefix badge (e.g. `'Layout'`, `'View'`, `'File'`).
-   * @ko 선택적 카테고리 분류 라벨 (예: `'Layout'`, `'View'`, `'File'`).
-   */
-  category?: string;
-
-  /**
-   * Optional human-readable keyboard shortcut hint displayed on the right side (e.g. `'Ctrl+S'`).
-   * @ko 우측에 표시할 단축키 안내 문자열 (예: `'Ctrl+S'`).
-   */
-  shortcut?: string;
-
-  /**
-   * Optional icon rendered next to the command label.
-   * @ko 명령어 항목 좌측에 표시할 선택적 아이콘.
-   */
-  icon?: RedDokiaIconValue;
-
-  /**
-   * Callback invoked when the user triggers the command.
-   * @ko 명령어 선택 실행 시 호출되는 액션 콜백.
-   */
-  action: (controller: RedDokiaController) => void;
-}
-
-/**
  * Built-in locale code supported by RedDokia (`'ko'` for Korean, `'en'` for English).
  * @ko RedDokia가 기본 지원하는 UI 언어 로케일 코드입니다 (`'ko'`: 한국어, `'en'`: 영어).
  */
 export type RedDokiaLocale = 'ko' | 'en';
 
 /**
- * Complete dictionary of localizable UI labels, tooltips, menu items, command palette hints, and toast messages used across RedDokia.
+ * Complete dictionary of localizable UI labels, tooltips, menu items, and toast messages used across RedDokia.
  * Pass a `Partial<RedDokiaLocaleStrings>` via `localeStrings` on `RedDokia` to customize individual strings.
- * @ko RedDokia 전반의 메뉴, 툴팁, 컨텍스트 메뉴, 커맨드 팔레트, 상태바 및 토스트 알림에 사용되는 다국어 UI 문자열 사전 인터페이스입니다. `RedDokia`의 `localeStrings` prop에 부분 객체를 전달하여 원하는 문구만 개별 커스터마이징할 수 있습니다.
+ * @ko RedDokia 전반의 메뉴, 툴팁, 컨텍스트 메뉴, 상태바 및 토스트 알림에 사용되는 다국어 UI 문자열 사전 인터페이스입니다. `RedDokia`의 `localeStrings` prop에 부분 객체를 전달하여 원하는 문구만 개별 커스터마이징할 수 있습니다.
  */
 export interface RedDokiaLocaleStrings {
-  // TopBar
+  // TopBar & Layout Actions
   menuView: string;
   menuLayout: string;
   undoLayout: string;
@@ -1812,7 +1770,6 @@ export interface RedDokiaLocaleStrings {
   splitDown: string;
   toggleZenMode: string;
   resetLayout: string;
-  searchCommandPlaceholder: string;
   resetLayoutTooltip: string;
   undoTooltip: string;
   redoTooltip: string;
@@ -1863,28 +1820,6 @@ export interface RedDokiaLocaleStrings {
   unlockGroup?: string;
   switchToDrawerMode?: string;
   switchToDockedMode?: string;
-
-  // CommandPalette
-  palettePlaceholder: string;
-  paletteEmpty: string;
-  paletteClearTooltip?: string;
-  paletteFooterHint?: string;
-  quickSwitcherTitle?: string;
-  cmdQuickSwitcher?: string;
-  cmdEqualizeSplits?: string;
-  cmdExportLayoutJson?: string;
-  cmdOpenViewPrefix?: string;
-  cmdThemePrefix?: string;
-  cmdFocusLeftGroup?: string;
-  cmdFocusRightGroup?: string;
-  cmdFocusUpGroup?: string;
-  cmdFocusDownGroup?: string;
-  cmdToggleLeftSidebar?: string;
-  cmdToggleBottomPanel?: string;
-  cmdToggleRightSidebar?: string;
-  cmdToggleLeftDrawer?: string;
-  cmdToggleRightDrawer?: string;
-  cmdToggleBottomDrawer?: string;
 
   // Floating & Pop-out
   popoutButton: string;
@@ -2174,12 +2109,6 @@ export interface RedDokiaController {
    * @ko 현재 적용된 워크벤치 UI 언어 로케일 코드를 반환합니다.
    */
   getLocale: () => RedDokiaLocale;
-
-  /**
-   * Opens the interactive Command Palette modal (`Ctrl/Cmd+K`).
-   * @ko 커맨드 팔레트 모달(`Ctrl/Cmd+K`)을 엽니다.
-   */
-  openCommandPalette: () => void;
 
   /**
    * Serializes the current layout state into a versioned JSON snapshot string.
@@ -2527,12 +2456,6 @@ export interface RedDokiaProps {
    * @ko 새로고침 간 레이아웃 스냅샷을 자동 저장·복원할 `localStorage` 키 이름.
    */
   storageKey?: string;
-
-  /**
-   * Custom application commands registered into the Command Palette (`Ctrl/Cmd+K`).
-   * @ko 커맨드 팔레트(`Ctrl/Cmd+K`)에 추가 등록할 사용자 정의 명령어 목록.
-   */
-  commands?: RedDokiaCommandItem[];
 
   /**
    * Fired whenever the workbench layout state changes.

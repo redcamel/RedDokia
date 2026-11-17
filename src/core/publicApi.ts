@@ -16,7 +16,6 @@ export type {
   LayoutOrientation,
   NodeConstraints,
   Rect,
-  RedDokiaCommandItem,
   RedDokiaContentsZoneValue,
   RedDokiaController,
   RedDokiaDefaultSlot,

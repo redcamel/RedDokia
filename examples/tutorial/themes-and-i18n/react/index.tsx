@@ -18,7 +18,7 @@ export default function App() {
       }}
       locale="ko"
       localeStrings={{
-        searchCommandPlaceholder: '명령어 또는 탭 검색 (Ctrl+K)...',
+        statusBarActive: '활성 탭',
       }}
     />
   );
