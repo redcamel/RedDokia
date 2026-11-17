@@ -1,5 +1,4 @@
 import type {
-  EdgeSlot,
   LayoutNode,
   Rect,
   RedDokiaViewSchema,
@@ -114,8 +113,6 @@ function findSplitById(node: LayoutNode, splitId: string): SplitNode | null {
  * @ko @param axisSlot - 정적 스크래치 버퍼 파티션 인덱스 (`0` 또는 `1`).
  * @param viewsMap - Optional view specification map for active view min/max constraints.
  * @ko @param viewsMap - 활성 뷰의 최소/최대 제약 조건을 조회할 뷰 명세 맵.
- * @param edgeDrawerSlots - Optional map of edge slots currently rendered as overlay drawers.
- * @ko @param edgeDrawerSlots - 오버레이 드로어로 렌더링 중인 가장자리 슬롯 맵.
  * @returns Prepared axis session handle, or `null` if the split or sash neighbors cannot be resolved.
  * @ko @returns 준비된 축 드래그 세션 핸들, 또는 대상 분할 노드나 인접 자식을 찾을 수 없으면 `null`.
  */
@@ -124,8 +121,7 @@ export function prepareSashAxisSession(
   sash: SashGeometry,
   nodeRects: Record<string, Rect>,
   axisSlot: 0 | 1 = 0,
-  viewsMap?: Record<string, RedDokiaViewSchema>,
-  edgeDrawerSlots?: Partial<Record<EdgeSlot, boolean>>
+  viewsMap?: Record<string, RedDokiaViewSchema>
 ): PreparedSashAxisSession | null {
   const { splitId, orientation: sashOrientation, beforeId, afterId } = sash;
   const targetSplit = findSplitById(workingTree, splitId);
@@ -147,7 +143,7 @@ export function prepareSashAxisSession(
     if (childId === beforeId) beforeIdx = i;
     else if (childId === afterId) afterIdx = i;
 
-    const collapsed = isSubtreeCollapsed(c, edgeDrawerSlots);
+    const collapsed = isSubtreeCollapsed(c);
     const idx = slotOffset + i;
     _sashActiveMask[idx] = collapsed ? 0 : 1;
     const rect = nodeRects[childId];
@@ -157,14 +153,12 @@ export function prepareSashAxisSession(
     _sashMinPx[idx] = getEffectiveMinSize(
       c,
       splitOrientation,
-      viewsMap,
-      edgeDrawerSlots
+      viewsMap
     );
     _sashMaxPx[idx] = getEffectiveMaxSize(
       c,
       splitOrientation,
-      viewsMap,
-      edgeDrawerSlots
+      viewsMap
     );
 
     if (!collapsed && !constraints?.fixed) {

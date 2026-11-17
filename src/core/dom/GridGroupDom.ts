@@ -13,7 +13,6 @@ import {
   setGroupCollapsedInTree,
 } from '../RedDokiaStore';
 import type { DockDragManager } from '../interactions/DockDragManager';
-import type { DrawerResizeManager } from '../interactions/DrawerResizeManager';
 import {
   type CustomIconBridge,
   invokeDomSlotHandler,
@@ -35,21 +34,19 @@ interface GroupDomEntry {
   customEmptyUsesDynamicMount?: boolean;
   customEmptyCleanup: (() => void) | null;
   customEmptyUpdate: ((ctrl: any) => void) | null;
-  drawerHandleEl: HTMLDivElement | null;
   lastActiveViewId: string | null;
 }
 
 /**
- * Vanilla DOM renderer for docked & slide-over drawer groups (`.rd-group`).
+ * Vanilla DOM renderer for docked groups (`.rd-group`).
  * Uses keyed DOM caching and `safeMoveElement` to reparent persistent view hosts without unmounting.
  *
- * @ko 도킹 그리드 및 슬라이드 오버 드로어 그룹(`.rd-group`)을 키 기반 DOM 캐싱으로 렌더링하고, `safeMoveElement`를 통해 영구 뷰 호스트 컨테이너를 언마운트 없이 이동시키는 컨트롤러입니다.
+ * @ko 도킹 그리드 그룹(`.rd-group`)을 키 기반 DOM 캐싱으로 렌더링하고, `safeMoveElement`를 통해 영구 뷰 호스트 컨테이너를 언마운트 없이 이동시키는 컨트롤러입니다.
  */
 export class GridGroupDom {
   #store: RedDokiaStore;
   #gridEl: HTMLElement;
   #dragManager: DockDragManager;
-  #drawerResizeManager: DrawerResizeManager;
   #getOrCreateViewHost: (viewId: string) => HTMLElement;
   #customIconBridge?: CustomIconBridge;
   #mountDynamicComponent?: (
@@ -71,7 +68,6 @@ export class GridGroupDom {
     store: RedDokiaStore,
     gridEl: HTMLElement,
     dragManager: DockDragManager,
-    drawerResizeManager: DrawerResizeManager,
     getOrCreateViewHost: (viewId: string) => HTMLElement,
     customIconBridge?: CustomIconBridge,
     mountDynamicComponent?: (
@@ -83,7 +79,6 @@ export class GridGroupDom {
     this.#store = store;
     this.#gridEl = gridEl;
     this.#dragManager = dragManager;
-    this.#drawerResizeManager = drawerResizeManager;
     this.#getOrCreateViewHost = getOrCreateViewHost;
     this.#customIconBridge = customIconBridge;
     this.#mountDynamicComponent = mountDynamicComponent;
@@ -211,32 +206,28 @@ export class GridGroupDom {
         emptyContentsEl: null,
         customEmptyCleanup: null,
         customEmptyUpdate: null,
-        drawerHandleEl: null,
         lastActiveViewId: null,
       };
       this.#groupEntries.set(groupId, entry);
     }
 
-    const { top, left, width, height, drawer, node } = gRect;
+    const { top, left, width, height, node } = gRect;
     const {
       locked,
       showHeader: rawShowHeader,
       edgeBar,
-      drawer: nodeDrawer,
       views,
       activeViewId: activeVid,
-      edgeSlot,
     } = node;
     const { activeGroupId, maximizedGroupId } = this.#store.layoutState;
     const isFocused = activeGroupId === groupId;
     const isMaximized = maximizedGroupId === groupId;
     const isLocked = Boolean(locked);
-    const isDrawer = Boolean(drawer);
     const showHeader = rawShowHeader !== false;
 
     const localeStrings = this.#store.getLocaleStrings();
     const viewsMap = this.#store.getViewsMap();
-    const isEdgeBarGroup = Boolean(edgeBar || nodeDrawer) || isDrawer;
+    const isEdgeBarGroup = Boolean(edgeBar);
     const {
       hasCustomRenderEmptyContents,
     } = options;
@@ -245,7 +236,6 @@ export class GridGroupDom {
     entry.sectionEl.className = [
       'rd-group',
       isFocused ? 'focused' : '',
-      isDrawer ? 'drawer-overlay' : '',
       isEdgeBarGroup ? 'edgebar-group' : '',
       isLocked ? 'locked' : '',
     ]
@@ -255,7 +245,7 @@ export class GridGroupDom {
     entry.sectionEl.style.left = `${left}px`;
     entry.sectionEl.style.width = `${width}px`;
     entry.sectionEl.style.height = `${height}px`;
-    entry.sectionEl.style.zIndex = isDrawer ? '75' : isFocused ? '2' : '1';
+    entry.sectionEl.style.zIndex = isFocused ? '2' : '1';
     entry.headerEl.style.display = showHeader ? 'flex' : 'none';
 
     entry.headerEl.ondblclick = (e) => {
@@ -337,13 +327,6 @@ export class GridGroupDom {
         }
       });
       entry.headerEl.insertBefore(gripBtn, entry.tabListEl);
-    }
-
-    if (isDrawer) {
-      const drawerPill = document.createElement('span');
-      drawerPill.className = 'rd-mode-pill';
-      drawerPill.textContent = 'DRAWER';
-      entry.headerEl.insertBefore(drawerPill, entry.tabListEl);
     }
 
     if (isLocked) {
@@ -578,32 +561,6 @@ export class GridGroupDom {
       isLocked
     );
 
-    // Drawer resize handle
-    if (isDrawer && edgeSlot) {
-      if (!entry.drawerHandleEl) {
-        entry.drawerHandleEl = document.createElement('div');
-        entry.sectionEl.appendChild(entry.drawerHandleEl);
-      }
-      const handleClass = edgeSlot.startsWith('bottom')
-        ? 'bottom'
-        : edgeSlot.startsWith('left')
-          ? 'left'
-          : 'right';
-      entry.drawerHandleEl.className = `rd-drawer-resize-handle ${handleClass}`;
-      entry.drawerHandleEl.title =
-        localeStrings.drawerResizeTooltip || '드래그하여 드로어 오버레이 크기 조절';
-      entry.drawerHandleEl.onpointerdown = (e) => {
-        this.#drawerResizeManager.handleDrawerResizePointerDown(
-          e,
-          edgeSlot,
-          gRect
-        );
-      };
-    } else if (entry.drawerHandleEl) {
-      entry.drawerHandleEl.remove();
-      entry.drawerHandleEl = null;
-    }
-
     // Body content: either empty contents or active view hostEl
     if (views.length === 0) {
       if (!entry.emptyContentsEl) {
@@ -805,10 +762,9 @@ export class GridGroupDom {
     isLocked: boolean
   ): void {
     const { groupId, actionsWrapEl } = entry;
-    const { node, drawer } = gRect;
+    const { node } = gRect;
     const {
       edgeBar,
-      drawer: nodeDrawer,
       views,
       activeViewId,
       edgeSlot,
@@ -820,7 +776,7 @@ export class GridGroupDom {
 
     actionsWrapEl.innerHTML = '';
 
-    const isEdgeBarGroup = Boolean(edgeBar || nodeDrawer) || Boolean(drawer);
+    const isEdgeBarGroup = Boolean(edgeBar);
 
     // 1. Overflow dropdown button when tabs >= 2 (non-EdgeBar groups only)
     if (!isEdgeBarGroup && views.length >= 2) {
@@ -925,8 +881,7 @@ export class GridGroupDom {
       actionsWrapEl.appendChild(lockBadge);
     }
 
-    const { edgeDrawerSlots, edgeBars } = this.#store.layoutState;
-    const isDrawerSlot = Boolean(edgeSlot && edgeDrawerSlots?.[edgeSlot]);
+    const { edgeBars } = this.#store.layoutState;
     const hasTopBar = this.#store.isTopBarEnabled();
     const canRestoreCollapsedEdge = Boolean(
       edgeSlot &&
@@ -935,16 +890,6 @@ export class GridGroupDom {
           ((edgeSlot.startsWith('right') || edgeSlot === 'bottom-right') &&
             (edgeBars.right || hasTopBar)))
     );
-
-    if (edgeSlot && isDrawerSlot) {
-      const dBtn = this.#createActionBtn(
-        'Layers',
-        localeStrings.drawerActiveTooltip,
-        () => this.#store.toggleEdgeSlotDrawerMode(edgeSlot)
-      );
-      dBtn.style.color = '#60a5fa';
-      actionsWrapEl.appendChild(dBtn);
-    }
 
     if (isMaximized) {
       actionsWrapEl.appendChild(

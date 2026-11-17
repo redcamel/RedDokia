@@ -57,7 +57,7 @@ export function buildTabContextMenuItems(
   groupId: string
 ): ContextMenuActionItem[] {
   const { layoutState, controller, options } = store;
-  const { floatingGroups, edgeDrawerSlots } = layoutState;
+  const { floatingGroups } = layoutState;
   const localeStrings = store.getLocaleStrings();
   const viewsMap = store.getViewsMap();
   const targetViewSpec = viewsMap.get(viewId);
@@ -69,8 +69,7 @@ export function buildTabContextMenuItems(
 
   const allGroups = store.getAllGroups();
   const gridGroup = allGroups.find((g) => g.id === groupId) || null;
-  const edgeSlot = gridGroup?.edgeSlot;
-  const isEdgeBarManaged = Boolean(gridGroup?.edgeBar || gridGroup?.drawer);
+  const isEdgeBarManaged = Boolean(gridGroup?.edgeBar);
   const isGroupLocked = Boolean(gridGroup?.locked || isEdgeBarManaged);
   const groupViewsCount = floatingHost
     ? floatingHost.views.length
@@ -82,9 +81,6 @@ export function buildTabContextMenuItems(
     (isEdgeBarManaged
       ? targetViewSpec?.closable === true
       : targetViewSpec?.closable !== false);
-  const isDrawerMode = edgeSlot
-    ? Boolean(edgeDrawerSlots?.[edgeSlot])
-    : false;
 
   const closeMenu = () => {
     store.contextMenu = null;
@@ -109,29 +105,12 @@ export function buildTabContextMenuItems(
       });
     }
 
-    if (edgeSlot) {
-      items.push({
-        id: 'toggle-drawer-mode',
-        label: isDrawerMode
-          ? localeStrings.switchToDockedMode || '그리드 고정 도킹 모드로 전환'
-          : localeStrings.switchToDrawerMode ||
-            'Slide-Over 드로어 모드로 전환',
-        icon: 'Layers',
-        dividerBefore: items.length > 0,
-        onClick: () => {
-          store.contextMenu = null;
-          store.toggleEdgeSlotDrawerMode(edgeSlot);
-          closeMenu();
-        },
-      });
-    }
-
     items.push(
       {
         id: 'maximize-group',
         label: localeStrings.maximizeRestoreGroup,
         icon: 'Maximize2',
-        dividerBefore: !edgeSlot && items.length > 0,
+        dividerBefore: items.length > 0,
         onClick: () => {
           store.contextMenu = null;
           store.toggleMaximizeGroup(groupId);
@@ -377,22 +356,6 @@ export function buildTabContextMenuItems(
           },
         }
       );
-
-      if (edgeSlot) {
-        items.push({
-          id: 'toggle-drawer-mode',
-          label: isDrawerMode
-            ? localeStrings.switchToDockedMode || '고정 그리드 모드로 전환'
-            : localeStrings.switchToDrawerMode ||
-              '슬라이드 오버 드로어 모드로 전환',
-          icon: 'Layers',
-          onClick: () => {
-            store.contextMenu = null;
-            store.toggleEdgeSlotDrawerMode(edgeSlot);
-            closeMenu();
-          },
-        });
-      }
     }
   }
 

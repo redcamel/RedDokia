@@ -74,30 +74,6 @@ import {
 } from './interactions/floatingUtils';
 
 /**
- * Extracts the initial `edgeDrawerSlots` boolean lookup map from `GroupNode.drawer` declarations in a compiled layout tree.
- *
- * @ko 컴파일된 레이아웃 트리의 `GroupNode.drawer` 선언으로부터 `EdgeSlot`별 드로어 여부 맵을 추출합니다.
- */
-function extractEdgeDrawerSlotsFromTree(
-  root: LayoutNode
-): Partial<Record<EdgeSlot, boolean>> {
-  const out: Partial<Record<EdgeSlot, boolean>> = {};
-  const walk = (node: LayoutNode) => {
-    if (node.type === 'group') {
-      if (node.edgeSlot && node.drawer) {
-        out[node.edgeSlot] = true;
-      }
-    } else {
-      for (let i = 0; i < node.children.length; i++) {
-        walk(node.children[i]);
-      }
-    }
-  };
-  walk(root);
-  return out;
-}
-
-/**
  * Converts a view ID (e.g. `'scene-explorer'`, `'sceneExplorer'`, `'file_tree'`) into a human-readable title (`'Scene Explorer'`, `'File Tree'`).
  *
  * @ko 뷰 ID 문자열(예: `'scene-explorer'`, `'sceneExplorer'`)을 사람이 읽기 좋은 탭 제목(`'Scene Explorer'`)으로 자동 변환합니다.
@@ -351,7 +327,6 @@ export class RedDokiaStore {
     width: 1280,
     height: 800,
   };
-  #drawerSizeOverrides: Partial<Record<EdgeSlot, number>> = {};
   #toastMessage: string | null = null;
   #contextMenu: {
     x: number;
@@ -415,14 +390,6 @@ export class RedDokiaStore {
 
   public set containerSize(next: { width: number; height: number }) {
     this.#containerSize = next;
-  }
-
-  public get drawerSizeOverrides(): Partial<Record<EdgeSlot, number>> {
-    return this.#drawerSizeOverrides;
-  }
-
-  public set drawerSizeOverrides(next: Partial<Record<EdgeSlot, number>>) {
-    this.#drawerSizeOverrides = next;
   }
 
   public get toastMessage(): string | null {
@@ -591,7 +558,7 @@ export class RedDokiaStore {
     return all.some((g) =>
       Boolean(
         (g.edgeSlot?.startsWith('left') || g.edgeSlot === 'bottom-left') &&
-          (g.edgeBar || g.drawer)
+          g.edgeBar
       )
     );
   }
@@ -603,7 +570,7 @@ export class RedDokiaStore {
     return all.some((g) =>
       Boolean(
         (g.edgeSlot?.startsWith('right') || g.edgeSlot === 'bottom-right') &&
-          (g.edgeBar || g.drawer)
+          g.edgeBar
       )
     );
   }
@@ -621,7 +588,6 @@ export class RedDokiaStore {
 
     const fallbackFactory = () => resolveInitialLayoutTree(layout, views);
     const rootGrid = fallbackFactory();
-    const initialEdgeDrawers = extractEdgeDrawerSlotsFromTree(rootGrid);
     const showLeftEdgeBar = this.#isLeftEdgeBarEnabled(rootGrid);
     const showRightEdgeBar = this.#isRightEdgeBarEnabled(rootGrid);
     const showStatusBar = this.isStatusBarEnabled(opts);
@@ -648,10 +614,7 @@ export class RedDokiaStore {
             defaultActiveGroupId,
           });
           if (restored) {
-            return {
-              ...restored,
-              edgeDrawerSlots: restored.edgeDrawerSlots ?? initialEdgeDrawers,
-            };
+            return restored;
           }
         }
       } catch {
@@ -665,7 +628,6 @@ export class RedDokiaStore {
         left: showLeftEdgeBar,
         right: showRightEdgeBar,
       },
-      edgeDrawerSlots: initialEdgeDrawers,
       statusBarVisible: showStatusBar,
       activeGroupId: defaultActiveGroupId,
       maximizedGroupId: null,
@@ -854,31 +816,10 @@ export class RedDokiaStore {
       rootGrid,
       maximizedGroupId,
       floatingGroups,
-      edgeDrawerSlots,
     } = this.layoutState;
     const { width, height } = this.containerSize;
-    const overrideSlots = Object.keys(this.drawerSizeOverrides) as EdgeSlot[];
-    let gridToSolve = rootGrid;
-    if (overrideSlots.length > 0) {
-      gridToSolve = cloneLayoutTree(rootGrid);
-      const applyOverrides = (node: LayoutNode) => {
-        if (node.type === 'group') {
-          const { edgeSlot } = node;
-          if (edgeSlot && this.drawerSizeOverrides[edgeSlot] !== undefined) {
-            const overridePx = this.drawerSizeOverrides[edgeSlot]!;
-            node.size = overridePx;
-            node.cachedSize = overridePx;
-          }
-        } else {
-          for (let i = 0; i < node.children.length; i++) {
-            applyOverrides(node.children[i]);
-          }
-        }
-      };
-      applyOverrides(gridToSolve);
-    }
     return solveLayoutGeometry(
-      gridToSolve,
+      rootGrid,
       {
         top: 0,
         left: 0,
@@ -889,7 +830,6 @@ export class RedDokiaStore {
       maximizedGroupId,
       islandGap,
       floatingGroups || [],
-      edgeDrawerSlots,
       viewsRec
     );
   }
@@ -899,43 +839,12 @@ export class RedDokiaStore {
       (prev) => {
         const clickedGrp = findGroupByIdInTree(prev.rootGrid, groupId);
         const resolvedGroupId = clickedGrp ? clickedGrp.id : groupId;
-        const isClickedDrawer = Boolean(
-          clickedGrp?.edgeSlot && prev.edgeDrawerSlots?.[clickedGrp.edgeSlot]
-        );
-        let nextRoot = prev.rootGrid;
-
-        if (!isClickedDrawer && prev.edgeDrawerSlots) {
-          let collapsedAnyDrawer = false;
-          const clone = cloneLayoutTree(prev.rootGrid);
-          const collapseOpenDrawers = (node: LayoutNode) => {
-            if (node.type === 'group') {
-              if (
-                node.edgeSlot &&
-                prev.edgeDrawerSlots?.[node.edgeSlot] &&
-                !node.collapsed
-              ) {
-                node.collapsed = true;
-                collapsedAnyDrawer = true;
-              }
-            } else {
-              for (let i = 0; i < node.children.length; i++) {
-                collapseOpenDrawers(node.children[i]);
-              }
-            }
-          };
-          collapseOpenDrawers(clone);
-          if (collapsedAnyDrawer) {
-            nextRoot = clone;
-          }
-        }
-
-        if (prev.activeGroupId === resolvedGroupId && nextRoot === prev.rootGrid) {
+        if (prev.activeGroupId === resolvedGroupId) {
           return prev;
         }
         return {
           ...prev,
           activeGroupId: resolvedGroupId,
-          rootGrid: nextRoot,
         };
       },
       { recordHistory: false }
@@ -1305,70 +1214,17 @@ export class RedDokiaStore {
     if (!target) return;
 
     this.setLayoutState((prev) => {
-      let nextTree = activateOrToggleEdgeViewInTree(
+      const nextTree = activateOrToggleEdgeViewInTree(
         prev.rootGrid,
         target.id,
         viewId
       );
       const updatedTarget = findGroupByIdInTree(nextTree, target.id);
       const nowOpen = Boolean(updatedTarget && !updatedTarget.collapsed);
-
-      if (nowOpen && prev.edgeDrawerSlots?.[slot]) {
-        const siblingSlot: EdgeSlot =
-          slot === 'left-top'
-            ? 'left-bottom'
-            : slot === 'left-bottom'
-              ? 'left-top'
-              : slot === 'right-top'
-                ? 'right-bottom'
-                : slot === 'right-bottom'
-                  ? 'right-top'
-                  : slot === 'bottom-left'
-                    ? 'bottom-right'
-                    : 'bottom-left';
-        const siblingGroup = map[siblingSlot];
-        if (
-          siblingGroup &&
-          !siblingGroup.collapsed &&
-          prev.edgeDrawerSlots?.[siblingSlot]
-        ) {
-          nextTree = setGroupCollapsedInTree(nextTree, siblingGroup.id, true);
-        }
-      }
       return {
         ...prev,
         activeGroupId: nowOpen ? target.id : prev.activeGroupId,
         rootGrid: nextTree,
-      };
-    });
-  }
-
-  public toggleEdgeSlotDrawerMode(slot: EdgeSlot): void {
-    this.setLayoutState((prev) => {
-      const current = Boolean(prev.edgeDrawerSlots?.[slot]);
-      const nextDrawer = !current;
-      const clone = cloneLayoutTree(prev.rootGrid);
-      function ensureVisible(node: LayoutNode, parent: SplitNode | null = null) {
-        if (node.type === 'group' && node.edgeSlot === slot) {
-          if (node.views.length > 0) {
-            node.collapsed = false;
-            if (parent) parent.collapsed = false;
-          }
-        } else if (node.type === 'split') {
-          for (let i = 0; i < node.children.length; i++) {
-            ensureVisible(node.children[i], node);
-          }
-        }
-      }
-      ensureVisible(clone, null);
-      return {
-        ...prev,
-        maximizedGroupId: null,
-        edgeDrawerSlots: {
-          ...(prev.edgeDrawerSlots || {}),
-          [slot]: nextDrawer,
-        },
-        rootGrid: clone,
       };
     });
   }
@@ -1447,7 +1303,6 @@ export class RedDokiaStore {
         this.#options.layout,
         this.#options.views
       );
-      const initialEdgeDrawers = extractEdgeDrawerSlotsFromTree(rootGrid);
       const showLeftEdgeBar = this.#isLeftEdgeBarEnabled(rootGrid);
       const showRightEdgeBar = this.#isRightEdgeBarEnabled(rootGrid);
       const showStatusBar = this.isStatusBarEnabled(this.#options);
@@ -1461,7 +1316,6 @@ export class RedDokiaStore {
           left: showLeftEdgeBar,
           right: showRightEdgeBar,
         },
-        edgeDrawerSlots: initialEdgeDrawers,
         statusBarVisible: showStatusBar,
         activeGroupId: contents?.id || 'group-editor-1',
         maximizedGroupId: null,
@@ -1471,7 +1325,6 @@ export class RedDokiaStore {
       };
     });
     this.setPopoutWindows([]);
-    this.#drawerSizeOverrides = {};
     this.triggerToast(localeStrings.toastLayoutReset);
   }
 
@@ -1480,7 +1333,6 @@ export class RedDokiaStore {
     this.#activeLayoutSchema = schema;
     this.setLayoutState((prev) => {
       const rootGrid = compileLayoutSchema(schema);
-      const nextEdgeDrawers = extractEdgeDrawerSlotsFromTree(rootGrid);
       const showLeftEdgeBar = this.#isLeftEdgeBarEnabled(rootGrid);
       const showRightEdgeBar = this.#isRightEdgeBarEnabled(rootGrid);
       const showStatusBar = this.isStatusBarEnabled(this.#options);
@@ -1493,7 +1345,6 @@ export class RedDokiaStore {
           left: showLeftEdgeBar,
           right: showRightEdgeBar,
         },
-        edgeDrawerSlots: nextEdgeDrawers,
         statusBarVisible: showStatusBar,
         activeGroupId: contents?.id || prev.activeGroupId,
         maximizedGroupId: null,
@@ -2609,7 +2460,7 @@ export class RedDokiaStore {
         for (const [gid, gRect] of Object.entries(geom.groupRects)) {
           if (
             gid === this.layoutState.activeGroupId ||
-            (!gRect.node.locked && !gRect.node.edgeBar && !gRect.node.drawer)
+            (!gRect.node.locked && !gRect.node.edgeBar)
           ) {
             filteredRects[gid] = gRect;
           }
@@ -2669,13 +2520,6 @@ export class RedDokiaStore {
       toggleEdgeSlot: (slot: EdgeSlot) => {
         this.toggleEdgeSlot(slot);
       },
-
-      toggleEdgeSlotDrawer: (slot: EdgeSlot) => {
-        this.toggleEdgeSlotDrawerMode(slot);
-      },
-
-      isEdgeSlotDrawer: (slot: EdgeSlot) =>
-        Boolean(this.layoutState.edgeDrawerSlots?.[slot]),
 
       toggleLeftColumn: () => {
         this.toggleSidePanel('left');

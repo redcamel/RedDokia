@@ -166,62 +166,6 @@ describe('hitTester (5-Zone, Root-Zone, Floating-Group, and Tab-Bar Hit Testing)
     expect(outsideHit.previewRect.top).toBeGreaterThanOrEqual(12);
   });
 
-  it('prioritizes Slide-Over Drawer (z-28) over underlying ContentsStage grid group (z-10)', () => {
-    const drawerSchema: RedDokiaLayoutSchema = {
-      contents: {
-        id: 'group-editor-1',
-        size: 800,
-        children: ['editor']
-      },
-      rightTopEdgeBar: {
-        id: 'group-right-drawer',
-        size: 300,
-        children: ['inspector']
-      }
-    };
-    const drawerTree = compileLayoutSchema(drawerSchema);
-    const drawerSolved = solveLayoutGeometry(
-      drawerTree,
-      { top: 0, left: 0, width: 1000, height: 600 },
-      undefined,
-      null,
-      0,
-      undefined,
-      { 'right-top': true }
-    );
-
-    const out = createDockHitTargetBuffer();
-    // 1. Normal document tab drag over the Slide-Over Drawer hits the drawer first (returning tear-off-float rather than docking into the underlying editor)
-    const hitDocDrag = hitTestDockTarget(
-      850,
-      250,
-      1000,
-      600,
-      drawerSolved.groupRects,
-      null,
-      out
-    );
-    expect(hitDocDrag.kind).toBe('tear-off-float');
-
-    // 2. EdgeBar item drag over the Slide-Over Drawer targets the drawer's edge-slot ('right-top')
-    const hitEdgeDrag = hitTestDockTarget(
-      850,
-      250,
-      1000,
-      600,
-      drawerSolved.groupRects,
-      null,
-      out,
-      undefined,
-      'group-left-top',
-      false,
-      false,
-      true
-    );
-    expect(hitEdgeDrag.kind).toBe('edge-slot');
-    expect(hitEdgeDrag.edgeSlot).toBe('right-top');
-  });
-
   it('allows EdgeBar items to reorder and dock across EdgeBar slots while ignoring non-EdgeBar groups', () => {
     const edgeSchema: RedDokiaLayoutSchema = {
       leftTopEdgeBar: ['explorer', 'search', 'git'],

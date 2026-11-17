@@ -325,7 +325,7 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     expect(store.getEdgeGroups().leftTopEdgeBar?.collapsed).toBe(true);
   });
 
-  it('collapses a single-tab drawer slot instead of evicting its EdgeBar icon', () => {
+  it('collapses a single-tab EdgeBar slot instead of evicting its EdgeBar icon', () => {
     const store = new RedDokiaStore({
       views: [
         { id: 'explorer', title: 'Explorer' },
@@ -336,7 +336,7 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
       layout: {
         leftTopEdgeBar: ['explorer'],
         leftBottomEdgeBar: ['outline'],
-        rightTopEdgeBar: { children: ['copilot'], drawer: true },
+        rightTopEdgeBar: { children: ['copilot'] },
         contents: ['editor'],
       },
     });

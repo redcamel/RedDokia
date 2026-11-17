@@ -31,7 +31,6 @@ export function cloneLayoutStateSnapshot(
 ): RedDokiaLayoutState {
   const {
     edgeBars,
-    edgeDrawerSlots,
     rootGrid,
     floatingGroups,
     runtimeViews
@@ -39,7 +38,6 @@ export function cloneLayoutStateSnapshot(
   return {
     ...state,
     edgeBars: { ...edgeBars },
-    edgeDrawerSlots: edgeDrawerSlots ? { ...edgeDrawerSlots } : undefined,
     rootGrid: cloneLayoutTree(rootGrid),
     floatingGroups: cloneFloatingGroups(floatingGroups),
     runtimeViews: runtimeViews ? { ...runtimeViews } : undefined
@@ -110,8 +108,8 @@ export function isStructuralTreeChange(a: LayoutNode, b: LayoutNode): boolean {
 }
 
 /**
- * Determines whether two workbench states differ in layout structure, floating windows, edge bars, or drawer modes.
- * @ko 두 워크벤치 상태 간에 그리드 구조, 플로팅 창, 가장자리 바 또는 드로어 모드의 변경이 있는지 판별합니다.
+ * Determines whether two workbench states differ in layout structure, floating windows, or edge bars.
+ * @ko 두 워크벤치 상태 간에 그리드 구조, 플로팅 창 또는 가장자리 바의 변경이 있는지 판별합니다.
  *
  * @param prev - Previous workbench layout state.
  * @ko @param prev - 이전 워크벤치 레이아웃 상태.
@@ -128,14 +126,12 @@ export function isStructuralLayoutChange(
   const {
     maximizedGroupId: prevMax,
     edgeBars: prevEdgeBars,
-    edgeDrawerSlots: prevDrawers,
     floatingGroups: prevFloatingGroups,
     rootGrid: prevRoot
   } = prev;
   const {
     maximizedGroupId: nextMax,
     edgeBars: nextEdgeBars,
-    edgeDrawerSlots: nextDrawers,
     floatingGroups: nextFloatingGroups,
     rootGrid: nextRoot
   } = next;
@@ -146,22 +142,6 @@ export function isStructuralLayoutChange(
     prevEdgeBars.right !== nextEdgeBars.right
   ) {
     return true;
-  }
-  if (prevDrawers !== nextDrawers) {
-    const slots = [
-      'left-top',
-      'left-bottom',
-      'right-top',
-      'right-bottom',
-      'bottom-left',
-      'bottom-right',
-    ] as const;
-    for (let i = 0; i < slots.length; i++) {
-      const s = slots[i];
-      if (Boolean(prevDrawers?.[s]) !== Boolean(nextDrawers?.[s])) {
-        return true;
-      }
-    }
   }
 
   const prevFloats = prevFloatingGroups || [];

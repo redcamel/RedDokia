@@ -20,14 +20,14 @@ import { hitTestDockTarget } from '../hitTester';
 import { prepareSashAxisSession } from '../sashResizeController';
 import type { GroupNode, RedDokiaLayoutSchema, RedDokiaLayoutState } from '../types';
 
-describe('Phase 9: Drawer Headerless Parity, Undo/Redo Group Options, Auto-Scroll, Multi-Tab Popout & Headless Core', () => {
-  it('allocates full 100% drawer height to the active view when a Slide-Over Drawer group has showHeader: false', () => {
+describe('Phase 9: Headerless Parity, Undo/Redo Group Options, Auto-Scroll, Multi-Tab Popout & Headless Core', () => {
+  it('allocates full 100% height to the active view when a group has showHeader: false', () => {
     const schema: RedDokiaLayoutSchema = {
       leftTopEdgeBar: {
-        id: 'grp_left_drawer',
+        id: 'grp_left',
         size: 260,
         showHeader: false,
-        children: ['v_drawer']
+        children: ['v_left']
       },
       contents: {
         id: 'grp_main',
@@ -43,21 +43,15 @@ describe('Phase 9: Drawer Headerless Parity, Undo/Redo Group Options, Auto-Scrol
       { top: 0, left: 0, width: 1000, height: 600 },
       undefined,
       null,
-      0,
-      undefined,
-      {
-        'left-top': true
-      }
+      0
     );
 
-    expect(solved.groupRects.grp_left_drawer.drawer).toBe(true);
-    expect(solved.groupRects.grp_left_drawer.collapsed).toBe(false);
-    expect(solved.groupRects.grp_left_drawer.height).toBe(600);
+    expect(solved.groupRects.grp_left.collapsed).toBe(false);
+    expect(solved.groupRects.grp_left.height).toBe(600);
 
-    expect(solved.viewRects.v_drawer.top).toBe(0);
-    expect(solved.viewRects.v_drawer.height).toBe(600);
-    expect(solved.viewRects.v_drawer.visible).toBe(true);
-    expect(solved.viewRects.v_drawer.drawer).toBe(true);
+    expect(solved.viewRects.v_left.top).toBe(0);
+    expect(solved.viewRects.v_left.height).toBe(600);
+    expect(solved.viewRects.v_left.visible).toBe(true);
 
     expect(solved.viewRects.v_main.top).toBe(TAB_HEADER_HEIGHT);
   });

@@ -191,15 +191,14 @@ export class SashResizeManager {
     e.preventDefault();
     e.stopPropagation();
 
-    const { rootGrid, edgeDrawerSlots } = this.#store.layoutState;
+    const { rootGrid } = this.#store.layoutState;
     const cloned = cloneLayoutTree(rootGrid);
     const session = prepareSashAxisSession(
       cloned,
       sash,
       geometry.nodeRects,
       0,
-      this.#store.getViewsRecord(),
-      edgeDrawerSlots
+      this.#store.getViewsRecord()
     );
     if (!session) return;
 
@@ -232,7 +231,7 @@ export class SashResizeManager {
     e.preventDefault();
     e.stopPropagation();
 
-    const { rootGrid, edgeDrawerSlots: drawers } = this.#store.layoutState;
+    const { rootGrid } = this.#store.layoutState;
     const { horizSash, vertSash } = corner;
     const { nodeRects } = geometry;
     const cloned = cloneLayoutTree(rootGrid);
@@ -242,16 +241,14 @@ export class SashResizeManager {
       horizSash,
       nodeRects,
       0,
-      viewsRec,
-      drawers
+      viewsRec
     );
     const sessionV = prepareSashAxisSession(
       cloned,
       vertSash,
       nodeRects,
       1,
-      viewsRec,
-      drawers
+      viewsRec
     );
     if (!sessionH || !sessionV) return;
 
@@ -347,15 +344,14 @@ export class SashResizeManager {
     const stepPx = shiftKey ? 48 : 16;
     const deltaPx = isPlus ? stepPx : -stepPx;
 
-    const { rootGrid, edgeDrawerSlots } = this.#store.layoutState;
+    const { rootGrid } = this.#store.layoutState;
     const cloned = cloneLayoutTree(rootGrid);
     const session = prepareSashAxisSession(
       cloned,
       sash,
       geometry.nodeRects,
       0,
-      this.#store.getViewsRecord(),
-      edgeDrawerSlots
+      this.#store.getViewsRecord()
     );
     if (!session) return;
     applySashAxisDelta(session, deltaPx);

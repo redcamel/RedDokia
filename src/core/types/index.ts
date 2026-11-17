@@ -194,12 +194,6 @@ export interface GroupNode {
   edgeBar?: boolean;
 
   /**
-   * Configures this edge group as a slide-over overlay drawer (`true` also enables `edgeBar`).
-   * @ko 이 외곽 그룹을 중앙 영역을 가리지 않는 슬라이드 오버 서랍(Drawer) 모드로 동작시킬지 여부 (`true` 시 `edgeBar`도 자동 활성화).
-   */
-  drawer?: boolean;
-
-  /**
    * Min/max dimension bounds and snap/fixed constraints for this group.
    * @ko 이 그룹에 적용되는 최소/최대 크기 및 스냅·고정 제약 조건.
    */
@@ -489,12 +483,6 @@ export interface RedDokiaEdgeBarSchema {
    * @ko 초기 렌더링 시 에지바 레일로 접힌 상태로 시작할지 여부.
    */
   collapsed?: boolean;
-
-  /**
-   * Configures this EdgeBar slot as a slide-over overlay drawer.
-   * @ko 이 에지바 슬롯을 중앙 영역을 밀어내지 않는 슬라이드 오버 서랍(Drawer) 모드로 동작시킬지 여부.
-   */
-  drawer?: boolean;
 
   /**
    * Whether to display the group header bar (`true` by default).
@@ -878,8 +866,8 @@ export type RedDokiaLayoutSchema =
   | RedDokiaZoneLayoutShorthand;
 
 /**
- * Computed pixel bounding box and render metadata for a docked or slide-over group.
- * @ko 도킹 그리드 또는 슬라이드 오버 드로어 그룹의 계산된 픽셀 좌표 및 렌더링 메타데이터입니다.
+ * Computed pixel bounding box and render metadata for a docked group.
+ * @ko 도킹 그리드 그룹의 계산된 픽셀 좌표 및 렌더링 메타데이터입니다.
  */
 export interface GroupGeometry extends Rect {
   /**
@@ -887,12 +875,6 @@ export interface GroupGeometry extends Rect {
    * @ko 그룹이 현재 접혀서 그리드에서 숨겨진 상태인지 여부.
    */
   collapsed: boolean;
-
-  /**
-   * Whether this group is rendered as an overlay slide-over drawer rather than occupying grid space.
-   * @ko 이 그룹이 그리드 공간을 차지하지 않는 슬라이드 오버(Slide-Over) 드로어 오버레이로 렌더링되는지 여부.
-   */
-  drawer?: boolean;
 
   /**
    * Reference to the underlying normalized `GroupNode` in the layout tree.
@@ -923,12 +905,6 @@ export interface ViewGeometry extends Rect {
    * @ko 이 뷰가 현재 그리드에서 분리된 플로팅 창 내부에 속해 있는지 여부.
    */
   floating?: boolean;
-
-  /**
-   * Whether this view is currently hosted inside a slide-over edge drawer.
-   * @ko 이 뷰가 현재 슬라이드 오버 드로어 패널 내부에 속해 있는지 여부.
-   */
-  drawer?: boolean;
 
   /**
    * Stacking order index when rendered inside a floating window layer.
@@ -1675,12 +1651,6 @@ export interface RedDokiaLayoutState {
   };
 
   /**
-   * Per-slot map indicating which `EdgeSlot` panels operate in Slide-Over Drawer mode.
-   * @ko 각 `EdgeSlot`이 슬라이드 오버(Slide-Over) 드로어 오버레이 모드로 동작하는지 나타내는 맵.
-   */
-  edgeDrawerSlots?: Partial<Record<EdgeSlot, boolean>>;
-
-  /**
    * Whether the bottom workbench status bar is visible.
    * @ko 워크벤치 최하단 상태 표시줄(StatusBar) 표시 여부.
    */
@@ -1748,12 +1718,6 @@ export interface RedDokiaSerializedSnapshot {
     left: boolean;
     right: boolean;
   };
-
-  /**
-   * Persisted Slide-Over Drawer mode flags per `EdgeSlot`.
-   * @ko `EdgeSlot`별 슬라이드 오버 드로어 모드 설정 상태.
-   */
-  edgeDrawerSlots?: Partial<Record<EdgeSlot, boolean>>;
 
   /**
    * Persisted bottom status bar visibility flag.
@@ -1874,11 +1838,9 @@ export interface RedDokiaLocaleStrings {
   overflowTabsTooltip: string;
   restoreGroupTooltip: string;
   collapsePanelTooltip: string;
-  drawerActiveTooltip: string;
   lockedGroupTooltip?: string;
   emptyContentsMessage: string;
   emptyContentsSubMessage?: string;
-  drawerResizeTooltip?: string;
   sashResizeTooltip?: string;
   cornerSashResizeTooltip?: string;
 
@@ -1902,8 +1864,6 @@ export interface RedDokiaLocaleStrings {
   maximizeRestoreGroup: string;
   lockGroup?: string;
   unlockGroup?: string;
-  switchToDrawerMode?: string;
-  switchToDockedMode?: string;
 
   // Floating & Pop-out
   dockBackToMainWindow: string;
@@ -2128,18 +2088,6 @@ export interface RedDokiaController {
    * @ko 지정한 외곽 `EdgeSlot` 패널의 열림/닫힘 상태를 토글합니다.
    */
   toggleEdgeSlot: (slot: EdgeSlot) => void;
-
-  /**
-   * Switches an `EdgeSlot` between pinned grid docking and Slide-Over Drawer overlay mode.
-   * @ko 지정한 `EdgeSlot`의 동작 모드를 그리드 고정 도킹과 슬라이드 오버(Slide-Over) 드로어 모드 사이에서 전환합니다.
-   */
-  toggleEdgeSlotDrawer: (slot: EdgeSlot) => void;
-
-  /**
-   * Returns `true` if the specified `EdgeSlot` is currently configured as a Slide-Over Drawer.
-   * @ko 지정한 `EdgeSlot`이 현재 슬라이드 오버 드로어 모드로 설정되어 있는지 여부를 반환합니다.
-   */
-  isEdgeSlotDrawer: (slot: EdgeSlot) => boolean;
 
   /**
    * Toggles collapse/expand of the entire left sidebar tool column.

@@ -1,5 +1,4 @@
 import type {
-  EdgeSlot,
   GroupGeometry,
   LayoutNode,
   Rect,
@@ -83,8 +82,8 @@ function setOrMutateRect(
 }
 
 /**
- * Solves pixel-exact layout geometry for all split nodes, groups, views, sashes, drawers, and floating windows.
- * @ko 모든 분할 노드, 그룹, 뷰, 새시, 드로어 및 플로팅 창의 픽셀 단위 기하 좌표를 계산합니다.
+ * Solves pixel-exact layout geometry for all split nodes, groups, views, sashes, and floating windows.
+ * @ko 모든 분할 노드, 그룹, 뷰, 새시 및 플로팅 창의 픽셀 단위 기하 좌표를 계산합니다.
  *
  * @remarks
  * Mutates `targetBuffer` in place when provided and writes intermediate child ratios into static TypedArray scratch buffers to prevent per-frame heap allocations on 120fps resize hot paths.
@@ -103,11 +102,9 @@ function setOrMutateRect(
  * @ko @param islandGap - 아일랜드 그룹 간 시각적 간격 (px, 밀착 경계일 경우 `0`).
  * @param floatingGroups - Optional list of floating window groups to project into `viewRects`.
  * @ko @param floatingGroups - `viewRects`에 투영할 플로팅 창 그룹 목록.
- * @param edgeDrawerSlots - Optional map indicating which edge slots behave as overlay drawers.
- * @ko @param edgeDrawerSlots - 오버레이 드로어로 동작하는 가장자리 슬롯 표시 맵.
  * @param viewsMap - Optional view specification map used to enforce active view min/max constraints.
  * @ko @param viewsMap - 활성 뷰의 최소/최대 크기 제약을 반영하기 위한 뷰 명세 맵.
- * @returns Solved pixel geometry snapshot (`targetBuffer` when supplied).
+ * @returns Solved pixel geometry snapshot (`targetBuffer` 제공 시 동일 참조 반환).
  * @ko @returns 계산된 픽셀 기하 좌표 결과 (`targetBuffer` 제공 시 동일 참조 반환).
  */
 export function solveLayoutGeometry(
@@ -117,7 +114,6 @@ export function solveLayoutGeometry(
   maximizedGroupId?: string | null,
   islandGap = 0,
   floatingGroups?: RedDokiaFloatingGroup[],
-  edgeDrawerSlots?: Partial<Record<EdgeSlot, boolean>>,
   viewsMap?: Record<string, RedDokiaViewSchema>
 ): SolvedGeometry {
   const reuseInPlace = Boolean(targetBuffer);
@@ -143,13 +139,11 @@ export function solveLayoutGeometry(
     for (const viewId in viewRects) {
       viewRects[viewId].visible = false;
       viewRects[viewId].floating = false;
-      viewRects[viewId].drawer = false;
       viewRects[viewId].zOrder = 0;
     }
     for (const groupId in groupRects) {
       const g = groupRects[groupId];
       g.collapsed = true;
-      g.drawer = false;
       g.top = 0;
       g.left = 0;
       g.width = 0;
@@ -207,7 +201,6 @@ export function solveLayoutGeometry(
         existingView.groupId = fgId;
         existingView.visible = isVisible;
         existingView.floating = true;
-        existingView.drawer = false;
         existingView.zOrder = zOrder || i + 1;
       } else {
         viewRects[activeViewId] = {
@@ -218,7 +211,6 @@ export function solveLayoutGeometry(
           groupId: fgId,
           visible: isVisible,
           floating: true,
-          drawer: false,
           zOrder: zOrder || i + 1
         };
       }
@@ -256,7 +248,6 @@ export function solveLayoutGeometry(
           existingGroup.width = gWidth;
           existingGroup.height = gHeight;
           existingGroup.collapsed = isCollapsed;
-          existingGroup.drawer = false;
           existingGroup.node = node;
         } else {
           groupRects[nodeId] = {
@@ -265,7 +256,6 @@ export function solveLayoutGeometry(
             width: gWidth,
             height: gHeight,
             collapsed: isCollapsed,
-            drawer: false,
             node
           };
         }
@@ -285,7 +275,6 @@ export function solveLayoutGeometry(
             existingView.groupId = nodeId;
             existingView.visible = true;
             existingView.floating = false;
-            existingView.drawer = false;
             existingView.zOrder = 0;
           } else {
             viewRects[activeViewId] = {
@@ -296,7 +285,6 @@ export function solveLayoutGeometry(
               groupId: nodeId,
               visible: true,
               floating: false,
-              drawer: false,
               zOrder: 0
             };
           }
@@ -348,11 +336,9 @@ export function solveLayoutGeometry(
         showHeader
       } = node;
       const isProtectedContents = Boolean(isContentsRootGroup);
-      const isDrawerSlot = Boolean(edgeSlot && edgeDrawerSlots?.[edgeSlot]);
       const isCollapsed =
         !isProtectedContents &&
-        (isDrawerSlot ||
-          Boolean(nodeCollapsed) ||
+        (Boolean(nodeCollapsed) ||
           Boolean(edgeSlot && views.length === 0) ||
           width <= 1 ||
           height <= 1);
@@ -371,7 +357,6 @@ export function solveLayoutGeometry(
         existingGroup.width = gWidth;
         existingGroup.height = gHeight;
         existingGroup.collapsed = isCollapsed;
-        existingGroup.drawer = false;
         existingGroup.node = node;
       } else {
         const gGeom: GroupGeometry = {
@@ -380,7 +365,6 @@ export function solveLayoutGeometry(
           width: gWidth,
           height: gHeight,
           collapsed: isCollapsed,
-          drawer: false,
           node
         };
         groupRects[nodeId] = gGeom;
@@ -405,7 +389,6 @@ export function solveLayoutGeometry(
           existingView.groupId = nodeId;
           existingView.visible = true;
           existingView.floating = false;
-          existingView.drawer = false;
           existingView.zOrder = 0;
         } else {
           const vGeom: ViewGeometry = {
@@ -416,7 +399,6 @@ export function solveLayoutGeometry(
             groupId: nodeId,
             visible: true,
             floating: false,
-            drawer: false,
             zOrder: 0
           };
           viewRects[activeViewId] = vGeom;
@@ -442,7 +424,7 @@ export function solveLayoutGeometry(
     for (let i = 0; i < childCount; i++) {
       const c = children[i];
       const slot = baseOffset + i;
-      const collapsed = isSubtreeCollapsed(c, edgeDrawerSlots);
+      const collapsed = isSubtreeCollapsed(c);
       _scratchCollapsedFlags[slot] = collapsed ? 1 : 0;
       if (!collapsed) {
         activeCount++;
@@ -487,8 +469,7 @@ export function solveLayoutGeometry(
       const rawMin = getEffectiveMinSize(
         child,
         node.orientation,
-        viewsMap,
-        edgeDrawerSlots
+        viewsMap
       );
       const minPx = rawMin < equalShare ? rawMin : equalShare;
       const rawMax = Math.min(
@@ -496,8 +477,7 @@ export function solveLayoutGeometry(
         getEffectiveMaxSize(
           child,
           node.orientation,
-          viewsMap,
-          edgeDrawerSlots
+          viewsMap
         )
       );
       const maxPx = rawMax > minPx ? rawMax : minPx;
@@ -801,169 +781,6 @@ export function solveLayoutGeometry(
 
   if (intersections.length > intersectionCount) {
     intersections.length = intersectionCount;
-  }
-
-  // Project unpinned edge-slot groups as overlay drawers anchored to container edges
-  if (rootNode && edgeDrawerSlots) {
-    let leftTopNode: LayoutNode | null = null;
-    let leftBottomEdgeBarNode: LayoutNode | null = null;
-    let rightTopNode: LayoutNode | null = null;
-    let rightBottomEdgeBarNode: LayoutNode | null = null;
-    let bottomLeftEdgeBarNode: LayoutNode | null = null;
-    let bottomRightEdgeBarNode: LayoutNode | null = null;
-
-    function collectActiveDrawers(node: LayoutNode): void {
-      if (node.type === 'group') {
-        const slot = node.edgeSlot;
-        if (slot && edgeDrawerSlots?.[slot] && !node.collapsed && node.views.length > 0) {
-          if (slot === 'left-top') leftTopNode = node;
-          else if (slot === 'left-bottom') leftBottomEdgeBarNode = node;
-          else if (slot === 'right-top') rightTopNode = node;
-          else if (slot === 'right-bottom') rightBottomEdgeBarNode = node;
-          else if (slot === 'bottom-left') bottomLeftEdgeBarNode = node;
-          else if (slot === 'bottom-right') bottomRightEdgeBarNode = node;
-        }
-        return;
-      }
-      for (let i = 0; i < node.children.length; i++) {
-        collectActiveDrawers(node.children[i]);
-      }
-    }
-    collectActiveDrawers(rootNode);
-
-    const availH = Math.max(0, cHeight - gapInset * 2);
-    const availW = Math.max(0, cWidth - gapInset * 2);
-    const bothLeft = Boolean(leftTopNode && leftBottomEdgeBarNode);
-    const bothRight = Boolean(rightTopNode && rightBottomEdgeBarNode);
-    const bothBottom = Boolean(bottomLeftEdgeBarNode && bottomRightEdgeBarNode);
-
-    function applyDrawerProjection(
-      node: LayoutNode,
-      dTop: number,
-      dLeft: number,
-      dWidth: number,
-      dHeight: number
-    ): void {
-      if (node.type !== 'group') return;
-      const { id: nodeId, activeViewId, showHeader } = node;
-      const existingGroup = groupRects[nodeId];
-      if (existingGroup) {
-        existingGroup.top = dTop;
-        existingGroup.left = dLeft;
-        existingGroup.width = dWidth;
-        existingGroup.height = dHeight;
-        existingGroup.collapsed = false;
-        existingGroup.drawer = true;
-        existingGroup.node = node;
-      } else {
-        groupRects[nodeId] = {
-          top: dTop,
-          left: dLeft,
-          width: dWidth,
-          height: dHeight,
-          collapsed: false,
-          drawer: true,
-          node
-        };
-      }
-
-      if (activeViewId) {
-        const borderOffset = gapInset > 0 ? 1 : 0;
-        const headerH = showHeader === false ? 0 : TAB_HEADER_HEIGHT;
-        const vTop = dTop + headerH + (headerH === 0 ? borderOffset : 0);
-        const vLeft = dLeft + borderOffset;
-        const vWidth = dWidth > borderOffset * 2 ? dWidth - borderOffset * 2 : 0;
-        const vHeight =
-          dHeight > headerH + borderOffset * (headerH === 0 ? 2 : 1)
-            ? dHeight - headerH - borderOffset * (headerH === 0 ? 2 : 1)
-            : 0;
-        const existingView = reuseInPlace ? viewRects[activeViewId] : undefined;
-        if (existingView) {
-          existingView.top = vTop;
-          existingView.left = vLeft;
-          existingView.width = vWidth;
-          existingView.height = vHeight;
-          existingView.groupId = nodeId;
-          existingView.visible = true;
-          existingView.floating = false;
-          existingView.drawer = true;
-          existingView.zOrder = 0;
-        } else {
-          viewRects[activeViewId] = {
-            top: vTop,
-            left: vLeft,
-            width: vWidth,
-            height: vHeight,
-            groupId: nodeId,
-            visible: true,
-            floating: false,
-            drawer: true,
-            zOrder: 0
-          };
-        }
-      }
-    }
-
-    if (leftTopNode || leftBottomEdgeBarNode) {
-      const lt = leftTopNode as LayoutNode | null;
-      const lb = leftBottomEdgeBarNode as LayoutNode | null;
-      const maxW = Math.max(180, cWidth - 80);
-      if (bothLeft && lt && lb) {
-        const w1 = Math.max(180, Math.min(lt.size || lt.cachedSize || 260, maxW)) - gapInset * 2;
-        const w2 = Math.max(180, Math.min(lb.size || lb.cachedSize || 260, maxW)) - gapInset * 2;
-        const sharedW = Math.max(w1, w2);
-        const topH = Math.max(100, Math.round(availH * 0.5) - gapInset);
-        const botH = Math.max(100, availH - topH - gapInset);
-        applyDrawerProjection(lt, cTop + gapInset, cLeft + gapInset, sharedW, topH);
-        applyDrawerProjection(lb, cTop + gapInset + topH + gapInset, cLeft + gapInset, sharedW, botH);
-      } else {
-        const single = (lt || lb)!;
-        const dW = Math.max(180, Math.min(single.size || single.cachedSize || 260, maxW)) - gapInset * 2;
-        applyDrawerProjection(single, cTop + gapInset, cLeft + gapInset, dW, availH);
-      }
-    }
-
-    if (rightTopNode || rightBottomEdgeBarNode) {
-      const rt = rightTopNode as LayoutNode | null;
-      const rb = rightBottomEdgeBarNode as LayoutNode | null;
-      const maxW = Math.max(180, cWidth - 80);
-      if (bothRight && rt && rb) {
-        const w1 = Math.max(180, Math.min(rt.size || rt.cachedSize || 280, maxW)) - gapInset * 2;
-        const w2 = Math.max(180, Math.min(rb.size || rb.cachedSize || 280, maxW)) - gapInset * 2;
-        const sharedW = Math.max(w1, w2);
-        const dLeft = cLeft + cWidth - sharedW - gapInset;
-        const topH = Math.max(100, Math.round(availH * 0.5) - gapInset);
-        const botH = Math.max(100, availH - topH - gapInset);
-        applyDrawerProjection(rt, cTop + gapInset, dLeft, sharedW, topH);
-        applyDrawerProjection(rb, cTop + gapInset + topH + gapInset, dLeft, sharedW, botH);
-      } else {
-        const single = (rt || rb)!;
-        const dW = Math.max(180, Math.min(single.size || single.cachedSize || 280, maxW)) - gapInset * 2;
-        const dLeft = cLeft + cWidth - dW - gapInset;
-        applyDrawerProjection(single, cTop + gapInset, dLeft, dW, availH);
-      }
-    }
-
-    if (bottomLeftEdgeBarNode || bottomRightEdgeBarNode) {
-      const bl = bottomLeftEdgeBarNode as LayoutNode | null;
-      const br = bottomRightEdgeBarNode as LayoutNode | null;
-      const maxH = Math.max(140, cHeight - 80);
-      if (bothBottom && bl && br) {
-        const h1 = Math.max(140, Math.min(bl.size || bl.cachedSize || 220, maxH)) - gapInset * 2;
-        const h2 = Math.max(140, Math.min(br.size || br.cachedSize || 220, maxH)) - gapInset * 2;
-        const sharedH = Math.max(h1, h2);
-        const dTop = cTop + cHeight - sharedH - gapInset;
-        const leftW = Math.max(120, Math.round(availW * 0.5) - gapInset);
-        const rightW = Math.max(120, availW - leftW - gapInset);
-        applyDrawerProjection(bl, dTop, cLeft + gapInset, leftW, sharedH);
-        applyDrawerProjection(br, dTop, cLeft + gapInset + leftW + gapInset, rightW, sharedH);
-      } else {
-        const single = (bl || br)!;
-        const dH = Math.max(140, Math.min(single.size || single.cachedSize || 220, maxH)) - gapInset * 2;
-        const dTop = cTop + cHeight - dH - gapInset;
-        applyDrawerProjection(single, dTop, cLeft + gapInset, availW, dH);
-      }
-    }
   }
 
   projectFloatingGroups();

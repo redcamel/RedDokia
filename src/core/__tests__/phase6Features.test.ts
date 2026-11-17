@@ -153,7 +153,6 @@ describe('Phase 6 Ultra-Deep Ergonomics & Precision', () => {
         statusBarVisible: true,
         activeGroupId: 'grp_center_doc',
         maximizedGroupId: null,
-        edgeDrawerSlots: {},
         rootGrid: root,
         floatingGroups: []
       };

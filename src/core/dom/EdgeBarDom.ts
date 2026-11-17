@@ -34,7 +34,7 @@ export class EdgeBarDom {
   public sync(anchorBefore?: Node | null): void {
     this.#clearIconCleanups();
     const isLeft = this.#side === 'left';
-    const { edgeBars, edgeDrawerSlots } = this.#store.layoutState;
+    const { edgeBars } = this.#store.layoutState;
     const showSide = isLeft ? edgeBars.left : edgeBars.right;
 
     const {
@@ -51,21 +51,18 @@ export class EdgeBarDom {
     const rawTopGroup = isLeft ? leftTopEdgeBar : rightTopEdgeBar;
     const rawBottomGroup = isLeft ? leftBottomEdgeBar : rightBottomEdgeBar;
     const rawCornerGroup = isLeft ? bottomLeftEdgeBar : bottomRightEdgeBar;
-    const isTopDrawer = Boolean(edgeDrawerSlots?.[topSlot]);
-    const isBottomDrawer = Boolean(edgeDrawerSlots?.[bottomSlot]);
-    const isCornerDrawer = Boolean(edgeDrawerSlots?.[cornerSlot]);
 
     // When the side EdgeBar is enabled (JetBrains / VS Code style), keep the rail persistently visible
     // whether expanded or collapsed so clicking icons toggles the tool window without layout shift.
-    // When disabled (pure grid mode), only surface a slot if it is collapsed (e.g. via snap: true) or a drawer.
+    // When disabled (pure grid mode), only surface a slot if it is collapsed (e.g. via snap: true).
     const topGroup =
-      showSide || isTopDrawer || rawTopGroup?.collapsed ? rawTopGroup : null;
+      showSide || rawTopGroup?.collapsed ? rawTopGroup : null;
     const bottomGroup =
-      showSide || isBottomDrawer || rawBottomGroup?.collapsed
+      showSide || rawBottomGroup?.collapsed
         ? rawBottomGroup
         : null;
     const cornerGroup =
-      showSide || isCornerDrawer || rawCornerGroup?.collapsed
+      showSide || rawCornerGroup?.collapsed
         ? rawCornerGroup
         : null;
 
@@ -126,9 +123,6 @@ export class EdgeBarDom {
     bucket.setAttribute('data-edge-slot', slot);
 
     const viewsMap = this.#store.getViewsMap();
-    const isDrawerSlot = Boolean(
-      this.#store.layoutState.edgeDrawerSlots?.[slot]
-    );
 
     if (groupNode && groupNode.views.length > 0) {
       const { id: groupId, views, collapsed, activeViewId } = groupNode;
@@ -147,8 +141,8 @@ export class EdgeBarDom {
         btn.setAttribute('data-edge-view-id', vid);
         btn.className = `rd-edgebar__btn${
           isActive ? ' rd-edgebar__btn--active' : ''
-        }${isDrawerSlot ? ' rd-edgebar__btn--drawer' : ''}`;
-        btn.title = `${title || vid}${isDrawerSlot ? ' (Drawer)' : ''}`;
+        }`;
+        btn.title = title || vid;
 
         if (isActive) {
           const ind = document.createElement('span');
@@ -156,12 +150,8 @@ export class EdgeBarDom {
             isLeft
               ? 'rd-edgebar__indicator--left'
               : 'rd-edgebar__indicator--right'
-          }${isDrawerSlot ? ' rd-edgebar__indicator--drawer' : ''}`;
+          }`;
           btn.appendChild(ind);
-        } else if (isDrawerSlot) {
-          const dot = document.createElement('span');
-          dot.className = 'rd-edgebar__drawer-dot';
-          btn.appendChild(dot);
         }
 
         const iconCleanup = renderIconIntoDom(

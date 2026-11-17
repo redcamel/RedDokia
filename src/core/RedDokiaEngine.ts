@@ -25,7 +25,6 @@ import {
 } from './dom/domUtils';
 import { ensureRedDokiaStyles } from './styles/ensureRedDokiaStyles';
 import { DockDragManager } from './interactions/DockDragManager';
-import { DrawerResizeManager } from './interactions/DrawerResizeManager';
 import { FloatingWindowManager } from './interactions/FloatingWindowManager';
 import { SashResizeManager } from './interactions/SashResizeManager';
 import { ShortcutManager } from './interactions/ShortcutManager';
@@ -99,7 +98,6 @@ export class RedDokia implements RedDokiaInstance {
   #bridge?: RedDokiaAdapterBridge;
 
   #sashManager: SashResizeManager;
-  #drawerResizeManager: DrawerResizeManager;
   #floatingManager: FloatingWindowManager;
   #dragManager: DockDragManager;
   #shortcutManager: ShortcutManager;
@@ -199,7 +197,6 @@ export class RedDokia implements RedDokiaInstance {
 
     // Initialize interaction managers
     this.#sashManager = new SashResizeManager(this.#store);
-    this.#drawerResizeManager = new DrawerResizeManager(this.#store);
     this.#floatingManager = new FloatingWindowManager(this.#store);
     this.#dragManager = new DockDragManager(
       this.#store,
@@ -243,7 +240,6 @@ export class RedDokia implements RedDokiaInstance {
       this.#store,
       this.#gridElement,
       this.#dragManager,
-      this.#drawerResizeManager,
       getOrCreateHost,
       customIconBridge,
       mountDynamicComponent
@@ -662,7 +658,6 @@ export class RedDokia implements RedDokiaInstance {
     this.#shortcutManager.destroy();
     this.#dragManager.destroy();
     this.#floatingManager.destroy();
-    this.#drawerResizeManager.destroy();
     this.#sashManager.destroy();
 
     this.#popoutWindowDom.destroy();

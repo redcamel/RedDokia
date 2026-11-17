@@ -15,13 +15,10 @@ export const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
   overflowTabsTooltip: '열려 있는 전체 탭 목록 보기',
   restoreGroupTooltip: '그룹 크기 복원 (Restore Group)',
   collapsePanelTooltip: '패널 접기',
-  drawerActiveTooltip:
-    '현재 Slide-Over 드로어 모드 (클릭하여 그리드 고정 도킹으로 전환)',
   lockedGroupTooltip: '외부 탭 드롭 잠금 활성화됨 (Locked Group)',
   emptyContentsMessage: '열려 있는 탭이 없습니다',
   emptyContentsSubMessage:
     '탭을 이곳으로 드래그하거나, renderEmptyContents 옵션으로 이 화면을 자유롭게 커스텀하세요.',
-  drawerResizeTooltip: '드래그하여 Slide-Over 드로어 크기 조절 (120fps Direct-DOM)',
   sashResizeTooltip:
     '드래그 또는 포커스 후 방향키(←/→/↑/↓)로 크기 조절 · 더블클릭/Enter로 균등 분할',
   cornerSashResizeTooltip:
@@ -47,8 +44,6 @@ export const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
   maximizeRestoreGroup: '그룹 최대화 / 복원',
   lockGroup: '그룹 잠금 (Lock Group)',
   unlockGroup: '그룹 잠금 해제 (Unlock Group)',
-  switchToDrawerMode: 'Slide-Over 드로어 모드로 전환',
-  switchToDockedMode: '그리드 고정 도킹 모드로 전환',
 
   // Floating & Pop-out
   dockBackToMainWindow: 'Dock Back to Main Window',
@@ -90,13 +85,10 @@ export const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
   overflowTabsTooltip: 'Show all open tabs',
   restoreGroupTooltip: 'Restore Group',
   collapsePanelTooltip: 'Collapse Panel',
-  drawerActiveTooltip:
-    'Slide-Over Drawer Mode (Click to switch to Grid Dock)',
   lockedGroupTooltip: 'External tab drop locked (Locked Group)',
   emptyContentsMessage: 'No open tabs',
   emptyContentsSubMessage:
     'Drag a tab here, or customize this screen using the renderEmptyContents option.',
-  drawerResizeTooltip: 'Drag to resize Slide-Over Drawer (120fps Direct-DOM)',
   sashResizeTooltip:
     'Drag or use Arrow keys (←/→/↑/↓) when focused to resize · Double-click/Enter to equalize',
   cornerSashResizeTooltip:
@@ -122,8 +114,6 @@ export const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
   maximizeRestoreGroup: 'Maximize / Restore Group',
   lockGroup: 'Lock Group',
   unlockGroup: 'Unlock Group',
-  switchToDrawerMode: 'Switch to Slide-Over Drawer Mode',
-  switchToDockedMode: 'Switch to Pinned Grid Dock Mode',
 
   // Floating & Pop-out
   dockBackToMainWindow: 'Dock Back to Main Window',

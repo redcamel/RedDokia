@@ -40,9 +40,6 @@
   --rd-shadow-group-active:
     0 6px 18px rgba(0, 0, 0, 0.32),
     0 0 0 1px color-mix(in srgb, var(--rd-accent) 36%, transparent);
-  --rd-shadow-drawer:
-    0 22px 48px rgba(0, 0, 0, 0.56),
-    0 0 0 1px rgba(0, 0, 0, 0.32);
   --rd-shadow-floating:
     0 24px 52px rgba(0, 0, 0, 0.58),
     0 0 0 1px color-mix(in srgb, var(--rd-accent-teal) 32%, transparent);
@@ -85,9 +82,6 @@
   --rd-shadow-group-active:
     0 4px 14px rgba(37, 99, 235, 0.12),
     0 0 0 1px color-mix(in srgb, var(--rd-accent) 32%, transparent);
-  --rd-shadow-drawer:
-    0 18px 40px rgba(15, 23, 42, 0.18),
-    0 4px 12px rgba(15, 23, 42, 0.08);
   --rd-shadow-floating:
     0 20px 44px rgba(15, 23, 42, 0.2),
     0 0 0 1px color-mix(in srgb, var(--rd-accent-teal) 38%, transparent);

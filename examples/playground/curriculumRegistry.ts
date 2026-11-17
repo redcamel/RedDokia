@@ -439,42 +439,11 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     keywords: ['topbar', 'statusbar', 'shell', 'chrome', '상단바', '상태바'],
   },
   {
-    id: 'slide-over-drawers',
-    category: 'tutorial',
-    folderPath: 'examples/tutorial/slide-over-drawers',
-    trackId: 'track2',
-    stepBadge: 'STEP 08',
-    shortTitle: 'Slide-Over Overlay Drawers',
-    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
-    title: {
-      ko: '오버레이 서랍(Slide-Over Drawer) — drawer: true & toggleEdgeSlotDrawer',
-      en: 'Slide-Over Overlay Drawers — drawer: true & toggleEdgeSlotDrawer',
-    },
-    summary: {
-      ko: 'drawer: true — 중앙 에디터 폭을 줄이지 않고 워크스페이스 위로 부드럽게 덮는 오버레이 서랍(Slide-Over Drawer)으로 동작합니다.\ntoggleEdgeSlot()으로 서랍을 열고 닫거나, toggleEdgeSlotDrawer()로 고정 그리드 도킹과 서랍 모드를 실시간 전환합니다.',
-      en: 'drawer: true — Opens the tool window as a slide-over overlay drawer without shrinking the center editor width.\nUse toggleEdgeSlot() to open/close the drawer, or toggleEdgeSlotDrawer() to switch between Pinned Grid and Drawer modes at runtime.',
-    },
-    apiTags: [
-      'drawer: true',
-      'toggleEdgeSlot()',
-      'toggleEdgeSlotDrawer()',
-    ],
-    keywords: [
-      'drawer',
-      'slide-over',
-      'overlay',
-      'toggleedgeslotdrawer',
-      '드로어',
-      '서랍',
-      '오버레이',
-    ],
-  },
-  {
     id: 'presets-and-commands',
     category: 'tutorial',
     folderPath: 'examples/tutorial/presets-and-commands',
     trackId: 'track2',
-    stepBadge: 'STEP 09',
+    stepBadge: 'STEP 08',
     shortTitle: 'Runtime Layout Switching (setLayout)',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {

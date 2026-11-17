@@ -79,7 +79,6 @@
   border-right-color: color-mix(in srgb, var(--rd-border) 70%, transparent);
 }
 
-.rd-group.drawer-overlay .rd-tab.active,
 .rd-floating-window .rd-tab.active,
 .rd-popout__header .rd-tab.active {
   border-top-color: var(--rd-accent-teal);
@@ -101,7 +100,6 @@
   color: var(--rd-accent);
 }
 
-.rd-group.drawer-overlay .rd-tab.active .rd-tab__icon,
 .rd-floating-window .rd-tab.active .rd-tab__icon,
 .rd-popout__header .rd-tab.active .rd-tab__icon {
   color: var(--rd-accent-teal);
@@ -421,22 +419,6 @@ body[data-reddokia-dragging='true'] canvas {
   z-index: 15;
 }
 
-.rd-group.drawer-overlay {
-  background-color: var(--rd-panel-bg);
-  border: 1px solid color-mix(in srgb, var(--rd-accent-teal) 62%, var(--rd-border));
-  border-radius: var(--rd-island-radius);
-  box-shadow: var(--rd-shadow-drawer);
-}
-
-.rd-group.drawer-overlay.focused {
-  border-color: var(--rd-accent-teal);
-}
-
-.rd-group.drawer-overlay.focused::after {
-  border-color: color-mix(in srgb, var(--rd-accent-teal) 82%, var(--rd-border));
-  z-index: 30;
-}
-
 .rd-group-header {
   height: var(--rd-tabbar-height, 40px);
   border-bottom: 1px solid var(--rd-border);
@@ -536,11 +518,6 @@ body[data-reddokia-dragging='true'] canvas {
 .rd-group.edgebar-group .rd-tab.edgebar-single .rd-view-svg-icon {
   opacity: 1;
   color: var(--rd-accent);
-}
-
-.rd-group.edgebar-group.drawer-overlay .rd-tab.edgebar-single .rd-tab__icon,
-.rd-group.edgebar-group.drawer-overlay .rd-tab.edgebar-single .rd-view-svg-icon {
-  color: var(--rd-accent-teal);
 }
 
 .rd-tab-pin-svg {
@@ -671,35 +648,6 @@ body[data-reddokia-dragging='true'] canvas {
   height: 32px;
   color: var(--rd-accent);
   opacity: 0.85;
-}
-
-.rd-drawer-resize-handle {
-  position: absolute;
-  z-index: 40;
-}
-
-.rd-drawer-resize-handle.left {
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 8px;
-  cursor: col-resize;
-}
-
-.rd-drawer-resize-handle.right {
-  top: 0;
-  left: 0;
-  bottom: 0;
-  width: 8px;
-  cursor: col-resize;
-}
-
-.rd-drawer-resize-handle.bottom {
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 8px;
-  cursor: row-resize;
 }
 
 .rd-view-host {

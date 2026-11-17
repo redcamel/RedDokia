@@ -3,7 +3,6 @@ import {
   compileLayoutSchema,
   openViewInDocumentGroupInTree
 } from '../treeOps';
-import { solveLayoutGeometry } from '../geometrySolver';
 import {
   createSerializedSnapshotJson,
   parseAndReconcileSnapshot
@@ -53,48 +52,11 @@ describe('& Phase-2 Features', () => {
     }
   });
 
-  it('projects Slide-Over Edge Drawer as an overlay while keeping ContentsStage width at 100% (0px grid push, )', () => {
-    const root = compileLayoutSchema(TEST_SCHEMA);
-    const viewport = { top: 0, left: 0, width: 1200, height: 800 };
-
-    const dockedGeo = solveLayoutGeometry(root, viewport, undefined, null, 0);
-    expect(dockedGeo.groupRects['group-left'].collapsed).toBe(false);
-    expect(dockedGeo.groupRects['group-left'].drawer).toBe(false);
-    expect(dockedGeo.groupRects['group-editor-1'].width).toBeLessThan(1200);
-
-    const drawerGeo = solveLayoutGeometry(
-      root,
-      viewport,
-      undefined,
-      null,
-      0,
-      undefined,
-      { 'left-top': true, 'right-top': true }
-    );
-
-    expect(drawerGeo.groupRects['group-editor-1'].width).toBe(1200);
-    expect(drawerGeo.groupRects['group-editor-1'].left).toBe(0);
-
-    expect(drawerGeo.groupRects['group-left'].collapsed).toBe(false);
-    expect(drawerGeo.groupRects['group-left'].drawer).toBe(true);
-    expect(drawerGeo.groupRects['group-left'].left).toBe(0);
-    expect(drawerGeo.groupRects['group-left'].width).toBe(250);
-    expect(drawerGeo.viewRects['explorer'].visible).toBe(true);
-    expect(drawerGeo.viewRects['explorer'].drawer).toBe(true);
-
-    expect(drawerGeo.groupRects['group-right'].collapsed).toBe(false);
-    expect(drawerGeo.groupRects['group-right'].drawer).toBe(true);
-    expect(drawerGeo.groupRects['group-right'].left).toBe(1200 - 250);
-    expect(drawerGeo.viewRects['inspector'].visible).toBe(true);
-    expect(drawerGeo.viewRects['inspector'].drawer).toBe(true);
-  });
-
-  it('preserves edgeDrawerSlots and preview/title metadata across snapshot serialization', () => {
+  it('preserves preview/title metadata across snapshot serialization', () => {
     const root = compileLayoutSchema(TEST_SCHEMA);
     const state: RedDokiaLayoutState = {
       themeId: 'dark',
       edgeBars: { left: true, right: true },
-      edgeDrawerSlots: { 'left-top': true },
       statusBarVisible: true,
       activeGroupId: 'group-editor-1',
       maximizedGroupId: null,
@@ -121,7 +83,6 @@ describe('& Phase-2 Features', () => {
     });
 
     expect(restored).not.toBeNull();
-    expect(restored?.edgeDrawerSlots).toEqual({ 'left-top': true });
     expect(restored?.runtimeViews?.['main.ts']?.title).toBe('Renamed.ts');
   });
 });

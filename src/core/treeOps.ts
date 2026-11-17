@@ -29,7 +29,6 @@ interface InternalGroupSchema extends RedDokiaGroupSchema {
   role?: GroupRole;
   edgeSlot?: EdgeSlot;
   edgeBar?: boolean;
-  drawer?: boolean;
   collapsed?: boolean;
   contentsStage?: boolean;
 }
@@ -580,8 +579,7 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
       isContentsRootGroup: isContentsRoot || undefined,
       emptyBehavior: isContentsRoot ? 'keep' : 'prune',
       edgeSlot: g.edgeSlot,
-      edgeBar: g.edgeBar || g.drawer || undefined,
-      drawer: g.drawer || undefined,
+      edgeBar: g.edgeBar || undefined,
       constraints: {
         minSize: g.minSize ?? (isContentsRoot ? 180 : 120),
         maxSize: g.maxSize,
@@ -733,21 +731,13 @@ export function cloneLayoutTree<T extends LayoutNode>(node: T): T {
  * Checks whether a layout node and its entire subtree occupy zero tiled grid space.
  * @ko 레이아웃 노드와 그 하위 서브트리 전체가 타일 그리드 공간을 차지하지 않는 접힘 상태인지 확인합니다.
  *
- * @remarks
- * Protected center-stage nodes never report as collapsed, whereas edge-slot groups configured as overlay drawers report collapsed to release tiled grid space.
- * @ko @remarks
- * 보호된 중앙 영역 노드는 절대 접힘으로 판정되지 않으며, 오버레이 드로어 모드로 동작하는 가장자리 슬롯 그룹은 타일 그리드 공간을 비우기 위해 접힘으로 간주됩니다.
- *
  * @param node - Layout node to inspect.
  * @ko @param node - 검사할 레이아웃 노드.
- * @param edgeDrawerSlots - Optional map of edge slots currently rendered as overlay drawers.
- * @ko @param edgeDrawerSlots - 현재 오버레이 드로어로 렌더링 중인 가장자리 슬롯 맵.
  * @returns `true` if the node contributes zero tiled span; otherwise `false`.
  * @ko @returns 노드가 타일 그리드에서 공간을 차지하지 않으면 `true`, 아니면 `false`.
  */
 export function isSubtreeCollapsed(
-  node: LayoutNode | null | undefined,
-  edgeDrawerSlots?: Partial<Record<EdgeSlot, boolean>>
+  node: LayoutNode | null | undefined
 ): boolean {
   if (!node) return true;
   if (node.type === 'split') {
@@ -755,12 +745,11 @@ export function isSubtreeCollapsed(
     if (node.collapsed) return true;
     const children = node.children;
     for (let i = 0; i < children.length; i++) {
-      if (!isSubtreeCollapsed(children[i], edgeDrawerSlots)) return false;
+      if (!isSubtreeCollapsed(children[i])) return false;
     }
     return true;
   }
   if (node.isContentsRootGroup) return false;
-  if (node.edgeSlot && edgeDrawerSlots?.[node.edgeSlot]) return true;
   if (node.collapsed) return true;
   return Boolean(node.edgeSlot && node.views.length === 0);
 }
@@ -775,16 +764,13 @@ export function isSubtreeCollapsed(
  * @ko @param parentOrientation - 최소 크기를 측정할 기준 축 방향.
  * @param viewsMap - Optional view registry used to inspect the active view's `minWidth`/`minHeight`.
  * @ko @param viewsMap - 활성 뷰의 `minWidth`/`minHeight` 제약을 조회할 선택적 뷰 명세 맵.
- * @param edgeDrawerSlots - Optional map of edge slots acting as overlay drawers.
- * @ko @param edgeDrawerSlots - 오버레이 드로어로 동작 중인 가장자리 슬롯 맵.
  * @returns Effective minimum size in pixels.
  * @ko @returns 계산된 유효 최소 크기 (px).
  */
 export function getEffectiveMinSize(
   node: LayoutNode,
   parentOrientation: 'horizontal' | 'vertical',
-  viewsMap?: Record<string, RedDokiaViewSchema>,
-  edgeDrawerSlots?: Partial<Record<EdgeSlot, boolean>>
+  viewsMap?: Record<string, RedDokiaViewSchema>
 ): number {
   const c = node.constraints;
   let explicitMin =
@@ -813,12 +799,11 @@ export function getEffectiveMinSize(
   const sameAxis = node.orientation === parentOrientation;
   for (let i = 0; i < children.length; i++) {
     const child = children[i];
-    if (isSubtreeCollapsed(child, edgeDrawerSlots)) continue;
+    if (isSubtreeCollapsed(child)) continue;
     const childMin = getEffectiveMinSize(
       child,
       parentOrientation,
-      viewsMap,
-      edgeDrawerSlots
+      viewsMap
     );
     if (sameAxis) {
       computed += childMin;
@@ -839,16 +824,13 @@ export function getEffectiveMinSize(
  * @ko @param parentOrientation - 최대 크기를 측정할 기준 축 방향.
  * @param viewsMap - Optional view registry used to inspect the active view's `maxWidth`/`maxHeight`.
  * @ko @param viewsMap - 활성 뷰의 `maxWidth`/`maxHeight` 제약을 조회할 선택적 뷰 명세 맵.
- * @param edgeDrawerSlots - Optional map of edge slots acting as overlay drawers.
- * @ko @param edgeDrawerSlots - 오버레이 드로어로 동작 중인 가장자리 슬롯 맵.
  * @returns Effective maximum size in pixels.
  * @ko @returns 계산된 유효 최대 크기 (px).
  */
 export function getEffectiveMaxSize(
   node: LayoutNode,
   parentOrientation: 'horizontal' | 'vertical',
-  viewsMap?: Record<string, RedDokiaViewSchema>,
-  edgeDrawerSlots?: Partial<Record<EdgeSlot, boolean>>
+  viewsMap?: Record<string, RedDokiaViewSchema>
 ): number {
   const c = node.constraints;
   let explicitMax =
@@ -872,8 +854,7 @@ export function getEffectiveMaxSize(
   const minFloor = getEffectiveMinSize(
     node,
     parentOrientation,
-    viewsMap,
-    edgeDrawerSlots
+    viewsMap
   );
   return explicitMax < minFloor ? minFloor : explicitMax;
 }
@@ -994,7 +975,6 @@ function promoteFirstContentsCandidate(
     if (
       (allowEdgeGroup || !node.edgeSlot) &&
       !node.edgeBar &&
-      !node.drawer &&
       !node.locked &&
       node.showHeader !== false &&
       !isOnlyNonClosable
@@ -1068,7 +1048,6 @@ export function normalizeTree(
     const isNormalUnlockedDocGroup =
       !node.edgeSlot &&
       !node.edgeBar &&
-      !node.drawer &&
       !node.locked &&
       node.showHeader !== false;
 
@@ -1798,7 +1777,7 @@ function removeViewFromTreeInPlace(node: LayoutNode, viewId: string): void {
         node.activeViewId = node.views[0] || null;
       }
       if (node.views.length === 0) {
-        if (!node.edgeBar && !node.drawer) {
+        if (!node.edgeBar) {
           node.emptyBehavior = 'prune';
         }
       }
@@ -1812,7 +1791,7 @@ function removeViewFromTreeInPlace(node: LayoutNode, viewId: string): void {
 
 function isEdgeBarBranch(node: LayoutNode): boolean {
   if (node.type === 'group') {
-    return Boolean(node.edgeBar || node.drawer);
+    return Boolean(node.edgeBar);
   }
   return (
     node.children.length > 0 &&
@@ -2423,7 +2402,7 @@ export function reorderGroupViewInTree(
           node.activeViewId = node.views[Math.min(idx, node.views.length - 1)] || null;
         }
         if (node.views.length === 0 && node.id !== targetGroupId) {
-          if (!node.edgeBar && !node.drawer) {
+          if (!node.edgeBar) {
             node.emptyBehavior = 'prune';
           }
         }
@@ -2756,7 +2735,7 @@ export function dockGroupToTargetInTree(
         extractedRole = node.role;
         node.views = [];
         node.activeViewId = null;
-        if (!node.edgeBar && !node.drawer) {
+        if (!node.edgeBar) {
           node.emptyBehavior = 'prune';
         }
       }
@@ -2882,7 +2861,7 @@ export function dockGroupToRootEdgeInTree(
         extractedRole = node.role;
         node.views = [];
         node.activeViewId = null;
-        if (!node.edgeBar && !node.drawer) {
+        if (!node.edgeBar) {
           node.emptyBehavior = 'prune';
         }
       }

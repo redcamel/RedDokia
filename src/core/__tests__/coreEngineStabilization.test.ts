@@ -101,54 +101,6 @@ describe('Stage 1: Single Core Engine Stabilization (C-01 ~ C-05)', () => {
     expect(store.dynamicRegisteredSpecs.size).toBe(0);
   });
 
-  it('[C-02] preserves rootGrid immutability during temporary drawerSizeOverrides in solveGeometry()', () => {
-    const store = new RedDokiaStore({
-      views: [
-        { id: 'explorer', title: 'Explorer', icon: 'FolderTree' },
-        { id: 'editor', title: 'Editor', icon: 'Code2' },
-      ],
-      layout: {
-        leftTopEdgeBar: {
-          id: 'grp_left',
-          drawer: true,
-          size: 260,
-          children: ['explorer'],
-          activeViewId: 'explorer',
-        },
-        contents: {
-          id: 'grp_center',
-          size: 740,
-          children: ['editor'],
-          activeViewId: 'editor',
-        },
-      },
-    });
-
-    const initialLeftGroup = store
-      .getAllGroups()
-      .find((g) => g.id === 'grp_left');
-    expect(initialLeftGroup?.size).toBe(260);
-
-    // Simulate active 120fps drawer resize override (note: dark theme islandGap=6 subtracts 6px from drawer width)
-    const baseGeom = store.solveGeometry();
-    const baseWidth = baseGeom.groupRects['grp_left'].width;
-
-    store.drawerSizeOverrides = { 'left-top': 420 };
-    const geomDuringDrag = store.solveGeometry();
-    expect(geomDuringDrag.groupRects['grp_left'].width).toBe(420 - 6);
-
-    // Verify that layoutState.rootGrid was NOT mutated in-place during solveGeometry()
-    const leftGroupInState = store
-      .getAllGroups()
-      .find((g) => g.id === 'grp_left');
-    expect(leftGroupInState?.size).toBe(260);
-
-    // Clear override -> geometry immediately reflects committed state
-    store.drawerSizeOverrides = {};
-    const geomAfterClear = store.solveGeometry();
-    expect(geomAfterClear.groupRects['grp_left'].width).toBe(baseWidth);
-  });
-
   it('[C-04] localizes all built-in locale strings and toasts cleanly in both ko and en locales with zero hardcoded Korean in English mode', () => {
     const store = new RedDokiaStore({
       locale: 'en',

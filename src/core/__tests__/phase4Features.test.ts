@@ -192,7 +192,6 @@ describe('Phase 4 Roadmap Features', () => {
         null,
         0,
         undefined,
-        undefined,
         viewsMap
       );
 

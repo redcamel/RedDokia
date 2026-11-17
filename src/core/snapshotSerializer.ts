@@ -135,7 +135,6 @@ export function createSerializedSnapshotJson(
     rootGrid,
     themeId,
     edgeBars,
-    edgeDrawerSlots,
     statusBarVisible,
     activeGroupId,
     floatingGroups,
@@ -161,7 +160,6 @@ export function createSerializedSnapshotJson(
     version: String(fallbackVersion),
     themeId,
     edgeBars,
-    edgeDrawerSlots,
     statusBarVisible,
     activeGroupId,
     rootGrid: serializedRoot,
@@ -273,7 +271,6 @@ export function parseAndReconcileSnapshot(
       floatingGroups: parsedFloatingGroups,
       themeId: parsedThemeId,
       edgeBars: parsedEdgeBars,
-      edgeDrawerSlots: parsedEdgeDrawerSlots,
       statusBarVisible: parsedStatusBarVisible,
       activeGroupId: parsedActiveGroupId
     } = parsed;
@@ -374,10 +371,6 @@ export function parseAndReconcileSnapshot(
             parsedEdgeBars?.right ?? existingState?.edgeBars?.right ?? true
           )
         },
-        edgeDrawerSlots:
-          parsedEdgeDrawerSlots && typeof parsedEdgeDrawerSlots === 'object'
-            ? { ...parsedEdgeDrawerSlots }
-            : existingState?.edgeDrawerSlots,
         statusBarVisible:
           typeof parsedStatusBarVisible === 'boolean'
             ? parsedStatusBarVisible
