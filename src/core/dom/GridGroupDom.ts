@@ -1,4 +1,7 @@
-import { createSvgIconElement } from '../icons/svgRegistry';
+import {
+  createSvgIconElement,
+  REDDOKIA_FAVICON_SVG,
+} from '../icons/svgRegistry';
 import { syncTabListScrollIndicators } from '../tabScrollErgonomics';
 import type {
   GroupGeometry,
@@ -743,8 +746,11 @@ export class GridGroupDom {
       } else {
         entry.emptyContentsEl.innerHTML = '';
         entry.emptyContentsEl.setAttribute('data-default-empty', 'true');
-        const boxSvg = createSvgIconElement('Box', 'rd-empty-contents-svg');
-        if (boxSvg) entry.emptyContentsEl.appendChild(boxSvg);
+        const brandSvg = createSvgIconElement(
+          REDDOKIA_FAVICON_SVG,
+          'rd-empty-contents-svg'
+        );
+        if (brandSvg) entry.emptyContentsEl.appendChild(brandSvg);
         const msg = document.createElement('div');
         msg.textContent = localeStrings.emptyContentsMessage;
         entry.emptyContentsEl.appendChild(msg);
