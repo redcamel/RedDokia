@@ -9,8 +9,8 @@ defineProps<RedDokiaViewRenderProps>();
     <h3>Dock Target</h3>
     <ul>
       <li>
-        Drag <code>Stateful Counter &amp; Input</code> here to verify
-        zero-unmount across splits
+        Drag <code>Stateful Counter</code> here to verify zero-unmount across
+        splits
       </li>
       <li>
         Or detach this right column into a floating window via

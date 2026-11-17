@@ -99,7 +99,7 @@ const renderEmptyContentsDom = (emptyContainer: HTMLElement) => {
   `;
 };
 
-const renderStep06TopBarRightDom = (
+const renderShellBarsTopBarRightDom = (
   slotEl: HTMLElement,
   controller: RedDokiaController
 ) => {
@@ -120,57 +120,52 @@ const renderStep06TopBarRightDom = (
   });
 };
 
-const renderStep06StatusBarRightDom = (slotEl: HTMLElement) => {
+const renderShellBarsStatusBarRightDom = (slotEl: HTMLElement) => {
   slotEl.innerHTML = `<span style="font-family: var(--rd-font-mono); font-size: 11.5px; color: var(--rd-accent-teal);">FPS: 120 · Branch: main</span>`;
 };
 
-const renderStep11TabDom = ({
-  viewSpec,
-  defaultTab,
-}: {
-  viewSpec?: RedDokiaViewSchema;
-  defaultTab: HTMLElement;
-}) => {
-  const wrap = document.createElement('span');
-  wrap.style.display = 'inline-flex';
-  wrap.style.alignItems = 'center';
-  wrap.style.gap = '6px';
-
-  const dot = document.createElement('span');
-  dot.style.width = '8px';
-  dot.style.height = '8px';
-  dot.style.borderRadius = '50%';
-  const status = viewSpec?.params?.status as string | undefined;
-  dot.style.background =
+const renderCustomTabDom = (
+  tabEl: HTMLElement,
+  {
+    viewId,
+    viewSpec,
+    close,
+  }: {
+    viewId: string;
+    viewSpec?: RedDokiaViewSchema;
+    close: () => void;
+  }
+) => {
+  const status = String(viewSpec?.params?.status ?? 'healthy');
+  const latency = String(viewSpec?.params?.latency ?? '');
+  const dotColor =
     status === 'critical'
       ? 'var(--rd-color-danger, #fb7185)'
       : status === 'warning'
         ? 'var(--rd-color-warning, #fbbf24)'
         : 'var(--rd-color-success, #34d399)';
 
-  wrap.appendChild(dot);
-  wrap.appendChild(defaultTab);
-
-  const latency = viewSpec?.params?.latency as string | undefined;
-  if (latency) {
-    const badge = document.createElement('span');
-    badge.textContent = latency;
-    badge.style.padding = '1px 6px';
-    badge.style.borderRadius = '5px';
-    badge.style.border = '1px solid var(--rd-border)';
-    badge.style.fontFamily = 'var(--rd-font-mono)';
-    badge.style.fontSize = '11px';
-    wrap.appendChild(badge);
-  }
-  return wrap;
+  tabEl.innerHTML = `
+    <span style="width:8px;height:8px;border-radius:50%;flex-shrink:0;background:${dotColor};"></span>
+    <span class="rd-tab-title rd-tab__title">${viewSpec?.title ?? viewId}</span>
+    ${latency ? `<span style="padding:1px 6px;border-radius:5px;border:1px solid var(--rd-border);background:var(--rd-panel-bg);color:var(--rd-text-muted);font-family:var(--rd-font-mono);font-size:11px;font-weight:600;line-height:1.3;">${latency}</span>` : ''}
+    <button type="button" class="rd-tab-close rd-tab__btn rd-tab__btn--close" data-close>×</button>
+  `;
+  tabEl.querySelector('[data-close]')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    close();
+  });
 };
 
-let step11DomSeq = 1;
-const renderStep11HeaderActionsDom = (
+let customTabDomSeq = 1;
+const renderCustomHeaderActionsDom = (
   slotEl: HTMLElement,
-  group: { id: string },
-  controller: RedDokiaController
+  initialProps: {
+    group: { id: string };
+    controller: RedDokiaController;
+  }
 ) => {
+  let currentProps = initialProps;
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.style.minHeight = '24px';
@@ -180,17 +175,22 @@ const renderStep11HeaderActionsDom = (
   btn.textContent = '+ New Tab';
   btn.addEventListener('click', (e) => {
     e.stopPropagation();
-    step11DomSeq += 1;
-    const n = step11DomSeq;
-    controller.openView(`service-node-${n}`, {
+    customTabDomSeq += 1;
+    const n = customTabDomSeq;
+    currentProps.controller.openView(`service-node-${n}`, {
       templateId: 'api-gateway',
-      targetGroupId: group.id,
+      targetGroupId: currentProps.group.id,
       title: `Worker #${n}`,
       icon: RedDokiaIcons.Activity,
       params: { status: 'healthy', latency: '8ms' },
     });
   });
   slotEl.appendChild(btn);
+  return {
+    update: (nextProps: typeof initialProps) => {
+      currentProps = nextProps;
+    },
+  };
 };
 
 export interface StandardStepStageHostProps extends Partial<RedDokiaProps> {
@@ -234,9 +234,10 @@ export function createStandardStepStageHost(
     } | null>(null);
     const [extSeq, setExtSeq] = useState(2);
     const [simWidth, setSimWidth] = useState<number | null>(null);
-    const step11SeqRef = useRef(1);
+    const customTabSeqRef = useRef(1);
+    const nonReactRszTickRef = useRef(0);
 
-    const step07Commands = useMemo<RedDokiaCommandItem[]>(
+    const presetsStepCommands = useMemo<RedDokiaCommandItem[]>(
       () => [
         {
           id: 'cmd-run-profiler',
@@ -287,16 +288,19 @@ export function createStandardStepStageHost(
           showStatusBar: true,
           title: 'RedDokia Studio',
           logoText: 'RD',
-          renderTopBarRight: renderStep06TopBarRightDom,
-          renderStatusBarRight: renderStep06StatusBarRightDom,
+          renderTopBarRight: renderShellBarsTopBarRightDom,
+          renderStatusBarRight: renderShellBarsStatusBarRightDom,
         };
       }
       if (stepDirName === 'presets-and-commands') {
         return {
           presets,
-          commands: step07Commands,
+          commands: presetsStepCommands,
           showTopBar: true,
           showStatusBar: true,
+          renderStatusBarRight: (slotEl: HTMLElement) => {
+            slotEl.innerHTML = `<span>Last Action: Ready</span>`;
+          },
         };
       }
       if (stepDirName === 'preview-and-rename') {
@@ -315,16 +319,18 @@ export function createStandardStepStageHost(
         return {
           showGroupHeaderActions: true,
           onDuplicateView: (sourceViewId: string) => {
-            step11DomSeq += 1;
-            const n = step11DomSeq;
+            customTabDomSeq += 1;
+            const n = customTabDomSeq;
             return {
-              id: `${sourceViewId}-clone-${n}`,
-              title: `Service Tab Clone #${n}`,
-              params: { status: 'healthy', latency: '9ms' },
+              id: `${sourceViewId}-dup-${n}`,
+              templateId: 'api-gateway',
+              title: `Replica #${n}`,
+              icon: RedDokiaIcons.Activity,
+              params: { status: 'healthy', latency: '6ms' },
             };
           },
-          renderTab: renderStep11TabDom,
-          renderGroupHeaderActions: renderStep11HeaderActionsDom,
+          renderTab: renderCustomTabDom,
+          renderGroupHeaderActions: renderCustomHeaderActionsDom,
           getTabContextMenuItems: ({
             viewId,
             viewSpec,
@@ -400,6 +406,11 @@ export function createStandardStepStageHost(
         ) => {
           if (stepDirName === 'responsive-and-resize') {
             writeVanillaResizeStreamDom(evt.viewId, evt.width, evt.height);
+            nonReactRszTickRef.current += 1;
+            const streamEl = hostRef.current?.querySelector<HTMLElement>('[data-rsz-stream]');
+            if (streamEl) {
+              streamEl.textContent = `#${nonReactRszTickRef.current} · ${evt.viewId} → ${evt.width | 0} × ${evt.height | 0} px`;
+            }
           }
           propsRef.current.onViewResize?.(evt);
         },
@@ -528,7 +539,7 @@ export function createStandardStepStageHost(
         );
       } else if (stepDirName === 'presets-and-commands') {
         extraReactProps.presets = presets;
-        extraReactProps.commands = step07Commands;
+        extraReactProps.commands = presetsStepCommands;
         extraReactProps.showTopBar = true;
         extraReactProps.showStatusBar = true;
         extraReactProps.renderStatusBarRight = () => (
@@ -543,12 +554,14 @@ export function createStandardStepStageHost(
       } else if (stepDirName === 'custom-tab-and-menus') {
         extraReactProps.showGroupHeaderActions = true;
         extraReactProps.onDuplicateView = (sourceViewId) => {
-          step11SeqRef.current += 1;
-          const n = step11SeqRef.current;
+          customTabSeqRef.current += 1;
+          const n = customTabSeqRef.current;
           return {
-            id: `${sourceViewId}-clone-${n}`,
-            title: `Service Tab Clone #${n}`,
-            params: { status: 'healthy', latency: '9ms' },
+            id: `${sourceViewId}-dup-${n}`,
+            templateId: 'api-gateway',
+            title: `Replica #${n}`,
+            icon: RedDokiaIcons.Activity,
+            params: { status: 'healthy', latency: '6ms' },
           };
         };
         extraReactProps.renderTab = ({ viewSpec, defaultTab }) => {
@@ -594,8 +607,8 @@ export function createStandardStepStageHost(
             style={{ minHeight: 24, height: 24, padding: '0 8px', fontSize: 11 }}
             onClick={(e) => {
               e.stopPropagation();
-              step11SeqRef.current += 1;
-              const n = step11SeqRef.current;
+              customTabSeqRef.current += 1;
+              const n = customTabSeqRef.current;
               controller.openView(`service-node-${n}`, {
                 templateId: 'api-gateway',
                 targetGroupId: group.id,

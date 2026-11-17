@@ -376,8 +376,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     shortTitle: 'EdgeBar Tool Sidebars',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '외곽 툴 윈도우 바(EdgeBar) — leftTopEdgeBar · leftBottomEdgeBar · rightTopEdgeBar',
-      en: 'Peripheral Tool Window Bars (EdgeBar) — leftTopEdgeBar, leftBottomEdgeBar & rightTopEdgeBar',
+      ko: '외곽 툴 윈도우 바(EdgeBar) — leftTopEdgeBar · leftBottomEdgeBar · rightTopEdgeBar · bottomLeftEdgeBar',
+      en: 'Peripheral Tool Window Bars (EdgeBar) — leftTopEdgeBar, leftBottomEdgeBar, rightTopEdgeBar & bottomLeftEdgeBar',
     },
     summary: {
       ko: "leftTopEdgeBar / leftBottomEdgeBar / rightTopEdgeBar / bottomLeftEdgeBar — 좌·우·하단 외곽 아이콘 레일(EdgeBar)에 고정할 툴 윈도우 목록을 선언하며, collapsed: true로 초기에는 레일로 접어둔 채 시작할 수 있습니다.\n우측 레일의 Inspector 아이콘을 클릭해 접혀 있던 사이드바를 펼치거나, 레일 아이콘을 드래그해 슬롯 위치를 재배치해 보세요.",
@@ -438,7 +438,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     category: 'tutorial',
     folderPath: 'examples/tutorial/shell-bars',
     trackId: 'track2',
-    stepBadge: 'STEP 06',
+    stepBadge: 'STEP 08',
     shortTitle: 'TopBar, StatusBar & Custom Slots',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -462,7 +462,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     category: 'tutorial',
     folderPath: 'examples/tutorial/presets-and-commands',
     trackId: 'track2',
-    stepBadge: 'STEP 07',
+    stepBadge: 'STEP 09',
     shortTitle: 'Layout Presets & Command Palette',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -486,14 +486,14 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
   },
 
   // ============================================================================
-  // Track 3 · Tab Lifecycle, Close Guard & Custom Chrome (Steps 08–11)
+  // Track 3 · Tab Lifecycle, Close Guard & Custom Chrome (Steps 10–13)
   // ============================================================================
   {
     id: 'preview-and-rename',
     category: 'tutorial',
     folderPath: 'examples/tutorial/preview-and-rename',
     trackId: 'track3',
-    stepBadge: 'STEP 08',
+    stepBadge: 'STEP 10',
     shortTitle: 'Preview Tabs & Inline Rename (F2)',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -525,7 +525,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     category: 'tutorial',
     folderPath: 'examples/tutorial/tab-states-and-bulk-close',
     trackId: 'track3',
-    stepBadge: 'STEP 09',
+    stepBadge: 'STEP 11',
     shortTitle: 'Pinned, Dirty (●), Badges & Bulk Close',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -555,7 +555,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     category: 'tutorial',
     folderPath: 'examples/tutorial/close-guard',
     trackId: 'track3',
-    stepBadge: 'STEP 10',
+    stepBadge: 'STEP 12',
     shortTitle: 'Async Close Guard (Promise Modal)',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -582,7 +582,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     category: 'tutorial',
     folderPath: 'examples/tutorial/custom-tab-and-menus',
     trackId: 'track3',
-    stepBadge: 'STEP 11',
+    stepBadge: 'STEP 13',
     shortTitle: 'Custom Tab Chrome & Context Menus',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -610,14 +610,14 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
   },
 
   // ============================================================================
-  // Track 4 · External Control, Multi-Window & Persistence (Steps 12–16)
+  // Track 4 · External Control, Multi-Window & Persistence (Steps 14–19)
   // ============================================================================
   {
     id: 'controller-and-dynamic-views',
     category: 'tutorial',
     folderPath: 'examples/tutorial/controller-and-dynamic-views',
     trackId: 'track4',
-    stepBadge: 'STEP 12',
+    stepBadge: 'STEP 14',
     shortTitle: 'External Controller & Dynamic Views',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -650,7 +650,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     category: 'tutorial',
     folderPath: 'examples/tutorial/floating-and-state-keepalive',
     trackId: 'track4',
-    stepBadge: 'STEP 13',
+    stepBadge: 'STEP 15',
     shortTitle: 'Floating Windows & State Keep-Alive',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -682,7 +682,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     category: 'tutorial',
     folderPath: 'examples/tutorial/popout-window',
     trackId: 'track4',
-    stepBadge: 'STEP 14',
+    stepBadge: 'STEP 16',
     shortTitle: 'Multi-Monitor OS Pop-out Window',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -708,7 +708,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     category: 'tutorial',
     folderPath: 'examples/tutorial/persistence-and-history',
     trackId: 'track4',
-    stepBadge: 'STEP 15',
+    stepBadge: 'STEP 17',
     shortTitle: 'Auto-Save, JSON Snapshot & Undo (Alt+Z)',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -744,7 +744,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     category: 'tutorial',
     folderPath: 'examples/tutorial/responsive-and-resize',
     trackId: 'track4',
-    stepBadge: 'STEP 16',
+    stepBadge: 'STEP 18',
     shortTitle: 'Responsive Collapse & Live Resize',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -774,7 +774,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     category: 'tutorial',
     folderPath: 'examples/tutorial/themes-and-i18n',
     trackId: 'track4',
-    stepBadge: 'STEP 17',
+    stepBadge: 'STEP 19',
     shortTitle: 'Themes, Brand Tokens & i18n',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {

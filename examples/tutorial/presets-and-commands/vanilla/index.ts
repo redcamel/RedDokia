@@ -40,6 +40,8 @@ export const dock = new RedDokia(container, {
   layout: layoutSchema,
   presets: presets,
   commands: customCommands,
+  showTopBar: true,
+  showStatusBar: true,
   onReady: (ctrl) => {
     controllerRef = ctrl;
   },

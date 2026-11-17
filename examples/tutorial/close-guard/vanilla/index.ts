@@ -11,7 +11,7 @@ container.style.position = 'relative';
  * [EN] Mounts the Async Close Guard (`onBeforeCloseView`) workspace directly into `container`.
  * [KO] 비동기 탭 닫기 보호(`onBeforeCloseView`) 워크스페이스를 `container`에 직접 마운트합니다.
  */
-export const instance = new RedDokia(container, {
+export const dock = new RedDokia(container, {
   views: viewsSchema,
   layout: layoutSchema,
   // [EN] Intercept tab closure with an async Promise<boolean> confirmation modal

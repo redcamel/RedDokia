@@ -1,8 +1,8 @@
 import type { RedDokiaLayoutSchema } from 'reddokia';
 
 /**
- * [EN] Single `center` group with one unsaved protected tab and one clean immediately-closable tab.
- * [KO] 미저장 닫기 보호 탭 1개와 즉시 닫기가 가능한 저장 완료 탭 1개를 `center`에 배치합니다.
+ * [EN] Single `contents` group with one unsaved protected tab and one clean immediately-closable tab.
+ * [KO] 미저장 닫기 보호 탭 1개와 즉시 닫기가 가능한 저장 완료 탭 1개를 `contents`에 배치합니다.
  */
 export const layoutSchema: RedDokiaLayoutSchema = {
   // [EN] 'unsaved-doc' triggers the async close guard; 'clean-doc' closes immediately

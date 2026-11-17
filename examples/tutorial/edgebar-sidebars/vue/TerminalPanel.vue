@@ -6,7 +6,7 @@ defineProps<RedDokiaViewRenderProps>();
 
 <template>
   <!--
-    [EN] Bottom tool panel ('terminal') docked in `bottomLeftEdgeBar` (`bottom-left`).
+    [EN] Bottom tool panel ('terminal') docked in `bottomLeftEdgeBar`.
     [KO] `bottomLeftEdgeBar` 슬롯에 배치된 하단 터미널 패널입니다.
   -->
   <div style="padding: 20px">

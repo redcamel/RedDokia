@@ -1,13 +1,13 @@
 <script lang="ts">
-  import type {
-    RedDokiaController,
-    RedDokiaLayoutState,
-  } from 'reddokia/svelte';
+  import type { RedDokiaViewRenderProps } from 'reddokia';
 
-  export let layoutState: RedDokiaLayoutState;
-  export let controller: RedDokiaController;
+  let { layoutState, controller }: RedDokiaViewRenderProps = $props();
 </script>
 
+<!--
+  [EN] Interactive control center for runtime theme switching (`setTheme`) and i18n locale switching (`setLocale`).
+  [KO] 런타임 테마 전환(`setTheme`)과 다국어 로케일 전환(`setLocale`)을 제어하는 스튜디오 패널입니다.
+-->
 <div style="padding: 16px; display: flex; flex-direction: column; gap: 14px; font-size: 13px; color: var(--rd-text-main)">
   <div>
     <div style="font-weight: 700; font-size: 15px; margin-bottom: 4px">
@@ -30,14 +30,14 @@
       <button
         type="button"
         style="padding: 7px 14px; border-radius: 6px; border: 1px solid var(--rd-border); background: var(--rd-editor-bg); color: var(--rd-text-main); font-weight: 600; font-size: 12px; cursor: pointer"
-        on:click={() => controller.setTheme('dark')}
+        onclick={() => controller.setTheme('dark')}
       >
         Dark Theme
       </button>
       <button
         type="button"
         style="padding: 7px 14px; border-radius: 6px; border: 1px solid var(--rd-border); background: var(--rd-editor-bg); color: var(--rd-text-main); font-weight: 600; font-size: 12px; cursor: pointer"
-        on:click={() => controller.setTheme('light')}
+        onclick={() => controller.setTheme('light')}
       >
         Light Theme
       </button>
@@ -56,14 +56,14 @@
       <button
         type="button"
         style="padding: 7px 14px; border-radius: 6px; border: 1px solid var(--rd-border); background: var(--rd-editor-bg); color: var(--rd-text-main); font-weight: 600; font-size: 12px; cursor: pointer"
-        on:click={() => controller.setLocale('ko')}
+        onclick={() => controller.setLocale('ko')}
       >
         한국어 (ko)
       </button>
       <button
         type="button"
         style="padding: 7px 14px; border-radius: 6px; border: 1px solid var(--rd-border); background: var(--rd-editor-bg); color: var(--rd-text-main); font-weight: 600; font-size: 12px; cursor: pointer"
-        on:click={() => controller.setLocale('en')}
+        onclick={() => controller.setLocale('en')}
       >
         English (en)
       </button>
@@ -77,7 +77,7 @@
   <div style="padding: 12px; border-radius: 8px; background: var(--rd-panel-bg); border: 1px solid var(--rd-border); font-size: 12px; line-height: 1.6">
     <div style="font-weight: 600; margin-bottom: 4px">3. Granular Prop Overrides</div>
     <div style="color: var(--rd-text-muted)">
-      Pass <code>customTheme=&#123;&#123; accent: '#8b5cf6', islandRadius: '12px' &#125;&#125;</code> to override individual CSS tokens, and <code>localeStrings=&#123;&#123; emptyContentsMessage: '...' &#125;&#125;</code> to customize specific UI strings.
+      Pass <code>customTheme=&#123;&#123; accent: '#6366f1', islandRadius: '10px' &#125;&#125;</code> to override individual CSS tokens, and <code>localeStrings=&#123;&#123; searchCommandPlaceholder: '명령어 또는 탭 검색 (Ctrl+K)...' &#125;&#125;</code> to customize specific UI strings.
     </div>
   </div>
 </div>

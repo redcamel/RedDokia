@@ -1,8 +1,8 @@
 import type { RedDokiaViewRenderProps } from 'reddokia';
 
 /**
- * [EN] Inspector panel displaying active group focus and providing quick navigation back to the center stage.
- * [KO] 현재 활성 그룹 포커스를 표시하고 중앙 스테이지로 포커스를 이동하는 인스펙터 패널입니다.
+ * [EN] Inspector panel displaying active group focus and providing quick navigation back to `contents`.
+ * [KO] 현재 활성 그룹 포커스를 표시하고 중앙 작업 영역(`contents`)으로 포커스를 이동하는 인스펙터 패널입니다.
  */
 export default function InspectorPanel({
   groupId,

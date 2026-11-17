@@ -1,8 +1,8 @@
 import type { RedDokiaLayoutPreset, RedDokiaLayoutSchema } from 'reddokia';
 
 /**
- * [EN] Default coding workspace layout using `{ center, bottomLeftEdgeBar, right }`.
- * [KO] `{ center, bottomLeftEdgeBar, right }` 선언으로 구성한 기본 코딩 워크스페이스 레이아웃입니다.
+ * [EN] Default coding workspace layout using `{ contents, bottomLeftEdgeBar, rightTopEdgeBar }`.
+ * [KO] `{ contents, bottomLeftEdgeBar, rightTopEdgeBar }` 선언으로 구성한 기본 코딩 워크스페이스 레이아웃입니다.
  */
 export const layoutSchema: RedDokiaLayoutSchema = {
   // [EN] Main code editor

@@ -11,7 +11,7 @@ let seq = 1;
  * [EN] Mounts the Custom Tab (`renderTab`), Group Header Actions (`renderGroupHeaderActions`), and Tab Context Menu (`getTabContextMenuItems`) workspace into `container`.
  * [KO] 커스텀 탭 렌더러(`renderTab`), 그룹 헤더 버튼(`renderGroupHeaderActions`), 탭 우클릭 메뉴(`getTabContextMenuItems`)가 결합된 워크스페이스를 `container`에 직접 마운트합니다.
  */
-export const instance = new RedDokia(container, {
+export const dock = new RedDokia(container, {
   views: viewsSchema,
   layout: layoutSchema,
   showGroupHeaderActions: true,

@@ -1,7 +1,7 @@
 import type { RedDokiaViewRenderProps } from 'reddokia';
 
 /**
- * [EN] Bottom tool panel ('terminal') docked in `bottomLeftEdgeBar` (`bottom-left`).
+ * [EN] Bottom tool panel ('terminal') docked in `bottomLeftEdgeBar`.
  * [KO] `bottomLeftEdgeBar` 슬롯에 배치된 하단 터미널 패널입니다.
  */
 export default function TerminalPanel({

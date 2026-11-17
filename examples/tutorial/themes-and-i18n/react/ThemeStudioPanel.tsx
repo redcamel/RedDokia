@@ -150,10 +150,11 @@ export default function ThemeStudioPanel({
         </div>
         <div style={{ color: 'var(--rd-text-muted)' }}>
           Pass{' '}
-          <code>{`customTheme={{ accent: '#8b5cf6', islandRadius: '12px' }}`}</code>{' '}
+          <code>{`customTheme={{ accent: '#6366f1', islandRadius: '10px' }}`}</code>{' '}
           to override individual CSS tokens on top of the active theme, and{' '}
-          <code>{`localeStrings={{ emptyContentsMessage: '...' }}`}</code> to
-          customize specific UI labels without replacing the entire dictionary.
+          <code>{`localeStrings={{ searchCommandPlaceholder: '명령어 또는 탭 검색 (Ctrl+K)...' }}`}</code>{' '}
+          to customize specific UI labels without replacing the entire
+          dictionary.
         </div>
       </div>
     </div>

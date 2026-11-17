@@ -4,8 +4,8 @@ import { writeResizeStreamDom } from './ResizeStreamPanel';
 import { viewsSchema } from './viewsSchema';
 
 /**
- * [EN] Combines responsive sidebar auto-collapse (`responsiveCollapse: true`) with real-time `onViewResize` telemetry.
- * [KO] 화면 폭 축소 시 사이드바 자동 접힘(`responsiveCollapse: true`)과 실시간 리사이즈 스트림(`onViewResize`)을 함께 시연합니다.
+ * [EN] Combines responsive sidebar auto-collapse (`responsiveCollapse`) with real-time `onViewResize` telemetry.
+ * [KO] 화면 폭 축소 시 사이드바 자동 접힘(`responsiveCollapse`)과 실시간 리사이즈 스트림(`onViewResize`)을 함께 시연합니다.
  */
 export default function App() {
   return (

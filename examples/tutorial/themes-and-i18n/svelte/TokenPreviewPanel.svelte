@@ -1,7 +1,7 @@
 <script lang="ts">
-  import type { RedDokiaLayoutState } from 'reddokia/svelte';
+  import type { RedDokiaViewRenderProps } from 'reddokia';
 
-  export let layoutState: RedDokiaLayoutState;
+  let { layoutState }: RedDokiaViewRenderProps = $props();
 
   const TOKEN_ITEMS = [
     { name: '--rd-editor-bg', label: 'Editor Background', isColor: true },
@@ -12,6 +12,10 @@
   ];
 </script>
 
+<!--
+  [EN] Live CSS design token inspector in `rightTopEdgeBar`.
+  [KO] `rightTopEdgeBar`에 배치된 실시간 CSS 디자인 토큰 프리뷰 인스펙터입니다.
+-->
 <div style="padding: 14px; display: flex; flex-direction: column; gap: 10px; font-size: 12px; color: var(--rd-text-main)">
   <div style="display: flex; justify-content: space-between; align-items: center">
     <span style="font-weight: 700; font-size: 13px">Token Preview</span>
