@@ -1,25 +1,6 @@
 import { createSvgIconElement } from '../icons/svgRegistry';
-import type { RedDokiaPopoutWindow, RedDokiaViewSchema } from '../types';
 import type { RedDokiaStore } from '../RedDokiaStore';
 import { invokeDomSlotHandler } from './domUtils';
-
-/**
- * Formats the display label for a pop-out window chip in the status bar, appending `(+N)` when the pop-out hosts multiple tabs.
- *
- * @param popWin - Pop-out window state record
- * @param viewsMap - Lookup map of registered view specifications
- * @returns Formatted label string (e.g. `'Shader Editor (+2)'`)
- * @ko 하단 상태 표시줄의 팝아웃 복귀 칩 라벨을 포맷팅합니다 (다중 탭 팝아웃일 경우 `(+N)` 배지 텍스트를 덧붙입니다).
- */
-export function formatPopoutStatusLabel(
-  popWin: RedDokiaPopoutWindow,
-  viewsMap: Map<string, RedDokiaViewSchema>
-): string {
-  const { viewId, views } = popWin;
-  const title = viewsMap.get(viewId)?.title || viewId;
-  const tabCount = views && views.length > 0 ? views.length : 1;
-  return tabCount > 1 ? `${title} (+${tabCount - 1})` : title;
-}
 
 /**
  * Vanilla DOM renderer for the bottom workbench StatusBar (`.rd-statusbar`).
@@ -37,11 +18,18 @@ export class StatusBarDom {
   #barEl: HTMLElement | null = null;
   #leftClusterEl: HTMLDivElement | null = null;
   #rightClusterEl: HTMLDivElement | null = null;
+
+  #customLeftSlotEl: HTMLDivElement | null = null;
+  #mountedRenderLeftRef: unknown = undefined;
+  #customLeftCleanup: (() => void) | null = null;
+  #customLeftUpdate: ((arg: any) => void) | null = null;
+  #customLeftUsesDynamicMount = false;
+
   #customRightSlotEl: HTMLDivElement | null = null;
   #mountedRenderRightRef: unknown = undefined;
-  #customSlotCleanup: (() => void) | null = null;
-  #customSlotUpdate: ((arg: any) => void) | null = null;
-  #customSlotUsesDynamicMount = false;
+  #customRightCleanup: (() => void) | null = null;
+  #customRightUpdate: ((arg: any) => void) | null = null;
+  #customRightUsesDynamicMount = false;
 
   constructor(
     store: RedDokiaStore,
@@ -57,11 +45,18 @@ export class StatusBarDom {
     this.#mountDynamicComponent = mountDynamicComponent;
   }
 
+  public getCustomLeftSlotElement(): HTMLDivElement | null {
+    return this.#customLeftSlotEl;
+  }
+
   public getCustomRightSlotElement(): HTMLDivElement | null {
     return this.#customRightSlotEl;
   }
 
-  public sync(hasCustomRightSlot: boolean): void {
+  public sync(
+    hasCustomRightSlot: boolean,
+    hasCustomLeftSlot = false
+  ): void {
     const statusBarSpec = this.#store.getActiveStatusBarSpec();
     const {
       statusBarVisible: visible,
@@ -70,11 +65,13 @@ export class StatusBarDom {
 
     if (!visible || !statusBarSpec) {
       if (this.#barEl) {
-        this.#teardownCustomSlot();
+        this.#teardownCustomLeftSlot();
+        this.#teardownCustomRightSlot();
         this.#barEl.remove();
         this.#barEl = null;
         this.#leftClusterEl = null;
         this.#rightClusterEl = null;
+        this.#customLeftSlotEl = null;
         this.#customRightSlotEl = null;
       }
       return;
@@ -95,61 +92,96 @@ export class StatusBarDom {
       this.#rootEl.appendChild(this.#barEl);
     }
 
-    const localeStrings = this.#store.getLocaleStrings();
-    const viewsMap = this.#store.getViewsMap();
-    const activeViewId = this.#store.getActiveViewId();
-    const activeViewSpec = activeViewId ? viewsMap.get(activeViewId) : undefined;
-
-    const activeLabel = localeStrings.statusBarActive || 'Active';
+    const { renderLeft, renderRight } = statusBarSpec;
+    const { controller, layoutState } = this.#store;
 
     if (this.#leftClusterEl) {
       this.#leftClusterEl.innerHTML = '';
 
-      const activeInfo = document.createElement('div');
-      activeInfo.className = 'rd-statusbar__active-info';
-      const activeLbl = document.createElement('span');
-      activeLbl.className = 'rd-statusbar__active-label';
-      activeLbl.textContent = activeLabel.replace(/:$/, '');
-      activeInfo.appendChild(activeLbl);
-      const chev = createSvgIconElement('ChevronRight', 'rd-icon-xs');
-      if (chev) activeInfo.appendChild(chev);
-      const activeTitle = document.createElement('span');
-      activeTitle.className = 'rd-statusbar__active-title';
-      activeTitle.textContent =
-        activeViewSpec?.title || activeViewId || activeGroupId;
-      activeInfo.appendChild(activeTitle);
-      this.#leftClusterEl.appendChild(activeInfo);
+      const directRenderLeft = !hasCustomLeftSlot ? renderLeft : undefined;
+      if (hasCustomLeftSlot || directRenderLeft) {
+        if (
+          !this.#customLeftSlotEl ||
+          this.#mountedRenderLeftRef !== directRenderLeft
+        ) {
+          this.#teardownCustomLeftSlot();
+          this.#customLeftSlotEl = document.createElement('div');
+          this.#customLeftSlotEl.className = 'rd-statusbar__left';
+          this.#mountedRenderLeftRef = directRenderLeft;
 
-      const { popoutWindows } = this.#store;
-      if (popoutWindows.length > 0) {
-        const popList = document.createElement('div');
-        popList.className = 'rd-statusbar__popout-list';
-        for (let i = 0; i < popoutWindows.length; i++) {
-          const pw = popoutWindows[i];
-          const label = formatPopoutStatusLabel(pw, viewsMap);
-          const popBtn = document.createElement('button');
-          popBtn.type = 'button';
-          popBtn.className = 'rd-statusbar__popout-btn';
-          popBtn.title = localeStrings.dockBackToMainWindow;
-          const extIcon = createSvgIconElement('ExternalLink', 'rd-icon-xs');
-          if (extIcon) popBtn.appendChild(extIcon);
-          const span = document.createElement('span');
-          span.textContent = label;
-          popBtn.appendChild(span);
-          popBtn.addEventListener('click', () => {
-            this.#store.recallPopoutView(pw.viewId);
-          });
-          popList.appendChild(popBtn);
+          if (directRenderLeft) {
+            const slotProps = { controller, layoutState };
+            let res: any;
+            if (
+              this.#mountDynamicComponent &&
+              (typeof directRenderLeft === 'object' ||
+                typeof directRenderLeft === 'function')
+            ) {
+              this.#customLeftUsesDynamicMount = true;
+              res = this.#mountDynamicComponent(
+                directRenderLeft,
+                this.#customLeftSlotEl,
+                slotProps
+              );
+            } else if (typeof directRenderLeft === 'function') {
+              this.#customLeftUsesDynamicMount = false;
+              res = invokeDomSlotHandler(
+                directRenderLeft as any,
+                this.#customLeftSlotEl,
+                controller,
+                slotProps
+              );
+            }
+            if (typeof res === 'function') {
+              this.#customLeftCleanup = res;
+            } else if (res && typeof res === 'object') {
+              this.#customLeftUpdate = res.update ?? null;
+              this.#customLeftCleanup = res.unmount ?? res.destroy ?? null;
+            }
+          }
+        } else if (this.#customLeftUpdate) {
+          this.#customLeftUpdate(
+            this.#customLeftUsesDynamicMount
+              ? { controller, layoutState }
+              : controller
+          );
         }
-        this.#leftClusterEl.appendChild(popList);
+        this.#leftClusterEl.appendChild(this.#customLeftSlotEl);
+      } else {
+        if (this.#customLeftSlotEl) {
+          this.#teardownCustomLeftSlot();
+          this.#customLeftSlotEl = null;
+          this.#mountedRenderLeftRef = undefined;
+        }
+
+        const localeStrings = this.#store.getLocaleStrings();
+        const viewsMap = this.#store.getViewsMap();
+        const activeViewId = this.#store.getActiveViewId();
+        const activeViewSpec = activeViewId
+          ? viewsMap.get(activeViewId)
+          : undefined;
+        const activeLabel = localeStrings.statusBarActive || 'Active';
+
+        const activeInfo = document.createElement('div');
+        activeInfo.className = 'rd-statusbar__active-info';
+        const activeLbl = document.createElement('span');
+        activeLbl.className = 'rd-statusbar__active-label';
+        activeLbl.textContent = activeLabel.replace(/:$/, '');
+        activeInfo.appendChild(activeLbl);
+        const chev = createSvgIconElement('ChevronRight', 'rd-icon-xs');
+        if (chev) activeInfo.appendChild(chev);
+        const activeTitle = document.createElement('span');
+        activeTitle.className = 'rd-statusbar__active-title';
+        activeTitle.textContent =
+          activeViewSpec?.title || activeViewId || activeGroupId;
+        activeInfo.appendChild(activeTitle);
+        this.#leftClusterEl.appendChild(activeInfo);
       }
     }
 
     if (this.#rightClusterEl) {
       this.#rightClusterEl.innerHTML = '';
 
-      const { renderRight } = statusBarSpec;
-      const { controller, layoutState } = this.#store;
       const directRenderRight = !hasCustomRightSlot ? renderRight : undefined;
 
       if (hasCustomRightSlot || directRenderRight) {
@@ -157,7 +189,7 @@ export class StatusBarDom {
           !this.#customRightSlotEl ||
           this.#mountedRenderRightRef !== directRenderRight
         ) {
-          this.#teardownCustomSlot();
+          this.#teardownCustomRightSlot();
           this.#customRightSlotEl = document.createElement('div');
           this.#customRightSlotEl.className = 'rd-statusbar__right';
           this.#mountedRenderRightRef = directRenderRight;
@@ -170,14 +202,14 @@ export class StatusBarDom {
               (typeof directRenderRight === 'object' ||
                 typeof directRenderRight === 'function')
             ) {
-              this.#customSlotUsesDynamicMount = true;
+              this.#customRightUsesDynamicMount = true;
               res = this.#mountDynamicComponent(
                 directRenderRight,
                 this.#customRightSlotEl,
                 slotProps
               );
             } else if (typeof directRenderRight === 'function') {
-              this.#customSlotUsesDynamicMount = false;
+              this.#customRightUsesDynamicMount = false;
               res = invokeDomSlotHandler(
                 directRenderRight as any,
                 this.#customRightSlotEl,
@@ -186,39 +218,49 @@ export class StatusBarDom {
               );
             }
             if (typeof res === 'function') {
-              this.#customSlotCleanup = res;
+              this.#customRightCleanup = res;
             } else if (res && typeof res === 'object') {
-              this.#customSlotUpdate = res.update ?? null;
-              this.#customSlotCleanup = res.unmount ?? res.destroy ?? null;
+              this.#customRightUpdate = res.update ?? null;
+              this.#customRightCleanup = res.unmount ?? res.destroy ?? null;
             }
           }
-        } else if (this.#customSlotUpdate) {
-          this.#customSlotUpdate(
-            this.#customSlotUsesDynamicMount
+        } else if (this.#customRightUpdate) {
+          this.#customRightUpdate(
+            this.#customRightUsesDynamicMount
               ? { controller, layoutState }
               : controller
           );
         }
         this.#rightClusterEl.appendChild(this.#customRightSlotEl);
       } else if (this.#customRightSlotEl) {
-        this.#teardownCustomSlot();
+        this.#teardownCustomRightSlot();
         this.#customRightSlotEl = null;
         this.#mountedRenderRightRef = undefined;
       }
     }
   }
 
-  #teardownCustomSlot(): void {
-    if (this.#customSlotCleanup) {
-      this.#customSlotCleanup();
-      this.#customSlotCleanup = null;
+  #teardownCustomLeftSlot(): void {
+    if (this.#customLeftCleanup) {
+      this.#customLeftCleanup();
+      this.#customLeftCleanup = null;
     }
-    this.#customSlotUpdate = null;
-    this.#customSlotUsesDynamicMount = false;
+    this.#customLeftUpdate = null;
+    this.#customLeftUsesDynamicMount = false;
+  }
+
+  #teardownCustomRightSlot(): void {
+    if (this.#customRightCleanup) {
+      this.#customRightCleanup();
+      this.#customRightCleanup = null;
+    }
+    this.#customRightUpdate = null;
+    this.#customRightUsesDynamicMount = false;
   }
 
   public destroy(): void {
-    this.#teardownCustomSlot();
+    this.#teardownCustomLeftSlot();
+    this.#teardownCustomRightSlot();
     if (this.#barEl) {
       this.#barEl.remove();
       this.#barEl = null;

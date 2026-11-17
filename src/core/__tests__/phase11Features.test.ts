@@ -2,16 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { reconcilePopoutWindowsWithLayout } from '../interactions/floatingUtils';
 import { compileLayoutSchema, openViewInDocumentGroupInTree } from '../treeOps';
 import { LayoutHistoryManager } from '../layoutHistory';
-import { formatPopoutStatusLabel } from '../dom/StatusBarDom';
 import type {
   RedDokiaFloatingGroup,
   RedDokiaLayoutSchema,
   RedDokiaLayoutState,
-  RedDokiaPopoutWindow,
-  RedDokiaViewSchema
+  RedDokiaPopoutWindow
 } from '../types';
 
-describe('Phase 11: Popout-Layout Reconciliation, Atomic Multi-Tab Dock-Back & Status Bar Badge', () => {
+describe('Phase 11: Popout-Layout Reconciliation & Atomic Multi-Tab Dock-Back', () => {
   it('reconciles popoutWindows against rootGrid and floatingGroups when Undo/Import/Preset restores views to main layout', () => {
     const schema: RedDokiaLayoutSchema = {
       type: 'row',
@@ -110,25 +108,5 @@ describe('Phase 11: Popout-Layout Reconciliation, Atomic Multi-Tab Dock-Back & S
     expect(JSON.stringify(undone?.rootGrid)).toContain('v1');
     expect(JSON.stringify(undone?.rootGrid)).not.toContain('v2');
     expect(history.canUndo()).toBe(false);
-  });
-
-  it('displays (+N) multi-tab badge in StatusBarDom for multi-tab popout windows', () => {
-    const viewsMap = new Map<string, RedDokiaViewSchema>([
-      ['v1', { id: 'v1', title: 'Shader Editor' }],
-      ['v2', { id: 'v2', title: 'Uniform Inspector' }],
-      ['v3', { id: 'v3', title: 'Frame Profiler' }]
-    ]);
-    const label = formatPopoutStatusLabel(
-      {
-        id: 'pop-multi-1',
-        viewId: 'v1',
-        views: ['v1', 'v2', 'v3'],
-        width: 720,
-        height: 520
-      },
-      viewsMap
-    );
-
-    expect(label).toBe('Shader Editor (+2)');
   });
 });

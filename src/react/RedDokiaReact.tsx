@@ -102,6 +102,15 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
     const isReactSlotCallback = (fn: unknown): boolean =>
       typeof fn === 'function' && (fn as (...args: any[]) => any).length < 2;
 
+    const extractTopBarRenderLeft = (layout: RedDokiaProps['layout']) =>
+      layout &&
+      typeof layout === 'object' &&
+      'topBar' in layout &&
+      typeof layout.topBar === 'object' &&
+      layout.topBar !== null
+        ? layout.topBar.renderLeft
+        : undefined;
+
     const extractTopBarRenderRight = (layout: RedDokiaProps['layout']) =>
       layout &&
       typeof layout === 'object' &&
@@ -109,6 +118,15 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
       typeof layout.topBar === 'object' &&
       layout.topBar !== null
         ? layout.topBar.renderRight
+        : undefined;
+
+    const extractStatusBarRenderLeft = (layout: RedDokiaProps['layout']) =>
+      layout &&
+      typeof layout === 'object' &&
+      'statusBar' in layout &&
+      typeof layout.statusBar === 'object' &&
+      layout.statusBar !== null
+        ? layout.statusBar.renderLeft
         : undefined;
 
     const extractStatusBarRenderRight = (layout: RedDokiaProps['layout']) =>
@@ -195,10 +213,20 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         container,
         buildEngineOptions(latestPropsRef.current),
         {
+          hasRenderTopBarLeft: () =>
+            isReactSlotCallback(
+              engineRef.current?.getActiveTopBarSpec()?.renderLeft ??
+                extractTopBarRenderLeft(latestPropsRef.current.layout)
+            ),
           hasRenderTopBarRight: () =>
             isReactSlotCallback(
               engineRef.current?.getActiveTopBarSpec()?.renderRight ??
                 extractTopBarRenderRight(latestPropsRef.current.layout)
+            ),
+          hasRenderStatusBarLeft: () =>
+            isReactSlotCallback(
+              engineRef.current?.getActiveStatusBarSpec()?.renderLeft ??
+                extractStatusBarRenderLeft(latestPropsRef.current.layout)
             ),
           hasRenderStatusBarRight: () =>
             isReactSlotCallback(
@@ -310,7 +338,26 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         }
       }
 
-      // 2. Custom TopBar Right (`topBar.renderRight`)
+      // 2. Custom TopBar Left & Right (`topBar.renderLeft`, `topBar.renderRight`)
+      const topLeftRender = engine.getActiveTopBarSpec()?.renderLeft;
+      if (isReactSlotCallback(topLeftRender)) {
+        const TopLeftComp =
+          topLeftRender as React.ComponentType<RedDokiaSlotRenderProps>;
+        const topLeftEl = engine.getCustomTopBarLeftElement();
+        if (topLeftEl) {
+          portals.push(
+            createPortal(
+              <TopLeftComp
+                controller={engine.controller}
+                layoutState={engine.getLayoutState()}
+              />,
+              topLeftEl,
+              'topbar-left'
+            )
+          );
+        }
+      }
+
       const topRightRender = engine.getActiveTopBarSpec()?.renderRight;
       if (isReactSlotCallback(topRightRender)) {
         const TopRightComp =
@@ -330,7 +377,27 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         }
       }
 
-      // 5. Custom StatusBar Right (`statusBar.renderRight`)
+      // 3. Custom StatusBar Left & Right (`statusBar.renderLeft`, `statusBar.renderRight`)
+      const statusLeftRender =
+        engine.getActiveStatusBarSpec()?.renderLeft;
+      if (isReactSlotCallback(statusLeftRender)) {
+        const StatusLeftComp =
+          statusLeftRender as React.ComponentType<RedDokiaSlotRenderProps>;
+        const statusLeftEl = engine.getCustomStatusBarLeftElement();
+        if (statusLeftEl) {
+          portals.push(
+            createPortal(
+              <StatusLeftComp
+                controller={engine.controller}
+                layoutState={engine.getLayoutState()}
+              />,
+              statusLeftEl,
+              'statusbar-left'
+            )
+          );
+        }
+      }
+
       const statusRightRender =
         engine.getActiveStatusBarSpec()?.renderRight;
       if (isReactSlotCallback(statusRightRender)) {

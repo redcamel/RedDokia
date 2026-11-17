@@ -221,7 +221,7 @@ export class FloatingLayerDom {
       this.#floatingManager.handleFloatingHeaderPointerDown(e, win);
     };
     headerEl.ondblclick = () => {
-      this.#store.controller.toggleFloatingMaximize(winId);
+      this.#store.controller.toggleFloatingCollapse(winId);
     };
 
     const existingGrip = headerEl.querySelector('.rd-floating-grip-svg');
@@ -233,10 +233,6 @@ export class FloatingLayerDom {
       if (gripSvg) {
         headerEl.insertBefore(gripSvg, tabListEl);
       }
-      const floatPill = document.createElement('span');
-      floatPill.className = 'rd-mode-pill';
-      floatPill.textContent = 'FLOAT';
-      headerEl.insertBefore(floatPill, tabListEl);
     }
 
     let newlyActivatedTabEl: HTMLElement | null = null;
@@ -461,66 +457,48 @@ export class FloatingLayerDom {
     }
     syncTabListScrollIndicators(tabListEl);
 
-    // Header actions
+    // Header actions: Pop-out, Collapse (Roll-up), Close
     actionsEl.innerHTML = '';
 
-    // Pop-out button
-    const popBtn = this.#createActionBtn(
-      'ExternalLink',
-      views.length > 1
-        ? localeStrings.popoutGroupWindow || 'Pop-out Group'
-        : localeStrings.popoutWindow,
-      localeStrings.popoutButton,
-      () => {
-        if (views.length > 1) {
-          this.#store.popoutGroup(winId);
-        } else if (activeVid) {
-          this.#store.popoutView(activeVid);
+    // 1. Pop-out button
+    actionsEl.appendChild(
+      this.#createActionBtn(
+        'ExternalLink',
+        views.length > 1
+          ? localeStrings.popoutGroupWindow || 'Pop-out Group'
+          : localeStrings.popoutWindow,
+        () => {
+          if (views.length > 1) {
+            this.#store.popoutGroup(winId);
+          } else if (activeVid) {
+            this.#store.popoutView(activeVid);
+          }
         }
-      },
-      'teal'
+      )
     );
-    actionsEl.appendChild(popBtn);
 
-    // Re-dock button
-    const dockBtn = this.#createActionBtn(
-      'Layout',
-      views.length > 1
-        ? localeStrings.redockGroupToGrid || 'Re-dock Group'
-        : localeStrings.redockToGrid,
-      localeStrings.dockButton,
-      () => {
-        if (views.length > 1) {
-          this.#store.redockFloatingGroup(winId);
-        } else if (activeVid) {
-          this.#store.redockFloatingView(activeVid);
-        }
-      },
-      'accent'
-    );
-    actionsEl.appendChild(dockBtn);
-
-    // Collapse / Roll-up
+    // 2. Collapse / Roll-up
     actionsEl.appendChild(
       this.#createActionBtn(
         collapsed ? 'ChevronDown' : 'ChevronUp',
         collapsed
           ? localeStrings.expandFloatingTooltip
           : localeStrings.rollupFloatingTooltip,
-        undefined,
         () => this.#store.controller.toggleFloatingCollapse(winId)
       )
     );
 
-    // Maximize / Restore
+    // 3. Close floating window
     actionsEl.appendChild(
       this.#createActionBtn(
-        maximized ? 'Minimize2' : 'Maximize2',
-        maximized
-          ? localeStrings.restoreFloatingTooltip
-          : localeStrings.maximizeFloatingTooltip,
-        undefined,
-        () => this.#store.controller.toggleFloatingMaximize(winId)
+        'X',
+        localeStrings.closeTabTooltip,
+        () => {
+          const toClose = [...views];
+          for (let i = 0; i < toClose.length; i++) {
+            this.#store.requestCloseView(toClose[i]);
+          }
+        }
       )
     );
 
@@ -543,23 +521,14 @@ export class FloatingLayerDom {
   #createActionBtn(
     iconName: string,
     title: string,
-    textLabel: string | undefined,
-    onClick: () => void,
-    pillTone?: 'teal' | 'accent'
+    onClick: () => void
   ): HTMLButtonElement {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = textLabel
-      ? `rd-tabbar__pill-btn rd-tabbar__pill-btn--${pillTone || 'accent'}`
-      : 'rd-group-action-btn';
+    btn.className = 'rd-group-action-btn';
     btn.title = title;
     const svg = createSvgIconElement(iconName, 'rd-group-action-svg');
     if (svg) btn.appendChild(svg);
-    if (textLabel) {
-      const span = document.createElement('span');
-      span.textContent = textLabel;
-      btn.appendChild(span);
-    }
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       onClick();

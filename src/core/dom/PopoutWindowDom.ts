@@ -132,11 +132,6 @@ export class PopoutWindowDom {
       const titleWrapEl = doc.createElement('div');
       titleWrapEl.className = 'rd-popout__title-wrap';
 
-      const popoutPill = doc.createElement('span');
-      popoutPill.className = 'rd-mode-pill rd-popout__badge';
-      popoutPill.textContent = 'POP-OUT';
-      titleWrapEl.appendChild(popoutPill);
-
       const tabListEl = doc.createElement('div');
       tabListEl.className = 'rd-tab-list';
       tabListEl.setAttribute('role', 'tablist');

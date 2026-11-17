@@ -629,8 +629,8 @@ export type RedDokiaContentsZoneValue =
   | RedDokiaSplitSchema;
 
 /**
- * Props passed to custom shell bar components (`topBar.renderRight` and `statusBar.renderRight`).
- * @ko 상단바·하단 상태바의 `renderRight` 컴포넌트/콜백에 전달되는 렌더 컨텍스트 Props입니다.
+ * Props passed to custom shell bar components (`topBar.renderLeft`, `topBar.renderRight`, `statusBar.renderLeft`, and `statusBar.renderRight`).
+ * @ko 상단바·하단 상태바의 `renderLeft` / `renderRight` 컴포넌트/콜백에 전달되는 렌더 컨텍스트 Props입니다.
  */
 export interface RedDokiaSlotRenderProps {
   /**
@@ -664,6 +664,16 @@ export interface RedDokiaTopBarSchema {
   logoText?: string;
 
   /**
+   * Custom component or DOM mount handler rendered on the left side of the top bar (after `logoText` and `title` when present).
+   * Accepts a React component, Vue component, Svelte component, or Vanilla `(slotEl, controller) => ...` handler.
+   * @ko 상단 바 좌측 영역(`logoText`·`title` 우측)에 렌더링할 커스텀 컴포넌트(React/Vue/Svelte) 또는 DOM 마운트 핸들러(Vanilla).
+   */
+  renderLeft?:
+    | RedDokiaSlotMountHandler
+    | ((props: RedDokiaSlotRenderProps) => any)
+    | unknown;
+
+  /**
    * Custom component or DOM mount handler rendered on the right side of the top bar.
    * Accepts a React component, Vue component, Svelte component, or Vanilla `(slotEl, controller) => ...` handler.
    * @ko 상단 바 우측 끝에 렌더링할 커스텀 컴포넌트(React/Vue/Svelte) 또는 DOM 마운트 핸들러(Vanilla).
@@ -679,6 +689,16 @@ export interface RedDokiaTopBarSchema {
  * @ko {@link RedDokiaZoneLayoutShorthand}의 하단 상태 표시줄(`statusBar`)을 선언적으로 설정하는 스키마입니다.
  */
 export interface RedDokiaStatusBarSchema {
+  /**
+   * Custom component or DOM mount handler rendered on the left side of the bottom status bar (replaces the default `Active` tab indicator when supplied).
+   * Accepts a React component, Vue component, Svelte component, or Vanilla `(slotEl, controller) => ...` handler.
+   * @ko 하단 상태 표시줄 좌측 끝에 렌더링할 커스텀 컴포넌트(React/Vue/Svelte) 또는 DOM 마운트 핸들러(Vanilla) (지정 시 기본 활성 탭 표시를 대체).
+   */
+  renderLeft?:
+    | RedDokiaSlotMountHandler
+    | ((props: RedDokiaSlotRenderProps) => any)
+    | unknown;
+
   /**
    * Custom component or DOM mount handler rendered on the right side of the bottom status bar.
    * Accepts a React component, Vue component, Svelte component, or Vanilla `(slotEl, controller) => ...` handler.
@@ -1796,13 +1816,9 @@ export interface RedDokiaLocaleStrings {
   switchToDockedMode?: string;
 
   // Floating & Pop-out
-  popoutButton: string;
-  dockButton: string;
   dockBackToMainWindow: string;
   rollupFloatingTooltip: string;
   expandFloatingTooltip: string;
-  maximizeFloatingTooltip: string;
-  restoreFloatingTooltip: string;
   floatingResizeTooltip?: string;
 
   // StatusBar

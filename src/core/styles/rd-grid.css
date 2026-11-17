@@ -357,11 +357,6 @@
   overflow: hidden;
 }
 
-.rd-popout__badge {
-  margin-bottom: 0;
-  margin-right: 2px;
-}
-
 .rd-popout__dock-btn {
   height: 27px;
   padding: 0 12px;

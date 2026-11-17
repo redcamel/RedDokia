@@ -36,7 +36,9 @@ import { ShortcutManager } from './interactions/ShortcutManager';
  * @ko React 등 호스트 UI 프레임워크 어댑터가 엔진 동기화 패스를 관찰하고 커스텀 슬롯 및 아이콘 포털을 연결하기 위해 사용하는 브릿지 인터페이스입니다.
  */
 export interface RedDokiaAdapterBridge {
+  hasRenderTopBarLeft?: () => boolean;
   hasRenderTopBarRight?: () => boolean;
+  hasRenderStatusBarLeft?: () => boolean;
   hasRenderStatusBarRight?: () => boolean;
   hasRenderEmptyContents?: () => boolean;
   customIconBridge?: CustomIconBridge;
@@ -291,11 +293,15 @@ export class RedDokia implements RedDokiaInstance {
       initTheme,
       this.#store.options.style as Record<string, unknown> | undefined
     );
-    this.#topBarDom.sync(Boolean(this.#bridge?.hasRenderTopBarRight?.()));
+    this.#topBarDom.sync(
+      Boolean(this.#bridge?.hasRenderTopBarRight?.()),
+      Boolean(this.#bridge?.hasRenderTopBarLeft?.())
+    );
     this.#leftEdgeBarDom.sync(this.#gridElement);
     this.#rightEdgeBarDom.sync(null);
     this.#statusBarDom.sync(
-      Boolean(this.#bridge?.hasRenderStatusBarRight?.())
+      Boolean(this.#bridge?.hasRenderStatusBarRight?.()),
+      Boolean(this.#bridge?.hasRenderStatusBarLeft?.())
     );
 
     // Measure initial grid size & observe resizes
@@ -415,8 +421,18 @@ export class RedDokia implements RedDokiaInstance {
   }
 
   /** @internal */
+  public getCustomTopBarLeftElement(): HTMLElement | null {
+    return this.#topBarDom.getCustomLeftSlotElement();
+  }
+
+  /** @internal */
   public getCustomTopBarRightElement(): HTMLElement | null {
     return this.#topBarDom.getCustomRightSlotElement();
+  }
+
+  /** @internal */
+  public getCustomStatusBarLeftElement(): HTMLElement | null {
+    return this.#statusBarDom.getCustomLeftSlotElement();
   }
 
   /** @internal */
@@ -445,13 +461,17 @@ export class RedDokia implements RedDokiaInstance {
     );
 
     // 1. Sync TopBar
-    this.#topBarDom.sync(Boolean(this.#bridge?.hasRenderTopBarRight?.()));
+    this.#topBarDom.sync(
+      Boolean(this.#bridge?.hasRenderTopBarRight?.()),
+      Boolean(this.#bridge?.hasRenderTopBarLeft?.())
+    );
 
     // 2. Sync Left & Right EdgeBars around gridElement before solving geometry
     this.#leftEdgeBarDom.sync(this.#gridElement);
     this.#rightEdgeBarDom.sync(null);
     this.#statusBarDom.sync(
-      Boolean(this.#bridge?.hasRenderStatusBarRight?.())
+      Boolean(this.#bridge?.hasRenderStatusBarRight?.()),
+      Boolean(this.#bridge?.hasRenderStatusBarLeft?.())
     );
 
     const gridW = this.#gridElement.clientWidth;
@@ -595,7 +615,8 @@ export class RedDokia implements RedDokiaInstance {
     this.#dockOverlaysDom.sync(geometry, this.#dragManager.dragSession);
     this.#contextMenuDom.sync();
     this.#statusBarDom.sync(
-      Boolean(this.#bridge?.hasRenderStatusBarRight?.())
+      Boolean(this.#bridge?.hasRenderStatusBarRight?.()),
+      Boolean(this.#bridge?.hasRenderStatusBarLeft?.())
     );
 
     // 8. Emit onViewResize for visible views whose solved dimensions changed

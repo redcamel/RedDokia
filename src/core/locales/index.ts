@@ -51,13 +51,9 @@ export const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
   switchToDockedMode: '그리드 고정 도킹 모드로 전환',
 
   // Floating & Pop-out
-  popoutButton: 'Pop-out',
-  dockButton: 'Dock',
   dockBackToMainWindow: 'Dock Back to Main Window',
   rollupFloatingTooltip: '플로팅 창 접기 (Roll-up)',
   expandFloatingTooltip: '플로팅 창 펼치기 (Expand)',
-  maximizeFloatingTooltip: '플로팅 창 최대화 (Maximize)',
-  restoreFloatingTooltip: '플로팅 창 크기 복원 (Restore)',
   floatingResizeTooltip: '드래그하여 플로팅 창 크기 조절 (8방향 지원)',
 
   // StatusBar
@@ -130,13 +126,9 @@ export const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
   switchToDockedMode: 'Switch to Pinned Grid Dock Mode',
 
   // Floating & Pop-out
-  popoutButton: 'Pop-out',
-  dockButton: 'Dock',
   dockBackToMainWindow: 'Dock Back to Main Window',
   rollupFloatingTooltip: 'Roll-up Floating Window',
   expandFloatingTooltip: 'Expand Floating Window',
-  maximizeFloatingTooltip: 'Maximize Floating Window',
-  restoreFloatingTooltip: 'Restore Floating Window',
   floatingResizeTooltip: 'Drag to resize Floating Window (8-way)',
 
   // StatusBar

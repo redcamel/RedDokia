@@ -492,7 +492,9 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     expect(storeDefault.getActiveTopBarSpec()).toBeNull();
     expect(storeDefault.getActiveStatusBarSpec()).toBeNull();
 
+    const renderTopLeft = () => {};
     const renderTopRight = () => {};
+    const renderStatusLeft = () => {};
     const renderStatusRight = () => {};
     const storeWithBars = new RedDokiaStore({
       views: [{ id: 'editor' }],
@@ -500,10 +502,12 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
         topBar: {
           title: 'My IDE',
           logoText: 'ID',
+          renderLeft: renderTopLeft,
           renderRight: renderTopRight,
         },
         contents: ['editor'],
         statusBar: {
+          renderLeft: renderStatusLeft,
           renderRight: renderStatusRight,
         },
       },
@@ -514,9 +518,11 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     expect(storeWithBars.getActiveTopBarSpec()).toEqual({
       title: 'My IDE',
       logoText: 'ID',
+      renderLeft: renderTopLeft,
       renderRight: renderTopRight,
     });
     expect(storeWithBars.getActiveStatusBarSpec()).toEqual({
+      renderLeft: renderStatusLeft,
       renderRight: renderStatusRight,
     });
   });
