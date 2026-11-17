@@ -97,39 +97,6 @@ const renderEmptyContentsDom = (emptyContainer: HTMLElement) => {
   `;
 };
 
-const renderCustomTabDom = (
-  tabEl: HTMLElement,
-  {
-    viewId,
-    viewSpec,
-    close,
-  }: {
-    viewId: string;
-    viewSpec?: RedDokiaViewSchema;
-    close: () => void;
-  }
-) => {
-  const status = String(viewSpec?.params?.status ?? 'healthy');
-  const latency = String(viewSpec?.params?.latency ?? '');
-  const dotColor =
-    status === 'critical'
-      ? 'var(--rd-color-danger, #fb7185)'
-      : status === 'warning'
-        ? 'var(--rd-color-warning, #fbbf24)'
-        : 'var(--rd-color-success, #34d399)';
-
-  tabEl.innerHTML = `
-    <span style="width:8px;height:8px;border-radius:50%;flex-shrink:0;background:${dotColor};"></span>
-    <span class="rd-tab-title rd-tab__title">${viewSpec?.title ?? viewId}</span>
-    ${latency ? `<span style="padding:1px 6px;border-radius:5px;border:1px solid var(--rd-border);background:var(--rd-panel-bg);color:var(--rd-text-muted);font-family:var(--rd-font-mono);font-size:11px;font-weight:600;line-height:1.3;">${latency}</span>` : ''}
-    <button type="button" class="rd-tab-close rd-tab__btn rd-tab__btn--close" data-close>×</button>
-  `;
-  tabEl.querySelector('[data-close]')?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    close();
-  });
-};
-
 let customTabDomSeq = 1;
 const renderCustomHeaderActionsDom = (
   slotEl: HTMLElement,
@@ -317,7 +284,6 @@ export function createStandardStepStageHost(
               params: { status: 'healthy', latency: '6ms' },
             };
           },
-          renderTab: renderCustomTabDom,
           renderGroupHeaderActions: renderCustomHeaderActionsDom,
           getTabContextMenuItems: ({
             viewId,
@@ -498,43 +464,6 @@ export function createStandardStepStageHost(
             icon: RedDokiaIcons.Activity,
             params: { status: 'healthy', latency: '6ms' },
           };
-        };
-        extraReactProps.renderTab = ({ viewSpec, defaultTab }) => {
-          const status = viewSpec?.params?.status as string | undefined;
-          const latency = viewSpec?.params?.latency as string | undefined;
-          const dotColor =
-            status === 'critical'
-              ? 'var(--rd-color-danger, #fb7185)'
-              : status === 'warning'
-                ? 'var(--rd-color-warning, #fbbf24)'
-                : 'var(--rd-color-success, #34d399)';
-          return (
-            <>
-              <span
-                style={{
-                  width: 8,
-                  height: 8,
-                  borderRadius: '50%',
-                  flexShrink: 0,
-                  background: dotColor,
-                }}
-              />
-              {defaultTab}
-              {latency && (
-                <span
-                  style={{
-                    padding: '1px 6px',
-                    borderRadius: 5,
-                    border: '1px solid var(--rd-border)',
-                    fontFamily: 'var(--rd-font-mono)',
-                    fontSize: 11,
-                  }}
-                >
-                  {latency}
-                </span>
-              )}
-            </>
-          );
         };
         extraReactProps.renderGroupHeaderActions = ({ group, controller }) => (
           <button

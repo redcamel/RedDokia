@@ -46,8 +46,6 @@ export type {
   RedDokiaStatusBarSchema,
   RedDokiaTabContextMenuItem,
   RedDokiaTabContextMenuProps,
-  RedDokiaTabMountHandler,
-  RedDokiaTabRenderProps,
   RedDokiaTheme,
   RedDokiaTopBarRightMountHandler,
   RedDokiaTopBarSchema,

@@ -3,15 +3,12 @@ import { syncTabListScrollIndicators } from '../tabScrollErgonomics';
 import type {
   FloatingResizeDirection,
   RedDokiaFloatingGroup,
-  RedDokiaTabRenderProps,
 } from '../types';
 import type { RedDokiaStore } from '../RedDokiaStore';
 import type { DockDragManager } from '../interactions/DockDragManager';
 import type { FloatingWindowManager } from '../interactions/FloatingWindowManager';
-import type { CustomTabSlotRegistration } from './GridGroupDom';
 import {
   type CustomIconBridge,
-  invokeDomSlotHandler,
   renderIconIntoDom,
   safeMoveElement,
   scrollActiveTabIntoView,
@@ -55,9 +52,6 @@ export class FloatingLayerDom {
 
   #windowEntries: Map<string, FloatingDomEntry> = new Map();
   #iconCleanups: Array<() => void> = [];
-  #tabSlotCleanups: Array<() => void> = [];
-
-  public customTabSlots: Map<string, CustomTabSlotRegistration> = new Map();
 
   constructor(
     store: RedDokiaStore,
@@ -75,17 +69,15 @@ export class FloatingLayerDom {
     this.#customIconBridge = customIconBridge;
   }
 
-  public sync(options?: { hasCustomRenderTab?: boolean }): void {
+  public sync(): void {
     this.#clearIconCleanups();
-    this.customTabSlots.clear();
-    const hasCustomRenderTab = Boolean(options?.hasCustomRenderTab);
     const floatingGroups = this.#store.layoutState.floatingGroups || [];
     const activeIds = new Set<string>();
 
     for (let i = 0; i < floatingGroups.length; i++) {
       const win = floatingGroups[i];
       activeIds.add(win.id);
-      this.#syncSingleWindow(win, hasCustomRenderTab);
+      this.#syncSingleWindow(win);
     }
 
     for (const [id, entry] of this.#windowEntries.entries()) {
@@ -96,10 +88,7 @@ export class FloatingLayerDom {
     }
   }
 
-  #syncSingleWindow(
-    win: RedDokiaFloatingGroup,
-    hasCustomRenderTab: boolean
-  ): void {
+  #syncSingleWindow(win: RedDokiaFloatingGroup): void {
     const {
       id: winId,
       views,
@@ -395,62 +384,10 @@ export class FloatingLayerDom {
         }
       };
 
-      const tabPropsBase: Omit<RedDokiaTabRenderProps, 'defaultTab'> = {
-        viewId: vid,
-        viewSpec: spec,
-        groupId: winId,
-        isActive: isTabActive,
-        focused: isFocused,
-        isPreview: Boolean(preview),
-        isRenaming: isRenamingThis,
-        startRename: () => {
-          this.#store.renamingTab = {
-            groupId: winId,
-            viewId: vid,
-            value: title,
-          };
-          this.#store.notify();
-        },
-        activate: activateFloatingTab,
-        close: closeFloatingTab,
-        togglePin: () => this.#store.controller.togglePinView(vid),
-        controller: this.#store.controller,
-      };
-
       const existingInput = tabDiv.querySelector('.rd-tab__rename-input');
-      const tabSlotFn =
-        !hasCustomRenderTab &&
-        typeof this.#store.options.renderTab === 'function'
-          ? (this.#store.options.renderTab as any)
-          : undefined;
 
       if (isRenamingThis && existingInput) {
         // Keep focus on active rename input
-      } else if (hasCustomRenderTab && !isRenamingThis) {
-        if (existingInput || tabDiv.hasAttribute('data-default-tab')) {
-          tabDiv.innerHTML = '';
-          tabDiv.removeAttribute('data-default-tab');
-        }
-        const slotKey = `${winId}:${vid}`;
-        this.customTabSlots.set(slotKey, {
-          key: slotKey,
-          hostEl: tabDiv,
-          props: tabPropsBase,
-        });
-      } else if (tabSlotFn && !isRenamingThis) {
-        tabDiv.innerHTML = '';
-        tabDiv.removeAttribute('data-default-tab');
-        const res = invokeDomSlotHandler(
-          tabSlotFn,
-          tabDiv,
-          tabPropsBase,
-          tabPropsBase
-        );
-        if (typeof res === 'function') {
-          this.#tabSlotCleanups.push(res);
-        } else if (res && typeof res === 'object' && res.unmount) {
-          this.#tabSlotCleanups.push(res.unmount);
-        }
       } else {
         tabDiv.innerHTML = '';
         tabDiv.setAttribute('data-default-tab', 'true');
@@ -698,11 +635,6 @@ export class FloatingLayerDom {
       this.#iconCleanups[i]();
     }
     this.#iconCleanups.length = 0;
-
-    for (let i = 0; i < this.#tabSlotCleanups.length; i++) {
-      this.#tabSlotCleanups[i]();
-    }
-    this.#tabSlotCleanups.length = 0;
   }
 
   public destroy(): void {

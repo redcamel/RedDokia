@@ -1,14 +1,29 @@
-import type { RedDokiaViewRenderProps } from 'reddokia';
+import { RedDokiaIcons, type RedDokiaViewRenderProps } from 'reddokia';
 
 const PRESETS = [
-  { label: 'Healthy (9ms)', status: 'healthy', latency: '9ms' },
-  { label: 'Warning (96ms)', status: 'warning', latency: '96ms' },
-  { label: 'Critical (340ms)', status: 'critical', latency: '340ms' },
+  {
+    label: 'Healthy (9ms)',
+    status: 'healthy',
+    latency: '9ms',
+    icon: RedDokiaIcons.CheckCircle2,
+  },
+  {
+    label: 'Warning (96ms)',
+    status: 'warning',
+    latency: '96ms',
+    icon: RedDokiaIcons.AlertCircle,
+  },
+  {
+    label: 'Critical (340ms)',
+    status: 'critical',
+    latency: '340ms',
+    icon: RedDokiaIcons.Flame,
+  },
 ];
 
 /**
- * [EN] Service telemetry panel that mutates `viewSpec.params` to update the custom tab header in real time.
- * [KO] `controller.updateView`로 `viewSpec.params`를 변경하여 커스텀 탭 헤더를 실시간으로 갱신하는 패널입니다.
+ * [EN] Service telemetry panel that mutates `viewSpec` via `controller.updateView` in real time.
+ * [KO] `controller.updateView`로 탭 아이콘과 `viewSpec.params`를 실시간으로 갱신하는 패널입니다.
  */
 export default function ServiceTabPanel({
   viewId,
@@ -25,13 +40,13 @@ export default function ServiceTabPanel({
       </h3>
       <ul>
         <li>
-          <code>renderTab</code> — Wraps <code>defaultTab</code> with a live status dot and latency badge
-        </li>
-        <li>
           <code>renderGroupHeaderActions</code> — Adds the <code>+ New Tab</code> button to each group header
         </li>
         <li>
           <code>getTabContextMenuItems</code> — Right-click a tab to select <strong>Toggle [VERIFIED] Tag</strong>
+        </li>
+        <li>
+          <code>onDuplicateView</code> — Splits a single-tab group by cloning the active service tab
         </li>
       </ul>
 
@@ -42,6 +57,7 @@ export default function ServiceTabPanel({
             type="button"
             onClick={() =>
               controller.updateView(viewId, {
+                icon: item.icon,
                 params: { status: item.status, latency: item.latency },
               })
             }

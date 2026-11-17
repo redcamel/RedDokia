@@ -13,7 +13,6 @@ import type {
   RedDokiaOptions,
   RedDokiaProps,
   RedDokiaSlotRenderProps,
-  RedDokiaTabRenderProps,
   RedDokiaViewLifecycle,
   RedDokiaViewMountHandler,
   RedDokiaViewRenderProps,
@@ -21,12 +20,6 @@ import type {
 import { RedDokia as RedDokiaCore } from '../core/RedDokiaEngine';
 import { RedDokiaStore } from '../core/RedDokiaStore';
 import { ViewIcon } from './ViewIcon';
-
-// Isolates hook state inside custom renderTab callbacks
-const TabRenderHost: React.FC<{
-  renderTab: (props: RedDokiaTabRenderProps) => React.ReactNode;
-  tabProps: RedDokiaTabRenderProps;
-}> = ({ renderTab, tabProps }) => <>{renderTab(tabProps)}</>;
 
 // Hosts framework-agnostic DOM mount(container, props) views inside React portals
 const ViewMountHost: React.FC<{
@@ -146,7 +139,6 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         responsiveCollapse,
         className,
         style,
-        renderTab,
         renderGroupHeaderActions,
         renderEmptyContents,
         onDuplicateView,
@@ -168,7 +160,6 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         responsiveCollapse,
         className,
         style,
-        renderTab,
         renderGroupHeaderActions,
         renderEmptyContents,
         onReady: (ctrl) => {
@@ -209,8 +200,6 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         container,
         buildEngineOptions(latestPropsRef.current),
         {
-          hasRenderTab: () =>
-            isReactSlotCallback(latestPropsRef.current.renderTab),
           hasRenderGroupHeaderActions: () =>
             isReactSlotCallback(
               latestPropsRef.current.renderGroupHeaderActions
@@ -272,7 +261,6 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
       props.responsiveCollapse,
       props.className,
       props.style,
-      props.renderTab,
       props.renderGroupHeaderActions,
       props.renderEmptyContents,
       props.onDuplicateView,
@@ -301,8 +289,6 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
     const ssrFallbackNodes: React.ReactNode[] = [];
 
     if (engine) {
-      const localeStrings = engine.store.getLocaleStrings();
-
       // 1. Mounted Views (Zero-Unmount Portals)
       const mountedViews = engine.getMountedViewEntries();
       for (let i = 0; i < mountedViews.length; i++) {
@@ -336,118 +322,7 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         }
       }
 
-      // 2. Custom Tab Slots (`renderTab`)
-      if (isReactSlotCallback(props.renderTab)) {
-        const renderTabFn = props.renderTab as (
-          props: RedDokiaTabRenderProps
-        ) => React.ReactNode;
-        for (const { key, hostEl, props: tabBase } of engine
-          .getCustomTabSlots()
-          .values()) {
-          const {
-            viewSpec: v,
-            group,
-            isPreview,
-            viewId,
-            togglePin,
-            close,
-          } = tabBase;
-          const groupLocked = Boolean(group?.locked);
-          const isClosable =
-            v?.closable !== false && !v?.pinned && !groupLocked;
-
-          const defaultTabNode = (
-            <span className="rd-tab__content">
-              <ViewIcon name={v?.icon} className="rd-tab__icon" />
-              <span
-                className={`rd-tab__title ${
-                  isPreview ? 'rd-tab__title--preview' : ''
-                }`}
-              >
-                {v?.title || viewId}
-              </span>
-              {v?.badge !== undefined && v.badge !== '' && (
-                <span className="rd-tab-badge">{v.badge}</span>
-              )}
-              {v?.pinned ? (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    togglePin();
-                  }}
-                  title={
-                    localeStrings.pinnedTooltip ||
-                    '고정됨 (클릭하여 고정 해제)'
-                  }
-                  className="rd-tab__btn rd-tab__btn--pin"
-                >
-                  <ViewIcon name="Pin" className="rd-icon-xs" />
-                </button>
-              ) : v?.dirty ? (
-                isClosable ? (
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      close();
-                    }}
-                    title={
-                      localeStrings.dirtyClosableTooltip ||
-                      '저장되지 않은 변경사항 (클릭하여 닫기)'
-                    }
-                    className="rd-tab__btn rd-tab__btn--dirty"
-                  >
-                    <span className="rd-tab__dirty-dot" />
-                    <ViewIcon name="X" className="rd-tab__dirty-close-icon" />
-                  </button>
-                ) : (
-                  <span
-                    title={
-                      localeStrings.dirtyTooltip || '저장되지 않은 변경사항'
-                    }
-                    className="rd-tab__btn"
-                  >
-                    <span className="rd-tab__dirty-dot" />
-                  </span>
-                )
-              ) : (
-                isClosable && (
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      close();
-                    }}
-                    title={localeStrings.closeTabTooltip || '탭 닫기'}
-                    className="rd-tab__btn rd-tab__btn--close"
-                  >
-                    <ViewIcon name="X" className="rd-icon-sm" />
-                  </button>
-                )
-              )}
-            </span>
-          );
-
-          const fullTabProps: RedDokiaTabRenderProps = {
-            ...tabBase,
-            defaultTab: defaultTabNode,
-          };
-
-          portals.push(
-            createPortal(
-              <TabRenderHost
-                renderTab={renderTabFn}
-                tabProps={fullTabProps}
-              />,
-              hostEl,
-              `tab:${key}`
-            )
-          );
-        }
-      }
-
-      // 3. Custom Group Header Actions (`renderGroupHeaderActions`)
+      // 2. Custom Group Header Actions (`renderGroupHeaderActions`)
       if (isReactSlotCallback(props.renderGroupHeaderActions)) {
         const renderGroupHeaderFn = props.renderGroupHeaderActions as (
           p: any

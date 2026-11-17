@@ -131,7 +131,6 @@ const VUE_PROP_KEYS = [
   'onDuplicateView',
   'onReady',
   'getTabContextMenuItems',
-  'renderTab',
   'renderGroupHeaderActions',
   'renderEmptyContents',
   'defaultThemeId',
@@ -255,7 +254,6 @@ function createRedDokiaVueComponent(
         if (!el) return;
 
         const engine = new RedDokiaCore(el, buildOptions(), {
-          hasRenderTab: () => Boolean(slots.tab),
           hasRenderGroupHeaderActions: () =>
             Boolean(slots['group-header-actions']),
           hasRenderTopBarRight: () =>
@@ -363,21 +361,6 @@ function createRedDokiaVueComponent(
 
         const engine = engineRef.value;
         if (engine) {
-          const tabSlot = slots.tab;
-          if (tabSlot) {
-            for (const { key, hostEl, props: tabProps } of engine
-              .getCustomTabSlots()
-              .values()) {
-              teleports.push(
-                h(
-                  Teleport,
-                  { to: hostEl, key: `tab:${key}` },
-                  tabSlot(tabProps)
-                )
-              );
-            }
-          }
-
           const headerSlot = slots['group-header-actions'];
           if (headerSlot) {
             for (const { groupId, hostEl, props: headerProps } of engine

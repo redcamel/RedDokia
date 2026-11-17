@@ -6,7 +6,6 @@ import { syncTabListScrollIndicators } from '../tabScrollErgonomics';
 import type {
   GroupGeometry,
   RedDokiaGroupHeaderRenderProps,
-  RedDokiaTabRenderProps,
   SolvedGeometry,
 } from '../types';
 import {
@@ -23,12 +22,6 @@ import {
   safeMoveElement,
   scrollActiveTabIntoView,
 } from './domUtils';
-
-export interface CustomTabSlotRegistration {
-  key: string;
-  hostEl: HTMLElement;
-  props: Omit<RedDokiaTabRenderProps, 'defaultTab'>;
-}
 
 export interface CustomGroupHeaderSlotRegistration {
   groupId: string;
@@ -71,9 +64,7 @@ export class GridGroupDom {
   #groupEntries: Map<string, GroupDomEntry> = new Map();
   #overflowDropdownGroupId: string | null = null;
   #iconCleanups: Array<() => void> = [];
-  #tabSlotCleanups: Array<() => void> = [];
 
-  public customTabSlots: Map<string, CustomTabSlotRegistration> = new Map();
   public customHeaderSlots: Map<string, CustomGroupHeaderSlotRegistration> =
     new Map();
   public customEmptyContentsSlots: Map<string, HTMLElement> = new Map();
@@ -104,13 +95,11 @@ export class GridGroupDom {
   public sync(
     geometry: SolvedGeometry,
     options: {
-      hasCustomRenderTab: boolean;
       hasCustomRenderGroupHeaderActions: boolean;
       hasCustomRenderEmptyContents: boolean;
     }
   ): void {
     this.#clearTransientCleanups();
-    this.customTabSlots.clear();
     this.customHeaderSlots.clear();
     this.customEmptyContentsSlots.clear();
 
@@ -137,7 +126,6 @@ export class GridGroupDom {
     groupId: string,
     gRect: GroupGeometry,
     options: {
-      hasCustomRenderTab: boolean;
       hasCustomRenderGroupHeaderActions: boolean;
       hasCustomRenderEmptyContents: boolean;
     }
@@ -252,7 +240,6 @@ export class GridGroupDom {
     const viewsMap = this.#store.getViewsMap();
     const isEdgeBarGroup = Boolean(edgeBar || nodeDrawer) || isDrawer;
     const {
-      hasCustomRenderTab,
       hasCustomRenderGroupHeaderActions,
       hasCustomRenderEmptyContents,
     } = options;
@@ -577,63 +564,10 @@ export class GridGroupDom {
         }
       };
 
-      const tabPropsBase: Omit<RedDokiaTabRenderProps, 'defaultTab'> = {
-        viewId: vid,
-        viewSpec,
-        group: node,
-        groupId,
-        isActive,
-        focused: isFocused,
-        isPreview: Boolean(preview),
-        isRenaming: isRenamingThis,
-        startRename: () => {
-          this.#store.renamingTab = {
-            groupId,
-            viewId: vid,
-            value: specTitle,
-          };
-          this.#store.notify();
-        },
-        activate: activateThisTab,
-        close: closeThisTab,
-        togglePin: () => this.#store.controller.togglePinView(vid),
-        controller: this.#store.controller,
-      };
-
       const existingInput = tabDiv.querySelector('.rd-tab__rename-input');
-      const tabSlotFn =
-        !hasCustomRenderTab &&
-        typeof this.#store.options.renderTab === 'function'
-          ? (this.#store.options.renderTab as any)
-          : undefined;
 
       if (isRenamingThis && existingInput) {
         // Preserve active rename input focus
-      } else if (hasCustomRenderTab && !isRenamingThis) {
-        if (existingInput || tabDiv.hasAttribute('data-default-tab')) {
-          tabDiv.innerHTML = '';
-          tabDiv.removeAttribute('data-default-tab');
-        }
-        const slotKey = `${groupId}:${vid}`;
-        this.customTabSlots.set(slotKey, {
-          key: slotKey,
-          hostEl: tabDiv,
-          props: tabPropsBase,
-        });
-      } else if (tabSlotFn && !isRenamingThis) {
-        tabDiv.innerHTML = '';
-        tabDiv.removeAttribute('data-default-tab');
-        const res = invokeDomSlotHandler(
-          tabSlotFn,
-          tabDiv,
-          tabPropsBase,
-          tabPropsBase
-        );
-        if (typeof res === 'function') {
-          this.#tabSlotCleanups.push(res);
-        } else if (res && typeof res === 'object' && res.unmount) {
-          this.#tabSlotCleanups.push(res.unmount);
-        }
       } else {
         tabDiv.innerHTML = '';
         tabDiv.setAttribute('data-default-tab', 'true');
@@ -1213,11 +1147,6 @@ export class GridGroupDom {
       this.#iconCleanups[i]();
     }
     this.#iconCleanups.length = 0;
-
-    for (let i = 0; i < this.#tabSlotCleanups.length; i++) {
-      this.#tabSlotCleanups[i]();
-    }
-    this.#tabSlotCleanups.length = 0;
   }
 
   #cleanupGroupEntry(entry: GroupDomEntry): void {

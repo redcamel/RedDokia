@@ -1,17 +1,33 @@
-import type {
-  RedDokiaViewMountHandler,
-  RedDokiaViewRenderProps,
+import {
+  RedDokiaIcons,
+  type RedDokiaViewMountHandler,
+  type RedDokiaViewRenderProps,
 } from 'reddokia';
 
 const PRESETS = [
-  { label: 'Healthy (9ms)', status: 'healthy', latency: '9ms' },
-  { label: 'Warning (96ms)', status: 'warning', latency: '96ms' },
-  { label: 'Critical (340ms)', status: 'critical', latency: '340ms' },
+  {
+    label: 'Healthy (9ms)',
+    status: 'healthy',
+    latency: '9ms',
+    icon: RedDokiaIcons.CheckCircle2,
+  },
+  {
+    label: 'Warning (96ms)',
+    status: 'warning',
+    latency: '96ms',
+    icon: RedDokiaIcons.AlertCircle,
+  },
+  {
+    label: 'Critical (340ms)',
+    status: 'critical',
+    latency: '340ms',
+    icon: RedDokiaIcons.Flame,
+  },
 ];
 
 /**
- * [EN] Pure DOM panel mount handler that mutates `viewSpec.params` to update the custom tab header in real time.
- * [KO] `controller.updateView`로 `viewSpec.params`를 변경하여 커스텀 탭 헤더를 실시간 갱신하는 순수 DOM 마운트 핸들러입니다.
+ * [EN] Pure DOM panel mount handler that mutates `viewSpec` via `controller.updateView` in real time.
+ * [KO] `controller.updateView`로 탭 아이콘과 `viewSpec.params`를 실시간 갱신하는 순수 DOM 마운트 핸들러입니다.
  */
 const ServiceTabPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   let currentProps: RedDokiaViewRenderProps = initialProps;
@@ -20,9 +36,9 @@ const ServiceTabPanel: RedDokiaViewMountHandler = (container, initialProps) => {
     <div style="padding: 20px">
       <h3 data-title></h3>
       <ul>
-        <li><code>renderTab</code> — Renders a live status dot and latency badge on each tab header</li>
         <li><code>renderGroupHeaderActions</code> — Adds the <code>+ New Tab</code> button to each group header</li>
         <li><code>getTabContextMenuItems</code> — Right-click a tab to select <strong>Toggle [VERIFIED] Tag</strong></li>
+        <li><code>onDuplicateView</code> — Splits a single-tab group by cloning the active service tab</li>
       </ul>
 
       <div style="display: flex; gap: 8px; flex-wrap: wrap">
@@ -32,6 +48,7 @@ const ServiceTabPanel: RedDokiaViewMountHandler = (container, initialProps) => {
             type="button"
             data-status="${item.status}"
             data-latency="${item.latency}"
+            data-icon="${item.icon}"
           >
             ${item.label}
           </button>
@@ -47,8 +64,10 @@ const ServiceTabPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   for (const btn of Array.from(buttons)) {
     const statusVal = btn.getAttribute('data-status')!;
     const latencyVal = btn.getAttribute('data-latency')!;
+    const iconVal = btn.getAttribute('data-icon')!;
     btn.addEventListener('click', () => {
       currentProps.controller.updateView(currentProps.viewId, {
+        icon: iconVal,
         params: { status: statusVal, latency: latencyVal },
       });
     });

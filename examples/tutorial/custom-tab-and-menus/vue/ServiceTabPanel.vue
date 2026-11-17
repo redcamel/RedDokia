@@ -1,13 +1,28 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import type { RedDokiaViewRenderProps } from 'reddokia';
+import { RedDokiaIcons, type RedDokiaViewRenderProps } from 'reddokia';
 
 const props = defineProps<RedDokiaViewRenderProps>();
 
 const PRESETS = [
-  { label: 'Healthy (9ms)', status: 'healthy', latency: '9ms' },
-  { label: 'Warning (96ms)', status: 'warning', latency: '96ms' },
-  { label: 'Critical (340ms)', status: 'critical', latency: '340ms' },
+  {
+    label: 'Healthy (9ms)',
+    status: 'healthy',
+    latency: '9ms',
+    icon: RedDokiaIcons.CheckCircle2,
+  },
+  {
+    label: 'Warning (96ms)',
+    status: 'warning',
+    latency: '96ms',
+    icon: RedDokiaIcons.AlertCircle,
+  },
+  {
+    label: 'Critical (340ms)',
+    status: 'critical',
+    latency: '340ms',
+    icon: RedDokiaIcons.Flame,
+  },
 ];
 
 const status = computed(() => (props.viewSpec?.params?.status as string) || 'healthy');
@@ -19,13 +34,13 @@ const latency = computed(() => (props.viewSpec?.params?.latency as string) || '1
     <h3>{{ viewSpec?.title ?? viewId }} ({{ status.toUpperCase() }} · {{ latency }})</h3>
     <ul>
       <li>
-        <code>#tab</code> — Renders a live status dot and latency badge on each tab header
-      </li>
-      <li>
         <code>#group-header-actions</code> — Adds the <code>+ New Tab</code> button to each group header
       </li>
       <li>
         <code>getTabContextMenuItems</code> — Right-click a tab to select <strong>Toggle [VERIFIED] Tag</strong>
+      </li>
+      <li>
+        <code>onDuplicateView</code> — Splits a single-tab group by cloning the active service tab
       </li>
     </ul>
 
@@ -36,6 +51,7 @@ const latency = computed(() => (props.viewSpec?.params?.latency as string) || '1
         type="button"
         @click="
           controller.updateView(viewId, {
+            icon: item.icon,
             params: { status: item.status, latency: item.latency },
           })
         "

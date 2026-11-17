@@ -13,7 +13,6 @@ import { EdgeBarDom } from './dom/EdgeBarDom';
 import { FloatingLayerDom } from './dom/FloatingLayerDom';
 import {
   type CustomGroupHeaderSlotRegistration,
-  type CustomTabSlotRegistration,
   GridGroupDom,
 } from './dom/GridGroupDom';
 import { PopoutWindowDom } from './dom/PopoutWindowDom';
@@ -39,7 +38,6 @@ import { ShortcutManager } from './interactions/ShortcutManager';
  * @ko React 등 호스트 UI 프레임워크 어댑터가 엔진 동기화 패스를 관찰하고 커스텀 슬롯 및 아이콘 포털을 연결하기 위해 사용하는 브릿지 인터페이스입니다.
  */
 export interface RedDokiaAdapterBridge {
-  hasRenderTab?: () => boolean;
   hasRenderGroupHeaderActions?: () => boolean;
   hasRenderTopBarRight?: () => boolean;
   hasRenderStatusBarRight?: () => boolean;
@@ -411,20 +409,6 @@ export class RedDokia implements RedDokiaInstance {
   }
 
   /** @internal */
-  public getCustomTabSlots(): Map<string, CustomTabSlotRegistration> {
-    if (this.#floatingLayerDom.customTabSlots.size === 0) {
-      return this.#gridGroupDom.customTabSlots;
-    }
-    const merged = new Map<string, CustomTabSlotRegistration>(
-      this.#gridGroupDom.customTabSlots
-    );
-    for (const [k, v] of this.#floatingLayerDom.customTabSlots.entries()) {
-      merged.set(k, v);
-    }
-    return merged;
-  }
-
-  /** @internal */
   public getCustomHeaderSlots(): Map<
     string,
     CustomGroupHeaderSlotRegistration
@@ -514,11 +498,8 @@ export class RedDokia implements RedDokiaInstance {
       }
     }
 
-    const hasCustomRenderTab = Boolean(this.#bridge?.hasRenderTab?.());
-
     // 3. Sync Docked & Drawer Groups (moves active docked/drawer view hostEls into their group bodies)
     this.#gridGroupDom.sync(geometry, {
-      hasCustomRenderTab,
       hasCustomRenderGroupHeaderActions: Boolean(
         this.#bridge?.hasRenderGroupHeaderActions?.()
       ),
@@ -528,7 +509,7 @@ export class RedDokia implements RedDokiaInstance {
     });
 
     // 4. Sync Floating Windows (moves active floating view hostEls into floating bodies)
-    this.#floatingLayerDom.sync({ hasCustomRenderTab });
+    this.#floatingLayerDom.sync();
 
     // 5. Sync Pop-out Windows (moves active pop-out view hostEls into pop-out bodies)
     this.#popoutWindowDom.sync();

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * [EN] Mounts the Custom Tab (`#tab`), Group Header Actions (`#group-header-actions`), and Tab Context Menu (`getTabContextMenuItems`) workspace in Vue 3.
- * [KO] Vue 3 환경에서 `#tab` 슬롯, `#group-header-actions` 슬롯, 탭 우클릭 메뉴(`getTabContextMenuItems`)가 결합된 워크스페이스를 렌더링합니다.
+ * [EN] Mounts the Group Header Actions (`#group-header-actions`), Tab Context Menu (`getTabContextMenuItems`), and View Duplication (`onDuplicateView`) workspace in Vue 3.
+ * [KO] Vue 3 환경에서 `#group-header-actions` 슬롯, 탭 우클릭 메뉴(`getTabContextMenuItems`), 뷰 복제(`onDuplicateView`)가 결합된 워크스페이스를 렌더링합니다.
  */
 import { RedDokiaIcons, type RedDokiaTabContextMenuProps } from 'reddokia';
 import { RedDokia } from 'reddokia/vue';
@@ -9,12 +9,6 @@ import { layoutSchema } from '../layoutSchema';
 import { viewsSchema } from './viewsSchema';
 
 let seq = 1;
-
-function getDotColor(status?: unknown): string {
-  if (status === 'critical') return 'var(--rd-color-danger, #fb7185)';
-  if (status === 'warning') return 'var(--rd-color-warning, #fbbf24)';
-  return 'var(--rd-color-success, #34d399)';
-}
 
 function getTabContextMenuItems({
   viewId,
@@ -55,44 +49,6 @@ function getTabContextMenuItems({
       })
     "
   >
-    <template #tab="{ viewId, viewSpec, close }">
-      <span
-        :style="{
-          width: '8px',
-          height: '8px',
-          borderRadius: '50%',
-          flexShrink: 0,
-          background: getDotColor(viewSpec?.params?.status),
-        }"
-      />
-      <span class="rd-tab-title rd-tab__title">
-        {{ viewSpec?.title ?? viewId }}
-      </span>
-      <span
-        v-if="viewSpec?.params?.latency"
-        style="
-          padding: 1px 6px;
-          border-radius: 5px;
-          border: 1px solid var(--rd-border);
-          background: var(--rd-panel-bg);
-          color: var(--rd-text-muted);
-          font-family: var(--rd-font-mono);
-          font-size: 12px;
-          font-weight: 600;
-          line-height: 1.3;
-        "
-      >
-        {{ viewSpec.params.latency }}
-      </span>
-      <button
-        type="button"
-        class="rd-tab-close rd-tab__btn rd-tab__btn--close"
-        @click.stop="close()"
-      >
-        ×
-      </button>
-    </template>
-
     <template #group-header-actions="{ group, controller }">
       <button
         type="button"

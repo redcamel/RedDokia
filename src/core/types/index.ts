@@ -2452,96 +2452,6 @@ export interface RedDokiaGroupHeaderRenderProps {
 }
 
 /**
- * Context passed to `renderTab` for wrapping or replacing individual tab pills inside group headers.
- * @ko `renderTab` 콜백을 통해 개별 탭 UI를 감싸거나 커스텀 렌더링할 때 전달되는 Props입니다.
- */
-export interface RedDokiaTabRenderProps {
-  /**
-   * ID of the view represented by this tab.
-   * @ko 이 탭이 나타내는 뷰 ID.
-   */
-  viewId: string;
-
-  /**
-   * Resolved `RedDokiaViewSchema` metadata for this tab.
-   * @ko 이 탭에 대응하는 `RedDokiaViewSchema` 명세 객체.
-   */
-  viewSpec?: RedDokiaViewSchema;
-
-  /**
-   * Host docked `GroupNode` when rendered in the main grid (`undefined` in floating headers).
-   * @ko 도킹 그리드 그룹 헤더에서 렌더링될 때의 호스트 `GroupNode` 객체.
-   */
-  group?: GroupNode;
-
-  /**
-   * ID of the docked or floating group hosting this tab.
-   * @ko 이 탭을 호스팅하는 도킹 또는 플로팅 그룹 ID.
-   */
-  groupId: string;
-
-  /**
-   * Whether this tab is currently active in its group.
-   * @ko 그룹 내에서 현재 선택된 활성 탭인지 여부.
-   */
-  isActive: boolean;
-
-  /**
-   * Whether the group hosting this tab is focused.
-   * @ko 이 탭이 속한 그룹이 포커스된 상태인지 여부.
-   */
-  focused?: boolean;
-
-  /**
-   * Whether this tab is currently in transient italic preview mode.
-   * @ko 이 탭이 현재 임시 프리뷰 모드 상태인지 여부.
-   */
-  isPreview: boolean;
-
-  /**
-   * Whether inline title renaming is currently active on this tab.
-   * @ko 현재 이 탭에서 인라인 제목 변경 입력창이 활성화되어 있는지 여부.
-   */
-  isRenaming: boolean;
-
-  /**
-   * Pre-built default RedDokia tab element (can be wrapped or returned as-is).
-   * @ko RedDokia가 기본 생성한 탭 React 엘리먼트 (래핑하거나 조건부로 그대로 반환 가능).
-   */
-  defaultTab: React.ReactNode;
-
-  /**
-   * Enters inline title-renaming mode for this tab.
-   * @ko 이 탭의 인라인 이름 변경 모드를 시작하는 헬퍼 함수.
-   */
-  startRename: () => void;
-
-  /**
-   * Activates this tab in its group.
-   * @ko 이 탭을 활성화하는 헬퍼 함수.
-   */
-  activate?: () => void;
-
-  /**
-   * Requests closing this tab (honoring `onBeforeCloseView`).
-   * @ko 이 탭 닫기를 요청하는 헬퍼 함수 (`onBeforeCloseView` 가드 준수).
-   */
-  close: () => void;
-
-  /**
-   * Toggles the pinned state of this tab.
-   * @ko 이 탭의 고정(Pin) 상태를 토글하는 헬퍼 함수.
-   */
-  togglePin: () => void;
-
-  /**
-   * Imperative workbench controller instance.
-   * @ko 워크벤치 명령형 컨트롤러 인스턴스.
-   */
-  controller: RedDokiaController;
-}
-
-/**
  * Viewport threshold policy for automatically collapsing and restoring peripheral panels on narrow screens.
  * @ko 뷰포트 크기가 좁아질 때 주변부 사이드바·하단 패널을 자동으로 접고 넓어질 때 복원하는 반응형 정책 설정입니다.
  */
@@ -2611,12 +2521,6 @@ export interface RedDokiaProps {
    * @ko 워크벤치 마운트 완료 시 명령형 {@link RedDokiaController} 인스턴스를 전달하는 콜백.
    */
   onReady?: (controller: RedDokiaController) => void;
-
-  /**
-   * Custom renderer for customizing or wrapping individual tab pills in group headers.
-   * @ko 그룹 헤더의 개별 탭 요소를 커스텀 렌더링하거나 래핑하는 콜백.
-   */
-  renderTab?: (props: RedDokiaTabRenderProps) => React.ReactNode;
 
   /**
    * Notified whenever a user renames a tab title inline.
@@ -2844,15 +2748,6 @@ export type RedDokiaGroupHeaderActionsMountHandler = (
 ) => void | (() => void) | RedDokiaDomSlotLifecycle<RedDokiaGroupHeaderRenderProps>;
 
 /**
- * Function signature for customizing individual tab header DOM elements.
- * @ko 개별 탭 헤더 내부 DOM을 커스터마이징하는 렌더/마운트 함수 시그니처입니다.
- */
-export type RedDokiaTabMountHandler = (
-  container: HTMLElement,
-  props: Omit<RedDokiaTabRenderProps, 'defaultTab'>
-) => void | (() => void) | RedDokiaDomSlotLifecycle<Omit<RedDokiaTabRenderProps, 'defaultTab'>>;
-
-/**
  * Universal options accepted by `new RedDokia(container, options)` and framework adapters.
  * Supports all workbench features with zero external dependencies.
  * @ko `new RedDokia(container, options)` 및 모든 프레임워크 어댑터에서 공용으로 사용하는 설정 옵션 인터페이스입니다.
@@ -2860,7 +2755,6 @@ export type RedDokiaTabMountHandler = (
 export interface RedDokiaOptions
   extends Omit<
     RedDokiaProps,
-    | 'renderTab'
     | 'renderEmptyContents'
     | 'renderGroupHeaderActions'
   > {
@@ -2879,14 +2773,6 @@ export interface RedDokiaOptions
   renderGroupHeaderActions?:
     | RedDokiaGroupHeaderActionsMountHandler
     | ((props: RedDokiaGroupHeaderRenderProps) => any);
-
-  /**
-   * Unified custom slot handler for individual tab headers (`(container, props) => ...` or `(props) => ...`).
-   * @ko 개별 탭 헤더 내부를 커스텀 렌더링하거나 마운트하는 통합 슬롯 콜백.
-   */
-  renderTab?:
-    | RedDokiaTabMountHandler
-    | ((props: RedDokiaTabRenderProps) => any);
 }
 
 /**

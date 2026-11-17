@@ -632,7 +632,6 @@ export class RedDokiaStore {
       nextOptions.className !== prev.className ||
       nextOptions.style !== prev.style ||
       nextOptions.commands !== prev.commands ||
-      nextOptions.renderTab !== prev.renderTab ||
       nextOptions.renderGroupHeaderActions !== prev.renderGroupHeaderActions ||
       nextOptions.renderEmptyContents !== prev.renderEmptyContents
     ) {
