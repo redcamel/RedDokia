@@ -1,12 +1,15 @@
 /**
- * [EN] Second panel placed in the center area.
- * [KO] 중앙 영역에 배치되는 두 번째 기본 패널입니다.
+ * [EN] Second panel in `contents: { children: [['explorer'], ['preview']] }`.
+ * [KO] `contents: { children: [['explorer'], ['preview']] }`의 두 번째 패널입니다.
  */
 export default function PreviewPanel(container: HTMLElement) {
   container.innerHTML = `
     <div style="padding: 20px">
       <h3>Preview ✨</h3>
-      <p>Drop any tab here to split or merge tabs.</p>
+      <ul>
+        <li>Each <code>['view-id']</code> entry in <code>children</code> creates a tab group inside <code>contents</code></li>
+        <li>Drop any tab onto the 5-zone guide (top, bottom, left, right, center) to split or merge tabs</li>
+      </ul>
     </div>
   `;
 }

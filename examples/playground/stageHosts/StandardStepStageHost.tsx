@@ -91,9 +91,9 @@ const PRIMARY_BTN_STYLE: React.CSSProperties = {
 const renderEmptyContentsDom = (emptyContainer: HTMLElement) => {
   emptyContainer.innerHTML = `
     <div style="height: 100%; padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center;">
-      <h3 style="margin: 0;">Contents Stage Stays Open</h3>
+      <h3 style="margin: 0;">Protected Contents Stage Stays Open</h3>
       <p style="margin: 0; max-width: 420px; color: var(--rd-text-muted);">
-        Unlike sidebars, <code>contents</code> remains open when all document tabs are closed and renders <code>renderEmptyContents</code>.
+        Unlike normal groups, a <code>contentsStage: true</code> group stays open when all tabs are closed and renders <code>renderEmptyContents</code>.
       </p>
     </div>
   `;
@@ -278,7 +278,7 @@ export function createStandardStepStageHost(
     };
 
     const getStepSpecificDomOptions = (): Record<string, unknown> => {
-      if (stepDirName === 'center-and-kiosk') {
+      if (stepDirName === 'contents-and-kiosk') {
         return { renderEmptyContents: renderEmptyContentsDom };
       }
       if (stepDirName === 'shell-bars') {
@@ -471,13 +471,13 @@ export function createStandardStepStageHost(
     const renderReactCore = () => {
       const extraReactProps: Partial<RedDokiaProps> = {};
 
-      if (stepDirName === 'center-and-kiosk') {
+      if (stepDirName === 'contents-and-kiosk') {
         extraReactProps.renderEmptyContents = () => (
           <div style={{ padding: 24, textAlign: 'center' }}>
-            <h3>Contents Stage Stays Open</h3>
+            <h3>Protected Contents Stage Stays Open</h3>
             <p>
-              Unlike sidebars, <code>contents</code> remains open when all
-              document tabs are closed and renders{' '}
+              Unlike normal groups, a <code>contentsStage: true</code> group
+              stays open when all tabs are closed and renders{' '}
               <code>renderEmptyContents</code>.
             </p>
           </div>

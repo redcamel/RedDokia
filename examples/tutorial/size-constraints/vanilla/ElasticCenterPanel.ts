@@ -1,14 +1,14 @@
 /**
- * [EN] Center workspace that absorbs window resize deltas above `minSize: 260`.
- * [KO] `minSize: 260` 이상에서 창 크기 변화를 탄력적으로 흡수하는 중앙 영역입니다.
+ * [EN] Middle group in `contents` that absorbs window resize deltas above `minSize: 260`.
+ * [KO] `minSize: 260` 이상에서 창 크기 변화를 탄력적으로 흡수하는 `contents` 내 가변 폭 그룹입니다.
  */
 export default function ElasticCenterPanel(container: HTMLElement) {
   container.innerHTML = `
     <div style="padding: 20px">
-      <h3>Elastic Center</h3>
+      <h3>Elastic Group</h3>
       <ul>
-        <li><code>minSize: 260</code> — Minimum width floor</li>
-        <li>Absorbs window resize changes while the <code>fixed: true</code> left sidebar stays locked</li>
+        <li><code>minSize: 260</code> — Enforces a 260px minimum width floor</li>
+        <li>Flexibly absorbs browser window resize changes while the <code>fixed: true</code> group stays locked at 220px</li>
       </ul>
     </div>
   `;

@@ -1,0 +1,18 @@
+<template>
+  <!--
+    [EN] Kiosk preview group configured with `showHeader: false` and `locked: true`.
+    [KO] `showHeader: false`와 `locked: true`가 설정된 고정 키오스크 프리뷰 그룹입니다.
+  -->
+  <div style="padding: 20px">
+    <h3>Locked Preview</h3>
+    <ul>
+      <li>
+        <code>showHeader: false</code> — Hides the 36px tab bar for 100% canvas
+        height
+      </li>
+      <li>
+        <code>locked: true</code> — Blocks external tab drops and splits
+      </li>
+    </ul>
+  </div>
+</template>

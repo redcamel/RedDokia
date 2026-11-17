@@ -4,11 +4,11 @@ import ElasticCenterPanel from './ElasticCenterPanel.vue';
 import SnapInspectorPanel from './SnapInspectorPanel.vue';
 
 /**
- * [EN] Register the 3 size-constrained panels (`fixed-nav`, `elastic-stage`, `snap-inspector`).
- * [KO] 크기 제약 옵션이 적용된 3개 패널(`fixed-nav`, `elastic-stage`, `snap-inspector`)을 등록합니다.
+ * [EN] Register the 3 size-constrained groups (`fixed-nav`, `elastic-stage`, `snap-inspector`) inside `contents`.
+ * [KO] `contents` 내부에 배치될 크기 제약 3개 그룹(`fixed-nav`, `elastic-stage`, `snap-inspector`)을 등록합니다.
  */
 export const viewsSchema: RedDokiaViewSchema[] = [
-  { id: 'fixed-nav', title: 'Fixed Sidebar', component: FixedSidebarPanel },
-  { id: 'elastic-stage', title: 'Elastic Center', component: ElasticCenterPanel },
-  { id: 'snap-inspector', title: 'Snap Inspector', component: SnapInspectorPanel },
+  { id: 'fixed-nav', title: 'Fixed Group', component: FixedSidebarPanel },
+  { id: 'elastic-stage', title: 'Elastic Group', component: ElasticCenterPanel },
+  { id: 'snap-inspector', title: 'Snap Group', component: SnapInspectorPanel },
 ];
