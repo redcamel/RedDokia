@@ -11,10 +11,7 @@ import { CommandPaletteDom } from './dom/CommandPaletteDom';
 import { DockOverlaysDom } from './dom/DockOverlaysDom';
 import { EdgeBarDom } from './dom/EdgeBarDom';
 import { FloatingLayerDom } from './dom/FloatingLayerDom';
-import {
-  type CustomGroupHeaderSlotRegistration,
-  GridGroupDom,
-} from './dom/GridGroupDom';
+import { GridGroupDom } from './dom/GridGroupDom';
 import { PopoutWindowDom } from './dom/PopoutWindowDom';
 import { SashLayerDom } from './dom/SashLayerDom';
 import { StatusBarDom } from './dom/StatusBarDom';
@@ -38,7 +35,6 @@ import { ShortcutManager } from './interactions/ShortcutManager';
  * @ko React 등 호스트 UI 프레임워크 어댑터가 엔진 동기화 패스를 관찰하고 커스텀 슬롯 및 아이콘 포털을 연결하기 위해 사용하는 브릿지 인터페이스입니다.
  */
 export interface RedDokiaAdapterBridge {
-  hasRenderGroupHeaderActions?: () => boolean;
   hasRenderTopBarRight?: () => boolean;
   hasRenderStatusBarRight?: () => boolean;
   hasRenderEmptyContents?: () => boolean;
@@ -410,14 +406,6 @@ export class RedDokia implements RedDokiaInstance {
   }
 
   /** @internal */
-  public getCustomHeaderSlots(): Map<
-    string,
-    CustomGroupHeaderSlotRegistration
-  > {
-    return this.#gridGroupDom.customHeaderSlots;
-  }
-
-  /** @internal */
   public getCustomEmptyContentsSlots(): Map<string, HTMLElement> {
     return this.#gridGroupDom.customEmptyContentsSlots;
   }
@@ -501,9 +489,6 @@ export class RedDokia implements RedDokiaInstance {
 
     // 3. Sync Docked & Drawer Groups (moves active docked/drawer view hostEls into their group bodies)
     this.#gridGroupDom.sync(geometry, {
-      hasCustomRenderGroupHeaderActions: Boolean(
-        this.#bridge?.hasRenderGroupHeaderActions?.()
-      ),
       hasCustomRenderEmptyContents: Boolean(
         this.#bridge?.hasRenderEmptyContents?.()
       ),

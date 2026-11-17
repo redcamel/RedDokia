@@ -40,13 +40,12 @@ export default function ServiceTabPanel({
       </h3>
       <ul>
         <li>
-          <code>renderGroupHeaderActions</code> — Adds the <code>+ New Tab</code> button to each group header
+          <code>getTabContextMenuItems</code> — Right-click a tab to select{' '}
+          <strong>Toggle [VERIFIED] Tag</strong>
         </li>
         <li>
-          <code>getTabContextMenuItems</code> — Right-click a tab to select <strong>Toggle [VERIFIED] Tag</strong>
-        </li>
-        <li>
-          <code>onDuplicateView</code> — Splits a single-tab group by cloning the active service tab
+          <code>updateView(id, &#123; icon, params &#125;)</code> — Updates the
+          tab icon and telemetry state in real time
         </li>
       </ul>
 

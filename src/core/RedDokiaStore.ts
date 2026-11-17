@@ -531,7 +531,6 @@ export class RedDokiaStore {
       defaultThemeId: optDefaultThemeId,
       layout,
       views,
-      defaultActiveGroupId: optDefaultActiveGroupId,
       storageKey,
     } = opts;
     const versionStr =
@@ -548,8 +547,7 @@ export class RedDokiaStore {
     const contentsGrp =
       allGroups.find((g) => g.isContentsRootGroup || g.role === 'document') ||
       allGroups[0];
-    const defaultActiveGroupId =
-      optDefaultActiveGroupId || contentsGrp?.id || 'group-editor-1';
+    const defaultActiveGroupId = contentsGrp?.id || 'group-editor-1';
 
     if (storageKey && typeof localStorage !== 'undefined') {
       try {
@@ -658,11 +656,9 @@ export class RedDokiaStore {
       nextOptions.themes !== prev.themes ||
       nextOptions.locale !== prev.locale ||
       nextOptions.localeStrings !== prev.localeStrings ||
-      nextOptions.showGroupHeaderActions !== prev.showGroupHeaderActions ||
       nextOptions.className !== prev.className ||
       nextOptions.style !== prev.style ||
-      nextOptions.commands !== prev.commands ||
-      nextOptions.renderGroupHeaderActions !== prev.renderGroupHeaderActions
+      nextOptions.commands !== prev.commands
     ) {
       shouldNotify = true;
     }
@@ -1414,8 +1410,7 @@ export class RedDokiaStore {
         },
         edgeDrawerSlots: initialEdgeDrawers,
         statusBarVisible: showStatusBar,
-        activeGroupId:
-          this.options.defaultActiveGroupId || contents?.id || 'group-editor-1',
+        activeGroupId: contents?.id || 'group-editor-1',
         maximizedGroupId: null,
         rootGrid,
         floatingGroups: [],
@@ -1462,73 +1457,10 @@ export class RedDokiaStore {
   ): void {
     const grp = findGroupByIdInTree(this.layoutState.rootGrid, sourceGroupId);
     if (!grp || grp.locked) return;
-    const direction: LayoutOrientation =
-      zone === 'left' || zone === 'right' ? 'horizontal' : 'vertical';
 
     if (grp.views.length <= 1) {
       const soleViewId = grp.views[0] || viewId;
       const soleSpec = this.getViewsMap().get(soleViewId);
-
-      if (this.options.onDuplicateView) {
-        const dupResult = this.options.onDuplicateView(
-          soleViewId,
-          sourceGroupId,
-          direction
-        );
-        if (dupResult === null) return;
-        if (dupResult) {
-          const dupSpec: RedDokiaViewSchema =
-            typeof dupResult === 'string'
-              ? {
-                  ...(soleSpec || {
-                    id: dupResult,
-                    title: dupResult,
-                  }),
-                  id: dupResult,
-                  templateId: soleSpec?.templateId || soleViewId,
-                }
-              : {
-                  ...(soleSpec || {}),
-                  ...dupResult,
-                  templateId:
-                    dupResult.templateId || soleSpec?.templateId || soleViewId,
-                };
-          this.dynamicRegisteredSpecs.set(dupSpec.id, dupSpec);
-          this.setLayoutState((prev) => {
-            const docked = dockViewToTargetInTree(
-              prev.rootGrid,
-              dupSpec.id,
-              sourceGroupId,
-              zone,
-              dupSpec.defaultRole || soleSpec?.defaultRole || 'document',
-              this.getFallbackTreeFactory()
-            );
-            return {
-              ...prev,
-              activeGroupId: docked.activeGroupId,
-              maximizedGroupId: null,
-              rootGrid: docked.rootGrid,
-              runtimeViews: {
-                ...(prev.runtimeViews || {}),
-                [dupSpec.id]: {
-                  templateId:
-                    dupSpec.templateId || soleSpec?.templateId || soleViewId,
-                  title: dupSpec.title,
-                  icon: dupSpec.icon,
-                  badge: dupSpec.badge,
-                  closable: dupSpec.closable,
-                  dirty: dupSpec.dirty,
-                  pinned: dupSpec.pinned,
-                  preview: dupSpec.preview,
-                  params: dupSpec.params,
-                },
-              },
-            };
-          });
-          return;
-        }
-      }
-
       if (!soleSpec) return;
       const dupId = `${soleViewId}__split_${Date.now().toString(36).slice(-4)}`;
       const templateId = soleSpec.templateId || soleViewId;

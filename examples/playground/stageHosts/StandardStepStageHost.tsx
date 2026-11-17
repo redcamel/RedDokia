@@ -86,42 +86,6 @@ const HOST_BAR_STYLE: React.CSSProperties = {
   flexShrink: 0,
 };
 
-let customTabDomSeq = 1;
-const renderCustomHeaderActionsDom = (
-  slotEl: HTMLElement,
-  initialProps: {
-    group: { id: string };
-    controller: RedDokiaController;
-  }
-) => {
-  let currentProps = initialProps;
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.style.minHeight = '24px';
-  btn.style.height = '24px';
-  btn.style.padding = '0 8px';
-  btn.style.fontSize = '11px';
-  btn.textContent = '+ New Tab';
-  btn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    customTabDomSeq += 1;
-    const n = customTabDomSeq;
-    currentProps.controller.openView(`service-node-${n}`, {
-      templateId: 'api-gateway',
-      targetGroupId: currentProps.group.id,
-      title: `Worker #${n}`,
-      icon: RedDokiaIcons.Activity,
-      params: { status: 'healthy', latency: '8ms' },
-    });
-  });
-  slotEl.appendChild(btn);
-  return {
-    update: (nextProps: typeof initialProps) => {
-      currentProps = nextProps;
-    },
-  };
-};
-
 export interface StandardStepStageHostProps extends Partial<RedDokiaProps> {
   framework?: PlaygroundFramework;
 }
@@ -166,7 +130,6 @@ export function createStandardStepStageHost(
     } | null>(null);
     const [extSeq, setExtSeq] = useState(2);
     const [simWidth, setSimWidth] = useState<number | null>(null);
-    const customTabSeqRef = useRef(1);
     const nonReactRszTickRef = useRef(0);
 
     const presetsStepCommands = useMemo<RedDokiaCommandItem[]>(
@@ -248,19 +211,6 @@ export function createStandardStepStageHost(
       }
       if (stepDirName === 'custom-tab-and-menus') {
         return {
-          showGroupHeaderActions: true,
-          onDuplicateView: (sourceViewId: string) => {
-            customTabDomSeq += 1;
-            const n = customTabDomSeq;
-            return {
-              id: `${sourceViewId}-dup-${n}`,
-              templateId: 'api-gateway',
-              title: `Replica #${n}`,
-              icon: RedDokiaIcons.Activity,
-              params: { status: 'healthy', latency: '6ms' },
-            };
-          },
-          renderGroupHeaderActions: renderCustomHeaderActionsDom,
           getTabContextMenuItems: ({
             viewId,
             viewSpec,
@@ -415,38 +365,6 @@ export function createStandardStepStageHost(
       } else if (stepDirName === 'close-guard') {
         extraReactProps.onBeforeCloseView = handleBeforeCloseView;
       } else if (stepDirName === 'custom-tab-and-menus') {
-        extraReactProps.showGroupHeaderActions = true;
-        extraReactProps.onDuplicateView = (sourceViewId) => {
-          customTabSeqRef.current += 1;
-          const n = customTabSeqRef.current;
-          return {
-            id: `${sourceViewId}-dup-${n}`,
-            templateId: 'api-gateway',
-            title: `Replica #${n}`,
-            icon: RedDokiaIcons.Activity,
-            params: { status: 'healthy', latency: '6ms' },
-          };
-        };
-        extraReactProps.renderGroupHeaderActions = ({ group, controller }) => (
-          <button
-            type="button"
-            style={{ minHeight: 24, height: 24, padding: '0 8px', fontSize: 11 }}
-            onClick={(e) => {
-              e.stopPropagation();
-              customTabSeqRef.current += 1;
-              const n = customTabSeqRef.current;
-              controller.openView(`service-node-${n}`, {
-                templateId: 'api-gateway',
-                targetGroupId: group.id,
-                title: `Worker #${n}`,
-                icon: RedDokiaIcons.Activity,
-                params: { status: 'healthy', latency: '8ms' },
-              });
-            }}
-          >
-            + New Tab
-          </button>
-        );
         extraReactProps.getTabContextMenuItems = ({
           viewId,
           viewSpec,

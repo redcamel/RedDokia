@@ -148,40 +148,33 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         views,
         layout,
         defaultThemeId,
-        defaultActiveGroupId,
         themes,
         customTheme,
         locale,
         localeStrings,
         storageKey,
         storageVersion,
-        showGroupHeaderActions,
         enableShortcuts,
         commands,
         responsiveCollapse,
         className,
         style,
-        renderGroupHeaderActions,
-        onDuplicateView,
       } = p;
       return {
         views,
         layout,
         defaultThemeId,
-        defaultActiveGroupId,
         themes,
         customTheme,
         locale,
         localeStrings,
         storageKey,
         storageVersion,
-        showGroupHeaderActions,
         enableShortcuts,
         commands,
         responsiveCollapse,
         className,
         style,
-        renderGroupHeaderActions,
         onReady: (ctrl) => {
           latestPropsRef.current.onReady?.(ctrl);
         },
@@ -195,14 +188,6 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
           const guard = latestPropsRef.current.onBeforeCloseView;
           return guard ? guard(viewId, spec) : true;
         },
-        onDuplicateView: onDuplicateView
-          ? (sourceViewId, groupId, direction) =>
-              latestPropsRef.current.onDuplicateView?.(
-                sourceViewId,
-                groupId,
-                direction
-              )
-          : undefined,
         getTabContextMenuItems: (ctx) =>
           latestPropsRef.current.getTabContextMenuItems?.(ctx) ?? [],
       };
@@ -217,10 +202,6 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         container,
         buildEngineOptions(latestPropsRef.current),
         {
-          hasRenderGroupHeaderActions: () =>
-            isReactSlotCallback(
-              latestPropsRef.current.renderGroupHeaderActions
-            ),
           hasRenderTopBarRight: () =>
             isReactSlotCallback(
               engineRef.current?.store.getActiveTopBarSpec()?.renderRight ??
@@ -275,14 +256,11 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
       props.themes,
       props.locale,
       props.localeStrings,
-      props.showGroupHeaderActions,
       props.enableShortcuts,
       props.commands,
       props.responsiveCollapse,
       props.className,
       props.style,
-      props.renderGroupHeaderActions,
-      props.onDuplicateView,
     ]);
 
     useImperativeHandle(
@@ -341,25 +319,7 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         }
       }
 
-      // 2. Custom Group Header Actions (`renderGroupHeaderActions`)
-      if (isReactSlotCallback(props.renderGroupHeaderActions)) {
-        const renderGroupHeaderFn = props.renderGroupHeaderActions as (
-          p: any
-        ) => React.ReactNode;
-        for (const { groupId, hostEl, props: headerProps } of engine
-          .getCustomHeaderSlots()
-          .values()) {
-          portals.push(
-            createPortal(
-              renderGroupHeaderFn(headerProps),
-              hostEl,
-              `hdr:${groupId}`
-            )
-          );
-        }
-      }
-
-      // 4. Custom TopBar Right (`topBar.renderRight`)
+      // 2. Custom TopBar Right (`topBar.renderRight`)
       const topRightRender = engine.store.getActiveTopBarSpec()?.renderRight;
       if (isReactSlotCallback(topRightRender)) {
         const TopRightComp =

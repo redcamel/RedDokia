@@ -26,8 +26,6 @@ export type {
   RedDokiaEmptyContentsMountHandler,
   RedDokiaEmptyContentsRenderProps,
   RedDokiaFloatingGroup,
-  RedDokiaGroupHeaderActionsMountHandler,
-  RedDokiaGroupHeaderRenderProps,
   RedDokiaGroupSchema,
   RedDokiaIconValue,
   RedDokiaInstance,

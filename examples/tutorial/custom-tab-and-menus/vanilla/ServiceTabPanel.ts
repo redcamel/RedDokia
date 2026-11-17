@@ -36,9 +36,8 @@ const ServiceTabPanel: RedDokiaViewMountHandler = (container, initialProps) => {
     <div style="padding: 20px">
       <h3 data-title></h3>
       <ul>
-        <li><code>renderGroupHeaderActions</code> — Adds the <code>+ New Tab</code> button to each group header</li>
         <li><code>getTabContextMenuItems</code> — Right-click a tab to select <strong>Toggle [VERIFIED] Tag</strong></li>
-        <li><code>onDuplicateView</code> — Splits a single-tab group by cloning the active service tab</li>
+        <li><code>updateView(id, { icon, params })</code> — Updates the tab icon and telemetry state in real time</li>
       </ul>
 
       <div style="display: flex; gap: 8px; flex-wrap: wrap">

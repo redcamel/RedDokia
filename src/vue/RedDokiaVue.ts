@@ -127,19 +127,15 @@ const VUE_PROP_KEYS = [
   'onLayoutChange',
   'onBeforeCloseView',
   'onViewResize',
-  'onDuplicateView',
   'onReady',
   'getTabContextMenuItems',
-  'renderGroupHeaderActions',
   'defaultThemeId',
-  'defaultActiveGroupId',
   'themes',
   'customTheme',
   'locale',
   'localeStrings',
   'storageKey',
   'storageVersion',
-  'showGroupHeaderActions',
   'enableShortcuts',
   'commands',
   'responsiveCollapse',
@@ -271,8 +267,6 @@ function createRedDokiaVueComponent(
         if (!el) return;
 
         const engine = new RedDokiaCore(el, buildOptions(), {
-          hasRenderGroupHeaderActions: () =>
-            Boolean(slots['group-header-actions']),
           hasRenderTopBarRight: () =>
             Boolean(slots['top-bar-right']) ||
             isVueComponentDefinition(
@@ -318,7 +312,6 @@ function createRedDokiaVueComponent(
           props.themes,
           props.locale,
           props.localeStrings,
-          props.showGroupHeaderActions,
           props.className,
           props.style,
         ],
@@ -383,21 +376,6 @@ function createRedDokiaVueComponent(
 
         const engine = engineRef.value;
         if (engine) {
-          const headerSlot = slots['group-header-actions'];
-          if (headerSlot) {
-            for (const { groupId, hostEl, props: headerProps } of engine
-              .getCustomHeaderSlots()
-              .values()) {
-              teleports.push(
-                h(
-                  Teleport,
-                  { to: hostEl, key: `hdr:${groupId}` },
-                  headerSlot(headerProps)
-                )
-              );
-            }
-          }
-
           const topRightSlot = slots['top-bar-right'];
           const topRightComp = engine.store.getActiveTopBarSpec()?.renderRight;
           if (topRightSlot || isVueComponentDefinition(topRightComp)) {

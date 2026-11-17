@@ -5,7 +5,6 @@ import {
 import { syncTabListScrollIndicators } from '../tabScrollErgonomics';
 import type {
   GroupGeometry,
-  RedDokiaGroupHeaderRenderProps,
   SolvedGeometry,
 } from '../types';
 import {
@@ -23,12 +22,6 @@ import {
   scrollActiveTabIntoView,
 } from './domUtils';
 
-export interface CustomGroupHeaderSlotRegistration {
-  groupId: string;
-  hostEl: HTMLElement;
-  props: RedDokiaGroupHeaderRenderProps;
-}
-
 interface GroupDomEntry {
   groupId: string;
   sectionEl: HTMLElement;
@@ -36,9 +29,6 @@ interface GroupDomEntry {
   tabListEl: HTMLDivElement;
   tabElements: Map<string, HTMLDivElement>;
   actionsWrapEl: HTMLDivElement;
-  customHeaderSlotEl: HTMLSpanElement | null;
-  customHeaderCleanup: (() => void) | null;
-  customHeaderUpdate: ((props: RedDokiaGroupHeaderRenderProps) => void) | null;
   bodyEl: HTMLDivElement;
   emptyContentsEl: HTMLDivElement | null;
   mountedEmptyRef?: unknown;
@@ -72,8 +62,6 @@ export class GridGroupDom {
   #overflowDropdownGroupId: string | null = null;
   #iconCleanups: Array<() => void> = [];
 
-  public customHeaderSlots: Map<string, CustomGroupHeaderSlotRegistration> =
-    new Map();
   public customEmptyContentsSlots: Map<string, HTMLElement> = new Map();
 
   constructor(
@@ -108,12 +96,10 @@ export class GridGroupDom {
   public sync(
     geometry: SolvedGeometry,
     options: {
-      hasCustomRenderGroupHeaderActions: boolean;
       hasCustomRenderEmptyContents: boolean;
     }
   ): void {
     this.#clearTransientCleanups();
-    this.customHeaderSlots.clear();
     this.customEmptyContentsSlots.clear();
 
     const visibleGroupIds = new Set<string>();
@@ -139,7 +125,6 @@ export class GridGroupDom {
     groupId: string,
     gRect: GroupGeometry,
     options: {
-      hasCustomRenderGroupHeaderActions: boolean;
       hasCustomRenderEmptyContents: boolean;
     }
   ): void {
@@ -219,9 +204,6 @@ export class GridGroupDom {
         tabListEl,
         tabElements: new Map(),
         actionsWrapEl,
-        customHeaderSlotEl: null,
-        customHeaderCleanup: null,
-        customHeaderUpdate: null,
         bodyEl,
         emptyContentsEl: null,
         customEmptyCleanup: null,
@@ -253,7 +235,6 @@ export class GridGroupDom {
     const viewsMap = this.#store.getViewsMap();
     const isEdgeBarGroup = Boolean(edgeBar || nodeDrawer) || isDrawer;
     const {
-      hasCustomRenderGroupHeaderActions,
       hasCustomRenderEmptyContents,
     } = options;
 
@@ -590,10 +571,8 @@ export class GridGroupDom {
     this.#syncGroupHeaderActions(
       entry,
       gRect,
-      isFocused,
       isMaximized,
-      isLocked,
-      hasCustomRenderGroupHeaderActions
+      isLocked
     );
 
     // Drawer resize handle
@@ -819,10 +798,8 @@ export class GridGroupDom {
   #syncGroupHeaderActions(
     entry: GroupDomEntry,
     gRect: GroupGeometry,
-    isFocused: boolean,
     isMaximized: boolean,
-    isLocked: boolean,
-    hasCustomRenderGroupHeaderActions: boolean
+    isLocked: boolean
   ): void {
     const { groupId, actionsWrapEl } = entry;
     const { node, drawer } = gRect;
@@ -833,12 +810,9 @@ export class GridGroupDom {
       activeViewId,
       edgeSlot,
       isContentsRootGroup,
-      role,
     } = node;
     const localeStrings = this.#store.getLocaleStrings();
     const viewsMap = this.#store.getViewsMap();
-    const showGroupHeaderActions =
-      this.#store.options.showGroupHeaderActions ?? false;
     const isOverflowOpen = this.#overflowDropdownGroupId === groupId;
 
     actionsWrapEl.innerHTML = '';
@@ -938,60 +912,6 @@ export class GridGroupDom {
       actionsWrapEl.appendChild(overWrap);
     }
 
-    // 2. Custom Group Header Actions Slot
-    const headerProps: RedDokiaGroupHeaderRenderProps = {
-      groupId,
-      group: node,
-      activeViewId,
-      activeViewSpec: activeViewId ? viewsMap.get(activeViewId) : undefined,
-      focused: isFocused,
-      maximized: isMaximized,
-      controller: this.#store.controller,
-    };
-
-    const headerSlotFn =
-      !hasCustomRenderGroupHeaderActions &&
-      typeof this.#store.options.renderGroupHeaderActions === 'function'
-        ? (this.#store.options.renderGroupHeaderActions as any)
-        : undefined;
-
-    if (hasCustomRenderGroupHeaderActions) {
-      if (!entry.customHeaderSlotEl) {
-        entry.customHeaderSlotEl = document.createElement('span');
-        entry.customHeaderSlotEl.style.display = 'inline-flex';
-        entry.customHeaderSlotEl.style.alignItems = 'center';
-        entry.customHeaderSlotEl.style.gap = '2px';
-      }
-      actionsWrapEl.appendChild(entry.customHeaderSlotEl);
-      this.customHeaderSlots.set(groupId, {
-        groupId,
-        hostEl: entry.customHeaderSlotEl,
-        props: headerProps,
-      });
-    } else if (headerSlotFn) {
-      if (!entry.customHeaderSlotEl) {
-        entry.customHeaderSlotEl = document.createElement('span');
-        entry.customHeaderSlotEl.style.display = 'inline-flex';
-        entry.customHeaderSlotEl.style.alignItems = 'center';
-        entry.customHeaderSlotEl.style.gap = '2px';
-        const res = invokeDomSlotHandler(
-          headerSlotFn,
-          entry.customHeaderSlotEl,
-          headerProps,
-          headerProps
-        );
-        if (typeof res === 'function') {
-          entry.customHeaderCleanup = res;
-        } else if (res && typeof res === 'object') {
-          entry.customHeaderUpdate = res.update ?? null;
-          entry.customHeaderCleanup = res.unmount ?? null;
-        }
-      } else if (entry.customHeaderUpdate) {
-        entry.customHeaderUpdate(headerProps);
-      }
-      actionsWrapEl.appendChild(entry.customHeaderSlotEl);
-    }
-
     if (isLocked) {
       const lockBadge = document.createElement('span');
       lockBadge.className = 'rd-group-lock-badge';
@@ -1013,75 +933,31 @@ export class GridGroupDom {
             (edgeBars.right || hasTopBar)))
     );
 
-    if (edgeSlot && (showGroupHeaderActions || isDrawerSlot)) {
+    if (edgeSlot && isDrawerSlot) {
       const dBtn = this.#createActionBtn(
         'Layers',
-        isDrawerSlot
-          ? localeStrings.drawerActiveTooltip
-          : localeStrings.drawerInactiveTooltip,
+        localeStrings.drawerActiveTooltip,
         () => this.#store.toggleEdgeSlotDrawerMode(edgeSlot)
       );
-      if (isDrawerSlot) {
-        dBtn.style.color = '#60a5fa';
-      }
+      dBtn.style.color = '#60a5fa';
       actionsWrapEl.appendChild(dBtn);
     }
 
-    if (showGroupHeaderActions) {
-      if (!isLocked && !edgeBar && activeViewId) {
-        actionsWrapEl.appendChild(
-          this.#createActionBtn(
-            'Columns',
-            localeStrings.splitRightHeaderTooltip,
-            () =>
-              this.#store.splitGroupWithOptionalDuplicate(
-                groupId,
-                activeViewId,
-                'right'
-              )
-          )
-        );
-        actionsWrapEl.appendChild(
-          this.#createActionBtn(
-            'Rows',
-            localeStrings.splitDownHeaderTooltip,
-            () =>
-              this.#store.splitGroupWithOptionalDuplicate(
-                groupId,
-                activeViewId,
-                'bottom'
-              )
-          )
-        );
-        actionsWrapEl.appendChild(
-          this.#createActionBtn(
-            'AppWindow',
-            localeStrings.floatViewHeaderTooltip,
-            () => this.#store.floatView(activeViewId)
-          )
-        );
-      }
-    }
-
-    if (showGroupHeaderActions || isMaximized) {
+    if (isMaximized) {
       actionsWrapEl.appendChild(
         this.#createActionBtn(
-          isMaximized ? 'Minimize2' : 'Maximize2',
-          isMaximized
-            ? localeStrings.restoreGroupTooltip
-            : localeStrings.maximizeGroupTooltip,
+          'Minimize2',
+          localeStrings.restoreGroupTooltip,
           () => this.#store.toggleMaximizeGroup(groupId)
         )
       );
     }
 
-    // Show '-' (Collapse Panel) button by default ONLY on restorable peripheral edge/tool groups
-    // (where an EdgeBar, TopBar, or StatusBar exists to reopen the collapsed panel), or when showGroupHeaderActions is explicitly enabled for a tool group.
     const shouldShowCollapseBtn =
       !isLocked &&
       !isMaximized &&
       !isContentsRootGroup &&
-      (canRestoreCollapsedEdge || (showGroupHeaderActions && role === 'tool'));
+      canRestoreCollapsedEdge;
 
     if (shouldShowCollapseBtn) {
       actionsWrapEl.appendChild(
@@ -1125,10 +1001,6 @@ export class GridGroupDom {
   }
 
   #cleanupGroupEntry(entry: GroupDomEntry): void {
-    if (entry.customHeaderCleanup) {
-      entry.customHeaderCleanup();
-      entry.customHeaderCleanup = null;
-    }
     if (entry.customEmptyCleanup) {
       entry.customEmptyCleanup();
       entry.customEmptyCleanup = null;

@@ -2411,54 +2411,6 @@ export interface RedDokiaTabContextMenuProps {
 }
 
 /**
- * Context passed to `renderGroupHeaderActions` for injecting custom toolbar buttons on the right side of a group tab bar.
- * @ko 그룹 탭 바 우측 영역에 커스텀 액션 버튼을 렌더링하는 `renderGroupHeaderActions` 콜백의 컨텍스트 Props입니다.
- */
-export interface RedDokiaGroupHeaderRenderProps {
-  /**
-   * ID of the group being rendered.
-   * @ko 현재 렌더링되는 그룹의 ID.
-   */
-  groupId: string;
-
-  /**
-   * Normalized `GroupNode` of the group header being rendered.
-   * @ko 현재 헤더가 렌더링되는 대상 `GroupNode` 객체.
-   */
-  group: GroupNode;
-
-  /**
-   * Active view ID in this group, or `null` if the group is empty.
-   * @ko 이 그룹의 현재 활성 뷰 ID (비어 있으면 `null`).
-   */
-  activeViewId: string | null;
-
-  /**
-   * Resolved `RedDokiaViewSchema` of the active tab in this group, if any.
-   * @ko 현재 활성 탭의 `RedDokiaViewSchema` 명세 객체.
-   */
-  activeViewSpec?: RedDokiaViewSchema;
-
-  /**
-   * Whether this group currently has focus.
-   * @ko 이 그룹이 현재 포커스된 상태인지 여부.
-   */
-  focused?: boolean;
-
-  /**
-   * Whether this group is currently maximized (Zen Mode).
-   * @ko 이 그룹이 현재 최대화(Zen Mode)된 상태인지 여부.
-   */
-  maximized?: boolean;
-
-  /**
-   * Imperative workbench controller instance.
-   * @ko 워크벤치 명령형 컨트롤러 인스턴스.
-   */
-  controller: RedDokiaController;
-}
-
-/**
  * Viewport threshold policy for automatically collapsing and restoring peripheral panels on narrow screens.
  * @ko 뷰포트 크기가 좁아질 때 주변부 사이드바·하단 패널을 자동으로 접고 넓어질 때 복원하는 반응형 정책 설정입니다.
  */
@@ -2530,12 +2482,6 @@ export interface RedDokiaProps {
   onReady?: (controller: RedDokiaController) => void;
 
   /**
-   * Custom action slot rendered on the right side of each group's tab header bar.
-   * @ko 각 그룹 탭 헤더 바 우측에 추가 액션 요소를 렌더링하는 슬롯 콜백.
-   */
-  renderGroupHeaderActions?: (props: RedDokiaGroupHeaderRenderProps) => React.ReactNode;
-
-  /**
    * Supplies additional custom menu items to append to a tab's right-click context menu.
    * @ko 탭 우클릭 컨텍스트 메뉴에 추가할 커스텀 메뉴 항목 배열을 반환하는 콜백.
    */
@@ -2569,12 +2515,6 @@ export interface RedDokiaProps {
    * @ko 초기 적용할 기본 테마 ID (기본값 `'dark'`).
    */
   defaultThemeId?: string;
-
-  /**
-   * Group ID that receives initial focus on mount.
-   * @ko 마운트 시 초기 포커스를 부여할 활성 그룹 ID.
-   */
-  defaultActiveGroupId?: string;
 
   /**
    * Enables built-in keyboard shortcuts for command palette, undo/redo, focus navigation, and Zen mode (`true` by default).
@@ -2619,12 +2559,6 @@ export interface RedDokiaProps {
   responsiveCollapse?: boolean | ResponsiveCollapsePolicy;
 
   /**
-   * Shows or hides built-in quick-split, float, and maximize buttons on group headers (`false` by default).
-   * @ko 그룹 탭 헤더 우측의 기본 분할·플로팅·최대화 빠른 액션 버튼 표시 여부 (기본값 `false`).
-   */
-  showGroupHeaderActions?: boolean;
-
-  /**
    * Active UI language locale (`'en'` or `'ko'`, `'en'` by default).
    * @ko 워크벤치 UI 언어 로케일 설정 (`'en'` 또는 `'ko'`, 기본값 `'en'`).
    */
@@ -2635,16 +2569,6 @@ export interface RedDokiaProps {
    * @ko 현재 선택된 로케일의 특정 UI 문구만 부분적으로 덮어쓰는 커스텀 문자열 객체.
    */
   localeStrings?: Partial<RedDokiaLocaleStrings>;
-
-  /**
-   * Optional factory invoked when splitting a single-tab group so the host can spawn a duplicate view instance in the new pane.
-   * @ko 단일 탭 그룹을 분할할 때 새 분할 영역에 복제 뷰 인스턴스를 생성하여 열 수 있도록 지원하는 팩토리 콜백.
-   */
-  onDuplicateView?: (
-    sourceViewId: string,
-    groupId: string,
-    direction: LayoutOrientation
-  ) => string | RedDokiaViewSchema | null | undefined;
 }
 
 /**
@@ -2732,32 +2656,11 @@ export type RedDokiaEmptyContentsMountHandler = (
 ) => void | (() => void) | RedDokiaDomSlotLifecycle<RedDokiaController>;
 
 /**
- * Function signature for rendering/mounting custom action buttons in each group's header bar.
- * @ko 각 탭 그룹 헤더 우측 액션 영역에 커스텀 DOM 버튼을 렌더링/마운트하는 함수 시그니처입니다.
- */
-export type RedDokiaGroupHeaderActionsMountHandler = (
-  container: HTMLElement,
-  props: RedDokiaGroupHeaderRenderProps
-) => void | (() => void) | RedDokiaDomSlotLifecycle<RedDokiaGroupHeaderRenderProps>;
-
-/**
  * Universal options accepted by `new RedDokia(container, options)` and framework adapters.
  * Supports all workbench features with zero external dependencies.
  * @ko `new RedDokia(container, options)` 및 모든 프레임워크 어댑터에서 공용으로 사용하는 설정 옵션 인터페이스입니다.
  */
-export interface RedDokiaOptions
-  extends Omit<
-    RedDokiaProps,
-    | 'renderGroupHeaderActions'
-  > {
-  /**
-   * Unified custom slot handler for group header actions (`(container, props) => ...` or `(props) => ...`).
-   * @ko 각 탭 그룹 헤더 우측 액션 영역에 커스텀 버튼을 렌더링하거나 마운트하는 통합 슬롯 콜백.
-   */
-  renderGroupHeaderActions?:
-    | RedDokiaGroupHeaderActionsMountHandler
-    | ((props: RedDokiaGroupHeaderRenderProps) => any);
-}
+export interface RedDokiaOptions extends RedDokiaProps {}
 
 /**
  * Active RedDokia workbench instance returned by `new RedDokia(container, options)`.
