@@ -226,7 +226,12 @@ export class RedDokia implements RedDokiaInstance {
 
     // Initialize DOM controllers
     const customIconBridge = bridge?.customIconBridge;
-    this.#topBarDom = new TopBarDom(this.store, this.rootElement);
+    const mountDynamicComponent = bridge?.mountDynamicComponent;
+    this.#topBarDom = new TopBarDom(
+      this.store,
+      this.rootElement,
+      mountDynamicComponent
+    );
     this.#leftEdgeBarDom = new EdgeBarDom(
       'left',
       this.store,
@@ -281,7 +286,11 @@ export class RedDokia implements RedDokiaInstance {
       },
       customIconBridge
     );
-    this.#statusBarDom = new StatusBarDom(this.store, this.rootElement);
+    this.#statusBarDom = new StatusBarDom(
+      this.store,
+      this.rootElement,
+      mountDynamicComponent
+    );
     this.#popoutWindowDom = new PopoutWindowDom(
       this.store,
       getOrCreateHost,

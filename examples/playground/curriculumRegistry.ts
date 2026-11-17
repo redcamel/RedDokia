@@ -117,25 +117,38 @@ async function loadStepSourceFiles(
     if (!key.startsWith(`${fwPrefix}/`)) return false;
     const fileName = key.slice(fwPrefix.length + 1);
     if (fileName.includes('/')) return false;
-    return fileName !== 'viewsSchema.ts' && fileName !== indexFile;
+    return (
+      fileName !== 'viewsSchema.ts' &&
+      fileName !== 'layoutSchema.ts' &&
+      fileName !== indexFile
+    );
   });
 
-  const [layoutSchemaTs, viewsSchemaTs, indexRaw, ...panelRaws] =
+  const [fwLayoutRaw, rootLayoutRaw, viewsSchemaTs, indexRaw, ...panelRaws] =
     await Promise.all([
+      loadRaw(`${fwPrefix}/layoutSchema.ts`),
       loadRaw(`${prefix}/layoutSchema.ts`),
       loadRaw(`${fwPrefix}/viewsSchema.ts`),
       loadRaw(`${fwPrefix}/${indexFile}`),
       ...panelKeys.map((k) => loadRaw(k)),
     ]);
+  const layoutSchemaTs = fwLayoutRaw || rootLayoutRaw;
 
   const extraEntries = panelKeys.map((key, idx) => {
     const fileName = key.slice(fwPrefix.length + 1);
     const baseId = fileName.replace(/\.[^.]+$/, '');
-    const orderIdx = viewsSchemaTs.lastIndexOf(baseId);
+    const viewIdx = viewsSchemaTs.lastIndexOf(baseId);
+    const layoutIdx = layoutSchemaTs.lastIndexOf(baseId);
+    const orderIdx =
+      viewIdx >= 0
+        ? viewIdx
+        : layoutIdx >= 0
+          ? 500000 + layoutIdx
+          : 999999 + idx;
     return {
       label: fileName,
       code: (panelRaws[idx] || '').replace(/\.\.\/\.\.\//g, '../'),
-      orderIdx: orderIdx >= 0 ? orderIdx : 999999 + idx,
+      orderIdx,
     };
   });
   extraEntries.sort((a, b) => a.orderIdx - b.orderIdx);
@@ -415,14 +428,14 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'TopBar, StatusBar & Custom Right Action Slots',
     },
     summary: {
-      ko: 'showTopBar / showStatusBar — 상단 툴바(logoText, title)와 하단 상태바를 활성화합니다.\nrenderTopBarRight에는 테마 변경 버튼을, renderStatusBarRight에는 현재 활성화된 테마 텍스트를 주입하여 연동합니다.',
-      en: 'showTopBar / showStatusBar — Enables the top workbench bar (logoText, title) and bottom status bar.\nInjects a theme switch button into renderTopBarRight and displays the active theme label in renderStatusBarRight.',
+      ko: "layoutSchema의 topBar({ title, logoText, renderRight: TopBarRight })와 statusBar({ renderRight: StatusBarRight })로 상단바·상태바를 선언합니다.\nTopBarRight에는 테마 변경 버튼을, StatusBarRight에는 현재 활성화된 테마 텍스트를 개별 컴포넌트 파일로 분리해 연결합니다.",
+      en: "Configure topBar ({ title, logoText, renderRight: TopBarRight }) and statusBar ({ renderRight: StatusBarRight }) declaratively in layoutSchema.\nConnects a theme switch button in TopBarRight and the active theme label in StatusBarRight as separate component files.",
     },
     apiTags: [
-      'showTopBar',
-      'showStatusBar',
-      'renderTopBarRight',
-      'renderStatusBarRight',
+      'topBar',
+      'statusBar',
+      'renderRight',
+      'TopBarRight / StatusBarRight',
     ],
     keywords: ['topbar', 'statusbar', 'shell', 'chrome', '상단바', '상태바'],
   },

@@ -11,8 +11,6 @@ const container = document.getElementById('app')!;
 export const dock = new RedDokia(container, {
   views: viewsSchema,
   layout: layoutSchema,
-  showTopBar: true,
-  showStatusBar: true,
   defaultThemeId: 'dark',
   customTheme: {
     accent: '#6366f1',

@@ -36,7 +36,5 @@
   layout={layoutSchema}
   presets={presets}
   commands={customCommands}
-  showTopBar={true}
-  showStatusBar={true}
   onReady={(ctrl: RedDokiaController) => (controllerRef = ctrl)}
 />

@@ -6,24 +6,21 @@ defineProps<RedDokiaViewRenderProps>();
 
 <template>
   <!--
-    [EN] Main editor panel ('editor') demonstrating custom TopBar (`#top-bar-right` theme switcher) and StatusBar (`#status-bar-right` current theme label) slots.
-    [KO] 커스텀 TopBar(`#top-bar-right` 테마 전환 버튼) 및 StatusBar(`#status-bar-right` 현재 테마 표시) 슬롯을 설명하는 메인 에디터 패널입니다.
+    [EN] Main editor panel ('editor') demonstrating declarative `topBar` (`title`, `logoText`, `renderRight`) and `statusBar` (`renderRight`) in `layoutSchema`.
+    [KO] `layoutSchema`에 선언된 `topBar`(`title`, `logoText`, `renderRight`) 및 `statusBar`(`renderRight`) 설정을 설명하는 메인 에디터 패널입니다.
   -->
   <div style="padding: 20px">
     <h3>Editor ({{ Math.round(width) }} × {{ Math.round(height) }}px)</h3>
     <ul>
       <li>
-        <code>showTopBar</code> &amp; <code>showStatusBar</code> enable the top
-        workbench bar (<code>logoText</code>, <code>title</code>) and bottom
-        status bar
+        <code
+          >topBar: { title: 'RedDokia Studio', logoText: 'RD', renderRight:
+          TopBarRight }</code
+        >
       </li>
       <li>
-        <code>#top-bar-right</code> renders a theme toggle button in the
-        top-right slot
-      </li>
-      <li>
-        <code>#status-bar-right</code> displays the current active theme
-        (<code>Theme: {{ layoutState.themeId }}</code>) in the bottom-right slot
+        <code>statusBar: { renderRight: StatusBarRight }</code> (active theme:
+        <code>Theme: {{ layoutState.themeId }}</code>)
       </li>
     </ul>
   </div>

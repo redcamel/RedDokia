@@ -481,4 +481,45 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     expect(children.length).toBe(3);
     expect(children.map((c) => c.size)).toEqual([500, 500, 500]);
   });
+
+  it('supports topBar and statusBar directly in layout schema as boolean or object with renderRight (SPEC 153)', () => {
+    const storeDefault = new RedDokiaStore({
+      views: [{ id: 'editor' }],
+      layout: {
+        contents: ['editor'],
+      },
+    });
+    expect(storeDefault.isTopBarEnabled()).toBe(false);
+    expect(storeDefault.isStatusBarEnabled()).toBe(false);
+    expect(storeDefault.getActiveTopBarSpec()).toBeNull();
+    expect(storeDefault.getActiveStatusBarSpec()).toBeNull();
+
+    const renderTopRight = () => {};
+    const renderStatusRight = () => {};
+    const storeWithBars = new RedDokiaStore({
+      views: [{ id: 'editor' }],
+      layout: {
+        topBar: {
+          title: 'My IDE',
+          logoText: 'ID',
+          renderRight: renderTopRight,
+        },
+        contents: ['editor'],
+        statusBar: {
+          renderRight: renderStatusRight,
+        },
+      },
+    });
+
+    expect(storeWithBars.isTopBarEnabled()).toBe(true);
+    expect(storeWithBars.isStatusBarEnabled()).toBe(true);
+    expect(storeWithBars.getActiveTopBarSpec()).toEqual({
+      title: 'My IDE',
+      logoText: 'ID',
+      renderRight: renderTopRight,
+    });
+    expect(storeWithBars.getActiveStatusBarSpec()).toEqual({
+      renderRight: renderStatusRight,
+    });
+  });
 });

@@ -183,7 +183,8 @@ export default defineComponent({
 
     onMounted(() => {
       if (hostRef.value && typeof vanillaMount === 'function') {
-        lifecycle = vanillaMount(hostRef.value, { ...props });
+        const mountArg = props.controller && !props.viewId ? props.controller : { ...props };
+        lifecycle = vanillaMount(hostRef.value, mountArg);
       }
     });
 
@@ -199,7 +200,8 @@ export default defineComponent({
       ],
       () => {
         if (lifecycle && typeof lifecycle === 'object' && typeof lifecycle.update === 'function') {
-          lifecycle.update({ ...props });
+          const updateArg = props.controller && !props.viewId ? props.controller : { ...props };
+          lifecycle.update(updateArg);
         }
       }
     );
@@ -227,7 +229,18 @@ export default defineComponent({
 import vanillaMount from '../vanilla/${panelName}';
 export default {
   mount(container, ctx) {
-    return vanillaMount(container, ctx);
+    const arg = ctx && ctx.controller && !ctx.viewId ? ctx.controller : ctx;
+    const res = vanillaMount(container, arg);
+    if (res && typeof res === 'object' && typeof res.update === 'function') {
+      const origUpdate = res.update.bind(res);
+      return {
+        ...res,
+        update(nextCtx) {
+          origUpdate(nextCtx && nextCtx.controller && !nextCtx.viewId ? nextCtx.controller : nextCtx);
+        }
+      };
+    }
+    return res;
   }
 };
 `;

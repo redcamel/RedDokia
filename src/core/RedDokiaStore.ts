@@ -58,9 +58,12 @@ import type {
   RedDokiaOpenViewOptions,
   RedDokiaOptions,
   RedDokiaPopoutWindow,
+  RedDokiaStatusBarSchema,
   RedDokiaTheme,
+  RedDokiaTopBarSchema,
   RedDokiaViewMetadataPatch,
   RedDokiaViewSchema,
+  RedDokiaZoneLayoutShorthand,
   SolvedGeometry,
   SplitNode,
 } from './types';
@@ -406,29 +409,68 @@ export class RedDokiaStore {
     return out;
   }
 
+  public getActiveTopBarSpec(
+    opts: RedDokiaOptions = this.options
+  ): RedDokiaTopBarSchema | null {
+    if (this.activePresetId && opts.presets) {
+      const p = opts.presets.find((item) => item.id === this.activePresetId);
+      if (p) {
+        const pSchema =
+          typeof p.layout === 'function' ? p.layout() : p.layout;
+        if (pSchema && typeof pSchema === 'object' && 'topBar' in pSchema) {
+          const tb = (pSchema as RedDokiaZoneLayoutShorthand).topBar;
+          if (!tb) return null;
+          return tb === true ? {} : tb;
+        }
+      }
+    }
+    const baseSchema = opts.layout;
+    if (
+      baseSchema &&
+      typeof baseSchema === 'object' &&
+      'topBar' in baseSchema
+    ) {
+      const tb = (baseSchema as RedDokiaZoneLayoutShorthand).topBar;
+      if (!tb) return null;
+      return tb === true ? {} : tb;
+    }
+    return null;
+  }
+
+  public getActiveStatusBarSpec(
+    opts: RedDokiaOptions = this.options
+  ): RedDokiaStatusBarSchema | null {
+    if (this.activePresetId && opts.presets) {
+      const p = opts.presets.find((item) => item.id === this.activePresetId);
+      if (p) {
+        const pSchema =
+          typeof p.layout === 'function' ? p.layout() : p.layout;
+        if (pSchema && typeof pSchema === 'object' && 'statusBar' in pSchema) {
+          const sb = (pSchema as RedDokiaZoneLayoutShorthand).statusBar;
+          if (!sb) return null;
+          return sb === true ? {} : sb;
+        }
+      }
+    }
+    const baseSchema = opts.layout;
+    if (
+      baseSchema &&
+      typeof baseSchema === 'object' &&
+      'statusBar' in baseSchema
+    ) {
+      const sb = (baseSchema as RedDokiaZoneLayoutShorthand).statusBar;
+      if (!sb) return null;
+      return sb === true ? {} : sb;
+    }
+    return null;
+  }
+
   public isTopBarEnabled(opts: RedDokiaOptions = this.options): boolean {
-    const {
-      showTopBar,
-      title,
-      logoText,
-      renderTopBarRight,
-      presets,
-      commands,
-    } = opts;
-    if (showTopBar !== undefined) return showTopBar;
-    return (
-      title !== undefined ||
-      logoText !== undefined ||
-      renderTopBarRight !== undefined ||
-      Boolean(presets && presets.length > 0) ||
-      Boolean(commands && commands.length > 0)
-    );
+    return this.getActiveTopBarSpec(opts) !== null;
   }
 
   public isStatusBarEnabled(opts: RedDokiaOptions = this.options): boolean {
-    const { showStatusBar, renderStatusBarRight } = opts;
-    if (showStatusBar !== undefined) return showStatusBar;
-    return renderStatusBarRight !== undefined;
+    return this.getActiveStatusBarSpec(opts) !== null;
   }
 
   public isLeftEdgeBarEnabled(rootGrid?: LayoutNode): boolean {
@@ -566,8 +608,7 @@ export class RedDokiaStore {
     }
 
     if (
-      nextOptions.showStatusBar !== prev.showStatusBar ||
-      nextOptions.renderStatusBarRight !== prev.renderStatusBarRight ||
+      nextOptions.layout !== prev.layout ||
       nextOptions.responsiveCollapse !== prev.responsiveCollapse
     ) {
       const nextLeft = this.isLeftEdgeBarEnabled(this.layoutState.rootGrid);
@@ -591,10 +632,6 @@ export class RedDokiaStore {
       nextOptions.themes !== prev.themes ||
       nextOptions.locale !== prev.locale ||
       nextOptions.localeStrings !== prev.localeStrings ||
-      nextOptions.title !== prev.title ||
-      nextOptions.logoText !== prev.logoText ||
-      nextOptions.showTopBar !== prev.showTopBar ||
-      nextOptions.showStatusBar !== prev.showStatusBar ||
       nextOptions.showGroupHeaderActions !== prev.showGroupHeaderActions ||
       nextOptions.className !== prev.className ||
       nextOptions.style !== prev.style ||
@@ -602,8 +639,6 @@ export class RedDokiaStore {
       nextOptions.commands !== prev.commands ||
       nextOptions.renderTab !== prev.renderTab ||
       nextOptions.renderGroupHeaderActions !== prev.renderGroupHeaderActions ||
-      nextOptions.renderTopBarRight !== prev.renderTopBarRight ||
-      nextOptions.renderStatusBarRight !== prev.renderStatusBarRight ||
       nextOptions.renderEmptyContents !== prev.renderEmptyContents
     ) {
       shouldNotify = true;
@@ -1376,6 +1411,7 @@ export class RedDokiaStore {
       typeof preset.layout === 'function' ? preset.layout() : preset.layout;
     if (!schema) return;
     const localeStrings = this.getLocaleStrings();
+    this.activePresetId = presetId;
     this.setLayoutState((prev) => {
       const rootGrid = compileLayoutSchema(schema);
       const presetEdgeDrawers = extractEdgeDrawerSlotsFromTree(rootGrid);
@@ -1400,7 +1436,6 @@ export class RedDokiaStore {
         floatingGroups: [],
       };
     });
-    this.activePresetId = presetId;
     this.triggerToast(
       `${localeStrings.toastPresetApplied || '프리셋 적용:'} ${preset.label}`
     );
@@ -2746,7 +2781,7 @@ export class RedDokiaStore {
           baseViews: this.getBaseViewsRecord(),
           fallbackTreeFactory: this.getFallbackTreeFactory(),
           defaultThemeId: this.options.defaultThemeId || DEFAULT_THEME_ID,
-          showStatusBar: this.options.showStatusBar ?? false,
+          showStatusBar: this.isStatusBarEnabled(this.options),
           defaultActiveGroupId: this.layoutState.activeGroupId,
           existingState: this.layoutState,
           hasDirectDynamicComponent: (vid) =>

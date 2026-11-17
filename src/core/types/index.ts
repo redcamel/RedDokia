@@ -611,10 +611,78 @@ export type RedDokiaContentsZoneValue =
   | RedDokiaSplitSchema;
 
 /**
+ * Props passed to custom shell bar components (`topBar.renderRight` and `statusBar.renderRight`).
+ * @ko 상단바·하단 상태바의 `renderRight` 컴포넌트/콜백에 전달되는 렌더 컨텍스트 Props입니다.
+ */
+export interface RedDokiaSlotRenderProps {
+  /**
+   * Imperative workbench controller API.
+   * @ko 워크벤치 제어용 명령형 컨트롤러 API.
+   */
+  controller: RedDokiaController;
+
+  /**
+   * Current reactive layout state snapshot.
+   * @ko 현재 워크벤치 레이아웃 상태 스냅샷.
+   */
+  layoutState: RedDokiaLayoutState;
+}
+
+/**
+ * Declarative schema for the top workbench bar (`topBar` in {@link RedDokiaZoneLayoutShorthand}).
+ * @ko {@link RedDokiaZoneLayoutShorthand}의 상단 툴바(`topBar`)를 선언적으로 설정하는 스키마입니다.
+ */
+export interface RedDokiaTopBarSchema {
+  /**
+   * Application title displayed in the top workbench bar.
+   * @ko 상단 워크벤치 바 좌측에 표시할 애플리케이션 타이틀 텍스트.
+   */
+  title?: string;
+
+  /**
+   * Short brand/logo badge text shown at the leading edge of the top bar.
+   * @ko 상단 바 좌측 로고 배지에 표시할 짧은 텍스트.
+   */
+  logoText?: string;
+
+  /**
+   * Custom component or DOM mount handler rendered on the right side of the top bar.
+   * Accepts a React component, Vue component, Svelte component, or Vanilla `(slotEl, controller) => ...` handler.
+   * @ko 상단 바 우측 끝에 렌더링할 커스텀 컴포넌트(React/Vue/Svelte) 또는 DOM 마운트 핸들러(Vanilla).
+   */
+  renderRight?:
+    | RedDokiaTopBarRightMountHandler
+    | ((props: RedDokiaSlotRenderProps) => any)
+    | unknown;
+}
+
+/**
+ * Declarative schema for the bottom workbench status bar (`statusBar` in {@link RedDokiaZoneLayoutShorthand}).
+ * @ko {@link RedDokiaZoneLayoutShorthand}의 하단 상태 표시줄(`statusBar`)을 선언적으로 설정하는 스키마입니다.
+ */
+export interface RedDokiaStatusBarSchema {
+  /**
+   * Custom component or DOM mount handler rendered on the right side of the bottom status bar.
+   * Accepts a React component, Vue component, Svelte component, or Vanilla `(slotEl, controller) => ...` handler.
+   * @ko 하단 상태 표시줄 우측 끝에 렌더링할 커스텀 컴포넌트(React/Vue/Svelte) 또는 DOM 마운트 핸들러(Vanilla).
+   */
+  renderRight?:
+    | RedDokiaStatusBarRightMountHandler
+    | ((props: RedDokiaSlotRenderProps) => any)
+    | unknown;
+}
+
+/**
  * Concise flat zone map shorthand accepted by `layout` and layout presets in place of a nested split tree.
  * @ko 중첩 분할 트리 대신 `layout` 및 프리셋에 바로 전달할 수 있는 평면 영역(Zone) 축약 레이아웃 명세입니다.
  */
 export interface RedDokiaZoneLayoutShorthand {
+  /**
+   * Top workbench bar configuration (`true` or a {@link RedDokiaTopBarSchema} object).
+   * @ko 상단 워크벤치 툴바(`topBar`) 표시 여부(`true`) 또는 세부 설정 객체({@link RedDokiaTopBarSchema}).
+   */
+  topBar?: boolean | RedDokiaTopBarSchema;
+
   /**
    * Views or group/split configuration placed in the central document/content workspace (`contentsStage: true`).
    * @ko 중앙 메인 콘텐츠/문서 영역(`contentsStage: true`)에 배치할 뷰 ID 배열, 그룹 옵션 객체, 또는 `'row' | 'col'` 분할 구조.
@@ -656,6 +724,12 @@ export interface RedDokiaZoneLayoutShorthand {
    * @ko 우측 외곽 `EdgeBar` 레일 하단(`edgeSlot: 'bottom-right'`)에 고정 등록되어 하단 우측 패널로 열리는 뷰 ID 배열 또는 에지바 그룹 옵션 객체.
    */
   bottomRightEdgeBar?: RedDokiaEdgeBarZoneValue;
+
+  /**
+   * Bottom workbench status bar configuration (`true` or a {@link RedDokiaStatusBarSchema} object).
+   * @ko 하단 워크벤치 상태 표시줄(`statusBar`) 표시 여부(`true`) 또는 세부 설정 객체({@link RedDokiaStatusBarSchema}).
+   */
+  statusBar?: boolean | RedDokiaStatusBarSchema;
 }
 
 /**
@@ -2610,18 +2684,6 @@ export interface RedDokiaProps {
   renderGroupHeaderActions?: (props: RedDokiaGroupHeaderRenderProps) => React.ReactNode;
 
   /**
-   * Custom slot rendered at the far right of the top workbench toolbar.
-   * @ko 상단 워크벤치 툴바(TopBar) 우측 끝에 커스텀 UI를 렌더링하는 슬롯 콜백.
-   */
-  renderTopBarRight?: (props: { controller: RedDokiaController }) => React.ReactNode;
-
-  /**
-   * Custom slot rendered at the far right of the bottom status bar.
-   * @ko 하단 상태 표시줄(StatusBar) 우측 끝에 커스텀 UI를 렌더링하는 슬롯 콜백.
-   */
-  renderStatusBarRight?: (props: { controller: RedDokiaController }) => React.ReactNode;
-
-  /**
    * Supplies additional custom menu items to append to a tab's right-click context menu.
    * @ko 탭 우클릭 컨텍스트 메뉴에 추가할 커스텀 메뉴 항목 배열을 반환하는 콜백.
    */
@@ -2661,30 +2723,6 @@ export interface RedDokiaProps {
    * @ko 마운트 시 초기 포커스를 부여할 활성 그룹 ID.
    */
   defaultActiveGroupId?: string;
-
-  /**
-   * Application title displayed in the top workbench bar.
-   * @ko 상단 워크벤치 바에 표시할 애플리케이션 타이틀 텍스트.
-   */
-  title?: string;
-
-  /**
-   * Short brand/logo badge text shown at the leading edge of the top bar.
-   * @ko 상단 바 좌측 로고 배지에 표시할 짧은 텍스트.
-   */
-  logoText?: string;
-
-  /**
-   * Controls visibility of the top workbench menu/command bar (`false` by default).
-   * @ko 상단 툴바(TopBar) 표시 여부 (기본값 `false`).
-   */
-  showTopBar?: boolean;
-
-  /**
-   * Controls visibility of the bottom workbench status bar (`false` by default).
-   * @ko 하단 상태 표시줄(StatusBar) 표시 여부 (기본값 `false`).
-   */
-  showStatusBar?: boolean;
 
   /**
    * Enables built-in keyboard shortcuts for command palette, undo/redo, focus navigation, and Zen mode (`true` by default).
@@ -2876,25 +2914,7 @@ export interface RedDokiaOptions
     | 'renderTab'
     | 'renderEmptyContents'
     | 'renderGroupHeaderActions'
-    | 'renderTopBarRight'
-    | 'renderStatusBarRight'
   > {
-  /**
-   * Unified custom slot handler for the right side of the top bar (`(container, controller) => ...` or `({ controller }) => ...`).
-   * @ko 상단 툴바(TopBar) 우측 영역에 커스텀 요소를 렌더링하거나 마운트하는 통합 슬롯 콜백.
-   */
-  renderTopBarRight?:
-    | RedDokiaTopBarRightMountHandler
-    | ((props: { controller: RedDokiaController }) => any);
-
-  /**
-   * Unified custom slot handler for the right side of the status bar (`(container, controller) => ...` or `({ controller }) => ...`).
-   * @ko 하단 상태 표시줄(StatusBar) 우측 영역에 커스텀 요소를 렌더링하거나 마운트하는 통합 슬롯 콜백.
-   */
-  renderStatusBarRight?:
-    | RedDokiaStatusBarRightMountHandler
-    | ((props: { controller: RedDokiaController }) => any);
-
   /**
    * Unified custom slot handler for the empty contents document stage (`(container, controller) => ...` or `({ controller }) => ...`).
    * @ko 본문(contents) 문서 영역이 비어 있을 때 커스텀 빈 화면을 렌더링하거나 마운트하는 통합 슬롯 콜백.

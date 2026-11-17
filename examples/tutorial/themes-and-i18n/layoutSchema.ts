@@ -10,4 +10,5 @@ export const layoutSchema: RedDokiaLayoutSchema = {
     children: ['token-preview'],
     size: 300,
   },
+  statusBar: true,
 };

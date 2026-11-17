@@ -16,6 +16,10 @@ export const layoutSchema: RedDokiaLayoutSchema = {
   // [EN] Right debugger sidebar
   // [KO] 우측 디버거 사이드바
   rightTopEdgeBar: ['debugger'],
+
+  // [EN] Bottom status bar
+  // [KO] 하단 상태바
+  statusBar: true,
 };
 
 // [EN] Debug triage preset placing the debugger on the left with a 50:50 editor/console stack

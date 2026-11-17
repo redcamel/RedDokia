@@ -12,7 +12,7 @@ import { writeResizeStreamDom as writeVanillaResizeStreamDom } from '../../tutor
 import type { PlaygroundFramework } from '../components/CodeInspectorDrawer';
 
 const layoutModules = import.meta.glob<Record<string, RedDokiaLayoutSchema>>(
-  '../../tutorial/*/layoutSchema.ts',
+  '../../tutorial/**/layoutSchema.ts',
   { eager: true }
 );
 
@@ -93,49 +93,6 @@ const renderEmptyContentsDom = (emptyContainer: HTMLElement) => {
   `;
 };
 
-const renderShellBarsTopBarRightDom = (
-  slotEl: HTMLElement,
-  controller: RedDokiaController
-) => {
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.style.minHeight = '28px';
-  btn.style.padding = '4px 10px';
-  const syncBtn = (ctrl = controller) => {
-    const nextTheme =
-      ctrl.getLayoutState().themeId === 'dark' ? 'light' : 'dark';
-    btn.textContent = `Switch to ${nextTheme === 'light' ? 'Light' : 'Dark'} Theme`;
-  };
-  btn.addEventListener('click', () => {
-    const nextTheme =
-      controller.getLayoutState().themeId === 'dark' ? 'light' : 'dark';
-    controller.setTheme(nextTheme);
-  });
-  syncBtn(controller);
-  slotEl.appendChild(btn);
-  return {
-    update: (ctrl: RedDokiaController) => syncBtn(ctrl),
-  };
-};
-
-const renderShellBarsStatusBarRightDom = (
-  slotEl: HTMLElement,
-  controller: RedDokiaController
-) => {
-  const span = document.createElement('span');
-  span.style.fontFamily = 'var(--rd-font-mono)';
-  span.style.fontSize = '11.5px';
-  span.style.color = 'var(--rd-accent-teal)';
-  const syncSpan = (ctrl = controller) => {
-    span.textContent = `Theme: ${ctrl.getLayoutState().themeId}`;
-  };
-  syncSpan(controller);
-  slotEl.appendChild(span);
-  return {
-    update: (ctrl: RedDokiaController) => syncSpan(ctrl),
-  };
-};
-
 const renderCustomTabDom = (
   tabEl: HTMLElement,
   {
@@ -213,13 +170,21 @@ export function createStandardStepStageHost(
   stepDirName: string,
   staticProps?: Partial<RedDokiaProps>
 ): React.FC<StandardStepStageHostProps> {
-  const layoutKey = `../../tutorial/${stepDirName}/layoutSchema.ts`;
+  const rootLayoutKey = `../../tutorial/${stepDirName}/layoutSchema.ts`;
   const reactViewsKey = `../../tutorial/${stepDirName}/react/viewsSchema.ts`;
   const vueViewsKey = `../../tutorial/${stepDirName}/vue/viewsSchema.ts`;
   const svelteViewsKey = `../../tutorial/${stepDirName}/svelte/viewsSchema.ts`;
   const vanillaViewsKey = `../../tutorial/${stepDirName}/vanilla/viewsSchema.ts`;
 
-  const layoutSchema = extractExport(layoutModules[layoutKey], 'LayoutSchema')!;
+  const resolveLayoutSchema = (
+    fw: PlaygroundFramework
+  ): RedDokiaLayoutSchema => {
+    const fwLayoutKey = `../../tutorial/${stepDirName}/${fw}/layoutSchema.ts`;
+    return (
+      extractExport(layoutModules[fwLayoutKey], 'LayoutSchema') ??
+      extractExport(layoutModules[rootLayoutKey], 'LayoutSchema')!
+    );
+  };
   const reactViewsSchema =
     extractExport(reactViewsModules[reactViewsKey], 'ViewsSchema') ?? [];
 
@@ -234,7 +199,6 @@ export function createStandardStepStageHost(
     const [, setTick] = useState(0);
 
     // Step-specific interactive states
-    const [lastCmd, setLastCmd] = useState('Ready');
     const [lastRenamed, setLastRenamed] = useState(
       'Press F2 on a focused tab or click Rename below'
     );
@@ -258,7 +222,6 @@ export function createStandardStepStageHost(
           icon: RedDokiaIcons.Zap,
           action: () => {
             controllerRef.current?.openView('debugger');
-            setLastCmd('Profiler Captured');
           },
         },
         {
@@ -268,7 +231,6 @@ export function createStandardStepStageHost(
           icon: RedDokiaIcons.Terminal,
           action: () => {
             controllerRef.current?.openView('console');
-            setLastCmd('Console Focused');
           },
         },
       ],
@@ -293,25 +255,10 @@ export function createStandardStepStageHost(
       if (stepDirName === 'contents-and-kiosk') {
         return { renderEmptyContents: renderEmptyContentsDom };
       }
-      if (stepDirName === 'shell-bars') {
-        return {
-          showTopBar: true,
-          showStatusBar: true,
-          title: 'RedDokia Studio',
-          logoText: 'RD',
-          renderTopBarRight: renderShellBarsTopBarRightDom,
-          renderStatusBarRight: renderShellBarsStatusBarRightDom,
-        };
-      }
       if (stepDirName === 'presets-and-commands') {
         return {
           presets,
           commands: presetsStepCommands,
-          showTopBar: true,
-          showStatusBar: true,
-          renderStatusBarRight: (slotEl: HTMLElement) => {
-            slotEl.innerHTML = `<span>Last Action: Ready</span>`;
-          },
         };
       }
       if (stepDirName === 'preview-and-rename') {
@@ -369,8 +316,6 @@ export function createStandardStepStageHost(
       }
       if (stepDirName === 'themes-and-i18n') {
         return {
-          showTopBar: true,
-          showStatusBar: true,
           customTheme: {
             accent: '#6366f1',
             islandRadius: '10px',
@@ -399,7 +344,7 @@ export function createStandardStepStageHost(
       let cleanup: (() => void) | undefined;
 
       const getBridgedOptions = () => ({
-        layout: layoutSchema,
+        layout: resolveLayoutSchema(framework),
         ...staticProps,
         ...getStepSpecificDomOptions(),
         ...propsRef.current,
@@ -503,43 +448,9 @@ export function createStandardStepStageHost(
             </p>
           </div>
         );
-      } else if (stepDirName === 'shell-bars') {
-        extraReactProps.showTopBar = true;
-        extraReactProps.showStatusBar = true;
-        extraReactProps.title = 'RedDokia Studio';
-        extraReactProps.logoText = 'RD';
-        extraReactProps.renderTopBarRight = ({ controller }) => {
-          const nextTheme =
-            controller.getLayoutState().themeId === 'dark' ? 'light' : 'dark';
-          return (
-            <button
-              type="button"
-              style={{ minHeight: 28, padding: '4px 10px' }}
-              onClick={() => controller.setTheme(nextTheme)}
-            >
-              Switch to {nextTheme === 'light' ? 'Light' : 'Dark'} Theme
-            </button>
-          );
-        };
-        extraReactProps.renderStatusBarRight = ({ controller }) => (
-          <span
-            style={{
-              fontFamily: 'var(--rd-font-mono)',
-              fontSize: 11.5,
-              color: 'var(--rd-accent-teal)',
-            }}
-          >
-            Theme: {controller.getLayoutState().themeId}
-          </span>
-        );
       } else if (stepDirName === 'presets-and-commands') {
         extraReactProps.presets = presets;
         extraReactProps.commands = presetsStepCommands;
-        extraReactProps.showTopBar = true;
-        extraReactProps.showStatusBar = true;
-        extraReactProps.renderStatusBarRight = () => (
-          <span>Last Action: {lastCmd}</span>
-        );
       } else if (stepDirName === 'preview-and-rename') {
         extraReactProps.onRenameView = (viewId, newTitle) => {
           setLastRenamed(`${viewId} -> ${newTitle}`);
@@ -636,8 +547,6 @@ export function createStandardStepStageHost(
           },
         ];
       } else if (stepDirName === 'themes-and-i18n') {
-        extraReactProps.showTopBar = true;
-        extraReactProps.showStatusBar = true;
         extraReactProps.customTheme = {
           accent: '#6366f1',
           islandRadius: '10px',
@@ -650,7 +559,7 @@ export function createStandardStepStageHost(
       return (
         <RedDokia
           views={reactViewsSchema}
-          layout={layoutSchema}
+          layout={resolveLayoutSchema('react')}
           {...staticProps}
           {...extraReactProps}
           {...props}

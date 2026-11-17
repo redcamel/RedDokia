@@ -11,8 +11,6 @@ export default function App() {
     <RedDokia
       views={viewsSchema}
       layout={layoutSchema}
-      showTopBar={true}
-      showStatusBar={true}
       defaultThemeId="dark"
       customTheme={{
         accent: '#6366f1',

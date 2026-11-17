@@ -1,5 +1,7 @@
-import { useMemo, useRef, useState } from 'react';
-import { RedDokiaIcons, RedDokia,
+import { useMemo, useRef } from 'react';
+import {
+  RedDokiaIcons,
+  RedDokia,
   type RedDokiaCommandItem,
   type RedDokiaController,
 } from 'reddokia/react';
@@ -12,7 +14,6 @@ import { viewsSchema } from './viewsSchema';
  */
 export default function App() {
   const controllerRef = useRef<RedDokiaController | null>(null);
-  const [lastCmd, setLastCmd] = useState<string>('Ready');
 
   // [EN] Custom application commands injected into the Command Palette (Ctrl+K)
   // [KO] 커맨드 팔레트(Ctrl+K)에 주입할 사용자 정의 애플리케이션 명령 목록
@@ -26,7 +27,6 @@ export default function App() {
         icon: RedDokiaIcons.Zap,
         action: () => {
           controllerRef.current?.openView('debugger');
-          setLastCmd('Profiler Captured');
         },
       },
       {
@@ -36,7 +36,6 @@ export default function App() {
         icon: RedDokiaIcons.Terminal,
         action: () => {
           controllerRef.current?.openView('console');
-          setLastCmd('Console Focused');
         },
       },
     ],
@@ -49,13 +48,9 @@ export default function App() {
       layout={layoutSchema}
       presets={presets}
       commands={customCommands}
-      showTopBar
-      showStatusBar
-      renderStatusBarRight={() => <span>Last Action: {lastCmd}</span>}
       onReady={(ctrl) => {
         controllerRef.current = ctrl;
       }}
     />
   );
 }
-

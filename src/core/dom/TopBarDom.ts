@@ -3,24 +3,39 @@ import { invokeDomSlotHandler } from './domUtils';
 
 /**
  * Vanilla DOM renderer for the top workbench bar (`.rd-topbar`).
- * Renders only explicitly configured `logoText`, `title`, and `renderTopBarRight` slot content.
+ * Renders only explicitly configured `topBar.logoText`, `topBar.title`, and `topBar.renderRight` slot content.
  *
- * @ko 워크벤치 상단 툴바(`.rd-topbar`)를 렌더링하는 Vanilla DOM 컨트롤러입니다. 사용자가 명시적으로 설정한 `logoText`, `title`, `renderTopBarRight` 슬롯만 깔끔하게 렌더링합니다.
+ * @ko 워크벤치 상단 툴바(`.rd-topbar`)를 렌더링하는 Vanilla DOM 컨트롤러입니다. `layout.topBar`에 설정된 `logoText`, `title`, `renderRight` 슬롯만 깔끔하게 렌더링합니다.
  */
 export class TopBarDom {
   #store: RedDokiaStore;
   #rootEl: HTMLElement;
+  #mountDynamicComponent?: (
+    comp: unknown,
+    container: HTMLElement,
+    initialProps: any
+  ) => any;
   #headerEl: HTMLElement | null = null;
   #leftClusterEl: HTMLDivElement | null = null;
   #rightClusterEl: HTMLDivElement | null = null;
   #customRightSlotEl: HTMLDivElement | null = null;
+  #mountedRenderRightRef: unknown = undefined;
   #customSlotCleanup: (() => void) | null = null;
-  #customSlotUpdate: ((ctrl: RedDokiaStore['controller']) => void) | null =
-    null;
+  #customSlotUpdate: ((arg: any) => void) | null = null;
+  #customSlotUsesDynamicMount = false;
 
-  constructor(store: RedDokiaStore, rootEl: HTMLElement) {
+  constructor(
+    store: RedDokiaStore,
+    rootEl: HTMLElement,
+    mountDynamicComponent?: (
+      comp: unknown,
+      container: HTMLElement,
+      initialProps: any
+    ) => any
+  ) {
     this.#store = store;
     this.#rootEl = rootEl;
+    this.#mountDynamicComponent = mountDynamicComponent;
   }
 
   public getCustomRightSlotElement(): HTMLDivElement | null {
@@ -28,8 +43,8 @@ export class TopBarDom {
   }
 
   public sync(hasCustomRightSlot: boolean): void {
-    const showTopBar = this.#store.isTopBarEnabled();
-    if (!showTopBar) {
+    const topBarSpec = this.#store.getActiveTopBarSpec();
+    if (!topBarSpec) {
       if (this.#headerEl) {
         this.#teardownCustomSlot();
         this.#headerEl.remove();
@@ -56,8 +71,8 @@ export class TopBarDom {
       this.#rootEl.insertBefore(this.#headerEl, this.#rootEl.firstChild);
     }
 
-    const { logoText, title, renderTopBarRight } = this.#store.options;
-    const { controller } = this.#store;
+    const { logoText, title, renderRight } = topBarSpec;
+    const { controller, layoutState } = this.#store;
 
     if (this.#leftClusterEl) {
       this.#leftClusterEl.innerHTML = '';
@@ -80,36 +95,60 @@ export class TopBarDom {
     if (this.#rightClusterEl) {
       this.#rightClusterEl.innerHTML = '';
 
-      const topRightSlotFn =
-        !hasCustomRightSlot && typeof renderTopBarRight === 'function'
-          ? (renderTopBarRight as any)
-          : undefined;
+      const directRenderRight = !hasCustomRightSlot ? renderRight : undefined;
 
-      if (hasCustomRightSlot || topRightSlotFn) {
-        if (!this.#customRightSlotEl) {
+      if (hasCustomRightSlot || directRenderRight) {
+        if (
+          !this.#customRightSlotEl ||
+          this.#mountedRenderRightRef !== directRenderRight
+        ) {
+          this.#teardownCustomSlot();
           this.#customRightSlotEl = document.createElement('div');
           this.#customRightSlotEl.className = 'rd-topbar__right';
-          if (topRightSlotFn) {
-            const res = invokeDomSlotHandler(
-              topRightSlotFn,
-              this.#customRightSlotEl,
-              controller,
-              { controller }
-            );
+          this.#mountedRenderRightRef = directRenderRight;
+
+          if (directRenderRight) {
+            const slotProps = { controller, layoutState };
+            let res: any;
+            if (
+              this.#mountDynamicComponent &&
+              (typeof directRenderRight === 'object' ||
+                typeof directRenderRight === 'function')
+            ) {
+              this.#customSlotUsesDynamicMount = true;
+              res = this.#mountDynamicComponent(
+                directRenderRight,
+                this.#customRightSlotEl,
+                slotProps
+              );
+            } else if (typeof directRenderRight === 'function') {
+              this.#customSlotUsesDynamicMount = false;
+              res = invokeDomSlotHandler(
+                directRenderRight as any,
+                this.#customRightSlotEl,
+                controller,
+                slotProps
+              );
+            }
             if (typeof res === 'function') {
               this.#customSlotCleanup = res;
             } else if (res && typeof res === 'object') {
               this.#customSlotUpdate = res.update ?? null;
-              this.#customSlotCleanup = res.unmount ?? null;
+              this.#customSlotCleanup = res.unmount ?? res.destroy ?? null;
             }
           }
         } else if (this.#customSlotUpdate) {
-          this.#customSlotUpdate(controller);
+          this.#customSlotUpdate(
+            this.#customSlotUsesDynamicMount
+              ? { controller, layoutState }
+              : controller
+          );
         }
         this.#rightClusterEl.appendChild(this.#customRightSlotEl);
       } else if (this.#customRightSlotEl) {
         this.#teardownCustomSlot();
         this.#customRightSlotEl = null;
+        this.#mountedRenderRightRef = undefined;
       }
     }
   }
@@ -120,6 +159,7 @@ export class TopBarDom {
       this.#customSlotCleanup = null;
     }
     this.#customSlotUpdate = null;
+    this.#customSlotUsesDynamicMount = false;
   }
 
   public destroy(): void {

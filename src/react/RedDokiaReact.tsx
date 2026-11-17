@@ -12,6 +12,7 @@ import type {
   RedDokiaController,
   RedDokiaOptions,
   RedDokiaProps,
+  RedDokiaSlotRenderProps,
   RedDokiaTabRenderProps,
   RedDokiaViewLifecycle,
   RedDokiaViewMountHandler,
@@ -109,6 +110,24 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
     const isReactSlotCallback = (fn: unknown): boolean =>
       typeof fn === 'function' && (fn as (...args: any[]) => any).length < 2;
 
+    const extractTopBarRenderRight = (layout: RedDokiaProps['layout']) =>
+      layout &&
+      typeof layout === 'object' &&
+      'topBar' in layout &&
+      typeof layout.topBar === 'object' &&
+      layout.topBar !== null
+        ? layout.topBar.renderRight
+        : undefined;
+
+    const extractStatusBarRenderRight = (layout: RedDokiaProps['layout']) =>
+      layout &&
+      typeof layout === 'object' &&
+      'statusBar' in layout &&
+      typeof layout.statusBar === 'object' &&
+      layout.statusBar !== null
+        ? layout.statusBar.renderRight
+        : undefined;
+
     const buildEngineOptions = (p: RedDokiaProps): RedDokiaOptions => {
       const {
         views,
@@ -121,10 +140,6 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         localeStrings,
         storageKey,
         storageVersion,
-        title,
-        logoText,
-        showTopBar,
-        showStatusBar,
         showGroupHeaderActions,
         enableShortcuts,
         commands,
@@ -134,8 +149,6 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         style,
         renderTab,
         renderGroupHeaderActions,
-        renderTopBarRight,
-        renderStatusBarRight,
         renderEmptyContents,
         onDuplicateView,
       } = p;
@@ -150,10 +163,6 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         localeStrings,
         storageKey,
         storageVersion,
-        title,
-        logoText,
-        showTopBar,
-        showStatusBar,
         showGroupHeaderActions,
         enableShortcuts,
         commands,
@@ -163,8 +172,6 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         style,
         renderTab,
         renderGroupHeaderActions,
-        renderTopBarRight,
-        renderStatusBarRight,
         renderEmptyContents,
         onReady: (ctrl) => {
           latestPropsRef.current.onReady?.(ctrl);
@@ -211,9 +218,15 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
               latestPropsRef.current.renderGroupHeaderActions
             ),
           hasRenderTopBarRight: () =>
-            isReactSlotCallback(latestPropsRef.current.renderTopBarRight),
+            isReactSlotCallback(
+              engineRef.current?.store.getActiveTopBarSpec()?.renderRight ??
+                extractTopBarRenderRight(latestPropsRef.current.layout)
+            ),
           hasRenderStatusBarRight: () =>
-            isReactSlotCallback(latestPropsRef.current.renderStatusBarRight),
+            isReactSlotCallback(
+              engineRef.current?.store.getActiveStatusBarSpec()?.renderRight ??
+                extractStatusBarRenderRight(latestPropsRef.current.layout)
+            ),
           hasRenderEmptyContents: () =>
             isReactSlotCallback(latestPropsRef.current.renderEmptyContents),
           customIconBridge: (slotEl, iconValue, className) => {
@@ -255,10 +268,6 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
       props.themes,
       props.locale,
       props.localeStrings,
-      props.title,
-      props.logoText,
-      props.showTopBar,
-      props.showStatusBar,
       props.showGroupHeaderActions,
       props.enableShortcuts,
       props.commands,
@@ -268,8 +277,6 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
       props.style,
       props.renderTab,
       props.renderGroupHeaderActions,
-      props.renderTopBarRight,
-      props.renderStatusBarRight,
       props.renderEmptyContents,
       props.onDuplicateView,
     ]);
@@ -461,16 +468,19 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         }
       }
 
-      // 4. Custom TopBar Right (`renderTopBarRight`)
-      if (isReactSlotCallback(props.renderTopBarRight)) {
-        const renderTopRightFn = props.renderTopBarRight as (p: {
-          controller: RedDokiaController;
-        }) => React.ReactNode;
+      // 4. Custom TopBar Right (`topBar.renderRight`)
+      const topRightRender = engine.store.getActiveTopBarSpec()?.renderRight;
+      if (isReactSlotCallback(topRightRender)) {
+        const TopRightComp =
+          topRightRender as React.ComponentType<RedDokiaSlotRenderProps>;
         const topRightEl = engine.getCustomTopBarRightElement();
         if (topRightEl) {
           portals.push(
             createPortal(
-              renderTopRightFn({ controller: engine.controller }),
+              <TopRightComp
+                controller={engine.controller}
+                layoutState={engine.store.layoutState}
+              />,
               topRightEl,
               'topbar-right'
             )
@@ -478,16 +488,20 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         }
       }
 
-      // 5. Custom StatusBar Right (`renderStatusBarRight`)
-      if (isReactSlotCallback(props.renderStatusBarRight)) {
-        const renderStatusRightFn = props.renderStatusBarRight as (p: {
-          controller: RedDokiaController;
-        }) => React.ReactNode;
+      // 5. Custom StatusBar Right (`statusBar.renderRight`)
+      const statusRightRender =
+        engine.store.getActiveStatusBarSpec()?.renderRight;
+      if (isReactSlotCallback(statusRightRender)) {
+        const StatusRightComp =
+          statusRightRender as React.ComponentType<RedDokiaSlotRenderProps>;
         const statusRightEl = engine.getCustomStatusBarRightElement();
         if (statusRightEl) {
           portals.push(
             createPortal(
-              renderStatusRightFn({ controller: engine.controller }),
+              <StatusRightComp
+                controller={engine.controller}
+                layoutState={engine.store.layoutState}
+              />,
               statusRightEl,
               'statusbar-right'
             )
