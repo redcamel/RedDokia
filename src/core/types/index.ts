@@ -2210,6 +2210,12 @@ export interface RedDokiaController {
    * @ko 다음(또는 `reverse: true`일 때 이전) 가시 도킹 그룹으로 포커스를 순환 이동합니다.
    */
   focusNextGroup: (reverse?: boolean) => void;
+
+  /**
+   * Applies a registered layout preset by `presetId`.
+   * @ko 등록된 레이아웃 프리셋(`presets`) 중 `presetId`에 해당하는 레이아웃을 즉시 적용합니다.
+   */
+  applyPreset: (presetId: string) => void;
 }
 
 /**

@@ -2696,6 +2696,10 @@ export class RedDokiaStore {
         this.resetLayout();
       },
 
+      applyPreset: (presetId: string) => {
+        this.applyPreset(presetId);
+      },
+
       setTheme: (themeId: string) => {
         this.setLayoutState(
           (prev) => ({
