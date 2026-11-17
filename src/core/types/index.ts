@@ -647,6 +647,90 @@ export interface RedDokiaSlotRenderProps {
 }
 
 /**
+ * Declarative menu item inside a `topBar.menus` dropdown or cascading submenu.
+ * @ko `topBar.menus` 드롭다운 또는 다단계 서브메뉴 내부의 개별 메뉴 항목 스키마입니다.
+ */
+export interface RedDokiaTopBarMenuItem {
+  /**
+   * Optional unique identifier of the menu item.
+   * @ko 메뉴 항목의 선택적 고유 식별자.
+   */
+  id?: string;
+
+  /**
+   * Display label of the menu action (supports mnemonic notation like `'파일(F)'`, `'새로 만들기(N)'`, `'열기(O)...'`).
+   * @ko 메뉴에 표시될 항목 텍스트 (`'파일(F)'`, `'새로 만들기(N)'`, `'열기(O)...'` 등 니모닉 밑줄 표기 자동 지원).
+   */
+  label: string;
+
+  /**
+   * Optional leading icon for the menu item (`RedDokiaIcons.*` constant, SVG string, or framework icon).
+   * @ko 항목 좌측에 표시할 선택적 아이콘 (`RedDokiaIcons.*` 상수, SVG 문자열 등).
+   */
+  icon?: RedDokiaIconValue;
+
+  /**
+   * Optional keyboard shortcut hint badge displayed on the right (e.g. `'Ctrl+O'`, `'Alt+Z'`).
+   * @ko 항목 우측에 표시할 단축키 안내 배지 문자열 (예: `'Ctrl+O'`, `'Alt+Z'`).
+   */
+  shortcut?: string;
+
+  /**
+   * Disables the menu item when `true`.
+   * @ko `true`일 경우 메뉴 항목을 비활성화합니다.
+   */
+  disabled?: boolean;
+
+  /**
+   * Styles the menu item in destructive/danger red when `true`.
+   * @ko `true`일 경우 위험/삭제 동작을 나타내는 붉은 강조 스타일을 적용합니다.
+   */
+  danger?: boolean;
+
+  /**
+   * Renders a horizontal separator line immediately above this item when `true`.
+   * @ko `true`일 경우 이 항목 바로 위에 구분선(divider)을 표시합니다.
+   */
+  dividerBefore?: boolean;
+
+  /**
+   * Nested child menu items rendered as a cascading submenu (`>`) on hover.
+   * @ko 마우스 호버 시 우측으로 펼쳐지는 하위 서브메뉴(`>`) 항목 배열.
+   */
+  items?: RedDokiaTopBarMenuItem[];
+
+  /**
+   * Callback executed with the workbench `controller` when the user clicks this menu item.
+   * @ko 메뉴 항목 클릭 시 `controller` 인스턴스를 인자로 받아 실행되는 콜백 함수.
+   */
+  action?: (controller: RedDokiaController) => void;
+}
+
+/**
+ * Top-level menu entry in `topBar.menus` (e.g. `'파일(F)'`, `'편집(E)'`, `'보기(V)'`).
+ * @ko 상단바(`topBar.menus`)에 표시되는 최상위 메뉴 항목(예: `'파일(F)'`, `'편집(E)'`, `'보기(V)'`) 스키마입니다.
+ */
+export interface RedDokiaTopBarMenu {
+  /**
+   * Optional unique identifier of the top-level menu.
+   * @ko 최상위 메뉴의 선택적 고유 식별자.
+   */
+  id?: string;
+
+  /**
+   * Label shown in the top bar menu strip (e.g. `'파일(F)'`, `'편집(E)'`, `'보기(V)'`).
+   * @ko 상단 메뉴바 버튼에 표시될 텍스트 (예: `'파일(F)'`, `'편집(E)'`, `'보기(V)'`).
+   */
+  label: string;
+
+  /**
+   * Dropdown menu items opened when this menu is activated.
+   * @ko 이 메뉴를 클릭하거나 호버했을 때 열리는 드롭다운 항목 목록.
+   */
+  items: RedDokiaTopBarMenuItem[];
+}
+
+/**
  * Declarative schema for the top workbench bar (`topBar` in {@link RedDokiaZoneLayoutShorthand}).
  * @ko {@link RedDokiaZoneLayoutShorthand}의 상단 툴바(`topBar`)를 선언적으로 설정하는 스키마입니다.
  */
@@ -662,6 +746,12 @@ export interface RedDokiaTopBarSchema {
    * @ko 상단 바 좌측 로고 배지에 표시할 짧은 텍스트.
    */
   logoText?: string;
+
+  /**
+   * Declarative desktop-style menu bar items (e.g. `파일(F)`, `편집(E)`, `보기(V)`) with cascading submenu support.
+   * @ko 데이터 배열만으로 다단계 서브메뉴(`>`)와 드롭다운을 자동 생성하는 선언형 상단 메뉴바 목록.
+   */
+  menus?: RedDokiaTopBarMenu[];
 
   /**
    * Custom component or DOM mount handler rendered on the left side of the top bar (after `logoText` and `title` when present).

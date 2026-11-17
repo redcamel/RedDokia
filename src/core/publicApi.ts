@@ -43,6 +43,8 @@ export type {
   RedDokiaTabContextMenuProps,
   RedDokiaTheme,
   RedDokiaThemeId,
+  RedDokiaTopBarMenu,
+  RedDokiaTopBarMenuItem,
   RedDokiaTopBarSchema,
   RedDokiaViewLifecycle,
   RedDokiaViewMetadataPatch,

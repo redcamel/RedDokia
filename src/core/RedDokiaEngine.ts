@@ -163,6 +163,7 @@ export class RedDokia implements RedDokiaInstance {
         this.#store.contextMenu = null;
         changed = true;
       }
+      this.#topBarDom.closeMenuDropdown();
       this.#gridGroupDom.closeOverflowDropdown();
       if (changed) {
         this.#store.notify();
@@ -221,7 +222,8 @@ export class RedDokia implements RedDokiaInstance {
     this.#topBarDom = new TopBarDom(
       this.#store,
       this.#rootElement,
-      mountDynamicComponent
+      mountDynamicComponent,
+      customIconBridge
     );
     this.#leftEdgeBarDom = new EdgeBarDom(
       'left',

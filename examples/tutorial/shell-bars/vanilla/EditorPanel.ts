@@ -12,7 +12,7 @@ const EditorPanel: RedDokiaViewMountHandler = (
     <div style="padding: 20px">
       <h3 data-title>Editor (${Math.round(width)} × ${Math.round(height)}px)</h3>
       <ul>
-        <li><code>topBar: { title: 'RedDokia Studio', logoText: 'RD', renderLeft: TopBarLeft, renderRight: TopBarRight }</code></li>
+        <li><code>topBar: { logoText: 'RD', title: 'RedDokia Studio', menus: topBarMenus, renderRight: TopBarRight }</code></li>
         <li><code>statusBar: { renderRight: StatusBarRight }</code> (active theme: <code data-theme-label>Theme: ${layoutState.themeId}</code>)</li>
       </ul>
     </div>

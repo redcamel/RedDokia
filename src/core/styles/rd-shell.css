@@ -112,6 +112,91 @@
   white-space: nowrap;
 }
 
+.rd-topbar__menubar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 4px;
+}
+
+.rd-topbar__menu-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.rd-topbar__menu-btn {
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--rd-text-main);
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.rd-topbar__menu-btn:hover,
+.rd-topbar__menu-btn.active {
+  background-color: color-mix(in srgb, var(--rd-text-main) 14%, transparent);
+}
+
+.rd-mnemonic {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.rd-topbar__dropdown {
+  position: absolute !important;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 224px;
+  max-height: none !important;
+  overflow: visible !important;
+  z-index: 350;
+}
+
+.rd-topbar__item-wrap {
+  position: relative;
+}
+
+.rd-topbar__submenu {
+  position: absolute !important;
+  top: -6px;
+  left: calc(100% + 2px);
+  min-width: 212px;
+  max-height: none !important;
+  overflow: visible !important;
+  z-index: 360;
+  display: none;
+}
+
+.rd-topbar__item-wrap.has-submenu:hover > .rd-topbar__submenu,
+.rd-topbar__item-wrap.has-submenu:focus-within > .rd-topbar__submenu {
+  display: block;
+}
+
+.rd-topbar__item-wrap.has-submenu:hover > .rd-context-item {
+  background-color: color-mix(in srgb, var(--rd-accent) 14%, transparent);
+}
+
+.rd-context-icon-slot {
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.rd-submenu-arrow {
+  color: var(--rd-text-muted);
+  margin-left: 8px;
+  flex-shrink: 0;
+}
+
 .rd-topbar__right {
   display: flex;
   align-items: center;
