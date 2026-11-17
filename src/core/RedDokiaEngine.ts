@@ -250,7 +250,8 @@ export class RedDokia implements RedDokiaInstance {
       this.#dragManager,
       this.#drawerResizeManager,
       getOrCreateHost,
-      customIconBridge
+      customIconBridge,
+      mountDynamicComponent
     );
     this.#floatingLayerDom = new FloatingLayerDom(
       this.store,

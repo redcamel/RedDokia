@@ -41,8 +41,10 @@ interface GroupDomEntry {
   customHeaderUpdate: ((props: RedDokiaGroupHeaderRenderProps) => void) | null;
   bodyEl: HTMLDivElement;
   emptyContentsEl: HTMLDivElement | null;
+  mountedEmptyRef?: unknown;
+  customEmptyUsesDynamicMount?: boolean;
   customEmptyCleanup: (() => void) | null;
-  customEmptyUpdate: ((ctrl: RedDokiaStore['controller']) => void) | null;
+  customEmptyUpdate: ((ctrl: any) => void) | null;
   drawerHandleEl: HTMLDivElement | null;
   lastActiveViewId: string | null;
 }
@@ -60,6 +62,11 @@ export class GridGroupDom {
   #drawerResizeManager: DrawerResizeManager;
   #getOrCreateViewHost: (viewId: string) => HTMLElement;
   #customIconBridge?: CustomIconBridge;
+  #mountDynamicComponent?: (
+    comp: unknown,
+    container: HTMLElement,
+    initialProps: any
+  ) => any;
 
   #groupEntries: Map<string, GroupDomEntry> = new Map();
   #overflowDropdownGroupId: string | null = null;
@@ -75,7 +82,12 @@ export class GridGroupDom {
     dragManager: DockDragManager,
     drawerResizeManager: DrawerResizeManager,
     getOrCreateViewHost: (viewId: string) => HTMLElement,
-    customIconBridge?: CustomIconBridge
+    customIconBridge?: CustomIconBridge,
+    mountDynamicComponent?: (
+      comp: unknown,
+      container: HTMLElement,
+      initialProps: any
+    ) => any
   ) {
     this.#store = store;
     this.#gridEl = gridEl;
@@ -83,6 +95,7 @@ export class GridGroupDom {
     this.#drawerResizeManager = drawerResizeManager;
     this.#getOrCreateViewHost = getOrCreateViewHost;
     this.#customIconBridge = customIconBridge;
+    this.#mountDynamicComponent = mountDynamicComponent;
   }
 
   public closeOverflowDropdown(): void {
@@ -616,11 +629,9 @@ export class GridGroupDom {
         entry.emptyContentsEl.className = 'rd-empty-contents';
         entry.bodyEl.appendChild(entry.emptyContentsEl);
       }
-      const emptyContentsSlotFn =
-        !hasCustomRenderEmptyContents &&
-        typeof this.#store.options.renderEmptyContents === 'function'
-          ? (this.#store.options.renderEmptyContents as any)
-          : undefined;
+      const emptyContentsRenderer = !hasCustomRenderEmptyContents
+        ? this.#store.getActiveEmptyContentsRenderer()
+        : undefined;
 
       if (hasCustomRenderEmptyContents) {
         if (entry.emptyContentsEl.hasAttribute('data-default-empty')) {
@@ -628,24 +639,53 @@ export class GridGroupDom {
           entry.emptyContentsEl.removeAttribute('data-default-empty');
         }
         this.customEmptyContentsSlots.set(groupId, entry.emptyContentsEl);
-      } else if (emptyContentsSlotFn) {
-        if (!entry.customEmptyCleanup && !entry.customEmptyUpdate) {
+      } else if (emptyContentsRenderer) {
+        const { controller } = this.#store;
+        if (
+          (!entry.customEmptyCleanup && !entry.customEmptyUpdate) ||
+          entry.mountedEmptyRef !== emptyContentsRenderer
+        ) {
+          if (entry.customEmptyCleanup) {
+            entry.customEmptyCleanup();
+            entry.customEmptyCleanup = null;
+          }
+          entry.customEmptyUpdate = null;
           entry.emptyContentsEl.innerHTML = '';
           entry.emptyContentsEl.removeAttribute('data-default-empty');
-          const res = invokeDomSlotHandler(
-            emptyContentsSlotFn,
-            entry.emptyContentsEl,
-            this.#store.controller,
-            { controller: this.#store.controller }
-          );
+          entry.mountedEmptyRef = emptyContentsRenderer;
+
+          const slotProps = { controller };
+          let res: any;
+          if (
+            this.#mountDynamicComponent &&
+            (typeof emptyContentsRenderer === 'object' ||
+              typeof emptyContentsRenderer === 'function')
+          ) {
+            entry.customEmptyUsesDynamicMount = true;
+            res = this.#mountDynamicComponent(
+              emptyContentsRenderer,
+              entry.emptyContentsEl,
+              slotProps
+            );
+          } else if (typeof emptyContentsRenderer === 'function') {
+            entry.customEmptyUsesDynamicMount = false;
+            res = invokeDomSlotHandler(
+              emptyContentsRenderer as any,
+              entry.emptyContentsEl,
+              controller,
+              slotProps
+            );
+          }
           if (typeof res === 'function') {
             entry.customEmptyCleanup = res;
           } else if (res && typeof res === 'object') {
             entry.customEmptyUpdate = res.update ?? null;
-            entry.customEmptyCleanup = res.unmount ?? null;
+            entry.customEmptyCleanup = res.unmount ?? res.destroy ?? null;
           }
         } else if (entry.customEmptyUpdate) {
-          entry.customEmptyUpdate(this.#store.controller);
+          entry.customEmptyUpdate(
+            entry.customEmptyUsesDynamicMount ? { controller } : controller
+          );
         }
       } else {
         entry.emptyContentsEl.innerHTML = '';

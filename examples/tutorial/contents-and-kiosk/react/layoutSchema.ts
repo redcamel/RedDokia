@@ -1,4 +1,5 @@
 import type { RedDokiaLayoutSchema } from 'reddokia';
+import EmptyContents from './EmptyContents';
 
 /**
  * [EN] Compare closable groups (`['scratchpad']`, `['main-doc', 'readme-doc']`) that reveal `renderEmptyContents` when all tabs close against a headerless locked preview group (`showHeader: false`, `locked: true`) inside `contents`.
@@ -19,5 +20,6 @@ export const layoutSchema: RedDokiaLayoutSchema = {
         locked: true,
       },
     ],
+    renderEmptyContents: EmptyContents,
   },
 };

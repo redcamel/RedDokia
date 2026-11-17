@@ -1,5 +1,5 @@
 import { RedDokia } from 'reddokia';
-import { layoutSchema } from '../layoutSchema';
+import { layoutSchema } from './layoutSchema';
 import { viewsSchema } from './viewsSchema';
 
 const container = document.getElementById('app')!;
@@ -11,15 +11,4 @@ const container = document.getElementById('app')!;
 export const dock = new RedDokia(container, {
   views: viewsSchema,
   layout: layoutSchema,
-  renderEmptyContents: (emptyContainer) => {
-    emptyContainer.innerHTML = `
-      <div style="padding: 24px; text-align: center">
-        <h3>Contents Stage Stays Open</h3>
-        <p>
-          When all closable tabs in <code>contents</code> are closed, the
-          workspace stays open and renders <code>renderEmptyContents</code>.
-        </p>
-      </div>
-    `;
-  },
 });

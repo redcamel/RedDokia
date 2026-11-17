@@ -550,4 +550,28 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     expect(store.getEdgeGroups().rightTopEdgeBar?.views).toEqual(['debugger']);
     expect(store.getEdgeGroups().leftTopEdgeBar).toBeNull();
   });
+
+  it('supports renderEmptyContents inside layoutSchema (both top-level and inside contents object, SPEC 157)', () => {
+    const emptyA = () => {};
+    const emptyB = () => {};
+
+    const store = new RedDokiaStore({
+      views: [{ id: 'doc-1' }],
+      layout: {
+        contents: {
+          children: ['doc-1'],
+          renderEmptyContents: emptyA,
+        },
+      },
+    });
+
+    expect(store.getActiveEmptyContentsRenderer()).toBe(emptyA);
+
+    store.controller.setLayout({
+      contents: ['doc-1'],
+      renderEmptyContents: emptyB,
+    });
+
+    expect(store.getActiveEmptyContentsRenderer()).toBe(emptyB);
+  });
 });

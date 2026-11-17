@@ -467,6 +467,38 @@ export class RedDokiaStore {
     return this.getActiveStatusBarSpec(opts) !== null;
   }
 
+  public getActiveEmptyContentsRenderer(
+    opts: RedDokiaOptions = this.options
+  ): unknown {
+    const extractFromSchema = (schema?: RedDokiaLayoutSchema | null): unknown => {
+      if (!schema || typeof schema !== 'object') return undefined;
+      if (
+        'renderEmptyContents' in schema &&
+        (schema as RedDokiaZoneLayoutShorthand).renderEmptyContents
+      ) {
+        return (schema as RedDokiaZoneLayoutShorthand).renderEmptyContents;
+      }
+      if ('contents' in schema) {
+        const contentsVal = (schema as RedDokiaZoneLayoutShorthand).contents;
+        if (
+          contentsVal &&
+          typeof contentsVal === 'object' &&
+          !Array.isArray(contentsVal) &&
+          'renderEmptyContents' in contentsVal &&
+          contentsVal.renderEmptyContents
+        ) {
+          return contentsVal.renderEmptyContents;
+        }
+      }
+      return undefined;
+    };
+
+    return (
+      extractFromSchema(this.activeLayoutSchema) ??
+      extractFromSchema(opts.layout)
+    );
+  }
+
   public isLeftEdgeBarEnabled(rootGrid?: LayoutNode): boolean {
     const tree = rootGrid || this.layoutState?.rootGrid;
     if (!tree) return false;
@@ -630,8 +662,7 @@ export class RedDokiaStore {
       nextOptions.className !== prev.className ||
       nextOptions.style !== prev.style ||
       nextOptions.commands !== prev.commands ||
-      nextOptions.renderGroupHeaderActions !== prev.renderGroupHeaderActions ||
-      nextOptions.renderEmptyContents !== prev.renderEmptyContents
+      nextOptions.renderGroupHeaderActions !== prev.renderGroupHeaderActions
     ) {
       shouldNotify = true;
     }

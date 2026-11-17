@@ -390,6 +390,15 @@ export interface RedDokiaGroupSchema {
    * @ko 외부 탭 드롭 및 탭 닫기/이동을 제한하는 잠금 상태로 시작할지 여부.
    */
   locked?: boolean;
+
+  /**
+   * Custom empty-state component or DOM mount handler displayed when all tabs in the `contents` root group are closed.
+   * @ko 본문(`contents`) 루트 그룹의 모든 탭이 닫혔을 때 표시할 커스텀 빈 화면 컴포넌트 또는 DOM 마운트 핸들러.
+   */
+  renderEmptyContents?:
+    | RedDokiaEmptyContentsMountHandler
+    | ((props: RedDokiaEmptyContentsRenderProps) => any)
+    | unknown;
 }
 
 /**
@@ -578,6 +587,15 @@ export interface RedDokiaSplitSchema {
    * @ko 분할 축을 따라 배치될 자식 스키마 노드 배열.
    */
   children: RedDokiaLayoutNodeSchema[];
+
+  /**
+   * Custom empty-state component or DOM mount handler displayed when all closable tabs in the `contents` stage are closed.
+   * @ko 본문(`contents`) 영역의 모든 탭이 닫혔을 때 표시할 커스텀 빈 화면 컴포넌트 또는 DOM 마운트 핸들러.
+   */
+  renderEmptyContents?:
+    | RedDokiaEmptyContentsMountHandler
+    | ((props: RedDokiaEmptyContentsRenderProps) => any)
+    | unknown;
 }
 
 /**
@@ -730,6 +748,15 @@ export interface RedDokiaZoneLayoutShorthand {
    * @ko 하단 워크벤치 상태 표시줄(`statusBar`) 표시 여부(`true`) 또는 세부 설정 객체({@link RedDokiaStatusBarSchema}).
    */
   statusBar?: boolean | RedDokiaStatusBarSchema;
+
+  /**
+   * Custom empty-state component or DOM mount handler displayed when all closable tabs in the `contents` stage are closed.
+   * @ko 본문(`contents`) 영역의 모든 탭이 닫혔을 때 표시할 커스텀 빈 화면 컴포넌트 또는 DOM 마운트 핸들러.
+   */
+  renderEmptyContents?:
+    | RedDokiaEmptyContentsMountHandler
+    | ((props: RedDokiaEmptyContentsRenderProps) => any)
+    | unknown;
 }
 
 /**
@@ -2503,14 +2530,6 @@ export interface RedDokiaProps {
   onReady?: (controller: RedDokiaController) => void;
 
   /**
-   * Custom empty-state renderer displayed inside the contents document root group when all tabs are closed.
-   * @ko 본문(contents) 문서 루트 그룹의 모든 탭이 닫혔을 때 표시할 커스텀 빈 화면 렌더러.
-   */
-  renderEmptyContents?: (
-    props: RedDokiaEmptyContentsRenderProps
-  ) => React.ReactNode;
-
-  /**
    * Custom action slot rendered on the right side of each group's tab header bar.
    * @ko 각 그룹 탭 헤더 바 우측에 추가 액션 요소를 렌더링하는 슬롯 콜백.
    */
@@ -2729,17 +2748,8 @@ export type RedDokiaGroupHeaderActionsMountHandler = (
 export interface RedDokiaOptions
   extends Omit<
     RedDokiaProps,
-    | 'renderEmptyContents'
     | 'renderGroupHeaderActions'
   > {
-  /**
-   * Unified custom slot handler for the empty contents document stage (`(container, controller) => ...` or `({ controller }) => ...`).
-   * @ko 본문(contents) 문서 영역이 비어 있을 때 커스텀 빈 화면을 렌더링하거나 마운트하는 통합 슬롯 콜백.
-   */
-  renderEmptyContents?:
-    | RedDokiaEmptyContentsMountHandler
-    | ((props: RedDokiaEmptyContentsRenderProps) => any);
-
   /**
    * Unified custom slot handler for group header actions (`(container, props) => ...` or `(props) => ...`).
    * @ko 각 탭 그룹 헤더 우측 액션 영역에 커스텀 버튼을 렌더링하거나 마운트하는 통합 슬롯 콜백.

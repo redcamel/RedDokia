@@ -131,7 +131,6 @@ const VUE_PROP_KEYS = [
   'onReady',
   'getTabContextMenuItems',
   'renderGroupHeaderActions',
-  'renderEmptyContents',
   'defaultThemeId',
   'defaultActiveGroupId',
   'themes',
@@ -202,6 +201,29 @@ function createRedDokiaVueComponent(
           ? (layout as any).statusBar.renderRight
           : undefined;
 
+      const extractEmptyContentsRenderer = (layout: unknown): unknown => {
+        if (!layout || typeof layout !== 'object') return undefined;
+        if (
+          'renderEmptyContents' in layout &&
+          (layout as any).renderEmptyContents
+        ) {
+          return (layout as any).renderEmptyContents;
+        }
+        if ('contents' in layout) {
+          const contentsVal = (layout as any).contents;
+          if (
+            contentsVal &&
+            typeof contentsVal === 'object' &&
+            !Array.isArray(contentsVal) &&
+            'renderEmptyContents' in contentsVal &&
+            contentsVal.renderEmptyContents
+          ) {
+            return contentsVal.renderEmptyContents;
+          }
+        }
+        return undefined;
+      };
+
       const buildOptions = (): RedDokiaOptions => {
         const rawLayout = props.layout as RedDokiaLayoutSchema | undefined;
         let resolvedLayout = rawLayout;
@@ -263,7 +285,12 @@ function createRedDokiaVueComponent(
               engineRef.value?.store.getActiveStatusBarSpec()?.renderRight ??
                 extractStatusBarRenderRight(props.layout)
             ),
-          hasRenderEmptyContents: () => Boolean(slots['empty-contents']),
+          hasRenderEmptyContents: () =>
+            Boolean(slots['empty-contents']) ||
+            isVueComponentDefinition(
+              engineRef.value?.store.getActiveEmptyContentsRenderer() ??
+                extractEmptyContentsRenderer(props.layout)
+            ),
           mountDynamicComponent: (comp, containerEl, ctx) => {
             if (typeof comp === 'function' && !isVueComponentDefinition(comp)) {
               return (comp as RedDokiaViewMountHandler)(containerEl, ctx);
@@ -433,17 +460,37 @@ function createRedDokiaVueComponent(
           }
 
           const emptyContentsSlot = slots['empty-contents'];
-          if (emptyContentsSlot) {
+          const emptyContentsComp =
+            engine.store.getActiveEmptyContentsRenderer();
+          if (
+            emptyContentsSlot ||
+            isVueComponentDefinition(emptyContentsComp)
+          ) {
             for (const [groupId, hostEl] of engine
               .getCustomEmptyContentsSlots()
               .entries()) {
-              teleports.push(
-                h(
-                  Teleport,
-                  { to: hostEl, key: `empty:${groupId}` },
-                  emptyContentsSlot({ controller: engine.controller })
-                )
-              );
+              if (emptyContentsSlot) {
+                teleports.push(
+                  h(
+                    Teleport,
+                    { to: hostEl, key: `empty:${groupId}` },
+                    emptyContentsSlot({ controller: engine.controller })
+                  )
+                );
+              } else if (emptyContentsComp) {
+                ensureVueViewComponentProps(emptyContentsComp);
+                teleports.push(
+                  h(
+                    Teleport,
+                    { to: hostEl, key: `empty:${groupId}` },
+                    [
+                      h(emptyContentsComp as any, {
+                        controller: engine.controller,
+                      }),
+                    ]
+                  )
+                );
+              }
             }
           }
         }

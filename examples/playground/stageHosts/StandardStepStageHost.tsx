@@ -86,17 +86,6 @@ const HOST_BAR_STYLE: React.CSSProperties = {
   flexShrink: 0,
 };
 
-const renderEmptyContentsDom = (emptyContainer: HTMLElement) => {
-  emptyContainer.innerHTML = `
-    <div style="height: 100%; padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center;">
-      <h3 style="margin: 0;">Contents Stage Stays Open</h3>
-      <p style="margin: 0; max-width: 420px; color: var(--rd-text-muted);">
-        When all closable tabs in <code>contents</code> are closed, the workspace stays open and renders <code>renderEmptyContents</code>.
-      </p>
-    </div>
-  `;
-};
-
 let customTabDomSeq = 1;
 const renderCustomHeaderActionsDom = (
   slotEl: HTMLElement,
@@ -247,9 +236,6 @@ export function createStandardStepStageHost(
     };
 
     const getStepSpecificDomOptions = (): Record<string, unknown> => {
-      if (stepDirName === 'contents-and-kiosk') {
-        return { renderEmptyContents: renderEmptyContentsDom };
-      }
       if (stepDirName === 'presets-and-commands') {
         return {
           commands: presetsStepCommands,
@@ -424,17 +410,7 @@ export function createStandardStepStageHost(
     const renderReactCore = () => {
       const extraReactProps: Partial<RedDokiaProps> = {};
 
-      if (stepDirName === 'contents-and-kiosk') {
-        extraReactProps.renderEmptyContents = () => (
-          <div style={{ padding: 24, textAlign: 'center' }}>
-            <h3>Contents Stage Stays Open</h3>
-            <p>
-              When all closable tabs in <code>contents</code> are closed, the
-              workspace stays open and renders <code>renderEmptyContents</code>.
-            </p>
-          </div>
-        );
-      } else if (stepDirName === 'presets-and-commands') {
+      if (stepDirName === 'presets-and-commands') {
         extraReactProps.commands = presetsStepCommands;
       } else if (stepDirName === 'close-guard') {
         extraReactProps.onBeforeCloseView = handleBeforeCloseView;

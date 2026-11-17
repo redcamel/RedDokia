@@ -121,6 +121,28 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         ? layout.statusBar.renderRight
         : undefined;
 
+    const extractEmptyContentsRenderer = (
+      layout: RedDokiaProps['layout']
+    ): unknown => {
+      if (!layout || typeof layout !== 'object') return undefined;
+      if ('renderEmptyContents' in layout && layout.renderEmptyContents) {
+        return layout.renderEmptyContents;
+      }
+      if ('contents' in layout) {
+        const contentsVal = layout.contents;
+        if (
+          contentsVal &&
+          typeof contentsVal === 'object' &&
+          !Array.isArray(contentsVal) &&
+          'renderEmptyContents' in contentsVal &&
+          contentsVal.renderEmptyContents
+        ) {
+          return contentsVal.renderEmptyContents;
+        }
+      }
+      return undefined;
+    };
+
     const buildEngineOptions = (p: RedDokiaProps): RedDokiaOptions => {
       const {
         views,
@@ -140,7 +162,6 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         className,
         style,
         renderGroupHeaderActions,
-        renderEmptyContents,
         onDuplicateView,
       } = p;
       return {
@@ -161,7 +182,6 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         className,
         style,
         renderGroupHeaderActions,
-        renderEmptyContents,
         onReady: (ctrl) => {
           latestPropsRef.current.onReady?.(ctrl);
         },
@@ -212,7 +232,10 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
                 extractStatusBarRenderRight(latestPropsRef.current.layout)
             ),
           hasRenderEmptyContents: () =>
-            isReactSlotCallback(latestPropsRef.current.renderEmptyContents),
+            isReactSlotCallback(
+              engineRef.current?.store.getActiveEmptyContentsRenderer() ??
+                extractEmptyContentsRenderer(latestPropsRef.current.layout)
+            ),
           customIconBridge: (slotEl, iconValue, className) => {
             const id = nextIconSlotIdRef.current++;
             customIconSlotsRef.current.set(id, {
@@ -259,7 +282,6 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
       props.className,
       props.style,
       props.renderGroupHeaderActions,
-      props.renderEmptyContents,
       props.onDuplicateView,
     ]);
 
@@ -378,17 +400,19 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         }
       }
 
-      // 6. Custom Empty Contents (`renderEmptyContents`)
-      if (isReactSlotCallback(props.renderEmptyContents)) {
-        const renderEmptyFn = props.renderEmptyContents as (p: {
+      // 6. Custom Empty Contents (`renderEmptyContents` in `layout`)
+      const emptyContentsRender =
+        engine.store.getActiveEmptyContentsRenderer();
+      if (isReactSlotCallback(emptyContentsRender)) {
+        const EmptyContentsComp = emptyContentsRender as React.ComponentType<{
           controller: RedDokiaController;
-        }) => React.ReactNode;
+        }>;
         for (const [groupId, hostEl] of engine
           .getCustomEmptyContentsSlots()
           .entries()) {
           portals.push(
             createPortal(
-              renderEmptyFn({ controller: engine.controller }),
+              <EmptyContentsComp controller={engine.controller} />,
               hostEl,
               `empty:${groupId}`
             )
