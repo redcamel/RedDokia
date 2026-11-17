@@ -287,10 +287,10 @@ describe('Phase 4 Roadmap Features', () => {
       expect(ko.closeTabsToRight).toContain('우측 탭 모두 닫기');
 
       const en = resolveRedDokiaLocale('en', {
-        statusBarActive: 'Active View'
+        closeTabTooltip: 'Custom Close Tab'
       });
       expect(en.closeTabsToRight).toBe('Close to the Right');
-      expect(en.statusBarActive).toBe('Active View');
+      expect(en.closeTabTooltip).toBe('Custom Close Tab');
     });
   });
 });

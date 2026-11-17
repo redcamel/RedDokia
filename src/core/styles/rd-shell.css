@@ -332,36 +332,6 @@
   min-width: 0;
 }
 
-.rd-statusbar__active-info {
-  display: none;
-  align-items: center;
-  gap: 5px;
-  color: var(--rd-text-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-@media (min-width: 768px) {
-  .rd-statusbar__active-info {
-    display: flex;
-  }
-}
-
-.rd-statusbar__active-label {
-  font-size: 11.5px;
-  opacity: 0.8;
-}
-
-.rd-statusbar__active-title {
-  color: var(--rd-text-main);
-  font-weight: 600;
-  font-size: 12px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .rd-statusbar__right {
   display: flex;
   align-items: center;

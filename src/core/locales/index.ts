@@ -47,10 +47,7 @@ export const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
   dockBackToMainWindow: 'Dock Back to Main Window',
   rollupFloatingTooltip: '플로팅 창 접기 (Roll-up)',
   expandFloatingTooltip: '플로팅 창 펼치기 (Expand)',
-  floatingResizeTooltip: '드래그하여 플로팅 창 크기 조절 (8방향 지원)',
-
-  // StatusBar
-  statusBarActive: 'Active'
+  floatingResizeTooltip: '드래그하여 플로팅 창 크기 조절 (8방향 지원)'
 };
 
 /**
@@ -100,10 +97,7 @@ export const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
   dockBackToMainWindow: 'Dock Back to Main Window',
   rollupFloatingTooltip: 'Roll-up Floating Window',
   expandFloatingTooltip: 'Expand Floating Window',
-  floatingResizeTooltip: 'Drag to resize Floating Window (8-way)',
-
-  // StatusBar
-  statusBarActive: 'Active'
+  floatingResizeTooltip: 'Drag to resize Floating Window (8-way)'
 };
 
 /**

@@ -15,6 +15,6 @@
   customTheme={{ accent: '#6366f1', islandRadius: '10px' }}
   locale="ko"
   localeStrings={{
-    statusBarActive: '활성 탭',
+    closeTabTooltip: '탭 닫기',
   }}
 />

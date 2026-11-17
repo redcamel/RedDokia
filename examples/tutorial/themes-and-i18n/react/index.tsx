@@ -18,7 +18,7 @@ export default function App() {
       }}
       locale="ko"
       localeStrings={{
-        statusBarActive: '활성 탭',
+        closeTabTooltip: '탭 닫기',
       }}
     />
   );

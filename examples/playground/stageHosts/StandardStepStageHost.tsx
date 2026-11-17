@@ -182,7 +182,7 @@ export function createStandardStepStageHost(
             islandRadius: '10px',
           },
           localeStrings: {
-            statusBarActive: '활성 탭',
+            closeTabTooltip: '탭 닫기',
           },
         };
       }
@@ -327,7 +327,7 @@ export function createStandardStepStageHost(
           islandRadius: '10px',
         };
         extraReactProps.localeStrings = {
-          statusBarActive: '활성 탭',
+          closeTabTooltip: '탭 닫기',
         };
       }
 

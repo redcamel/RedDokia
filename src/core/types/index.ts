@@ -768,9 +768,9 @@ export interface RedDokiaTopBarSchema {
  */
 export interface RedDokiaStatusBarSchema {
   /**
-   * Custom component or DOM mount handler rendered on the left side of the bottom status bar (replaces the default `Active` tab indicator when supplied).
+   * Custom component or DOM mount handler rendered on the left side of the bottom status bar.
    * Accepts a React component, Vue component, Svelte component, or Vanilla `(slotEl, controller) => ...` handler.
-   * @ko 하단 상태 표시줄 좌측 끝에 렌더링할 커스텀 컴포넌트(React/Vue/Svelte) 또는 DOM 마운트 핸들러(Vanilla) (지정 시 기본 활성 탭 표시를 대체).
+   * @ko 하단 상태 표시줄 좌측 끝에 렌더링할 커스텀 컴포넌트(React/Vue/Svelte) 또는 DOM 마운트 핸들러(Vanilla).
    */
   renderLeft?:
     | RedDokiaSlotMountHandler
@@ -1857,9 +1857,6 @@ export interface RedDokiaLocaleStrings {
   rollupFloatingTooltip: string;
   expandFloatingTooltip: string;
   floatingResizeTooltip?: string;
-
-  // StatusBar
-  statusBarActive: string;
 }
 
 /**

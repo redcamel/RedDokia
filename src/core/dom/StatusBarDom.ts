@@ -1,4 +1,3 @@
-import { createSvgIconElement } from '../icons/svgRegistry';
 import type { RedDokiaStore } from '../RedDokiaStore';
 import { invokeDomSlotHandler } from './domUtils';
 
@@ -58,10 +57,7 @@ export class StatusBarDom {
     hasCustomLeftSlot = false
   ): void {
     const statusBarSpec = this.#store.getActiveStatusBarSpec();
-    const {
-      statusBarVisible: visible,
-      activeGroupId,
-    } = this.#store.layoutState;
+    const { statusBarVisible: visible } = this.#store.layoutState;
 
     if (!visible || !statusBarSpec) {
       if (this.#barEl) {
@@ -147,35 +143,10 @@ export class StatusBarDom {
           );
         }
         this.#leftClusterEl.appendChild(this.#customLeftSlotEl);
-      } else {
-        if (this.#customLeftSlotEl) {
-          this.#teardownCustomLeftSlot();
-          this.#customLeftSlotEl = null;
-          this.#mountedRenderLeftRef = undefined;
-        }
-
-        const localeStrings = this.#store.getLocaleStrings();
-        const viewsMap = this.#store.getViewsMap();
-        const activeViewId = this.#store.getActiveViewId();
-        const activeViewSpec = activeViewId
-          ? viewsMap.get(activeViewId)
-          : undefined;
-        const activeLabel = localeStrings.statusBarActive || 'Active';
-
-        const activeInfo = document.createElement('div');
-        activeInfo.className = 'rd-statusbar__active-info';
-        const activeLbl = document.createElement('span');
-        activeLbl.className = 'rd-statusbar__active-label';
-        activeLbl.textContent = activeLabel.replace(/:$/, '');
-        activeInfo.appendChild(activeLbl);
-        const chev = createSvgIconElement('ChevronRight', 'rd-icon-xs');
-        if (chev) activeInfo.appendChild(chev);
-        const activeTitle = document.createElement('span');
-        activeTitle.className = 'rd-statusbar__active-title';
-        activeTitle.textContent =
-          activeViewSpec?.title || activeViewId || activeGroupId;
-        activeInfo.appendChild(activeTitle);
-        this.#leftClusterEl.appendChild(activeInfo);
+      } else if (this.#customLeftSlotEl) {
+        this.#teardownCustomLeftSlot();
+        this.#customLeftSlotEl = null;
+        this.#mountedRenderLeftRef = undefined;
       }
     }
 
