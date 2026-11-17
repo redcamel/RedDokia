@@ -1922,3 +1922,36 @@ export function createSvgIconElement(
 
   return null;
 }
+
+/**
+ * Returns raw `<svg>...</svg>` markup string for a built-in `RedDokiaIcons` name or inline SVG string.
+ *
+ * @param name - Built-in icon key in `RedDokiaIcons` or inline `<svg>` string
+ * @param size - Width and height in pixels (default: `16`)
+ * @returns SVG markup string, or `''` if the icon name is not found
+ * @ko 내장 `RedDokiaIcons` 이름(또는 인라인 `<svg>` 문자열)에 해당하는 `<svg>...</svg>` 마크업 문자열을 반환합니다.
+ */
+export function getRedDokiaIconSvg(
+  name: RedDokiaIconName | string,
+  size = 16
+): string {
+  const trimmed = name.trim();
+  const nodes = REDDOKIA_SVG_ICONS[trimmed];
+  if (nodes) {
+    let childrenHtml = '';
+    for (let i = 0; i < nodes.length; i++) {
+      const [tag, attrs] = nodes[i];
+      let attrStr = '';
+      for (const [attrName, attrVal] of Object.entries(attrs)) {
+        attrStr += ` ${attrName}="${attrVal}"`;
+      }
+      childrenHtml += `<${tag}${attrStr}/>`;
+    }
+    return `<svg xmlns="${SVG_NS}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${childrenHtml}</svg>`;
+  }
+  if (isInlineSvgIconString(trimmed)) {
+    return trimmed;
+  }
+  return '';
+}
+

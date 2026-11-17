@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   createSvgIconElement,
+  getRedDokiaIconSvg,
   isValidViewIconValue,
   REDDOKIA_SVG_ICONS,
   RedDokiaIcons,
@@ -27,6 +28,8 @@ describe('Universal Vanilla Engine & Headless Store (reddokia)', () => {
     expect(isValidViewIconValue('NonExistentIconName')).toBe(false);
     expect(isValidViewIconValue({})).toBe(false);
     expect(isValidViewIconValue(null)).toBe(false);
+    expect(getRedDokiaIconSvg(RedDokiaIcons.Sparkles, 16)).toContain('<svg');
+    expect(getRedDokiaIconSvg('NonExistentIconName')).toBe('');
     void createSvgIconElement;
   });
 

@@ -1,3 +1,9 @@
+<script lang="ts">
+  import { RedDokiaIcons, getRedDokiaIconSvg } from 'reddokia';
+
+  const iconNames = Object.values(RedDokiaIcons);
+</script>
+
 <div style="padding: 20px">
   <h3>Editor A</h3>
   <ul>
@@ -11,4 +17,49 @@
       split groups
     </li>
   </ul>
+
+  <h4 style="margin-top: 20px; margin-bottom: 8px">
+    Built-in <code>RedDokiaIcons</code> ({iconNames.length})
+  </h4>
+  <div
+    style="
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 8px;
+    "
+  >
+    {#each iconNames as name (name)}
+      <div
+        title={`RedDokiaIcons.${name}`}
+        style="
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          padding: 6px 10px;
+          border: 1px solid var(--rd-border);
+          border-radius: 6px;
+          font-size: 12px;
+        "
+      >
+        <span
+          style="
+            display: inline-flex;
+            color: var(--rd-accent);
+            flex-shrink: 0;
+          "
+        >
+          {@html getRedDokiaIconSvg(name, 16)}
+        </span>
+        <code
+          style="
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+          "
+        >
+          {name}
+        </code>
+      </div>
+    {/each}
+  </div>
 </div>

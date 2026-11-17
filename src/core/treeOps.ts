@@ -550,7 +550,7 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
     }
 
     const size =
-      g.size ?? (isContentsRoot ? 700 : isEdge ? 240 : 500);
+      g.size ?? (isEdge ? 240 : 500);
     let id = g.id;
     if (!id) {
       if (isContentsRoot && !assignedDefaultEditorId) {

@@ -453,4 +453,32 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     expect(groupsAfterAllClosableClosed[1].views).toEqual([]);
     expect(groupsAfterAllClosableClosed[1].isContentsRootGroup).toBe(true);
   });
+
+  it('assigns equal default size weights (500) to all sibling children in contents when size is omitted', () => {
+    const store = new RedDokiaStore({
+      views: [
+        { id: 'explorer' },
+        { id: 'editor-a' },
+        { id: 'editor-b' },
+        { id: 'console' },
+        { id: 'problems' },
+      ],
+      layout: {
+        contents: {
+          children: [
+            ['explorer'],
+            ['editor-a', 'editor-b'],
+            {
+              children: ['console', 'problems'],
+              activeViewId: 'problems',
+            },
+          ],
+        },
+      },
+    });
+
+    const children = store.controller.getLayoutState().rootGrid.children;
+    expect(children.length).toBe(3);
+    expect(children.map((c) => c.size)).toEqual([500, 500, 500]);
+  });
 });

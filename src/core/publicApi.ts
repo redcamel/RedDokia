@@ -61,5 +61,7 @@ export type {
 
 export {
   RedDokiaIcons,
+  createSvgIconElement,
+  getRedDokiaIconSvg,
   type RedDokiaIconName,
 } from './icons/svgRegistry';
