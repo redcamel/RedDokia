@@ -35,18 +35,6 @@ export default function App() {
           background: 'var(--rd-group-header-bg)',
         }}
       >
-        <button type="button" onClick={() => dockRef.current?.focusAdjacentGroup('left')}>
-          ← Focus Left
-        </button>
-        <button type="button" onClick={() => dockRef.current?.focusAdjacentGroup('right')}>
-          Focus Right →
-        </button>
-        <button type="button" onClick={() => dockRef.current?.splitActiveGroup('horizontal')}>
-          Split Right
-        </button>
-        <button type="button" onClick={() => dockRef.current?.moveActiveViewToAdjacentGroup('right')}>
-          Move Tab ⇥
-        </button>
         <button type="button" onClick={() => dockRef.current?.toggleMaximizeGroup()}>
           Zen Maximize
         </button>

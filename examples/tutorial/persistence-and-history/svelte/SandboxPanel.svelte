@@ -21,9 +21,9 @@
     </button>
     <button
       type="button"
-      onclick={() => controller.moveActiveViewToAdjacentGroup('right')}
+      onclick={() => controller.floatView(viewId)}
     >
-      Move Tab Right →
+      Float Tab
     </button>
   </div>
 </div>

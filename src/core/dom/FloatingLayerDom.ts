@@ -234,7 +234,6 @@ export class FloatingLayerDom {
         icon,
         closable,
         pinned,
-        preview,
         badge,
         dirty,
       } = spec;
@@ -256,7 +255,6 @@ export class FloatingLayerDom {
         'rd-tab',
         isTabActive ? 'active' : '',
         pinned ? 'pinned' : '',
-        preview ? 'preview' : '',
       ]
         .filter(Boolean)
         .join(' ');
@@ -298,15 +296,7 @@ export class FloatingLayerDom {
         }
       };
 
-      tabDiv.ondblclick = (e) => {
-        if ((e.target as HTMLElement).closest('.rd-tab__btn')) {
-          return;
-        }
-        e.stopPropagation();
-        if (preview) {
-          this.#store.controller.promotePreviewView(vid);
-        }
-      };
+      tabDiv.ondblclick = null;
 
       tabDiv.oncontextmenu = (e) => {
         e.preventDefault();
@@ -356,9 +346,7 @@ export class FloatingLayerDom {
       if (iconCleanup) this.#iconCleanups.push(iconCleanup);
 
       const titleSpan = document.createElement('span');
-      titleSpan.className = `rd-tab__title${
-        preview ? ' rd-tab__title--preview' : ''
-      }`;
+      titleSpan.className = 'rd-tab__title';
       titleSpan.textContent = title;
       tabDiv.appendChild(titleSpan);
 

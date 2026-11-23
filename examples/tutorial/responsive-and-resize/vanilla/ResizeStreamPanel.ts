@@ -60,11 +60,11 @@ const ResizeStreamPanel: RedDokiaViewMountHandler = (
   const rightBtn = container.querySelector<HTMLButtonElement>('[data-toggle-right]')!;
 
   leftBtn.addEventListener('click', () => {
-    currentProps.controller.toggleLeftColumn();
+    currentProps.controller.toggleSidePanel('left');
   });
 
   rightBtn.addEventListener('click', () => {
-    currentProps.controller.toggleRightColumn();
+    currentProps.controller.toggleSidePanel('right');
   });
 
   return {

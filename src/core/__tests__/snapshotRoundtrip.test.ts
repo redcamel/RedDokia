@@ -73,8 +73,6 @@ describe('snapshotSerializer', () => {
 
     const json = createSerializedSnapshotJson(initialState, '2');
     const restored = parseAndReconcileSnapshot(json, {
-      storageVersion: '2',
-      requireVersionMatch: true,
       baseViews,
       fallbackTreeFactory: createFallbackTree,
       defaultThemeId: 'dark',
@@ -127,8 +125,6 @@ describe('snapshotSerializer', () => {
     };
 
     const restored = parseAndReconcileSnapshot(snapshot, {
-      storageVersion: '1',
-      requireVersionMatch: false,
       baseViews,
       fallbackTreeFactory: createFallbackTree,
       defaultThemeId: 'dark',
@@ -144,31 +140,6 @@ describe('snapshotSerializer', () => {
         expect(center.views).toEqual(['shaderTemplate']);
       }
     }
-  });
-
-  it('rejects snapshots when requireVersionMatch is true and storageVersion differs', () => {
-    const rootGrid = createFallbackTree();
-    const snapshot = {
-      __reddokiaSnapshot: true,
-      version: '1',
-      themeId: 'dark',
-      edgeBars: { left: true, right: true },
-      statusBarVisible: true,
-      activeGroupId: 'group-editor-1',
-      rootGrid
-    };
-
-    const restored = parseAndReconcileSnapshot(JSON.stringify(snapshot), {
-      storageVersion: '2',
-      requireVersionMatch: true,
-      baseViews,
-      fallbackTreeFactory: createFallbackTree,
-      defaultThemeId: 'dark',
-      showStatusBar: true,
-      defaultActiveGroupId: 'group-editor-1'
-    });
-
-    expect(restored).toBeNull();
   });
 
   it('prunes closed dynamic views cleanly while keeping open dynamic views', () => {

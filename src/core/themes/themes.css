@@ -29,7 +29,6 @@
   --rd-island-radius: 10px;
 
   --rd-color-warning: #fbbf24;
-  --rd-color-success: #34d399;
   --rd-color-danger: #fb7185;
   --rd-color-danger-bg: rgba(244, 63, 94, 0.16);
   --rd-text-on-accent: #ffffff;
@@ -68,7 +67,6 @@
   --rd-island-radius: 10px;
 
   --rd-color-warning: #d97706;
-  --rd-color-success: #059669;
   --rd-color-danger: #e11d48;
   --rd-color-danger-bg: rgba(225, 29, 72, 0.1);
   --rd-text-on-accent: #ffffff;
@@ -167,8 +165,7 @@
 
 /* Keyboard Focus Indicators */
 .reddokia-root button:focus-visible,
-.reddokia-root [role="tab"]:focus-visible,
-.reddokia-root [role="menuitem"]:focus-visible {
+.reddokia-root [role="tab"]:focus-visible {
   outline: 2px solid var(--rd-accent-teal);
   outline-offset: -2px;
 }

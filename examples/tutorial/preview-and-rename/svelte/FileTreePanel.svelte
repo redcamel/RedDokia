@@ -28,14 +28,11 @@
         onclick={() =>
           controller.openView(file.id, {
             targetGroupId: 'contents',
-            preview: true,
           })}
         ondblclick={() => {
           controller.openView(file.id, {
             targetGroupId: 'contents',
-            preview: false,
           });
-          controller.promotePreviewView(file.id);
         }}
       >
         {file.name}

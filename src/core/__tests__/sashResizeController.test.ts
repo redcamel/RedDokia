@@ -58,7 +58,7 @@ describe('sashResizeController (1D & 2D Cascade Push Sash Resize)', () => {
     }
   });
 
-  it('supports simultaneous 2D corner resize using independent axisSlot 0 and 1 without buffer collision', () => {
+  it('supports independent horizontal and vertical sash sessions using axisSlot 0 and 1 without buffer collision', () => {
     const schema: RedDokiaLayoutSchema = {
       type: 'row',
       children: [
@@ -83,18 +83,20 @@ describe('sashResizeController (1D & 2D Cascade Push Sash Resize)', () => {
       0
     );
 
-    expect(solved.intersections.length).toBe(1);
-    const corner = solved.intersections[0];
+    const horizSash = solved.sashes.find(s => s.orientation === 'horizontal')!;
+    const vertSash = solved.sashes.find(s => s.orientation === 'vertical')!;
+    expect(horizSash).toBeDefined();
+    expect(vertSash).toBeDefined();
 
     const sessionX = prepareSashAxisSession(
       tree,
-      corner.horizSash,
+      horizSash,
       solved.nodeRects,
       0
     );
     const sessionY = prepareSashAxisSession(
       tree,
-      corner.vertSash,
+      vertSash,
       solved.nodeRects,
       1
     );

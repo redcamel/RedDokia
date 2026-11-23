@@ -502,7 +502,7 @@ export class RedDokia implements RedDokiaInstance {
       }
     }
 
-    // 3. Sync Docked & Drawer Groups (moves active docked/drawer view hostEls into their group bodies)
+    // 3. Sync Docked Groups (moves active docked view hostEls into their group bodies)
     this.#gridGroupDom.sync(geometry, {
       hasCustomRenderEmptyContents: Boolean(
         this.#bridge?.hasRenderEmptyContents?.()

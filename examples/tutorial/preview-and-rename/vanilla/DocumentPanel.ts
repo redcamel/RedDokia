@@ -4,8 +4,6 @@ import type {
 } from 'reddokia';
 
 /**
- * [EN] Pure DOM panel mount handler demonstrating preview tab promotion (`promotePreviewView`) and runtime title update (`updateView`).
- * [KO] 프리뷰 탭 영구 승격(`promotePreviewView`)과 런타임 탭 제목 변경(`updateView`)을 함께 시연하는 순수 DOM 마운트 핸들러입니다.
  */
 const DocumentPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   let currentProps: RedDokiaViewRenderProps = initialProps;
@@ -19,7 +17,6 @@ const DocumentPanel: RedDokiaViewMountHandler = (container, initialProps) => {
       </ul>
       <div style="display: flex; gap: 8px; flex-wrap: wrap">
         <button type="button" data-promote-btn>
-          Promote Preview Tab (promotePreviewView)
         </button>
         <button type="button" data-rename-btn>
           Rename to "RenamedFile.ts"
@@ -34,7 +31,6 @@ const DocumentPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   const renameBtn = container.querySelector<HTMLButtonElement>('[data-rename-btn]')!;
 
   promoteBtn.addEventListener('click', () => {
-    currentProps.controller.promotePreviewView(currentProps.viewId);
   });
 
   renameBtn.addEventListener('click', () => {
@@ -45,7 +41,7 @@ const DocumentPanel: RedDokiaViewMountHandler = (container, initialProps) => {
 
   const syncDOM = (p: RedDokiaViewRenderProps) => {
     currentProps = p;
-    const isPreview = Boolean(p.viewSpec?.preview);
+    const isPreview = false;
     titleEl.textContent = p.viewSpec?.title ?? p.viewId;
     previewItemEl.innerHTML = `<code>preview: ${String(isPreview)}</code> — ${
       isPreview

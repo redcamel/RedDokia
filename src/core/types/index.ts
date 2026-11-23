@@ -36,7 +36,7 @@ export type GroupRole = 'tool' | 'document' | 'any';
  * Policy determining whether a group remains in the tree or is pruned once its last view closes.
  * @ko 그룹 내 모든 탭이 닫혔을 때 빈 영역을 유지할지(`'keep'`) 트리에서 제거할지(`'prune'`) 결정하는 정책입니다.
  */
-export type EmptyBehavior = 'keep' | 'prune';
+type EmptyBehavior = 'keep' | 'prune';
 
 /**
  * Directional drop zone within a target group or root container during drag-and-dock gestures.
@@ -956,36 +956,6 @@ export interface SashGeometry {
 }
 
 /**
- * 2D corner intersection handle where a horizontal split sash and a vertical split sash cross.
- * @ko 가로 분할 새시와 세로 분할 새시가 교차하여 2축 동시 리사이즈를 지원하는 코너 교차점 지오메트리입니다.
- */
-export interface SashIntersectionGeometry {
-  /**
-   * Unique identifier of the 2D intersection handle.
-   * @ko 2D 교차점 핸들의 고유 식별자.
-   */
-  id: string;
-
-  /**
-   * Horizontal-split sash (`orientation: 'horizontal'`) participating in the intersection.
-   * @ko 교차점을 구성하는 가로 분할(`orientation: 'horizontal'`) 새시 정보.
-   */
-  horizSash: SashGeometry;
-
-  /**
-   * Vertical-split sash (`orientation: 'vertical'`) participating in the intersection.
-   * @ko 교차점을 구성하는 세로 분할(`orientation: 'vertical'`) 새시 정보.
-   */
-  vertSash: SashGeometry;
-
-  /**
-   * Hit-box rectangle of the 2D corner handle in pixels.
-   * @ko 픽셀 단위의 2D 코너 드래그 히트박스 영역.
-   */
-  rect: Rect;
-}
-
-/**
  * State model for an in-viewport Zero-Unmount floating window hosting one or more tabs.
  * @ko 하나 이상의 탭을 담고 워크벤치 뷰포트 위에 떠 있는 Zero-Unmount 플로팅 창의 상태 모델입니다.
  */
@@ -1099,8 +1069,8 @@ export interface SolvedGeometry {
   groupRects: Record<string, GroupGeometry>;
 
   /**
-   * Computed view content geometries indexed by view ID (including docked, drawer, and floating views).
-   * @ko 도킹·드로어·플로팅 뷰를 모두 포함한 뷰 ID별 컨텐츠 뷰포트 지오메트리 맵.
+   * Computed view content geometries indexed by view ID (including docked and floating views).
+   * @ko 도킹·플로팅 뷰를 모두 포함한 뷰 ID별 컨텐츠 뷰포트 지오메트리 맵.
    */
   viewRects: Record<string, ViewGeometry>;
 
@@ -1109,12 +1079,6 @@ export interface SolvedGeometry {
    * @ko 화면에 표시되는 분할 자식 노드들 사이의 1축 리사이즈 새시 목록.
    */
   sashes: SashGeometry[];
-
-  /**
-   * Interactive 2D corner handles where orthogonal sashes intersect.
-   * @ko 수직·수평 새시가 만나는 2축 동시 리사이즈 코너 핸들 목록.
-   */
-  intersections: SashIntersectionGeometry[];
 }
 
 /**
@@ -1135,7 +1099,7 @@ export type FloatingResizeDirection =
  * Classification of drop target resolved during tab or group drag-and-dock hit-testing.
  * @ko 탭 또는 그룹 드래그 중 히트 테스터가 판별한 드롭 대상 종류입니다.
  */
-export type DockHitKind =
+type DockHitKind =
   | 'none'
   | 'group-zone'
   | 'edge-slot'
@@ -1240,12 +1204,6 @@ export interface RedDokiaTheme {
   id: string;
 
   /**
-   * Human-readable theme display name shown in menus and the command palette.
-   * @ko 메뉴 및 커맨드 팔레트에 표시되는 테마 이름.
-   */
-  label: string;
-
-  /**
    * Gap in pixels between island panel groups (`0` for flush borders).
    * @ko 아일랜드 패널 그룹 사이의 간격 (px 단위, `0`이면 밀착 레이아웃).
    */
@@ -1348,12 +1306,6 @@ export interface RedDokiaTheme {
   colorWarning?: string;
 
   /**
-   * Semantic success indicator color (`--rd-color-success`).
-   * @ko 성공/정상 상태 시맨틱 색상 (`--rd-color-success`).
-   */
-  colorSuccess?: string;
-
-  /**
    * Semantic danger/destructive action color (`--rd-color-danger`).
    * @ko 위험/삭제 액션 시맨틱 색상 (`--rd-color-danger`).
    */
@@ -1378,8 +1330,8 @@ export interface RedDokiaViewSchema<TParams = Record<string, any>> {
   templateId?: string;
 
   /**
-   * Display title shown on the tab, edge bar button, and command palette (defaults to a humanized label derived from `id` when omitted).
-   * @ko 탭 헤더, 엣지 바 버튼 및 커맨드 팔레트에 표시되는 뷰 제목 (생략 시 `id`로부터 자동 생성).
+   * Display title shown on the tab and edge bar button (defaults to a humanized label derived from `id` when omitted).
+   * @ko 탭 헤더 및 엣지 바 버튼에 표시되는 뷰 제목 (생략 시 `id`로부터 자동 생성).
    */
   title?: string;
 
@@ -1424,12 +1376,6 @@ export interface RedDokiaViewSchema<TParams = Record<string, any>> {
    * @ko 탭을 그룹 탭 바 좌측 상단에 고정하고 실수로 닫히는 것을 방지할지 여부.
    */
   pinned?: boolean;
-
-  /**
-   * Opens the view in transient italic preview mode until promoted or edited.
-   * @ko 확정되기 전까지 임시 이탤릭체 프리뷰 탭 모드로 열지 여부.
-   */
-  preview?: boolean;
 
   /**
    * Minimum content width constraint in pixels contributed to its host group.
@@ -1543,12 +1489,6 @@ export interface RedDokiaOpenViewOptions<TParams = Record<string, any>> {
   pinned?: boolean;
 
   /**
-   * Opens as a transient preview tab (replaces any existing preview tab in the target group).
-   * @ko 대상 그룹의 기존 프리뷰 탭을 대체하는 임시 프리뷰 모드로 열지 여부.
-   */
-  preview?: boolean;
-
-  /**
    * Minimum content width in pixels.
    * @ko 뷰 최소 가로 너비 (px).
    */
@@ -1609,7 +1549,6 @@ export type RedDokiaViewMetadataPatch<TParams = Record<string, any>> = Partial<
     | 'closable'
     | 'dirty'
     | 'pinned'
-    | 'preview'
     | 'minWidth'
     | 'maxWidth'
     | 'minHeight'
@@ -1812,9 +1751,9 @@ export interface EdgeGroupsScanResult {
 export type RedDokiaLocale = 'ko' | 'en';
 
 /**
- * Complete dictionary of localizable UI labels, tooltips, menu items, and toast messages used across RedDokia.
+ * Complete dictionary of localizable UI labels, tooltips, and context menu items used across RedDokia.
  * Pass a `Partial<RedDokiaLocaleStrings>` via `localeStrings` on `RedDokia` to customize individual strings.
- * @ko RedDokia 전반의 메뉴, 툴팁, 컨텍스트 메뉴, 상태바 및 토스트 알림에 사용되는 다국어 UI 문자열 사전 인터페이스입니다. `RedDokia`의 `localeStrings` prop에 부분 객체를 전달하여 원하는 문구만 개별 커스터마이징할 수 있습니다.
+ * @ko RedDokia 전반의 툴팁 및 컨텍스트 메뉴에 사용되는 다국어 UI 문자열 사전 인터페이스입니다. `RedDokia`의 `localeStrings` prop에 부분 객체를 전달하여 원하는 문구만 개별 커스터마이징할 수 있습니다.
  */
 export interface RedDokiaLocaleStrings {
   // GridGroupView & Sash
@@ -1829,10 +1768,8 @@ export interface RedDokiaLocaleStrings {
   emptyContentsMessage: string;
   emptyContentsSubMessage?: string;
   sashResizeTooltip?: string;
-  cornerSashResizeTooltip?: string;
 
   // TabContextMenu
-  keepOpenPreview: string;
   pinTab: string;
   unpinTab: string;
   closeTab: string;
@@ -1902,12 +1839,6 @@ export interface RedDokiaController {
   setViewDirty: (viewId: string, dirty: boolean) => void;
 
   /**
-   * Promotes a transient italic preview tab into a permanent open tab.
-   * @ko 임시 프리뷰(이탤릭) 상태의 탭을 일반 정규 탭으로 승격하여 유지합니다.
-   */
-  promotePreviewView: (viewId: string) => void;
-
-  /**
    * Closes a view tab (respecting `onBeforeCloseView` guards if configured).
    * @ko 지정한 뷰 탭을 닫습니다 (`onBeforeCloseView` 가드가 설정된 경우 승인 여부를 따름).
    */
@@ -1938,28 +1869,20 @@ export interface RedDokiaController {
   closeAllViews: (groupId?: string) => void;
 
   /**
-   * Splits `groupId` along `direction` (`'horizontal'` = right, `'vertical'` = down), moving its active tab when the group has multiple tabs.
-   * @ko 지정한 그룹에 탭이 2개 이상 있을 때 가로(`'horizontal'`) 또는 세로(`'vertical'`) 방향으로 분할하여 활성 탭을 이동합니다.
+   * Splits `groupId` (defaults to the active group when omitted) along `direction` (`'horizontal'` = right, `'vertical'` = down), moving its active tab (or `newViewId`) when splittable.
+   * @ko 지정한 그룹(생략 시 활성 그룹)을 가로(`'horizontal'`) 또는 세로(`'vertical'`) 방향으로 분할합니다.
    */
-  splitGroup: (groupId: string, direction: LayoutOrientation) => void;
+  splitGroup: (
+    groupId: string | undefined,
+    direction: LayoutOrientation,
+    newViewId?: string
+  ) => void;
 
   /**
    * Moves and docks `viewId` into `targetGroupId` at the specified directional `zone`.
    * @ko 특정 뷰를 대상 그룹(`targetGroupId`)의 지정된 도킹 영역(`zone`)으로 이동·분할 도킹합니다.
    */
   dockViewToGroup: (viewId: string, targetGroupId: string, zone: DockZone) => void;
-
-  /**
-   * Docks `viewId` as a new outermost split panel along an edge of the root grid.
-   * @ko 특정 뷰를 루트 그리드 최외곽 가장자리(`'left'`, `'right'`, `'top'`, `'bottom'`) 분할 영역으로 도킹합니다.
-   */
-  dockViewToRootEdge: (viewId: string, zone: Exclude<DockZone, 'center'>) => void;
-
-  /**
-   * Docks `viewId` into a named peripheral tool-window `EdgeSlot`.
-   * @ko 특정 뷰를 지정한 외곽 사이드바/하단 슬롯(`EdgeSlot`) 그룹으로 도킹합니다.
-   */
-  dockViewToEdge: (viewId: string, slot: EdgeSlot) => void;
 
   /**
    * Detaches a single view tab into a Zero-Unmount floating window at optional `rect` coordinates.
@@ -2023,18 +1946,6 @@ export interface RedDokiaController {
   ) => void;
 
   /**
-   * Moves keyboard/active focus spatially to the nearest visible docked group in `direction`.
-   * @ko 현재 활성 그룹 기준으로 지정한 방향(`'left'`, `'right'`, `'up'`, `'down'`)의 인접 그룹으로 포커스를 이동합니다.
-   */
-  focusAdjacentGroup: (direction: 'left' | 'right' | 'up' | 'down') => boolean;
-
-  /**
-   * Moves the currently active tab into the nearest visible adjacent group in `direction`.
-   * @ko 현재 활성 탭을 지정한 방향의 인접 그룹으로 즉시 이동시킵니다.
-   */
-  moveActiveViewToAdjacentGroup: (direction: 'left' | 'right' | 'up' | 'down') => boolean;
-
-  /**
    * Toggles the collapsed/expanded state of a docked group.
    * @ko 지정한 도킹 그룹의 접힘/펼침 상태를 토글합니다.
    */
@@ -2047,16 +1958,10 @@ export interface RedDokiaController {
   toggleEdgeSlot: (slot: EdgeSlot) => void;
 
   /**
-   * Toggles collapse/expand of the entire left sidebar tool column.
-   * @ko 좌측 사이드바 컬럼 전체의 접힘/펼침 상태를 토글합니다.
+   * Toggles collapse/expand of the specified peripheral side panel (`'left'`, `'right'`, or `'bottom'`).
+   * @ko 지정한 외곽 사이드 패널(`'left'`, `'right'`, `'bottom'`)의 접힘/펼침 상태를 토글합니다.
    */
-  toggleLeftColumn: () => void;
-
-  /**
-   * Toggles collapse/expand of the entire right sidebar tool column.
-   * @ko 우측 사이드바 컬럼 전체의 접힘/펼침 상태를 토글합니다.
-   */
-  toggleRightColumn: () => void;
+  toggleSidePanel: (side: 'left' | 'right' | 'bottom') => void;
 
   /**
    * Toggles Zen Mode maximization on `groupId` (defaults to the currently active group).
@@ -2137,12 +2042,6 @@ export interface RedDokiaController {
   canRedo: () => boolean;
 
   /**
-   * Splits the currently active group along `direction` (`'horizontal'` or `'vertical'`).
-   * @ko 현재 포커스된 활성 그룹을 지정한 방향(`'horizontal'` 또는 `'vertical'`)으로 분할합니다.
-   */
-  splitActiveGroup: (direction: LayoutOrientation, newViewId?: string) => void;
-
-  /**
    * Toggles the drop/close lock flag on `groupId` (defaults to the active group).
    * @ko 지정한 그룹(생략 시 활성 그룹)의 잠금(`locked`) 상태를 토글합니다.
    */
@@ -2153,12 +2052,6 @@ export interface RedDokiaController {
    * @ko 플로팅 창 내의 특정 뷰 하나를 메인 그리드로 다시 도킹합니다.
    */
   redockFloatingView: (viewId: string, preferredGroupId?: string) => void;
-
-  /**
-   * Cycles keyboard focus to the next (or previous when `reverse` is `true`) visible docked group.
-   * @ko 다음(또는 `reverse: true`일 때 이전) 가시 도킹 그룹으로 포커스를 순환 이동합니다.
-   */
-  focusNextGroup: (reverse?: boolean) => void;
 
   /**
    * Switches the active workbench layout to the given declarative `layout` schema.
@@ -2203,8 +2096,8 @@ export interface RedDokiaViewRenderProps<TParams = Record<string, any>> {
   isActive: boolean;
 
   /**
-   * Whether this view is currently visible in a docked, drawer, floating, or pop-out host.
-   * @ko 현재 이 뷰가 도킹, 드로어, 플로팅 또는 팝아웃 영역에서 화면에 표시 중인지 여부.
+   * Whether this view is currently visible in a docked, floating, or pop-out host.
+   * @ko 현재 이 뷰가 도킹, 플로팅 또는 팝아웃 영역에서 화면에 표시 중인지 여부.
    */
   visible?: boolean;
 
@@ -2324,42 +2217,6 @@ export interface RedDokiaTabContextMenuProps {
 }
 
 /**
- * Viewport threshold policy for automatically collapsing and restoring peripheral panels on narrow screens.
- * @ko 뷰포트 크기가 좁아질 때 주변부 사이드바·하단 패널을 자동으로 접고 넓어질 때 복원하는 반응형 정책 설정입니다.
- */
-export interface ResponsiveCollapsePolicy {
-  /**
-   * Enables or disables automatic responsive panel collapsing (`true` by default when policy object is supplied).
-   * @ko 반응형 패널 자동 접기 활성화 여부 (기본값 `true`).
-   */
-  enabled?: boolean;
-
-  /**
-   * Container width threshold in pixels below which the right sidebar auto-collapses.
-   * @ko 우측 사이드바가 자동으로 접히는 컨테이너 가로 너비 임계값 (px).
-   */
-  rightCollapseWidth?: number;
-
-  /**
-   * Container width threshold in pixels below which the left sidebar auto-collapses.
-   * @ko 좌측 사이드바가 자동으로 접히는 컨테이너 가로 너비 임계값 (px).
-   */
-  leftCollapseWidth?: number;
-
-  /**
-   * Container height threshold in pixels below which the bottom panel auto-collapses.
-   * @ko 하단 패널이 자동으로 접히는 컨테이너 세로 높이 임계값 (px).
-   */
-  bottomCollapseHeight?: number;
-
-  /**
-   * Dead-band margin in pixels added when expanding to prevent layout thrashing near a threshold boundary.
-   * @ko 임계값 경계 부근에서의 깜빡임(진동)을 방지하기 위해 자동 복원 시 추가하는 히스테리시스 여유 폭 (px).
-   */
-  hysteresisPx?: number;
-}
-
-/**
  * Built-in theme identifier (`'dark'` or `'light'`).
  * @ko RedDokia가 기본 지원하는 내장 테마 식별자입니다 (`'dark'` 또는 `'light'`).
  */
@@ -2446,12 +2303,6 @@ export interface RedDokiaProps {
    * @ko 화면에 표시 중인 뷰의 픽셀 크기가 변경될 때 호출되는 리사이즈 콜백.
    */
   onViewResize?: (event: RedDokiaResizeEvent) => void;
-
-  /**
-   * Enables automatic responsive sidebar/bottom collapse (`false` to disable, or a custom {@link ResponsiveCollapsePolicy}).
-   * @ko 뷰포트 크기에 따른 주변 패널 자동 접기 설정 (`boolean` 또는 세부 {@link ResponsiveCollapsePolicy} 객체).
-   */
-  responsiveCollapse?: boolean | ResponsiveCollapsePolicy;
 
   /**
    * Active UI language locale (`'en'` or `'ko'`, `'en'` by default).

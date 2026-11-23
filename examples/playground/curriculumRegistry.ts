@@ -19,12 +19,6 @@ const STANDARD_STEP_STATIC_PROPS: Record<string, Partial<RedDokiaProps>> = {
   'persistence-and-history': {
     storageKey: 'reddokia-tutorial-persistence-v1',
   },
-  'responsive-and-resize': {
-    responsiveCollapse: {
-      rightCollapseWidth: 920,
-      leftCollapseWidth: 680,
-    },
-  },
 };
 
 export type TrackId = 'track1' | 'track2' | 'track3' | 'track4' | 'showcase';

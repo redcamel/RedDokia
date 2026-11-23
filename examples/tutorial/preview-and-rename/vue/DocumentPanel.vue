@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import type { RedDokiaViewRenderProps } from 'reddokia';
 
 const props = defineProps<RedDokiaViewRenderProps>();
-const isPreview = computed(() => Boolean(props.viewSpec?.preview));
+const isPreview = computed(() => false);
 </script>
 
 <template>
@@ -26,9 +26,7 @@ const isPreview = computed(() => Boolean(props.viewSpec?.preview));
       <button
         v-if="isPreview"
         type="button"
-        @click="controller.promotePreviewView(viewId)"
       >
-        Promote Preview Tab (promotePreviewView)
       </button>
       <button
         type="button"

@@ -12,7 +12,7 @@ import {
  *
  * @ko 메뉴 라벨에 `'파일(F)'`, `'새로 만들기(N)'`, `'열기(O)...'`와 같은 니모닉 단축 표기가 있을 때 괄호 안 영문자에 밑줄(`<u class="rd-mnemonic">`)을 자동 적용합니다.
  */
-export function appendFormattedMenuLabel(
+function appendFormattedMenuLabel(
   target: HTMLElement,
   label: string
 ): void {

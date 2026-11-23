@@ -63,7 +63,6 @@ const SpawnerPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   });
 
   focusRightBtn.addEventListener('click', () => {
-    currentProps.controller.focusAdjacentGroup('right');
   });
 
   maxCenterBtn.addEventListener('click', () => {

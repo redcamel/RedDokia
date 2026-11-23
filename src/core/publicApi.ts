@@ -52,7 +52,6 @@ export type {
   RedDokiaViewRenderProps,
   RedDokiaViewSchema,
   RedDokiaZoneLayoutShorthand,
-  ResponsiveCollapsePolicy,
   SplitNode,
 } from './types';
 

@@ -10,10 +10,10 @@ import { RedDokia } from '../../index';
 import { RedDokiaStore } from '../RedDokiaStore';
 
 describe('Universal Vanilla Engine & Headless Store (reddokia)', () => {
-  it('provides all 74 vector icons in RedDokiaIcons and REDDOKIA_SVG_ICONS with zero external icon dependency', () => {
+  it('provides built-in vector icons in RedDokiaIcons and REDDOKIA_SVG_ICONS with zero external icon dependency', () => {
     const iconNames = Object.values(RedDokiaIcons);
-    expect(iconNames.length).toBeGreaterThanOrEqual(74);
-    expect(Object.keys(REDDOKIA_SVG_ICONS).length).toBeGreaterThanOrEqual(74);
+    expect(iconNames.length).toBeGreaterThanOrEqual(72);
+    expect(Object.keys(REDDOKIA_SVG_ICONS).length).toBeGreaterThanOrEqual(72);
     for (const name of iconNames) {
       const def = REDDOKIA_SVG_ICONS[name];
       expect(def).toBeDefined();
@@ -93,7 +93,7 @@ describe('Universal Vanilla Engine & Headless Store (reddokia)', () => {
     expect(ctrl.getLayoutState().floatingGroups?.length ?? 0).toBe(0);
 
     // 3. Split & Maximize
-    ctrl.splitActiveGroup('horizontal');
+    ctrl.splitGroup(undefined, 'horizontal');
     expect(ctrl.canUndo()).toBe(true);
 
     ctrl.toggleMaximizeGroup('grp_main');

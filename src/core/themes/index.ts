@@ -7,18 +7,16 @@ import type { RedDokiaTheme } from '../types';
 export const DEFAULT_THEME_ID = 'dark';
 
 /**
- * Built-in theme presets (`dark` and `light`) shipped with RedDokia.
- * @ko RedDokia에서 기본 제공하는 내장 테마 프리셋(`dark`, `light`) 레지스트리입니다.
+ * Built-in themes (`dark` and `light`) shipped with RedDokia.
+ * @ko RedDokia에서 기본 제공하는 내장 테마(`dark`, `light`) 레지스트리입니다.
  */
 export const REDDOKIA_THEMES: Record<string, RedDokiaTheme> = {
   dark: {
     id: 'dark',
-    label: 'Dark',
     islandGap: 5
   },
   light: {
     id: 'light',
-    label: 'Light',
     islandGap: 5
   }
 };

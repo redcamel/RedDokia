@@ -54,10 +54,10 @@ export default function ResizeStreamPanel({
         </li>
       </ul>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <button type="button" onClick={() => controller.toggleLeftColumn()}>
+        <button type="button" onClick={() => controller.toggleSidePanel('left')}>
           Toggle Left Sidebar
         </button>
-        <button type="button" onClick={() => controller.toggleRightColumn()}>
+        <button type="button" onClick={() => controller.toggleSidePanel('right')}>
           Toggle Right Sidebar
         </button>
       </div>

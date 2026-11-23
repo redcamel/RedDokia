@@ -206,7 +206,6 @@ export class PopoutWindowDom {
         'rd-tab',
         isAct ? 'active' : '',
         spec?.pinned ? 'pinned' : '',
-        spec?.preview ? 'preview' : '',
       ]
         .filter(Boolean)
         .join(' ');
@@ -217,9 +216,7 @@ export class PopoutWindowDom {
       if (svg) tabDiv.appendChild(svg);
 
       const titleSpan = doc.createElement('span');
-      titleSpan.className = `rd-tab__title${
-        spec?.preview ? ' rd-tab__title--preview' : ''
-      }`;
+      titleSpan.className = 'rd-tab__title';
       titleSpan.textContent = spec?.title || vid;
       tabDiv.appendChild(titleSpan);
 

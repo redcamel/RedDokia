@@ -5,7 +5,6 @@ import type {
   RedDokiaFloatingGroup,
   RedDokiaViewSchema,
   SashGeometry,
-  SashIntersectionGeometry,
   SolvedGeometry,
   ViewGeometry
 } from './types';
@@ -15,17 +14,7 @@ import {
   isSubtreeCollapsed
 } from './treeOps';
 
-/**
- * Default interactive sash hit-area thickness in pixels.
- * @ko 기본 분할선(Sash) 히트 영역 두께 (px).
- */
-export const SASH_THICKNESS = 4;
-
-/**
- * Width and height of orthogonal sash intersection handles in pixels.
- * @ko 수평·수직 분할선 교차점(Corner Sash) 핸들의 가로·세로 크기 (px).
- */
-export const CORNER_SASH_SIZE = 14;
+const SASH_THICKNESS = 4;
 
 /**
  * Default tab bar header height in pixels.
@@ -56,8 +45,7 @@ export function createSolvedGeometryBuffer(): SolvedGeometry {
     nodeRects: Object.create(null),
     groupRects: Object.create(null),
     viewRects: Object.create(null),
-    sashes: [],
-    intersections: []
+    sashes: []
   };
 }
 
@@ -121,11 +109,10 @@ export function solveLayoutGeometry(
     nodeRects: {},
     groupRects: {},
     viewRects: {},
-    sashes: [],
-    intersections: []
+    sashes: []
   };
 
-  const { nodeRects, groupRects, viewRects, sashes, intersections } = out;
+  const { nodeRects, groupRects, viewRects, sashes } = out;
   const {
     top: cTop,
     left: cLeft,
@@ -302,7 +289,6 @@ export function solveLayoutGeometry(
 
     traverseMaximized(rootNode);
     if (sashes.length > 0) sashes.length = 0;
-    if (intersections.length > 0) intersections.length = 0;
     projectFloatingGroups();
     return out;
   }
@@ -712,69 +698,6 @@ export function solveLayoutGeometry(
 
   if (sashes.length > sashCount) {
     sashes.length = sashCount;
-  }
-
-  // Detect orthogonal sash crossings to emit 2D corner resize handles
-  let intersectionCount = 0;
-  const halfCorner = CORNER_SASH_SIZE * 0.5;
-  const tolerance = 6;
-
-  for (let i = 0; i < sashCount; i++) {
-    const hSash = sashes[i];
-    const { id: hId, orientation: hOrientation, rect: hRect } = hSash;
-    if (hOrientation !== 'horizontal') continue;
-    const cx = hRect.left + hRect.width * 0.5;
-
-    for (let j = 0; j < sashCount; j++) {
-      const vSash = sashes[j];
-      const { id: vId, orientation: vOrientation, rect: vRect } = vSash;
-      if (vOrientation !== 'vertical') continue;
-      const cy = vRect.top + vRect.height * 0.5;
-
-      if (
-        cx >= vRect.left - tolerance &&
-        cx <= vRect.left + vRect.width + tolerance &&
-        cy >= hRect.top - tolerance &&
-        cy <= hRect.top + hRect.height + tolerance
-      ) {
-        const cornerId = `corner-${hId}-${vId}`;
-        const cTopPx = Math.round(cy - halfCorner);
-        const cLeftPx = Math.round(cx - halfCorner);
-
-        if (reuseInPlace && intersectionCount < intersections.length) {
-          const existingCorner = intersections[intersectionCount];
-          existingCorner.id = cornerId;
-          existingCorner.horizSash = hSash;
-          existingCorner.vertSash = vSash;
-          existingCorner.rect.top = cTopPx;
-          existingCorner.rect.left = cLeftPx;
-          existingCorner.rect.width = CORNER_SASH_SIZE;
-          existingCorner.rect.height = CORNER_SASH_SIZE;
-        } else {
-          const newCorner: SashIntersectionGeometry = {
-            id: cornerId,
-            horizSash: hSash,
-            vertSash: vSash,
-            rect: {
-              top: cTopPx,
-              left: cLeftPx,
-              width: CORNER_SASH_SIZE,
-              height: CORNER_SASH_SIZE
-            }
-          };
-          if (intersectionCount < intersections.length) {
-            intersections[intersectionCount] = newCorner;
-          } else {
-            intersections.push(newCorner);
-          }
-        }
-        intersectionCount++;
-      }
-    }
-  }
-
-  if (intersections.length > intersectionCount) {
-    intersections.length = intersectionCount;
   }
 
   projectFloatingGroups();

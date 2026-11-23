@@ -92,7 +92,7 @@ describe('geometrySolver', () => {
     );
   });
 
-  it('detects 2D corner intersections when horizontal and vertical sashes cross', () => {
+  it('emits 1D sashes between split children in nested row/col layouts', () => {
     const schema: RedDokiaLayoutSchema = {
       type: 'row',
       children: [
@@ -115,6 +115,5 @@ describe('geometrySolver', () => {
     });
 
     expect(solved.sashes.length).toBe(2);
-    expect(solved.intersections.length).toBe(1);
   });
 });

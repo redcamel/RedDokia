@@ -92,12 +92,6 @@
   max-width: 172px;
 }
 
-.rd-tab__title--preview {
-  font-style: italic;
-  opacity: 0.9;
-  padding-right: 2px;
-}
-
 .rd-tab-badge {
   padding: 2px 6px;
   border-radius: 999px;
@@ -246,33 +240,6 @@
   transition-delay: 0ms;
 }
 
-.rd-corner-sash {
-  cursor: move;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  outline: none;
-}
-
-.rd-corner-sash__dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 999px;
-  background-color: transparent;
-  transition: background-color 150ms ease, box-shadow 150ms ease;
-}
-
-.rd-corner-sash:hover .rd-corner-sash__dot,
-.rd-corner-sash[data-dragging="true"] .rd-corner-sash__dot {
-  background-color: var(--rd-accent-teal);
-  box-shadow: 0 0 8px var(--rd-accent-teal);
-  transition-delay: 80ms;
-}
-
-.rd-corner-sash[data-dragging="true"] .rd-corner-sash__dot {
-  transition-delay: 0ms;
-}
-
 /* Floating Window SE Corner Indicator */
 .rd-floating__se-corner {
   width: 8px;
@@ -373,7 +340,7 @@ body[data-reddokia-dragging='true'] canvas {
   pointer-events: none !important;
 }
 
-/* Vanilla Engine (reddokia/vanilla) Grid & Floating Aliases */
+/* Core Engine Grid & Floating Styles */
 .rd-group.focused {
   border-color: color-mix(in srgb, var(--rd-accent) 76%, var(--rd-border));
   box-shadow: var(--rd-shadow-group-active);

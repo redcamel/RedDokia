@@ -36,28 +36,8 @@ export default function SpawnerPanel({
         </li>
       </ul>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <button
-          type="button"
-          onClick={() =>
-            controller.openView('entity-dragon', {
-              templateId: 'entity-template',
-              targetGroupId: 'contents',
-              title: 'Dragon Boss',
-              badge: 'BOSS',
-              params: { entityName: 'DragonBoss', hp: 950 },
-            })
-          }
-        >
-          + Open &quot;Dragon Boss&quot; (HP 950)
-        </button>
         <button type="button" onClick={spawnCustomEntity}>
-          + Spawn Entity Detail #{seq} (params)
-        </button>
-        <button
-          type="button"
-          onClick={() => controller.focusAdjacentGroup('right')}
-        >
-          Focus Right →
+          + Spawn Entity Tab
         </button>
         <button
           type="button"

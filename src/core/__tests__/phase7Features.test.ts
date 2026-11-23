@@ -287,8 +287,6 @@ describe('Phase 7 Critical Architecture & Zero-Defect Audit Fixes', () => {
       });
 
       const restored = parseAndReconcileSnapshot(legacyCorruptedJson, {
-        storageVersion: '1',
-        requireVersionMatch: true,
         baseViews: {
           left_view: { id: 'left_view', title: 'Left' },
           center_view_1: { id: 'center_view_1', title: 'Center 1', icon: 'Box' },

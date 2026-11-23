@@ -2,7 +2,6 @@ import type {
   DockZone,
   EdgeGroupsScanResult,
   EdgeSlot,
-  GroupGeometry,
   GroupNode,
   GroupRole,
   LayoutNode,
@@ -2687,107 +2686,4 @@ export function extractGroupViewsForFloatingInTree(
     extractedViews,
     extractedActiveViewId
   };
-}
-
-/**
- * Finds the nearest visible group in a cardinal direction (`left`, `right`, `up`, `down`) for spatial keyboard navigation.
- * @ko 방향키 기반 공간 포커스 이동을 위해 기준 그룹에서 지정된 방향(`left`, `right`, `up`, `down`)으로 가장 가까운 가시 그룹 ID를 찾습니다.
- *
- * @param groupRects - Solved group geometry map keyed by group ID.
- * @ko @param groupRects - 그룹 ID를 키로 하는 계산된 그룹 기하 맵.
- * @param currentGroupId - Currently focused group ID.
- * @ko @param currentGroupId - 현재 포커스된 기준 그룹 ID.
- * @param direction - Cardinal navigation direction.
- * @ko @param direction - 포커스를 이동할 상하좌우 방향.
- * @returns Nearest candidate group ID in `direction`, or `null` if none exists.
- * @ko @returns 해당 방향에서 가장 가까운 후보 그룹 ID, 또는 없으면 `null`.
- */
-export function findAdjacentGroupId(
-  groupRects: Record<string, GroupGeometry>,
-  currentGroupId: string,
-  direction: 'left' | 'right' | 'up' | 'down'
-): string | null {
-  const current = groupRects[currentGroupId];
-  if (!current) return null;
-  const {
-    collapsed: curCollapsed,
-    width: curW,
-    height: curH,
-    left: curLeft,
-    top: curTop
-  } = current;
-  if (curCollapsed || curW <= 1 || curH <= 1) {
-    return null;
-  }
-
-  const curCenterX = curLeft + curW * 0.5;
-  const curCenterY = curTop + curH * 0.5;
-  const curRight = curLeft + curW;
-  const curBottom = curTop + curH;
-
-  let bestId: string | null = null;
-  let bestScore = Infinity;
-
-  for (const id in groupRects) {
-    if (id === currentGroupId) continue;
-    const cand = groupRects[id];
-    if (!cand) continue;
-    const {
-      collapsed: candCollapsed,
-      width: candW,
-      height: candH,
-      left: candLeft,
-      top: candTop
-    } = cand;
-    if (candCollapsed || candW <= 1 || candH <= 1) {
-      continue;
-    }
-
-    const candCenterX = candLeft + candW * 0.5;
-    const candCenterY = candTop + candH * 0.5;
-    const candRight = candLeft + candW;
-    const candBottom = candTop + candH;
-
-    let primaryDist = 0;
-    let crossDist = 0;
-
-    if (direction === 'left') {
-      if (candCenterX >= curCenterX - 1) continue;
-      primaryDist = Math.max(0, curLeft - candRight);
-      const overlapY =
-        Math.min(curBottom, candBottom) - Math.max(curTop, candTop);
-      crossDist = overlapY > 0 ? 0 : Math.abs(curCenterY - candCenterY);
-    } else if (direction === 'right') {
-      if (candCenterX <= curCenterX + 1) continue;
-      primaryDist = Math.max(0, candLeft - curRight);
-      const overlapY =
-        Math.min(curBottom, candBottom) - Math.max(curTop, candTop);
-      crossDist = overlapY > 0 ? 0 : Math.abs(curCenterY - candCenterY);
-    } else if (direction === 'up') {
-      if (candCenterY >= curCenterY - 1) continue;
-      primaryDist = Math.max(0, curTop - candBottom);
-      const overlapX =
-        Math.min(curRight, candRight) - Math.max(curLeft, candLeft);
-      crossDist = overlapX > 0 ? 0 : Math.abs(curCenterX - candCenterX);
-    } else {
-      if (candCenterY <= curCenterY + 1) continue;
-      primaryDist = Math.max(0, candTop - curBottom);
-      const overlapX =
-        Math.min(curRight, candRight) - Math.max(curLeft, candLeft);
-      crossDist = overlapX > 0 ? 0 : Math.abs(curCenterX - candCenterX);
-    }
-
-    // Favor cross-axis overlap first, then weight perpendicular drift higher than primary gap
-    const centerTieBreaker =
-      Math.abs(curCenterX - candCenterX) * 0.01 +
-      Math.abs(curCenterY - candCenterY) * 0.01;
-    const score = primaryDist + crossDist * 2.5 + centerTieBreaker;
-
-    if (score < bestScore) {
-      bestScore = score;
-      bestId = id;
-    }
-  }
-
-  return bestId;
 }

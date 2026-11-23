@@ -442,31 +442,11 @@ export function createStandardStepStageHost(
           <header className="pg-stage-host-bar" style={HOST_BAR_STYLE}>
             <button
               type="button"
-              onClick={() => controllerRef.current?.focusAdjacentGroup('left')}
-            >
-              ← Focus Left
-            </button>
-            <button
-              type="button"
-              onClick={() => controllerRef.current?.focusAdjacentGroup('right')}
-            >
-              Focus Right →
-            </button>
-            <button
-              type="button"
               onClick={() =>
-                controllerRef.current?.splitActiveGroup('horizontal')
+                controllerRef.current?.splitGroup(undefined, 'horizontal')
               }
             >
               Split Right
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                controllerRef.current?.moveActiveViewToAdjacentGroup('right')
-              }
-            >
-              Move Tab ⇥
             </button>
             <button
               type="button"

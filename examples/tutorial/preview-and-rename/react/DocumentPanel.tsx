@@ -1,15 +1,13 @@
 import type { RedDokiaViewRenderProps } from 'reddokia';
 
 /**
- * [EN] Document editor panel demonstrating preview tab promotion (`promotePreviewView`) and runtime title update (`updateView`).
- * [KO] 프리뷰 탭 영구 승격(`promotePreviewView`)과 런타임 탭 제목 변경(`updateView`)을 함께 시연하는 에디터 패널입니다.
  */
 export default function DocumentPanel({
   viewId,
   viewSpec,
   controller,
 }: RedDokiaViewRenderProps) {
-  const isPreview = Boolean(viewSpec?.preview);
+  const isPreview = false;
   const title = viewSpec?.title ?? viewId;
 
   return (
@@ -30,9 +28,7 @@ export default function DocumentPanel({
         {isPreview && (
           <button
             type="button"
-            onClick={() => controller.promotePreviewView(viewId)}
           >
-            Promote Preview Tab (promotePreviewView)
           </button>
         )}
         <button

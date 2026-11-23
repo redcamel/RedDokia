@@ -81,7 +81,7 @@ function writeTearOffFloatPreview(
  * @ko 포인터 좌표에 대응하는 도킹 드롭 타겟과 프리뷰 사각형을 힙 메모리 할당 없이 계산합니다.
  *
  * @remarks
- * Evaluates targets in priority order: forced tear-off float, hovered edge bar slot, out-of-bounds tear-off, root container edges, topmost floating window (`zOrder`), overlay edge drawers, and tiled grid groups. Mutates `targetBuffer` in place.
+ * Evaluates targets in priority order: forced tear-off float, hovered edge bar slot, out-of-bounds tear-off, root container edges, topmost floating window (`zOrder`), and tiled grid groups. Mutates `targetBuffer` in place.
  * @ko @remarks
  * 강제 플로팅 분리, 가장자리 슬롯 호버, 컨테이너 외부 분리, 루트 외곽 영역, 최상위(`zOrder`) 플로팅 창, 오버레이 드로어, 타일 그리드 그룹 순의 우선순위로 판정하며 `targetBuffer`를 인플레이스로 갱신합니다.
  *

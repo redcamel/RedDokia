@@ -1,15 +1,14 @@
 import type {
   SashGeometry,
-  SashIntersectionGeometry,
   SolvedGeometry,
 } from '../types';
 import type { RedDokiaStore } from '../RedDokiaStore';
 import type { SashResizeManager } from '../interactions/SashResizeManager';
 
 /**
- * Vanilla DOM renderer for 1D Split Sashes (`.rd-sash`) and 2D Orthogonal Corner Intersections (`.rd-corner-sash`).
+ * Vanilla DOM renderer for 1D Split Sashes (`.rd-sash`).
  *
- * @ko 1축 분할 새시(`.rd-sash`)와 2D 직교 코너 교차점(`.rd-corner-sash`)을 키 기반 DOM 캐싱으로 렌더링하는 컨트롤러입니다.
+ * @ko 1축 분할 새시(`.rd-sash`)를 키 기반 DOM 캐싱으로 렌더링하는 컨트롤러입니다.
  */
 export class SashLayerDom {
   #store: RedDokiaStore;
@@ -17,9 +16,7 @@ export class SashLayerDom {
   #sashManager: SashResizeManager;
 
   #sashElements: Map<string, HTMLDivElement> = new Map();
-  #cornerElements: Map<string, HTMLDivElement> = new Map();
   #latestSashes: Map<string, SashGeometry> = new Map();
-  #latestCorners: Map<string, SashIntersectionGeometry> = new Map();
   #latestGeometry: SolvedGeometry | null = null;
 
   constructor(
@@ -45,9 +42,8 @@ export class SashLayerDom {
 
   public sync(geometry: SolvedGeometry): void {
     this.#latestGeometry = geometry;
-    const { sashResizeTooltip, cornerSashResizeTooltip } =
-      this.#store.getLocaleStrings();
-    const { sashes, intersections } = geometry;
+    const { sashResizeTooltip } = this.#store.getLocaleStrings();
+    const { sashes } = geometry;
 
     // 1. Sync 1D Sashes
     const activeSashIds = new Set<string>();
@@ -112,64 +108,6 @@ export class SashLayerDom {
         this.#sashElements.delete(id);
       }
     }
-
-    // 2. Sync 2D Corner Intersections
-    const activeCornerIds = new Set<string>();
-    this.#latestCorners.clear();
-
-    for (let i = 0; i < intersections.length; i++) {
-      const corner = intersections[i];
-      const { id: cornerId, rect } = corner;
-      activeCornerIds.add(cornerId);
-      this.#latestCorners.set(cornerId, corner);
-
-      let el = this.#cornerElements.get(cornerId);
-      if (!el) {
-        el = document.createElement('div');
-        el.className = 'rd-corner-sash';
-        el.setAttribute('role', 'separator');
-        const dotEl = document.createElement('div');
-        dotEl.className = 'rd-corner-sash__dot';
-        el.appendChild(dotEl);
-
-        const targetEl = el;
-        el.addEventListener('pointerdown', (e) => {
-          const curCorner = this.#latestCorners.get(cornerId);
-          if (curCorner && this.#latestGeometry) {
-            this.#bindDragHighlight(targetEl);
-            this.#sashManager.handleCornerSashPointerDown(
-              e,
-              curCorner,
-              this.#latestGeometry
-            );
-          }
-        });
-        el.addEventListener('dblclick', () => {
-          const curCorner = this.#latestCorners.get(cornerId);
-          if (curCorner) {
-            this.#sashManager.handleCornerSashDoubleClick(curCorner);
-          }
-        });
-        this.#gridEl.appendChild(el);
-        this.#cornerElements.set(cornerId, el);
-      }
-
-      el.setAttribute('aria-label', `Resize corner ${cornerId}`);
-      el.style.position = 'absolute';
-      el.style.left = `${rect.left}px`;
-      el.style.top = `${rect.top}px`;
-      el.style.width = `${rect.width}px`;
-      el.style.height = `${rect.height}px`;
-      el.style.zIndex = '25';
-      el.title = cornerSashResizeTooltip;
-    }
-
-    for (const [id, el] of this.#cornerElements.entries()) {
-      if (!activeCornerIds.has(id)) {
-        el.remove();
-        this.#cornerElements.delete(id);
-      }
-    }
   }
 
   public destroy(): void {
@@ -177,10 +115,5 @@ export class SashLayerDom {
       el.remove();
     }
     this.#sashElements.clear();
-
-    for (const el of this.#cornerElements.values()) {
-      el.remove();
-    }
-    this.#cornerElements.clear();
   }
 }

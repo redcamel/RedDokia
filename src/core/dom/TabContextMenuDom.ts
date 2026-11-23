@@ -36,7 +36,7 @@ export function clampContextMenuPosition(
   return { x: clampedX, y: clampedY };
 }
 
-export interface ContextMenuActionItem {
+interface ContextMenuActionItem {
   id: string;
   label: string;
   shortcut?: string;
@@ -129,20 +129,6 @@ export function buildTabContextMenuItems(
       }
     );
   } else {
-    if (targetViewSpec?.preview) {
-      items.push({
-        id: 'keep-open-preview',
-        label: localeStrings.keepOpenPreview,
-        shortcut: 'DblClick',
-        icon: 'CheckCircle2',
-        onClick: () => {
-          store.contextMenu = null;
-          store.controller.promotePreviewView(viewId);
-          closeMenu();
-        },
-      });
-    }
-
     items.push({
       id: 'toggle-pin',
       label: targetViewSpec?.pinned

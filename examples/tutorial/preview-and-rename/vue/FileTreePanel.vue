@@ -31,7 +31,6 @@ const FILES = [
         @dblclick="
           () => {
             controller.openView(file.id, { targetGroupId: 'contents', preview: false });
-            controller.promotePreviewView(file.id);
           }
         "
       >

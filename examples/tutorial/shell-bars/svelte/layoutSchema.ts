@@ -66,7 +66,7 @@ const topBarMenus: RedDokiaTopBarMenu[] = [
       {
         label: '좌측 사이드바 토글',
         shortcut: 'Ctrl+B',
-        action: (ctrl) => ctrl.toggleLeftColumn(),
+        action: (ctrl) => ctrl.toggleSidePanel('left'),
       },
       {
         label: '테마 전환 (Dark / Light)',

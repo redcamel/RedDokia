@@ -23,21 +23,18 @@ export const viewsSchema: RedDokiaViewSchema[] = [
     id: 'file-a',
     title: 'Document A',
     icon: RedDokiaIcons.FileCode,
-    preview: true,
     component: DocumentPanel,
   },
   {
     id: 'file-b',
     title: 'Document B',
     icon: RedDokiaIcons.Sparkles,
-    preview: true,
     component: DocumentPanel,
   },
   {
     id: 'file-c',
     title: 'Document C',
     icon: RedDokiaIcons.Cpu,
-    preview: true,
     component: DocumentPanel,
   },
 ];

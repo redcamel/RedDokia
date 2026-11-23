@@ -35,7 +35,6 @@ export default function FileTreePanel({
             onClick={() =>
               controller.openView(file.id, {
                 targetGroupId: 'contents',
-                preview: true,
               })
             }
             // [EN] Double-click promotes the preview tab to a permanent tab
@@ -43,9 +42,7 @@ export default function FileTreePanel({
             onDoubleClick={() => {
               controller.openView(file.id, {
                 targetGroupId: 'contents',
-                preview: false,
               });
-              controller.promotePreviewView(file.id);
             }}
           >
             {file.name}

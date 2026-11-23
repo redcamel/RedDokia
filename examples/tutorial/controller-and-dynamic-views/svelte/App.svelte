@@ -34,18 +34,6 @@
       background: var(--rd-group-header-bg);
     "
   >
-    <button type="button" onclick={() => dock?.focusAdjacentGroup('left')}>
-      ← Focus Left
-    </button>
-    <button type="button" onclick={() => dock?.focusAdjacentGroup('right')}>
-      Focus Right →
-    </button>
-    <button type="button" onclick={() => dock?.splitActiveGroup('horizontal')}>
-      Split Right
-    </button>
-    <button type="button" onclick={() => dock?.moveActiveViewToAdjacentGroup('right')}>
-      Move Tab ⇥
-    </button>
     <button type="button" onclick={() => dock?.toggleMaximizeGroup()}>
       Zen Maximize
     </button>

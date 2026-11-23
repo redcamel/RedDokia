@@ -9,7 +9,7 @@
  *
  * @ko 단일 SVG 자식 프리미티브 튜플 `[태그명, 속성_레코드]` 타입입니다.
  */
-export type RedDokiaSvgChildNode = readonly [tag: string, attrs: Readonly<Record<string, string>>];
+type RedDokiaSvgChildNode = readonly [tag: string, attrs: Readonly<Record<string, string>>];
 
 /**
  * Strongly-typed constant map of all built-in RedDokia SVG icon names.
@@ -36,7 +36,6 @@ export const RedDokiaIcons = {
   Clock: 'Clock',
   Code2: 'Code2',
   Columns: 'Columns',
-  Command: 'Command',
   Compass: 'Compass',
   Cpu: 'Cpu',
   Database: 'Database',
@@ -51,7 +50,6 @@ export const RedDokiaIcons = {
   Gauge: 'Gauge',
   GitBranch: 'GitBranch',
   Globe: 'Globe',
-  GripVertical: 'GripVertical',
   History: 'History',
   Image: 'Image',
   Layers: 'Layers',
@@ -474,14 +472,6 @@ export const REDDOKIA_SVG_ICONS: Readonly<Record<string, readonly RedDokiaSvgChi
       }
     ]
   ],
-  "Command": [
-    [
-      "path",
-      {
-        "d": "M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3"
-      }
-    ]
-  ],
   "Compass": [
     [
       "circle",
@@ -846,56 +836,6 @@ export const REDDOKIA_SVG_ICONS: Readonly<Record<string, readonly RedDokiaSvgChi
       "path",
       {
         "d": "M2 12h20"
-      }
-    ]
-  ],
-  "GripVertical": [
-    [
-      "circle",
-      {
-        "cx": "9",
-        "cy": "12",
-        "r": "1"
-      }
-    ],
-    [
-      "circle",
-      {
-        "cx": "9",
-        "cy": "5",
-        "r": "1"
-      }
-    ],
-    [
-      "circle",
-      {
-        "cx": "9",
-        "cy": "19",
-        "r": "1"
-      }
-    ],
-    [
-      "circle",
-      {
-        "cx": "15",
-        "cy": "12",
-        "r": "1"
-      }
-    ],
-    [
-      "circle",
-      {
-        "cx": "15",
-        "cy": "5",
-        "r": "1"
-      }
-    ],
-    [
-      "circle",
-      {
-        "cx": "15",
-        "cy": "19",
-        "r": "1"
       }
     ]
   ],

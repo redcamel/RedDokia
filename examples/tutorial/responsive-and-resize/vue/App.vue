@@ -18,7 +18,6 @@ function handleViewResize(event: RedDokiaResizeEvent) {
   <RedDokia
     :views="viewsSchema"
     :layout="layoutSchema"
-    :responsiveCollapse="{ rightCollapseWidth: 920, leftCollapseWidth: 680 }"
     @view-resize="handleViewResize"
   />
 </template>

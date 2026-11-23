@@ -48,10 +48,10 @@
     </li>
   </ul>
   <div style="display: flex; gap: 8px; flex-wrap: wrap">
-    <button type="button" onclick={() => controller.toggleLeftColumn()}>
+    <button type="button" onclick={() => controller.toggleSidePanel('left')}>
       Toggle Left Sidebar
     </button>
-    <button type="button" onclick={() => controller.toggleRightColumn()}>
+    <button type="button" onclick={() => controller.toggleSidePanel('right')}>
       Toggle Right Sidebar
     </button>
   </div>

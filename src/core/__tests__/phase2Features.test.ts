@@ -52,7 +52,7 @@ describe('& Phase-2 Features', () => {
     }
   });
 
-  it('preserves preview/title metadata across snapshot serialization', () => {
+  it('preserves title metadata across snapshot serialization', () => {
     const root = compileLayoutSchema(TEST_SCHEMA);
     const state: RedDokiaLayoutState = {
       themeId: 'dark',
@@ -62,14 +62,12 @@ describe('& Phase-2 Features', () => {
       maximizedGroupId: null,
       rootGrid: root,
       runtimeViews: {
-        'main.ts': { title: 'Renamed.ts', preview: false }
+        'main.ts': { title: 'Renamed.ts' }
       }
     };
 
     const json = createSerializedSnapshotJson(state, '1');
     const restored = parseAndReconcileSnapshot(json, {
-      storageVersion: '1',
-      requireVersionMatch: true,
       baseViews: {
         explorer: { id: 'explorer', title: 'Explorer' },
         'main.ts': { id: 'main.ts', title: 'main.ts' },

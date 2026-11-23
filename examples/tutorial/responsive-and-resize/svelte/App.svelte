@@ -17,6 +17,5 @@
 <RedDokia
   views={viewsSchema}
   layout={layoutSchema}
-  responsiveCollapse={{ rightCollapseWidth: 920, leftCollapseWidth: 680 }}
   onViewResize={handleViewResize}
 />

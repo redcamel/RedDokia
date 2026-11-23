@@ -321,7 +321,6 @@ export class GridGroupDom {
         title: specTitle,
         pinned,
         closable,
-        preview,
       } = viewSpec;
 
       const isActive = activeVid === vid;
@@ -350,13 +349,10 @@ export class GridGroupDom {
         isActive ? 'active' : '',
         isEdgeBarGroup ? 'edgebar-single' : '',
         pinned ? 'pinned' : '',
-        preview ? 'preview' : '',
       ]
         .filter(Boolean)
         .join(' ');
-      tabDiv.title = `${specTitle}${
-        preview ? ' (Preview - Double click to keep open)' : ''
-      }${pinned ? ' [Pinned]' : ''}`;
+      tabDiv.title = `${specTitle}${pinned ? ' [Pinned]' : ''}`;
 
       const activateThisTab = () => {
         this.#store.setLayoutState(
@@ -404,10 +400,6 @@ export class GridGroupDom {
           return;
         }
         e.stopPropagation();
-        if (preview) {
-          this.#store.controller.promotePreviewView(vid);
-          return;
-        }
         if (isEdgeBarGroup) {
           this.#store.toggleMaximizeGroup(groupId);
         }
@@ -637,7 +629,7 @@ export class GridGroupDom {
     togglePinThisTab: () => void
   ): void {
     const localeStrings = this.#store.getLocaleStrings();
-    const { icon, preview, title, badge, pinned, dirty } = viewSpec;
+    const { icon, title, badge, pinned, dirty } = viewSpec;
 
     const iconCleanup = renderIconIntoDom(
       tabDiv,
@@ -648,9 +640,7 @@ export class GridGroupDom {
     if (iconCleanup) this.#iconCleanups.push(iconCleanup);
 
     const titleSpan = document.createElement('span');
-    titleSpan.className = `rd-tab__title${
-      preview ? ' rd-tab__title--preview' : ''
-    }`;
+    titleSpan.className = 'rd-tab__title';
     titleSpan.textContent = title;
     tabDiv.appendChild(titleSpan);
 

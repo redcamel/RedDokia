@@ -7,10 +7,6 @@ import {
   isStructuralLayoutChange,
 } from './layoutHistory';
 import {
-  type AutoCollapseTarget,
-  evaluateResponsiveCollapse,
-} from './responsiveCollapse';
-import {
   createSerializedSnapshotJson,
   parseAndReconcileSnapshot,
   pruneClosedDynamicViews,
@@ -25,12 +21,9 @@ import {
   closeViewsToRightInGroupInTree,
   compileLayoutSchema,
   createFallbackContentsTree,
-  dockViewToEdgeSlotInTree,
-  dockViewToRootEdgeInTree,
   dockViewToTargetInTree,
   equalizeSplitChildrenInTree,
   extractGroupViewsForFloatingInTree,
-  findAdjacentGroupId,
   openViewInDocumentGroupInTree,
   reorderGroupViewInTree,
   resolveGroupIdInTree,
@@ -236,7 +229,7 @@ export function findGroupByIdInTree(
   return null;
 }
 
-export function findGroupOfViewInTree(
+function findGroupOfViewInTree(
   node: LayoutNode,
   viewId: string
 ): GroupNode | null {
@@ -305,7 +298,7 @@ function toggleGroupLockStateInTree(
  *
  * @ko `RedDokiaStore` 내부 상태가 변경될 때마다 호출되는 리스너 콜백 타입입니다.
  */
-export type RedDokiaStoreListener = () => void;
+type RedDokiaStoreListener = () => void;
 
 /**
  * Pure TypeScript headless state store and 42-method `RedDokiaController` engine.
@@ -336,7 +329,6 @@ export class RedDokiaStore {
   readonly #history = new LayoutHistoryManager(30);
   readonly #controller: RedDokiaController;
 
-  #autoCollapsedTargets: Set<AutoCollapseTarget> = new Set();
   #geometryBuffer: SolvedGeometry = createSolvedGeometryBuffer();
   #listeners: Set<RedDokiaStoreListener> = new Set();
 
@@ -640,10 +632,7 @@ export class RedDokiaStore {
       shouldNotify = true;
     }
 
-    if (
-      nextOptions.layout !== prev.layout ||
-      nextOptions.responsiveCollapse !== prev.responsiveCollapse
-    ) {
+    if (nextOptions.layout !== prev.layout) {
       const nextLeft = this.#isLeftEdgeBarEnabled(this.#layoutState.rootGrid);
       const nextRight = this.#isRightEdgeBarEnabled(this.#layoutState.rootGrid);
       const nextStatusBar = this.isStatusBarEnabled(this.#options);
@@ -998,23 +987,6 @@ export class RedDokiaStore {
       return;
     }
     this.#containerSize = { width, height };
-
-    const { nextAutoCollapsed, changed, nextRoot } = evaluateResponsiveCollapse(
-      this.#layoutState.rootGrid,
-      width,
-      height,
-      this.#options.responsiveCollapse,
-      this.#autoCollapsedTargets
-    );
-    this.#autoCollapsedTargets = nextAutoCollapsed;
-    if (changed) {
-      this.#layoutState = {
-        ...this.#layoutState,
-        rootGrid: nextRoot,
-      };
-      this.#syncEverMountedViews();
-      this.#options.onLayoutChange?.(this.#layoutState);
-    }
     this.notify();
   }
 
@@ -1141,12 +1113,6 @@ export class RedDokiaStore {
   }
 
   public toggleEdgeSlot(slot: EdgeSlot): void {
-    const side: AutoCollapseTarget = slot.startsWith('bottom')
-      ? 'bottom'
-      : slot.startsWith('left')
-        ? 'left'
-        : 'right';
-    this.#autoCollapsedTargets.delete(side);
     this.setLayoutState((prev) => ({
       ...prev,
       rootGrid: toggleEdgeSlotInTree(prev.rootGrid, slot),
@@ -1154,12 +1120,6 @@ export class RedDokiaStore {
   }
 
   public activateTabInEdgeSlot(slot: EdgeSlot, viewId: string): void {
-    const side: AutoCollapseTarget = slot.startsWith('bottom')
-      ? 'bottom'
-      : slot.startsWith('left')
-        ? 'left'
-        : 'right';
-    this.#autoCollapsedTargets.delete(side);
     const edgeGroups = this.getEdgeGroups();
     const map: Record<EdgeSlot, GroupNode | null> = {
       'left-top': edgeGroups.leftTopEdgeBar,
@@ -1189,7 +1149,6 @@ export class RedDokiaStore {
   }
 
   public toggleSidePanel(side: 'left' | 'right' | 'bottom'): void {
-    this.#autoCollapsedTargets.delete(side);
     const {
       leftCol,
       leftTopEdgeBar,
@@ -1785,7 +1744,6 @@ export class RedDokiaStore {
           closable,
           dirty,
           pinned,
-          preview,
           minWidth,
           maxWidth,
           minHeight,
@@ -1812,7 +1770,6 @@ export class RedDokiaStore {
           closable !== undefined ||
           dirty !== undefined ||
           pinned !== undefined ||
-          preview !== undefined ||
           minWidth !== undefined ||
           maxWidth !== undefined ||
           minHeight !== undefined ||
@@ -1837,7 +1794,6 @@ export class RedDokiaStore {
             if (closable !== undefined) patchToMerge.closable = closable;
             if (dirty !== undefined) patchToMerge.dirty = dirty;
             if (pinned !== undefined) patchToMerge.pinned = pinned;
-            if (preview !== undefined) patchToMerge.preview = preview;
             if (minWidth !== undefined) patchToMerge.minWidth = minWidth;
             if (maxWidth !== undefined) patchToMerge.maxWidth = maxWidth;
             if (minHeight !== undefined) patchToMerge.minHeight = minHeight;
@@ -1865,23 +1821,11 @@ export class RedDokiaStore {
             };
           }
 
-          const viewsMap = this.getViewsMap();
-          const previewSet = new Set<string>();
-          if (preview) {
-            for (const [vid, spec] of viewsMap.entries()) {
-              const rt = nextRuntimeViews[vid] || spec;
-              if (rt.preview && !rt.dirty && !rt.pinned) {
-                previewSet.add(vid);
-              }
-            }
-          }
-
           const opened = openViewInDocumentGroupInTree(
             prev.rootGrid,
             viewId,
             this.getFallbackTreeFactory(),
-            targetGroupId || prev.activeGroupId,
-            previewSet.size > 0 ? previewSet : undefined
+            targetGroupId || prev.activeGroupId
           );
           let nextTree = opened.rootGrid;
           const destGrpId = opened.activeGroupId || prev.activeGroupId;
@@ -1916,9 +1860,6 @@ export class RedDokiaStore {
               ...existing,
               ...patch,
             };
-            if (patch.dirty === true && existing.preview !== false) {
-              nextPatch.preview = false;
-            }
             let nextTree = prev.rootGrid;
             if (patch.pinned !== undefined) {
               const hostGrp = findGroupOfViewInTree(prev.rootGrid, viewId);
@@ -1959,7 +1900,6 @@ export class RedDokiaStore {
           closable,
           dirty,
           pinned,
-          preview,
           params,
         } = spec;
         this.#dynamicRegisteredSpecs.set(id, spec);
@@ -1973,7 +1913,6 @@ export class RedDokiaStore {
             closable,
             dirty,
             pinned,
-            preview,
             params,
           });
         } else {
@@ -1987,19 +1926,13 @@ export class RedDokiaStore {
         const nextPinned = !currentSpec?.pinned;
         this.controller.updateView(viewId, {
           pinned: nextPinned,
-          ...(nextPinned ? { preview: false } : {}),
         });
       },
 
       setViewDirty: (viewId: string, dirty: boolean) => {
         this.controller.updateView(viewId, {
           dirty,
-          ...(dirty ? { preview: false } : {}),
         });
-      },
-
-      promotePreviewView: (viewId: string) => {
-        this.controller.updateView(viewId, { preview: false });
       },
 
       closeView: (viewId: string) => {
@@ -2116,28 +2049,23 @@ export class RedDokiaStore {
         });
       },
 
-      splitGroup: (groupId: string, direction: LayoutOrientation) => {
-        const grp = findGroupByIdInTree(this.layoutState.rootGrid, groupId);
-        if (!grp || grp.locked || grp.views.length <= 1) return;
+      splitGroup: (
+        groupId: string | undefined,
+        direction: LayoutOrientation,
+        newViewId?: string
+      ) => {
+        const grp = groupId
+          ? findGroupByIdInTree(this.layoutState.rootGrid, groupId)
+          : this.getActiveGroup();
+        if (!grp || grp.locked) return;
         const viewToMove =
-          grp.activeViewId || grp.views[grp.views.length - 1];
+          newViewId ||
+          grp.activeViewId ||
+          grp.views[grp.views.length - 1];
         if (!viewToMove) return;
         const zone: 'right' | 'bottom' =
           direction === 'horizontal' ? 'right' : 'bottom';
         this.splitGroupWithView(grp.id, viewToMove, zone);
-      },
-
-      splitActiveGroup: (direction: LayoutOrientation, newViewId?: string) => {
-        const activeGrp = this.getActiveGroup();
-        if (!activeGrp || activeGrp.locked) return;
-        const viewToMove =
-          newViewId ||
-          activeGrp.activeViewId ||
-          activeGrp.views[activeGrp.views.length - 1];
-        if (!viewToMove) return;
-        const zone: 'right' | 'bottom' =
-          direction === 'horizontal' ? 'right' : 'bottom';
-        this.splitGroupWithView(activeGrp.id, viewToMove, zone);
       },
 
       dockViewToGroup: (
@@ -2158,43 +2086,6 @@ export class RedDokiaStore {
           return {
             ...prev,
             activeGroupId: docked.activeGroupId,
-            rootGrid: docked.rootGrid,
-          };
-        });
-      },
-
-      dockViewToRootEdge: (
-        viewId: string,
-        zone: Exclude<DockZone, 'center'>
-      ) => {
-        const spec = this.getViewsMap().get(viewId);
-        this.setLayoutState((prev) => {
-          const docked = dockViewToRootEdgeInTree(
-            prev.rootGrid,
-            viewId,
-            zone,
-            spec?.defaultRole || 'tool',
-            this.getFallbackTreeFactory()
-          );
-          return {
-            ...prev,
-            activeGroupId: docked.activeGroupId,
-            rootGrid: docked.rootGrid,
-          };
-        });
-      },
-
-      dockViewToEdge: (viewId: string, slot: EdgeSlot) => {
-        this.setLayoutState((prev) => {
-          const docked = dockViewToEdgeSlotInTree(
-            prev.rootGrid,
-            viewId,
-            slot,
-            this.getFallbackTreeFactory()
-          );
-          return {
-            ...prev,
-            activeGroupId: docked.activeGroupId || prev.activeGroupId,
             rootGrid: docked.rootGrid,
           };
         });
@@ -2276,72 +2167,6 @@ export class RedDokiaStore {
         });
       },
 
-      focusAdjacentGroup: (direction: 'left' | 'right' | 'up' | 'down') => {
-        const geom = this.solveGeometry();
-        const nextId = findAdjacentGroupId(
-          geom.groupRects,
-          this.layoutState.activeGroupId,
-          direction
-        );
-        if (nextId) {
-          this.setLayoutState(
-            (prev) => ({
-              ...prev,
-              activeGroupId: nextId,
-            }),
-            { recordHistory: false }
-          );
-          return true;
-        }
-        return false;
-      },
-
-      moveActiveViewToAdjacentGroup: (
-        direction: 'left' | 'right' | 'up' | 'down'
-      ) => {
-        const activeId = this.getActiveViewId();
-        if (!activeId) return false;
-        const geom = this.solveGeometry();
-        const filteredRects: Record<string, (typeof geom.groupRects)[string]> =
-          {};
-        for (const [gid, gRect] of Object.entries(geom.groupRects)) {
-          if (
-            gid === this.layoutState.activeGroupId ||
-            (!gRect.node.locked && !gRect.node.edgeBar)
-          ) {
-            filteredRects[gid] = gRect;
-          }
-        }
-        const nextGrpId = findAdjacentGroupId(
-          filteredRects,
-          this.layoutState.activeGroupId,
-          direction
-        );
-        if (!nextGrpId) return false;
-        this.controller.dockViewToGroup(activeId, nextGrpId, 'center');
-        return true;
-      },
-
-      focusNextGroup: (reverse?: boolean) => {
-        const visibleGroups = this.getAllGroups().filter((g) => !g.collapsed);
-        if (visibleGroups.length === 0) return;
-        const idx = visibleGroups.findIndex(
-          (g) => g.id === this.layoutState.activeGroupId
-        );
-        const step = reverse ? -1 : 1;
-        const nextIdx =
-          idx === -1
-            ? 0
-            : (idx + step + visibleGroups.length) % visibleGroups.length;
-        this.setLayoutState(
-          (prev) => ({
-            ...prev,
-            activeGroupId: visibleGroups[nextIdx].id,
-          }),
-          { recordHistory: false }
-        );
-      },
-
       toggleGroupCollapse: (groupId: string) => {
         this.setLayoutState((prev) => ({
           ...prev,
@@ -2361,12 +2186,8 @@ export class RedDokiaStore {
         this.toggleEdgeSlot(slot);
       },
 
-      toggleLeftColumn: () => {
-        this.toggleSidePanel('left');
-      },
-
-      toggleRightColumn: () => {
-        this.toggleSidePanel('right');
+      toggleSidePanel: (side: 'left' | 'right' | 'bottom') => {
+        this.toggleSidePanel(side);
       },
 
       toggleMaximizeGroup: (groupId?: string) => {

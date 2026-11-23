@@ -135,7 +135,6 @@ export function applyThemeCssVars(
     fontSans,
     fontMono,
     colorWarning,
-    colorSuccess,
     colorDanger,
   } = theme;
   rootEl.setAttribute('data-reddokia-theme', id);
@@ -165,7 +164,6 @@ export function applyThemeCssVars(
   setOrRemove('--rd-font-sans', fontSans);
   setOrRemove('--rd-font-mono', fontMono);
   setOrRemove('--rd-color-warning', colorWarning);
-  setOrRemove('--rd-color-success', colorSuccess);
   setOrRemove('--rd-color-danger', colorDanger);
 
   if (inlineStyle) {

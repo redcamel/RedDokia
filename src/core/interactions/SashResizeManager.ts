@@ -10,17 +10,16 @@ import {
 import type {
   RedDokiaLayoutState,
   SashGeometry,
-  SashIntersectionGeometry,
   SolvedGeometry,
   SplitNode,
 } from '../types';
 import type { RedDokiaStore } from '../RedDokiaStore';
 
 /**
- * Pure TypeScript 1D & 2D orthogonal corner sash resize manager.
+ * Pure TypeScript 1D split sash resize manager.
  * Uses `prepareSashAxisSession` and `applySashAxisDelta` static TypedArray buffers for zero-allocation 120fps drag resizing.
  *
- * @ko `prepareSashAxisSession` 및 `applySashAxisDelta` 정적 TypedArray 스크래치 버퍼를 활용하여 1축 분할 새시 및 2D 직교 코너 교차점 드래그 리사이즈를 무할당(Zero-Allocation) 120fps로 처리하는 매니저입니다.
+ * @ko `prepareSashAxisSession` 및 `applySashAxisDelta` 정적 TypedArray 스크래치 버퍼를 활용하여 1축 분할 새시 드래그 리사이즈를 무할당(Zero-Allocation) 120fps로 처리하는 매니저입니다.
  */
 export class SashResizeManager {
   #store: RedDokiaStore;
@@ -38,16 +37,9 @@ export class SashResizeManager {
   #currentX = 0;
   #currentY = 0;
 
-  #active2D = false;
-  #sessionHoriz2D: PreparedSashAxisSession | null = null;
-  #sessionVert2D: PreparedSashAxisSession | null = null;
-
   #boundOnMove1D: (ev: PointerEvent) => void;
   #boundOnUp1D: () => void;
-  #boundOnMove2D: (ev: PointerEvent) => void;
-  #boundOnUp2D: () => void;
   #boundApply1DFrame: () => void;
-  #boundApply2DFrame: () => void;
 
   constructor(store: RedDokiaStore) {
     this.#store = store;
@@ -112,75 +104,6 @@ export class SashResizeManager {
         );
       }
     };
-
-    this.#boundApply2DFrame = () => {
-      this.#rafId = 0;
-      if (
-        !this.#active2D ||
-        !this.#sessionHoriz2D ||
-        !this.#sessionVert2D ||
-        !this.#workingTree
-      ) {
-        return;
-      }
-      const dx = this.#currentX - this.#startX;
-      const dy = this.#currentY - this.#startY;
-      if (
-        (Math.abs(dx) > 0 || Math.abs(dy) > 0) &&
-        !this.#recordedDragHistory &&
-        this.#initialDragState
-      ) {
-        this.#store.history.push(this.#initialDragState);
-        this.#recordedDragHistory = true;
-      }
-      applySashAxisDelta(this.#sessionHoriz2D, dx);
-      applySashAxisDelta(this.#sessionVert2D, dy);
-      this.#store.layoutState = {
-        ...this.#store.layoutState,
-        rootGrid: this.#workingTree,
-      };
-      this.#store.notify();
-    };
-
-    this.#boundOnMove2D = (ev: PointerEvent) => {
-      if (!this.#active2D) return;
-      const { clientX, clientY } = ev;
-      this.#currentX = clientX;
-      this.#currentY = clientY;
-      if (!this.#rafId) {
-        this.#rafId = requestAnimationFrame(this.#boundApply2DFrame);
-      }
-    };
-
-    this.#boundOnUp2D = () => {
-      if (!this.#active2D) return;
-      this.#active2D = false;
-      this.#sessionHoriz2D = null;
-      this.#sessionVert2D = null;
-      const finalTree = this.#workingTree;
-      const didMove = this.#recordedDragHistory;
-      this.#workingTree = null;
-      this.#initialDragState = null;
-      this.#recordedDragHistory = false;
-      if (this.#rafId) {
-        cancelAnimationFrame(this.#rafId);
-        this.#rafId = 0;
-      }
-      document.body.style.cursor = '';
-      document.body.style.userSelect = '';
-      document.body.removeAttribute('data-reddokia-dragging');
-      window.removeEventListener('pointermove', this.#boundOnMove2D);
-      window.removeEventListener('pointerup', this.#boundOnUp2D);
-      if (finalTree && didMove) {
-        this.#store.setLayoutState(
-          (prev) => ({
-            ...prev,
-            rootGrid: finalTree,
-          }),
-          { recordHistory: false }
-        );
-      }
-    };
   }
 
   public handleSashPointerDown(
@@ -223,55 +146,6 @@ export class SashResizeManager {
     window.addEventListener('pointerup', this.#boundOnUp1D);
   }
 
-  public handleCornerSashPointerDown(
-    e: PointerEvent,
-    corner: SashIntersectionGeometry,
-    geometry: SolvedGeometry
-  ): void {
-    e.preventDefault();
-    e.stopPropagation();
-
-    const { rootGrid } = this.#store.layoutState;
-    const { horizSash, vertSash } = corner;
-    const { nodeRects } = geometry;
-    const cloned = cloneLayoutTree(rootGrid);
-    const viewsRec = this.#store.getViewsRecord();
-    const sessionH = prepareSashAxisSession(
-      cloned,
-      horizSash,
-      nodeRects,
-      0,
-      viewsRec
-    );
-    const sessionV = prepareSashAxisSession(
-      cloned,
-      vertSash,
-      nodeRects,
-      1,
-      viewsRec
-    );
-    if (!sessionH || !sessionV) return;
-
-    const { clientX, clientY } = e;
-    this.#active2D = true;
-    this.#workingTree = cloned;
-    this.#initialDragState = this.#store.layoutState;
-    this.#recordedDragHistory = false;
-    this.#sessionHoriz2D = sessionH;
-    this.#sessionVert2D = sessionV;
-    this.#startX = clientX;
-    this.#startY = clientY;
-    this.#currentX = clientX;
-    this.#currentY = clientY;
-
-    document.body.style.cursor = 'move';
-    document.body.style.userSelect = 'none';
-    document.body.setAttribute('data-reddokia-dragging', 'true');
-
-    window.addEventListener('pointermove', this.#boundOnMove2D);
-    window.addEventListener('pointerup', this.#boundOnUp2D);
-  }
-
   public handleSashDoubleClick(sash: SashGeometry): void {
     const { splitId } = sash;
     this.#store.setLayoutState((prev) => ({
@@ -280,23 +154,7 @@ export class SashResizeManager {
     }));
   }
 
-  public handleCornerSashDoubleClick(corner: SashIntersectionGeometry): void {
-    const { horizSash, vertSash } = corner;
-    this.#store.setLayoutState((prev) => {
-      const step1 = equalizeSplitChildrenInTree(
-        prev.rootGrid,
-        horizSash.splitId
-      );
-      const step2 = equalizeSplitChildrenInTree(step1, vertSash.splitId);
-      return {
-        ...prev,
-        rootGrid: step2,
-      };
-    });
-  }
-
   public destroy(): void {
     this.#boundOnUp1D();
-    this.#boundOnUp2D();
   }
 }

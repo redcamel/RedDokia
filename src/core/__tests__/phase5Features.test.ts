@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   compileLayoutSchema,
-  extractGroupViewsForFloatingInTree,
-  findAdjacentGroupId
+  extractGroupViewsForFloatingInTree
 } from '../treeOps';
 import { solveLayoutGeometry } from '../geometrySolver';
 import type { RedDokiaFloatingGroup, RedDokiaLayoutSchema } from '../types';
@@ -144,66 +143,6 @@ describe('Phase 5 Deep-Tech Features', () => {
       );
       expect(geomCollapsed.viewRects['v-float'].visible).toBe(false);
       expect(geomCollapsed.viewRects['v-float'].height).toBe(0);
-    });
-  });
-
-  describe('Directional Spatial Group Navigation (findAdjacentGroupId)', () => {
-    it('locates nearest neighbor group in left, right, up, and down directions', () => {
-      const schema: RedDokiaLayoutSchema = {
-        type: 'row',
-        id: 'root',
-        children: [
-          {
-            id: 'left-group',
-            size: 25,
-            children: ['v-left']
-          },
-          {
-            type: 'col',
-            id: 'center-col',
-            size: 50,
-            children: [
-              {
-                id: 'center-top',
-                size: 70,
-                children: ['v-top']
-              },
-              {
-                id: 'center-bottom',
-                size: 30,
-                children: ['v-bottom']
-              }
-            ]
-          },
-          {
-            id: 'right-group',
-            size: 25,
-            children: ['v-right']
-          }
-        ]
-      };
-
-      const root = compileLayoutSchema(schema);
-      const geom = solveLayoutGeometry(root, {
-        top: 0,
-        left: 0,
-        width: 1200,
-        height: 800
-      });
-
-      expect(findAdjacentGroupId(geom.groupRects, 'center-top', 'left')).toBe(
-        'left-group'
-      );
-      expect(findAdjacentGroupId(geom.groupRects, 'center-top', 'right')).toBe(
-        'right-group'
-      );
-      expect(findAdjacentGroupId(geom.groupRects, 'center-top', 'down')).toBe(
-        'center-bottom'
-      );
-      expect(findAdjacentGroupId(geom.groupRects, 'center-bottom', 'up')).toBe(
-        'center-top'
-      );
-      expect(findAdjacentGroupId(geom.groupRects, 'left-group', 'left')).toBeNull();
     });
   });
 });

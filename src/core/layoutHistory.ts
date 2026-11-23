@@ -26,7 +26,7 @@ function cloneFloatingGroups(
  * @returns Isolated layout state copy safe from subsequent in-place mutations.
  * @ko @returns 이후의 인플레이스 변경으로부터 격리된 레이아웃 상태 사본.
  */
-export function cloneLayoutStateSnapshot(
+function cloneLayoutStateSnapshot(
   state: RedDokiaLayoutState
 ): RedDokiaLayoutState {
   const {

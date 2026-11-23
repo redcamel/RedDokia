@@ -42,18 +42,8 @@ function spawnCustomEntity() {
       </li>
     </ul>
     <div style="display: flex; gap: 8px; flex-wrap: wrap">
-      <button type="button" @click="spawnDragon">
-        + Open "Dragon Boss" (HP 950)
-      </button>
-      <button type="button" @click="spawnCustomEntity">
-        + Spawn Entity Detail #{{ seq }} (params)
-      </button>
-      <button
-        type="button"
-        @click="controller.focusAdjacentGroup('right')"
-      >
-        Focus Right →
-      </button>
+      <button type="button" @click="spawnDragon">Spawn Dragon Boss</button>
+      <button type="button" @click="spawnCustomEntity">+ Spawn Entity Tab</button>
       <button
         type="button"
         @click="controller.toggleMaximizeGroup('contents')"

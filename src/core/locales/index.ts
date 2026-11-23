@@ -4,7 +4,7 @@ import type { RedDokiaLocale, RedDokiaLocaleStrings } from '../types';
  * Built-in Korean (`ko`) UI string dictionary for RedDokia.
  * @ko RedDokia 내장 한국어(`ko`) UI 문자열 사전입니다.
  */
-export const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
+const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
   // GridGroupView & Sash
   pinnedTooltip: '고정됨 (클릭하여 고정 해제)',
   dirtyClosableTooltip: '저장되지 않은 변경사항 (클릭하여 닫기)',
@@ -19,11 +19,8 @@ export const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
     '탭을 이곳으로 드래그하거나, renderEmptyContents 옵션으로 이 화면을 자유롭게 커스텀하세요.',
   sashResizeTooltip:
     '드래그하여 크기 조절 · 더블클릭하여 균등 분할',
-  cornerSashResizeTooltip:
-    '드래그하여 가로·세로 동시 리사이즈 (2D Corner) · 더블클릭하여 십자 균등 분할',
 
   // TabContextMenu
-  keepOpenPreview: '정규 탭으로 유지 (Keep Open)',
   pinTab: '탭 고정 (Pin Tab)',
   unpinTab: '탭 고정 해제 (Unpin Tab)',
   closeTab: '탭 닫기 (Close)',
@@ -54,7 +51,7 @@ export const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
  * Built-in English (`en`) UI string dictionary for RedDokia.
  * @ko RedDokia 내장 영어(`en`) UI 문자열 사전입니다.
  */
-export const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
+const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
   // GridGroupView & Sash
   pinnedTooltip: 'Pinned (Click to unpin)',
   dirtyClosableTooltip: 'Unsaved changes (Click to close)',
@@ -69,11 +66,8 @@ export const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
     'Drag a tab here, or customize this screen using the renderEmptyContents option.',
   sashResizeTooltip:
     'Drag to resize · Double-click to equalize',
-  cornerSashResizeTooltip:
-    'Drag to resize both axes simultaneously (2D Corner) · Double-click to equalize',
 
   // TabContextMenu
-  keepOpenPreview: 'Keep Open',
   pinTab: 'Pin Tab',
   unpinTab: 'Unpin Tab',
   closeTab: 'Close',
@@ -104,7 +98,7 @@ export const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
  * Lookup map of all built-in RedDokia locale dictionaries keyed by {@link RedDokiaLocale}.
  * @ko {@link RedDokiaLocale} 코드별 내장 UI 문자열 사전 매핑 객체입니다.
  */
-export const REDDOKIA_LOCALES: Record<RedDokiaLocale, RedDokiaLocaleStrings> = {
+const REDDOKIA_LOCALES: Record<RedDokiaLocale, RedDokiaLocaleStrings> = {
   ko: REDDOKIA_LOCALE_KO,
   en: REDDOKIA_LOCALE_EN
 };

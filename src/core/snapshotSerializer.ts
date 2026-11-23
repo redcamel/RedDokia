@@ -173,17 +173,7 @@ export function createSerializedSnapshotJson(
  * Configuration options for parsing, validating, and reconciling a persisted layout snapshot.
  * @ko 저장된 레이아웃 스냅샷을 파싱, 검증 및 정합성 보정할 때 사용하는 설정 옵션입니다.
  */
-export interface ParseSnapshotOptions {
-  /**
-   * Expected snapshot storage version string (`'1'` by default).
-   * @ko 기대하는 스냅샷 스토리지 버전 문자열 (기본값 `'1'`).
-   */
-  storageVersion?: string;
-  /**
-   * Whether snapshots with mismatched `version` strings must be rejected (`false` by default).
-   * @ko 스냅샷의 `version`이 일치하지 않을 때 복원을 거부할지 여부 (기본값 `false`).
-   */
-  requireVersionMatch?: boolean;
+interface ParseSnapshotOptions {
   /**
    * Registered static base view specifications keyed by view ID.
    * @ko 뷰 ID를 키로 하는 정적 기본 뷰 명세 맵.
@@ -247,8 +237,6 @@ export function parseAndReconcileSnapshot(
   options: ParseSnapshotOptions
 ): RedDokiaLayoutState | null {
   const {
-    storageVersion = '1',
-    requireVersionMatch = false,
     baseViews,
     fallbackTreeFactory,
     defaultThemeId,
@@ -266,7 +254,6 @@ export function parseAndReconcileSnapshot(
 
     const {
       rootGrid: parsedRootGrid,
-      version: parsedVersion,
       runtimeViews: parsedRuntimeViews,
       floatingGroups: parsedFloatingGroups,
       themeId: parsedThemeId,
@@ -275,14 +262,7 @@ export function parseAndReconcileSnapshot(
       activeGroupId: parsedActiveGroupId
     } = parsed;
 
-    const targetVersion = String(storageVersion);
-
     if (parsedRootGrid && typeof parsedRootGrid === 'object') {
-      const savedVersion = String(parsedVersion ?? '1');
-      if (requireVersionMatch && savedVersion !== targetVersion) {
-        return null;
-      }
-
       if (parsedRootGrid.type !== 'split') return null;
       const normalizedRestored = normalizeTree(
         parsedRootGrid as SplitNode,

@@ -30,9 +30,9 @@ export default function SandboxPanel({
         </button>
         <button
           type="button"
-          onClick={() => controller.moveActiveViewToAdjacentGroup('right')}
+          onClick={() => controller.floatView(viewId)}
         >
-          Move Tab Right →
+          Float Tab
         </button>
       </div>
     </div>

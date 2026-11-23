@@ -18,7 +18,7 @@ const SandboxPanel: RedDokiaViewMountHandler = (container, initialProps) => {
       </ul>
       <div style="display: flex; gap: 8px; flex-wrap: wrap">
         <button type="button" data-split>Split Vertical</button>
-        <button type="button" data-move>Move Tab Right →</button>
+        <button type="button" data-move>Float Tab</button>
       </div>
     </div>
   `;
@@ -43,7 +43,7 @@ const SandboxPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   });
 
   moveBtn.addEventListener('click', () => {
-    currentProps.controller.moveActiveViewToAdjacentGroup('right');
+    currentProps.controller.floatView(currentProps.viewId);
   });
 
   return {

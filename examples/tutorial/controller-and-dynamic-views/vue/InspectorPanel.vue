@@ -17,14 +17,7 @@ defineProps<RedDokiaViewRenderProps>();
       </li>
       <li>
         Use the external <code>&lt;header&gt;</code> toolbar or
-        <code>focusAdjacentGroup()</code> to move focus across columns
       </li>
     </ul>
-    <button
-      type="button"
-      @click="controller.focusAdjacentGroup('left')"
-    >
-      ← Focus Left Group
-    </button>
-  </div>
+    </div>
 </template>

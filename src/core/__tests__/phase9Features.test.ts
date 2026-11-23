@@ -135,8 +135,6 @@ describe('Phase 9: Headerless Parity, Undo/Redo Group Options, Auto-Scroll, Mult
     const json = createSerializedSnapshotJson(state, '2', ['v_pop_1', 'v_pop_2'], () => rootGrid);
 
     const reconciled = parseAndReconcileSnapshot(json, {
-      storageVersion: '2',
-      requireVersionMatch: true,
       baseViews: {
         v_main: { id: 'v_main', title: 'Main' },
         v_pop_1: { id: 'v_pop_1', title: 'Pop 1' },

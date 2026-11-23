@@ -22,9 +22,9 @@ defineProps<RedDokiaViewRenderProps>();
       </button>
       <button
         type="button"
-        @click="controller.moveActiveViewToAdjacentGroup('right')"
+        @click="controller.floatView(viewId)"
       >
-        Move Tab Right →
+        Float Tab
       </button>
     </div>
   </div>

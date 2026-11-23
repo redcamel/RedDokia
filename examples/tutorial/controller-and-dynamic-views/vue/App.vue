@@ -35,18 +35,6 @@ function spawnFromToolbar() {
         background: var(--rd-group-header-bg);
       "
     >
-      <button type="button" @click="dockRef?.focusAdjacentGroup('left')">
-        ← Focus Left
-      </button>
-      <button type="button" @click="dockRef?.focusAdjacentGroup('right')">
-        Focus Right →
-      </button>
-      <button type="button" @click="dockRef?.splitActiveGroup('horizontal')">
-        Split Right
-      </button>
-      <button type="button" @click="dockRef?.moveActiveViewToAdjacentGroup('right')">
-        Move Tab ⇥
-      </button>
       <button type="button" @click="dockRef?.toggleMaximizeGroup()">
         Zen Maximize
       </button>

@@ -2,7 +2,7 @@
   import type { RedDokiaViewRenderProps } from 'reddokia';
 
   let { viewId, viewSpec, controller }: RedDokiaViewRenderProps = $props();
-  const isPreview = $derived(Boolean(viewSpec?.preview));
+  const isPreview = $derived(false);
 </script>
 
 <div style="padding: 20px">
@@ -22,9 +22,7 @@
     {#if isPreview}
       <button
         type="button"
-        onclick={() => controller.promotePreviewView(viewId)}
       >
-        Promote Preview Tab (promotePreviewView)
       </button>
     {/if}
     <button

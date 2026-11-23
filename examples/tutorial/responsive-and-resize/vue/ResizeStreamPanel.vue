@@ -57,10 +57,10 @@ onUnmounted(() => {
       </li>
     </ul>
     <div style="display: flex; gap: 8px; flex-wrap: wrap">
-      <button type="button" @click="controller.toggleLeftColumn()">
+      <button type="button" @click="controller.toggleSidePanel('left')">
         Toggle Left Sidebar
       </button>
-      <button type="button" @click="controller.toggleRightColumn()">
+      <button type="button" @click="controller.toggleSidePanel('right')">
         Toggle Right Sidebar
       </button>
     </div>

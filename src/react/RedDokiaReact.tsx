@@ -169,7 +169,6 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         locale,
         localeStrings,
         storageKey,
-        responsiveCollapse,
         className,
         style,
       } = p;
@@ -181,7 +180,6 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         locale,
         localeStrings,
         storageKey,
-        responsiveCollapse,
         className,
         style,
         onReady: (ctrl) => {
@@ -274,7 +272,6 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
       props.customTheme,
       props.locale,
       props.localeStrings,
-      props.responsiveCollapse,
       props.className,
       props.style,
     ]);
