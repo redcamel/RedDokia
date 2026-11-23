@@ -278,6 +278,20 @@ export class RedDokiaStore {
   #mruViewIds: string[] = [];
   #everMountedViewIds: Set<string> = new Set();
   #dynamicRegisteredSpecs: Map<string, RedDokiaViewSchema> = new Map();
+  #dynamicSpecsVersion = 0;
+  #cachedViewsKeyViews: RedDokiaProps['views'] | undefined = undefined;
+  #cachedViewsKeyVersion = -1;
+  #cachedViewsKeyRuntime: Record<string, RedDokiaViewMetadataPatch> | undefined =
+    undefined;
+  #cachedViewsMap: Map<string, RedDokiaViewSchema> | null = null;
+  #cachedViewsRecord: Record<string, RedDokiaViewSchema> | null = null;
+  #cachedThemeKeyId: string | null = null;
+  #cachedThemeKeyCustom: Partial<RedDokiaTheme> | undefined = undefined;
+  #cachedActiveTheme: RedDokiaTheme | null = null;
+  #cachedLocaleKeyCode: RedDokiaLocale | null = null;
+  #cachedLocaleKeyOverrides: Partial<RedDokiaLocaleStrings> | undefined =
+    undefined;
+  #cachedLocaleStrings: RedDokiaLocaleStrings | null = null;
   #localeOverride: RedDokiaLocale | null = null;
   #activeLayoutSchema: RedDokiaLayoutSchema | null = null;
   #containerSize: { width: number; height: number } = {
@@ -678,23 +692,53 @@ export class RedDokiaStore {
   }
 
   public getLocaleStrings(): RedDokiaLocaleStrings {
-    return resolveRedDokiaLocale(
-      this.getActiveLocale(),
-      this.#options.localeStrings
-    );
+    const locale = this.getActiveLocale();
+    const overrides = this.#options.localeStrings;
+    if (
+      this.#cachedLocaleStrings &&
+      this.#cachedLocaleKeyCode === locale &&
+      this.#cachedLocaleKeyOverrides === overrides
+    ) {
+      return this.#cachedLocaleStrings;
+    }
+    const resolved = resolveRedDokiaLocale(locale, overrides);
+    this.#cachedLocaleKeyCode = locale;
+    this.#cachedLocaleKeyOverrides = overrides;
+    this.#cachedLocaleStrings = resolved;
+    return resolved;
   }
 
   public getActiveTheme(): RedDokiaTheme {
     const { themeId } = this.#layoutState;
     const { customTheme } = this.#options;
-    const base = REDDOKIA_THEMES[themeId] || REDDOKIA_THEMES.dark;
-    if (customTheme) {
-      return { ...base, ...customTheme };
+    if (
+      this.#cachedActiveTheme &&
+      this.#cachedThemeKeyId === themeId &&
+      this.#cachedThemeKeyCustom === customTheme
+    ) {
+      return this.#cachedActiveTheme;
     }
-    return base;
+    const base = REDDOKIA_THEMES[themeId] || REDDOKIA_THEMES.dark;
+    const resolved = customTheme ? { ...base, ...customTheme } : base;
+    this.#cachedThemeKeyId = themeId;
+    this.#cachedThemeKeyCustom = customTheme;
+    this.#cachedActiveTheme = resolved;
+    return resolved;
   }
 
   public getViewsMap(): Map<string, RedDokiaViewSchema> {
+    const optViews = this.#options.views;
+    const dynVer = this.#dynamicSpecsVersion;
+    const runtimeViews = this.#layoutState.runtimeViews;
+    if (
+      this.#cachedViewsMap &&
+      this.#cachedViewsKeyViews === optViews &&
+      this.#cachedViewsKeyVersion === dynVer &&
+      this.#cachedViewsKeyRuntime === runtimeViews
+    ) {
+      return this.#cachedViewsMap;
+    }
+
     const map = new Map<string, RedDokiaViewSchema>();
     const list = this.#getNormalizedViewsList();
     for (let i = 0; i < list.length; i++) {
@@ -705,43 +749,58 @@ export class RedDokiaStore {
       const existing = map.get(id);
       map.set(id, existing ? { ...existing, ...spec } : spec);
     }
-    const runtimePatchMap = this.#layoutState.runtimeViews || {};
-    for (const [id, patch] of Object.entries(runtimePatchMap)) {
-      const base =
-        map.get(id) ||
-        (patch.templateId ? map.get(patch.templateId) : undefined);
-      const cleanPatch: Record<string, unknown> = {};
-      for (const [k, val] of Object.entries(patch)) {
-        if (val !== undefined) {
-          cleanPatch[k] = val;
+    if (runtimeViews) {
+      for (const id in runtimeViews) {
+        const patch = runtimeViews[id];
+        if (!patch) continue;
+        const base =
+          map.get(id) ||
+          (patch.templateId ? map.get(patch.templateId) : undefined);
+        const cleanPatch: Record<string, unknown> = {};
+        for (const k in patch) {
+          const val = (patch as Record<string, unknown>)[k];
+          if (val !== undefined) {
+            cleanPatch[k] = val;
+          }
+        }
+        if (base) {
+          map.set(id, {
+            ...base,
+            ...(cleanPatch as Partial<RedDokiaViewSchema>),
+            id,
+            params:
+              patch.params !== undefined
+                ? { ...(base.params || {}), ...patch.params }
+                : base.params,
+          });
+        } else {
+          map.set(id, {
+            id,
+            title: patch.title || id,
+            ...(cleanPatch as Partial<RedDokiaViewSchema>),
+          });
         }
       }
-      if (base) {
-        map.set(id, {
-          ...base,
-          ...(cleanPatch as Partial<RedDokiaViewSchema>),
-          id,
-          params:
-            patch.params !== undefined
-              ? { ...(base.params || {}), ...patch.params }
-              : base.params,
-        });
-      } else {
-        map.set(id, {
-          id,
-          title: patch.title || id,
-          ...(cleanPatch as Partial<RedDokiaViewSchema>),
-        });
-      }
     }
+
+    this.#cachedViewsKeyViews = optViews;
+    this.#cachedViewsKeyVersion = dynVer;
+    this.#cachedViewsKeyRuntime = runtimeViews;
+    this.#cachedViewsMap = map;
+    this.#cachedViewsRecord = null;
     return map;
   }
 
   public getViewsRecord(): Record<string, RedDokiaViewSchema> {
+    const map = this.getViewsMap();
+    if (this.#cachedViewsRecord) {
+      return this.#cachedViewsRecord;
+    }
     const out: Record<string, RedDokiaViewSchema> = {};
-    for (const [k, v] of this.getViewsMap().entries()) {
+    for (const [k, v] of map) {
       out[k] = v;
     }
+    this.#cachedViewsRecord = out;
     return out;
   }
 
@@ -891,7 +950,9 @@ export class RedDokiaStore {
       nextFloating,
       baseViews,
       (evictedId) => {
-        this.#dynamicRegisteredSpecs.delete(evictedId);
+        if (this.#dynamicRegisteredSpecs.delete(evictedId)) {
+          this.#dynamicSpecsVersion++;
+        }
         this.#everMountedViewIds.delete(evictedId);
       },
       popoutIds
@@ -919,7 +980,9 @@ export class RedDokiaStore {
     }
     for (const dynId of Array.from(this.#dynamicRegisteredSpecs.keys())) {
       if (!baseViews[dynId] && !mountedIds.has(dynId) && this.#everMountedViewIds.has(dynId)) {
-        this.#dynamicRegisteredSpecs.delete(dynId);
+        if (this.#dynamicRegisteredSpecs.delete(dynId)) {
+          this.#dynamicSpecsVersion++;
+        }
         this.#everMountedViewIds.delete(dynId);
       }
     }
@@ -1435,11 +1498,16 @@ export class RedDokiaStore {
     if (!grp || grp.locked || grp.views.length === 0) return;
     const viewsToMove = [...grp.views];
 
-    for (let i = 0; i < viewsToMove.length; i++) {
-      const vid = viewsToMove[i];
-      this.setPopoutWindows((prev) =>
-        removeViewFromPopoutWindows(prev, vid, this.mruViewIds)
-      );
+    if (this.#popoutWindows.length > 0) {
+      let nextPopouts = this.#popoutWindows;
+      for (let i = 0; i < viewsToMove.length; i++) {
+        nextPopouts = removeViewFromPopoutWindows(
+          nextPopouts,
+          viewsToMove[i],
+          this.mruViewIds
+        );
+      }
+      this.#popoutWindows = nextPopouts;
     }
 
     this.setLayoutState((prev) => {
@@ -1850,7 +1918,7 @@ export class RedDokiaStore {
           if (existingFl && !targetGroupId) {
             const updatedFloats = floats.map((fg) =>
               fg.id === existingFl.id
-                ? { ...fg, activeViewId: viewId, collapsed: false }
+                ? { ...fg, activeViewId: viewId }
                 : fg
             );
             return {
@@ -1945,6 +2013,7 @@ export class RedDokiaStore {
           params,
         } = spec;
         this.#dynamicRegisteredSpecs.set(id, spec);
+        this.#dynamicSpecsVersion++;
         if (options?.open) {
           this.controller.openView(id, {
             targetGroupId: options.targetGroupId,

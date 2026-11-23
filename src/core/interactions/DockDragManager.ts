@@ -14,12 +14,16 @@ import type {
   DockHitTarget,
   EdgeSlot,
   RedDokiaExternalDragOptions,
+  SolvedGeometry,
 } from '../types';
 import {
   findGroupByIdInTree,
   type RedDokiaStore,
 } from '../RedDokiaStore';
-import { normalizeFloatingZOrders } from './floatingUtils';
+import {
+  normalizeFloatingZOrders,
+  removeViewFromFloatingGroups,
+} from './floatingUtils';
 
 export interface ActiveDragSessionState {
   mode: 'tab' | 'edge-item';
@@ -45,9 +49,17 @@ export class DockDragManager {
   #store: RedDokiaStore;
   #getRootElement: () => HTMLElement | null;
   #getGridElement: () => HTMLElement | null;
-  #onDragSessionChange: () => void;
+  #onDragSessionChange: (geometry?: SolvedGeometry) => void;
 
   #dragSession: ActiveDragSessionState | null = null;
+  #pointerSessionBuffer: ActiveDragSessionState = {
+    mode: 'tab',
+    viewId: '',
+    sourceGroupId: '',
+    cursorX: 0,
+    cursorY: 0,
+    hitTarget: null,
+  };
   #nativeSessionBuffer: ActiveDragSessionState = {
     mode: 'tab',
     viewId: '',
@@ -86,7 +98,7 @@ export class DockDragManager {
     store: RedDokiaStore,
     getRootElement: () => HTMLElement | null,
     getGridElement: () => HTMLElement | null,
-    onDragSessionChange: () => void
+    onDragSessionChange: (geometry?: SolvedGeometry) => void
   ) {
     this.#store = store;
     this.#getRootElement = getRootElement;
@@ -222,7 +234,7 @@ export class DockDragManager {
     buf.pinHorizontal = false;
     buf.pinSpan = undefined;
     this.#dragSession = buf;
-    this.#onDragSessionChange();
+    this.#onDragSessionChange(geometry);
   }
 
   public handleNativeDragLeave(ev: DragEvent): void {
@@ -539,20 +551,21 @@ export class DockDragManager {
       }
     }
 
-    this.#dragSession = {
-      mode: this.#mode,
-      viewId: this.#viewId,
-      sourceGroupId: this.#sourceGroupId,
-      ghostTitle: this.#externalDragOptions?.title,
-      cursorX: this.#curX,
-      cursorY: this.#curY,
-      hitTarget,
-      pinLeft,
-      pinTop,
-      pinHorizontal,
-      pinSpan,
-    };
-    this.#onDragSessionChange();
+    const buf = this.#pointerSessionBuffer;
+    buf.mode = this.#mode;
+    buf.viewId = this.#viewId;
+    buf.sourceGroupId = this.#sourceGroupId;
+    buf.ghostTitle = this.#externalDragOptions?.title;
+    buf.hideGhost = false;
+    buf.cursorX = this.#curX;
+    buf.cursorY = this.#curY;
+    buf.hitTarget = hitTarget;
+    buf.pinLeft = pinLeft;
+    buf.pinTop = pinTop;
+    buf.pinHorizontal = pinHorizontal;
+    buf.pinSpan = pinSpan;
+    this.#dragSession = buf;
+    this.#onDragSessionChange(geometry);
   }
 
   #finishDrag(cancelled: boolean): void {
@@ -610,20 +623,10 @@ export class DockDragManager {
     // Tab or EdgeBar item drag commit
     if (kind === 'edge-slot' && edgeSlot) {
       this.#store.setLayoutState((prev) => {
-        const nextFloats = (prev.floatingGroups || [])
-          .map((fg) =>
-            fg.views.includes(viewId)
-              ? {
-                  ...fg,
-                  views: fg.views.filter((v) => v !== viewId),
-                  activeViewId:
-                    fg.activeViewId === viewId
-                      ? fg.views.find((v) => v !== viewId) || null
-                      : fg.activeViewId,
-                }
-              : fg
-          )
-          .filter((fg) => fg.views.length > 0);
+        const nextFloats = removeViewFromFloatingGroups(
+          prev.floatingGroups,
+          viewId
+        );
         const docked = dockViewToEdgeSlotInTree(
           prev.rootGrid,
           viewId,
@@ -642,20 +645,10 @@ export class DockDragManager {
       const rootZone = hitZone as 'left' | 'right' | 'top' | 'bottom';
       const spec = this.#store.getViewsMap().get(viewId);
       this.#store.setLayoutState((prev) => {
-        const nextFloats = (prev.floatingGroups || [])
-          .map((fg) =>
-            fg.views.includes(viewId)
-              ? {
-                  ...fg,
-                  views: fg.views.filter((v) => v !== viewId),
-                  activeViewId:
-                    fg.activeViewId === viewId
-                      ? fg.views.find((v) => v !== viewId) || null
-                      : fg.activeViewId,
-                }
-              : fg
-          )
-          .filter((fg) => fg.views.length > 0);
+        const nextFloats = removeViewFromFloatingGroups(
+          prev.floatingGroups,
+          viewId
+        );
         const docked = dockViewToRootEdgeInTree(
           prev.rootGrid,
           viewId,
@@ -742,20 +735,10 @@ export class DockDragManager {
         } else {
           const spec = this.#store.getViewsMap().get(viewId);
           this.#store.setLayoutState((prev) => {
-            const nextFloats = (prev.floatingGroups || [])
-              .map((fg) =>
-                fg.views.includes(viewId)
-                  ? {
-                      ...fg,
-                      views: fg.views.filter((v) => v !== viewId),
-                      activeViewId:
-                        fg.activeViewId === viewId
-                          ? fg.views.find((v) => v !== viewId) || null
-                          : fg.activeViewId,
-                    }
-                  : fg
-              )
-              .filter((fg) => fg.views.length > 0);
+            const nextFloats = removeViewFromFloatingGroups(
+              prev.floatingGroups,
+              viewId
+            );
 
             if (kind === 'tab-bar' || zone === 'center') {
               const reordered = reorderGroupViewInTree(

@@ -47,4 +47,42 @@ describe('Production edge-case hardening (SPEC_175)', () => {
     store.setContainerSize(1200, 800);
     expect(store.layoutState.floatingGroups).toBe(prevRef);
   });
+
+  it('memoizes getViewsMap, getViewsRecord, getActiveTheme, and getLocaleStrings until state changes', () => {
+    const store = new RedDokiaStore({
+      views: VIEWS,
+      layout: { contents: ['v1', 'v2'] },
+    });
+
+    const map1 = store.getViewsMap();
+    const map2 = store.getViewsMap();
+    const rec1 = store.getViewsRecord();
+    const rec2 = store.getViewsRecord();
+    const theme1 = store.getActiveTheme();
+    const theme2 = store.getActiveTheme();
+    const locale1 = store.getLocaleStrings();
+    const locale2 = store.getLocaleStrings();
+
+    expect(map2).toBe(map1);
+    expect(rec2).toBe(rec1);
+    expect(theme2).toBe(theme1);
+    expect(locale2).toBe(locale1);
+
+    // Invalidates views cache on updateView / registerView
+    store.controller.updateView('v1', { title: 'Updated V1' });
+    const map3 = store.getViewsMap();
+    expect(map3).not.toBe(map1);
+    expect(map3.get('v1')?.title).toBe('Updated V1');
+
+    store.controller.registerView({ id: 'v3', title: 'Dynamic V3' });
+    const map4 = store.getViewsMap();
+    expect(map4).not.toBe(map3);
+    expect(map4.get('v3')?.title).toBe('Dynamic V3');
+
+    // Invalidates theme & locale caches on change
+    store.controller.setTheme('light');
+    expect(store.getActiveTheme()).not.toBe(theme1);
+    store.controller.setLocale('ko');
+    expect(store.getLocaleStrings()).not.toBe(locale1);
+  });
 });

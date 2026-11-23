@@ -829,7 +829,8 @@ export function getEffectiveMinSize(
 export function getEffectiveMaxSize(
   node: LayoutNode,
   parentOrientation: 'horizontal' | 'vertical',
-  viewsMap?: Record<string, RedDokiaViewSchema>
+  viewsMap?: Record<string, RedDokiaViewSchema>,
+  precomputedMinFloor?: number
 ): number {
   const c = node.constraints;
   let explicitMax =
@@ -850,11 +851,10 @@ export function getEffectiveMaxSize(
     }
   }
 
-  const minFloor = getEffectiveMinSize(
-    node,
-    parentOrientation,
-    viewsMap
-  );
+  const minFloor =
+    precomputedMinFloor !== undefined
+      ? precomputedMinFloor
+      : getEffectiveMinSize(node, parentOrientation, viewsMap);
   return explicitMax < minFloor ? minFloor : explicitMax;
 }
 

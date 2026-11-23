@@ -86,20 +86,57 @@ export function removeViewFromPopoutWindows(
   return changed ? next : prev;
 }
 
-function treeContainsView(node: LayoutNode, viewId: string): boolean {
+/**
+ * Removes a single view from all floating groups, dropping any group that becomes empty.
+ * Returns the original array reference when the view is not present (zero allocation on no-op).
+ *
+ * @ko 모든 플로팅 그룹에서 지정한 뷰를 제거하고 빈 그룹은 정리합니다. 해당 뷰가 없으면 원본 배열 참조를 그대로 반환합니다.
+ */
+export function removeViewFromFloatingGroups(
+  floatingGroups: RedDokiaFloatingGroup[] | undefined,
+  viewId: string
+): RedDokiaFloatingGroup[] {
+  if (!floatingGroups || floatingGroups.length === 0) {
+    return floatingGroups || [];
+  }
+  let changed = false;
+  const next: RedDokiaFloatingGroup[] = [];
+  for (let i = 0; i < floatingGroups.length; i++) {
+    const fg = floatingGroups[i];
+    const idx = fg.views.indexOf(viewId);
+    if (idx === -1) {
+      next.push(fg);
+      continue;
+    }
+    changed = true;
+    const remaining = fg.views.filter((v) => v !== viewId);
+    if (remaining.length === 0) continue;
+    next.push({
+      ...fg,
+      views: remaining,
+      activeViewId:
+        fg.activeViewId === viewId ? remaining[0] || null : fg.activeViewId,
+    });
+  }
+  return changed ? next : floatingGroups;
+}
+
+function collectMainViewIds(node: LayoutNode, out: Set<string>): void {
   if (node.type === 'group') {
-    return node.views.includes(viewId);
+    for (let i = 0; i < node.views.length; i++) {
+      out.add(node.views[i]);
+    }
+    return;
   }
   for (let i = 0; i < node.children.length; i++) {
-    if (treeContainsView(node.children[i], viewId)) return true;
+    collectMainViewIds(node.children[i], out);
   }
-  return false;
 }
 
 /**
  * Reconciles active pop-out windows against a newly applied layout state so views now present in the grid or floating windows are automatically removed from pop-outs.
  *
- * @ko 새 레이아웃 상태(프리셋 전환, Undo/Redo, JSON 복원 등)에서 그리드나 플로팅 창에 배치된 뷰를 팝아웃 목록에서 자동 정리합니다.
+ * @ko 새 레이아웃 상태(프리셋 전환, JSON 복원 등)에서 그리드나 플로팅 창에 배치된 뷰를 팝아웃 목록에서 단일 패스로 자동 정리합니다.
  */
 export function reconcilePopoutWindowsWithLayout(
   prev: RedDokiaPopoutWindow[],
@@ -109,28 +146,25 @@ export function reconcilePopoutWindowsWithLayout(
   if (prev.length === 0) return prev;
 
   const { rootGrid, floatingGroups = [] } = layoutState;
+  const mainViewIds = new Set<string>();
+  collectMainViewIds(rootGrid, mainViewIds);
+  for (let i = 0; i < floatingGroups.length; i++) {
+    const fgViews = floatingGroups[i].views;
+    for (let j = 0; j < fgViews.length; j++) {
+      mainViewIds.add(fgViews[j]);
+    }
+  }
 
-  const occupiedInMain = new Set<string>();
-
+  let next = prev;
   for (let i = 0; i < prev.length; i++) {
     const { views, viewId } = prev[i];
     const list = views && views.length > 0 ? views : [viewId];
     for (let j = 0; j < list.length; j++) {
       const vid = list[j];
-      if (treeContainsView(rootGrid, vid)) {
-        occupiedInMain.add(vid);
-        continue;
-      }
-      if (floatingGroups.some((fg) => fg.views.includes(vid))) {
-        occupiedInMain.add(vid);
+      if (mainViewIds.has(vid)) {
+        next = removeViewFromPopoutWindows(next, vid, mruViewIds);
       }
     }
-  }
-
-  if (occupiedInMain.size === 0) return prev;
-  let next = prev;
-  for (const vid of occupiedInMain) {
-    next = removeViewFromPopoutWindows(next, vid, mruViewIds);
   }
   return next;
 }

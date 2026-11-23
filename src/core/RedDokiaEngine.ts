@@ -1,8 +1,10 @@
 import type {
   RedDokiaController,
   RedDokiaInstance,
+  RedDokiaPopoutWindow,
   RedDokiaProps,
   RedDokiaStatusBarSchema,
+  RedDokiaTheme,
   RedDokiaTopBarSchema,
   RedDokiaViewLifecycle,
   RedDokiaViewMountHandler,
@@ -116,6 +118,10 @@ export class RedDokia implements RedDokiaInstance {
   #viewRenderContexts: Map<string, RedDokiaViewRenderProps> = new Map();
   #mountedVanillaViews: Map<string, MountedVanillaViewEntry> = new Map();
   #prevViewSizes: Map<string, string> = new Map();
+  #activePlacedIds: Set<string> = new Set();
+  #popoutViewLookup: Map<string, RedDokiaPopoutWindow> = new Map();
+  #lastAppliedTheme: RedDokiaTheme | null = null;
+  #lastAppliedStyle: unknown = undefined;
 
   #resizeObserver: ResizeObserver | null = null;
   #unsubscribeStore: () => void;
@@ -204,9 +210,9 @@ export class RedDokia implements RedDokiaInstance {
       this.#store,
       () => this.#rootElement,
       () => this.#gridElement,
-      () => {
+      (solvedGeom) => {
         if (!this.#destroyed) {
-          const geom = this.#store.solveGeometry();
+          const geom = solvedGeom ?? this.#store.solveGeometry();
           this.#dockOverlaysDom.sync(geom, this.#dragManager.dragSession);
         }
       }
@@ -465,11 +471,17 @@ export class RedDokia implements RedDokiaInstance {
     if (this.#destroyed) return;
 
     const theme = this.#store.getActiveTheme();
-    applyThemeCssVars(
-      this.#rootElement,
-      theme,
-      this.#store.options.style as Record<string, unknown> | undefined
-    );
+    const inlineStyle = this.#store.options.style as
+      | Record<string, unknown>
+      | undefined;
+    if (
+      theme !== this.#lastAppliedTheme ||
+      inlineStyle !== this.#lastAppliedStyle
+    ) {
+      applyThemeCssVars(this.#rootElement, theme, inlineStyle);
+      this.#lastAppliedTheme = theme;
+      this.#lastAppliedStyle = inlineStyle;
+    }
 
     // 1. Sync TopBar
     this.#topBarDom.sync(
@@ -478,8 +490,9 @@ export class RedDokia implements RedDokiaInstance {
     );
 
     // 2. Sync Left & Right EdgeBars around gridElement before solving geometry
-    this.#leftEdgeBarDom.sync(this.#gridElement);
-    this.#rightEdgeBarDom.sync(null);
+    const edgeGroups = this.#store.getEdgeGroups();
+    this.#leftEdgeBarDom.sync(this.#gridElement, edgeGroups);
+    this.#rightEdgeBarDom.sync(null, edgeGroups);
     this.#statusBarDom.sync(
       Boolean(this.#bridge?.hasRenderStatusBarRight?.()),
       Boolean(this.#bridge?.hasRenderStatusBarLeft?.())
@@ -504,7 +517,7 @@ export class RedDokia implements RedDokiaInstance {
     }
 
     // Evict and clean up any dynamically created views that were closed and removed from everMountedViewIds
-    for (const [vid, hostEl] of Array.from(this.#viewHostElements.entries())) {
+    for (const [vid, hostEl] of this.#viewHostElements) {
       if (!this.#store.everMountedViewIds.has(vid)) {
         const mountedEntry = this.#mountedVanillaViews.get(vid);
         if (mountedEntry) {
@@ -539,21 +552,34 @@ export class RedDokia implements RedDokiaInstance {
     this.#popoutWindowDom.sync();
 
     // 6. Park any inactive or hidden view hostEls in parkingFrameElement without unmounting
-    const activePlacedIds = new Set<string>();
-    for (const gRect of Object.values(geometry.groupRects)) {
+    const activePlacedIds = this.#activePlacedIds;
+    activePlacedIds.clear();
+    const groupRects = geometry.groupRects;
+    for (const gid in groupRects) {
+      const gRect = groupRects[gid];
       if (!gRect.collapsed && gRect.node.activeViewId) {
         activePlacedIds.add(gRect.node.activeViewId);
       }
     }
-    for (const { activeViewId, views } of this.#store.layoutState
-      .floatingGroups || []) {
-      const activeVid = activeViewId || views[0];
-      if (activeVid) activePlacedIds.add(activeVid);
+    const floatingGroups = this.#store.layoutState.floatingGroups;
+    if (floatingGroups) {
+      for (let i = 0; i < floatingGroups.length; i++) {
+        const fg = floatingGroups[i];
+        const activeVid = fg.activeViewId || fg.views[0];
+        if (activeVid) activePlacedIds.add(activeVid);
+      }
     }
-    for (const { views, viewId } of this.#store.popoutWindows) {
-      const list = views && views.length > 0 ? views : [viewId];
-      const activeVid = list.includes(viewId) ? viewId : list[0];
+    const popoutLookup = this.#popoutViewLookup;
+    popoutLookup.clear();
+    const popouts = this.#store.popoutWindows;
+    for (let i = 0; i < popouts.length; i++) {
+      const p = popouts[i];
+      const list = p.views && p.views.length > 0 ? p.views : [p.viewId];
+      const activeVid = list.includes(p.viewId) ? p.viewId : list[0];
       if (activeVid) activePlacedIds.add(activeVid);
+      for (let j = 0; j < list.length; j++) {
+        popoutLookup.set(list[j], p);
+      }
     }
 
     const viewsMap = this.#store.getViewsMap();
@@ -565,10 +591,7 @@ export class RedDokia implements RedDokiaInstance {
       }
 
       const vRect = geometry.viewRects[vid];
-      const popWin = this.#store.popoutWindows.find(({ views, viewId }) => {
-        const list = views && views.length > 0 ? views : [viewId];
-        return list.includes(vid);
-      });
+      const popWin = popoutLookup.size > 0 ? popoutLookup.get(vid) : undefined;
       const spec = viewsMap.get(vid);
 
       const isVisible = Boolean(
@@ -590,21 +613,25 @@ export class RedDokia implements RedDokiaInstance {
       this.#viewRenderContexts.set(vid, renderProps);
 
       // If view provides a `component(container, ctx)` callback or adapter dynamic mounter, invoke/update it
-      const mountHandler: RedDokiaViewMountHandler | undefined =
-        spec?.component && this.#bridge?.mountDynamicComponent
-          ? (container, ctx) =>
-              this.#bridge!.mountDynamicComponent!(
-                spec.component,
-                container,
-                ctx
-              )
-          : !this.#bridge && typeof spec?.component === 'function'
-            ? (spec.component as RedDokiaViewMountHandler)
+      let mountedEntry = this.#mountedVanillaViews.get(vid);
+      if (mountedEntry) {
+        if (mountedEntry.update) {
+          mountedEntry.update(renderProps);
+        }
+      } else if (spec?.component) {
+        const result = this.#bridge?.mountDynamicComponent
+          ? this.#bridge.mountDynamicComponent(
+              spec.component,
+              hostEl,
+              renderProps
+            )
+          : !this.#bridge && typeof spec.component === 'function'
+            ? (spec.component as RedDokiaViewMountHandler)(hostEl, renderProps)
             : undefined;
-      if (mountHandler) {
-        let mountedEntry = this.#mountedVanillaViews.get(vid);
-        if (!mountedEntry) {
-          const result = mountHandler(hostEl, renderProps);
+        if (
+          this.#bridge?.mountDynamicComponent ||
+          (!this.#bridge && typeof spec.component === 'function')
+        ) {
           let cleanup: (() => void) | null = null;
           let update: ((ctx: RedDokiaViewRenderProps) => void) | null = null;
           if (typeof result === 'function') {
@@ -616,25 +643,21 @@ export class RedDokia implements RedDokiaInstance {
           }
           mountedEntry = { viewId: vid, cleanup, update };
           this.#mountedVanillaViews.set(vid, mountedEntry);
-        } else if (mountedEntry.update) {
-          mountedEntry.update(renderProps);
         }
       }
     }
 
-    // 7. Sync Sashes, Overlays, Context Menu, StatusBar
+    // 7. Sync Sashes, Overlays, Context Menu
     this.#sashLayerDom.sync(geometry);
     this.#dockOverlaysDom.sync(geometry, this.#dragManager.dragSession);
     this.#contextMenuDom.sync();
-    this.#statusBarDom.sync(
-      Boolean(this.#bridge?.hasRenderStatusBarRight?.()),
-      Boolean(this.#bridge?.hasRenderStatusBarLeft?.())
-    );
 
     // 8. Emit onViewResize for visible views whose solved dimensions changed
     const onResizeCb = this.#store.options.onViewResize;
     if (onResizeCb) {
-      for (const [vid, vRect] of Object.entries(geometry.viewRects)) {
+      const viewRects = geometry.viewRects;
+      for (const vid in viewRects) {
+        const vRect = viewRects[vid];
         const { visible, groupId, top, left, width, height } = vRect;
         if (!visible) continue;
         const key = `${groupId}:${width}x${height}`;

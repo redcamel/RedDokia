@@ -1082,6 +1082,17 @@ export function isValidViewIconValue(value: unknown): boolean {
  * @returns Constructed `SVGSVGElement` / `HTMLImageElement`, or `null` if not renderable
  * @ko 내장 `RedDokiaIcons` 이름, SVG/이미지 파일 경로(`'/path/to/icon.svg'`), 또는 인라인 `<svg>...</svg>` 문자열로부터 표준 DOM 엘리먼트를 생성하여 반환합니다.
  */
+const _svgTemplateCache = new WeakMap<Document, Map<string, SVGSVGElement>>();
+
+function getDocSvgCache(doc: Document): Map<string, SVGSVGElement> {
+  let cache = _svgTemplateCache.get(doc);
+  if (!cache) {
+    cache = new Map<string, SVGSVGElement>();
+    _svgTemplateCache.set(doc, cache);
+  }
+  return cache;
+}
+
 export function createSvgIconElement(
   name: string,
   className = 'rd-view-svg-icon',
@@ -1093,55 +1104,69 @@ export function createSvgIconElement(
   const trimmed = name.trim();
   const nodes = REDDOKIA_SVG_ICONS[trimmed];
   if (nodes) {
-    const svg = targetDoc.createElementNS(SVG_NS, 'svg');
-    svg.setAttribute('xmlns', SVG_NS);
-    svg.setAttribute('width', '24');
-    svg.setAttribute('height', '24');
-    svg.setAttribute('viewBox', '0 0 24 24');
-    svg.setAttribute('fill', 'none');
-    svg.setAttribute('stroke', 'currentColor');
-    svg.setAttribute('stroke-width', '2');
-    svg.setAttribute('stroke-linecap', 'round');
-    svg.setAttribute('stroke-linejoin', 'round');
-    svg.setAttribute('aria-hidden', 'true');
+    const cache = getDocSvgCache(targetDoc);
+    let template = cache.get(trimmed);
+    if (!template) {
+      template = targetDoc.createElementNS(SVG_NS, 'svg');
+      template.setAttribute('xmlns', SVG_NS);
+      template.setAttribute('width', '24');
+      template.setAttribute('height', '24');
+      template.setAttribute('viewBox', '0 0 24 24');
+      template.setAttribute('fill', 'none');
+      template.setAttribute('stroke', 'currentColor');
+      template.setAttribute('stroke-width', '2');
+      template.setAttribute('stroke-linecap', 'round');
+      template.setAttribute('stroke-linejoin', 'round');
+      template.setAttribute('aria-hidden', 'true');
+      for (let i = 0; i < nodes.length; i++) {
+        const [tag, attrs] = nodes[i];
+        const child = targetDoc.createElementNS(SVG_NS, tag);
+        for (const attrName in attrs) {
+          child.setAttribute(attrName, attrs[attrName]);
+        }
+        template.appendChild(child);
+      }
+      cache.set(trimmed, template);
+    }
+    const svg = template.cloneNode(true) as SVGSVGElement;
     if (className) {
       svg.setAttribute('class', className);
-    }
-    for (let i = 0; i < nodes.length; i++) {
-      const [tag, attrs] = nodes[i];
-      const child = targetDoc.createElementNS(SVG_NS, tag);
-      for (const [attrName, attrVal] of Object.entries(attrs)) {
-        child.setAttribute(attrName, attrVal);
-      }
-      svg.appendChild(child);
     }
     return svg;
   }
 
   if (isInlineSvgIconString(trimmed)) {
-    const tpl = targetDoc.createElement('template');
-    tpl.innerHTML = trimmed;
-    const parsedSvg = tpl.content.querySelector('svg');
-    if (!parsedSvg) return null;
-    parsedSvg.querySelectorAll('script, foreignObject').forEach((el) => el.remove());
-    const allEls = [parsedSvg, ...Array.from(parsedSvg.querySelectorAll('*'))];
-    for (let i = 0; i < allEls.length; i++) {
-      const el = allEls[i];
-      for (const attr of Array.from(el.attributes)) {
-        if (attr.name.toLowerCase().startsWith('on')) {
-          el.removeAttribute(attr.name);
+    const cache = getDocSvgCache(targetDoc);
+    const cacheKey = `inline:${trimmed}`;
+    let template = cache.get(cacheKey);
+    if (!template) {
+      const tpl = targetDoc.createElement('template');
+      tpl.innerHTML = trimmed;
+      const parsedSvg = tpl.content.querySelector('svg');
+      if (!parsedSvg) return null;
+      parsedSvg.querySelectorAll('script, foreignObject').forEach((el) => el.remove());
+      const allEls = [parsedSvg, ...Array.from(parsedSvg.querySelectorAll('*'))];
+      for (let i = 0; i < allEls.length; i++) {
+        const el = allEls[i];
+        for (const attr of Array.from(el.attributes)) {
+          if (attr.name.toLowerCase().startsWith('on')) {
+            el.removeAttribute(attr.name);
+          }
         }
       }
+      parsedSvg.setAttribute('aria-hidden', 'true');
+      cache.set(cacheKey, parsedSvg);
+      template = parsedSvg;
     }
-    parsedSvg.setAttribute('aria-hidden', 'true');
+    const svg = template.cloneNode(true) as SVGSVGElement;
     if (className) {
-      const prevClass = parsedSvg.getAttribute('class');
-      parsedSvg.setAttribute(
+      const prevClass = svg.getAttribute('class');
+      svg.setAttribute(
         'class',
         prevClass ? `${prevClass} ${className}` : className
       );
     }
-    return parsedSvg;
+    return svg;
   }
 
   if (isImageUrlIconString(trimmed)) {

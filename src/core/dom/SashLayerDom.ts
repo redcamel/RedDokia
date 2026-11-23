@@ -17,6 +17,7 @@ export class SashLayerDom {
 
   #sashElements: Map<string, HTMLDivElement> = new Map();
   #latestSashes: Map<string, SashGeometry> = new Map();
+  #activeSashIds: Set<string> = new Set();
   #latestGeometry: SolvedGeometry | null = null;
 
   constructor(
@@ -46,7 +47,8 @@ export class SashLayerDom {
     const { sashes } = geometry;
 
     // 1. Sync 1D Sashes
-    const activeSashIds = new Set<string>();
+    const activeSashIds = this.#activeSashIds;
+    activeSashIds.clear();
     this.#latestSashes.clear();
 
     for (let i = 0; i < sashes.length; i++) {
@@ -60,6 +62,7 @@ export class SashLayerDom {
         el = document.createElement('div');
         el.setAttribute('role', 'separator');
         el.setAttribute('data-sash-id', sashId);
+        el.style.position = 'absolute';
 
         const lineEl = document.createElement('div');
         lineEl.className = 'rd-sash__line';
@@ -91,15 +94,24 @@ export class SashLayerDom {
       }
 
       const isHoriz = orientation === 'horizontal';
-      el.setAttribute('aria-orientation', orientation);
-      el.setAttribute('aria-label', `Resize ${beforeId} and ${afterId}`);
-      el.className = `rd-sash ${isHoriz ? 'rd-sash--horiz' : 'rd-sash--vert'}`;
-      el.style.position = 'absolute';
+      const nextClass = `rd-sash ${isHoriz ? 'rd-sash--horiz' : 'rd-sash--vert'}`;
+      if (el.className !== nextClass) {
+        el.className = nextClass;
+      }
+      if (el.getAttribute('aria-orientation') !== orientation) {
+        el.setAttribute('aria-orientation', orientation);
+      }
+      const nextAriaLabel = `Resize ${beforeId} and ${afterId}`;
+      if (el.getAttribute('aria-label') !== nextAriaLabel) {
+        el.setAttribute('aria-label', nextAriaLabel);
+      }
+      if (el.title !== sashResizeTooltip) {
+        el.title = sashResizeTooltip;
+      }
       el.style.left = `${rect.left}px`;
       el.style.top = `${rect.top}px`;
       el.style.width = `${rect.width}px`;
       el.style.height = `${rect.height}px`;
-      el.title = sashResizeTooltip;
     }
 
     for (const [id, el] of this.#sashElements.entries()) {

@@ -51,6 +51,9 @@ export class FloatingLayerDom {
   #customIconBridge?: CustomIconBridge;
 
   #windowEntries: Map<string, FloatingDomEntry> = new Map();
+  #activeIdsBuf: Set<string> = new Set();
+  #activeTabIdsBuf: Set<string> = new Set();
+  #pendingScrollCheckLists: HTMLElement[] = [];
   #iconCleanups: Array<() => void> = [];
 
   constructor(
@@ -72,7 +75,9 @@ export class FloatingLayerDom {
   public sync(): void {
     this.#clearIconCleanups();
     const floatingGroups = this.#store.layoutState.floatingGroups || [];
-    const activeIds = new Set<string>();
+    const activeIds = this.#activeIdsBuf;
+    activeIds.clear();
+    this.#pendingScrollCheckLists.length = 0;
 
     for (let i = 0; i < floatingGroups.length; i++) {
       const win = floatingGroups[i];
@@ -80,12 +85,17 @@ export class FloatingLayerDom {
       this.#syncSingleWindow(win);
     }
 
-    for (const [id, entry] of this.#windowEntries.entries()) {
+    for (const [id, entry] of this.#windowEntries) {
       if (!activeIds.has(id)) {
         entry.winEl.remove();
         this.#windowEntries.delete(id);
       }
     }
+
+    for (let i = 0; i < this.#pendingScrollCheckLists.length; i++) {
+      syncTabListScrollIndicators(this.#pendingScrollCheckLists[i]);
+    }
+    this.#pendingScrollCheckLists.length = 0;
   }
 
   #syncSingleWindow(win: RedDokiaFloatingGroup): void {
@@ -218,7 +228,8 @@ export class FloatingLayerDom {
     };
 
     let newlyActivatedTabEl: HTMLElement | null = null;
-    const activeTabIdsInWin = new Set<string>();
+    const activeTabIdsInWin = this.#activeTabIdsBuf;
+    activeTabIdsInWin.clear();
     for (let idx = 0; idx < views.length; idx++) {
       const vid = views[idx];
       const spec = viewsMap.get(vid);
@@ -423,9 +434,9 @@ export class FloatingLayerDom {
       entry.lastActiveViewId = activeVid;
       scrollActiveTabIntoView(newlyActivatedTabEl);
     }
-    syncTabListScrollIndicators(tabListEl);
+    this.#pendingScrollCheckLists.push(tabListEl);
 
-    // Header actions: Pop-out, Collapse (Roll-up), Close
+    // Header actions: Pop-out, Redock, Close
     actionsEl.innerHTML = '';
 
     // 1. Pop-out button

@@ -1,4 +1,4 @@
-import type { EdgeSlot, GroupNode } from '../types';
+import type { EdgeGroupsScanResult, EdgeSlot, GroupNode } from '../types';
 import type { RedDokiaStore } from '../RedDokiaStore';
 import type { DockDragManager } from '../interactions/DockDragManager';
 import { type CustomIconBridge, renderIconIntoDom } from './domUtils';
@@ -16,6 +16,7 @@ export class EdgeBarDom {
   #customIconBridge?: CustomIconBridge;
   #asideEl: HTMLElement | null = null;
   #iconCleanups: Array<() => void> = [];
+  #lastSignature = '';
 
   constructor(
     side: 'left' | 'right',
@@ -31,8 +32,10 @@ export class EdgeBarDom {
     this.#dragManager = dragManager;
   }
 
-  public sync(anchorBefore?: Node | null): void {
-    this.#clearIconCleanups();
+  public sync(
+    anchorBefore?: Node | null,
+    precomputedEdgeGroups?: EdgeGroupsScanResult
+  ): void {
     const isLeft = this.#side === 'left';
     const { edgeBars } = this.#store.layoutState;
     const showSide = isLeft ? edgeBars.left : edgeBars.right;
@@ -44,7 +47,7 @@ export class EdgeBarDom {
       rightBottomEdgeBar,
       bottomLeftEdgeBar,
       bottomRightEdgeBar,
-    } = this.#store.getEdgeGroups();
+    } = precomputedEdgeGroups ?? this.#store.getEdgeGroups();
     const topSlot: EdgeSlot = isLeft ? 'left-top' : 'right-top';
     const bottomSlot: EdgeSlot = isLeft ? 'left-bottom' : 'right-bottom';
     const cornerSlot: EdgeSlot = isLeft ? 'bottom-left' : 'bottom-right';
@@ -72,11 +75,27 @@ export class EdgeBarDom {
 
     if (!hasTopViews && !hasBottomViews && !hasCornerViews) {
       if (this.#asideEl) {
+        this.#clearIconCleanups();
         this.#asideEl.remove();
         this.#asideEl = null;
       }
+      this.#lastSignature = '';
       return;
     }
+
+    const viewsMap = this.#store.getViewsMap();
+    const sig = this.#buildSignature(
+      showSide,
+      topGroup,
+      bottomGroup,
+      cornerGroup,
+      viewsMap
+    );
+    if (this.#asideEl && sig === this.#lastSignature && !this.#customIconBridge) {
+      return;
+    }
+    this.#lastSignature = sig;
+    this.#clearIconCleanups();
 
     if (!this.#asideEl) {
       this.#asideEl = document.createElement('aside');
@@ -104,6 +123,28 @@ export class EdgeBarDom {
     this.#asideEl.appendChild(
       this.#renderSlotBucket(cornerSlot, cornerGroup, 'corner')
     );
+  }
+
+  #buildSignature(
+    showSide: boolean,
+    topGroup: GroupNode | null,
+    bottomGroup: GroupNode | null,
+    cornerGroup: GroupNode | null,
+    viewsMap: Map<string, { title?: string; icon?: unknown; dirty?: boolean; badge?: string | number }>
+  ): string {
+    const part = (g: GroupNode | null): string => {
+      if (!g || g.views.length === 0) return '-';
+      let s = `${g.id}:${g.collapsed ? 1 : 0}:${g.activeViewId || ''}:`;
+      for (let i = 0; i < g.views.length; i++) {
+        const vid = g.views[i];
+        const spec = viewsMap.get(vid);
+        const iconKey =
+          typeof spec?.icon === 'string' ? spec.icon : spec?.icon ? '#' : '';
+        s += `${vid},${spec?.title || ''},${iconKey},${spec?.dirty ? 1 : 0},${spec?.badge ?? ''};`;
+      }
+      return s;
+    };
+    return `${showSide ? 1 : 0}|${part(topGroup)}|${part(bottomGroup)}|${part(cornerGroup)}`;
   }
 
   #renderSlotBucket(

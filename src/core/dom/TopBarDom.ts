@@ -227,8 +227,6 @@ export class TopBarDom {
     }
 
     if (this.#rightClusterEl) {
-      this.#rightClusterEl.innerHTML = '';
-
       const directRenderRight = !hasCustomRightSlot ? renderRight : undefined;
 
       if (hasCustomRightSlot || directRenderRight) {
@@ -237,6 +235,7 @@ export class TopBarDom {
           this.#mountedRenderRightRef !== directRenderRight
         ) {
           this.#teardownCustomRightSlot();
+          this.#customRightSlotEl?.remove();
           this.#customRightSlotEl = document.createElement('div');
           this.#customRightSlotEl.className = 'rd-topbar__right';
           this.#mountedRenderRightRef = directRenderRight;
@@ -278,9 +277,12 @@ export class TopBarDom {
               : controller
           );
         }
-        this.#rightClusterEl.appendChild(this.#customRightSlotEl);
+        if (this.#customRightSlotEl.parentElement !== this.#rightClusterEl) {
+          this.#rightClusterEl.appendChild(this.#customRightSlotEl);
+        }
       } else if (this.#customRightSlotEl) {
         this.#teardownCustomRightSlot();
+        this.#customRightSlotEl.remove();
         this.#customRightSlotEl = null;
         this.#mountedRenderRightRef = undefined;
       }

@@ -69,20 +69,20 @@ export class FloatingWindowManager {
         Math.min(Math.max(0, containerHeight - 40), this.#dragOrigTop + dy)
       );
 
-      this.#store.setLayoutState(
-        (prev) => ({
-          ...prev,
-          floatingGroups: (prev.floatingGroups || []).map((fg) =>
-            fg.id === this.#dragWinId
-              ? {
-                  ...fg,
-                  left: Math.round(rawLeft),
-                  top: Math.round(rawTop),
-                }
-              : fg
-          ),
-        })
-      );
+      const prev = this.#store.layoutState;
+      this.#store.layoutState = {
+        ...prev,
+        floatingGroups: (prev.floatingGroups || []).map((fg) =>
+          fg.id === this.#dragWinId
+            ? {
+                ...fg,
+                left: Math.round(rawLeft),
+                top: Math.round(rawTop),
+              }
+            : fg
+        ),
+      };
+      this.#store.notify();
     };
 
     this.#boundOnDragMove = (ev: PointerEvent) => {
@@ -107,7 +107,7 @@ export class FloatingWindowManager {
       document.body.removeAttribute('data-reddokia-dragging');
       window.removeEventListener('pointermove', this.#boundOnDragMove);
       window.removeEventListener('pointerup', this.#boundOnDragUp);
-      this.#store.notify();
+      this.#store.setLayoutState((prev) => ({ ...prev }));
     };
 
     this.#boundApplyResizeFrame = () => {
@@ -154,23 +154,22 @@ export class FloatingWindowManager {
         nextHeight = candidateH;
       }
 
-      this.#store.setLayoutState(
-        (prev) => ({
-          ...prev,
-          floatingGroups: (prev.floatingGroups || []).map((fg) =>
-            fg.id === this.#resizeWinId
-              ? {
-                  ...fg,
-                  collapsed: false,
-                  left: Math.round(nextLeft),
-                  top: Math.round(nextTop),
-                  width: Math.round(nextWidth),
-                  height: Math.round(nextHeight),
-                }
-              : fg
-          ),
-        })
-      );
+      const prev = this.#store.layoutState;
+      this.#store.layoutState = {
+        ...prev,
+        floatingGroups: (prev.floatingGroups || []).map((fg) =>
+          fg.id === this.#resizeWinId
+            ? {
+                ...fg,
+                left: Math.round(nextLeft),
+                top: Math.round(nextTop),
+                width: Math.round(nextWidth),
+                height: Math.round(nextHeight),
+              }
+            : fg
+        ),
+      };
+      this.#store.notify();
     };
 
     this.#boundOnResizeMove = (ev: PointerEvent) => {
@@ -195,6 +194,7 @@ export class FloatingWindowManager {
       document.body.removeAttribute('data-reddokia-dragging');
       window.removeEventListener('pointermove', this.#boundOnResizeMove);
       window.removeEventListener('pointerup', this.#boundOnResizeUp);
+      this.#store.setLayoutState((prev) => ({ ...prev }));
     };
   }
 

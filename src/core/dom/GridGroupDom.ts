@@ -62,6 +62,9 @@ export class GridGroupDom {
   ) => any;
 
   #groupEntries: Map<string, GroupDomEntry> = new Map();
+  #visibleGroupIds: Set<string> = new Set();
+  #activeTabIdsBuf: Set<string> = new Set();
+  #pendingScrollCheckLists: HTMLElement[] = [];
   #overflowDropdownGroupId: string | null = null;
   #iconCleanups: Array<() => void> = [];
   #customEmptyContentsSlots: Map<string, HTMLElement> = new Map();
@@ -119,23 +122,31 @@ export class GridGroupDom {
     this.#customEmptyContentsSlots.clear();
     this.#customGroupActionsSlots.clear();
 
-    const visibleGroupIds = new Set<string>();
-    const entries = Object.entries(geometry.groupRects);
+    const visibleGroupIds = this.#visibleGroupIds;
+    visibleGroupIds.clear();
+    this.#pendingScrollCheckLists.length = 0;
 
-    for (let i = 0; i < entries.length; i++) {
-      const [groupId, gRect] = entries[i];
+    const groupRects = geometry.groupRects;
+    for (const groupId in groupRects) {
+      const gRect = groupRects[groupId];
       if (gRect.collapsed) continue;
       visibleGroupIds.add(groupId);
       this.#syncSingleGroup(groupId, gRect, options);
     }
 
-    for (const [gid, entry] of this.#groupEntries.entries()) {
+    for (const [gid, entry] of this.#groupEntries) {
       if (!visibleGroupIds.has(gid)) {
         this.#cleanupGroupEntry(entry);
         entry.sectionEl.remove();
         this.#groupEntries.delete(gid);
       }
     }
+
+    // Batch read-phase scroll indicator checks AFTER all style writes to avoid layout thrashing
+    for (let i = 0; i < this.#pendingScrollCheckLists.length; i++) {
+      syncTabListScrollIndicators(this.#pendingScrollCheckLists[i]);
+    }
+    this.#pendingScrollCheckLists.length = 0;
   }
 
   #syncSingleGroup(
@@ -329,7 +340,8 @@ export class GridGroupDom {
 
     // Rebuild tab list
     let newlyActivatedTabEl: HTMLElement | null = null;
-    const activeTabIdsInGroup = new Set<string>();
+    const activeTabIdsInGroup = this.#activeTabIdsBuf;
+    activeTabIdsInGroup.clear();
     const headerViews = isEdgeBarGroup
       ? activeVid
         ? [activeVid]
@@ -525,7 +537,7 @@ export class GridGroupDom {
       entry.lastActiveViewId = activeVid;
       scrollActiveTabIntoView(newlyActivatedTabEl);
     }
-    syncTabListScrollIndicators(entry.tabListEl);
+    this.#pendingScrollCheckLists.push(entry.tabListEl);
 
     // Rebuild group header actions
     this.#syncGroupHeaderActions(
@@ -602,23 +614,29 @@ export class GridGroupDom {
           );
         }
       } else {
-        entry.emptyContentsEl.innerHTML = '';
-        entry.emptyContentsEl.setAttribute('data-default-empty', 'true');
-        const brandSvg = createSvgIconElement(
-          REDDOKIA_FAVICON_SVG,
-          'rd-empty-contents-svg'
-        );
-        if (brandSvg) entry.emptyContentsEl.appendChild(brandSvg);
-        const msg = document.createElement('div');
-        msg.textContent = localeStrings.emptyContentsMessage;
-        entry.emptyContentsEl.appendChild(msg);
-        const sub = document.createElement('div');
-        sub.style.fontSize = '11px';
-        sub.style.opacity = '0.75';
-        sub.textContent =
+        const subText =
           localeStrings.emptyContentsSubMessage ||
           'Drag a tab here or customize via renderEmptyContents';
-        entry.emptyContentsEl.appendChild(sub);
+        const emptySig = `${localeStrings.emptyContentsMessage}|${subText}`;
+        if (
+          entry.emptyContentsEl.getAttribute('data-default-empty') !== emptySig
+        ) {
+          entry.emptyContentsEl.innerHTML = '';
+          entry.emptyContentsEl.setAttribute('data-default-empty', emptySig);
+          const brandSvg = createSvgIconElement(
+            REDDOKIA_FAVICON_SVG,
+            'rd-empty-contents-svg'
+          );
+          if (brandSvg) entry.emptyContentsEl.appendChild(brandSvg);
+          const msg = document.createElement('div');
+          msg.textContent = localeStrings.emptyContentsMessage;
+          entry.emptyContentsEl.appendChild(msg);
+          const sub = document.createElement('div');
+          sub.style.fontSize = '11px';
+          sub.style.opacity = '0.75';
+          sub.textContent = subText;
+          entry.emptyContentsEl.appendChild(sub);
+        }
       }
     } else {
       if (entry.emptyContentsEl) {

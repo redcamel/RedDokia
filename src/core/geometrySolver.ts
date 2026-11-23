@@ -452,11 +452,7 @@ export function solveLayoutGeometry(
       const minPx = rawMin < equalShare ? rawMin : equalShare;
       const rawMax = Math.min(
         totalSpace,
-        getEffectiveMaxSize(
-          child,
-          node.orientation,
-          viewsMap
-        )
+        getEffectiveMaxSize(child, node.orientation, viewsMap, rawMin)
       );
       const maxPx = rawMax > minPx ? rawMax : minPx;
 

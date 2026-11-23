@@ -16,6 +16,8 @@ export class DockOverlaysDom {
   #previewEl: HTMLDivElement | null = null;
   #pinEl: HTMLDivElement | null = null;
   #ghostEl: HTMLDivElement | null = null;
+  #ghostTitleEl: HTMLSpanElement | null = null;
+  #lastGhostTitle = '';
 
   constructor(
     store: RedDokiaStore,
@@ -133,26 +135,32 @@ export class DockOverlaysDom {
       if (!this.#ghostEl) {
         this.#ghostEl = document.createElement('div');
         this.#ghostEl.className = 'rd-drag-ghost';
+        const iconSvg = createSvgIconElement(
+          'AppWindow',
+          'rd-drag-ghost-svg'
+        );
+        if (iconSvg) this.#ghostEl.appendChild(iconSvg);
+        this.#ghostTitleEl = document.createElement('span');
+        this.#ghostEl.appendChild(this.#ghostTitleEl);
+        this.#lastGhostTitle = '';
         this.#rootEl.appendChild(this.#ghostEl);
       }
       this.#ghostEl.style.left = `${cursorX + 14}px`;
       this.#ghostEl.style.top = `${cursorY + 14}px`;
-      this.#ghostEl.innerHTML = '';
 
-      const iconSvg = createSvgIconElement(
-        'AppWindow',
-        'rd-drag-ghost-svg'
-      );
-      if (iconSvg) this.#ghostEl.appendChild(iconSvg);
-
-      const viewsMap = this.#store.getViewsMap();
-      const titleSpan = document.createElement('span');
-      titleSpan.textContent =
-        dragSession.ghostTitle || viewsMap.get(viewId)?.title || viewId;
-      this.#ghostEl.appendChild(titleSpan);
+      const title =
+        dragSession.ghostTitle ||
+        this.#store.getViewsMap().get(viewId)?.title ||
+        viewId;
+      if (this.#ghostTitleEl && title !== this.#lastGhostTitle) {
+        this.#ghostTitleEl.textContent = title;
+        this.#lastGhostTitle = title;
+      }
     } else if (this.#ghostEl) {
       this.#ghostEl.remove();
       this.#ghostEl = null;
+      this.#ghostTitleEl = null;
+      this.#lastGhostTitle = '';
     }
   }
 

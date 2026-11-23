@@ -91,8 +91,6 @@ export class StatusBarDom {
     const { controller, layoutState } = this.#store;
 
     if (this.#leftClusterEl) {
-      this.#leftClusterEl.innerHTML = '';
-
       const directRenderLeft = !hasCustomLeftSlot ? renderLeft : undefined;
       if (hasCustomLeftSlot || directRenderLeft) {
         if (
@@ -100,6 +98,7 @@ export class StatusBarDom {
           this.#mountedRenderLeftRef !== directRenderLeft
         ) {
           this.#teardownCustomLeftSlot();
+          this.#customLeftSlotEl?.remove();
           this.#customLeftSlotEl = document.createElement('div');
           this.#customLeftSlotEl.className = 'rd-statusbar__left';
           this.#mountedRenderLeftRef = directRenderLeft;
@@ -141,17 +140,18 @@ export class StatusBarDom {
               : controller
           );
         }
-        this.#leftClusterEl.appendChild(this.#customLeftSlotEl);
+        if (this.#customLeftSlotEl.parentElement !== this.#leftClusterEl) {
+          this.#leftClusterEl.appendChild(this.#customLeftSlotEl);
+        }
       } else if (this.#customLeftSlotEl) {
         this.#teardownCustomLeftSlot();
+        this.#customLeftSlotEl.remove();
         this.#customLeftSlotEl = null;
         this.#mountedRenderLeftRef = undefined;
       }
     }
 
     if (this.#rightClusterEl) {
-      this.#rightClusterEl.innerHTML = '';
-
       const directRenderRight = !hasCustomRightSlot ? renderRight : undefined;
 
       if (hasCustomRightSlot || directRenderRight) {
@@ -160,6 +160,7 @@ export class StatusBarDom {
           this.#mountedRenderRightRef !== directRenderRight
         ) {
           this.#teardownCustomRightSlot();
+          this.#customRightSlotEl?.remove();
           this.#customRightSlotEl = document.createElement('div');
           this.#customRightSlotEl.className = 'rd-statusbar__right';
           this.#mountedRenderRightRef = directRenderRight;
@@ -201,9 +202,12 @@ export class StatusBarDom {
               : controller
           );
         }
-        this.#rightClusterEl.appendChild(this.#customRightSlotEl);
+        if (this.#customRightSlotEl.parentElement !== this.#rightClusterEl) {
+          this.#rightClusterEl.appendChild(this.#customRightSlotEl);
+        }
       } else if (this.#customRightSlotEl) {
         this.#teardownCustomRightSlot();
+        this.#customRightSlotEl.remove();
         this.#customRightSlotEl = null;
         this.#mountedRenderRightRef = undefined;
       }
