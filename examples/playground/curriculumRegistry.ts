@@ -545,13 +545,14 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'External Host Control (ref / setLayout) & Runtime Dynamic Views',
     },
     summary: {
-      ko: 'ref / onReady — 외부 툴바에서 활성 그룹 분할(splitGroup), 사이드 패널 토글(toggleSidePanel), Zen 최대화(toggleMaximizeGroup), 레이아웃 전환(setLayout) 및 초기화(resetLayout)를 제어합니다.\nopenView(id, { templateId, params }) & startExternalDrag() — 클릭으로 동적 탭을 생성하거나 외부 위젯 칩을 그리드 원하는 위치로 직접 드래그해 5방향 도킹합니다.',
-      en: 'ref / onReady — Drive group splitting (splitGroup), side panel toggling (toggleSidePanel), Zen maximize (toggleMaximizeGroup), layout switching (setLayout), and layout reset from an external toolbar.\nopenView(id, { templateId, params }) & startExternalDrag() — Spawn parameterized dynamic tabs on click or drag external widget chips directly onto any 5-zone dock target.',
+      ko: 'ref / onReady — 외부 툴바에서 활성 그룹 분할(splitGroup), 사이드 패널 토글(toggleSidePanel), Zen 최대화(toggleMaximizeGroup), 레이아웃 전환(setLayout) 및 초기화(resetLayout)를 제어합니다.\nopenView · startExternalDrag() · onExternalNativeDrop — 클릭·포인터 드래그·OS 파일 탐색기(HTML5 DnD)를 통해 동적 파라미터 탭을 그리드 5방향 어디든 즉시 도킹합니다.',
+      en: 'ref / onReady — Drive group splitting (splitGroup), side panel toggling (toggleSidePanel), Zen maximize (toggleMaximizeGroup), layout switching (setLayout), and layout reset from an external toolbar.\nopenView · startExternalDrag() · onExternalNativeDrop — Spawn parameterized dynamic tabs via click, external pointer drag, or native HTML5 / OS file drop onto any 5-zone dock target.',
     },
     apiTags: [
       'ref / onReady',
       'openView(id, { templateId, params })',
       'startExternalDrag()',
+      'onExternalNativeDrop',
       'splitGroup()',
       'toggleSidePanel()',
       'setLayout() / resetLayout()',

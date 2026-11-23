@@ -58,6 +58,20 @@ function spawnFromToolbar() {
       >
         ⋮⋮ Drag Widget to Dock
       </button>
+      <div
+        draggable="true"
+        style="
+          cursor: grab;
+          padding: 4px 10px;
+          border-radius: 6px;
+          border: 1px dashed var(--rd-accent);
+          font-size: 12px;
+          user-select: none;
+        "
+        @dragstart="(e) => e.dataTransfer?.setData('text/plain', 'Asset_Scene.glb')"
+      >
+        📄 Drop File / Asset
+      </div>
       <button type="button" @click="dockRef?.toggleSidePanel('left')">
         Toggle Left
       </button>
@@ -74,6 +88,26 @@ function spawnFromToolbar() {
         ref="dockRef"
         :views="viewsSchema"
         :layout="layoutSchema"
+        :on-external-native-drop="
+          ({ files, dataTransfer }) => {
+            const n = extSeq++;
+            if (files.length > 0) {
+              return files.map((file, idx) => ({
+                viewId: `native-file-${n}-${idx}`,
+                templateId: 'entity-template',
+                title: file.name,
+                params: { entityName: file.name, hp: Math.max(1, Math.round(file.size / 1024)) },
+              }));
+            }
+            const label = dataTransfer?.getData('text/plain') || `NativeAsset_${n}`;
+            return {
+              viewId: `native-asset-${n}`,
+              templateId: 'entity-template',
+              title: `${label} #${n}`,
+              params: { entityName: label, hp: 500 },
+            };
+          }
+        "
       />
     </div>
   </div>

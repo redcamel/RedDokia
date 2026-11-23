@@ -26,6 +26,7 @@ export interface ActiveDragSessionState {
   viewId: string;
   sourceGroupId: string;
   ghostTitle?: string;
+  hideGhost?: boolean;
   cursorX: number;
   cursorY: number;
   hitTarget: DockHitTarget | null;
@@ -47,6 +48,15 @@ export class DockDragManager {
   #onDragSessionChange: () => void;
 
   #dragSession: ActiveDragSessionState | null = null;
+  #nativeSessionBuffer: ActiveDragSessionState = {
+    mode: 'tab',
+    viewId: '',
+    sourceGroupId: '',
+    hideGhost: true,
+    cursorX: 0,
+    cursorY: 0,
+    hitTarget: null,
+  };
   #hitBuffer: DockHitTarget = createDockHitTargetBuffer();
   #rafId = 0;
 
@@ -167,6 +177,137 @@ export class DockDragManager {
     if (!options?.viewId) return;
     this.startDockDragSession(e, 'tab', options.viewId, '');
     this.#externalDragOptions = options;
+  }
+
+  public handleNativeDragOver(ev: DragEvent): void {
+    if (this.#isDragging || !this.#store.options.onExternalNativeDrop) return;
+    const gridEl = this.#getGridElement();
+    if (!gridEl) return;
+
+    ev.preventDefault();
+    try {
+      if (ev.dataTransfer) {
+        ev.dataTransfer.dropEffect = 'copy';
+      }
+    } catch {
+      // Ignore read-only DataTransfer in synthetic events
+    }
+
+    const gridBounds = gridEl.getBoundingClientRect();
+    const localX = ev.clientX - gridBounds.left;
+    const localY = ev.clientY - gridBounds.top;
+    const geometry = this.#store.solveGeometry();
+    const { width: containerW, height: containerH } = this.#store.containerSize;
+
+    const hitTarget = hitTestDockTarget(
+      localX,
+      localY,
+      containerW,
+      containerH,
+      geometry.groupRects,
+      null,
+      this.#hitBuffer,
+      this.#store.layoutState.floatingGroups || [],
+      '',
+      false,
+      false
+    );
+
+    const buf = this.#nativeSessionBuffer;
+    buf.cursorX = ev.clientX;
+    buf.cursorY = ev.clientY;
+    buf.hitTarget = hitTarget;
+    buf.pinLeft = undefined;
+    buf.pinTop = undefined;
+    buf.pinHorizontal = false;
+    buf.pinSpan = undefined;
+    this.#dragSession = buf;
+    this.#onDragSessionChange();
+  }
+
+  public handleNativeDragLeave(ev: DragEvent): void {
+    if (this.#dragSession !== this.#nativeSessionBuffer) return;
+    const gridEl = this.#getGridElement();
+    const related = ev.relatedTarget as Node | null;
+    if (gridEl && related && gridEl.contains(related)) return;
+    this.#dragSession = null;
+    this.#onDragSessionChange();
+  }
+
+  public handleNativeDrop(ev: DragEvent): void {
+    const handler = this.#store.options.onExternalNativeDrop;
+    if (this.#isDragging || !handler) return;
+    const gridEl = this.#getGridElement();
+    if (!gridEl) return;
+
+    ev.preventDefault();
+
+    const gridBounds = gridEl.getBoundingClientRect();
+    const localX = ev.clientX - gridBounds.left;
+    const localY = ev.clientY - gridBounds.top;
+    const geometry = this.#store.solveGeometry();
+    const { width: containerW, height: containerH } = this.#store.containerSize;
+
+    const hitTarget = hitTestDockTarget(
+      localX,
+      localY,
+      containerW,
+      containerH,
+      geometry.groupRects,
+      null,
+      this.#hitBuffer,
+      this.#store.layoutState.floatingGroups || [],
+      '',
+      false,
+      false
+    );
+
+    // Snapshot hit values before clearing session & invoking user callback
+    const hitSnapshot: DockHitTarget = {
+      kind: hitTarget.kind,
+      groupId: hitTarget.groupId,
+      zone: hitTarget.zone,
+      edgeSlot: hitTarget.edgeSlot,
+      tabInsertIndex: hitTarget.tabInsertIndex,
+      previewRect: { ...hitTarget.previewRect },
+    };
+
+    if (this.#dragSession === this.#nativeSessionBuffer) {
+      this.#dragSession = null;
+      this.#onDragSessionChange();
+    }
+
+    const files = ev.dataTransfer?.files
+      ? Array.from(ev.dataTransfer.files)
+      : [];
+    const result = handler({
+      event: ev,
+      dataTransfer: ev.dataTransfer,
+      files,
+      targetGroupId: hitSnapshot.groupId || null,
+      zone: hitSnapshot.zone || 'center',
+      clientX: ev.clientX,
+      clientY: ev.clientY,
+      controller: this.#store.controller,
+    });
+
+    if (!result) return;
+    const items = Array.isArray(result) ? result : [result];
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+      if (!item?.viewId) continue;
+      this.#store.prepareExternalViewPatch(item);
+      if (hitSnapshot.kind === 'none') {
+        this.#store.controller.openView(item.viewId, {
+          templateId: item.templateId,
+          title: item.title,
+          icon: item.icon,
+          params: item.params,
+        });
+      } else {
+        this.#commitHitTarget(hitSnapshot, item.viewId, '');
+      }
+    }
   }
 
   #updateDragFrame(): void {
@@ -448,6 +589,15 @@ export class DockDragManager {
     }
 
     const { hitTarget: hit, viewId, sourceGroupId } = session;
+    this.#commitHitTarget(hit, viewId, sourceGroupId);
+    this.#onDragSessionChange();
+  }
+
+  #commitHitTarget(
+    hit: DockHitTarget,
+    viewId: string,
+    sourceGroupId: string
+  ): void {
     const {
       kind,
       groupId: hitGroupId,
@@ -642,8 +792,6 @@ export class DockDragManager {
         }
       }
     }
-
-    this.#onDragSessionChange();
   }
 
   public destroy(): void {

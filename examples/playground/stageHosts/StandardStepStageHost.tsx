@@ -187,6 +187,38 @@ export function createStandardStepStageHost(
           },
         };
       }
+      if (stepDirName === 'controller-and-dynamic-views') {
+        return {
+          onExternalNativeDrop: ({
+            files,
+            dataTransfer,
+          }: {
+            files: File[];
+            dataTransfer: DataTransfer | null;
+          }) => {
+            const n = Date.now() % 10000;
+            if (files.length > 0) {
+              return files.map((file, idx) => ({
+                viewId: `native-file-${n}-${idx}`,
+                templateId: 'entity-template',
+                title: file.name,
+                params: {
+                  entityName: file.name,
+                  hp: Math.max(1, Math.round(file.size / 1024)),
+                },
+              }));
+            }
+            const label =
+              dataTransfer?.getData('text/plain') || `NativeAsset_${n}`;
+            return {
+              viewId: `native-asset-${n}`,
+              templateId: 'entity-template',
+              title: `${label} #${n}`,
+              params: { entityName: label, hp: 500 },
+            };
+          },
+        };
+      }
       return {};
     };
 
@@ -322,6 +354,29 @@ export function createStandardStepStageHost(
         };
         extraReactProps.localeStrings = {
           closeTabTooltip: '탭 닫기',
+        };
+      } else if (stepDirName === 'controller-and-dynamic-views') {
+        extraReactProps.onExternalNativeDrop = ({ files, dataTransfer }) => {
+          const n = Date.now() % 10000;
+          if (files.length > 0) {
+            return files.map((file, idx) => ({
+              viewId: `native-file-${n}-${idx}`,
+              templateId: 'entity-template',
+              title: file.name,
+              params: {
+                entityName: file.name,
+                hp: Math.max(1, Math.round(file.size / 1024)),
+              },
+            }));
+          }
+          const label =
+            dataTransfer?.getData('text/plain') || `NativeAsset_${n}`;
+          return {
+            viewId: `native-asset-${n}`,
+            templateId: 'entity-template',
+            title: `${label} #${n}`,
+            params: { entityName: label, hp: 500 },
+          };
         };
       }
 
@@ -478,6 +533,23 @@ export function createStandardStepStageHost(
             >
               ⋮⋮ Drag Widget to Dock
             </button>
+            <div
+              draggable
+              data-testid="native-drag-file-chip"
+              style={{
+                cursor: 'grab',
+                padding: '4px 10px',
+                borderRadius: 6,
+                border: '1px dashed var(--rd-accent)',
+                fontSize: 12,
+                userSelect: 'none',
+              }}
+              onDragStart={(e) => {
+                e.dataTransfer.setData('text/plain', 'Asset_Scene.glb');
+              }}
+            >
+              📄 Drop File / Asset
+            </div>
             <button
               type="button"
               onClick={() => controllerRef.current?.toggleSidePanel('left')}

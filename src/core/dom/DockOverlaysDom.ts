@@ -127,8 +127,8 @@ export class DockOverlaysDom {
       this.#pinEl = null;
     }
 
-    // 3. Drag ghost HUD
-    if (dragSession) {
+    // 3. Drag ghost HUD (skipped for OS/HTML5 native drags that provide their own browser ghost)
+    if (dragSession && !dragSession.hideGhost) {
       const { cursorX, cursorY, viewId } = dragSession;
       if (!this.#ghostEl) {
         this.#ghostEl = document.createElement('div');

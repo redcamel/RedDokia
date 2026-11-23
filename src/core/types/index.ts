@@ -2361,6 +2361,69 @@ export interface RedDokiaProps {
    * @ko Strict CSP 환경에서 자동 주입되는 `<style>` 태그(팝아웃 창 포함)에 부여할 선택적 `nonce` 문자열.
    */
   styleNonce?: string;
+
+  /**
+   * Optional HTML5 native drag-and-drop handler invoked when OS files or `draggable="true"` elements are dropped onto the docking grid.
+   * Returning one or more {@link RedDokiaExternalDragOptions} automatically registers and docks them into the dropped group/zone.
+   * @ko OS 파일 탐색기나 `draggable="true"` 요소가 도킹 그리드 위로 드롭될 때 호출되는 선택적 HTML5 네이티브 드롭 핸들러입니다. {@link RedDokiaExternalDragOptions} (또는 배열)를 반환하면 드롭된 그룹/방향에 자동으로 뷰를 생성·도킹합니다.
+   */
+  onExternalNativeDrop?: (
+    event: RedDokiaExternalNativeDropEvent
+  ) => RedDokiaExternalDragOptions | RedDokiaExternalDragOptions[] | void;
+}
+
+/**
+ * Payload delivered to {@link RedDokiaProps.onExternalNativeDrop} when an OS file or HTML5 `draggable` item is dropped onto the docking grid.
+ * @ko OS 파일 또는 HTML5 `draggable` 요소가 도킹 그리드에 드롭되었을 때 {@link RedDokiaProps.onExternalNativeDrop}으로 전달되는 이벤트 페이로드입니다.
+ */
+export interface RedDokiaExternalNativeDropEvent {
+  /**
+   * Original browser `DragEvent`.
+   * @ko 원본 브라우저 `DragEvent` 객체.
+   */
+  event: DragEvent;
+
+  /**
+   * Browser `DataTransfer` object from the drop event.
+   * @ko 드롭 이벤트의 `DataTransfer` 객체.
+   */
+  dataTransfer: DataTransfer | null;
+
+  /**
+   * Convenience array of dropped OS `File` objects (empty if non-file drag).
+   * @ko 드롭된 OS `File` 목록 배열 (파일이 아닌 드래그이면 빈 배열).
+   */
+  files: File[];
+
+  /**
+   * Target group ID under the drop cursor, or `null` when dropped on a root edge or empty grid.
+   * @ko 드롭 위치의 대상 그룹 ID (루트 외곽 또는 빈 그리드인 경우 `null`).
+   */
+  targetGroupId: string | null;
+
+  /**
+   * Resolved 5-direction docking zone (`'center' | 'left' | 'right' | 'top' | 'bottom'`).
+   * @ko 판정된 5방향 도킹 영역 (`'center' | 'left' | 'right' | 'top' | 'bottom'`).
+   */
+  zone: DockZone;
+
+  /**
+   * Viewport client X coordinate at drop time.
+   * @ko 드롭 시점의 뷰포트 X 좌표.
+   */
+  clientX: number;
+
+  /**
+   * Viewport client Y coordinate at drop time.
+   * @ko 드롭 시점의 뷰포트 Y 좌표.
+   */
+  clientY: number;
+
+  /**
+   * Active workbench controller for custom handling when returning `void`.
+   * @ko 반환값 없이 직접 레이아웃을 제어할 때 사용할 `RedDokiaController` 인스턴스.
+   */
+  controller: RedDokiaController;
 }
 
 /**

@@ -988,6 +988,61 @@ export class RedDokiaStore {
       return;
     }
     this.#containerSize = { width, height };
+
+    const floatingGroups = this.#layoutState.floatingGroups;
+    if (floatingGroups && floatingGroups.length > 0) {
+      const maxWinW = Math.max(180, width - 16);
+      const maxWinH = Math.max(120, height - 16);
+      let anyClamped = false;
+      for (let i = 0; i < floatingGroups.length; i++) {
+        const fg = floatingGroups[i];
+        const nextW = Math.min(fg.width, maxWinW);
+        const nextH = Math.min(fg.height, maxWinH);
+        const maxLeft = Math.max(0, width - nextW);
+        const maxTop = Math.max(0, height - nextH);
+        const nextLeft = Math.max(0, Math.min(fg.left, maxLeft));
+        const nextTop = Math.max(0, Math.min(fg.top, maxTop));
+        if (
+          nextW !== fg.width ||
+          nextH !== fg.height ||
+          nextLeft !== fg.left ||
+          nextTop !== fg.top
+        ) {
+          anyClamped = true;
+          break;
+        }
+      }
+      if (anyClamped) {
+        const clamped = floatingGroups.map((fg) => {
+          const nextW = Math.min(fg.width, maxWinW);
+          const nextH = Math.min(fg.height, maxWinH);
+          const maxLeft = Math.max(0, width - nextW);
+          const maxTop = Math.max(0, height - nextH);
+          const nextLeft = Math.max(0, Math.min(fg.left, maxLeft));
+          const nextTop = Math.max(0, Math.min(fg.top, maxTop));
+          if (
+            nextW === fg.width &&
+            nextH === fg.height &&
+            nextLeft === fg.left &&
+            nextTop === fg.top
+          ) {
+            return fg;
+          }
+          return {
+            ...fg,
+            left: nextLeft,
+            top: nextTop,
+            width: nextW,
+            height: nextH,
+          };
+        });
+        this.#layoutState = {
+          ...this.#layoutState,
+          floatingGroups: clamped,
+        };
+      }
+    }
+
     this.notify();
   }
 

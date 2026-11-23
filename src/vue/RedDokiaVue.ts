@@ -139,6 +139,7 @@ const VUE_PROP_KEYS = [
   'renderGroupActions',
   'injectStyles',
   'styleNonce',
+  'onExternalNativeDrop',
 ];
 
 function createRedDokiaVueComponent(

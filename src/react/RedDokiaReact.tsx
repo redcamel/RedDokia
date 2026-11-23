@@ -203,6 +203,9 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         },
         getTabContextMenuItems: (ctx) =>
           latestPropsRef.current.getTabContextMenuItems?.(ctx) ?? [],
+        onExternalNativeDrop: p.onExternalNativeDrop
+          ? (evt) => latestPropsRef.current.onExternalNativeDrop?.(evt)
+          : undefined,
       };
     };
 
@@ -286,6 +289,7 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
       props.className,
       props.style,
       props.renderGroupActions,
+      props.onExternalNativeDrop,
     ]);
 
     useImperativeHandle(

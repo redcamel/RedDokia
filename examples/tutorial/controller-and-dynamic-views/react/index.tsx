@@ -57,6 +57,22 @@ export default function App() {
         >
           ⋮⋮ Drag Widget to Dock
         </button>
+        <div
+          draggable
+          style={{
+            cursor: 'grab',
+            padding: '4px 10px',
+            borderRadius: 6,
+            border: '1px dashed var(--rd-accent)',
+            fontSize: 12,
+            userSelect: 'none',
+          }}
+          onDragStart={(e) => {
+            e.dataTransfer.setData('text/plain', 'Asset_Scene.glb');
+          }}
+        >
+          📄 Drop File / Asset
+        </div>
         <button type="button" onClick={() => dockRef.current?.toggleSidePanel('left')}>
           Toggle Left
         </button>
@@ -73,6 +89,25 @@ export default function App() {
           ref={dockRef}
           views={viewsSchema}
           layout={layoutSchema}
+          onExternalNativeDrop={({ files, dataTransfer }) => {
+            const n = extSeq;
+            setExtSeq(n + 1);
+            if (files.length > 0) {
+              return files.map((file, idx) => ({
+                viewId: `native-file-${n}-${idx}`,
+                templateId: 'entity-template',
+                title: file.name,
+                params: { entityName: file.name, hp: Math.max(1, Math.round(file.size / 1024)) },
+              }));
+            }
+            const label = dataTransfer?.getData('text/plain') || `NativeAsset_${n}`;
+            return {
+              viewId: `native-asset-${n}`,
+              templateId: 'entity-template',
+              title: `${label} #${n}`,
+              params: { entityName: label, hp: 500 },
+            };
+          }}
         />
       </div>
     </div>
