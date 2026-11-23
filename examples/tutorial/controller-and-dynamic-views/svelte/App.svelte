@@ -4,7 +4,7 @@
    * [KO] Svelte 5에서 외부 `<header>` 툴바(`bind:this`) 제어와 런타임 동적 파라미터 탭 생성(`openView` + `templateId`)을 함께 시연합니다.
    */
   import { RedDokia, type RedDokiaSvelteComponentInstance } from 'reddokia/svelte';
-  import { layoutSchema } from '../layoutSchema';
+  import { focusLayoutSchema, layoutSchema } from '../layoutSchema';
   import { viewsSchema } from './viewsSchema';
 
   let dock: RedDokiaSvelteComponentInstance | undefined = $state();
@@ -39,6 +39,9 @@
     </button>
     <button type="button" onclick={spawnFromToolbar}>
       + Spawn Tab from Toolbar
+    </button>
+    <button type="button" onclick={() => dock?.setLayout(focusLayoutSchema)}>
+      Focus Layout
     </button>
     <button type="button" onclick={() => dock?.resetLayout()}>
       Reset

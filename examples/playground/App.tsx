@@ -15,7 +15,6 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Search,
-  Sparkles,
   X
 } from 'lucide-react';
 import type {
@@ -35,8 +34,7 @@ import {
 import {
   CURRICULUM_STEPS,
   CURRICULUM_TRACKS,
-  type CurriculumStepItem,
-  type ExampleCategory
+  type CurriculumStepItem
 } from './curriculumRegistry';
 import { RedDokiaLogo } from '../common/RedDokiaLogo';
 import pkg from '../../package.json';
@@ -119,11 +117,6 @@ export function App() {
   const [activeFramework, setActiveFramework] =
     useState<PlaygroundFramework>('react');
   const [searchQuery, setSearchQuery] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState<ExampleCategory>(() => {
-    const initialId = getStepIdFromHash();
-    const found = CURRICULUM_STEPS.find(s => s.id === initialId);
-    return found ? found.category : 'tutorial';
-  });
   const [resetNonce, setResetNonce] = useState(0);
   const [activeFiles, setActiveFiles] = useState<StepSourceFiles | null>(null);
 
@@ -207,10 +200,6 @@ export function App() {
   );
   const currentStep: CurriculumStepItem =
     CURRICULUM_STEPS[currentIdx] || CURRICULUM_STEPS[0];
-
-  useEffect(() => {
-    setCategoryFilter(currentStep.category);
-  }, [currentStep.id, currentStep.category]);
 
   const effectiveFramework: PlaygroundFramework =
     currentStep.supportedFrameworks?.includes(activeFramework)
@@ -318,18 +307,9 @@ export function App() {
     }
   }, []);
 
-  const showcaseTotalCount = useMemo(
-    () => CURRICULUM_STEPS.filter(s => s.category === 'showcase').length,
-    []
-  );
-  const tutorialTotalCount = CURRICULUM_STEPS.length - showcaseTotalCount;
-
   const filteredSteps = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return CURRICULUM_STEPS.filter(s => {
-      if (s.category !== categoryFilter) {
-        return false;
-      }
       if (!q) return true;
       return (
         s.shortTitle.toLowerCase().includes(q) ||
@@ -341,22 +321,7 @@ export function App() {
         s.keywords.some(k => k.toLowerCase().includes(q))
       );
     });
-  }, [searchQuery, categoryFilter]);
-
-  const showcaseSteps = useMemo(
-    () => filteredSteps.filter(s => s.category === 'showcase'),
-    [filteredSteps]
-  );
-
-  const tutorialTracks = useMemo(
-    () => CURRICULUM_TRACKS.filter(t => t.category === 'tutorial'),
-    []
-  );
-
-  const hasTutorialResults = useMemo(
-    () => filteredSteps.some(s => s.category === 'tutorial'),
-    [filteredSteps]
-  );
+  }, [searchQuery]);
 
   const currentTrack = useMemo(
     () => CURRICULUM_TRACKS.find(t => t.id === currentStep.trackId),
@@ -457,14 +422,8 @@ export function App() {
 
         <div className="pg-header-main">
           <nav className="pg-breadcrumb" aria-label="Current example breadcrumb">
-            <span
-              className={`pg-breadcrumb-cat ${
-                currentStep.category === 'showcase'
-                  ? 'pg-breadcrumb-cat-showcase'
-                  : 'pg-breadcrumb-cat-tutorial'
-              }`}
-            >
-              {currentStep.category === 'showcase' ? 'Showcase' : 'Tutorial'}
+            <span className="pg-breadcrumb-cat pg-breadcrumb-cat-tutorial">
+              Tutorial
             </span>
             <span className="pg-breadcrumb-sep" aria-hidden="true">
               /
@@ -563,49 +522,18 @@ export function App() {
                   </button>
                 )}
               </div>
-
-              <div
-                className="pg-category-tabs"
-                role="tablist"
-                aria-label="Example category filter"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={categoryFilter === 'tutorial'}
-                  onClick={() => setCategoryFilter('tutorial')}
-                  className={`pg-category-tab pg-category-tab-tutorial ${
-                    categoryFilter === 'tutorial' ? 'pg-category-tab-active' : ''
-                  }`}
-                >
-                  <span>Tutorial</span>
-                  <span className="pg-category-count">{tutorialTotalCount}</span>
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={categoryFilter === 'showcase'}
-                  onClick={() => setCategoryFilter('showcase')}
-                  className={`pg-category-tab pg-category-tab-showcase ${
-                    categoryFilter === 'showcase' ? 'pg-category-tab-active' : ''
-                  }`}
-                >
-                  <span>Showcase</span>
-                  <span className="pg-category-count">{showcaseTotalCount}</span>
-                </button>
-              </div>
             </div>
 
             <div className="pg-sidebar-scroll">
-              {hasTutorialResults && (
+              {filteredSteps.length > 0 && (
                 <section className="pg-nav-section">
                   <div className="pg-nav-section-header pg-nav-section-header-tutorial">
                     <GraduationCap size={14} />
-                    <span>TUTORIAL</span>
+                    <span>TUTORIAL ({CURRICULUM_STEPS.length})</span>
                   </div>
 
                   <div className="pg-tutorial-tracks">
-                    {tutorialTracks.map(track => {
+                    {CURRICULUM_TRACKS.map(track => {
                       const trackSteps = filteredSteps.filter(
                         s => s.trackId === track.id
                       );
@@ -649,64 +577,13 @@ export function App() {
                   </div>
                 </section>
               )}
-
-              {(categoryFilter === 'showcase' || showcaseSteps.length > 0) && (
-                <section className="pg-nav-section">
-                  <div className="pg-nav-section-header pg-nav-section-header-showcase">
-                    <Sparkles size={14} />
-                    <span>SHOWCASE</span>
-                  </div>
-
-                  {showcaseSteps.length > 0 ? (
-                    <div className="pg-step-list">
-                      {showcaseSteps.map(step => {
-                        const isSelected = step.id === activeStepId;
-                        const label = getStepNavTitle(step, pgLang);
-                        return (
-                          <button
-                            key={step.id}
-                            type="button"
-                            title={step.title[pgLang]}
-                            onClick={() => selectStep(step.id)}
-                            className={`pg-step-item pg-step-item-showcase ${
-                              isSelected ? 'pg-step-item-active' : ''
-                            }`}
-                          >
-                            <span className="pg-step-index pg-step-index-showcase">
-                              {getStepBadgeIndex(step)}
-                            </span>
-                            <span className="pg-step-item-title">{label}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    <div
-                      style={{
-                        padding: '12px 10px',
-                        fontSize: 12.5,
-                        color: '#7D8597'
-                      }}
-                    >
-                      {pgLang === 'ko'
-                        ? '쇼케이스 예제는 준비 중입니다.'
-                        : 'Showcases coming soon.'}
-                    </div>
-                  )}
-                </section>
-              )}
             </div>
           </aside>
         )}
 
         <main className="pg-stage">
           <TutorialGuideBanner
-            category={currentStep.category}
-            stepIndexBadge={
-              currentStep.category === 'showcase'
-                ? currentStep.stepBadge
-                : getStepBadgeIndex(currentStep)
-            }
+            stepIndexBadge={getStepBadgeIndex(currentStep)}
             title={currentStep.title}
             summary={currentStep.summary}
             apiTags={currentStep.apiTags}

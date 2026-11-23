@@ -15,3 +15,17 @@ export const layoutSchema: RedDokiaLayoutSchema = {
     size: 240,
   },
 };
+
+export const focusLayoutSchema: RedDokiaLayoutSchema = {
+  leftTopEdgeBar: {
+    children: ['spawner'],
+    size: 250,
+    collapsed: true,
+  },
+  contents: ['entity-template'],
+  rightTopEdgeBar: {
+    children: ['inspector'],
+    size: 240,
+    collapsed: true,
+  },
+};

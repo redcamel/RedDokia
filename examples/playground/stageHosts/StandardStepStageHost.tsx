@@ -9,6 +9,7 @@ import {
 } from 'reddokia/react';
 import { writeResizeStreamDom as writeReactResizeStreamDom } from '../../tutorial/live-resize-and-sidebars/react/ResizeStreamPanel';
 import { writeResizeStreamDom as writeVanillaResizeStreamDom } from '../../tutorial/live-resize-and-sidebars/vanilla/ResizeStreamPanel';
+import { focusLayoutSchema as controllerFocusLayoutSchema } from '../../tutorial/controller-and-dynamic-views/layoutSchema';
 import type { PlaygroundFramework } from '../components/CodeInspectorDrawer';
 
 const layoutModules = import.meta.glob<Record<string, RedDokiaLayoutSchema>>(
@@ -472,6 +473,14 @@ export function createStandardStepStageHost(
             </button>
             <button
               type="button"
+              onClick={() =>
+                controllerRef.current?.setLayout(controllerFocusLayoutSchema)
+              }
+            >
+              Focus Layout
+            </button>
+            <button
+              type="button"
               onClick={() => controllerRef.current?.resetLayout()}
             >
               Reset
@@ -484,7 +493,7 @@ export function createStandardStepStageHost(
 
     if (
       stepDirName === 'size-constraints' ||
-      stepDirName === 'responsive-and-resize'
+      stepDirName === 'live-resize-and-sidebars'
     ) {
       return (
         <div className="pg-stage-host-shell" style={HOST_SHELL_COL_STYLE}>

@@ -67,7 +67,6 @@ export interface LocalizedText {
 }
 
 export interface TutorialGuideBannerProps {
-  category?: 'tutorial' | 'showcase';
   stepIndexBadge: string;
   title: LocalizedText;
   summary: LocalizedText;
@@ -107,7 +106,6 @@ function countTreeGroups(node: any): { groups: number; views: number } {
 }
 
 export const TutorialGuideBanner: React.FC<TutorialGuideBannerProps> = ({
-  category = 'tutorial',
   stepIndexBadge,
   title,
   summary,
@@ -215,8 +213,7 @@ export const TutorialGuideBanner: React.FC<TutorialGuideBannerProps> = ({
     </div>
   );
 
-  const eyebrowLabel =
-    category === 'showcase' ? stepIndexBadge : `STEP ${stepIndexBadge}`;
+  const eyebrowLabel = `STEP ${stepIndexBadge}`;
 
   return (
     <section className="pg-guide-banner" aria-label="Interactive Example Guide">

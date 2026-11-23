@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { RedDokia, type RedDokiaController } from 'reddokia/react';
-import { layoutSchema } from '../layoutSchema';
+import { focusLayoutSchema, layoutSchema } from '../layoutSchema';
 import { viewsSchema } from './viewsSchema';
 
 /**
@@ -40,6 +40,9 @@ export default function App() {
         </button>
         <button type="button" onClick={spawnFromToolbar}>
           + Spawn Tab from Toolbar
+        </button>
+        <button type="button" onClick={() => dockRef.current?.setLayout(focusLayoutSchema)}>
+          Focus Layout
         </button>
         <button type="button" onClick={() => dockRef.current?.resetLayout()}>
           Reset

@@ -5,7 +5,7 @@
  */
 import { ref } from 'vue';
 import { RedDokia, type RedDokiaVueExpose } from 'reddokia/vue';
-import { layoutSchema } from '../layoutSchema';
+import { focusLayoutSchema, layoutSchema } from '../layoutSchema';
 import { viewsSchema } from './viewsSchema';
 
 const dockRef = ref<RedDokiaVueExpose | null>(null);
@@ -40,6 +40,9 @@ function spawnFromToolbar() {
       </button>
       <button type="button" @click="spawnFromToolbar">
         + Spawn Tab from Toolbar
+      </button>
+      <button type="button" @click="dockRef?.setLayout(focusLayoutSchema)">
+        Focus Layout
       </button>
       <button type="button" @click="dockRef?.resetLayout()">
         Reset

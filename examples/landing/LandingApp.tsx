@@ -1225,7 +1225,7 @@ export function LandingApp() {
           </div>
         </section>
 
-        {/* Section: Editorial Index for Showcases & 17-Step Guide (Box-Free Hairline Layout) */}
+        {/* Section: Editorial Index for 16-Step Guide (Box-Free Hairline Layout) */}
         <section className="ld-section">
           <div className="ld-container">
             <div className="ld-editorial-layout">
@@ -1238,8 +1238,8 @@ export function LandingApp() {
                 </h2>
                 <p className="ld-section-desc">
                   {lang === 'ko'
-                    ? '기초부터 실무 핵심 패턴까지 체계적으로 구성된 4개 트랙(17단계) 인터랙티브 예제를 브라우저에서 직접 조작하고 React · Vue · Svelte · Vanilla 소스를 확인하세요.'
-                    : 'Run 17 progressive feature steps across 4 focused tracks with live controls and idiomatic React, Vue, Svelte, and Vanilla source code.'}
+                    ? '기초부터 실무 핵심 패턴까지 체계적으로 구성된 4개 트랙(16단계) 인터랙티브 예제를 브라우저에서 직접 조작하고 React · Vue · Svelte · Vanilla 소스를 확인하세요.'
+                    : 'Run 16 progressive feature steps across 4 focused tracks with live controls and idiomatic React, Vue, Svelte, and Vanilla source code.'}
                 </p>
                 <a href={examplesUrl} className="ld-editorial-cta">
                   <span>
@@ -1254,8 +1254,8 @@ export function LandingApp() {
               <div className="ld-editorial-list">
                 <div className="ld-index-group-label">
                   {lang === 'ko'
-                    ? '18-STEP CURRICULUM (4 TRACKS)'
-                    : '18-STEP CURRICULUM (4 TRACKS)'}
+                    ? '16-STEP CURRICULUM (4 TRACKS)'
+                    : '16-STEP CURRICULUM (4 TRACKS)'}
                 </div>
 
                 <a
@@ -1286,53 +1286,53 @@ export function LandingApp() {
                   <div className="ld-index-main">
                     <strong className="ld-index-title">
                       {lang === 'ko'
-                        ? '워크벤치 쉘 · 사이드바 & 레이아웃 전환'
-                        : 'Workbench Shell, Sidebars & Layout Switching'}
+                        ? '워크벤치 쉘 & 디자인 커스터마이징'
+                        : 'Workbench Shell & Design Customization'}
                     </strong>
                     <span className="ld-index-summary">
                       {lang === 'ko'
-                        ? '외곽 사이드바(EdgeBar), 선언형 상단 메뉴바(topBar.menus) & 상태바 슬롯, 런타임 레이아웃 전환(setLayout)'
-                        : 'EdgeBar sidebars, declarative TopBar menus & StatusBar slots, and runtime layout switching (setLayout)'}
+                        ? '외곽 사이드바(EdgeBar), 선언형 상단 메뉴바(topBar.menus) & 상태바 슬롯, 탭 우클릭 컨텍스트 메뉴, 테마·디자인 토큰 & 다국어'
+                        : 'EdgeBar sidebars, declarative TopBar menus & StatusBar slots, custom tab context menus, themes/tokens & i18n'}
                     </span>
                   </div>
                   <ArrowRight size={15} className="ld-index-arrow" />
                 </a>
 
                 <a
-                  href={`${examplesUrl}#runtime-tab-metadata`}
+                  href={`${examplesUrl}#tab-states-and-bulk-close`}
                   className="ld-index-row"
                 >
                   <span className="ld-index-num">TRACK 3</span>
                   <div className="ld-index-main">
                     <strong className="ld-index-title">
                       {lang === 'ko'
-                        ? '탭 라이프사이클 · 닫기 보호 & 커스텀 UI'
-                        : 'Tab Lifecycle, Close Guard & Custom Chrome'}
+                        ? '탭 라이프사이클 & 런타임 제어'
+                        : 'Tab Lifecycle & Runtime Control'}
                     </strong>
                     <span className="ld-index-summary">
                       {lang === 'ko'
-                        ? '프리뷰 탭 승격 & 인라인 이름 변경(F2), 고정·미저장·배지 & 일괄 닫기, 비동기 닫기 모달, 커스텀 탭 & 우클릭 메뉴'
-                        : 'Preview tabs & F2 rename, pinned/dirty/badge & bulk close, async close guard, custom tabs & menus'}
+                        ? '고정·미저장·배지 & 일괄 닫기, 비동기 닫기 보호 모달, 외부 컨트롤러(setLayout)·동적 파라미터 탭 생성'
+                        : 'Pinned/dirty/badge & bulk close, async close guard modal, external controller (setLayout) & dynamic parameterized tabs'}
                     </span>
                   </div>
                   <ArrowRight size={15} className="ld-index-arrow" />
                 </a>
 
                 <a
-                  href={`${examplesUrl}#controller-and-dynamic-views`}
+                  href={`${examplesUrl}#floating-and-state-keepalive`}
                   className="ld-index-row"
                 >
                   <span className="ld-index-num">TRACK 4</span>
                   <div className="ld-index-main">
                     <strong className="ld-index-title">
                       {lang === 'ko'
-                        ? '외부 제어 · 멀티 윈도우 · 영속화 & 테마/다국어'
-                        : 'External Control, Multi-Window, Persistence & Themes'}
+                        ? '멀티 윈도우 · 리사이즈 & 영속성'
+                        : 'Multi-Window, Live Resize & Persistence'}
                     </strong>
                     <span className="ld-index-summary">
                       {lang === 'ko'
-                        ? '외부 컨트롤러 & 동적 탭, 플로팅 창(상태 보존), 멀티 모니터 팝아웃, 자동 저장·JSON·Undo/Redo, 반응형 & 리사이즈, 테마·디자인 토큰 & 다국어'
-                        : 'Controller & dynamic views, floating windows (keep-alive), OS pop-out, storage/JSON/Undo, responsive & resize, themes/tokens & i18n'}
+                        ? '플로팅 창(상태 보존), 멀티 모니터 OS 팝아웃, 사이드 패널 제어 & 120fps 실시간 리사이즈, 자동 저장·JSON 스냅샷 & Undo/Redo'
+                        : 'Floating windows (keep-alive), multi-monitor OS pop-out, side panel toggle & 120fps live resize, auto-save, JSON snapshots & Undo/Redo'}
                     </span>
                   </div>
                   <ArrowRight size={15} className="ld-index-arrow" />
