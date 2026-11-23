@@ -7,7 +7,10 @@ const customOutDir = process.env.REDDOKIA_DOCS_OUTDIR
   ? path.resolve(import.meta.dirname, '../..', process.env.REDDOKIA_DOCS_OUTDIR)
   : undefined;
 
-function buildSidebar(prefix: '/en' | '/ko', isKo: boolean): DefaultTheme.SidebarItem[] {
+function buildSidebar(
+  prefix: '/en' | '/ko',
+  isKo: boolean
+): DefaultTheme.SidebarItem[] {
   const p = prefix;
   return [
     {
@@ -15,75 +18,125 @@ function buildSidebar(prefix: '/en' | '/ko', isKo: boolean): DefaultTheme.Sideba
       collapsed: false,
       items: [
         { text: isKo ? '개요' : 'Overview', link: `${p}/` },
-        { text: isKo ? '3분 빠른 시작' : '3-Minute Quick Start', link: `${p}/guide/quick-start` }
-      ]
+        {
+          text: isKo ? '3분 빠른 시작' : '3-Minute Quick Start',
+          link: `${p}/guide/quick-start`,
+        },
+      ],
     },
     {
       text: isKo ? '핵심 가이드' : 'Core Guide',
       collapsed: false,
       items: [
         {
-          text: isKo ? '실전 레이아웃 레시피' : 'Layout Recipes',
-          link: `${p}/guide/layout-recipes`
+          text: isKo ? '레이아웃 & 크기 제약' : 'Layout & Constraints',
+          link: `${p}/guide/layout-and-constraints`,
         },
         {
-          text: isKo ? '패널 작성 & 상태 공유' : 'Panels & State Sharing',
-          link: `${p}/guide/panels-and-state`
+          text: isKo ? '패널 & Zero-Unmount Keep-Alive' : 'Panels & Keep-Alive',
+          link: `${p}/guide/panels-and-keepalive`,
         },
         {
-          text: isKo ? '엣지 드로어 · 플로팅 · 팝아웃' : 'Docking, Drawers & Pop-out',
-          link: `${p}/guide/docking-and-windows`
+          text: isKo ? '워크벤치 쉘 · 테마 · 다국어' : 'Shell, Theming & i18n',
+          link: `${p}/guide/shell-and-customization`,
         },
         {
-          text: isKo ? '쉘 · 탭 · 메뉴 커스터마이징' : 'Custom Slots, Tabs & Menus',
-          link: `${p}/guide/custom-slots-and-menus`
+          text: isKo
+            ? '탭 제어 · 닫기 가드 · 외부 DnD'
+            : 'Tabs, Close Guard & External DnD',
+          link: `${p}/guide/interactions-and-dnd`,
         },
         {
-          text: isKo ? '컨트롤러 · 자동 저장 · 테마' : 'Controller, Persistence & Theming',
-          link: `${p}/guide/controller-and-theming`
+          text: isKo
+            ? '플로팅 · OS 팝아웃 · 영속성'
+            : 'Multi-Window & Persistence',
+          link: `${p}/guide/windows-and-persistence`,
         },
         {
-          text: isKo ? 'API 레퍼런스 목차' : 'API Overview',
-          link: `${p}/api/`
-        }
-      ]
+          text: isKo ? 'Strict CSP & 프로덕션 가이드' : 'Strict CSP & Production',
+          link: `${p}/guide/security-and-csp`,
+        },
+      ],
     },
     {
-      text: isKo ? 'API: 엔진 & 컴포넌트' : 'API: Engine & Components',
+      text: isKo ? 'API: 코어 & 컨트롤러' : 'API: Core & Controller',
       collapsed: true,
       items: [
-        { text: 'createRedDokia', link: `${p}/api/functions/createRedDokia` },
-        { text: 'RedDokiaEngine', link: `${p}/api/classes/RedDokiaEngine` },
-        { text: 'RedDokia', link: `${p}/api/variables/RedDokia` },
-        { text: 'RedDokiaOptions', link: `${p}/api/interfaces/RedDokiaOptions` },
+        { text: isKo ? 'API 전체 목차' : 'API Index', link: `${p}/api/` },
+        { text: 'RedDokia', link: `${p}/api/classes/RedDokia` },
         { text: 'RedDokiaProps', link: `${p}/api/interfaces/RedDokiaProps` },
-        { text: 'RedDokiaController', link: `${p}/api/interfaces/RedDokiaController` },
-        { text: 'RedDokiaViewSchema', link: `${p}/api/interfaces/RedDokiaViewSchema` },
-        { text: 'RedDokiaViewSpec', link: `${p}/api/interfaces/RedDokiaViewSpec` },
-        { text: 'RedDokiaPanelContext', link: `${p}/api/interfaces/RedDokiaPanelContext` },
-        { text: 'RedDokiaViewRenderProps', link: `${p}/api/interfaces/RedDokiaViewRenderProps` },
-        { text: 'RedDokiaResizeEvent', link: `${p}/api/interfaces/RedDokiaResizeEvent` },
-        { text: 'ViewIcon', link: `${p}/api/functions/ViewIcon` }
-      ]
+        {
+          text: 'RedDokiaController',
+          link: `${p}/api/interfaces/RedDokiaController`,
+        },
+        {
+          text: 'RedDokiaInstance',
+          link: `${p}/api/interfaces/RedDokiaInstance`,
+        },
+        {
+          text: 'RedDokiaViewSchema',
+          link: `${p}/api/interfaces/RedDokiaViewSchema`,
+        },
+        {
+          text: 'RedDokiaViewRenderProps',
+          link: `${p}/api/interfaces/RedDokiaViewRenderProps`,
+        },
+        {
+          text: 'RedDokiaResizeEvent',
+          link: `${p}/api/interfaces/RedDokiaResizeEvent`,
+        },
+        {
+          text: 'RedDokiaExternalDragOptions',
+          link: `${p}/api/interfaces/RedDokiaExternalDragOptions`,
+        },
+        {
+          text: 'RedDokiaExternalNativeDropEvent',
+          link: `${p}/api/interfaces/RedDokiaExternalNativeDropEvent`,
+        },
+        {
+          text: 'RedDokiaGroupActionsRenderProps',
+          link: `${p}/api/interfaces/RedDokiaGroupActionsRenderProps`,
+        },
+        { text: 'RedDokiaIcons', link: `${p}/api/variables/RedDokiaIcons` },
+      ],
     },
     {
       text: isKo ? 'API: 레이아웃 스키마 & 테마' : 'API: Layout Schema & Themes',
       collapsed: true,
       items: [
-        { text: 'RedDokiaLayoutSchema', link: `${p}/api/type-aliases/RedDokiaLayoutSchema` },
-        { text: 'RedDokiaZoneLayoutShorthand', link: `${p}/api/interfaces/RedDokiaZoneLayoutShorthand` },
-        { text: 'RedDokiaSplitSchema', link: `${p}/api/interfaces/RedDokiaSplitSchema` },
-        { text: 'RedDokiaGroupSchema', link: `${p}/api/interfaces/RedDokiaGroupSchema` },
-        { text: 'RedDokiaLayoutState', link: `${p}/api/interfaces/RedDokiaLayoutState` },
-        { text: 'RedDokiaLayoutPreset', link: `${p}/api/interfaces/RedDokiaLayoutPreset` },
+        {
+          text: 'RedDokiaLayoutSchema',
+          link: `${p}/api/type-aliases/RedDokiaLayoutSchema`,
+        },
+        {
+          text: 'RedDokiaZoneLayoutShorthand',
+          link: `${p}/api/interfaces/RedDokiaZoneLayoutShorthand`,
+        },
+        {
+          text: 'RedDokiaSplitSchema',
+          link: `${p}/api/interfaces/RedDokiaSplitSchema`,
+        },
+        {
+          text: 'RedDokiaGroupSchema',
+          link: `${p}/api/interfaces/RedDokiaGroupSchema`,
+        },
+        {
+          text: 'RedDokiaLayoutState',
+          link: `${p}/api/interfaces/RedDokiaLayoutState`,
+        },
         { text: 'SplitNode', link: `${p}/api/interfaces/SplitNode` },
         { text: 'GroupNode', link: `${p}/api/interfaces/GroupNode` },
-        { text: 'NodeConstraints', link: `${p}/api/interfaces/NodeConstraints` },
+        {
+          text: 'NodeConstraints',
+          link: `${p}/api/interfaces/NodeConstraints`,
+        },
         { text: 'RedDokiaTheme', link: `${p}/api/interfaces/RedDokiaTheme` },
-        { text: 'REDDOKIA_THEMES', link: `${p}/api/variables/REDDOKIA_THEMES` },
-        { text: 'RedDokiaLocaleStrings', link: `${p}/api/interfaces/RedDokiaLocaleStrings` }
-      ]
-    }
+        {
+          text: 'RedDokiaLocaleStrings',
+          link: `${p}/api/interfaces/RedDokiaLocaleStrings`,
+        },
+      ],
+    },
   ];
 }
 
@@ -91,25 +144,26 @@ export default defineConfig({
   base: `${rootBase}docs/`,
   outDir: customOutDir,
   title: 'RedDokia',
-  ignoreDeadLinks: [
-    /\/examples(\/|$)/
-  ],
+  ignoreDeadLinks: [/\/examples(\/|$)/],
   head: [
-    ['link', { rel: 'icon', type: 'image/svg+xml', href: `${rootBase}favicon.svg` }]
+    [
+      'link',
+      { rel: 'icon', type: 'image/svg+xml', href: `${rootBase}favicon.svg` },
+    ],
   ],
   themeConfig: {
     siteTitle: false,
     logo: {
       dark: '/logo-dark.svg',
       light: '/logo-light.svg',
-      alt: 'RedDokia'
+      alt: 'RedDokia',
     },
     search: {
-      provider: 'local'
+      provider: 'local',
     },
     socialLinks: [
-      { icon: 'github', link: 'https://github.com/redcamel/RedDokia' }
-    ]
+      { icon: 'github', link: 'https://github.com/redcamel/RedDokia' },
+    ],
   },
   locales: {
     en: {
@@ -123,18 +177,18 @@ export default defineConfig({
           { text: 'Quick Start', link: '/en/guide/quick-start' },
           { text: 'API Reference', link: '/en/api/', activeMatch: '^/en/api/' },
           { text: 'Examples', link: `${rootBase}examples/`, target: '_self' },
-          { text: 'Home', link: rootBase, target: '_self' }
+          { text: 'Home', link: rootBase, target: '_self' },
         ],
         sidebar: buildSidebar('/en', false),
         outline: {
           level: [2, 3],
-          label: 'On this page'
+          label: 'On this page',
         },
         docFooter: {
           prev: 'Previous page',
-          next: 'Next page'
-        }
-      }
+          next: 'Next page',
+        },
+      },
     },
     ko: {
       label: '한국어',
@@ -145,20 +199,28 @@ export default defineConfig({
         nav: [
           { text: '가이드', link: '/ko/', activeMatch: '^/ko/(index|guide/)' },
           { text: '빠른 시작', link: '/ko/guide/quick-start' },
-          { text: 'API 레퍼런스', link: '/ko/api/', activeMatch: '^/ko/api/' },
-          { text: '라이브 예제', link: `${rootBase}examples/`, target: '_self' },
-          { text: '홈', link: rootBase, target: '_self' }
+          {
+            text: 'API 레퍼런스',
+            link: '/ko/api/',
+            activeMatch: '^/ko/api/',
+          },
+          {
+            text: '라이브 예제',
+            link: `${rootBase}examples/`,
+            target: '_self',
+          },
+          { text: '홈', link: rootBase, target: '_self' },
         ],
         sidebar: buildSidebar('/ko', true),
         outline: {
           level: [2, 3],
-          label: '목차'
+          label: '목차',
         },
         docFooter: {
           prev: '이전 문서',
-          next: '다음 문서'
-        }
-      }
-    }
-  }
+          next: '다음 문서',
+        },
+      },
+    },
+  },
 });

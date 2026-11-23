@@ -36,7 +36,7 @@ export type GroupRole = 'tool' | 'document' | 'any';
  * Policy determining whether a group remains in the tree or is pruned once its last view closes.
  * @ko 그룹 내 모든 탭이 닫혔을 때 빈 영역을 유지할지(`'keep'`) 트리에서 제거할지(`'prune'`) 결정하는 정책입니다.
  */
-type EmptyBehavior = 'keep' | 'prune';
+export type EmptyBehavior = 'keep' | 'prune';
 
 /**
  * Directional drop zone within a target group or root container during drag-and-dock gestures.
@@ -2030,6 +2030,18 @@ export interface RedDokiaController {
   /**
    * Starts a PointerEvent drag-and-dock session from an external host DOM element (such as a widget palette or file list) using the native 5-zone dock overlay and hit-tester.
    * @ko 외부 호스트 DOM 요소(위젯 팔레트·파일 목록 등)에서 `PointerEvent`로 RedDokia 5방향 도킹 드래그 세션을 직접 시작합니다.
+   *
+   * @example
+   * ```ts
+   * chip.addEventListener('pointerdown', (e) => {
+   *   controller.startExternalDrag(e, {
+   *     viewId: 'widget-1',
+   *     templateId: 'widget-template',
+   *     title: 'Metrics Widget',
+   *     params: { metric: 'fps' },
+   *   });
+   * });
+   * ```
    */
   startExternalDrag: (
     event: {
@@ -2366,6 +2378,17 @@ export interface RedDokiaProps {
    * Optional HTML5 native drag-and-drop handler invoked when OS files or `draggable="true"` elements are dropped onto the docking grid.
    * Returning one or more {@link RedDokiaExternalDragOptions} automatically registers and docks them into the dropped group/zone.
    * @ko OS 파일 탐색기나 `draggable="true"` 요소가 도킹 그리드 위로 드롭될 때 호출되는 선택적 HTML5 네이티브 드롭 핸들러입니다. {@link RedDokiaExternalDragOptions} (또는 배열)를 반환하면 드롭된 그룹/방향에 자동으로 뷰를 생성·도킹합니다.
+   *
+   * @example
+   * ```ts
+   * onExternalNativeDrop: ({ files }) =>
+   *   files.map((file, idx) => ({
+   *     viewId: `file-${Date.now()}-${idx}`,
+   *     templateId: 'editor-template',
+   *     title: file.name,
+   *     params: { file },
+   *   }))
+   * ```
    */
   onExternalNativeDrop?: (
     event: RedDokiaExternalNativeDropEvent

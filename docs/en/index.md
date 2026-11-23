@@ -1,62 +1,30 @@
 # RedDokia Overview
 
-**RedDokia (`reddokia`)** is a **multi-framework docking layout engine** built for web IDEs, 3D/WebGPU studios, data analytics dashboards, and trading terminals.
-
-Powered by a single declarative schema and a zero-dependency core DOM engine, it supports **React · Vue 3 · Svelte 5 · Vanilla TS/JS** natively with zero wrapper boilerplate.
-
-| Framework | Package Entry | Full Workbench | Pure Split Grid |
-| :--- | :--- | :--- | :--- |
-| **React 18 / 19** | `reddokia/react` | `<RedDokia />` | `<RedDokia />` |
-| **Vue 3** | `reddokia/vue` | `<RedDokia />` | `<RedDokia />` |
-| **Svelte 4 / 5** | `reddokia/svelte` | `<RedDokia />` / `use:redDokia` | `<RedDokia />` / `use:redDokia` |
-| **Vanilla TS / JS** | `reddokia` | `createRedDokia(el, options)` | `createRedDokia(el, options)` |
-
-> **<a href="../../examples/" target="_blank" rel="noopener">Open Live Playground ↗</a>** — Run 2 production showcases and 30 interactive steps live across React, Vue, Svelte, and Vanilla runtimes.
+**RedDokia** is a **Zero-Dependency, universal docking layout engine** built for professional web workbenches — including Web IDEs, 3D/WebGPU editors, financial trading terminals, and BI dashboards.
 
 ---
 
-## Why RedDokia? (3 Core Pillars)
+## Why RedDokia?
 
-### 1. Zero-Unmount View Preservation
-Splitting groups, dragging tabs between panes, detaching panels into floating windows, or popping views out into native OS browser windows (`window.open`) **never unmounts the underlying DOM host (`hostEl`) or component instance**:
-- Preserves WebGPU / WebGL / Three.js `<canvas>` contexts without re-initialization
-- Keeps Monaco / CodeMirror editor cursor positions and undo stacks intact
-- Retains video playback state and terminal scroll buffers
-
-### 2. Zero-Hurdle Declarative Layouts & Smart Auto-Placement
-You never have to hand-write deeply nested layout trees just to get started:
-- **View-Driven Auto-Layout**: Set `defaultSlot: 'left' | 'center' | 'right' | 'bottom'` on your views and omit `layout`—RedDokia automatically builds a multi-zone IDE layout.
-- **Flat Zone Map Shorthand**: Declare a 4-zone workspace in 5 lines: `{ left: ['explorer'], center: ['editor'], right: ['inspector'], bottom: ['terminal'] }`.
-- **Full Split Tree (`RedDokiaSplitSchema`)**: Scale up to arbitrary N-way nested splits, `fixed` pixel panes, min/max constraints, and 2D corner intersection resizing whenever needed.
-
-### 3. Zero-Config Scoped Styles & Complete Workbench Shell
-- Scoped `.reddokia-root` styles are automatically injected when the module is imported—no manual CSS bundler setup required.
-- Built-in TopBar menus, 5-Slot peripheral `EdgeBar` docks & Slide-Over Drawers, Command Palette (`Ctrl/Cmd+K`), 30-step layout Undo/Redo Time Machine, and `localStorage` auto-persistence (`storageKey`).
+| Core Capability | Highlights |
+| :--- | :--- |
+| **4 Frameworks, 1 Identical Schema** | Official adapters for **Vanilla TypeScript, React 18/19, Vue 3, and Svelte 4/5**. Share the exact same `layoutSchema` and `viewsSchema` across runtimes. |
+| **Zero-Unmount Keep-Alive** | Reparents persistent host DOM elements across splits, floating tear-offs, and OS multi-monitor pop-outs — keeping **WebGPU canvases, media streams, and form state 100% intact**. |
+| **120fps Zero-Allocation Core** | TypedArray geometry solver, memoized store, and buffer-reusing drag engine eliminate per-frame GC spikes during resizing and dragging. |
+| **All-in-One Workbench Shell** | Built-in 6-slot `EdgeBar`, `TopBar`, `StatusBar`, `renderGroupActions`, tab context menus, 43 curated SVG icons, dark/light themes, and EN/KO i18n with zero runtime dependencies. |
+| **Enterprise Strict CSP** | Supports static `reddokia/style.css` (`injectStyles: false`) and CSP `styleNonce` propagation (including pop-out windows). |
 
 ---
 
-## 10-Second Component Guide: `<RedDokia />` vs `<RedDokia />`
+## Interactive Playground
 
-Choose between the two entry components based on where the layout lives in your application. Both accept the exact same Props (`views`, `layout`, etc.) and expose the same `RedDokiaController` API.
-
-| Feature | `<RedDokia />` (`createRedDokia`) | `<RedDokia />` (`createRedDokia`) |
-| :--- | :--- | :--- |
-| **Role** | **Full Application Workbench Shell** | **Embeddable Pure Split-Grid Container** |
-| **Top Toolbar (`showTopBar`)** | Shown by default (`true`) | Hidden by default (`false`) |
-| **Side Edge Bars (`showEdgeBars`)** | Shown by default (`true`) | Hidden by default (`false`) |
-| **Bottom Status Bar (`showStatusBar`)** | Shown by default (`true`) | Hidden by default (`false`) |
-| **Best For** | Standalone web IDEs, 3D studios, desktop-grade workspaces | Inside an existing app that already has its own navigation header/sidebar |
+- [STEP 01 · Hello World](../../examples/#quickstart)
+- [STEP 12 · External Controller · External Drag (`startExternalDrag`) · OS File Drop (`onExternalNativeDrop`)](../../examples/#controller-and-dynamic-views)
+- [STEP 16 · All-in-One Production Workbench](../../examples/#all-in-one-workbench)
 
 ---
 
-## Guide Roadmap
+## Next Steps
 
-Follow the chapters below in order. Every code example provides **React · Vue 3 · Svelte 5 · Vanilla TS** tabs side by side.
-
-1. **[3-Minute Quick Start](./guide/quick-start.md)** — Installation, host container height rules, 10-line auto-layouts, and the 4-File production architecture.
-2. **[Layout Recipes](./guide/layout-recipes.md)** — Copy-paste schemas for 2-Column, 3-Column Studio, 4-Zone IDE, and 2×2 Dashboard grids.
-3. **[Panels & State Sharing](./guide/panels-and-state.md)** — Sharing state across panels (Context/Pinia/Runes/Params), spawning dynamic tabs, async close guards (`onBeforeCloseView`), and 120fps resize streams.
-4. **[Docking, Drawers & Pop-out Windows](./guide/docking-and-windows.md)** — 5-Slot edge sidebars, slide-over drawers, floating windows, and multi-monitor native pop-out windows.
-5. **[Custom Slots, Tabs & Menus](./guide/custom-slots-and-menus.md)** — Customizing empty center states, top/status bar slots, custom tabs, group header actions, context menus, command palette, and 57 built-in icons.
-6. **[Controller, Persistence & Theming](./guide/controller-and-theming.md)** — Imperative control (`openView`, `applyPreset`), `localStorage` persistence & JSON snapshots, custom theme tokens, localization, and keyboard shortcuts.
-7. **[TypeDoc API Reference](./api/index.md)** — Complete specification of all interfaces, type aliases, and controller methods.
+- [3-Minute Quick Start](./guide/quick-start) — Mount RedDokia in React, Vue 3, Svelte 5, or Vanilla TS
+- [API Reference](./api/) — Complete TypeDoc specification

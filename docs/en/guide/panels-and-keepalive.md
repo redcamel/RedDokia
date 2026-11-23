@@ -1,0 +1,62 @@
+# Panels & Zero-Unmount Keep-Alive
+
+> Live Examples: [STEP 12 · Dynamic Parameterized Views](../../../examples/#controller-and-dynamic-views) · [STEP 13 · Floating & Keep-Alive](../../../examples/#floating-and-state-keepalive)
+
+---
+
+## 1. Zero-Unmount Architecture
+
+RedDokia creates a persistent host DOM container (`hostEl`) per view and **reparents** it whenever a view is dragged across groups, detached to a floating window, or moved into an OS pop-out browser window — without ever unmounting the component.
+
+- **WebGPU / WebGL Canvases**: Continuous rendering with zero context loss
+- **Video / Audio / Live Streams**: Playback and connections stay uninterrupted
+- **Rich Forms & Editors**: Cursor, scroll position, and local state remain 100% preserved
+
+Set `eagerMount: true` on a `RedDokiaViewSchema` to mount inactive background tabs immediately on startup.
+
+---
+
+## 2. View Render Context (`RedDokiaViewRenderProps`)
+
+Every view (React/Vue/Svelte component or Vanilla `(container, ctx) => ...` mount handler) receives the same `RedDokiaViewRenderProps`:
+
+| Property | Description |
+| :--- | :--- |
+| `viewId` | Unique ID of the view instance |
+| `viewSpec` | Resolved `RedDokiaViewSchema` merged with runtime patches |
+| `params` | Custom typed parameters passed when opening dynamic views |
+| `width` / `height` | Live viewport dimensions in pixels |
+| `isActive` / `visible` | Whether the view is currently foregrounded/visible |
+| `groupId` | Host group ID (`'popout'` when in an OS pop-out window) |
+| `controller` | Imperative `RedDokiaController` instance |
+
+---
+
+## 3. Runtime Dynamic Views (`templateId` + `params`)
+
+Register a template once and spawn unlimited parameterized instances at runtime:
+
+```ts
+controller.openView('entity-boss-1', {
+  templateId: 'entity-template',
+  targetGroupId: 'contents',
+  title: 'Boss Entity',
+  params: { entityName: 'DragonBoss', hp: 950 },
+});
+```
+
+---
+
+## 4. Resize Events (`onViewResize`)
+
+Synchronize WebGPU canvases or charts cleanly via `onViewResize`:
+
+```tsx
+<RedDokia
+  views={views}
+  layout={layout}
+  onViewResize={({ viewId, width, height }) => {
+    // Resize canvas/chart viewport
+  }}
+/>
+```

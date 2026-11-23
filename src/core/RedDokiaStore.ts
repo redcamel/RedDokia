@@ -266,10 +266,10 @@ function toggleGroupLockStateInTree(
 type RedDokiaStoreListener = () => void;
 
 /**
- * Pure TypeScript headless state store and 42-method `RedDokiaController` engine.
- * Contains zero framework dependencies and drives `reddokia` and all framework adapters.
+ * Pure TypeScript headless state store and `RedDokiaController` state machine.
+ * Contains zero framework dependencies and drives `reddokia` and all framework adapters (React, Vue, Svelte).
  *
- * @ko 프레임워크 의존성이 전혀 없는 순수 TypeScript 상태 저장소이자 42개 메서드를 제공하는 `RedDokiaController` 상태 머신 클래스입니다.
+ * @ko 프레임워크 의존성이 전혀 없는 순수 TypeScript 상태 저장소이자 `RedDokiaController` 상태 머신 클래스입니다.
  */
 export class RedDokiaStore {
   #options: RedDokiaProps;

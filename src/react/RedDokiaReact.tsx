@@ -76,14 +76,14 @@ interface CustomIconSlotEntry {
 
 /**
  * Primary docking workbench component orchestrating the grid stage, edge bars, floating windows, and Zero-Unmount view portals.
- * Powered by the universal `RedDokiaEngine` core and React `createPortal` slots.
+ * Powered by the universal `RedDokia` core engine and React `createPortal` slots.
  *
  * @ko 그리드 스테이지, 외곽 EdgeBar, 플로팅 윈도우, Zero-Unmount 뷰 포털 전체를 통합 제어하는 메인 도킹 워크벤치 컴포넌트입니다.
  *
  * @remarks
- * Mounts stateful view instances into persistent host DOM elements managed by `RedDokiaEngine` so splitting, docking, floating, and browser pop-outs never unmount active views.
+ * Mounts stateful view instances into persistent host DOM elements managed by the `RedDokia` core so splitting, docking, floating, and browser pop-outs never unmount active views.
  * @ko @remarks
- * `RedDokiaEngine`이 관리하는 영구 호스트 DOM 엘리먼트에 상태형 뷰 인스턴스를 포털 마운트하여 분할·도킹·플로팅·팝아웃 전환 시에도 뷰 언마운트가 발생하지 않습니다.
+ * `RedDokia` 코어가 관리하는 영구 호스트 DOM 엘리먼트에 상태형 뷰 인스턴스를 포털 마운트하여 분할·도킹·플로팅·팝아웃 전환 시에도 뷰 언마운트가 발생하지 않습니다.
  */
 export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
   function RedDokia(props, ref) {

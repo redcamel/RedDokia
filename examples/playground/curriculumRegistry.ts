@@ -665,6 +665,41 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       '영속화',
     ],
   },
+  {
+    id: 'all-in-one-workbench',
+    folderPath: 'examples/tutorial/all-in-one-workbench',
+    trackId: 'track4',
+    stepBadge: 'STEP 16',
+    shortTitle: 'All-in-One Production Workbench',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
+    title: {
+      ko: '올인원 실무 워크벤치 (All-in-One Studio · 쉘 · 드래그 인입 · 닫기 가드 · 멀티 윈도우 통합)',
+      en: 'All-in-One Production Workbench (Shell · External DnD · Close Guard · Keep-Alive)',
+    },
+    summary: {
+      ko: 'TopBar · StatusBar · 좌/우 EdgeBar · 문서 에디터(dirty ● + 닫기 가드) · Keep-Alive 프리뷰(플로팅/팝아웃) · Explorer 드래그 도킹(startExternalDrag) · OS 파일 드롭(onExternalNativeDrop)을 한 화면에 통합한 실전 워크벤치입니다.\nExplorer 항목을 그리드로 드래그하거나 App.tsx를 수정해 닫기 보호 모달을 바로 테스트해 보세요.',
+      en: 'Combines TopBar, StatusBar, Left/Right EdgeBars, dirty editor with async close guard, Keep-Alive preview (Float/Pop-out), Explorer pointer drag (startExternalDrag), and OS file drop (onExternalNativeDrop) in one lightweight studio.',
+    },
+    apiTags: [
+      'startExternalDrag()',
+      'onExternalNativeDrop',
+      'onBeforeCloseView',
+      'renderGroupActions',
+      'getTabContextMenuItems',
+      'storageKey',
+    ],
+    keywords: [
+      'all-in-one',
+      'studio',
+      'workbench',
+      'ide',
+      'capstone',
+      'showcase',
+      '올인원',
+      '워크벤치',
+      '통합',
+    ],
+  },
 ];
 
 export const CURRICULUM_STEPS: CurriculumStepItem[] =
