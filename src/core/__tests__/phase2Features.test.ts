@@ -57,7 +57,6 @@ describe('& Phase-2 Features', () => {
     const state: RedDokiaLayoutState = {
       themeId: 'dark',
       edgeBars: { left: true, right: true },
-      statusBarVisible: true,
       activeGroupId: 'group-editor-1',
       maximizedGroupId: null,
       rootGrid: root,
@@ -76,7 +75,6 @@ describe('& Phase-2 Features', () => {
       },
       fallbackTreeFactory: () => root,
       defaultThemeId: 'dark',
-      showStatusBar: true,
       defaultActiveGroupId: 'group-editor-1'
     });
 

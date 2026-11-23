@@ -150,7 +150,6 @@ describe('Phase 6 Ultra-Deep Ergonomics & Precision', () => {
       const state: RedDokiaLayoutState = {
         themeId: 'dark',
         edgeBars: { left: true, right: true },
-        statusBarVisible: true,
         activeGroupId: 'grp_center_doc',
         maximizedGroupId: null,
         rootGrid: root,

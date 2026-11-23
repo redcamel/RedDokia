@@ -589,10 +589,6 @@ body[data-reddokia-dragging='true'] canvas {
   opacity: 1;
 }
 
-.rd-floating-window.collapsed .rd-floating-header {
-  border-bottom-color: transparent;
-}
-
 .rd-floating-header {
   height: var(--rd-tabbar-height, 40px);
   border-bottom: 1px solid var(--rd-border);

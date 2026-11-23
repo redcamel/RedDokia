@@ -7,10 +7,6 @@ import { isValidViewIconValue } from '../icons/svgRegistry';
 import { compileLayoutSchema } from '../treeOps';
 import { solveLayoutGeometry, TAB_HEADER_HEIGHT } from '../geometrySolver';
 import {
-  createDockHitTargetBuffer,
-  hitTestDockTarget
-} from '../hitTester';
-import {
   createSerializedSnapshotJson,
   parseAndReconcileSnapshot
 } from '../snapshotSerializer';
@@ -78,65 +74,6 @@ describe('Phase 7 Critical Architecture & Zero-Defect Audit Fixes', () => {
     });
   });
 
-  describe('(Bug #7): Floating Roll-up Effective Hit-Test Bounds', () => {
-    it('passes through hit-testing below TAB_HEADER_HEIGHT when a floating window is rolled up (collapsed)', () => {
-      const root = createPhase7TestTree();
-      const floatingGroups: RedDokiaFloatingGroup[] = [
-        {
-          id: 'float_rolled',
-          top: 100,
-          left: 400,
-          width: 400,
-          height: 360,
-          views: ['float_view'],
-          activeViewId: 'float_view',
-          zOrder: 1,
-          collapsed: true
-        }
-      ];
-
-      const solved = solveLayoutGeometry(
-        root,
-        { top: 0, left: 0, width: 1200, height: 800 },
-        undefined,
-        null,
-        0,
-        floatingGroups
-      );
-      const out = createDockHitTargetBuffer();
-
-      const hitBelowHeader = hitTestDockTarget(
-        500,
-        220,
-        1200,
-        800,
-        solved.groupRects,
-        null,
-        out,
-        floatingGroups,
-        'grp_left',
-        false
-      );
-      expect(hitBelowHeader.kind).toBe('group-zone');
-      expect(hitBelowHeader.groupId).toBe('grp_center');
-
-      const hitOnHeader = hitTestDockTarget(
-        500,
-        115,
-        1200,
-        800,
-        solved.groupRects,
-        null,
-        out,
-        floatingGroups,
-        'grp_left',
-        false
-      );
-      expect(hitOnHeader.kind).toBe('tab-bar');
-      expect(hitOnHeader.groupId).toBe('float_rolled');
-    });
-  });
-
   describe('(Bug #3): Floating Window Z-Order Normalization (1..N)', () => {
     it('normalizes floating window zOrder values strictly into 1..N and returns same reference when already normalized', () => {
       const list: RedDokiaFloatingGroup[] = [
@@ -199,7 +136,6 @@ describe('Phase 7 Critical Architecture & Zero-Defect Audit Fixes', () => {
       const state: RedDokiaLayoutState = {
         themeId: 'dark',
         edgeBars: { left: true, right: true },
-        statusBarVisible: true,
         activeGroupId: 'grp_center',
         maximizedGroupId: null,
         rootGrid: createPhase7TestTree(),
@@ -234,7 +170,6 @@ describe('Phase 7 Critical Architecture & Zero-Defect Audit Fixes', () => {
         },
         fallbackTreeFactory: createPhase7TestTree,
         defaultThemeId: 'dark',
-        showStatusBar: true,
         defaultActiveGroupId: 'grp_center'
       });
 

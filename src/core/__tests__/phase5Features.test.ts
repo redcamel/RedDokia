@@ -119,7 +119,7 @@ describe('Phase 5 Deep-Tech Features', () => {
         ]
       });
 
-      const floatingCollapsed: RedDokiaFloatingGroup[] = [
+      const floatingOpen: RedDokiaFloatingGroup[] = [
         {
           id: 'float-1',
           top: 50,
@@ -128,21 +128,20 @@ describe('Phase 5 Deep-Tech Features', () => {
           height: 300,
           views: ['v-float'],
           activeViewId: 'v-float',
-          zOrder: 1,
-          collapsed: true
+          zOrder: 1
         }
       ];
 
-      const geomCollapsed = solveLayoutGeometry(
+      const geomOpen = solveLayoutGeometry(
         root,
         { top: 0, left: 0, width: 1200, height: 800 },
         undefined,
         null,
         0,
-        floatingCollapsed
+        floatingOpen
       );
-      expect(geomCollapsed.viewRects['v-float'].visible).toBe(false);
-      expect(geomCollapsed.viewRects['v-float'].height).toBe(0);
+      expect(geomOpen.viewRects['v-float'].visible).toBe(true);
+      expect(geomOpen.viewRects['v-float'].height).toBeGreaterThan(0);
     });
   });
 });

@@ -20,7 +20,7 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
 
     const normalized = normalizeViewsInput([
       { id: 'scene-explorer' },
-      { id: 'inspectorPanel', defaultSlot: 'right-top' },
+      { id: 'inspectorPanel', defaultRole: 'tool' },
     ]);
 
     expect(normalized[0].title).toBe('Scene Explorer');
@@ -73,22 +73,7 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     expect(edgeScan.bottomLeftEdgeBar?.views).toEqual(['terminal']);
   });
 
-  it('automatically arranges views by defaultSlot / defaultRole when layout is omitted', () => {
-    const store = new RedDokiaStore({
-      views: [
-        { id: 'file-tree', defaultSlot: 'left-top' },
-        { id: 'code-editor', defaultSlot: 'contents' },
-        { id: 'properties', defaultSlot: 'right-top' },
-        { id: 'output-log', defaultSlot: 'bottom-left' },
-      ],
-    });
-
-    const state = store.controller.getLayoutState();
-    expect(state.rootGrid.children.length).toBe(2);
-    expect(state.rootGrid.children[0].id).toBe('split-main-row');
-    expect(state.rootGrid.children[1].id).toBe('group-bottom-left');
-
-    // Also test mixed defaultRole ('tool' + 'document') without defaultSlot
+  it('automatically arranges views by defaultRole when layout is omitted', () => {
     const roleTree = createDefaultWorkbenchTree([
       { id: 'tool-sidebar', defaultRole: 'tool' },
       { id: 'main-doc', defaultRole: 'document' },
@@ -232,12 +217,6 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     store.controller.setGroupOptions('leftTopEdgeBar', { locked: true });
     expect(store.getEdgeGroups().leftTopEdgeBar?.locked).toBe(true);
     store.controller.setGroupOptions('leftTopEdgeBar', { locked: false });
-
-    store.controller.equalizeSplit('root');
-    const rootSizes = store.controller
-      .getLayoutState()
-      .rootGrid.children.map((c) => c.size);
-    expect(rootSizes.every((s) => s === rootSizes[0])).toBe(true);
   });
 
   it('defaults snap to false across all zones unless explicitly set to true', () => {

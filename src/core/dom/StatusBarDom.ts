@@ -57,9 +57,8 @@ export class StatusBarDom {
     hasCustomLeftSlot = false
   ): void {
     const statusBarSpec = this.#store.getActiveStatusBarSpec();
-    const { statusBarVisible: visible } = this.#store.layoutState;
 
-    if (!visible || !statusBarSpec) {
+    if (!statusBarSpec) {
       if (this.#barEl) {
         this.#teardownCustomLeftSlot();
         this.#teardownCustomRightSlot();

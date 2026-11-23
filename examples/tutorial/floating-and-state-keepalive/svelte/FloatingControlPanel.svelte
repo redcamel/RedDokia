@@ -41,12 +41,6 @@
           <strong>{fg.id}</strong> · [{fg.views.join(', ')}]
           <button
             type="button"
-            onclick={() => controller.toggleFloatingCollapse(fg.id)}
-          >
-            {fg.collapsed ? 'Expand' : 'Roll-up'}
-          </button>
-          <button
-            type="button"
             onclick={() => controller.redockFloatingGroup(fg.id)}
           >
             Redock

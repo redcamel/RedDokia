@@ -4,8 +4,8 @@ import type {
 } from 'reddokia';
 
 /**
- * [EN] Pure DOM control deck panel for floating windows (`floatView`, `floatGroup`, `toggleFloatingCollapse`, `redockFloatingGroup`).
- * [KO] 플로팅 윈도우 분리, 접기, 재도킹을 제어하는 순수 DOM 패널입니다.
+ * [EN] Pure DOM control deck panel for floating windows (`floatView`, `floatGroup`, `redockFloatingGroup`).
+ * [KO] 플로팅 윈도우 분리 및 재도킹을 제어하는 순수 DOM 패널입니다.
  */
 const FloatingControlPanel: RedDokiaViewMountHandler = (
   container,
@@ -40,7 +40,6 @@ const FloatingControlPanel: RedDokiaViewMountHandler = (
         fg => `
         <li>
           <strong>${fg.id}</strong> · [${fg.views.join(', ')}]
-          <button type="button" data-collapse="${fg.id}">${fg.collapsed ? 'Expand' : 'Roll-up'}</button>
           <button type="button" data-redock="${fg.id}">Redock</button>
         </li>
       `
@@ -70,10 +69,6 @@ const FloatingControlPanel: RedDokiaViewMountHandler = (
 
   listEl.addEventListener('click', e => {
     const target = e.target as HTMLElement;
-    const collapseId = target.getAttribute('data-collapse');
-    if (collapseId) {
-      currentProps.controller.toggleFloatingCollapse(collapseId);
-    }
     const redockId = target.getAttribute('data-redock');
     if (redockId) {
       currentProps.controller.redockFloatingGroup(redockId);

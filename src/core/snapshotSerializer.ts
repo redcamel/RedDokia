@@ -135,7 +135,6 @@ export function createSerializedSnapshotJson(
     rootGrid,
     themeId,
     edgeBars,
-    statusBarVisible,
     activeGroupId,
     floatingGroups,
     runtimeViews
@@ -160,7 +159,6 @@ export function createSerializedSnapshotJson(
     version: String(fallbackVersion),
     themeId,
     edgeBars,
-    statusBarVisible,
     activeGroupId,
     rootGrid: serializedRoot,
     floatingGroups,
@@ -189,11 +187,6 @@ interface ParseSnapshotOptions {
    * @ko 스냅샷에 테마 ID가 없을 때 사용할 기본 테마 식별자.
    */
   defaultThemeId: string;
-  /**
-   * Fallback status bar visibility when omitted from the snapshot.
-   * @ko 스냅샷에 상태 표시줄 설정이 없을 때 사용할 기본 표시 여부.
-   */
-  showStatusBar: boolean;
   /**
    * Fallback active group identifier when omitted from the snapshot.
    * @ko 스냅샷에 활성 그룹 ID가 없을 때 사용할 기본 활성 그룹 식별자.
@@ -240,7 +233,6 @@ export function parseAndReconcileSnapshot(
     baseViews,
     fallbackTreeFactory,
     defaultThemeId,
-    showStatusBar,
     defaultActiveGroupId,
     existingState,
     hasDirectDynamicComponent,
@@ -258,7 +250,6 @@ export function parseAndReconcileSnapshot(
       floatingGroups: parsedFloatingGroups,
       themeId: parsedThemeId,
       edgeBars: parsedEdgeBars,
-      statusBarVisible: parsedStatusBarVisible,
       activeGroupId: parsedActiveGroupId
     } = parsed;
 
@@ -351,10 +342,6 @@ export function parseAndReconcileSnapshot(
             parsedEdgeBars?.right ?? existingState?.edgeBars?.right ?? true
           )
         },
-        statusBarVisible:
-          typeof parsedStatusBarVisible === 'boolean'
-            ? parsedStatusBarVisible
-            : existingState?.statusBarVisible ?? showStatusBar,
         activeGroupId:
           parsedActiveGroupId ||
           existingState?.activeGroupId ||

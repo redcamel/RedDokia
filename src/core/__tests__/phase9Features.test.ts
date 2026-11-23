@@ -94,7 +94,6 @@ describe('Phase 9: Headerless Parity, Undo/Redo Group Options, Auto-Scroll, Mult
     const state: RedDokiaLayoutState = {
       themeId: 'dark',
       edgeBars: { left: true, right: true },
-      statusBarVisible: true,
       activeGroupId: 'g_main',
       maximizedGroupId: null,
       rootGrid
@@ -110,7 +109,6 @@ describe('Phase 9: Headerless Parity, Undo/Redo Group Options, Auto-Scroll, Mult
       },
       fallbackTreeFactory: () => rootGrid,
       defaultThemeId: 'dark',
-      showStatusBar: true,
       defaultActiveGroupId: 'g_main'
     });
 

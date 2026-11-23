@@ -18,7 +18,6 @@ export type {
   Rect,
   RedDokiaContentsZoneValue,
   RedDokiaController,
-  RedDokiaDefaultSlot,
   RedDokiaDomSlotLifecycle,
   RedDokiaEdgeBarSchema,
   RedDokiaEdgeBarZoneValue,

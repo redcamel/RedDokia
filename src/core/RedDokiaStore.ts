@@ -18,7 +18,6 @@ import {
   compileLayoutSchema,
   createFallbackContentsTree,
   dockViewToTargetInTree,
-  equalizeSplitChildrenInTree,
   extractGroupViewsForFloatingInTree,
   openViewInDocumentGroupInTree,
   reorderGroupViewInTree,
@@ -77,45 +76,25 @@ export function humanizeViewId(id: string): string {
 
 /**
  * Builds a default IDE layout when `layout` is omitted.
- * Automatically arranges views into `left`, `center`, `right`, and `bottom` zones when `defaultSlot` or mixed `defaultRole` metadata is present.
+ * Automatically arranges views into `leftTopEdgeBar` and `contents` when mixed `defaultRole` metadata is present.
  *
- * @ko `layout`이 생략되었을 때 기본 워크벤치 레이아웃 트리를 생성합니다. 뷰에 `defaultSlot` 또는 `defaultRole`이 지정된 경우 좌·중·우·하단 영역으로 자동 배치합니다.
+ * @ko `layout`이 생략되었을 때 기본 워크벤치 레이아웃 트리를 생성합니다. 뷰에 `defaultRole`이 혼재된 경우 좌측과 본문 영역으로 자동 배치합니다.
  */
 export function createDefaultWorkbenchTree(views: RedDokiaViewSchema[]): SplitNode {
   if (views.length === 0) {
     return createFallbackContentsTree();
   }
 
-  const hasExplicitSlot = views.some((v) => Boolean(v.defaultSlot));
   const hasToolRole = views.some((v) => v.defaultRole === 'tool');
   const hasNonToolRole = views.some((v) => v.defaultRole !== 'tool');
 
-  if (hasExplicitSlot || (hasToolRole && hasNonToolRole)) {
+  if (hasToolRole && hasNonToolRole) {
     const leftTopEdgeBar: string[] = [];
-    const leftBottomEdgeBar: string[] = [];
     const contents: string[] = [];
-    const rightTopEdgeBar: string[] = [];
-    const rightBottomEdgeBar: string[] = [];
-    const bottomLeftEdgeBar: string[] = [];
-    const bottomRightEdgeBar: string[] = [];
 
     for (let i = 0; i < views.length; i++) {
-      const { id, defaultSlot: slot, defaultRole } = views[i];
-      if (slot === 'left-top') {
-        leftTopEdgeBar.push(id);
-      } else if (slot === 'left-bottom') {
-        leftBottomEdgeBar.push(id);
-      } else if (slot === 'right-top') {
-        rightTopEdgeBar.push(id);
-      } else if (slot === 'right-bottom') {
-        rightBottomEdgeBar.push(id);
-      } else if (slot === 'bottom-left') {
-        bottomLeftEdgeBar.push(id);
-      } else if (slot === 'bottom-right') {
-        bottomRightEdgeBar.push(id);
-      } else if (slot === 'contents') {
-        contents.push(id);
-      } else if (defaultRole === 'tool') {
+      const { id, defaultRole } = views[i];
+      if (defaultRole === 'tool') {
         leftTopEdgeBar.push(id);
       } else {
         contents.push(id);
@@ -124,12 +103,7 @@ export function createDefaultWorkbenchTree(views: RedDokiaViewSchema[]): SplitNo
 
     return compileLayoutSchema({
       leftTopEdgeBar,
-      leftBottomEdgeBar,
       contents,
-      rightTopEdgeBar,
-      rightBottomEdgeBar,
-      bottomLeftEdgeBar,
-      bottomRightEdgeBar,
     });
   }
 
@@ -155,17 +129,11 @@ export function normalizeViewsInput(
   if (!views) return [];
   const rawList = Array.isArray(views) ? views : Object.values(views);
   return rawList.map((v) => {
-    const { id, title, defaultSlot, defaultRole } = v;
-    const needsTitle = !title;
-    const isToolSlot =
-      defaultSlot &&
-      defaultSlot !== 'contents' &&
-      defaultRole === undefined;
-    if (!needsTitle && !isToolSlot) return v;
+    const { id, title } = v;
+    if (title) return v;
     return {
       ...v,
-      title: title || humanizeViewId(id),
-      defaultRole: defaultRole ?? (isToolSlot ? 'tool' : undefined),
+      title: humanizeViewId(id),
     };
   });
 }
@@ -545,7 +513,6 @@ export class RedDokiaStore {
     const rootGrid = fallbackFactory();
     const showLeftEdgeBar = this.#isLeftEdgeBarEnabled(rootGrid);
     const showRightEdgeBar = this.#isRightEdgeBarEnabled(rootGrid);
-    const showStatusBar = this.isStatusBarEnabled(opts);
     const allGroups = listAllGroupsInTree(rootGrid);
     const contentsGrp =
       allGroups.find((g) => g.isContentsRootGroup || g.role === 'document') ||
@@ -565,7 +532,6 @@ export class RedDokiaStore {
             baseViews,
             fallbackTreeFactory: fallbackFactory,
             defaultThemeId,
-            showStatusBar,
             defaultActiveGroupId,
           });
           if (restored) {
@@ -583,7 +549,6 @@ export class RedDokiaStore {
         left: showLeftEdgeBar,
         right: showRightEdgeBar,
       },
-      statusBarVisible: showStatusBar,
       activeGroupId: defaultActiveGroupId,
       maximizedGroupId: null,
       rootGrid,
@@ -626,14 +591,12 @@ export class RedDokiaStore {
     if (nextOptions.layout !== prev.layout) {
       const nextLeft = this.#isLeftEdgeBarEnabled(this.#layoutState.rootGrid);
       const nextRight = this.#isRightEdgeBarEnabled(this.#layoutState.rootGrid);
-      const nextStatusBar = this.isStatusBarEnabled(this.#options);
       this.#layoutState = {
         ...this.#layoutState,
         edgeBars: {
           left: nextLeft,
           right: nextRight,
         },
-        statusBarVisible: nextStatusBar,
       };
       shouldNotify = true;
     }
@@ -1188,13 +1151,6 @@ export class RedDokiaStore {
     }));
   }
 
-  #equalizeMainGridSplits(): void {
-    this.setLayoutState((prev) => ({
-      ...prev,
-      rootGrid: equalizeSplitChildrenInTree(prev.rootGrid, prev.rootGrid.id),
-    }));
-  }
-
   public resetLayout(): void {
     this.#activeLayoutSchema = null;
 
@@ -1205,7 +1161,6 @@ export class RedDokiaStore {
       );
       const showLeftEdgeBar = this.#isLeftEdgeBarEnabled(rootGrid);
       const showRightEdgeBar = this.#isRightEdgeBarEnabled(rootGrid);
-      const showStatusBar = this.isStatusBarEnabled(this.#options);
       const all = listAllGroupsInTree(rootGrid);
       const contents =
         all.find((g) => g.isContentsRootGroup || g.role === 'document') || all[0];
@@ -1216,7 +1171,6 @@ export class RedDokiaStore {
           left: showLeftEdgeBar,
           right: showRightEdgeBar,
         },
-        statusBarVisible: showStatusBar,
         activeGroupId: contents?.id || 'group-editor-1',
         maximizedGroupId: null,
         rootGrid,
@@ -1234,7 +1188,6 @@ export class RedDokiaStore {
       const rootGrid = compileLayoutSchema(schema);
       const showLeftEdgeBar = this.#isLeftEdgeBarEnabled(rootGrid);
       const showRightEdgeBar = this.#isRightEdgeBarEnabled(rootGrid);
-      const showStatusBar = this.isStatusBarEnabled(this.#options);
       const all = listAllGroupsInTree(rootGrid);
       const contents =
         all.find((g) => g.isContentsRootGroup || g.role === 'document') || all[0];
@@ -1244,7 +1197,6 @@ export class RedDokiaStore {
           left: showLeftEdgeBar,
           right: showRightEdgeBar,
         },
-        statusBarVisible: showStatusBar,
         activeGroupId: contents?.id || prev.activeGroupId,
         maximizedGroupId: null,
         rootGrid,
@@ -1355,7 +1307,6 @@ export class RedDokiaStore {
         views: [viewId],
         activeViewId: viewId,
         zOrder: maxZ + 1,
-        collapsed: false,
       };
 
       return {
@@ -1416,7 +1367,6 @@ export class RedDokiaStore {
         views: extracted.extractedViews,
         activeViewId: extracted.extractedActiveViewId,
         zOrder: maxZ + 1,
-        collapsed: false,
       };
 
       return {
@@ -2094,17 +2044,6 @@ export class RedDokiaStore {
         this.redockFloatingGroup(floatingGroupId, targetGroupId);
       },
 
-      toggleFloatingCollapse: (floatingGroupId: string) => {
-        this.setLayoutState((prev) => ({
-          ...prev,
-          floatingGroups: (prev.floatingGroups || []).map((fg) =>
-            fg.id === floatingGroupId
-              ? { ...fg, collapsed: !fg.collapsed }
-              : fg
-          ),
-        }));
-      },
-
       popoutView: (viewId: string, rect?: Partial<Rect>) => {
         this.popoutView(viewId, rect);
       },
@@ -2177,17 +2116,6 @@ export class RedDokiaStore {
         this.toggleMaximizeGroup(groupId);
       },
 
-      equalizeSplit: (splitId?: string) => {
-        if (splitId) {
-          this.setLayoutState((prev) => ({
-            ...prev,
-            rootGrid: equalizeSplitChildrenInTree(prev.rootGrid, splitId),
-          }));
-        } else {
-          this.#equalizeMainGridSplits();
-        }
-      },
-
       resetLayout: () => {
         this.resetLayout();
       },
@@ -2225,7 +2153,6 @@ export class RedDokiaStore {
           baseViews: this.#getBaseViewsRecord(),
           fallbackTreeFactory: this.getFallbackTreeFactory(),
           defaultThemeId: this.#options.defaultThemeId || DEFAULT_THEME_ID,
-          showStatusBar: this.isStatusBarEnabled(this.#options),
           defaultActiveGroupId: this.#layoutState.activeGroupId,
           existingState: this.#layoutState,
           hasDirectDynamicComponent: (vid) =>

@@ -44,12 +44,6 @@ const floatingGroups = computed(() => props.layoutState.floatingGroups ?? []);
           <strong>{{ fg.id }}</strong> · [{{ fg.views.join(', ') }}]
           <button
             type="button"
-            @click="controller.toggleFloatingCollapse(fg.id)"
-          >
-            {{ fg.collapsed ? 'Expand' : 'Roll-up' }}
-          </button>
-          <button
-            type="button"
             @click="controller.redockFloatingGroup(fg.id)"
           >
             Redock

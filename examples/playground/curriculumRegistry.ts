@@ -582,7 +582,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Tear-Off Floating Windows & 100% Component State Preservation',
     },
     summary: {
-      ko: 'eagerMount: true — 비활성 백그라운드 탭도 초기 로드 즉시 마운트하여 백그라운드 루프나 스트림을 유지합니다.\nfloatView() / Alt+Drag — 탭을 8방향 리사이즈 플로팅 창으로 분리·접기(Roll-up)·재도킹해도 언마운트 없이 컴포넌트 상태가 100% 보존됩니다.',
+      ko: 'eagerMount: true — 비활성 백그라운드 탭도 초기 로드 즉시 마운트하여 백그라운드 루프나 스트림을 유지합니다.\nfloatView() / Alt+Drag — 탭을 8방향 리사이즈 플로팅 창으로 분리·재도킹해도 언마운트 없이 컴포넌트 상태가 100% 보존됩니다.',
       en: 'eagerMount: true — Mounts background tabs immediately on startup without waiting for first selection.\nfloatView() / Alt+Drag — Detach tabs into 8-way resizable floating windows and re-dock them with zero unmount.',
     },
     apiTags: [

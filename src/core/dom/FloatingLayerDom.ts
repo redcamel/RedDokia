@@ -93,7 +93,6 @@ export class FloatingLayerDom {
       id: winId,
       views,
       activeViewId,
-      collapsed,
       left,
       top,
       width,
@@ -205,21 +204,17 @@ export class FloatingLayerDom {
     winEl.className = [
       'rd-floating-window',
       isFocused ? 'focused' : '',
-      collapsed ? 'collapsed' : '',
     ]
       .filter(Boolean)
       .join(' ');
     winEl.style.left = `${left}px`;
     winEl.style.top = `${top}px`;
     winEl.style.width = `${width}px`;
-    winEl.style.height = collapsed ? '40px' : `${height}px`;
+    winEl.style.height = `${height}px`;
     winEl.style.zIndex = String(80 + (zOrder || 1));
 
     headerEl.onpointerdown = (e) => {
       this.#floatingManager.handleFloatingHeaderPointerDown(e, win);
-    };
-    headerEl.ondblclick = () => {
-      this.#store.controller.toggleFloatingCollapse(winId);
     };
 
     let newlyActivatedTabEl: HTMLElement | null = null;
@@ -450,18 +445,7 @@ export class FloatingLayerDom {
       )
     );
 
-    // 2. Collapse / Roll-up
-    actionsEl.appendChild(
-      this.#createActionBtn(
-        collapsed ? 'ChevronDown' : 'ChevronUp',
-        collapsed
-          ? localeStrings.expandFloatingTooltip
-          : localeStrings.rollupFloatingTooltip,
-        () => this.#store.controller.toggleFloatingCollapse(winId)
-      )
-    );
-
-    // 3. Close floating window
+    // 2. Close floating window
     actionsEl.appendChild(
       this.#createActionBtn(
         'X',
@@ -476,15 +460,15 @@ export class FloatingLayerDom {
     );
 
     // Body content + resize handles
-    bodyEl.style.display = collapsed ? 'none' : 'flex';
+    bodyEl.style.display = 'flex';
     bodyEl.style.flexDirection = 'column';
     for (const hEl of resizeHandles.values()) {
-      hEl.style.display = collapsed ? 'none' : '';
+      hEl.style.display = '';
       hEl.title =
         localeStrings.floatingResizeTooltip || '드래그하여 플로팅 창 크기 조절';
     }
 
-    if (!collapsed && activeVid) {
+    if (activeVid) {
       const hostEl = this.#getOrCreateViewHost(activeVid);
       hostEl.style.display = 'flex';
       safeMoveElement(bodyEl, hostEl);

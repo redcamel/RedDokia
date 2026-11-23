@@ -522,12 +522,10 @@ export class RedDokia implements RedDokiaInstance {
         activePlacedIds.add(gRect.node.activeViewId);
       }
     }
-    for (const { collapsed, activeViewId, views } of this.#store.layoutState
+    for (const { activeViewId, views } of this.#store.layoutState
       .floatingGroups || []) {
-      if (!collapsed) {
-        const activeVid = activeViewId || views[0];
-        if (activeVid) activePlacedIds.add(activeVid);
-      }
+      const activeVid = activeViewId || views[0];
+      if (activeVid) activePlacedIds.add(activeVid);
     }
     for (const { views, viewId } of this.#store.popoutWindows) {
       const list = views && views.length > 0 ? views : [viewId];

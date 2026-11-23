@@ -324,18 +324,16 @@ export function hitTestDockTarget(
       const fg = floatingGroups[i];
       if (!fg) continue;
       const {
-        collapsed,
         left: fgLeft,
         top: fgTop,
         width: fgWidth,
         height: fgHeight,
         zOrder
       } = fg;
-      const isRolledUp = Boolean(collapsed);
       const effLeft = fgLeft;
       const effTop = fgTop;
       const effWidth = fgWidth;
-      const effHeight = isRolledUp ? TAB_HEADER_HEIGHT : fgHeight;
+      const effHeight = fgHeight;
 
       if (
         localX >= effLeft &&

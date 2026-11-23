@@ -39,7 +39,6 @@ describe('snapshotSerializer', () => {
     const initialState: RedDokiaLayoutState = {
       themeId: 'light',
       edgeBars: { left: true, right: false },
-      statusBarVisible: false,
       activeGroupId: 'float-1',
       maximizedGroupId: null,
       rootGrid,
@@ -76,7 +75,6 @@ describe('snapshotSerializer', () => {
       baseViews,
       fallbackTreeFactory: createFallbackTree,
       defaultThemeId: 'dark',
-      showStatusBar: true,
       defaultActiveGroupId: 'group-editor-1'
     });
 
@@ -84,7 +82,6 @@ describe('snapshotSerializer', () => {
     if (restored) {
       expect(restored.themeId).toBe('light');
       expect(restored.edgeBars).toEqual({ left: true, right: false });
-      expect(restored.statusBarVisible).toBe(false);
       expect(restored.activeGroupId).toBe('float-1');
       expect(restored.floatingGroups?.length).toBe(1);
       expect(restored.floatingGroups?.[0].views).toEqual([
@@ -113,7 +110,6 @@ describe('snapshotSerializer', () => {
       version: '1',
       themeId: 'dark',
       edgeBars: { left: true, right: true },
-      statusBarVisible: true,
       activeGroupId: 'group-editor-1',
       rootGrid,
       runtimeViews: {
@@ -128,7 +124,6 @@ describe('snapshotSerializer', () => {
       baseViews,
       fallbackTreeFactory: createFallbackTree,
       defaultThemeId: 'dark',
-      showStatusBar: true,
       defaultActiveGroupId: 'group-editor-1'
     });
 

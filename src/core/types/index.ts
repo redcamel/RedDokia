@@ -596,12 +596,6 @@ export type RedDokiaLayoutNodeSchema =
   | string[];
 
 /**
- * Preferred initial workspace zone or edge slot for a view when `layout` is omitted.
- * @ko `layout`을 생략했을 때 뷰가 자동 배치될 기본 영역(`'contents'`) 또는 외곽 `EdgeSlot` 위치입니다.
- */
-export type RedDokiaDefaultSlot = EdgeSlot | 'contents';
-
-/**
  * Value accepted for any peripheral `*EdgeBar` zone (`leftTopEdgeBar`, `leftBottomEdgeBar`, `rightTopEdgeBar`, `rightBottomEdgeBar`, `bottomLeftEdgeBar`, `bottomRightEdgeBar`) in {@link RedDokiaZoneLayoutShorthand}.
  * @ko {@link RedDokiaZoneLayoutShorthand}의 6개 외곽 에지바 슬롯(`*EdgeBar`)에 지정할 수 있는 값 타입입니다 (뷰 ID 배열 또는 단일 에지바 그룹 옵션 객체).
  */
@@ -1007,12 +1001,6 @@ export interface RedDokiaFloatingGroup {
    * @ko 열려 있는 플로팅 창들 간의 Z축 스태킹 순서 값.
    */
   zOrder: number;
-
-  /**
-   * Whether the floating window is rolled up to its title bar only.
-   * @ko 플로팅 창이 헤더 타이틀 바만 남기고 접혀 있는(Roll-up) 상태인지 여부.
-   */
-  collapsed?: boolean;
 }
 
 /**
@@ -1348,12 +1336,6 @@ export interface RedDokiaViewSchema<TParams = Record<string, any>> {
   defaultRole?: GroupRole;
 
   /**
-   * Preferred initial zone or edge slot (`'contents'` or any `EdgeSlot`) when `layout` is omitted.
-   * @ko `layout` 생략 시 이 뷰가 자동으로 배치될 기본 영역 또는 엣지 슬롯 (`'contents'` 또는 `EdgeSlot`).
-   */
-  defaultSlot?: RedDokiaDefaultSlot;
-
-  /**
    * Optional counter or status badge displayed on the tab and edge-bar button.
    * @ko 탭 헤더 및 엣지 바 버튼에 표시할 선택적 카운터 또는 상태 배지.
    */
@@ -1578,12 +1560,6 @@ export interface RedDokiaLayoutState {
   };
 
   /**
-   * Whether the bottom workbench status bar is visible.
-   * @ko 워크벤치 최하단 상태 표시줄(StatusBar) 표시 여부.
-   */
-  statusBarVisible: boolean;
-
-  /**
    * ID of the currently focused docked or floating group.
    * @ko 현재 포커스를 가진 활성 도킹 또는 플로팅 그룹의 ID.
    */
@@ -1645,12 +1621,6 @@ export interface RedDokiaSerializedSnapshot {
     left: boolean;
     right: boolean;
   };
-
-  /**
-   * Persisted bottom status bar visibility flag.
-   * @ko 하단 상태 표시줄 표시 여부.
-   */
-  statusBarVisible: boolean;
 
   /**
    * Persisted focused group ID.
@@ -1791,8 +1761,6 @@ export interface RedDokiaLocaleStrings {
 
   // Floating & Pop-out
   dockBackToMainWindow: string;
-  rollupFloatingTooltip: string;
-  expandFloatingTooltip: string;
   floatingResizeTooltip?: string;
 }
 
@@ -1903,12 +1871,6 @@ export interface RedDokiaController {
   redockFloatingGroup: (floatingId: string, preferredGroupId?: string) => void;
 
   /**
-   * Toggles title-bar roll-up collapse state on a floating window.
-   * @ko 플로팅 창의 헤더 바 접기/펼치기(Roll-up) 상태를 토글합니다.
-   */
-  toggleFloatingCollapse: (floatingId: string) => void;
-
-  /**
    * Detaches a view into a native OS browser pop-out window via `window.open` React Portal.
    * @ko 특정 뷰를 별도 OS 네이티브 브라우저 팝아웃 창(`window.open` 포털)으로 분리합니다.
    */
@@ -1968,12 +1930,6 @@ export interface RedDokiaController {
    * @ko 지정한 그룹(생략 시 현재 활성 그룹)의 전체 최대화(Zen Mode) 및 복원을 토글합니다.
    */
   toggleMaximizeGroup: (groupId?: string) => void;
-
-  /**
-   * Distributes sizes equally among all visible non-fixed children of `splitId`.
-   * @ko 지정한 분할 컨테이너(`splitId`) 내 자식 노드들의 크기 비율을 균등하게 재분배합니다.
-   */
-  equalizeSplit: (splitId: string) => void;
 
   /**
    * Resets the workbench layout back to `layout` and clears persisted snapshot overrides.
