@@ -37,6 +37,7 @@ import type {
   LayoutOrientation,
   Rect,
   RedDokiaController,
+  RedDokiaExternalDragOptions,
   RedDokiaFloatingGroup,
   RedDokiaLayoutSchema,
   RedDokiaLayoutState,
@@ -291,6 +292,17 @@ export class RedDokiaStore {
   } | null = null;
 
   readonly #controller: RedDokiaController;
+  #externalDragStarter:
+    | ((
+        event: {
+          clientX: number;
+          clientY: number;
+          button?: number;
+          altKey?: boolean;
+        },
+        options: RedDokiaExternalDragOptions
+      ) => void)
+    | null = null;
 
   #geometryBuffer: SolvedGeometry = createSolvedGeometryBuffer();
   #listeners: Set<RedDokiaStoreListener> = new Set();
@@ -357,6 +369,47 @@ export class RedDokiaStore {
     } | null
   ) {
     this.#contextMenu = next;
+  }
+
+  public setExternalDragStarter(
+    starter:
+      | ((
+          event: {
+            clientX: number;
+            clientY: number;
+            button?: number;
+            altKey?: boolean;
+          },
+          options: RedDokiaExternalDragOptions
+        ) => void)
+      | null
+  ): void {
+    this.#externalDragStarter = starter;
+  }
+
+  public prepareExternalViewPatch(options: RedDokiaExternalDragOptions): void {
+    const { viewId, templateId, title, icon, params } = options;
+    if (!viewId) return;
+    const hasMeta =
+      templateId !== undefined ||
+      title !== undefined ||
+      icon !== undefined ||
+      params !== undefined;
+    if (!hasMeta) return;
+    const prevPatch = this.#layoutState.runtimeViews?.[viewId];
+    this.#layoutState = {
+      ...this.#layoutState,
+      runtimeViews: {
+        ...(this.#layoutState.runtimeViews || {}),
+        [viewId]: {
+          ...prevPatch,
+          ...(templateId !== undefined ? { templateId } : {}),
+          ...(title !== undefined ? { title } : {}),
+          ...(icon !== undefined ? { icon } : {}),
+          ...(params !== undefined ? { params } : {}),
+        },
+      },
+    };
   }
 
   public get controller(): RedDokiaController {
@@ -2123,6 +2176,10 @@ export class RedDokiaStore {
 
       setLayout: (layout: RedDokiaLayoutSchema) => {
         this.setLayout(layout);
+      },
+
+      startExternalDrag: (event, options) => {
+        this.#externalDragStarter?.(event, options);
       },
 
       setTheme: (themeId: string) => {

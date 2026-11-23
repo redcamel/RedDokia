@@ -1765,6 +1765,42 @@ export interface RedDokiaLocaleStrings {
 }
 
 /**
+ * Options passed to `controller.startExternalDrag(pointerEvent, options)` to initiate a drag-to-dock session from an external DOM element (e.g. widget palette or file tree).
+ * @ko 외부 DOM 요소(위젯 팔레트·파일 트리 등)에서 `controller.startExternalDrag(pointerEvent, options)`로 그리드 도킹 드래그를 시작할 때 전달하는 옵션입니다.
+ */
+export interface RedDokiaExternalDragOptions {
+  /**
+   * View ID to dock on drop (existing registered view ID, or a new dynamic view ID when `templateId` is provided).
+   * @ko 드롭 시 도킹할 뷰 ID (기존 등록 뷰 ID 또는 `templateId`와 함께 생성할 동적 뷰 ID).
+   */
+  viewId: string;
+
+  /**
+   * Optional registered template view ID used to spawn a parameterized dynamic view on drop.
+   * @ko 드롭 시 동적 파라미터 뷰를 생성할 기준 템플릿 뷰 ID.
+   */
+  templateId?: string;
+
+  /**
+   * Optional display title shown on the drag ghost and the created tab.
+   * @ko 드래그 고스트 및 생성될 탭에 표시할 제목.
+   */
+  title?: string;
+
+  /**
+   * Optional icon assigned to the created tab.
+   * @ko 생성될 탭에 지정할 선택적 아이콘.
+   */
+  icon?: RedDokiaIconValue;
+
+  /**
+   * Optional custom parameters injected into the spawned view component.
+   * @ko 동적 생성될 뷰 컴포넌트에 전달할 사용자 정의 파라미터 객체.
+   */
+  params?: Record<string, any>;
+}
+
+/**
  * Imperative workbench controller exposed via `onReady`, view render props, and customization callbacks.
  * Provides programmatic control over views, tab states, splits, floating/pop-out windows, themes, locales, and layout snapshots.
  * @ko `onReady` 및 각 렌더 콜백으로 전달되는 워크벤치 명령형 컨트롤러 인터페이스입니다. 뷰 열기/닫기, 탭 상태 제어, 분할·도킹, 플로팅·팝아웃 창, 테마·다국어, JSON 직렬화 및 Undo/Redo 히스토리를 프로그래밍 방식으로 제어합니다.
@@ -1990,6 +2026,20 @@ export interface RedDokiaController {
    * @ko 현재 워크벤치 레이아웃을 지정한 `layout` 스키마로 즉시 전환합니다.
    */
   setLayout: (layout: RedDokiaLayoutSchema) => void;
+
+  /**
+   * Starts a PointerEvent drag-and-dock session from an external host DOM element (such as a widget palette or file list) using the native 5-zone dock overlay and hit-tester.
+   * @ko 외부 호스트 DOM 요소(위젯 팔레트·파일 목록 등)에서 `PointerEvent`로 RedDokia 5방향 도킹 드래그 세션을 직접 시작합니다.
+   */
+  startExternalDrag: (
+    event: {
+      clientX: number;
+      clientY: number;
+      button?: number;
+      altKey?: boolean;
+    },
+    options: RedDokiaExternalDragOptions
+  ) => void;
 }
 
 /**

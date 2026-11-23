@@ -463,6 +463,23 @@ export function createStandardStepStageHost(
             </button>
             <button
               type="button"
+              data-testid="external-drag-widget-chip"
+              style={{ cursor: 'grab' }}
+              onPointerDown={(e) => {
+                const n = extSeq;
+                setExtSeq(n + 1);
+                controllerRef.current?.startExternalDrag(e, {
+                  viewId: `entity-drag-${n}`,
+                  templateId: 'entity-template',
+                  title: `Dragged Widget #${n}`,
+                  params: { entityName: `DropUnit_${n}`, hp: 200 + n * 25 },
+                });
+              }}
+            >
+              ⋮⋮ Drag Widget to Dock
+            </button>
+            <button
+              type="button"
               onClick={() => controllerRef.current?.toggleSidePanel('left')}
             >
               Toggle Left

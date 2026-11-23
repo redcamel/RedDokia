@@ -41,6 +41,22 @@ export default function App() {
         <button type="button" onClick={spawnFromToolbar}>
           + Spawn Tab from Toolbar
         </button>
+        <button
+          type="button"
+          style={{ cursor: 'grab' }}
+          onPointerDown={(e) => {
+            const n = extSeq;
+            setExtSeq(n + 1);
+            dockRef.current?.startExternalDrag(e, {
+              viewId: `entity-drag-${n}`,
+              templateId: 'entity-template',
+              title: `Dragged Widget #${n}`,
+              params: { entityName: `DropUnit_${n}`, hp: 200 + n * 25 },
+            });
+          }}
+        >
+          ⋮⋮ Drag Widget to Dock
+        </button>
         <button type="button" onClick={() => dockRef.current?.toggleSidePanel('left')}>
           Toggle Left
         </button>

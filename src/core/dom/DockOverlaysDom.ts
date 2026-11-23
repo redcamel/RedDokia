@@ -147,7 +147,8 @@ export class DockOverlaysDom {
 
       const viewsMap = this.#store.getViewsMap();
       const titleSpan = document.createElement('span');
-      titleSpan.textContent = viewsMap.get(viewId)?.title || viewId;
+      titleSpan.textContent =
+        dragSession.ghostTitle || viewsMap.get(viewId)?.title || viewId;
       this.#ghostEl.appendChild(titleSpan);
     } else if (this.#ghostEl) {
       this.#ghostEl.remove();

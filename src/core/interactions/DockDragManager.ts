@@ -10,7 +10,11 @@ import {
   dockViewToTargetInTree,
   reorderGroupViewInTree,
 } from '../treeOps';
-import type { DockHitTarget, EdgeSlot } from '../types';
+import type {
+  DockHitTarget,
+  EdgeSlot,
+  RedDokiaExternalDragOptions,
+} from '../types';
 import {
   findGroupByIdInTree,
   type RedDokiaStore,
@@ -21,6 +25,7 @@ export interface ActiveDragSessionState {
   mode: 'tab' | 'edge-item';
   viewId: string;
   sourceGroupId: string;
+  ghostTitle?: string;
   cursorX: number;
   cursorY: number;
   hitTarget: DockHitTarget | null;
@@ -55,6 +60,7 @@ export class DockDragManager {
   #mode: 'tab' | 'edge-item' = 'tab';
   #viewId = '';
   #sourceGroupId = '';
+  #externalDragOptions: RedDokiaExternalDragOptions | null = null;
   #startX = 0;
   #startY = 0;
   #curX = 0;
@@ -128,12 +134,12 @@ export class DockDragManager {
   }
 
   public startDockDragSession(
-    e: PointerEvent,
+    e: { clientX: number; clientY: number; button?: number; altKey?: boolean },
     mode: 'tab' | 'edge-item',
     viewId: string,
     sourceGroupId: string
   ): void {
-    if (e.button !== 0) return;
+    if (e.button !== undefined && e.button !== 0) return;
 
     const { clientX, clientY, altKey } = e;
     this.#suppressNextClick = false;
@@ -142,15 +148,25 @@ export class DockDragManager {
     this.#mode = mode;
     this.#viewId = viewId;
     this.#sourceGroupId = sourceGroupId;
+    this.#externalDragOptions = null;
     this.#startX = clientX;
     this.#startY = clientY;
     this.#curX = clientX;
     this.#curY = clientY;
-    this.#altKey = altKey;
+    this.#altKey = Boolean(altKey);
 
     window.addEventListener('pointermove', this.#boundOnMove);
     window.addEventListener('pointerup', this.#boundOnUp);
     window.addEventListener('keydown', this.#boundOnKeyDown);
+  }
+
+  public startExternalDragSession(
+    e: { clientX: number; clientY: number; button?: number; altKey?: boolean },
+    options: RedDokiaExternalDragOptions
+  ): void {
+    if (!options?.viewId) return;
+    this.startDockDragSession(e, 'tab', options.viewId, '');
+    this.#externalDragOptions = options;
   }
 
   #updateDragFrame(): void {
@@ -386,6 +402,7 @@ export class DockDragManager {
       mode: this.#mode,
       viewId: this.#viewId,
       sourceGroupId: this.#sourceGroupId,
+      ghostTitle: this.#externalDragOptions?.title,
       cursorX: this.#curX,
       cursorY: this.#curY,
       hitTarget,
@@ -412,16 +429,22 @@ export class DockDragManager {
 
     const wasDragging = this.#isDragging;
     const session = this.#dragSession;
+    const externalOpts = this.#externalDragOptions;
     this.#isPending = false;
     this.#isDragging = false;
     this.#dragSession = null;
+    this.#externalDragOptions = null;
     if (wasDragging) {
       this.#suppressNextClick = true;
     }
 
-    if (!wasDragging || cancelled || !session?.hitTarget) {
+    if (!wasDragging || cancelled || !session?.hitTarget || session.hitTarget.kind === 'none') {
       this.#onDragSessionChange();
       return;
+    }
+
+    if (externalOpts) {
+      this.#store.prepareExternalViewPatch(externalOpts);
     }
 
     const { hitTarget: hit, viewId, sourceGroupId } = session;
@@ -526,7 +549,6 @@ export class DockDragManager {
                 ...fg,
                 views: nextViews,
                 activeViewId: viewId,
-                collapsed: false,
               };
             }
             if (fg.views.includes(viewId)) {

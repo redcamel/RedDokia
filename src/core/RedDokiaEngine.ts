@@ -211,6 +211,9 @@ export class RedDokia implements RedDokiaInstance {
         }
       }
     );
+    this.#store.setExternalDragStarter((event, dragOptions) => {
+      this.#dragManager.startExternalDragSession(event, dragOptions);
+    });
 
     const getOrCreateHost = (viewId: string) =>
       this.#getOrCreateViewHostElement(viewId);

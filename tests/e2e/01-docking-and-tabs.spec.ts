@@ -51,4 +51,38 @@ test.describe('01 · Core Docking, Tab Activation & Drag-to-Dock', () => {
       root.locator(`.rd-tab[data-tab-view-id="${targetViewId}"]`)
     ).toHaveAttribute('aria-selected', 'true');
   });
+
+  test('drags an external toolbar widget chip into the grid via startExternalDrag', async ({
+    page,
+  }) => {
+    await page.goto('#controller-and-dynamic-views');
+    const root = page.locator('.reddokia-root');
+    await expect(root).toBeVisible();
+
+    const chip = page.locator('[data-testid="external-drag-widget-chip"]');
+    await expect(chip).toBeVisible();
+
+    const centerGroup = root.locator('.rd-group').first();
+    await expect(centerGroup).toBeVisible();
+    const chipBox = await chip.boundingBox();
+    const targetBox = await centerGroup.boundingBox();
+    expect(chipBox).not.toBeNull();
+    expect(targetBox).not.toBeNull();
+
+    await page.mouse.move(
+      chipBox!.x + chipBox!.width / 2,
+      chipBox!.y + chipBox!.height / 2
+    );
+    await page.mouse.down();
+    await page.mouse.move(
+      targetBox!.x + targetBox!.width / 2,
+      targetBox!.y + targetBox!.height / 2,
+      { steps: 12 }
+    );
+    await page.mouse.up();
+
+    await expect(
+      root.locator('.rd-tab', { hasText: /Dragged Widget #/i })
+    ).toBeVisible();
+  });
 });

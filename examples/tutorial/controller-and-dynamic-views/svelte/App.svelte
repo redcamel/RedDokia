@@ -40,6 +40,22 @@
     <button type="button" onclick={spawnFromToolbar}>
       + Spawn Tab from Toolbar
     </button>
+    <button
+      type="button"
+      style="cursor: grab"
+      onpointerdown={(e) => {
+        const n = extSeq;
+        extSeq = n + 1;
+        dock?.startExternalDrag(e, {
+          viewId: `entity-drag-${n}`,
+          templateId: 'entity-template',
+          title: `Dragged Widget #${n}`,
+          params: { entityName: `DropUnit_${n}`, hp: 200 + n * 25 },
+        });
+      }}
+    >
+      ⋮⋮ Drag Widget to Dock
+    </button>
     <button type="button" onclick={() => dock?.toggleSidePanel('left')}>
       Toggle Left
     </button>

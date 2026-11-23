@@ -41,6 +41,23 @@ function spawnFromToolbar() {
       <button type="button" @click="spawnFromToolbar">
         + Spawn Tab from Toolbar
       </button>
+      <button
+        type="button"
+        style="cursor: grab"
+        @pointerdown="
+          (e) => {
+            const n = extSeq++;
+            dockRef?.startExternalDrag(e, {
+              viewId: `entity-drag-${n}`,
+              templateId: 'entity-template',
+              title: `Dragged Widget #${n}`,
+              params: { entityName: `DropUnit_${n}`, hp: 200 + n * 25 },
+            });
+          }
+        "
+      >
+        ⋮⋮ Drag Widget to Dock
+      </button>
       <button type="button" @click="dockRef?.toggleSidePanel('left')">
         Toggle Left
       </button>

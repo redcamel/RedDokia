@@ -298,6 +298,7 @@ export default defineConfig({
   },
   server: { port: 5173, open: true },
   test: {
-    css: true
+    css: true,
+    exclude: ['node_modules/**', 'tests/e2e/**']
   }
 });

@@ -20,3 +20,4 @@ export const applyFocusLayout = () => dock.setLayout(focusLayoutSchema);
 // dock.toggleMaximizeGroup('contents');
 // applyFocusLayout();
 // dock.openView('entity-dragon', { templateId: 'entity-template', params: { entityName: 'DragonBoss', hp: 950 } });
+// paletteChip.addEventListener('pointerdown', (e) => dock.startExternalDrag(e, { viewId: 'entity-drag-1', templateId: 'entity-template', title: 'Dragged Widget' }));
