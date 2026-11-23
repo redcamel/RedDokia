@@ -13,6 +13,8 @@ docs/en/api/
 docs/ko/api/
 docs/.vitepress/dist/
 docs/.vitepress/cache/
+playwright-report/
+test-results/
 
 # IDE & Editor directories
 .idea
