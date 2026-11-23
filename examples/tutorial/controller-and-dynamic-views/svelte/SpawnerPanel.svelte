@@ -39,6 +39,8 @@
     </li>
   </ul>
   <div style="display: flex; gap: 8px; flex-wrap: wrap">
+    <button type="button" onclick={spawnDragon}>Spawn Dragon Boss</button>
+    <button type="button" onclick={spawnCustomEntity}>+ Spawn Entity Tab</button>
     <button
       type="button"
       onclick={() => controller.toggleMaximizeGroup('contents')}
