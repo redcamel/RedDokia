@@ -7,8 +7,8 @@ import {
   type RedDokiaProps,
   type RedDokiaViewSchema,
 } from 'reddokia/react';
-import { writeResizeStreamDom as writeReactResizeStreamDom } from '../../tutorial/responsive-and-resize/react/ResizeStreamPanel';
-import { writeResizeStreamDom as writeVanillaResizeStreamDom } from '../../tutorial/responsive-and-resize/vanilla/ResizeStreamPanel';
+import { writeResizeStreamDom as writeReactResizeStreamDom } from '../../tutorial/live-resize-and-sidebars/react/ResizeStreamPanel';
+import { writeResizeStreamDom as writeVanillaResizeStreamDom } from '../../tutorial/live-resize-and-sidebars/vanilla/ResizeStreamPanel';
 import type { PlaygroundFramework } from '../components/CodeInspectorDrawer';
 
 const layoutModules = import.meta.glob<Record<string, RedDokiaLayoutSchema>>(
@@ -148,7 +148,7 @@ export function createStandardStepStageHost(
           onBeforeCloseView: handleBeforeCloseView,
         };
       }
-      if (stepDirName === 'custom-tab-and-menus') {
+      if (stepDirName === 'tab-context-menus') {
         return {
           getTabContextMenuItems: ({
             viewId,
@@ -221,7 +221,7 @@ export function createStandardStepStageHost(
         onViewResize: (
           evt: Parameters<NonNullable<RedDokiaProps['onViewResize']>>[0]
         ) => {
-          if (stepDirName === 'responsive-and-resize') {
+          if (stepDirName === 'live-resize-and-sidebars') {
             writeVanillaResizeStreamDom(evt.viewId, evt.width, evt.height);
             nonReactRszTickRef.current += 1;
             const streamEl = hostRef.current?.querySelector<HTMLElement>('[data-rsz-stream]');
@@ -301,7 +301,7 @@ export function createStandardStepStageHost(
 
       if (stepDirName === 'close-guard') {
         extraReactProps.onBeforeCloseView = handleBeforeCloseView;
-      } else if (stepDirName === 'custom-tab-and-menus') {
+      } else if (stepDirName === 'tab-context-menus') {
         extraReactProps.getTabContextMenuItems = ({
           viewId,
           viewSpec,
@@ -343,7 +343,7 @@ export function createStandardStepStageHost(
             props.onReady?.(ctrl);
           }}
           onViewResize={(evt) => {
-            if (stepDirName === 'responsive-and-resize') {
+            if (stepDirName === 'live-resize-and-sidebars') {
               writeReactResizeStreamDom(evt.viewId, evt.width, evt.height);
             }
             props.onViewResize?.(evt);

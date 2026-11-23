@@ -47,7 +47,7 @@ export default function PersistenceStudioPanel({
           disabled={!canUndo}
           onClick={() => controller.undoLayout()}
         >
-          ← Undo (Alt+Z)
+          ← Undo
         </button>
         <button
           type="button"

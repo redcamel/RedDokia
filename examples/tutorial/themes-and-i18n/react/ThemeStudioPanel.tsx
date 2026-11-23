@@ -151,7 +151,7 @@ export default function ThemeStudioPanel({
           Pass{' '}
           <code>{`customTheme={{ accent: '#6366f1', islandRadius: '10px' }}`}</code>{' '}
           to override individual CSS tokens on top of the active theme, and{' '}
-          <code>{`localeStrings={{ searchCommandPlaceholder: '명령어 또는 탭 검색 (Ctrl+K)...' }}`}</code>{' '}
+          <code>{`localeStrings={{ closeTabTooltip: '탭 닫기' }}`}</code>{' '}
           to customize specific UI labels without replacing the entire
           dictionary.
         </div>

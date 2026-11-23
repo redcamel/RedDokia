@@ -21,7 +21,7 @@ const PersistenceStudioPanel: RedDokiaViewMountHandler = (
         <li data-status>Auto-saved via storageKey="reddokia-tutorial-persistence".</li>
       </ul>
       <div style="display: flex; gap: 8px; flex-wrap: wrap">
-        <button type="button" data-undo>← Undo (Alt+Z)</button>
+        <button type="button" data-undo>← Undo</button>
         <button type="button" data-redo>Redo (Alt+Shift+Z) →</button>
         <button type="button" data-export>Export JSON</button>
         <button type="button" data-import>Import JSON</button>

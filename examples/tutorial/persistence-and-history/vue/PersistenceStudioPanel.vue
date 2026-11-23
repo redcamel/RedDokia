@@ -49,7 +49,7 @@ function handleImport() {
         :disabled="!canUndo"
         @click="controller.undoLayout()"
       >
-        ← Undo (Alt+Z)
+        ← Undo
       </button>
       <button
         type="button"

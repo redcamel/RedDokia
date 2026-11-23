@@ -72,7 +72,7 @@ defineProps<{
         </button>
       </div>
       <div style="font-size: 11.5px; color: var(--rd-text-muted)">
-        Tip: After switching, right-click any tab header or press <strong>Ctrl+K</strong> to compare Korean vs. English UI labels!
+        Tip: After switching, right-click any tab header to compare Korean vs. English UI labels!
       </div>
     </div>
 
@@ -80,7 +80,7 @@ defineProps<{
     <div style="padding: 12px; border-radius: 8px; background: var(--rd-panel-bg); border: 1px solid var(--rd-border); font-size: 12px; line-height: 1.6">
       <div style="font-weight: 600; margin-bottom: 4px">3. Granular Prop Overrides</div>
       <div style="color: var(--rd-text-muted)">
-        Pass <code>:customTheme="{ accent: '#6366f1', islandRadius: '10px' }"</code> to override individual CSS tokens, and <code>:localeStrings="{ searchCommandPlaceholder: '명령어 또는 탭 검색 (Ctrl+K)...' }"</code> to customize specific UI strings.
+        Pass <code>:customTheme="{ accent: '#6366f1', islandRadius: '10px' }"</code> to override individual CSS tokens, and <code>:localeStrings="{ closeTabTooltip: '탭 닫기' }"</code> to customize specific UI strings.
       </div>
     </div>
   </div>

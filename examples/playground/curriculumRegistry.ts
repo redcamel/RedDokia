@@ -182,8 +182,8 @@ export const CURRICULUM_TRACKS: CurriculumTrackMeta[] = [
     id: 'track2',
     category: 'tutorial',
     title: {
-      ko: '🛠️ Track 2 · 워크벤치 쉘 · 사이드바 & 프리셋',
-      en: '🛠️ Track 2 · Workbench Shell, Sidebars & Presets',
+      ko: '🛠️ Track 2 · 워크벤치 쉘 · 사이드바 & 레이아웃 전환',
+      en: '🛠️ Track 2 · Workbench Shell, Sidebars & Layout Switching',
     },
   },
   {
@@ -371,7 +371,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
   },
 
   // ============================================================================
-  // Track 2 · Workbench Shell, Sidebars & Presets (Steps 06–09)
+  // Track 2 · Workbench Shell, Sidebars & Layout Switching (Steps 06–08)
   // ============================================================================
   {
     id: 'edgebar-sidebars',
@@ -433,9 +433,9 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     keywords: ['topbar', 'statusbar', 'shell', 'chrome', '상단바', '상태바'],
   },
   {
-    id: 'presets-and-commands',
+    id: 'layout-switching',
     category: 'tutorial',
-    folderPath: 'examples/tutorial/presets-and-commands',
+    folderPath: 'examples/tutorial/layout-switching',
     trackId: 'track2',
     stepBadge: 'STEP 08',
     shortTitle: 'Runtime Layout Switching (setLayout)',
@@ -452,43 +452,39 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     keywords: [
       'setlayout',
       'resetlayout',
-      'preset',
+      'layout',
       '레이아웃전환',
-      '프리셋',
     ],
   },
 
   // ============================================================================
-  // Track 3 · Tab Lifecycle, Close Guard & Custom Chrome (Steps 10–13)
+  // Track 3 · Tab Lifecycle, Close Guard & Custom Chrome (Steps 09–12)
   // ============================================================================
   {
-    id: 'preview-and-rename',
+    id: 'runtime-tab-metadata',
     category: 'tutorial',
-    folderPath: 'examples/tutorial/preview-and-rename',
+    folderPath: 'examples/tutorial/runtime-tab-metadata',
     trackId: 'track3',
-    stepBadge: 'STEP 10',
-    shortTitle: 'Preview Tabs & Runtime Title Update',
+    stepBadge: 'STEP 09',
+    shortTitle: 'Dynamic Tab Opening & Runtime Title Update',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '이탤릭 프리뷰 탭(preview) 승격 & 런타임 탭 제목 변경(updateView)',
-      en: 'Italic Preview Tab Promotion & Runtime Tab Title Update (updateView)',
+      ko: '탭 동적 열기(openView) & 런타임 탭 제목·메타데이터 변경(updateView)',
+      en: 'Dynamic Tab Opening (openView) & Runtime Tab Title Update (updateView)',
     },
     summary: {
-      ko: 'preview: true — 파일 탐색기 단일 클릭 시 이탤릭체 임시 탭 슬롯 1개를 재사용하며, 더블클릭 또는 promotePreviewView()로 일반 탭으로 승격합니다.\nupdateView(id, { title }) — 런타임에 탭 제목 및 메타데이터를 프로그래밍 방식으로 즉시 변경합니다.',
-      en: 'preview: true — Reuses a single italic preview slot on single-click, and promotes to a permanent tab on double-click or promotePreviewView().\nupdateView(id, { title }) — Updates tab titles and metadata programmatically at runtime.',
+      ko: 'openView(id, { targetGroupId }) — 파일 탐색기에서 선택한 문서를 대상 그룹의 탭으로 즉시 열거나 활성화합니다.\nupdateView(id, { title }) — 런타임에 탭 제목 및 메타데이터를 프로그래밍 방식으로 즉시 변경합니다.',
+      en: 'openView(id, { targetGroupId }) — Opens or activates a selected document in the target group.\nupdateView(id, { title }) — Updates tab titles and metadata programmatically at runtime.',
     },
     apiTags: [
-      'preview: true',
-      'promotePreviewView()',
+      'openView()',
       'updateView()',
     ],
     keywords: [
-      'preview',
-      'italic',
-      'promote',
+      'openview',
       'updateview',
       'title',
-      '프리뷰',
+      'metadata',
       '제목변경',
     ],
   },
@@ -497,7 +493,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     category: 'tutorial',
     folderPath: 'examples/tutorial/tab-states-and-bulk-close',
     trackId: 'track3',
-    stepBadge: 'STEP 11',
+    stepBadge: 'STEP 10',
     shortTitle: 'Pinned, Dirty (●), Badges & Bulk Close',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -527,7 +523,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     category: 'tutorial',
     folderPath: 'examples/tutorial/close-guard',
     trackId: 'track3',
-    stepBadge: 'STEP 12',
+    stepBadge: 'STEP 11',
     shortTitle: 'Async Close Guard (Promise Modal)',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -550,11 +546,11 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     ],
   },
   {
-    id: 'custom-tab-and-menus',
+    id: 'tab-context-menus',
     category: 'tutorial',
-    folderPath: 'examples/tutorial/custom-tab-and-menus',
+    folderPath: 'examples/tutorial/tab-context-menus',
     trackId: 'track3',
-    stepBadge: 'STEP 13',
+    stepBadge: 'STEP 12',
     shortTitle: 'Custom Tab Context Menus',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -578,14 +574,14 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
   },
 
   // ============================================================================
-  // Track 4 · External Control, Multi-Window & Persistence (Steps 14–19)
+  // Track 4 · External Control, Multi-Window & Persistence (Steps 13–18)
   // ============================================================================
   {
     id: 'controller-and-dynamic-views',
     category: 'tutorial',
     folderPath: 'examples/tutorial/controller-and-dynamic-views',
     trackId: 'track4',
-    stepBadge: 'STEP 14',
+    stepBadge: 'STEP 13',
     shortTitle: 'External Controller & Dynamic Views',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -593,14 +589,14 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'External Host Control (ref / onReady) & Runtime Dynamic Views',
     },
     summary: {
-      ko: 'ref / onReady — 외부 툴바에서 포커스 이동(focusAdjacentGroup), 활성 그룹 분할(splitActiveGroup), 인접 그룹 탭 이동(moveActiveViewToAdjacentGroup), Zen 최대화를 제어합니다.\nopenView(id, { templateId, params }) — 등록된 템플릿 뷰를 복제하고 커스텀 파라미터(params)를 주입해 동적 탭을 생성합니다.',
-      en: 'ref / onReady — Drive spatial focus, active group split (splitActiveGroup), adjacent tab move (moveActiveViewToAdjacentGroup), and Zen maximize from an external toolbar.\nopenView(id, { templateId, params }) — Clone a registered template view with custom runtime params.',
+      ko: 'ref / onReady — 외부 툴바에서 활성 그룹 분할(splitGroup), Zen 최대화(toggleMaximizeGroup), 레이아웃 초기화(resetLayout)를 제어합니다.\nopenView(id, { templateId, params }) — 등록된 템플릿 뷰에 커스텀 파라미터(params)를 주입해 동적 탭을 생성합니다.',
+      en: 'ref / onReady — Drive group splitting (splitGroup), Zen maximize (toggleMaximizeGroup), and layout reset from an external toolbar.\nopenView(id, { templateId, params }) — Spawn parameterized dynamic tabs from a registered template view.',
     },
     apiTags: [
       'ref / onReady',
       'openView(id, { templateId, params })',
-      'splitActiveGroup()',
-      'moveActiveViewToAdjacentGroup()',
+      'splitGroup()',
+      'toggleMaximizeGroup()',
     ],
     keywords: [
       'controller',
@@ -618,7 +614,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     category: 'tutorial',
     folderPath: 'examples/tutorial/floating-and-state-keepalive',
     trackId: 'track4',
-    stepBadge: 'STEP 15',
+    stepBadge: 'STEP 14',
     shortTitle: 'Floating Windows & State Keep-Alive',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -650,7 +646,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     category: 'tutorial',
     folderPath: 'examples/tutorial/popout-window',
     trackId: 'track4',
-    stepBadge: 'STEP 16',
+    stepBadge: 'STEP 15',
     shortTitle: 'Multi-Monitor OS Pop-out Window',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -676,22 +672,22 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     category: 'tutorial',
     folderPath: 'examples/tutorial/persistence-and-history',
     trackId: 'track4',
-    stepBadge: 'STEP 17',
-    shortTitle: 'Auto-Save, JSON Snapshot & Undo (Alt+Z)',
+    stepBadge: 'STEP 16',
+    shortTitle: 'Auto-Save, JSON Snapshot & Undo/Redo',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '자동 저장(storageKey) · JSON 스냅샷 직렬화 & 레이아웃 실행 취소(Alt+Z)',
-      en: 'Auto Persistence (storageKey), JSON Snapshot & Layout Undo (Alt+Z)',
+      ko: '자동 저장(storageKey) · JSON 스냅샷 직렬화 & 레이아웃 실행 취소(Undo/Redo)',
+      en: 'Auto Persistence (storageKey), JSON Snapshot & Layout Undo/Redo',
     },
     summary: {
-      ko: 'storageKey — 레이아웃 변경 시 localStorage에 자동 저장하고 새로고침 시 복원합니다.\nexportLayoutJson() / importLayoutJson() — 동적 탭(params)과 플로팅 창까지 포함한 전체 상태를 JSON으로 직렬화·복원합니다.\nundoLayout() / redoLayout() — 최대 50단계의 레이아웃 변경 이력을 Alt+Z / Alt+Shift+Z로 되돌립니다.',
-      en: 'storageKey — Automatically persists layout changes to localStorage and restores them across reloads.\nexportLayoutJson() / importLayoutJson() — Serializes and restores full workspace snapshots including dynamic views.\nundoLayout() / redoLayout() — Traverses up to 50 layout history steps via Alt+Z / Alt+Shift+Z.',
+      ko: 'storageKey — 레이아웃 변경 시 localStorage에 자동 저장하고 새로고침 시 복원합니다.\nexportLayoutJson() / importLayoutJson() — 동적 탭(params)과 플로팅 창까지 포함한 전체 상태를 JSON으로 직렬화·복원합니다.\nundoLayout() / redoLayout() — 레이아웃 변경 이력을 타임머신처럼 되돌리고 다시 실행합니다.',
+      en: 'storageKey — Automatically persists layout changes to localStorage and restores them across reloads.\nexportLayoutJson() / importLayoutJson() — Serializes and restores full workspace snapshots including dynamic views.\nundoLayout() / redoLayout() — Traverses structural layout history steps on demand.',
     },
     apiTags: [
       'storageKey',
       'exportLayoutJson()',
       'importLayoutJson()',
-      'undoLayout() / Alt+Z',
+      'undoLayout() / redoLayout()',
     ],
     keywords: [
       'storagekey',
@@ -701,39 +697,38 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       'import',
       'undo',
       'redo',
-      'alt+z',
       '저장',
       '스냅샷',
       '히스토리',
     ],
   },
   {
-    id: 'responsive-and-resize',
+    id: 'live-resize-and-sidebars',
     category: 'tutorial',
-    folderPath: 'examples/tutorial/responsive-and-resize',
+    folderPath: 'examples/tutorial/live-resize-and-sidebars',
     trackId: 'track4',
-    stepBadge: 'STEP 18',
-    shortTitle: 'Responsive Collapse & Live Resize',
+    stepBadge: 'STEP 17',
+    shortTitle: 'Side Panel Toggle & Live Resize',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '반응형 사이드바 자동 접힘(responsiveCollapse) & 실시간 리사이즈 콜백(onViewResize)',
-      en: 'Responsive Auto-Collapse & Real-Time Resize Callback (onViewResize)',
+      ko: '사이드 패널 제어(toggleSidePanel) & 실시간 리사이즈 콜백(onViewResize)',
+      en: 'Side Panel Control (toggleSidePanel) & Real-Time Resize Callback (onViewResize)',
     },
     summary: {
-      ko: 'responsiveCollapse: { rightCollapseWidth: 920, leftCollapseWidth: 680 } — 화면 폭이 줄어들면 우측(920px 미만) → 좌측(680px 미만) 순서로 사이드바를 자동 접어 중앙 영역을 확보합니다.\nonViewResize(event) — 구분선 드래그 및 창 크기 조절 시 120fps 실시간 픽셀 크기를 콜백으로 스트리밍합니다.',
-      en: 'responsiveCollapse: { rightCollapseWidth: 920, leftCollapseWidth: 680 } — Automatically folds right (<920px) then left (<680px) sidebars as the viewport narrows.\nonViewResize(event) — Streams 120fps real-time pixel dimensions during splitter drags and window resizes.',
+      ko: 'toggleSidePanel(\'left\' | \'right\' | \'bottom\') — 좌·우·하단 사이드 패널을 프로그래밍 방식으로 접거나 펼칩니다.\nonViewResize(event) — 구분선 드래그 및 창 크기 조절 시 120fps 실시간 픽셀 크기를 콜백으로 스트리밍합니다.',
+      en: 'toggleSidePanel(\'left\' | \'right\' | \'bottom\') — Programmatically collapses or expands peripheral side panels.\nonViewResize(event) — Streams 120fps real-time pixel dimensions during splitter drags and window resizes.',
     },
     apiTags: [
-      'responsiveCollapse: { rightCollapseWidth, leftCollapseWidth }',
+      'toggleSidePanel()',
       'onViewResize(event)',
     ],
     keywords: [
-      'responsive',
-      'collapse',
+      'sidebar',
+      'togglesidepanel',
       'resize',
       'onviewresize',
       '120fps',
-      '반응형',
+      '사이드바',
       '리사이즈',
     ],
   },
@@ -742,7 +737,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     category: 'tutorial',
     folderPath: 'examples/tutorial/themes-and-i18n',
     trackId: 'track4',
-    stepBadge: 'STEP 19',
+    stepBadge: 'STEP 18',
     shortTitle: 'Themes, Brand Tokens & i18n',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -750,8 +745,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Built-in Themes (setTheme), Brand Tokens (customTheme) & Runtime i18n (locale)',
     },
     summary: {
-      ko: 'setTheme(\'dark\' | \'light\') & customTheme — 내장 다크·라이트 테마를 즉시 전환하고, 브랜드 액센트 색상·라운드 등 개별 CSS 디자인 토큰을 오버라이드합니다.\nlocale / setLocale(\'ko\' | \'en\') & localeStrings — 컨텍스트 메뉴·커맨드 팔레트(Ctrl+K)의 UI 언어를 실시간 전환하고 특정 문구를 커스터마이징합니다.',
-      en: 'setTheme(\'dark\' | \'light\') & customTheme — Switch built-in dark/light themes at runtime and override individual brand CSS tokens.\nlocale / setLocale(\'ko\' | \'en\') & localeStrings — Toggle Korean/English UI menus at runtime and customize specific dictionary strings.',
+      ko: 'setTheme(\'dark\' | \'light\') & customTheme — 내장 다크·라이트 테마를 즉시 전환하고, 브랜드 액센트 색상·라운드 등 개별 CSS 디자인 토큰을 오버라이드합니다.\nlocale / setLocale(\'ko\' | \'en\') & localeStrings — 컨텍스트 메뉴와 툴팁 UI 언어를 실시간 전환하고 특정 문구를 커스터마이징합니다.',
+      en: 'setTheme(\'dark\' | \'light\') & customTheme — Switch built-in dark/light themes at runtime and override individual brand CSS tokens.\nlocale / setLocale(\'ko\' | \'en\') & localeStrings — Toggle Korean/English UI menus and tooltips at runtime and customize specific dictionary strings.',
     },
     apiTags: [
       'setTheme()',

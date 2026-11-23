@@ -547,8 +547,8 @@ export function App() {
                   onChange={e => setSearchQuery(e.target.value)}
                   placeholder={
                     pgLang === 'ko'
-                      ? '검색 (preset, fixed, drawer, popout...)'
-                      : 'Search (preset, fixed, drawer, popout...)'
+                      ? '검색 (edgebar, fixed, floating, popout...)'
+                      : 'Search (edgebar, fixed, floating, popout...)'
                   }
                   className="pg-search-input"
                 />

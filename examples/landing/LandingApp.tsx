@@ -1189,17 +1189,17 @@ export function LandingApp() {
                   <span className="ld-arch-icon">
                     <PanelRight size={18} />
                   </span>
-                  <span className="ld-arch-tag">5-SLOT WORKBENCH SHELL</span>
+                  <span className="ld-arch-tag">6-SLOT WORKBENCH SHELL</span>
                 </div>
                 <h3 className="ld-arch-title">
                   {lang === 'ko'
-                    ? '외곽 5-슬롯 도킹 & 슬라이드 드로어'
-                    : '5-Slot Edge Docking & Drawers'}
+                    ? '외곽 6-슬롯 도킹 & 중앙 작업 영역 보호'
+                    : '6-Slot Edge Docking & Protected Stage'}
                 </h3>
                 <p className="ld-arch-desc">
                   {lang === 'ko'
-                    ? '좌·우·하단 5개 외곽 엣지 슬롯, 오버레이 슬라이드 드로어, 중앙 작업 영역(Center Stage) 보호 제약으로 흔들림 없는 IDE 레이아웃을 구성합니다.'
-                    : '5 perimeter edge slots, slide-over drawers, and protected Center Stage constraints deliver rock-solid IDE and studio shells.'}
+                    ? '좌·우·하단 6개 외곽 엣지 슬롯(EdgeBar), 선언형 상단 메뉴바(topBar.menus), 중앙 작업 영역(Contents) 보호 제약으로 흔들림 없는 IDE 레이아웃을 구성합니다.'
+                    : '6 perimeter edge slots (EdgeBar), declarative topBar menus, and protected Contents constraints deliver rock-solid IDE and studio shells.'}
                 </p>
               </div>
 
@@ -1271,8 +1271,8 @@ export function LandingApp() {
                     </strong>
                     <span className="ld-index-summary">
                       {lang === 'ko'
-                        ? 'Hello World, 멀티 탭 그룹 & 표준 4영역, 2×2 다중 분할 & 십자(+) 리사이즈, 고정 폭·최소/최대 제약, 빈 에디터 화면 & 고정 뷰포트'
-                        : 'Hello World, multi-tab 4-zone layout, 2×2 multi-split & (+) resize, fixed/min/max bounds, empty center & locked kiosk'}
+                        ? 'Hello World, 멀티 탭 그룹 & 표준 영역, row·col 다중 분할, 고정 폭·최소/최대 제약, 빈 작업 화면 & 잠금 그룹'
+                        : 'Hello World, multi-tab groups, nested row/col splits, fixed/min/max bounds, empty contents & locked kiosk'}
                     </span>
                   </div>
                   <ArrowRight size={15} className="ld-index-arrow" />
@@ -1286,20 +1286,20 @@ export function LandingApp() {
                   <div className="ld-index-main">
                     <strong className="ld-index-title">
                       {lang === 'ko'
-                        ? '워크벤치 쉘 · 사이드바 & 프리셋'
-                        : 'Workbench Shell, Sidebars & Presets'}
+                        ? '워크벤치 쉘 · 사이드바 & 레이아웃 전환'
+                        : 'Workbench Shell, Sidebars & Layout Switching'}
                     </strong>
                     <span className="ld-index-summary">
                       {lang === 'ko'
-                        ? '외곽 사이드바(EdgeBar) & 슬라이드 드로어, 상단바·상태바 커스텀 슬롯, 프리셋 전환 & Ctrl+K 팔레트'
-                        : 'EdgeBar sidebars & slide-over drawers, TopBar/StatusBar slots, layout presets & Ctrl+K palette'}
+                        ? '외곽 사이드바(EdgeBar), 선언형 상단 메뉴바(topBar.menus) & 상태바 슬롯, 런타임 레이아웃 전환(setLayout)'
+                        : 'EdgeBar sidebars, declarative TopBar menus & StatusBar slots, and runtime layout switching (setLayout)'}
                     </span>
                   </div>
                   <ArrowRight size={15} className="ld-index-arrow" />
                 </a>
 
                 <a
-                  href={`${examplesUrl}#preview-and-rename`}
+                  href={`${examplesUrl}#runtime-tab-metadata`}
                   className="ld-index-row"
                 >
                   <span className="ld-index-num">TRACK 3</span>

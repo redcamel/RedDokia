@@ -41,7 +41,7 @@
       disabled={!canUndo}
       onclick={() => controller.undoLayout()}
     >
-      ← Undo (Alt+Z)
+      ← Undo
     </button>
     <button
       type="button"
