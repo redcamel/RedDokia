@@ -695,3 +695,10 @@ body[data-reddokia-dragging='true'] canvas {
   padding: 3px;
   color: var(--rd-accent-teal);
 }
+
+.rd-group-custom-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}

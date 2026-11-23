@@ -606,6 +606,7 @@ export class RedDokiaStore {
       nextOptions.layout !== prev.layout ||
       nextOptions.customTheme !== prev.customTheme ||
       nextOptions.locale !== prev.locale ||
+      nextOptions.renderGroupActions !== prev.renderGroupActions ||
       nextOptions.localeStrings !== prev.localeStrings ||
       nextOptions.className !== prev.className ||
       nextOptions.style !== prev.style

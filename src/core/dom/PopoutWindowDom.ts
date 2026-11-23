@@ -114,7 +114,11 @@ export class PopoutWindowDom {
         theme.fontSans || 'Inter, system-ui, sans-serif';
 
       const syncStyles = () => {
-        ensureRedDokiaStyles(doc);
+        const { injectStyles, styleNonce } = this.#store.options;
+        ensureRedDokiaStyles(doc, {
+          disabled: injectStyles === false,
+          nonce: styleNonce,
+        });
         doc.head
           .querySelectorAll('[data-rd-synced-style]')
           .forEach((n) => n.remove());
@@ -126,6 +130,8 @@ export class PopoutWindowDom {
           const clone = node.cloneNode(true) as HTMLElement;
           if (node.tagName === 'LINK' && (node as HTMLLinkElement).href) {
             (clone as HTMLLinkElement).href = (node as HTMLLinkElement).href;
+          } else if (node.tagName === 'STYLE' && styleNonce) {
+            clone.setAttribute('nonce', styleNonce);
           }
           clone.setAttribute('data-rd-synced-style', 'true');
           doc.head.appendChild(clone);

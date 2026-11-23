@@ -44,10 +44,25 @@ function hasExternalRedDokiaStylesheet(doc: Document): boolean {
  * @returns The injected or existing `<style>` element, or `null` when skipped or in SSR.
  * @ko @returns 주입되었거나 이미 존재하는 `<style>` 엘리먼트 (생략되었거나 SSR 환경인 경우 `null`).
  */
+export interface EnsureRedDokiaStylesOptions {
+  /**
+   * Optional CSP nonce applied to the injected `<style>` element.
+   * @ko 엄격한 CSP 환경에서 자동 주입되는 `<style>` 엘리먼트에 부여할 `nonce` 값.
+   */
+  nonce?: string;
+  /**
+   * When `true`, skips inline `<style>` injection completely (use with external `reddokia/style.css`).
+   * @ko `true`일 경우 인라인 `<style>` 자동 주입을 완전히 생략합니다 (외부 `reddokia/style.css` 직접 로드 시 사용).
+   */
+  disabled?: boolean;
+}
+
 export function ensureRedDokiaStyles(
-  targetDoc?: Document
+  targetDoc?: Document,
+  options?: EnsureRedDokiaStylesOptions
 ): HTMLStyleElement | null {
   if (
+    options?.disabled === true ||
     (
       globalThis as {
         __REDDOKIA_DISABLE_STYLE_INJECTION__?: boolean;
@@ -65,6 +80,7 @@ export function ensureRedDokiaStyles(
 
   const isDefaultDoc =
     typeof document !== 'undefined' && doc === document;
+  const nonce = options?.nonce;
 
   if (
     isDefaultDoc &&
@@ -74,6 +90,9 @@ export function ensureRedDokiaStyles(
   ) {
     if (cachedDefaultStyleEl.textContent !== REDDOKIA_BUNDLED_CSS) {
       cachedDefaultStyleEl.textContent = REDDOKIA_BUNDLED_CSS;
+    }
+    if (nonce) {
+      cachedDefaultStyleEl.setAttribute('nonce', nonce);
     }
     return cachedDefaultStyleEl;
   }
@@ -85,6 +104,9 @@ export function ensureRedDokiaStyles(
     if (existingById) {
       if (existingById.textContent !== REDDOKIA_BUNDLED_CSS) {
         existingById.textContent = REDDOKIA_BUNDLED_CSS;
+      }
+      if (nonce) {
+        existingById.setAttribute('nonce', nonce);
       }
       if (isDefaultDoc) {
         cachedDefaultStyleEl = existingById;
@@ -99,6 +121,9 @@ export function ensureRedDokiaStyles(
     const styleEl = doc.createElement('style');
     styleEl.id = REDDOKIA_STYLE_ELEMENT_ID;
     styleEl.setAttribute('data-reddokia-styles', 'core');
+    if (nonce) {
+      styleEl.setAttribute('nonce', nonce);
+    }
     styleEl.textContent = REDDOKIA_BUNDLED_CSS;
 
     if (doc.head.firstChild) {

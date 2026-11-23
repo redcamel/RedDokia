@@ -23,6 +23,7 @@ export type {
   RedDokiaEdgeBarZoneValue,
   RedDokiaEmptyContentsRenderProps,
   RedDokiaFloatingGroup,
+  RedDokiaGroupActionsRenderProps,
   RedDokiaGroupSchema,
   RedDokiaIconValue,
   RedDokiaInstance,

@@ -171,8 +171,6 @@ function createUniversalSvelteComponent(): RedDokiaSvelteComponent {
       | Node,
     secondArg?: RedDokiaProps
   ): RedDokiaSvelteComponentInstance {
-    ensureRedDokiaStyles();
-
     let hostContainer: HTMLElement;
     let initialProps: RedDokiaProps;
     let ownsWrapper = false;

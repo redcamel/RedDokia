@@ -5,6 +5,7 @@ import {
 import { syncTabListScrollIndicators } from '../tabScrollErgonomics';
 import type {
   GroupGeometry,
+  RedDokiaGroupActionsRenderProps,
   SolvedGeometry,
 } from '../types';
 import {
@@ -28,6 +29,11 @@ interface GroupDomEntry {
   tabListEl: HTMLDivElement;
   tabElements: Map<string, HTMLDivElement>;
   actionsWrapEl: HTMLDivElement;
+  customActionsEl: HTMLDivElement | null;
+  mountedGroupActionsRef?: unknown;
+  customActionsUsesDynamicMount?: boolean;
+  customActionsCleanup: (() => void) | null;
+  customActionsUpdate: ((props: RedDokiaGroupActionsRenderProps) => void) | null;
   bodyEl: HTMLDivElement;
   emptyContentsEl: HTMLDivElement | null;
   mountedEmptyRef?: unknown;
@@ -59,9 +65,20 @@ export class GridGroupDom {
   #overflowDropdownGroupId: string | null = null;
   #iconCleanups: Array<() => void> = [];
   #customEmptyContentsSlots: Map<string, HTMLElement> = new Map();
+  #customGroupActionsSlots: Map<
+    string,
+    { hostEl: HTMLElement; props: RedDokiaGroupActionsRenderProps }
+  > = new Map();
 
   public get customEmptyContentsSlots(): ReadonlyMap<string, HTMLElement> {
     return this.#customEmptyContentsSlots;
+  }
+
+  public get customGroupActionsSlots(): ReadonlyMap<
+    string,
+    { hostEl: HTMLElement; props: RedDokiaGroupActionsRenderProps }
+  > {
+    return this.#customGroupActionsSlots;
   }
 
   constructor(
@@ -95,10 +112,12 @@ export class GridGroupDom {
     geometry: SolvedGeometry,
     options: {
       hasCustomRenderEmptyContents: boolean;
+      hasCustomRenderGroupActions?: boolean;
     }
   ): void {
     this.#clearTransientCleanups();
     this.#customEmptyContentsSlots.clear();
+    this.#customGroupActionsSlots.clear();
 
     const visibleGroupIds = new Set<string>();
     const entries = Object.entries(geometry.groupRects);
@@ -124,6 +143,7 @@ export class GridGroupDom {
     gRect: GroupGeometry,
     options: {
       hasCustomRenderEmptyContents: boolean;
+      hasCustomRenderGroupActions?: boolean;
     }
   ): void {
     let entry = this.#groupEntries.get(groupId);
@@ -202,6 +222,9 @@ export class GridGroupDom {
         tabListEl,
         tabElements: new Map(),
         actionsWrapEl,
+        customActionsEl: null,
+        customActionsCleanup: null,
+        customActionsUpdate: null,
         bodyEl,
         emptyContentsEl: null,
         customEmptyCleanup: null,
@@ -230,6 +253,7 @@ export class GridGroupDom {
     const isEdgeBarGroup = Boolean(edgeBar);
     const {
       hasCustomRenderEmptyContents,
+      hasCustomRenderGroupActions,
     } = options;
 
     entry.sectionEl.setAttribute('aria-label', `Panel group ${groupId}`);
@@ -508,7 +532,8 @@ export class GridGroupDom {
       entry,
       gRect,
       isMaximized,
-      isLocked
+      isLocked,
+      Boolean(hasCustomRenderGroupActions)
     );
 
     // Body content: either empty contents or active view hostEl
@@ -707,7 +732,8 @@ export class GridGroupDom {
     entry: GroupDomEntry,
     gRect: GroupGeometry,
     isMaximized: boolean,
-    isLocked: boolean
+    isLocked: boolean,
+    hasCustomRenderGroupActions: boolean
   ): void {
     const { groupId, actionsWrapEl } = entry;
     const { node } = gRect;
@@ -722,7 +748,106 @@ export class GridGroupDom {
     const viewsMap = this.#store.getViewsMap();
     const isOverflowOpen = this.#overflowDropdownGroupId === groupId;
 
+    // Preserve persistent customActionsEl across action bar rebuilds to avoid unmounting portals/components
+    if (entry.customActionsEl && entry.customActionsEl.parentNode === actionsWrapEl) {
+      actionsWrapEl.removeChild(entry.customActionsEl);
+    }
     actionsWrapEl.innerHTML = '';
+
+    const directGroupActions = !hasCustomRenderGroupActions
+      ? this.#store.options.renderGroupActions
+      : undefined;
+
+    if (hasCustomRenderGroupActions || directGroupActions) {
+      const actionProps: RedDokiaGroupActionsRenderProps = {
+        groupId,
+        activeViewId: activeViewId || views[0] || null,
+        views: [...views],
+        controller: this.#store.controller,
+        layoutState: this.#store.layoutState,
+      };
+
+      if (!entry.customActionsEl) {
+        entry.customActionsEl = document.createElement('div');
+        entry.customActionsEl.className = 'rd-group-custom-actions';
+        entry.customActionsEl.addEventListener('pointerdown', (e) =>
+          e.stopPropagation()
+        );
+      }
+      actionsWrapEl.appendChild(entry.customActionsEl);
+
+      if (hasCustomRenderGroupActions) {
+        this.#customGroupActionsSlots.set(groupId, {
+          hostEl: entry.customActionsEl,
+          props: actionProps,
+        });
+      } else if (directGroupActions) {
+        if (entry.mountedGroupActionsRef !== directGroupActions) {
+          if (entry.customActionsCleanup) {
+            entry.customActionsCleanup();
+            entry.customActionsCleanup = null;
+            entry.customActionsUpdate = null;
+          }
+          entry.customActionsEl.innerHTML = '';
+          entry.mountedGroupActionsRef = directGroupActions;
+          if (
+            this.#mountDynamicComponent &&
+            (typeof directGroupActions === 'object' ||
+              typeof directGroupActions === 'function')
+          ) {
+            entry.customActionsUsesDynamicMount = true;
+            const res = this.#mountDynamicComponent(
+              directGroupActions,
+              entry.customActionsEl,
+              actionProps
+            );
+            if (typeof res === 'function') {
+              entry.customActionsCleanup = res;
+            } else if (res && typeof res === 'object') {
+              entry.customActionsUpdate =
+                typeof res.update === 'function'
+                  ? res.update.bind(res)
+                  : null;
+              entry.customActionsCleanup =
+                typeof res.unmount === 'function'
+                  ? res.unmount.bind(res)
+                  : null;
+            }
+          } else {
+            entry.customActionsUsesDynamicMount = false;
+            const res = invokeDomSlotHandler(
+              directGroupActions as any,
+              entry.customActionsEl,
+              actionProps as any
+            );
+            if (typeof res === 'function') {
+              entry.customActionsCleanup = res;
+            } else if (res && typeof res === 'object') {
+              entry.customActionsUpdate =
+                typeof res.update === 'function'
+                  ? (res.update.bind(res) as (
+                      props: RedDokiaGroupActionsRenderProps
+                    ) => void)
+                  : null;
+              entry.customActionsCleanup =
+                typeof res.unmount === 'function'
+                  ? res.unmount.bind(res)
+                  : null;
+            }
+          }
+        } else {
+          entry.customActionsUpdate?.(actionProps);
+        }
+      }
+    } else if (entry.customActionsEl) {
+      if (entry.customActionsCleanup) {
+        entry.customActionsCleanup();
+        entry.customActionsCleanup = null;
+        entry.customActionsUpdate = null;
+      }
+      entry.mountedGroupActionsRef = undefined;
+      entry.customActionsEl = null;
+    }
 
     const isEdgeBarGroup = Boolean(edgeBar);
 
@@ -899,6 +1024,11 @@ export class GridGroupDom {
     if (entry.customEmptyCleanup) {
       entry.customEmptyCleanup();
       entry.customEmptyCleanup = null;
+    }
+    if (entry.customActionsCleanup) {
+      entry.customActionsCleanup();
+      entry.customActionsCleanup = null;
+      entry.customActionsUpdate = null;
     }
   }
 

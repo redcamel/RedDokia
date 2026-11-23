@@ -6,6 +6,7 @@
 import { RedDokiaIcons, type RedDokiaTabContextMenuProps } from 'reddokia';
 import { RedDokia } from 'reddokia/vue';
 import { layoutSchema } from '../layoutSchema';
+import GroupActions from './GroupActions.vue';
 import { viewsSchema } from './viewsSchema';
 
 function getTabContextMenuItems({
@@ -35,6 +36,7 @@ function getTabContextMenuItems({
   <RedDokia
     :views="viewsSchema"
     :layout="layoutSchema"
+    :renderGroupActions="GroupActions"
     :getTabContextMenuItems="getTabContextMenuItems"
   />
 </template>

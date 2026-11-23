@@ -126,4 +126,17 @@ describe('ensureRedDokiaStyles', () => {
     expect(ensureRedDokiaStyles(doc)).toBeNull();
     expect(children.length).toBe(0);
   });
+
+  it('applies CSP nonce attribute when options.nonce is provided', () => {
+    const { doc, children } = createMockDocument();
+    const injected = ensureRedDokiaStyles(doc, { nonce: 'csp-nonce-123' });
+    expect(injected).not.toBeNull();
+    expect(children[0].attributes['nonce']).toBe('csp-nonce-123');
+  });
+
+  it('skips injection when options.disabled is true (Strict CSP external stylesheet mode)', () => {
+    const { doc, children } = createMockDocument();
+    expect(ensureRedDokiaStyles(doc, { disabled: true })).toBeNull();
+    expect(children.length).toBe(0);
+  });
 });

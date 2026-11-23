@@ -39,6 +39,7 @@ export interface RedDokiaAdapterBridge {
   hasRenderStatusBarLeft?: () => boolean;
   hasRenderStatusBarRight?: () => boolean;
   hasRenderEmptyContents?: () => boolean;
+  hasRenderGroupActions?: () => boolean;
   customIconBridge?: CustomIconBridge;
   mountDynamicComponent?: (
     comp: unknown,
@@ -132,7 +133,10 @@ export class RedDokia implements RedDokiaInstance {
     options: RedDokiaProps,
     bridge?: RedDokiaAdapterBridge
   ) {
-    ensureRedDokiaStyles(container?.ownerDocument);
+    ensureRedDokiaStyles(container?.ownerDocument, {
+      disabled: options.injectStyles === false,
+      nonce: options.styleNonce,
+    });
     this.#hostContainer = container;
     this.#bridge = bridge;
     this.#store = new RedDokiaStore(options);
@@ -411,6 +415,10 @@ export class RedDokia implements RedDokiaInstance {
     return this.#gridGroupDom.customEmptyContentsSlots;
   }
 
+  public getCustomGroupActionsSlots() {
+    return this.#gridGroupDom.customGroupActionsSlots;
+  }
+
   /** @internal */
   public getCustomTopBarLeftElement(): HTMLElement | null {
     return this.#topBarDom.getCustomLeftSlotElement();
@@ -506,6 +514,9 @@ export class RedDokia implements RedDokiaInstance {
     this.#gridGroupDom.sync(geometry, {
       hasCustomRenderEmptyContents: Boolean(
         this.#bridge?.hasRenderEmptyContents?.()
+      ),
+      hasCustomRenderGroupActions: Boolean(
+        this.#bridge?.hasRenderGroupActions?.()
       ),
     });
 

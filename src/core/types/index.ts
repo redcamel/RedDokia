@@ -2077,6 +2077,42 @@ export interface RedDokiaEmptyContentsRenderProps {
 }
 
 /**
+ * Props passed to the `renderGroupActions` slot rendered on the right side of each docked group header bar.
+ * @ko 각 도킹 그룹 헤더 바 우측의 `renderGroupActions` 커스텀 액션 슬롯에 전달되는 Props입니다.
+ */
+export interface RedDokiaGroupActionsRenderProps {
+  /**
+   * Unique identifier of the docked group.
+   * @ko 현재 도킹 그룹의 고유 식별자.
+   */
+  groupId: string;
+
+  /**
+   * ID of the currently active view tab in this group, or `null` if empty.
+   * @ko 이 그룹에서 현재 활성화된 뷰 탭 ID (빈 그룹일 경우 `null`).
+   */
+  activeViewId: string | null;
+
+  /**
+   * Ordered list of view IDs currently open in this group.
+   * @ko 이 그룹에 현재 열려 있는 뷰 ID 목록.
+   */
+  views: string[];
+
+  /**
+   * Imperative workbench controller instance.
+   * @ko 워크벤치 명령형 컨트롤러 인스턴스.
+   */
+  controller: RedDokiaController;
+
+  /**
+   * Current workbench layout state snapshot.
+   * @ko 현재 워크벤치 전체 레이아웃 상태 스냅샷.
+   */
+  layoutState: RedDokiaLayoutState;
+}
+
+/**
  * Custom menu item appended to the right-click tab context menu via `getTabContextMenuItems`.
  * @ko `getTabContextMenuItems` 콜백을 통해 탭 우클릭 컨텍스트 메뉴에 추가할 커스텀 항목 인터페이스입니다.
  */
@@ -2198,6 +2234,21 @@ export interface RedDokiaProps {
   ) => RedDokiaTabContextMenuItem[];
 
   /**
+   * Custom component or DOM mount handler rendered on the right side of each docked group header bar.
+   * @ko 각 도킹 그룹 헤더 바 우측에 커스텀 액션 버튼(`+`, 새로고침, 설정 등)을 렌더링할 컴포넌트 또는 DOM 마운트 핸들러.
+   */
+  renderGroupActions?:
+    | ((
+        container: HTMLElement,
+        ctx: RedDokiaGroupActionsRenderProps
+      ) =>
+        | void
+        | (() => void)
+        | RedDokiaDomSlotLifecycle<RedDokiaGroupActionsRenderProps>)
+    | ((props: RedDokiaGroupActionsRenderProps) => any)
+    | unknown;
+
+  /**
    * Synchronous or asynchronous guard invoked before a view closes; return `false` (or `Promise<false>`) to cancel closing.
    * @ko 탭이 닫히기 직전 호출되는 동기/비동기 가드 콜백 (`false` 또는 `Promise<false>` 반환 시 닫기 취소).
    */
@@ -2247,6 +2298,19 @@ export interface RedDokiaProps {
    * @ko 현재 선택된 로케일의 특정 UI 문구만 부분적으로 덮어쓰는 커스텀 문자열 객체.
    */
   localeStrings?: Partial<RedDokiaLocaleStrings>;
+
+  /**
+   * Whether RedDokia automatically injects its scoped `.rd-*` `<style>` tag into `<head>` (`true` by default).
+   * Set to `false` in Strict CSP environments when loading `reddokia/style.css` externally.
+   * @ko RedDokia 코어 `.rd-*` `<style>` 태그를 `<head>`에 자동 주입할지 여부 (기본값 `true`). Strict CSP 환경에서 외부 `reddokia/style.css`를 직접 로드할 때 `false`로 설정합니다.
+   */
+  injectStyles?: boolean;
+
+  /**
+   * Optional Content Security Policy (CSP) `nonce` applied to auto-injected `<style>` tags (including pop-out windows).
+   * @ko Strict CSP 환경에서 자동 주입되는 `<style>` 태그(팝아웃 창 포함)에 부여할 선택적 `nonce` 문자열.
+   */
+  styleNonce?: string;
 }
 
 /**

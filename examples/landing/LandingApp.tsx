@@ -1291,8 +1291,8 @@ export function LandingApp() {
                     </strong>
                     <span className="ld-index-summary">
                       {lang === 'ko'
-                        ? '외곽 사이드바(EdgeBar), 선언형 상단 메뉴바(topBar.menus) & 상태바 슬롯, 탭 우클릭 컨텍스트 메뉴, 테마·디자인 토큰 & 다국어'
-                        : 'EdgeBar sidebars, declarative TopBar menus & StatusBar slots, custom tab context menus, themes/tokens & i18n'}
+                        ? '외곽 사이드바(EdgeBar), 선언형 상단 메뉴바(topBar.menus) & 상태바 슬롯, 그룹 헤더 액션 & 탭 우클릭 메뉴, 테마·디자인 토큰 & 다국어'
+                        : 'EdgeBar sidebars, declarative TopBar menus & StatusBar slots, group header actions & tab context menus, themes/tokens & i18n'}
                     </span>
                   </div>
                   <ArrowRight size={15} className="ld-index-arrow" />

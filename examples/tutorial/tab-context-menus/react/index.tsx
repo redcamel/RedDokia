@@ -1,5 +1,6 @@
 import { RedDokiaIcons, RedDokia } from 'reddokia/react';
 import { layoutSchema } from '../layoutSchema';
+import GroupActions from './GroupActions';
 import { viewsSchema } from './viewsSchema';
 
 /**
@@ -11,6 +12,7 @@ export default function App() {
     <RedDokia
       views={viewsSchema}
       layout={layoutSchema}
+      renderGroupActions={GroupActions}
       // [EN] Append custom actions to the tab right-click context menu
       // [KO] 탭 우클릭 컨텍스트 메뉴에 커스텀 항목(`Toggle [VERIFIED] Tag`) 추가
       getTabContextMenuItems={({ viewId, viewSpec, controller }) => [
