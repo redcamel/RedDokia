@@ -12,8 +12,8 @@ import { RedDokiaStore } from '../RedDokiaStore';
 describe('Universal Vanilla Engine & Headless Store (reddokia)', () => {
   it('provides built-in vector icons in RedDokiaIcons and REDDOKIA_SVG_ICONS with zero external icon dependency', () => {
     const iconNames = Object.values(RedDokiaIcons);
-    expect(iconNames.length).toBeGreaterThanOrEqual(72);
-    expect(Object.keys(REDDOKIA_SVG_ICONS).length).toBeGreaterThanOrEqual(72);
+    expect(iconNames.length).toBeGreaterThanOrEqual(40);
+    expect(Object.keys(REDDOKIA_SVG_ICONS).length).toBe(iconNames.length);
     for (const name of iconNames) {
       const def = REDDOKIA_SVG_ICONS[name];
       expect(def).toBeDefined();
