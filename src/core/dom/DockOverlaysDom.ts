@@ -4,17 +4,15 @@ import type { RedDokiaStore } from '../RedDokiaStore';
 import type { ActiveDragSessionState } from '../interactions/DockDragManager';
 
 /**
- * Vanilla DOM renderer for drag-and-dock visual overlays (drop preview, tab insert pin, magnetic snap guides, and drag ghost HUD).
+ * Vanilla DOM renderer for drag-and-dock visual overlays (drop preview, tab insert pin, and drag ghost HUD).
  *
- * @ko 드래그 앤 도킹 시각 오버레이(드롭 프리뷰, 탭 삽입 핀, 플로팅 자석 스냅 가이드라인, 드래그 고스트 HUD)를 렌더링하는 Vanilla DOM 컨트롤러입니다.
+ * @ko 드래그 앤 도킹 시각 오버레이(드롭 프리뷰, 탭 삽입 핀, 드래그 고스트 HUD)를 렌더링하는 Vanilla DOM 컨트롤러입니다.
  */
 export class DockOverlaysDom {
   #store: RedDokiaStore;
   #rootEl: HTMLElement;
   #gridEl: HTMLElement;
 
-  #snapGuideXEl: HTMLDivElement | null = null;
-  #snapGuideYEl: HTMLDivElement | null = null;
   #previewEl: HTMLDivElement | null = null;
   #pinEl: HTMLDivElement | null = null;
   #ghostEl: HTMLDivElement | null = null;
@@ -33,35 +31,7 @@ export class DockOverlaysDom {
     geometry: SolvedGeometry,
     dragSession: ActiveDragSessionState | null
   ): void {
-    this.#syncSnapGuides();
     this.#syncDragOverlays(geometry, dragSession);
-  }
-
-  #syncSnapGuides(): void {
-    const { x, y } = this.#store.floatingSnapGuides;
-    if (x !== null) {
-      if (!this.#snapGuideXEl) {
-        this.#snapGuideXEl = document.createElement('div');
-        this.#snapGuideXEl.className = 'rd-snap-guide-v';
-        this.#gridEl.appendChild(this.#snapGuideXEl);
-      }
-      this.#snapGuideXEl.style.left = `${x}px`;
-    } else if (this.#snapGuideXEl) {
-      this.#snapGuideXEl.remove();
-      this.#snapGuideXEl = null;
-    }
-
-    if (y !== null) {
-      if (!this.#snapGuideYEl) {
-        this.#snapGuideYEl = document.createElement('div');
-        this.#snapGuideYEl.className = 'rd-snap-guide-h';
-        this.#gridEl.appendChild(this.#snapGuideYEl);
-      }
-      this.#snapGuideYEl.style.top = `${y}px`;
-    } else if (this.#snapGuideYEl) {
-      this.#snapGuideYEl.remove();
-      this.#snapGuideYEl = null;
-    }
   }
 
   #syncDragOverlays(
@@ -186,8 +156,6 @@ export class DockOverlaysDom {
   }
 
   public destroy(): void {
-    this.#snapGuideXEl?.remove();
-    this.#snapGuideYEl?.remove();
     this.#previewEl?.remove();
     this.#pinEl?.remove();
     this.#ghostEl?.remove();

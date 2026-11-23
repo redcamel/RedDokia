@@ -64,7 +64,6 @@ export class SashLayerDom {
         el = document.createElement('div');
         el.setAttribute('role', 'separator');
         el.setAttribute('data-sash-id', sashId);
-        el.tabIndex = 0;
 
         const lineEl = document.createElement('div');
         lineEl.className = 'rd-sash__line';
@@ -91,33 +90,14 @@ export class SashLayerDom {
             this.#sashManager.handleSashDoubleClick(curSash);
           }
         });
-        el.addEventListener('blur', () => {
-          if (this.#store.keyboardResizingSashId === sashId) {
-            this.#store.keyboardResizingSashId = null;
-            this.#store.notify();
-          }
-        });
-        el.addEventListener('keydown', (e) => {
-          const curSash = this.#latestSashes.get(sashId);
-          if (curSash && this.#latestGeometry) {
-            this.#sashManager.handleSashKeyDown(
-              e,
-              curSash,
-              this.#latestGeometry
-            );
-          }
-        });
         this.#gridEl.appendChild(el);
         this.#sashElements.set(sashId, el);
       }
 
-      const isKbdActive = this.#store.keyboardResizingSashId === sashId;
       const isHoriz = orientation === 'horizontal';
       el.setAttribute('aria-orientation', orientation);
       el.setAttribute('aria-label', `Resize ${beforeId} and ${afterId}`);
-      el.className = `rd-sash ${isHoriz ? 'rd-sash--horiz' : 'rd-sash--vert'}${
-        isKbdActive ? ' kbd-active' : ''
-      }`;
+      el.className = `rd-sash ${isHoriz ? 'rd-sash--horiz' : 'rd-sash--vert'}`;
       el.style.position = 'absolute';
       el.style.left = `${rect.left}px`;
       el.style.top = `${rect.top}px`;
@@ -148,7 +128,6 @@ export class SashLayerDom {
         el = document.createElement('div');
         el.className = 'rd-corner-sash';
         el.setAttribute('role', 'separator');
-        el.tabIndex = 0;
         const dotEl = document.createElement('div');
         dotEl.className = 'rd-corner-sash__dot';
         el.appendChild(dotEl);
@@ -169,16 +148,6 @@ export class SashLayerDom {
           const curCorner = this.#latestCorners.get(cornerId);
           if (curCorner) {
             this.#sashManager.handleCornerSashDoubleClick(curCorner);
-          }
-        });
-        el.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            e.stopPropagation();
-            const curCorner = this.#latestCorners.get(cornerId);
-            if (curCorner) {
-              this.#sashManager.handleCornerSashDoubleClick(curCorner);
-            }
           }
         });
         this.#gridEl.appendChild(el);

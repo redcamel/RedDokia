@@ -3,15 +3,12 @@ import type {
   RedDokiaFloatingGroup,
 } from '../types';
 import type { RedDokiaStore } from '../RedDokiaStore';
-import {
-  computeMagneticFloatingSnap,
-  normalizeFloatingZOrders,
-} from './floatingUtils';
+import { normalizeFloatingZOrders } from './floatingUtils';
 
 /**
- * Pure TypeScript floating window drag, magnetic snap, z-order promotion, and 8-direction resize manager.
+ * Pure TypeScript floating window drag, z-order promotion, and 8-direction resize manager.
  *
- * @ko 플로팅 창의 드래그 이동, 자석 스냅(Alt 우회 지원), Z-Order 포커스 승격 및 8방향 리사이즈를 처리하는 순수 TypeScript 매니저입니다.
+ * @ko 플로팅 창의 드래그 이동, Z-Order 포커스 승격 및 8방향 리사이즈를 처리하는 순수 TypeScript 매니저입니다.
  */
 export class FloatingWindowManager {
   #store: RedDokiaStore;
@@ -26,9 +23,6 @@ export class FloatingWindowManager {
   #dragCurY = 0;
   #dragOrigLeft = 0;
   #dragOrigTop = 0;
-  #dragWidth = 0;
-  #dragHeight = 0;
-  #dragAltKey = false;
 
   // Resize state
   #resizeActive = false;
@@ -75,44 +69,6 @@ export class FloatingWindowManager {
         Math.min(Math.max(0, containerHeight - 40), this.#dragOrigTop + dy)
       );
 
-      if (this.#dragAltKey) {
-        this.#store.floatingSnapGuides = { x: null, y: null };
-        this.#store.setLayoutState(
-          (prev) => ({
-            ...prev,
-            floatingGroups: (prev.floatingGroups || []).map((fg) =>
-              fg.id === this.#dragWinId
-                ? {
-                    ...fg,
-                    left: Math.round(rawLeft),
-                    top: Math.round(rawTop),
-                  }
-                : fg
-            ),
-          }),
-          { recordHistory: false }
-        );
-        return;
-      }
-
-      const {
-        left: snapLeft,
-        top: snapTop,
-        snapX,
-        snapY,
-      } = computeMagneticFloatingSnap({
-        rawLeft,
-        rawTop,
-        width: this.#dragWidth,
-        height: this.#dragHeight,
-        containerWidth,
-        containerHeight,
-        otherWindows: this.#store.layoutState.floatingGroups || [],
-        selfId: this.#dragWinId,
-        threshold: 8,
-      });
-
-      this.#store.floatingSnapGuides = { x: snapX, y: snapY };
       this.#store.setLayoutState(
         (prev) => ({
           ...prev,
@@ -120,8 +76,8 @@ export class FloatingWindowManager {
             fg.id === this.#dragWinId
               ? {
                   ...fg,
-                  left: snapLeft,
-                  top: snapTop,
+                  left: Math.round(rawLeft),
+                  top: Math.round(rawTop),
                 }
               : fg
           ),
@@ -132,10 +88,9 @@ export class FloatingWindowManager {
 
     this.#boundOnDragMove = (ev: PointerEvent) => {
       if (!this.#dragActive) return;
-      const { clientX, clientY, altKey } = ev;
+      const { clientX, clientY } = ev;
       this.#dragCurX = clientX;
       this.#dragCurY = clientY;
-      this.#dragAltKey = altKey;
       if (!this.#rafId) {
         this.#rafId = requestAnimationFrame(this.#boundApplyDragFrame);
       }
@@ -148,7 +103,6 @@ export class FloatingWindowManager {
         cancelAnimationFrame(this.#rafId);
         this.#rafId = 0;
       }
-      this.#store.floatingSnapGuides = { x: null, y: null };
       document.body.style.cursor = '';
       document.body.style.userSelect = '';
       document.body.removeAttribute('data-reddokia-dragging');
@@ -278,8 +232,8 @@ export class FloatingWindowManager {
     if (target?.closest('button, input, .rd-tab')) return;
 
     e.preventDefault();
-    const { id, left, top, width, height, collapsed } = win;
-    const { clientX, clientY, altKey } = e;
+    const { id, left, top } = win;
+    const { clientX, clientY } = e;
     this.bringFloatingWindowToFront(id);
 
     this.#dragActive = true;
@@ -290,9 +244,6 @@ export class FloatingWindowManager {
     this.#dragCurY = clientY;
     this.#dragOrigLeft = left;
     this.#dragOrigTop = top;
-    this.#dragWidth = width;
-    this.#dragHeight = collapsed ? 32 : height;
-    this.#dragAltKey = altKey;
 
     document.body.style.cursor = 'grabbing';
     document.body.style.userSelect = 'none';

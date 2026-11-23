@@ -5,7 +5,6 @@ import {
   findAdjacentGroupId
 } from '../treeOps';
 import { solveLayoutGeometry } from '../geometrySolver';
-import { computeMagneticFloatingSnap } from '../interactions/floatingUtils';
 import type { RedDokiaFloatingGroup, RedDokiaLayoutSchema } from '../types';
 
 describe('Phase 5 Deep-Tech Features', () => {
@@ -107,7 +106,7 @@ describe('Phase 5 Deep-Tech Features', () => {
     });
   });
 
-  describe('Floating Window Roll-up & Magnetic Snap', () => {
+  describe('Floating Window Roll-up', () => {
     it('projects floating group view geometry accurately for collapsed (roll-up) state', () => {
       const root = compileLayoutSchema({
         type: 'row',
@@ -145,49 +144,6 @@ describe('Phase 5 Deep-Tech Features', () => {
       );
       expect(geomCollapsed.viewRects['v-float'].visible).toBe(false);
       expect(geomCollapsed.viewRects['v-float'].height).toBe(0);
-    });
-
-    it('snaps floating window to stage edges and sibling floating windows within threshold', () => {
-      const siblings: RedDokiaFloatingGroup[] = [
-        {
-          id: 'float-a',
-          top: 100,
-          left: 100,
-          width: 300,
-          height: 200,
-          views: ['v1'],
-          activeViewId: 'v1',
-          zOrder: 1
-        }
-      ];
-
-      const snapStage = computeMagneticFloatingSnap({
-        rawLeft: 6,
-        rawTop: 8,
-        width: 300,
-        height: 200,
-        containerWidth: 1200,
-        containerHeight: 800,
-        otherWindows: siblings,
-        selfId: 'float-b',
-        threshold: 10
-      });
-      expect(snapStage.left).toBe(0);
-      expect(snapStage.top).toBe(0);
-
-      const snapSibling = computeMagneticFloatingSnap({
-        rawLeft: 407,
-        rawTop: 104,
-        width: 300,
-        height: 200,
-        containerWidth: 1200,
-        containerHeight: 800,
-        otherWindows: siblings,
-        selfId: 'float-b',
-        threshold: 10
-      });
-      expect(snapSibling.left).toBe(400);
-      expect(snapSibling.top).toBe(100);
     });
   });
 

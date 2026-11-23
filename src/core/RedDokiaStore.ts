@@ -332,11 +332,6 @@ export class RedDokiaStore {
     viewId: string;
     groupId: string;
   } | null = null;
-  #keyboardResizingSashId: string | null = null;
-  #floatingSnapGuides: { x: number | null; y: number | null } = {
-    x: null,
-    y: null,
-  };
 
   readonly #history = new LayoutHistoryManager(30);
   readonly #controller: RedDokiaController;
@@ -407,22 +402,6 @@ export class RedDokiaStore {
     } | null
   ) {
     this.#contextMenu = next;
-  }
-
-  public get keyboardResizingSashId(): string | null {
-    return this.#keyboardResizingSashId;
-  }
-
-  public set keyboardResizingSashId(next: string | null) {
-    this.#keyboardResizingSashId = next;
-  }
-
-  public get floatingSnapGuides(): { x: number | null; y: number | null } {
-    return this.#floatingSnapGuides;
-  }
-
-  public set floatingSnapGuides(next: { x: number | null; y: number | null }) {
-    this.#floatingSnapGuides = next;
   }
 
   public get history(): LayoutHistoryManager {

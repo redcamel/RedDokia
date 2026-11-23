@@ -17,10 +17,10 @@ import type {
 import type { RedDokiaStore } from '../RedDokiaStore';
 
 /**
- * Pure TypeScript 1D & 2D orthogonal corner sash resize manager with keyboard accessibility.
+ * Pure TypeScript 1D & 2D orthogonal corner sash resize manager.
  * Uses `prepareSashAxisSession` and `applySashAxisDelta` static TypedArray buffers for zero-allocation 120fps drag resizing.
  *
- * @ko `prepareSashAxisSession` 및 `applySashAxisDelta` 정적 TypedArray 스크래치 버퍼를 활용하여 1축 분할 새시, 2D 직교 코너 교차점 드래그 및 키보드 방향키 새시 리사이즈를 무할당(Zero-Allocation) 120fps로 처리하는 매니저입니다.
+ * @ko `prepareSashAxisSession` 및 `applySashAxisDelta` 정적 TypedArray 스크래치 버퍼를 활용하여 1축 분할 새시 및 2D 직교 코너 교차점 드래그 리사이즈를 무할당(Zero-Allocation) 120fps로 처리하는 매니저입니다.
  */
 export class SashResizeManager {
   #store: RedDokiaStore;
@@ -293,72 +293,6 @@ export class SashResizeManager {
         rootGrid: step2,
       };
     });
-  }
-
-  public handleSashKeyDown(
-    e: KeyboardEvent,
-    sash: SashGeometry,
-    geometry: SolvedGeometry
-  ): void {
-    const { key, shiftKey } = e;
-    const { id: sashId, splitId, orientation } = sash;
-    if (key === 'Enter' || key === ' ') {
-      e.preventDefault();
-      e.stopPropagation();
-      this.#store.keyboardResizingSashId =
-        this.#store.keyboardResizingSashId === sashId ? null : sashId;
-      this.#store.notify();
-      return;
-    }
-
-    if (key === 'Escape') {
-      if (this.#store.keyboardResizingSashId === sashId) {
-        e.preventDefault();
-        e.stopPropagation();
-        this.#store.keyboardResizingSashId = null;
-        this.#store.notify();
-      }
-      return;
-    }
-
-    if (key === 'Home' || key === 'End') {
-      e.preventDefault();
-      e.stopPropagation();
-      this.#store.setLayoutState((prev) => ({
-        ...prev,
-        rootGrid: equalizeSplitChildrenInTree(prev.rootGrid, splitId),
-      }));
-      return;
-    }
-
-    const isHoriz = orientation === 'horizontal';
-    const isMinus =
-      (isHoriz && key === 'ArrowLeft') || (!isHoriz && key === 'ArrowUp');
-    const isPlus =
-      (isHoriz && key === 'ArrowRight') || (!isHoriz && key === 'ArrowDown');
-
-    if (!isMinus && !isPlus) return;
-
-    e.preventDefault();
-    e.stopPropagation();
-    const stepPx = shiftKey ? 48 : 16;
-    const deltaPx = isPlus ? stepPx : -stepPx;
-
-    const { rootGrid } = this.#store.layoutState;
-    const cloned = cloneLayoutTree(rootGrid);
-    const session = prepareSashAxisSession(
-      cloned,
-      sash,
-      geometry.nodeRects,
-      0,
-      this.#store.getViewsRecord()
-    );
-    if (!session) return;
-    applySashAxisDelta(session, deltaPx);
-    this.#store.setLayoutState((prev) => ({
-      ...prev,
-      rootGrid: cloned,
-    }));
   }
 
   public destroy(): void {

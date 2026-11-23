@@ -18,7 +18,7 @@ export const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
   emptyContentsSubMessage:
     '탭을 이곳으로 드래그하거나, renderEmptyContents 옵션으로 이 화면을 자유롭게 커스텀하세요.',
   sashResizeTooltip:
-    '드래그 또는 포커스 후 방향키(←/→/↑/↓)로 크기 조절 · 더블클릭/Enter로 균등 분할',
+    '드래그하여 크기 조절 · 더블클릭하여 균등 분할',
   cornerSashResizeTooltip:
     '드래그하여 가로·세로 동시 리사이즈 (2D Corner) · 더블클릭하여 십자 균등 분할',
 
@@ -68,7 +68,7 @@ export const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
   emptyContentsSubMessage:
     'Drag a tab here, or customize this screen using the renderEmptyContents option.',
   sashResizeTooltip:
-    'Drag or use Arrow keys (←/→/↑/↓) when focused to resize · Double-click/Enter to equalize',
+    'Drag to resize · Double-click to equalize',
   cornerSashResizeTooltip:
     'Drag to resize both axes simultaneously (2D Corner) · Double-click to equalize',
 

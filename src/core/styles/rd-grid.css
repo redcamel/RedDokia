@@ -220,10 +220,6 @@
   transition-delay: 0ms;
 }
 
-.rd-sash:focus-visible .rd-sash__line {
-  background-color: var(--rd-accent-teal);
-}
-
 .rd-sash__grip {
   border-radius: 999px;
   background-color: transparent;
@@ -267,14 +263,12 @@
 }
 
 .rd-corner-sash:hover .rd-corner-sash__dot,
-.rd-corner-sash:focus-visible .rd-corner-sash__dot,
 .rd-corner-sash[data-dragging="true"] .rd-corner-sash__dot {
   background-color: var(--rd-accent-teal);
   box-shadow: 0 0 8px var(--rd-accent-teal);
   transition-delay: 80ms;
 }
 
-.rd-corner-sash:focus-visible .rd-corner-sash__dot,
 .rd-corner-sash[data-dragging="true"] .rd-corner-sash__dot {
   transition-delay: 0ms;
 }
