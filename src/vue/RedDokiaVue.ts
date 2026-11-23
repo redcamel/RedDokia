@@ -134,7 +134,6 @@ const VUE_PROP_KEYS = [
   'locale',
   'localeStrings',
   'storageKey',
-  'enableShortcuts',
   'responsiveCollapse',
   'className',
   'style',

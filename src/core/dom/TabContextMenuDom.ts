@@ -398,6 +398,7 @@ export class TabContextMenuDom {
   #customIconBridge?: CustomIconBridge;
   #menuEl: HTMLDivElement | null = null;
   #iconCleanups: Array<() => void> = [];
+  #boundOnKeyDown: (e: KeyboardEvent) => void;
 
   constructor(
     store: RedDokiaStore,
@@ -407,6 +408,12 @@ export class TabContextMenuDom {
     this.#store = store;
     this.#rootEl = rootEl;
     this.#customIconBridge = customIconBridge;
+    this.#boundOnKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && this.#store.contextMenu) {
+        this.#store.contextMenu = null;
+        this.#store.notify();
+      }
+    };
   }
 
   public sync(): void {
@@ -416,6 +423,9 @@ export class TabContextMenuDom {
       if (this.#menuEl) {
         this.#menuEl.remove();
         this.#menuEl = null;
+        if (typeof window !== 'undefined') {
+          window.removeEventListener('keydown', this.#boundOnKeyDown);
+        }
       }
       return;
     }
@@ -426,6 +436,9 @@ export class TabContextMenuDom {
       this.#menuEl.setAttribute('role', 'menu');
       this.#menuEl.addEventListener('pointerdown', (e) => e.stopPropagation());
       this.#rootEl.appendChild(this.#menuEl);
+      if (typeof window !== 'undefined') {
+        window.addEventListener('keydown', this.#boundOnKeyDown);
+      }
     }
 
     const { x, y, viewId, groupId } = ctx;
@@ -494,6 +507,9 @@ export class TabContextMenuDom {
 
   public destroy(): void {
     this.#clearIconCleanups();
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('keydown', this.#boundOnKeyDown);
+    }
     if (this.#menuEl) {
       this.#menuEl.remove();
       this.#menuEl = null;

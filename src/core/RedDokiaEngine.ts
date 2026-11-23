@@ -27,7 +27,6 @@ import { ensureRedDokiaStyles } from './styles/ensureRedDokiaStyles';
 import { DockDragManager } from './interactions/DockDragManager';
 import { FloatingWindowManager } from './interactions/FloatingWindowManager';
 import { SashResizeManager } from './interactions/SashResizeManager';
-import { ShortcutManager } from './interactions/ShortcutManager';
 
 /**
  * Optional adapter bridge used by host UI frameworks (such as the React Portal Adapter) to observe engine sync passes and render custom slots/icons.
@@ -100,7 +99,6 @@ export class RedDokia implements RedDokiaInstance {
   #sashManager: SashResizeManager;
   #floatingManager: FloatingWindowManager;
   #dragManager: DockDragManager;
-  #shortcutManager: ShortcutManager;
 
   #topBarDom: TopBarDom;
   #leftEdgeBarDom: EdgeBarDom;
@@ -276,11 +274,6 @@ export class RedDokia implements RedDokiaInstance {
       this.#store,
       getOrCreateHost,
       this.#parkingFrameElement
-    );
-
-    this.#shortcutManager = new ShortcutManager(
-      this.#store,
-      () => this.#rootElement
     );
 
     // Sync TopBar, Left & Right EdgeBars, and StatusBar BEFORE measuring gridElement
@@ -655,7 +648,6 @@ export class RedDokia implements RedDokiaInstance {
     }
     this.#mountedVanillaViews.clear();
 
-    this.#shortcutManager.destroy();
     this.#dragManager.destroy();
     this.#floatingManager.destroy();
     this.#sashManager.destroy();

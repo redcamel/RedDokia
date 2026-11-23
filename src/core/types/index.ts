@@ -2430,12 +2430,6 @@ export interface RedDokiaProps {
   defaultThemeId?: RedDokiaThemeId;
 
   /**
-   * Enables built-in keyboard shortcuts for undo/redo, directional group focus navigation, and Zen mode (`true` by default).
-   * @ko 실행 취소/다시 실행, 방향키 기반 그룹 포커스 이동, Zen 모드 등 내장 키보드 단축키 활성화 여부 (기본값 `true`).
-   */
-  enableShortcuts?: boolean;
-
-  /**
    * `localStorage` key used to automatically persist and restore layout snapshots across reloads.
    * @ko 새로고침 간 레이아웃 스냅샷을 자동 저장·복원할 `localStorage` 키 이름.
    */
