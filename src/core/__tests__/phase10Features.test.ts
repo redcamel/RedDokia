@@ -116,8 +116,7 @@ describe('Phase 10: Multi-Tab Popout Lifecycle, Dynamic View GC Protection & Flo
             zOrder: 1
           }
         ]
-      }),
-      { recordHistory: false }
+      })
     );
 
     const floatingItems = buildTabContextMenuItems(

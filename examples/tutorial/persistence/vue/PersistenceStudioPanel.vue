@@ -1,19 +1,10 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 import type { RedDokiaViewRenderProps } from 'reddokia';
 
 const props = defineProps<RedDokiaViewRenderProps>();
 const jsonText = ref('');
 const status = ref('Auto-saved via storageKey="reddokia-tutorial-persistence".');
-
-const canUndo = computed(() => {
-  void props.layoutState;
-  return props.controller.canUndo();
-});
-const canRedo = computed(() => {
-  void props.layoutState;
-  return props.controller.canRedo();
-});
 
 function handleExport() {
   const exported = props.controller.exportLayoutJson();
@@ -44,20 +35,6 @@ function handleImport() {
       <li>{{ status }}</li>
     </ul>
     <div style="display: flex; gap: 8px; flex-wrap: wrap">
-      <button
-        type="button"
-        :disabled="!canUndo"
-        @click="controller.undoLayout()"
-      >
-        ← Undo
-      </button>
-      <button
-        type="button"
-        :disabled="!canRedo"
-        @click="controller.redoLayout()"
-      >
-        Redo (Alt+Shift+Z) →
-      </button>
       <button type="button" @click="handleExport">Export JSON</button>
       <button type="button" @click="handleImport">Import JSON</button>
       <button type="button" @click="controller.resetLayout()">

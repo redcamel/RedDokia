@@ -81,8 +81,7 @@ export class FloatingWindowManager {
                 }
               : fg
           ),
-        }),
-        { recordHistory: false }
+        })
       );
     };
 
@@ -170,8 +169,7 @@ export class FloatingWindowManager {
                 }
               : fg
           ),
-        }),
-        { recordHistory: false }
+        })
       );
     };
 
@@ -218,8 +216,7 @@ export class FloatingWindowManager {
           activeGroupId: floatingGroupId,
           floatingGroups: normalizeFloatingZOrders(list, floatingGroupId),
         };
-      },
-      { recordHistory: false }
+      }
     );
   }
 

@@ -8,7 +8,6 @@ import {
   equalizeSplitChildrenInTree,
 } from '../treeOps';
 import type {
-  RedDokiaLayoutState,
   SashGeometry,
   SolvedGeometry,
   SplitNode,
@@ -28,8 +27,7 @@ export class SashResizeManager {
   // Reusable active session state (zero per-frame heap allocation)
   #active1D = false;
   #workingTree: SplitNode | null = null;
-  #initialDragState: RedDokiaLayoutState | null = null;
-  #recordedDragHistory = false;
+  #didMove1D = false;
   #session1D: PreparedSashAxisSession | null = null;
   #isHoriz1D = true;
   #startX = 0;
@@ -50,13 +48,8 @@ export class SashResizeManager {
       const deltaPx = this.#isHoriz1D
         ? this.#currentX - this.#startX
         : this.#currentY - this.#startY;
-      if (
-        Math.abs(deltaPx) > 0 &&
-        !this.#recordedDragHistory &&
-        this.#initialDragState
-      ) {
-        this.#store.history.push(this.#initialDragState);
-        this.#recordedDragHistory = true;
+      if (Math.abs(deltaPx) > 0) {
+        this.#didMove1D = true;
       }
       applySashAxisDelta(this.#session1D, deltaPx);
       this.#store.layoutState = {
@@ -81,10 +74,9 @@ export class SashResizeManager {
       this.#active1D = false;
       this.#session1D = null;
       const finalTree = this.#workingTree;
-      const didMove = this.#recordedDragHistory;
+      const didMove = this.#didMove1D;
       this.#workingTree = null;
-      this.#initialDragState = null;
-      this.#recordedDragHistory = false;
+      this.#didMove1D = false;
       if (this.#rafId) {
         cancelAnimationFrame(this.#rafId);
         this.#rafId = 0;
@@ -95,13 +87,10 @@ export class SashResizeManager {
       window.removeEventListener('pointermove', this.#boundOnMove1D);
       window.removeEventListener('pointerup', this.#boundOnUp1D);
       if (finalTree && didMove) {
-        this.#store.setLayoutState(
-          (prev) => ({
-            ...prev,
-            rootGrid: finalTree,
-          }),
-          { recordHistory: false }
-        );
+        this.#store.setLayoutState((prev) => ({
+          ...prev,
+          rootGrid: finalTree,
+        }));
       }
     };
   }
@@ -129,8 +118,7 @@ export class SashResizeManager {
     const isHoriz = sash.orientation === 'horizontal';
     this.#active1D = true;
     this.#workingTree = cloned;
-    this.#initialDragState = this.#store.layoutState;
-    this.#recordedDragHistory = false;
+    this.#didMove1D = false;
     this.#session1D = session;
     this.#isHoriz1D = isHoriz;
     this.#startX = clientX;

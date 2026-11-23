@@ -1208,24 +1208,24 @@ export function LandingApp() {
                   <span className="ld-arch-icon">
                     <History size={18} />
                   </span>
-                  <span className="ld-arch-tag">TIME MACHINE & SNAPSHOTS</span>
+                  <span className="ld-arch-tag">PERSISTENCE & SNAPSHOTS</span>
                 </div>
                 <h3 className="ld-arch-title">
                   {lang === 'ko'
-                    ? '50단계 타임머신 & JSON 스냅샷'
-                    : '50-Step Time Machine & Snapshots'}
+                    ? '자동 저장 & JSON 스냅샷 직렬화'
+                    : 'Auto Persistence & JSON Snapshots'}
                 </h3>
                 <p className="ld-arch-desc">
                   {lang === 'ko'
-                    ? '모든 도킹·리사이즈 이력을 추적하는 50단계 Undo/Redo 타임머신과 버전 호환 JSON 스냅샷으로 사용자 맞춤형 워크스페이스를 완벽히 저장·복원합니다.'
-                    : '50-step layout Undo/Redo history and versioned JSON snapshots let users save, restore, and share custom workspace layouts.'}
+                    ? 'storageKey 자동 저장과 동적 탭 파라미터·플로팅 창까지 포함하는 JSON 스냅샷 직렬화로 사용자 맞춤형 워크스페이스를 완벽히 저장·복원합니다.'
+                    : 'Built-in storageKey auto-save and JSON snapshot serialization capture dynamic view params and floating windows for effortless restore.'}
                 </p>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Section: Editorial Index for 16-Step Guide (Box-Free Hairline Layout) */}
+        {/* Section: Editorial Index for 15-Step Guide (Box-Free Hairline Layout) */}
         <section className="ld-section">
           <div className="ld-container">
             <div className="ld-editorial-layout">
@@ -1238,8 +1238,8 @@ export function LandingApp() {
                 </h2>
                 <p className="ld-section-desc">
                   {lang === 'ko'
-                    ? '기초부터 실무 핵심 패턴까지 체계적으로 구성된 4개 트랙(16단계) 인터랙티브 예제를 브라우저에서 직접 조작하고 React · Vue · Svelte · Vanilla 소스를 확인하세요.'
-                    : 'Run 16 progressive feature steps across 4 focused tracks with live controls and idiomatic React, Vue, Svelte, and Vanilla source code.'}
+                    ? '기초부터 실무 핵심 패턴까지 체계적으로 구성된 4개 트랙(15단계) 인터랙티브 예제를 브라우저에서 직접 조작하고 React · Vue · Svelte · Vanilla 소스를 확인하세요.'
+                    : 'Run 15 progressive feature steps across 4 focused tracks with live controls and idiomatic React, Vue, Svelte, and Vanilla source code.'}
                 </p>
                 <a href={examplesUrl} className="ld-editorial-cta">
                   <span>
@@ -1254,8 +1254,8 @@ export function LandingApp() {
               <div className="ld-editorial-list">
                 <div className="ld-index-group-label">
                   {lang === 'ko'
-                    ? '16-STEP CURRICULUM (4 TRACKS)'
-                    : '16-STEP CURRICULUM (4 TRACKS)'}
+                    ? '15-STEP CURRICULUM (4 TRACKS)'
+                    : '15-STEP CURRICULUM (4 TRACKS)'}
                 </div>
 
                 <a
@@ -1326,13 +1326,13 @@ export function LandingApp() {
                   <div className="ld-index-main">
                     <strong className="ld-index-title">
                       {lang === 'ko'
-                        ? '멀티 윈도우 · 리사이즈 & 영속성'
-                        : 'Multi-Window, Live Resize & Persistence'}
+                        ? '멀티 윈도우 & 레이아웃 영속성'
+                        : 'Multi-Window & Persistence'}
                     </strong>
                     <span className="ld-index-summary">
                       {lang === 'ko'
-                        ? '플로팅 창(상태 보존), 멀티 모니터 OS 팝아웃, 사이드 패널 제어 & 120fps 실시간 리사이즈, 자동 저장·JSON 스냅샷 & Undo/Redo'
-                        : 'Floating windows (keep-alive), multi-monitor OS pop-out, side panel toggle & 120fps live resize, auto-save, JSON snapshots & Undo/Redo'}
+                        ? '플로팅 창(상태 보존), 멀티 모니터 OS 팝아웃, 자동 저장(storageKey) & JSON 스냅샷 직렬화·복원'
+                        : 'Floating windows (keep-alive), multi-monitor OS pop-out, auto-save (storageKey) & JSON snapshot serialization'}
                     </span>
                   </div>
                   <ArrowRight size={15} className="ld-index-arrow" />

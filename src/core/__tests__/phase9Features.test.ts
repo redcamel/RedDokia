@@ -1,16 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   compileLayoutSchema,
-  cloneLayoutTree,
 } from '../treeOps';
 import {
   solveLayoutGeometry,
   TAB_HEADER_HEIGHT,
 } from '../geometrySolver';
-import {
-  isStructuralTreeChange,
-  LayoutHistoryManager,
-} from '../layoutHistory';
 import { applyTabDragEdgeAutoScroll } from '../tabScrollErgonomics';
 import {
   createSerializedSnapshotJson,
@@ -18,7 +13,7 @@ import {
 } from '../snapshotSerializer';
 import { hitTestDockTarget } from '../hitTester';
 import { prepareSashAxisSession } from '../sashResizeController';
-import type { GroupNode, RedDokiaLayoutSchema, RedDokiaLayoutState } from '../types';
+import type { RedDokiaLayoutSchema, RedDokiaLayoutState } from '../types';
 
 describe('Phase 9: Headerless Parity, Undo/Redo Group Options, Auto-Scroll, Multi-Tab Popout & Headless Core', () => {
   it('allocates full 100% height to the active view when a group has showHeader: false', () => {
@@ -54,33 +49,6 @@ describe('Phase 9: Headerless Parity, Undo/Redo Group Options, Auto-Scroll, Mult
     expect(solved.viewRects.v_left.visible).toBe(true);
 
     expect(solved.viewRects.v_main.top).toBe(TAB_HEADER_HEIGHT);
-  });
-
-  it('detects showHeader and locked changes in isStructuralTreeChange for Undo/Redo history tracking', () => {
-    const schema: RedDokiaLayoutSchema = {
-      type: 'row',
-      children: [
-        { id: 'g1', size: 500, children: ['v1'] },
-        { id: 'g2', size: 500, children: ['v2'] }
-      ]
-    };
-    const treeA = compileLayoutSchema(schema);
-    const treeB = cloneLayoutTree(treeA);
-
-    expect(isStructuralTreeChange(treeA, treeB)).toBe(false);
-
-    if (treeB.type === 'split') {
-      const g1 = treeB.children[0] as GroupNode;
-      g1.showHeader = false;
-    }
-    expect(isStructuralTreeChange(treeA, treeB)).toBe(true);
-
-    const treeC = cloneLayoutTree(treeA);
-    if (treeC.type === 'split') {
-      const g2 = treeC.children[1] as GroupNode;
-      g2.locked = true;
-    }
-    expect(isStructuralTreeChange(treeA, treeC)).toBe(true);
   });
 
   it('auto-scrolls overflowing tab header strip via applyTabDragEdgeAutoScroll when pointer is near left/right edge', () => {
@@ -159,6 +127,5 @@ describe('Phase 9: Headerless Parity, Undo/Redo Group Options, Auto-Scroll, Mult
     expect(typeof compileLayoutSchema).toBe('function');
     expect(typeof hitTestDockTarget).toBe('function');
     expect(typeof prepareSashAxisSession).toBe('function');
-    expect(typeof LayoutHistoryManager).toBe('function');
   });
 });

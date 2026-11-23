@@ -360,8 +360,7 @@ export class GridGroupDom {
             ...prev,
             activeGroupId: groupId,
             rootGrid: activateViewInGroupInTree(prev.rootGrid, vid, groupId),
-          }),
-          { recordHistory: false }
+          })
         );
       };
 
@@ -436,8 +435,7 @@ export class GridGroupDom {
                 nextVid,
                 groupId
               ),
-            }),
-            { recordHistory: false }
+            })
           );
           const nextEl = entry?.tabListEl.querySelector<HTMLElement>(
             `[data-tab-view-id="${nextVid}"]`
@@ -457,8 +455,7 @@ export class GridGroupDom {
                 nextVid,
                 groupId
               ),
-            }),
-            { recordHistory: false }
+            })
           );
           const nextEl = entry?.tabListEl.querySelector<HTMLElement>(
             `[data-tab-view-id="${nextVid}"]`
@@ -808,8 +805,7 @@ export class GridGroupDom {
                   vid,
                   groupId
                 ),
-              }),
-              { recordHistory: false }
+              })
             );
             this.#overflowDropdownGroupId = null;
             this.#store.notify();

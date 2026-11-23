@@ -4,12 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { RedDokia } from '../../react';
 import { ViewIcon } from '../../react/ViewIcon';
 import { isValidViewIconValue } from '../icons/svgRegistry';
-import { cloneLayoutTree, compileLayoutSchema } from '../treeOps';
+import { compileLayoutSchema } from '../treeOps';
 import { solveLayoutGeometry, TAB_HEADER_HEIGHT } from '../geometrySolver';
-import {
-  isStructuralLayoutChange,
-  isStructuralTreeChange
-} from '../layoutHistory';
 import {
   createDockHitTargetBuffer,
   hitTestDockTarget
@@ -20,7 +16,6 @@ import {
 } from '../snapshotSerializer';
 import { normalizeFloatingZOrders } from '../interactions/floatingUtils';
 import type {
-  GroupNode,
   RedDokiaFloatingGroup,
   RedDokiaLayoutSchema,
   RedDokiaLayoutState
@@ -80,62 +75,6 @@ describe('Phase 7 Critical Architecture & Zero-Defect Audit Fixes', () => {
       expect(solved.viewRects['inspector'].top).toBe(80 + TAB_HEADER_HEIGHT);
       expect(solved.viewRects['inspector'].left).toBe(121);
       expect(solved.viewRects['inspector'].width).toBe(418);
-    });
-  });
-
-  describe('(Bug #6): Pure Structural Layout History Filtering', () => {
-    it('ignores simple tab activation (activeViewId change) and floating zOrder focus promotion in Undo history', () => {
-      const rootA = createPhase7TestTree();
-      const rootB = cloneLayoutTree(rootA);
-      (rootB.children[1] as GroupNode).activeViewId = 'editor_b';
-
-      expect(isStructuralTreeChange(rootA, rootB)).toBe(false);
-
-      const baseState: RedDokiaLayoutState = {
-        themeId: 'dark',
-        edgeBars: { left: true, right: true },
-        statusBarVisible: true,
-        activeGroupId: 'grp_center',
-        maximizedGroupId: null,
-        rootGrid: rootA,
-        floatingGroups: [
-          {
-            id: 'float_1',
-            top: 50,
-            left: 50,
-            width: 320,
-            height: 240,
-            views: ['v1', 'v2'],
-            activeViewId: 'v1',
-            zOrder: 1
-          }
-        ]
-      };
-
-      const tabSwitchedState: RedDokiaLayoutState = {
-        ...baseState,
-        rootGrid: rootB,
-        floatingGroups: [
-          {
-            ...baseState.floatingGroups![0],
-            activeViewId: 'v2',
-            zOrder: 2
-          }
-        ]
-      };
-
-      expect(isStructuralLayoutChange(baseState, tabSwitchedState)).toBe(false);
-
-      const rolledUpState: RedDokiaLayoutState = {
-        ...baseState,
-        floatingGroups: [
-          {
-            ...baseState.floatingGroups![0],
-            collapsed: true
-          }
-        ]
-      };
-      expect(isStructuralLayoutChange(baseState, rolledUpState)).toBe(true);
     });
   });
 

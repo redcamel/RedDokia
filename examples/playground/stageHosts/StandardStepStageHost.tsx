@@ -7,8 +7,6 @@ import {
   type RedDokiaProps,
   type RedDokiaViewSchema,
 } from 'reddokia/react';
-import { writeResizeStreamDom as writeReactResizeStreamDom } from '../../tutorial/live-resize-and-sidebars/react/ResizeStreamPanel';
-import { writeResizeStreamDom as writeVanillaResizeStreamDom } from '../../tutorial/live-resize-and-sidebars/vanilla/ResizeStreamPanel';
 import { focusLayoutSchema as controllerFocusLayoutSchema } from '../../tutorial/controller-and-dynamic-views/layoutSchema';
 import type { PlaygroundFramework } from '../components/CodeInspectorDrawer';
 
@@ -127,7 +125,6 @@ export function createStandardStepStageHost(
     } | null>(null);
     const [extSeq, setExtSeq] = useState(2);
     const [simWidth, setSimWidth] = useState<number | null>(null);
-    const nonReactRszTickRef = useRef(0);
 
     const handleBeforeCloseView = async (
       viewId: string,
@@ -222,14 +219,6 @@ export function createStandardStepStageHost(
         onViewResize: (
           evt: Parameters<NonNullable<RedDokiaProps['onViewResize']>>[0]
         ) => {
-          if (stepDirName === 'live-resize-and-sidebars') {
-            writeVanillaResizeStreamDom(evt.viewId, evt.width, evt.height);
-            nonReactRszTickRef.current += 1;
-            const streamEl = hostRef.current?.querySelector<HTMLElement>('[data-rsz-stream]');
-            if (streamEl) {
-              streamEl.textContent = `#${nonReactRszTickRef.current} · ${evt.viewId} → ${evt.width | 0} × ${evt.height | 0} px`;
-            }
-          }
           propsRef.current.onViewResize?.(evt);
         },
       });
@@ -344,9 +333,6 @@ export function createStandardStepStageHost(
             props.onReady?.(ctrl);
           }}
           onViewResize={(evt) => {
-            if (stepDirName === 'live-resize-and-sidebars') {
-              writeReactResizeStreamDom(evt.viewId, evt.width, evt.height);
-            }
             props.onViewResize?.(evt);
           }}
         />
@@ -473,6 +459,12 @@ export function createStandardStepStageHost(
             </button>
             <button
               type="button"
+              onClick={() => controllerRef.current?.toggleSidePanel('left')}
+            >
+              Toggle Left
+            </button>
+            <button
+              type="button"
               onClick={() =>
                 controllerRef.current?.setLayout(controllerFocusLayoutSchema)
               }
@@ -491,10 +483,7 @@ export function createStandardStepStageHost(
       );
     }
 
-    if (
-      stepDirName === 'size-constraints' ||
-      stepDirName === 'live-resize-and-sidebars'
-    ) {
+    if (stepDirName === 'size-constraints') {
       return (
         <div className="pg-stage-host-shell" style={HOST_SHELL_COL_STYLE}>
           <div className="pg-stage-host-bar" style={HOST_BAR_STYLE}>

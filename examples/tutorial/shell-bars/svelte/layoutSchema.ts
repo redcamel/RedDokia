@@ -47,16 +47,14 @@ const topBarMenus: RedDokiaTopBarMenu[] = [
     label: '편집(E)',
     items: [
       {
-        label: '실행 취소(U)',
-        icon: RedDokiaIcons.Undo2,
-        shortcut: 'Alt+Z',
-        action: (ctrl) => ctrl.undoLayout(),
+        label: '오른쪽으로 분할',
+        icon: RedDokiaIcons.Columns,
+        action: (ctrl) => ctrl.splitGroup(undefined, 'horizontal'),
       },
       {
-        label: '다시 실행(R)',
-        icon: RedDokiaIcons.Redo2,
-        shortcut: 'Alt+Shift+Z',
-        action: (ctrl) => ctrl.redoLayout(),
+        label: '현재 그룹 최대화 토글',
+        icon: RedDokiaIcons.Maximize2,
+        action: (ctrl) => ctrl.toggleMaximizeGroup(),
       },
     ],
   },

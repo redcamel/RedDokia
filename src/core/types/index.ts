@@ -1798,7 +1798,7 @@ export interface RedDokiaLocaleStrings {
 
 /**
  * Imperative workbench controller exposed via `onReady`, view render props, and customization callbacks.
- * Provides programmatic control over views, tab states, splits, floating/pop-out windows, themes, locales, snapshots, and undo/redo history.
+ * Provides programmatic control over views, tab states, splits, floating/pop-out windows, themes, locales, and layout snapshots.
  * @ko `onReady` 및 각 렌더 콜백으로 전달되는 워크벤치 명령형 컨트롤러 인터페이스입니다. 뷰 열기/닫기, 탭 상태 제어, 분할·도킹, 플로팅·팝아웃 창, 테마·다국어, JSON 직렬화 및 Undo/Redo 히스토리를 프로그래밍 방식으로 제어합니다.
  */
 export interface RedDokiaController {
@@ -2016,30 +2016,6 @@ export interface RedDokiaController {
    * @ko 현재 워크벤치의 `RedDokiaLayoutState` 상태 객체를 반환합니다.
    */
   getLayoutState: () => RedDokiaLayoutState;
-
-  /**
-   * Reverts the layout to the previous structural snapshot on the undo stack; returns `true` when applied.
-   * @ko 레이아웃을 이전 히스토리 상태로 실행 취소(Undo)하며, 적용 여부를 반환합니다.
-   */
-  undoLayout: () => boolean;
-
-  /**
-   * Re-applies the next structural layout snapshot from the redo stack; returns `true` when applied.
-   * @ko 실행 취소된 레이아웃을 다시 실행(Redo)하며, 적용 여부를 반환합니다.
-   */
-  redoLayout: () => boolean;
-
-  /**
-   * Returns `true` if at least one layout undo step is available.
-   * @ko 실행 취소(Undo) 가능한 이전 레이아웃 히스토리가 존재하는지 여부를 반환합니다.
-   */
-  canUndo: () => boolean;
-
-  /**
-   * Returns `true` if at least one layout redo step is available.
-   * @ko 다시 실행(Redo) 가능한 레이아웃 히스토리가 존재하는지 여부를 반환합니다.
-   */
-  canRedo: () => boolean;
 
   /**
    * Toggles the drop/close lock flag on `groupId` (defaults to the active group).

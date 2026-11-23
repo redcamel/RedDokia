@@ -3,10 +3,6 @@ import {
   solveLayoutGeometry,
 } from './geometrySolver';
 import {
-  LayoutHistoryManager,
-  isStructuralLayoutChange,
-} from './layoutHistory';
-import {
   createSerializedSnapshotJson,
   parseAndReconcileSnapshot,
   pruneClosedDynamicViews,
@@ -326,7 +322,6 @@ export class RedDokiaStore {
     groupId: string;
   } | null = null;
 
-  readonly #history = new LayoutHistoryManager(30);
   readonly #controller: RedDokiaController;
 
   #geometryBuffer: SolvedGeometry = createSolvedGeometryBuffer();
@@ -394,10 +389,6 @@ export class RedDokiaStore {
     } | null
   ) {
     this.#contextMenu = next;
-  }
-
-  public get history(): LayoutHistoryManager {
-    return this.#history;
   }
 
   public get controller(): RedDokiaController {
@@ -807,8 +798,7 @@ export class RedDokiaStore {
           ...prev,
           activeGroupId: resolvedGroupId,
         };
-      },
-      { recordHistory: false }
+      }
     );
   }
 
@@ -937,17 +927,11 @@ export class RedDokiaStore {
   public setLayoutState(
     updater:
       | RedDokiaLayoutState
-      | ((prev: RedDokiaLayoutState) => RedDokiaLayoutState),
-    options?: { recordHistory?: boolean }
+      | ((prev: RedDokiaLayoutState) => RedDokiaLayoutState)
   ): void {
-    const recordHistory = options?.recordHistory ?? true;
     const prev = this.#layoutState;
     const next = typeof updater === 'function' ? updater(prev) : updater;
     if (next === prev) return;
-
-    if (recordHistory && isStructuralLayoutChange(prev, next)) {
-      this.#history.push(prev);
-    }
 
     this.#layoutState = next;
     this.#popoutWindows = reconcilePopoutWindowsWithLayout(
@@ -1885,8 +1869,7 @@ export class RedDokiaStore {
                 [viewId]: nextPatch,
               },
             };
-          },
-          { recordHistory: false }
+          }
         );
       },
 
@@ -2218,8 +2201,7 @@ export class RedDokiaStore {
           (prev) => ({
             ...prev,
             themeId,
-          }),
-          { recordHistory: false }
+          })
         );
       },
 
@@ -2255,42 +2237,6 @@ export class RedDokiaStore {
       },
 
       getLayoutState: () => this.#layoutState,
-
-      undoLayout: () => {
-        const prev = this.#history.undo(this.#layoutState);
-        if (!prev) return false;
-        this.#layoutState = prev;
-        this.#popoutWindows = reconcilePopoutWindowsWithLayout(
-          this.#popoutWindows,
-          prev,
-          this.#mruViewIds
-        );
-        this.#syncEverMountedViews();
-        this.#persistStateIfNeeded(prev);
-        this.#options.onLayoutChange?.(prev);
-        this.notify();
-        return true;
-      },
-
-      redoLayout: () => {
-        const next = this.#history.redo(this.#layoutState);
-        if (!next) return false;
-        this.#layoutState = next;
-        this.#popoutWindows = reconcilePopoutWindowsWithLayout(
-          this.#popoutWindows,
-          next,
-          this.#mruViewIds
-        );
-        this.#syncEverMountedViews();
-        this.#persistStateIfNeeded(next);
-        this.#options.onLayoutChange?.(next);
-        this.notify();
-        return true;
-      },
-
-      canUndo: () => this.#history.canUndo(),
-
-      canRedo: () => this.#history.canRedo(),
     };
   }
 

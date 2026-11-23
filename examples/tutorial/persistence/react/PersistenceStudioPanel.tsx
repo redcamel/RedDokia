@@ -2,8 +2,8 @@ import { useState } from 'react';
 import type { RedDokiaViewRenderProps } from 'reddokia';
 
 /**
- * [EN] Studio panel combining layout Undo/Redo (`undoLayout`, `redoLayout`), JSON snapshot export/import, and `resetLayout()`.
- * [KO] 레이아웃 실행 취소(`undoLayout`, `redoLayout`), JSON 스냅샷 내보내기/복원(`exportLayoutJson`, `importLayoutJson`), 초기화(`resetLayout`)를 한곳에서 제어합니다.
+ * [EN] Studio panel combining `storageKey` auto-save, JSON snapshot export/import, and `resetLayout()`.
+ * [KO] `storageKey` 자동 저장, JSON 스냅샷 내보내기/복원(`exportLayoutJson`, `importLayoutJson`), 초기화(`resetLayout`)를 한곳에서 제어합니다.
  */
 export default function PersistenceStudioPanel({
   controller,
@@ -12,9 +12,6 @@ export default function PersistenceStudioPanel({
   const [status, setStatus] = useState(
     'Auto-saved via storageKey="reddokia-tutorial-persistence".'
   );
-
-  const canUndo = controller.canUndo();
-  const canRedo = controller.canRedo();
 
   const handleExport = () => {
     const exported = controller.exportLayoutJson();
@@ -42,20 +39,6 @@ export default function PersistenceStudioPanel({
         <li>{status}</li>
       </ul>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <button
-          type="button"
-          disabled={!canUndo}
-          onClick={() => controller.undoLayout()}
-        >
-          ← Undo
-        </button>
-        <button
-          type="button"
-          disabled={!canRedo}
-          onClick={() => controller.redoLayout()}
-        >
-          Redo (Alt+Shift+Z) →
-        </button>
         <button type="button" onClick={handleExport}>
           Export JSON
         </button>

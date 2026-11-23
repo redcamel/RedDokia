@@ -1,11 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { reconcilePopoutWindowsWithLayout } from '../interactions/floatingUtils';
-import { compileLayoutSchema, openViewInDocumentGroupInTree } from '../treeOps';
-import { LayoutHistoryManager } from '../layoutHistory';
+import { compileLayoutSchema } from '../treeOps';
 import type {
   RedDokiaFloatingGroup,
   RedDokiaLayoutSchema,
-  RedDokiaLayoutState,
   RedDokiaPopoutWindow
 } from '../types';
 
@@ -62,51 +60,5 @@ describe('Phase 11: Popout-Layout Reconciliation & Atomic Multi-Tab Dock-Back', 
       { rootGrid, floatingGroups }
     );
     expect(secondPass).toBe(reconciled);
-  });
-
-  it('records only 1 Undo step when docking back all tabs of a multi-tab popout window in a single atomic transaction', () => {
-    const fallbackFactory = () =>
-      compileLayoutSchema({
-        type: 'row',
-        children: [{ id: 'g_doc', size: 1000, children: ['v1'] }]
-      });
-
-    const initialState: RedDokiaLayoutState = {
-      themeId: 'dark',
-      edgeBars: { left: true, right: true },
-      statusBarVisible: true,
-      activeGroupId: 'g_doc',
-      maximizedGroupId: null,
-      rootGrid: fallbackFactory()
-    };
-
-    const history = new LayoutHistoryManager(20);
-
-    history.push(initialState);
-
-    let nextRoot = initialState.rootGrid;
-    let lastActiveGroupId = initialState.activeGroupId;
-    for (const vId of ['v2', 'v3', 'v4']) {
-      const res = openViewInDocumentGroupInTree(
-        nextRoot,
-        vId,
-        fallbackFactory,
-        lastActiveGroupId
-      );
-      nextRoot = res.rootGrid;
-      lastActiveGroupId = res.activeGroupId;
-    }
-
-    const afterDockBackState: RedDokiaLayoutState = {
-      ...initialState,
-      activeGroupId: lastActiveGroupId,
-      rootGrid: nextRoot
-    };
-
-    const undone = history.undo(afterDockBackState);
-    expect(undone).not.toBeNull();
-    expect(JSON.stringify(undone?.rootGrid)).toContain('v1');
-    expect(JSON.stringify(undone?.rootGrid)).not.toContain('v2');
-    expect(history.canUndo()).toBe(false);
   });
 });

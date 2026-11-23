@@ -268,8 +268,7 @@ export class FloatingLayerDom {
             floatingGroups: (prev.floatingGroups || []).map((fg) =>
               fg.id === winId ? { ...fg, activeViewId: vid } : fg
             ),
-          }),
-          { recordHistory: false }
+          })
         );
       };
 
@@ -324,8 +323,7 @@ export class FloatingLayerDom {
               floatingGroups: (prev.floatingGroups || []).map((fg) =>
                 fg.id === winId ? { ...fg, activeViewId: nextVid } : fg
               ),
-            }),
-            { recordHistory: false }
+            })
           );
         } else if (e.key === 'Delete' && isClosable) {
           e.preventDefault();

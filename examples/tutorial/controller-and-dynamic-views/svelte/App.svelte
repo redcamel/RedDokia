@@ -40,6 +40,9 @@
     <button type="button" onclick={spawnFromToolbar}>
       + Spawn Tab from Toolbar
     </button>
+    <button type="button" onclick={() => dock?.toggleSidePanel('left')}>
+      Toggle Left
+    </button>
     <button type="button" onclick={() => dock?.setLayout(focusLayoutSchema)}>
       Focus Layout
     </button>

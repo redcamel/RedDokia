@@ -16,6 +16,7 @@ export const applyFocusLayout = () => dock.setLayout(focusLayoutSchema);
 
 // Example external controller calls:
 // dock.splitGroup(undefined, 'horizontal');
+// dock.toggleSidePanel('left');
 // dock.toggleMaximizeGroup('contents');
 // applyFocusLayout();
 // dock.openView('entity-dragon', { templateId: 'entity-template', params: { entityName: 'DragonBoss', hp: 950 } });

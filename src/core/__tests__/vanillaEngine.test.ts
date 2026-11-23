@@ -94,19 +94,13 @@ describe('Universal Vanilla Engine & Headless Store (reddokia)', () => {
 
     // 3. Split & Maximize
     ctrl.splitGroup(undefined, 'horizontal');
-    expect(ctrl.canUndo()).toBe(true);
 
     ctrl.toggleMaximizeGroup('grp_main');
     expect(ctrl.getLayoutState().maximizedGroupId).toBe('grp_main');
     ctrl.toggleMaximizeGroup('grp_main');
     expect(ctrl.getLayoutState().maximizedGroupId).toBeNull();
 
-    // 4. Undo / Redo
-    ctrl.undoLayout();
-    expect(ctrl.canRedo()).toBe(true);
-    ctrl.redoLayout();
-
-    // 5. Snapshot JSON roundtrip
+    // 4. Snapshot JSON roundtrip
     const exportedJson = ctrl.exportLayoutJson();
     expect(exportedJson).toContain('shader_graph');
     expect(ctrl.importLayoutJson(exportedJson)).toBe(true);

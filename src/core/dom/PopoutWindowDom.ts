@@ -16,6 +16,9 @@ interface PopoutWindowDomEntry {
   bodyEl: HTMLDivElement;
   observer: MutationObserver | null;
   mountedViewId: string | null;
+  resizeRafId: number;
+  onResize: () => void;
+  onClosed: () => void;
 }
 
 /**
@@ -29,6 +32,7 @@ export class PopoutWindowDom {
   #getOrCreateViewHost: (viewId: string) => HTMLElement;
   #parkingFrameEl: HTMLElement;
   #entries: Map<string, PopoutWindowDomEntry> = new Map();
+  #boundOnHostUnload: (() => void) | null = null;
 
   constructor(
     store: RedDokiaStore,
@@ -38,6 +42,22 @@ export class PopoutWindowDom {
     this.#store = store;
     this.#getOrCreateViewHost = getOrCreateViewHost;
     this.#parkingFrameEl = parkingFrameEl;
+
+    if (typeof window !== 'undefined') {
+      this.#boundOnHostUnload = () => {
+        for (const entry of this.#entries.values()) {
+          if (!entry.childWin.closed) {
+            try {
+              entry.childWin.close();
+            } catch {
+              // Ignore cross-window close errors during host unload
+            }
+          }
+        }
+      };
+      window.addEventListener('beforeunload', this.#boundOnHostUnload);
+      window.addEventListener('pagehide', this.#boundOnHostUnload);
+    }
   }
 
   public sync(): void {
@@ -76,7 +96,11 @@ export class PopoutWindowDom {
         height || 540
       },menubar=no,toolbar=no,location=no,status=no,resizable=yes`;
       const childWin = window.open('', `reddokia_popout_${popId}`, features);
-      if (!childWin) return;
+      if (!childWin) {
+        // Popup blocked (e.g. macOS Safari default policy): roll back immediately to prevent ghost views
+        this.#store.recallPopoutView(activeViewId);
+        return;
+      }
 
       const doc = childWin.document;
       doc.head.innerHTML = '';
@@ -158,6 +182,47 @@ export class PopoutWindowDom {
       rootEl.appendChild(bodyEl);
       doc.body.appendChild(rootEl);
 
+      let closedHandled = false;
+      const onClosed = () => {
+        if (closedHandled) return;
+        closedHandled = true;
+        const currentEntry = this.#entries.get(popId);
+        if (!currentEntry) return;
+        if (currentEntry.resizeRafId) {
+          cancelAnimationFrame(currentEntry.resizeRafId);
+          currentEntry.resizeRafId = 0;
+        }
+        const recallTarget = currentEntry.mountedViewId || activeViewId;
+        if (currentEntry.mountedViewId) {
+          const hostEl = this.#getOrCreateViewHost(currentEntry.mountedViewId);
+          hostEl.style.display = 'none';
+          this.#parkingFrameEl.appendChild(hostEl);
+          currentEntry.mountedViewId = null;
+        }
+        currentEntry.observer?.disconnect();
+        this.#entries.delete(popId);
+        this.#store.recallPopoutView(recallTarget);
+      };
+
+      const onResize = () => {
+        const currentEntry = this.#entries.get(popId);
+        if (!currentEntry || currentEntry.resizeRafId) return;
+        currentEntry.resizeRafId = requestAnimationFrame(() => {
+          currentEntry.resizeRafId = 0;
+          const vid = currentEntry.mountedViewId;
+          if (!vid) return;
+          const { clientWidth, clientHeight } = currentEntry.bodyEl;
+          this.#store.options.onViewResize?.({
+            viewId: vid,
+            groupId: popId,
+            top: 0,
+            left: 0,
+            width: clientWidth,
+            height: clientHeight,
+          });
+        });
+      };
+
       entry = {
         popId,
         childWin,
@@ -167,19 +232,15 @@ export class PopoutWindowDom {
         bodyEl,
         observer,
         mountedViewId: null,
+        resizeRafId: 0,
+        onResize,
+        onClosed,
       };
       this.#entries.set(popId, entry);
 
-      childWin.addEventListener('beforeunload', () => {
-        if (entry?.mountedViewId) {
-          const hostEl = this.#getOrCreateViewHost(entry.mountedViewId);
-          hostEl.style.display = 'none';
-          this.#parkingFrameEl.appendChild(hostEl);
-        }
-        entry?.observer?.disconnect();
-        this.#entries.delete(popId);
-        this.#store.recallPopoutView(activeViewId);
-      });
+      childWin.addEventListener('beforeunload', onClosed);
+      childWin.addEventListener('pagehide', onClosed);
+      childWin.addEventListener('resize', onResize);
     }
 
     const { childWin, rootEl, tabListEl, actionsEl, bodyEl, mountedViewId } =
@@ -306,8 +367,19 @@ export class PopoutWindowDom {
   }
 
   #closePopoutEntry(entry: PopoutWindowDomEntry): void {
-    const { observer, mountedViewId, childWin } = entry;
+    const { observer, mountedViewId, childWin, resizeRafId, onResize, onClosed } = entry;
     observer?.disconnect();
+    if (resizeRafId) {
+      cancelAnimationFrame(resizeRafId);
+      entry.resizeRafId = 0;
+    }
+    try {
+      childWin.removeEventListener('beforeunload', onClosed);
+      childWin.removeEventListener('pagehide', onClosed);
+      childWin.removeEventListener('resize', onResize);
+    } catch {
+      // Ignore cross-window listener removal errors
+    }
     if (mountedViewId) {
       const hostEl = this.#getOrCreateViewHost(mountedViewId);
       hostEl.style.display = 'none';
@@ -324,6 +396,11 @@ export class PopoutWindowDom {
   }
 
   public destroy(): void {
+    if (this.#boundOnHostUnload && typeof window !== 'undefined') {
+      window.removeEventListener('beforeunload', this.#boundOnHostUnload);
+      window.removeEventListener('pagehide', this.#boundOnHostUnload);
+      this.#boundOnHostUnload = null;
+    }
     for (const entry of this.#entries.values()) {
       this.#closePopoutEntry(entry);
     }

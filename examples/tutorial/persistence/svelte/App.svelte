@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * [EN] Combines `storageKey` auto-save, `exportLayoutJson()` / `importLayoutJson()`, and `undoLayout()` / `redoLayout()` in Svelte 5.
+   * [EN] Combines `storageKey` auto-save and `exportLayoutJson()` / `importLayoutJson()` in Svelte 5.
    * [KO] Svelte 5에서 `storageKey` 자동 영속화, JSON 스냅샷 내보내기/불러오기, 레이아웃 Undo/Redo를 통합 시연합니다.
    */
   import { RedDokia } from 'reddokia/svelte';

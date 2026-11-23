@@ -16,7 +16,7 @@ const rawModules = import.meta.glob<string>(
 );
 
 const STANDARD_STEP_STATIC_PROPS: Record<string, Partial<RedDokiaProps>> = {
-  'persistence-and-history': {
+  persistence: {
     storageKey: 'reddokia-tutorial-persistence-v1',
   },
 };
@@ -190,8 +190,8 @@ export const CURRICULUM_TRACKS: CurriculumTrackMeta[] = [
   {
     id: 'track4',
     title: {
-      ko: '🚀 Track 4 · 멀티 윈도우 · 리사이즈 & 영속성',
-      en: '🚀 Track 4 · Multi-Window, Live Resize & Persistence',
+      ko: '🚀 Track 4 · 멀티 윈도우 & 레이아웃 영속성',
+      en: '🚀 Track 4 · Multi-Window & Persistence',
     },
   },
 ];
@@ -541,13 +541,14 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'External Host Control (ref / setLayout) & Runtime Dynamic Views',
     },
     summary: {
-      ko: 'ref / onReady — 외부 툴바에서 활성 그룹 분할(splitGroup), Zen 최대화(toggleMaximizeGroup), 레이아웃 전환(setLayout) 및 초기화(resetLayout)를 제어합니다.\nopenView(id, { templateId, params }) — 등록된 템플릿 뷰에 커스텀 파라미터(params)를 주입해 동적 탭을 생성합니다.',
-      en: 'ref / onReady — Drive group splitting (splitGroup), Zen maximize (toggleMaximizeGroup), layout switching (setLayout), and layout reset from an external toolbar.\nopenView(id, { templateId, params }) — Spawn parameterized dynamic tabs from a registered template view.',
+      ko: 'ref / onReady — 외부 툴바에서 활성 그룹 분할(splitGroup), 사이드 패널 토글(toggleSidePanel), Zen 최대화(toggleMaximizeGroup), 레이아웃 전환(setLayout) 및 초기화(resetLayout)를 제어합니다.\nopenView(id, { templateId, params }) — 등록된 템플릿 뷰에 커스텀 파라미터(params)를 주입해 동적 탭을 생성합니다.',
+      en: 'ref / onReady — Drive group splitting (splitGroup), side panel toggling (toggleSidePanel), Zen maximize (toggleMaximizeGroup), layout switching (setLayout), and layout reset from an external toolbar.\nopenView(id, { templateId, params }) — Spawn parameterized dynamic tabs from a registered template view.',
     },
     apiTags: [
       'ref / onReady',
       'openView(id, { templateId, params })',
       'splitGroup()',
+      'toggleSidePanel()',
       'setLayout() / resetLayout()',
       'toggleMaximizeGroup()',
     ],
@@ -567,7 +568,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
   },
 
   // ============================================================================
-  // Track 4 · Multi-Window, Live Resize & Persistence (Steps 13–16)
+  // Track 4 · Multi-Window & Persistence (Steps 13–15)
   // ============================================================================
   {
     id: 'floating-and-state-keepalive',
@@ -626,54 +627,25 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     ],
   },
   {
-    id: 'live-resize-and-sidebars',
-    folderPath: 'examples/tutorial/live-resize-and-sidebars',
+    id: 'persistence',
+    folderPath: 'examples/tutorial/persistence',
     trackId: 'track4',
     stepBadge: 'STEP 15',
-    shortTitle: 'Side Panel Toggle & Live Resize',
+    shortTitle: 'Auto-Save & JSON Snapshot Persistence',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '사이드 패널 제어(toggleSidePanel) & 실시간 리사이즈 콜백(onViewResize)',
-      en: 'Side Panel Control (toggleSidePanel) & Real-Time Resize Callback (onViewResize)',
+      ko: '자동 저장(storageKey) & JSON 스냅샷 직렬화·복원(exportLayoutJson / importLayoutJson)',
+      en: 'Auto Persistence (storageKey) & JSON Snapshot Serialization',
     },
     summary: {
-      ko: 'toggleSidePanel(\'left\' | \'right\' | \'bottom\') — 좌·우·하단 사이드 패널을 프로그래밍 방식으로 접거나 펼칩니다.\nonViewResize(event) — 구분선 드래그 및 창 크기 조절 시 120fps 실시간 픽셀 크기를 콜백으로 스트리밍합니다.',
-      en: 'toggleSidePanel(\'left\' | \'right\' | \'bottom\') — Programmatically collapses or expands peripheral side panels.\nonViewResize(event) — Streams 120fps real-time pixel dimensions during splitter drags and window resizes.',
-    },
-    apiTags: [
-      'toggleSidePanel()',
-      'onViewResize(event)',
-    ],
-    keywords: [
-      'sidebar',
-      'togglesidepanel',
-      'resize',
-      'onviewresize',
-      '120fps',
-      '사이드바',
-      '리사이즈',
-    ],
-  },
-  {
-    id: 'persistence-and-history',
-    folderPath: 'examples/tutorial/persistence-and-history',
-    trackId: 'track4',
-    stepBadge: 'STEP 16',
-    shortTitle: 'Auto-Save, JSON Snapshot & Undo/Redo',
-    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
-    title: {
-      ko: '자동 저장(storageKey) · JSON 스냅샷 직렬화 & 레이아웃 실행 취소(Undo/Redo)',
-      en: 'Auto Persistence (storageKey), JSON Snapshot & Layout Undo/Redo',
-    },
-    summary: {
-      ko: 'storageKey — 레이아웃 변경 시 localStorage에 자동 저장하고 새로고침 시 복원합니다.\nexportLayoutJson() / importLayoutJson() — 동적 탭(params)과 플로팅 창까지 포함한 전체 상태를 JSON으로 직렬화·복원합니다.\nundoLayout() / redoLayout() — 레이아웃 변경 이력을 타임머신처럼 되돌리고 다시 실행합니다.',
-      en: 'storageKey — Automatically persists layout changes to localStorage and restores them across reloads.\nexportLayoutJson() / importLayoutJson() — Serializes and restores full workspace snapshots including dynamic views.\nundoLayout() / redoLayout() — Traverses structural layout history steps on demand.',
+      ko: 'storageKey — 레이아웃 변경 시 localStorage에 자동 저장하고 새로고침 시 복원합니다.\nexportLayoutJson() / importLayoutJson() — 동적 탭(params)과 플로팅 창까지 포함한 전체 상태를 JSON으로 직렬화·복원합니다.',
+      en: 'storageKey — Automatically persists layout changes to localStorage and restores them across reloads.\nexportLayoutJson() / importLayoutJson() — Serializes and restores full workspace snapshots including dynamic views.',
     },
     apiTags: [
       'storageKey',
       'exportLayoutJson()',
       'importLayoutJson()',
-      'undoLayout() / redoLayout()',
+      'resetLayout()',
     ],
     keywords: [
       'storagekey',
@@ -681,11 +653,10 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       'snapshot',
       'export',
       'import',
-      'undo',
-      'redo',
+      'persistence',
       '저장',
       '스냅샷',
-      '히스토리',
+      '영속화',
     ],
   },
 ];

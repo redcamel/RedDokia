@@ -128,8 +128,6 @@ export const TutorialGuideBanner: React.FC<TutorialGuideBannerProps> = ({
     : { groups: 0, views: 0 };
   const floatingCount = layoutState?.floatingGroups?.length ?? 0;
   const popoutCount = controller ? controller.getPopoutViewIds().length : 0;
-  const canUndo = controller ? controller.canUndo() : false;
-  const canRedo = controller ? controller.canRedo() : false;
 
   const frameworkSwitch =
     supportedFrameworks && supportedFrameworks.length > 0 ? (
@@ -292,9 +290,6 @@ export const TutorialGuideBanner: React.FC<TutorialGuideBannerProps> = ({
           </span>
           <span className="pg-telemetry-item">
             <b>Float/Popout:</b> {floatingCount} / {popoutCount}
-          </span>
-          <span className="pg-telemetry-item">
-            <b>History:</b> Undo={String(canUndo)} · Redo={String(canRedo)}
           </span>
           <span className="pg-telemetry-item">
             <b>Theme:</b> {layoutState?.themeId || 'dark'}

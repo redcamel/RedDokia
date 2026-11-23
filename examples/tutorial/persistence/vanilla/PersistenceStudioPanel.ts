@@ -4,8 +4,8 @@ import type {
 } from 'reddokia';
 
 /**
- * [EN] Pure DOM studio panel combining layout Undo/Redo, JSON snapshot export/import, and `resetLayout()`.
- * [KO] 레이아웃 실행 취소, JSON 스냅샷 내보내기/복원, 초기화를 제어하는 순수 DOM 스튜디오 패널입니다.
+ * [EN] Pure DOM studio panel combining `storageKey` auto-save, JSON snapshot export/import, and `resetLayout()`.
+ * [KO] `storageKey` 자동 저장, JSON 스냅샷 내보내기/복원, 초기화를 제어하는 순수 DOM 스튜디오 패널입니다.
  */
 const PersistenceStudioPanel: RedDokiaViewMountHandler = (
   container,
@@ -21,8 +21,6 @@ const PersistenceStudioPanel: RedDokiaViewMountHandler = (
         <li data-status>Auto-saved via storageKey="reddokia-tutorial-persistence".</li>
       </ul>
       <div style="display: flex; gap: 8px; flex-wrap: wrap">
-        <button type="button" data-undo>← Undo</button>
-        <button type="button" data-redo>Redo (Alt+Shift+Z) →</button>
         <button type="button" data-export>Export JSON</button>
         <button type="button" data-import>Import JSON</button>
         <button type="button" data-reset>Reset Layout</button>
@@ -36,8 +34,6 @@ const PersistenceStudioPanel: RedDokiaViewMountHandler = (
     </div>
   `;
 
-  const undoBtn = container.querySelector<HTMLButtonElement>('[data-undo]')!;
-  const redoBtn = container.querySelector<HTMLButtonElement>('[data-redo]')!;
   const exportBtn = container.querySelector<HTMLButtonElement>('[data-export]')!;
   const importBtn = container.querySelector<HTMLButtonElement>('[data-import]')!;
   const resetBtn = container.querySelector<HTMLButtonElement>('[data-reset]')!;
@@ -46,19 +42,9 @@ const PersistenceStudioPanel: RedDokiaViewMountHandler = (
 
   const syncDom = (props: RedDokiaViewRenderProps) => {
     currentProps = props;
-    undoBtn.disabled = !props.controller.canUndo();
-    redoBtn.disabled = !props.controller.canRedo();
   };
 
   syncDom(initialProps);
-
-  undoBtn.addEventListener('click', () => {
-    currentProps.controller.undoLayout();
-  });
-
-  redoBtn.addEventListener('click', () => {
-    currentProps.controller.redoLayout();
-  });
 
   exportBtn.addEventListener('click', () => {
     const exported = currentProps.controller.exportLayoutJson();
