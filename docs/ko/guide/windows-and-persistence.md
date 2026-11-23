@@ -1,6 +1,6 @@
 # 플로팅 · OS 팝아웃 · 영속성
 
-> 라이브 예제: [STEP 13 · 플로팅 & Keep-Alive](../../../examples/#floating-and-state-keepalive) · [STEP 14 · OS 팝아웃 창](../../../examples/#popout-window) · [STEP 15 · 영속성 & JSON 스냅샷](../../../examples/#persistence)
+> 라이브 예제: <a href="../../../examples/#floating-and-state-keepalive" target="_self">STEP 13 · 플로팅 &amp; Keep-Alive</a> · <a href="../../../examples/#popout-window" target="_self">STEP 14 · OS 팝아웃 창</a> · <a href="../../../examples/#persistence" target="_self">STEP 15 · 영속성 &amp; JSON 스냅샷</a>
 
 ---
 

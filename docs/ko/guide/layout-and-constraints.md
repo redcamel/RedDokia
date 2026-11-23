@@ -1,6 +1,6 @@
 # 레이아웃 & 크기 제약
 
-> 라이브 예제: [STEP 02 · 멀티 탭 그룹](../../../examples/#multi-tab-groups) · [STEP 03 · 중첩 분할](../../../examples/#row-and-col-splits) · [STEP 04 · 크기 제약](../../../examples/#size-constraints) · [STEP 05 · 그룹 보호 옵션](../../../examples/#contents-and-kiosk)
+> 라이브 예제: <a href="../../../examples/#multi-tab-groups" target="_self">STEP 02 · 멀티 탭 그룹</a> · <a href="../../../examples/#row-and-col-splits" target="_self">STEP 03 · 중첩 분할</a> · <a href="../../../examples/#size-constraints" target="_self">STEP 04 · 크기 제약</a> · <a href="../../../examples/#contents-and-kiosk" target="_self">STEP 05 · 그룹 보호 옵션</a>
 
 ---
 

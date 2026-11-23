@@ -18,13 +18,13 @@
 
 ## Interactive Playground
 
-- [STEP 01 · Hello World](../../examples/#quickstart)
-- [STEP 12 · External Controller · External Drag (`startExternalDrag`) · OS File Drop (`onExternalNativeDrop`)](../../examples/#controller-and-dynamic-views)
-- [STEP 16 · All-in-One Production Workbench](../../examples/#all-in-one-workbench)
+- <a href="../../examples/#quickstart" target="_self">STEP 01 · Hello World</a>
+- <a href="../../examples/#controller-and-dynamic-views" target="_self">STEP 12 · External Controller · External Drag (<code>startExternalDrag</code>) · OS File Drop (<code>onExternalNativeDrop</code>)</a>
+- <a href="../../examples/#persistence" target="_self">STEP 15 · Auto-Save (<code>storageKey</code>) &amp; JSON Snapshots</a>
 
 ---
 
 ## Next Steps
 
-- [3-Minute Quick Start](./guide/quick-start) — Mount RedDokia in React, Vue 3, Svelte 5, or Vanilla TS
-- [API Reference](./api/) — Complete TypeDoc specification
+- [3-Minute Quick Start](/en/guide/quick-start) — Mount RedDokia in React, Vue 3, Svelte 5, or Vanilla TS
+- [API Reference](/en/api/) — Complete TypeDoc specification

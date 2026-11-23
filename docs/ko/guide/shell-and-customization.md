@@ -1,6 +1,6 @@
 # 워크벤치 쉘 · 테마 · 다국어
 
-> 라이브 예제: [STEP 06 · EdgeBar](../../../examples/#edgebar-sidebars) · [STEP 07 · TopBar & StatusBar](../../../examples/#shell-bars) · [STEP 08 · 그룹 액션 & 컨텍스트 메뉴](../../../examples/#tab-context-menus) · [STEP 09 · 테마 & 다국어](../../../examples/#themes-and-i18n)
+> 라이브 예제: <a href="../../../examples/#edgebar-sidebars" target="_self">STEP 06 · EdgeBar</a> · <a href="../../../examples/#shell-bars" target="_self">STEP 07 · TopBar &amp; StatusBar</a> · <a href="../../../examples/#tab-context-menus" target="_self">STEP 08 · 그룹 액션 &amp; 컨텍스트 메뉴</a> · <a href="../../../examples/#themes-and-i18n" target="_self">STEP 09 · 테마 &amp; 다국어</a>
 
 ---
 

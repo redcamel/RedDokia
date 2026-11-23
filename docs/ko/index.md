@@ -18,13 +18,13 @@
 
 ## 인터랙티브 플레이그라운드 바로가기
 
-- [STEP 01 · Hello World](../../examples/#quickstart)
-- [STEP 12 · 외부 컨트롤러 · 외부 드래그(`startExternalDrag`) · OS 파일 드롭(`onExternalNativeDrop`)](../../examples/#controller-and-dynamic-views)
-- [STEP 16 · 올인원 실무 워크벤치 (All-in-One Studio)](../../examples/#all-in-one-workbench)
+- <a href="../../examples/#quickstart" target="_self">STEP 01 · Hello World</a>
+- <a href="../../examples/#controller-and-dynamic-views" target="_self">STEP 12 · 외부 컨트롤러 · 외부 드래그(<code>startExternalDrag</code>) · OS 파일 드롭(<code>onExternalNativeDrop</code>)</a>
+- <a href="../../examples/#persistence" target="_self">STEP 15 · 자동 저장(<code>storageKey</code>) &amp; JSON 스냅샷</a>
 
 ---
 
 ## 다음 단계
 
-- [3분 빠른 시작](./guide/quick-start) — React, Vue, Svelte, Vanilla 4종 코드로 바로 시작하기
-- [API 레퍼런스](./api/) — TypeDoc 기반 전체 타입·컨트롤러 명세
+- [3분 빠른 시작](/ko/guide/quick-start) — React, Vue, Svelte, Vanilla 4종 코드로 바로 시작하기
+- [API 레퍼런스](/ko/api/) — TypeDoc 기반 전체 타입·컨트롤러 명세

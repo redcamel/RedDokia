@@ -1,6 +1,6 @@
 # 3-Minute Quick Start
 
-> [Run in Interactive Playground (`STEP 01 · Hello World`)](../../../examples/#quickstart)
+> <a href="../../../examples/#quickstart" target="_self">Run in Interactive Playground (<code>STEP 01 · Hello World</code>)</a>
 
 ## 1. Install
 

@@ -219,65 +219,6 @@ export function createStandardStepStageHost(
           },
         };
       }
-      if (stepDirName === 'all-in-one-workbench') {
-        return {
-          storageKey: 'reddokia-pg-studio-demo-v1',
-          onBeforeCloseView: handleBeforeCloseView,
-          renderGroupActions: VanillaGroupActions,
-          getTabContextMenuItems: ({
-            viewId,
-            viewSpec,
-            controller,
-          }: {
-            viewId: string;
-            viewSpec?: RedDokiaViewSchema;
-            controller: RedDokiaController;
-          }) => [
-            {
-              id: 'duplicate-tab',
-              label: 'Duplicate Tab',
-              icon: RedDokiaIcons.Layers,
-              dividerBefore: true,
-              action: () => {
-                const copyId = `${viewId}-copy-${Date.now() % 1000}`;
-                controller.openView(copyId, {
-                  templateId: 'editor-app',
-                  title: `${viewSpec?.title || viewId} (Copy)`,
-                  params: viewSpec?.params,
-                });
-              },
-            },
-          ],
-          onExternalNativeDrop: ({
-            files,
-            dataTransfer,
-          }: {
-            files: File[];
-            dataTransfer: DataTransfer | null;
-          }) => {
-            const n = Date.now() % 10000;
-            if (files.length > 0) {
-              return files.map((file, idx) => ({
-                viewId: `drop-file-${n}-${idx}`,
-                templateId: 'editor-app',
-                title: file.name,
-                params: {
-                  filename: file.name,
-                  code: `// Dropped OS file: ${file.name} (${file.size} bytes)\n`,
-                },
-              }));
-            }
-            const text =
-              dataTransfer?.getData('text/plain') || `Asset_${n}.txt`;
-            return {
-              viewId: `drop-asset-${n}`,
-              templateId: 'editor-app',
-              title: text,
-              params: { filename: text, code: `// Dropped payload: ${text}\n` },
-            };
-          },
-        };
-      }
       return {};
     };
 
@@ -437,51 +378,6 @@ export function createStandardStepStageHost(
             params: { entityName: label, hp: 500 },
           };
         };
-      } else if (stepDirName === 'all-in-one-workbench') {
-        extraReactProps.storageKey = 'reddokia-pg-studio-demo-v1';
-        extraReactProps.onBeforeCloseView = handleBeforeCloseView;
-        extraReactProps.renderGroupActions = ReactGroupActions;
-        extraReactProps.getTabContextMenuItems = ({
-          viewId,
-          viewSpec,
-          controller,
-        }) => [
-          {
-            id: 'duplicate-tab',
-            label: 'Duplicate Tab',
-            icon: RedDokiaIcons.Layers,
-            dividerBefore: true,
-            action: () => {
-              const copyId = `${viewId}-copy-${Date.now() % 1000}`;
-              controller.openView(copyId, {
-                templateId: 'editor-app',
-                title: `${viewSpec?.title || viewId} (Copy)`,
-                params: viewSpec?.params,
-              });
-            },
-          },
-        ];
-        extraReactProps.onExternalNativeDrop = ({ files, dataTransfer }) => {
-          const n = Date.now() % 10000;
-          if (files.length > 0) {
-            return files.map((file, idx) => ({
-              viewId: `drop-file-${n}-${idx}`,
-              templateId: 'editor-app',
-              title: file.name,
-              params: {
-                filename: file.name,
-                code: `// Dropped OS file: ${file.name} (${file.size} bytes)\n`,
-              },
-            }));
-          }
-          const text = dataTransfer?.getData('text/plain') || `Asset_${n}.txt`;
-          return {
-            viewId: `drop-asset-${n}`,
-            templateId: 'editor-app',
-            title: text,
-            params: { filename: text, code: `// Dropped payload: ${text}\n` },
-          };
-        };
       }
 
       return (
@@ -509,10 +405,7 @@ export function createStandardStepStageHost(
         <div ref={hostRef} style={HOST_STAGE_STYLE} />
       );
 
-    if (
-      stepDirName === 'close-guard' ||
-      stepDirName === 'all-in-one-workbench'
-    ) {
+    if (stepDirName === 'close-guard') {
       return (
         <div style={{ ...HOST_STAGE_STYLE, position: 'relative' }}>
           {coreStage}

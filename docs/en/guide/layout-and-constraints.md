@@ -1,6 +1,6 @@
 # Layout & Constraints
 
-> Live Examples: [STEP 02 · Multi-Tab Groups](../../../examples/#multi-tab-groups) · [STEP 03 · Nested Splits](../../../examples/#row-and-col-splits) · [STEP 04 · Size Constraints](../../../examples/#size-constraints) · [STEP 05 · Protected Groups](../../../examples/#contents-and-kiosk)
+> Live Examples: <a href="../../../examples/#multi-tab-groups" target="_self">STEP 02 · Multi-Tab Groups</a> · <a href="../../../examples/#row-and-col-splits" target="_self">STEP 03 · Nested Splits</a> · <a href="../../../examples/#size-constraints" target="_self">STEP 04 · Size Constraints</a> · <a href="../../../examples/#contents-and-kiosk" target="_self">STEP 05 · Protected Groups</a>
 
 ---
 

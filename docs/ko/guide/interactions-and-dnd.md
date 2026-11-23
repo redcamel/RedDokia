@@ -1,6 +1,6 @@
 # 탭 제어 · 닫기 가드 · 외부 DnD
 
-> 라이브 예제: [STEP 10 · 탭 상태 & 일괄 닫기](../../../examples/#tab-states-and-bulk-close) · [STEP 11 · 비동기 닫기 가드](../../../examples/#close-guard) · [STEP 12 · 외부 드래그 & OS 파일 드롭](../../../examples/#controller-and-dynamic-views) · [STEP 16 · 올인원 워크벤치](../../../examples/#all-in-one-workbench)
+> 라이브 예제: <a href="../../../examples/#tab-states-and-bulk-close" target="_self">STEP 10 · 탭 상태 &amp; 일괄 닫기</a> · <a href="../../../examples/#close-guard" target="_self">STEP 11 · 비동기 닫기 가드</a> · <a href="../../../examples/#controller-and-dynamic-views" target="_self">STEP 12 · 외부 드래그 &amp; OS 파일 드롭</a>
 
 ---
 
