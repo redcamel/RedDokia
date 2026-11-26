@@ -1565,11 +1565,11 @@ button:disabled,
   font-family: var(--pg-font-mono);
   font-size: 11.75px;
   font-weight: 500;
-  padding: 1px 6px;
-  border-radius: 5px;
-  background-color: color-mix(in srgb, var(--rd-accent) 12%, var(--rd-panel-bg));
-  border: 1px solid color-mix(in srgb, var(--rd-accent) 22%, var(--rd-border));
-  color: var(--rd-text-main);
+  padding: 1.5px 5.5px;
+  border-radius: 4px;
+  background-color: color-mix(in srgb, var(--rd-text-main) 8%, transparent);
+  border: none;
+  color: color-mix(in srgb, var(--rd-accent) 52%, var(--rd-text-main));
   word-break: break-word;
 }
 
@@ -1603,34 +1603,42 @@ button:disabled,
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 30px;
-  padding: 5px 12px;
+  min-height: 31px;
+  padding: 5px 13px;
   border-radius: 6px;
-  border: 1px solid color-mix(in srgb, var(--rd-border) 88%, var(--rd-text-muted));
-  background-color: color-mix(in srgb, var(--rd-panel-bg) 82%, var(--rd-group-header-bg));
+  border: 1px solid color-mix(in srgb, var(--rd-text-main) 22%, var(--rd-border));
+  background-color: color-mix(in srgb, var(--rd-text-main) 11%, var(--rd-group-header-bg));
   color: var(--rd-text-main);
   font-family: var(--pg-font-sans);
   font-size: 12.5px;
   font-weight: 600;
   line-height: 1.25;
   cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #ffffff 12%, transparent),
+    0 1px 2px rgba(0, 0, 0, 0.28);
   transition:
     background-color 0.14s ease,
     border-color 0.14s ease,
+    box-shadow 0.14s ease,
     color 0.14s ease,
     transform 0.08s ease;
 }
 
 .pg-stage .rd-view-host button:hover,
 .pg-stage .rd-empty-contents button:hover {
-  background-color: color-mix(in srgb, var(--rd-accent) 16%, var(--rd-panel-bg));
-  border-color: color-mix(in srgb, var(--rd-accent) 55%, var(--rd-border));
+  background-color: color-mix(in srgb, var(--rd-accent) 20%, var(--rd-group-header-bg));
+  border-color: color-mix(in srgb, var(--rd-accent) 72%, var(--rd-border));
   color: var(--rd-text-main);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #ffffff 18%, transparent),
+    0 2px 6px rgba(0, 0, 0, 0.32);
 }
 
 .pg-stage .rd-view-host button:active,
 .pg-stage .rd-empty-contents button:active {
-  transform: translateY(0.5px);
+  transform: translateY(1px);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 
 .pg-stage .rd-view-host button:focus-visible,
