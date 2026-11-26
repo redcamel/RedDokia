@@ -353,19 +353,8 @@ body[data-reddokia-dragging='true'] canvas {
 }
 
 /* Core Engine Grid & Floating Styles */
-.rd-group.focused {
-  border-color: color-mix(in srgb, var(--rd-accent) 76%, var(--rd-border));
-  box-shadow: var(--rd-shadow-group-active);
-}
-
-.rd-group.focused::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  border: 1px solid color-mix(in srgb, var(--rd-accent) 72%, var(--rd-border));
-  pointer-events: none;
-  z-index: 15;
+.rd-group.focused:not(.edgebar-group) {
+  border-color: color-mix(in srgb, var(--rd-accent) 34%, var(--rd-border));
 }
 
 .rd-group-header {
