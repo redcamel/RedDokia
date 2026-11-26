@@ -1,23 +1,35 @@
 import { useEffect, useRef } from 'react';
 import type { RedDokiaViewRenderProps } from 'reddokia';
-import { sceneTransformState } from '../sceneState';
+import {
+  scenePersistenceMeta,
+  sceneTransformState,
+  subscribeSceneTransform,
+} from '../sceneState';
+
+const DEG_TO_RAD = Math.PI / 180;
 
 /**
- * [EN] HiDPI responsive `<canvas>` rendering a continuously rotating rectangle driven by `sceneTransformState`.
- * [KO] `sceneTransformState`를 읽어 사각형을 계속 회전시키며 그리는 HiDPI 반응형 `<canvas>` 패널입니다.
+ * [EN] HiDPI responsive `<canvas>` rendering a rectangle driven by `sceneTransformState` and syncing its tab `dirty` state.
+ * [KO] `sceneTransformState`를 읽어 사각형을 그리고, 문서 수정 여부에 따라 탭의 `dirty` 상태를 동기화하는 HiDPI 반응형 `<canvas>` 패널입니다.
  */
 export default function CanvasStagePanel({
+  viewId,
+  controller,
   width,
   height,
-  isActive,
-  visible,
 }: RedDokiaViewRenderProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const angleRef = useRef(0);
 
-  const isRunning = isActive && visible !== false;
   const canvasWidth = Math.max(120, Math.floor(width));
   const canvasHeight = Math.max(120, Math.floor(height));
+
+  useEffect(() => {
+    const syncDirtyTab = () => {
+      controller.setViewDirty(viewId, scenePersistenceMeta.isDirty);
+    };
+    syncDirtyTab();
+    return subscribeSceneTransform(syncDirtyTab);
+  }, [controller, viewId]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -37,6 +49,7 @@ export default function CanvasStagePanel({
       const rectW = sceneTransformState.rectWidth;
       const rectH = sceneTransformState.rectHeight;
       const fillColor = sceneTransformState.color;
+      const angleRad = sceneTransformState.rotationDeg * DEG_TO_RAD;
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.fillStyle = '#0e1117';
@@ -70,7 +83,7 @@ export default function CanvasStagePanel({
       // Rotating rectangle
       ctx.save();
       ctx.translate(rectX, rectY);
-      ctx.rotate(angleRef.current);
+      ctx.rotate(angleRad);
 
       ctx.shadowColor = fillColor;
       ctx.shadowBlur = 22;
@@ -85,17 +98,8 @@ export default function CanvasStagePanel({
     };
 
     drawFrame();
-    if (!isRunning) return;
-
-    let rafId = 0;
-    const tick = () => {
-      angleRef.current += 0.018;
-      drawFrame();
-      rafId = requestAnimationFrame(tick);
-    };
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [canvasWidth, canvasHeight, isRunning]);
+    return subscribeSceneTransform(drawFrame);
+  }, [canvasWidth, canvasHeight]);
 
   return (
     <div style={{ width: '100%', height: '100%', overflow: 'hidden' }}>

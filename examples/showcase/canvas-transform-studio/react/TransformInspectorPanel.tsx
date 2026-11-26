@@ -8,8 +8,8 @@ import {
 } from '../sceneState';
 
 /**
- * [EN] Real-time inspector panel controlling rectangle color, width, height, X, and Y via color picker and range sliders.
- * [KO] 컬러 피커와 슬라이더로 사각형의 색상, 가로·세로 크기, X·Y 좌표를 실시간 제어하는 인스펙터 패널입니다.
+ * [EN] Real-time inspector panel controlling rectangle color, width, height, X, Y, and rotation via color picker and sliders.
+ * [KO] 컬러 피커와 슬라이더로 사각형의 색상, 가로·세로 크기, X·Y 좌표, 회전 각도를 실시간 제어하는 인스펙터 패널입니다.
  */
 export default function TransformInspectorPanel() {
   const [transform, setTransform] = useState<RectTransformState>(() => ({
@@ -117,7 +117,23 @@ export default function TransformInspectorPanel() {
         />
       </label>
 
-      <div style={{ paddingTop: 4 }}>
+      <label style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+        <span style={{ display: 'flex', justifyContent: 'space-between' }}>
+          <strong>Rotation</strong>
+          <code>{transform.rotationDeg}°</code>
+        </span>
+        <input
+          type="range"
+          min={0}
+          max={359}
+          value={transform.rotationDeg}
+          onChange={(e) =>
+            patchSceneTransform({ rotationDeg: Number(e.target.value) })
+          }
+        />
+      </label>
+
+      <div style={{ display: 'flex', gap: 8, paddingTop: 4 }}>
         <button type="button" onClick={resetSceneTransform}>
           Reset Transform
         </button>

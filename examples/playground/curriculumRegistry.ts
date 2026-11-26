@@ -871,18 +871,18 @@ const RAW_SHOWCASE_STEPS: CurriculumStepDefinition[] = [
     shortTitle: 'Canvas Transform Studio',
     supportedFrameworks: ['react'],
     title: {
-      ko: '회전 사각형 캔버스 & 실시간 트랜스폼 인스펙터',
-      en: 'Rotating Canvas Rectangle & Live Transform Inspector',
+      ko: '캔버스 에디터 & 데이터 세이브·로드 라운드트립',
+      en: 'Canvas Editor & Save/Load Data Round-Trip',
     },
     summary: {
-      ko: '계속 회전하는 HiDPI 캔버스 사각형과 우측 인스펙터 패널을 경량 공유 스토어로 연결해 색상·크기·좌표를 실시간 제어합니다.\n직접 해보기: 우측 슬라이더·컬러 피커를 움직여 보고, 인스펙터 탭을 Alt + 드래그로 플로팅 창으로 떼어내도 실시간 연동되는지 확인해 보세요.',
-      en: 'Connects a continuously rotating HiDPI canvas rectangle to a live inspector panel via a zero-allocation shared transform store.\nTry it: Adjust color, width, height, and X/Y sliders, or Alt + Drag the Inspector into a floating window while editing live.',
+      ko: 'HiDPI 캔버스·트랜스폼 인스펙터·JSON 세이브 모니터를 공유 문서 스토어로 연결해 편집 → dirty 표시 → 저장 → 재로드 복원 흐름을 검증합니다.\n직접 해보기: 슬라이더로 값을 바꾼 뒤 Save를 누르고, Reset Transform이나 새로고침 후 Restore·Import .json으로 정확히 복원되는지 확인해 보세요.',
+      en: 'Connects a HiDPI canvas, transform inspector, and JSON save monitor to verify the full Edit → Dirty → Save → Reload round-trip workflow.\nTry it: Edit sliders, click Save, then Reset Transform (or reload) and click Restore / Import .json to verify exact restoration.',
     },
     apiTags: [
       'HiDPI <canvas>',
-      'width / height',
-      'rightTopEdgeBar',
-      'Zero-Allocation rAF',
+      'setViewDirty()',
+      'Save / Load JSON',
+      'rightBottomEdgeBar',
     ],
     keywords: [
       'showcase',

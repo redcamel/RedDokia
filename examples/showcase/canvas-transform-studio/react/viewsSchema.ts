@@ -1,5 +1,6 @@
 import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
 import CanvasStagePanel from './CanvasStagePanel';
+import DataMonitorPanel from './DataMonitorPanel';
 import TransformInspectorPanel from './TransformInspectorPanel';
 
 export const viewsSchema: RedDokiaViewSchema[] = [
@@ -16,5 +17,12 @@ export const viewsSchema: RedDokiaViewSchema[] = [
     icon: RedDokiaIcons.Sliders,
     closable: false,
     component: TransformInspectorPanel,
+  },
+  {
+    id: 'data-monitor',
+    title: 'Live Data',
+    icon: RedDokiaIcons.FileCode,
+    closable: false,
+    component: DataMonitorPanel,
   },
 ];
