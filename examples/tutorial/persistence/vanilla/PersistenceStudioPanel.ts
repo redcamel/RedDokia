@@ -17,8 +17,8 @@ const PersistenceStudioPanel: RedDokiaViewMountHandler = (
     <div style="padding: 20px">
       <h3>Persistence Studio</h3>
       <ul>
-        <li><code>storageKey="reddokia-tutorial-persistence"</code> auto-saves to <code>localStorage</code></li>
-        <li data-status>Auto-saved via storageKey="reddokia-tutorial-persistence".</li>
+        <li><code>storageKey="reddokia-tutorial-persistence-v1"</code> auto-saves to <code>localStorage</code></li>
+        <li data-status>Auto-saved via storageKey="reddokia-tutorial-persistence-v1".</li>
       </ul>
       <div style="display: flex; gap: 8px; flex-wrap: wrap">
         <button type="button" data-export>Export JSON</button>

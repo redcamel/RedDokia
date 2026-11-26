@@ -1,6 +1,6 @@
 # Shell, Theming & i18n
 
-> Live Examples: <a href="../../../examples/#edgebar-sidebars" target="_self">STEP 06 · EdgeBar</a> · <a href="../../../examples/#shell-bars" target="_self">STEP 07 · TopBar &amp; StatusBar</a> · <a href="../../../examples/#group-header-actions" target="_self">STEP 08 · Group Header Actions</a> · <a href="../../../examples/#tab-context-menus" target="_self">STEP 09 · Tab Context Menus</a> · <a href="../../../examples/#themes-and-i18n" target="_self">STEP 18 · Themes &amp; i18n</a>
+> Live Examples: <a href="../../../examples/#edgebar-sidebars" target="_self">STEP 07 · EdgeBar</a> · <a href="../../../examples/#shell-bars" target="_self">STEP 08 · TopBar &amp; StatusBar</a> · <a href="../../../examples/#group-header-actions" target="_self">STEP 09 · Group Header Actions</a> · <a href="../../../examples/#tab-context-menus" target="_self">STEP 10 · Tab Context Menus</a> · <a href="../../../examples/#themes-and-tokens" target="_self">STEP 19 · Themes &amp; Tokens</a> · <a href="../../../examples/#i18n-and-locale" target="_self">STEP 20 · i18n &amp; Locale</a>
 
 ---
 

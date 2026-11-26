@@ -22,12 +22,14 @@ const TabStateControlPanel: RedDokiaViewMountHandler = (
         <li><code>closeSavedViews(groupId)</code> — Closes clean tabs while protecting <code>pinned</code> and <code>dirty</code> tabs</li>
       </ul>
 
-      <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px">
+      <div style="font-size: 12px; font-weight: 600; opacity: 0.75; margin-bottom: 6px">1. Tab Metadata State</div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px">
         <button type="button" data-toggle-pin></button>
         <button type="button" data-toggle-dirty></button>
         <button type="button" data-inc-badge></button>
       </div>
 
+      <div style="font-size: 12px; font-weight: 600; opacity: 0.75; margin-bottom: 6px">2. Bulk Close Actions</div>
       <div style="display: flex; gap: 8px; flex-wrap: wrap">
         <button type="button" data-close-saved>
           Close Saved Tabs (closeSavedViews)

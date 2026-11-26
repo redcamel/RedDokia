@@ -4,7 +4,7 @@ import type { RedDokiaViewRenderProps } from 'reddokia';
 
 const props = defineProps<RedDokiaViewRenderProps>();
 const jsonText = ref('');
-const status = ref('Auto-saved via storageKey="reddokia-tutorial-persistence".');
+const status = ref('Auto-saved via storageKey="reddokia-tutorial-persistence-v1".');
 
 function handleExport() {
   const exported = props.controller.exportLayoutJson();
@@ -29,7 +29,7 @@ function handleImport() {
     <h3>Persistence Studio</h3>
     <ul>
       <li>
-        <code>storageKey="reddokia-tutorial-persistence"</code> auto-saves to
+        <code>storageKey="reddokia-tutorial-persistence-v1"</code> auto-saves to
         <code>localStorage</code>
       </li>
       <li>{{ status }}</li>

@@ -3,7 +3,7 @@
 
   let { controller }: RedDokiaViewRenderProps = $props();
   let jsonText = $state('');
-  let status = $state('Auto-saved via storageKey="reddokia-tutorial-persistence".');
+  let status = $state('Auto-saved via storageKey="reddokia-tutorial-persistence-v1".');
 
   function handleExport() {
     const exported = controller.exportLayoutJson();
@@ -27,7 +27,7 @@
   <h3>Persistence Studio</h3>
   <ul>
     <li>
-      <code>storageKey="reddokia-tutorial-persistence"</code> auto-saves to
+      <code>storageKey="reddokia-tutorial-persistence-v1"</code> auto-saves to
       <code>localStorage</code>
     </li>
     <li>{status}</li>

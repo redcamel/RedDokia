@@ -1,6 +1,6 @@
 # Tabs, Close Guard & External DnD
 
-> Live Examples: <a href="../../../examples/#tab-states-and-bulk-close" target="_self">STEP 10 · Tab States &amp; Bulk Close</a> · <a href="../../../examples/#close-guard" target="_self">STEP 11 · Async Close Guard</a> · <a href="../../../examples/#external-drag-and-drop" target="_self">STEP 13 · External Drag &amp; OS File Drop</a>
+> Live Examples: <a href="../../../examples/#tab-states-and-bulk-close" target="_self">STEP 11 · Tab States &amp; Bulk Close</a> · <a href="../../../examples/#close-guard" target="_self">STEP 12 · Async Close Guard</a> · <a href="../../../examples/#external-drag-and-drop" target="_self">STEP 14 · External Drag &amp; OS File Drop</a>
 
 ---
 

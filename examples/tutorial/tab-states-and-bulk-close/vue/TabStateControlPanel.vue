@@ -37,7 +37,10 @@ function incrementBadge() {
       </li>
     </ul>
 
-    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px">
+    <div style="font-size: 12px; font-weight: 600; opacity: 0.75; margin-bottom: 6px">
+      1. Tab Metadata State
+    </div>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px">
       <button type="button" @click="controller.togglePinView(viewId)">
         Toggle Pin ({{ viewId }})
       </button>
@@ -49,6 +52,9 @@ function incrementBadge() {
       </button>
     </div>
 
+    <div style="font-size: 12px; font-weight: 600; opacity: 0.75; margin-bottom: 6px">
+      2. Bulk Close Actions
+    </div>
     <div style="display: flex; gap: 8px; flex-wrap: wrap">
       <button type="button" @click="controller.closeSavedViews(targetGroupId)">
         Close Saved Tabs (closeSavedViews)

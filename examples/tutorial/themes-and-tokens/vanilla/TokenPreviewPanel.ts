@@ -1,0 +1,29 @@
+const TOKENS = [
+  { name: '--rd-shell-bg', label: 'Shell Backdrop' },
+  { name: '--rd-panel-bg', label: 'Side Panel Surface' },
+  { name: '--rd-editor-bg', label: 'Contents Surface' },
+  { name: '--rd-group-header-bg', label: 'Tab Header Bar' },
+  { name: '--rd-accent', label: 'Brand Accent' },
+  { name: '--rd-border', label: 'Border Divider' },
+];
+
+export default function TokenPreviewPanel(container: HTMLElement) {
+  const cards = TOKENS.map(
+    (t) => `
+      <div style="padding: 10px; border-radius: 8px; border: 1px solid var(--rd-border); background: var(--rd-panel-bg)">
+        <div style="height: 28px; border-radius: 5px; margin-bottom: 8px; background: var(${t.name}); border: 1px solid var(--rd-border)"></div>
+        <div style="font-size: 12px; font-weight: 600">${t.label}</div>
+        <code style="font-size: 11px; opacity: 0.8">${t.name}</code>
+      </div>
+    `
+  ).join('');
+
+  container.innerHTML = `
+    <div style="padding: 20px">
+      <h3>Live CSS Design Tokens</h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px">
+        ${cards}
+      </div>
+    </div>
+  `;
+}

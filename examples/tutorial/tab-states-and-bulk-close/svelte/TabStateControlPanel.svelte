@@ -26,7 +26,10 @@
     </li>
   </ul>
 
-  <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px">
+  <div style="font-size: 12px; font-weight: 600; opacity: 0.75; margin-bottom: 6px">
+    1. Tab Metadata State
+  </div>
+  <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px">
     <button
       type="button"
       onclick={() => controller.togglePinView(viewId)}
@@ -49,6 +52,9 @@
     </button>
   </div>
 
+  <div style="font-size: 12px; font-weight: 600; opacity: 0.75; margin-bottom: 6px">
+    2. Bulk Close Actions
+  </div>
   <div style="display: flex; gap: 8px; flex-wrap: wrap">
     <button
       type="button"

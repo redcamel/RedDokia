@@ -4,7 +4,7 @@ import { viewsSchema } from './viewsSchema';
 
 /**
  * [EN] Combines `storageKey` auto-save and `exportLayoutJson()` / `importLayoutJson()`.
- * [KO] `storageKey` 자동 영속화, JSON 스냅샷 내보내기/불러오기, 레이아웃 Undo/Redo를 통합 시연합니다.
+ * [KO] `storageKey` 자동 영속화와 JSON 스냅샷 내보내기/불러오기를 시연합니다.
  */
 export default function App() {
   return (

@@ -10,7 +10,7 @@ export default function PersistenceStudioPanel({
 }: RedDokiaViewRenderProps) {
   const [jsonText, setJsonText] = useState('');
   const [status, setStatus] = useState(
-    'Auto-saved via storageKey="reddokia-tutorial-persistence".'
+    'Auto-saved via storageKey="reddokia-tutorial-persistence-v1".'
   );
 
   const handleExport = () => {
@@ -33,7 +33,7 @@ export default function PersistenceStudioPanel({
       <h3>Persistence Studio</h3>
       <ul>
         <li>
-          <code>storageKey=&quot;reddokia-tutorial-persistence&quot;</code> auto-saves
+          <code>storageKey=&quot;reddokia-tutorial-persistence-v1&quot;</code> auto-saves
           to <code>localStorage</code>
         </li>
         <li>{status}</li>

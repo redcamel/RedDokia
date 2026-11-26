@@ -181,14 +181,18 @@ export function createStandardStepStageHost(
           ],
         };
       }
-      if (stepDirName === 'themes-and-i18n') {
+      if (stepDirName === 'themes-and-tokens') {
         return {
           customTheme: {
             accent: '#6366f1',
             islandRadius: '10px',
           },
+        };
+      }
+      if (stepDirName === 'i18n-and-locale') {
+        return {
           localeStrings: {
-            closeTabTooltip: '탭 닫기',
+            closeTabTooltip: '탭 닫기 (Custom)',
           },
         };
       }
@@ -362,13 +366,14 @@ export function createStandardStepStageHost(
             },
           },
         ];
-      } else if (stepDirName === 'themes-and-i18n') {
+      } else if (stepDirName === 'themes-and-tokens') {
         extraReactProps.customTheme = {
           accent: '#6366f1',
           islandRadius: '10px',
         };
+      } else if (stepDirName === 'i18n-and-locale') {
         extraReactProps.localeStrings = {
-          closeTabTooltip: '탭 닫기',
+          closeTabTooltip: '탭 닫기 (Custom)',
         };
       } else if (stepDirName === 'external-drag-and-drop') {
         extraReactProps.onExternalNativeDrop = ({ files, dataTransfer }) => {

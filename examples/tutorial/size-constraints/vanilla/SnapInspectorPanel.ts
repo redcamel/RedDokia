@@ -1,15 +1,33 @@
-/**
- * [EN] Third group in `contents` configured with `snap: true`, `size: 240`, `minSize: 180`, and `maxSize: 360`.
- * [KO] `contents` 내에서 `snap: true`, `size: 240`, `minSize: 180`, `maxSize: 360`이 설정된 스냅 접기 그룹입니다.
- */
-export default function SnapInspectorPanel(container: HTMLElement) {
+import type {
+  RedDokiaViewMountHandler,
+  RedDokiaViewRenderProps,
+} from 'reddokia';
+
+const SnapInspectorPanel: RedDokiaViewMountHandler = (
+  container,
+  initialProps
+) => {
   container.innerHTML = `
     <div style="padding: 20px">
       <h3>Snap Collapse Group</h3>
       <ul>
-        <li><code>snap: true</code> — Drag the divider past 90px (half of <code>minSize: 180</code>) to snap this group shut</li>
-        <li><code>minSize: 180</code> · <code>maxSize: 360</code></li>
+        <li>Current width: <strong data-w></strong> (bounds: <code>180px ~ 360px</code>)</li>
+        <li><code>snap: true</code> — Drag the left divider past <strong>180px</strong> toward the right edge (under 90px) to snap-collapse this group shut.</li>
       </ul>
     </div>
   `;
-}
+
+  const wEl = container.querySelector<HTMLElement>('[data-w]')!;
+
+  const syncDom = (props: RedDokiaViewRenderProps) => {
+    wEl.textContent = `${Math.round(props.width)}px`;
+  };
+
+  syncDom(initialProps);
+
+  return {
+    update: syncDom,
+  };
+};
+
+export default SnapInspectorPanel;

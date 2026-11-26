@@ -6,37 +6,27 @@ import {
 import StatusBarRight from './StatusBarRight.svelte';
 import TopBarRight from './TopBarRight.svelte';
 
-/**
- * [EN] Declarative top-bar menu tree (`파일(F)`, `편집(E)`, `보기(V)`) with cascading submenus.
- * [KO] 상단바에 표시할 선언형 메뉴바 데이터(`파일(F)`, `편집(E)`, `보기(V)`) 상수입니다.
- */
 const topBarMenus: RedDokiaTopBarMenu[] = [
   {
-    label: '파일(F)',
+    label: 'File',
     items: [
       {
-        label: '새로 만들기(N)',
+        label: 'Open View',
         items: [
           {
-            label: 'Editor 탭 열기',
+            label: 'Editor',
             icon: RedDokiaIcons.Code2,
             action: (ctrl) => ctrl.openView('editor'),
           },
           {
-            label: 'Workspace 탭 열기',
+            label: 'Workspace',
             icon: RedDokiaIcons.FolderTree,
             action: (ctrl) => ctrl.openView('workspace'),
           },
         ],
       },
       {
-        label: '열기(O)...',
-        icon: RedDokiaIcons.FolderTree,
-        shortcut: 'Ctrl+O',
-        action: (ctrl) => ctrl.openView('workspace'),
-      },
-      {
-        label: '레이아웃 초기화(R)',
+        label: 'Reset Layout',
         icon: RedDokiaIcons.RotateCcw,
         dividerBefore: true,
         action: (ctrl) => ctrl.resetLayout(),
@@ -44,30 +34,30 @@ const topBarMenus: RedDokiaTopBarMenu[] = [
     ],
   },
   {
-    label: '편집(E)',
+    label: 'Edit',
     items: [
       {
-        label: '오른쪽으로 분할',
+        label: 'Split Right',
         icon: RedDokiaIcons.Columns,
         action: (ctrl) => ctrl.splitGroup(undefined, 'horizontal'),
       },
       {
-        label: '현재 그룹 최대화 토글',
+        label: 'Toggle Maximize',
         icon: RedDokiaIcons.Maximize2,
         action: (ctrl) => ctrl.toggleMaximizeGroup(),
       },
     ],
   },
   {
-    label: '보기(V)',
+    label: 'View',
     items: [
       {
-        label: '좌측 사이드바 토글',
+        label: 'Toggle Left Sidebar',
         shortcut: 'Ctrl+B',
         action: (ctrl) => ctrl.toggleSidePanel('left'),
       },
       {
-        label: '테마 전환 (Dark / Light)',
+        label: 'Switch Theme (Dark / Light)',
         icon: RedDokiaIcons.Palette,
         dividerBefore: true,
         action: (ctrl) =>
@@ -79,10 +69,6 @@ const topBarMenus: RedDokiaTopBarMenu[] = [
   },
 ];
 
-/**
- * [EN] Declarative workbench layout configuring `topBar` (`logoText`, `title`, `menus`, `renderRight`), `leftTopEdgeBar`, `contents`, and `statusBar` (`renderRight`).
- * [KO] `topBar`(`logoText`, `title`, `menus`, `renderRight`), `leftTopEdgeBar`, `contents`, `statusBar`(`renderRight`)를 한눈에 보이게 선언한 레이아웃 스키마입니다.
- */
 export const layoutSchema: RedDokiaLayoutSchema = {
   topBar: {
     logoText: 'RD',
