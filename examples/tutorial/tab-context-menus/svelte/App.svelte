@@ -9,7 +9,6 @@
   } from 'reddokia';
   import { RedDokia } from 'reddokia/svelte';
   import { layoutSchema } from '../layoutSchema';
-  import GroupActions from './GroupActions.svelte';
   import { viewsSchema } from './viewsSchema';
 
   function getTabContextMenuItems({
@@ -38,6 +37,5 @@
 <RedDokia
   views={viewsSchema}
   layout={layoutSchema}
-  renderGroupActions={GroupActions}
   {getTabContextMenuItems}
 />

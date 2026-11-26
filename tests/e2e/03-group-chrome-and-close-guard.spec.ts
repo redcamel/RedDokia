@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('03 · Group Header Custom Actions, Tab Context Menu & Async Close Guard', () => {
-  test('renders custom renderGroupActions buttons and opens tab context menu', async ({
+  test('renders custom renderGroupActions buttons on #group-header-actions and custom context menu on #tab-context-menus', async ({
     page,
   }) => {
-    await page.goto('#tab-context-menus');
+    await page.goto('#group-header-actions');
     const root = page.locator('.reddokia-root');
     await expect(root).toBeVisible();
 
@@ -15,12 +15,17 @@ test.describe('03 · Group Header Custom Actions, Tab Context Menu & Async Close
 
     await expect(root.locator('.rd-tab')).toHaveCount(initialTabCount + 1);
 
-    // Click star action button to add ★ badge to active tab
-    const starBtn = root.locator('[data-testid="custom-group-star-btn"]').first();
-    await starBtn.click();
-    await expect(root.locator('.rd-tab-badge').first()).toHaveText('★');
+    // Click split action button to split the group horizontally
+    const initialGroupCount = await root.locator('.rd-group').count();
+    const splitBtn = root
+      .locator('[data-testid="custom-group-split-btn"]')
+      .first();
+    await splitBtn.click();
+    await expect(root.locator('.rd-group')).toHaveCount(initialGroupCount + 1);
 
-    // Right-click a tab to verify custom context menu item appears
+    // Navigate to #tab-context-menus and verify custom right-click menu item appears
+    await page.goto('#tab-context-menus');
+    await expect(root).toBeVisible();
     await root.locator('.rd-tab').first().click({ button: 'right' });
     const customItem = page.locator('.rd-context-menu', {
       hasText: 'Toggle [VERIFIED] Tag',

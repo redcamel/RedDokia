@@ -16,9 +16,8 @@
     });
   }
 
-  function handleStarActive() {
-    if (!activeViewId) return;
-    controller.updateView(activeViewId, { badge: '★' });
+  function handleSplitRight() {
+    controller.splitGroup(groupId, 'horizontal');
   }
 </script>
 
@@ -34,9 +33,9 @@
 <button
   type="button"
   class="rd-group-action-btn"
-  title="Star active tab"
-  data-testid="custom-group-star-btn"
-  onclick={handleStarActive}
+  title="Split group right"
+  data-testid="custom-group-split-btn"
+  onclick={handleSplitRight}
 >
-  ★
+  ◫
 </button>

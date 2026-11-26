@@ -15,9 +15,8 @@ function handleAddTab() {
   });
 }
 
-function handleStarActive() {
-  if (!props.activeViewId) return;
-  props.controller.updateView(props.activeViewId, { badge: '★' });
+function handleSplitRight() {
+  props.controller.splitGroup(props.groupId, 'horizontal');
 }
 </script>
 
@@ -34,10 +33,10 @@ function handleStarActive() {
   <button
     type="button"
     class="rd-group-action-btn"
-    title="Star active tab"
-    data-testid="custom-group-star-btn"
-    @click="handleStarActive"
+    title="Split group right"
+    data-testid="custom-group-split-btn"
+    @click="handleSplitRight"
   >
-    ★
+    ◫
   </button>
 </template>

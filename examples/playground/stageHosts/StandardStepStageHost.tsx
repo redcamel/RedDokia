@@ -8,8 +8,8 @@ import {
   type RedDokiaViewSchema,
 } from 'reddokia/react';
 import { focusLayoutSchema as controllerFocusLayoutSchema } from '../../tutorial/controller-and-dynamic-views/layoutSchema';
-import ReactGroupActions from '../../tutorial/tab-context-menus/react/GroupActions';
-import VanillaGroupActions from '../../tutorial/tab-context-menus/vanilla/GroupActions';
+import ReactGroupActions from '../../tutorial/group-header-actions/react/GroupActions';
+import VanillaGroupActions from '../../tutorial/group-header-actions/vanilla/GroupActions';
 import type { PlaygroundFramework } from '../components/CodeInspectorDrawer';
 
 const layoutModules = import.meta.glob<Record<string, RedDokiaLayoutSchema>>(
@@ -148,9 +148,13 @@ export function createStandardStepStageHost(
           onBeforeCloseView: handleBeforeCloseView,
         };
       }
-      if (stepDirName === 'tab-context-menus') {
+      if (stepDirName === 'group-header-actions') {
         return {
           renderGroupActions: VanillaGroupActions,
+        };
+      }
+      if (stepDirName === 'tab-context-menus') {
+        return {
           getTabContextMenuItems: ({
             viewId,
             viewSpec,
@@ -326,8 +330,9 @@ export function createStandardStepStageHost(
 
       if (stepDirName === 'close-guard') {
         extraReactProps.onBeforeCloseView = handleBeforeCloseView;
-      } else if (stepDirName === 'tab-context-menus') {
+      } else if (stepDirName === 'group-header-actions') {
         extraReactProps.renderGroupActions = ReactGroupActions;
+      } else if (stepDirName === 'tab-context-menus') {
         extraReactProps.getTabContextMenuItems = ({
           viewId,
           viewSpec,

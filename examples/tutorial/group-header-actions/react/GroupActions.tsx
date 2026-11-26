@@ -23,9 +23,8 @@ export default function GroupActions({
     });
   };
 
-  const handleStarActive = () => {
-    if (!activeViewId) return;
-    controller.updateView(activeViewId, { badge: '★' });
+  const handleSplitRight = () => {
+    controller.splitGroup(groupId, 'horizontal');
   };
 
   return (
@@ -42,11 +41,11 @@ export default function GroupActions({
       <button
         type="button"
         className="rd-group-action-btn"
-        title="Star active tab"
-        data-testid="custom-group-star-btn"
-        onClick={handleStarActive}
+        title="Split group right"
+        data-testid="custom-group-split-btn"
+        onClick={handleSplitRight}
       >
-        ★
+        ◫
       </button>
     </>
   );

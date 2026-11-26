@@ -29,19 +29,18 @@ export default function GroupActions(
     });
   });
 
-  const starBtn = document.createElement('button');
-  starBtn.type = 'button';
-  starBtn.className = 'rd-group-action-btn';
-  starBtn.title = 'Star active tab';
-  starBtn.setAttribute('data-testid', 'custom-group-star-btn');
-  starBtn.textContent = '★';
-  starBtn.addEventListener('click', () => {
-    if (!current.activeViewId) return;
-    current.controller.updateView(current.activeViewId, { badge: '★' });
+  const splitBtn = document.createElement('button');
+  splitBtn.type = 'button';
+  splitBtn.className = 'rd-group-action-btn';
+  splitBtn.title = 'Split group right';
+  splitBtn.setAttribute('data-testid', 'custom-group-split-btn');
+  splitBtn.textContent = '◫';
+  splitBtn.addEventListener('click', () => {
+    current.controller.splitGroup(current.groupId, 'horizontal');
   });
 
   container.appendChild(addBtn);
-  container.appendChild(starBtn);
+  container.appendChild(splitBtn);
 
   return {
     update: (next: RedDokiaGroupActionsRenderProps) => {

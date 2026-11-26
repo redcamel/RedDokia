@@ -1,6 +1,5 @@
 import { RedDokiaIcons, RedDokia } from 'reddokia';
 import { layoutSchema } from '../layoutSchema';
-import GroupActions from './GroupActions';
 import { viewsSchema } from './viewsSchema';
 
 // [EN] Target DOM element to host the workspace
@@ -14,7 +13,6 @@ const container = document.getElementById('app')!;
 export const dock = new RedDokia(container, {
   views: viewsSchema,
   layout: layoutSchema,
-  renderGroupActions: GroupActions,
   getTabContextMenuItems: ({ viewId, viewSpec, controller }) => [
     {
       id: 'toggle-verified-tag',
