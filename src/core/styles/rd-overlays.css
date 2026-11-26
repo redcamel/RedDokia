@@ -84,7 +84,7 @@
   position: fixed;
   z-index: 300;
   min-width: 256px;
-  max-height: min(440px, 80vh);
+  max-height: calc(100vh - 16px);
   overflow-y: auto;
   border-radius: 10px;
   border: 1px solid var(--rd-border);

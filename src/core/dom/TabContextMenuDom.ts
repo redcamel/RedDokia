@@ -428,9 +428,6 @@ export class TabContextMenuDom {
     }
 
     const { x, y, viewId, groupId } = ctx;
-    const pos = clampContextMenuPosition(x, y);
-    this.#menuEl.style.left = `${pos.x}px`;
-    this.#menuEl.style.top = `${pos.y}px`;
     this.#menuEl.innerHTML = '';
 
     const items = buildTabContextMenuItems(this.#store, viewId, groupId);
@@ -482,6 +479,12 @@ export class TabContextMenuDom {
 
       this.#menuEl.appendChild(btn);
     }
+
+    const actualW = this.#menuEl.offsetWidth || 256;
+    const actualH = this.#menuEl.offsetHeight || 460;
+    const pos = clampContextMenuPosition(x, y, actualW, actualH);
+    this.#menuEl.style.left = `${pos.x}px`;
+    this.#menuEl.style.top = `${pos.y}px`;
   }
 
   #clearIconCleanups(): void {
