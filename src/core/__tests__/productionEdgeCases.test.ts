@@ -1,7 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { RedDokiaStore } from '../RedDokiaStore';
-import { listAllGroupsInTree } from '../treeQueryOps';
-import type { RedDokiaViewSchema } from '../types';
+import type { GroupNode, LayoutNode, RedDokiaViewSchema } from '../types';
+
+function findGroupWithView(node: LayoutNode, viewId: string): GroupNode | null {
+  if (node.type === 'group') {
+    return node.views.includes(viewId) ? node : null;
+  }
+  for (const child of node.children) {
+    const found = findGroupWithView(child, viewId);
+    if (found) return found;
+  }
+  return null;
+}
 
 const VIEWS: RedDokiaViewSchema[] = [
   { id: 'v1', title: 'View 1' },
@@ -108,9 +118,7 @@ describe('Production edge-case hardening (SPEC_175)', () => {
     store.recallPopoutView('editor');
     const afterPopout = store.layoutState;
     expect(afterPopout.activeGroupId).not.toBe('group-right-top');
-    const popoutHost = listAllGroupsInTree(afterPopout.rootGrid).find((g) =>
-      g.views.includes('editor')
-    );
+    const popoutHost = findGroupWithView(afterPopout.rootGrid, 'editor');
     expect(popoutHost).toBeTruthy();
     expect(popoutHost?.edgeBar).toBeFalsy();
     expect(popoutHost?.id).not.toBe('group-right-top');
@@ -123,9 +131,7 @@ describe('Production edge-case hardening (SPEC_175)', () => {
     expect(store.layoutState.activeGroupId).toBe('group-right-top');
     store.redockFloatingGroup(floatId!);
     expect(store.layoutState.activeGroupId).not.toBe('group-right-top');
-    const floatHost = listAllGroupsInTree(store.layoutState.rootGrid).find(
-      (g) => g.views.includes('editor')
-    );
+    const floatHost = findGroupWithView(store.layoutState.rootGrid, 'editor');
     expect(floatHost).toBeTruthy();
     expect(floatHost?.edgeBar).toBeFalsy();
     expect(floatHost?.id).not.toBe('group-right-top');
