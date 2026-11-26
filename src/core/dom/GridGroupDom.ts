@@ -250,6 +250,8 @@ export class GridGroupDom {
       locked,
       showHeader: rawShowHeader,
       edgeBar,
+      role,
+      isContentsRootGroup,
       views,
       activeViewId: activeVid,
     } = node;
@@ -262,20 +264,23 @@ export class GridGroupDom {
     const localeStrings = this.#store.getLocaleStrings();
     const viewsMap = this.#store.getViewsMap();
     const isEdgeBarGroup = Boolean(edgeBar);
+    const isContentsGroup =
+      !isEdgeBarGroup && Boolean(isContentsRootGroup || role === 'document');
     const {
       hasCustomRenderEmptyContents,
       hasCustomRenderGroupActions,
     } = options;
 
     entry.sectionEl.setAttribute('aria-label', `Panel group ${groupId}`);
-    entry.sectionEl.className = [
-      'rd-group',
-      isFocused ? 'focused' : '',
-      isEdgeBarGroup ? 'edgebar-group' : '',
-      isLocked ? 'locked' : '',
-    ]
-      .filter(Boolean)
-      .join(' ');
+    const nextGroupClass =
+      'rd-group' +
+      (isFocused ? ' focused' : '') +
+      (isContentsGroup ? ' contents-group' : '') +
+      (isEdgeBarGroup ? ' edgebar-group' : '') +
+      (isLocked ? ' locked' : '');
+    if (entry.sectionEl.className !== nextGroupClass) {
+      entry.sectionEl.className = nextGroupClass;
+    }
     entry.sectionEl.style.top = `${top}px`;
     entry.sectionEl.style.left = `${left}px`;
     entry.sectionEl.style.width = `${width}px`;

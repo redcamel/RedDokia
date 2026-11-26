@@ -11,6 +11,10 @@
   transition: border-color 140ms ease, box-shadow 140ms ease;
 }
 
+.rd-group.contents-group {
+  background-color: var(--rd-editor-bg);
+}
+
 /* Tab Strip & Individual Tab States */
 .rd-tab {
   height: 35px;
@@ -53,6 +57,14 @@
   border-top-color: var(--rd-accent);
   border-left-color: color-mix(in srgb, var(--rd-border) 70%, transparent);
   border-right-color: color-mix(in srgb, var(--rd-border) 70%, transparent);
+}
+
+.rd-group.contents-group .rd-tab.active {
+  background-color: var(--rd-editor-bg);
+}
+
+.rd-group:not(.contents-group) .rd-tab.active {
+  background-color: var(--rd-panel-bg);
 }
 
 .rd-floating-window .rd-tab.active,
@@ -522,13 +534,17 @@ body[data-reddokia-dragging='true'] canvas {
   flex-direction: column;
   position: relative;
   overflow: hidden;
-  background-color: var(--rd-editor-bg);
+  background-color: var(--rd-panel-bg);
   min-width: 0;
   min-height: 0;
   user-select: text;
   -webkit-user-select: text;
   border-bottom-left-radius: calc(max(0px, var(--rd-island-radius) - 1px));
   border-bottom-right-radius: calc(max(0px, var(--rd-island-radius) - 1px));
+}
+
+.rd-group.contents-group .rd-group-body {
+  background-color: var(--rd-editor-bg);
 }
 
 .rd-empty-contents {

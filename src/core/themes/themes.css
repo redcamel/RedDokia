@@ -14,18 +14,18 @@
   --rd-tabbar-height: 40px;
   --rd-statusbar-height: 28px;
 
-  --rd-shell-bg: #111317;
-  --rd-toolbar-bg: #1a1c21;
-  --rd-stripe-bg: #1a1c21;
-  --rd-group-header-bg: #23262d;
-  --rd-editor-bg: #181a1f;
-  --rd-panel-bg: #1e2026;
-  --rd-border: #333741;
-  --rd-accent: #3b82f6;
+  --rd-shell-bg: #0f1014;
+  --rd-toolbar-bg: #181a20;
+  --rd-stripe-bg: #181a20;
+  --rd-group-header-bg: #20232b;
+  --rd-editor-bg: #13151a;
+  --rd-panel-bg: #1c1e24;
+  --rd-border: #2b2f3a;
+  --rd-accent: #3574f0;
   --rd-accent-teal: #06b6d4;
-  --rd-text-main: #e2e8f0;
-  --rd-text-muted: #8b93a1;
-  --rd-tab-active-bg: #181a1f;
+  --rd-text-main: #d4d7df;
+  --rd-text-muted: #848a96;
+  --rd-tab-active-bg: #13151a;
   --rd-island-radius: 10px;
 
   --rd-color-warning: #fbbf24;
@@ -52,17 +52,17 @@
 
 /* Light Theme Tokens */
 [data-reddokia-theme="light"] {
-  --rd-shell-bg: #e9edf3;
-  --rd-toolbar-bg: #f8fafc;
-  --rd-stripe-bg: #f8fafc;
-  --rd-group-header-bg: #eef1f6;
+  --rd-shell-bg: #ebecf0;
+  --rd-toolbar-bg: #f7f8fa;
+  --rd-stripe-bg: #f7f8fa;
+  --rd-group-header-bg: #f7f8fa;
   --rd-editor-bg: #ffffff;
-  --rd-panel-bg: #ffffff;
-  --rd-border: #cfd6e2;
-  --rd-accent: #2563eb;
+  --rd-panel-bg: #f7f8fa;
+  --rd-border: #dfe1e5;
+  --rd-accent: #3574f0;
   --rd-accent-teal: #0891b2;
-  --rd-text-main: #1e293b;
-  --rd-text-muted: #64748b;
+  --rd-text-main: #1e1f22;
+  --rd-text-muted: #6c707e;
   --rd-tab-active-bg: #ffffff;
   --rd-island-radius: 10px;
 
