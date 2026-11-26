@@ -25,7 +25,6 @@ export default function DataMonitorPanel() {
       ? `Loaded saved data${scenePersistenceMeta.lastSavedAt ? ` (${scenePersistenceMeta.lastSavedAt})` : ''}`
       : 'Edit sliders, click Save, then Reset & Restore to verify round-trip.'
   );
-  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     const syncView = () => {
@@ -83,12 +82,6 @@ export default function DataMonitorPanel() {
     reader.readAsText(file);
   };
 
-  const handleCopy = () => {
-    void navigator.clipboard?.writeText(formatSceneJson());
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1200);
-  };
-
   return (
     <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div
@@ -132,9 +125,6 @@ export default function DataMonitorPanel() {
             </button>
             <button type="button" onClick={handleImportClick}>
               Import .json
-            </button>
-            <button type="button" onClick={handleCopy}>
-              {copied ? 'Copied!' : 'Copy'}
             </button>
           </div>
         </div>
