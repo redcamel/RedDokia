@@ -15,6 +15,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Search,
+  Sparkles,
   X
 } from 'lucide-react';
 import type {
@@ -34,6 +35,10 @@ import {
 import {
   CURRICULUM_STEPS,
   CURRICULUM_TRACKS,
+  SHOWCASE_STEPS,
+  SHOWCASE_TRACKS,
+  TUTORIAL_STEPS,
+  type CurriculumCategory,
   type CurriculumStepItem
 } from './curriculumRegistry';
 import { RedDokiaLogo } from '../common/RedDokiaLogo';
@@ -93,7 +98,7 @@ function getStepIdFromHash(): string {
 }
 
 function getStepBadgeIndex(step: CurriculumStepItem): string {
-  return step.stepBadge.replace(/^STEP\s+/i, '');
+  return step.stepBadge.replace(/^(?:STEP|SHOWCASE)\s+/i, '');
 }
 
 function getStepNavTitle(
@@ -324,15 +329,47 @@ export function App() {
   }, [searchQuery]);
 
   const currentTrack = useMemo(
-    () => CURRICULUM_TRACKS.find(t => t.id === currentStep.trackId),
+    () =>
+      [...CURRICULUM_TRACKS, ...SHOWCASE_TRACKS].find(
+        t => t.id === currentStep.trackId
+      ),
     [currentStep.trackId]
+  );
+
+  const [activeCategory, setActiveCategory] = useState<CurriculumCategory>(
+    () => currentStep.category
+  );
+
+  useEffect(() => {
+    setActiveCategory(currentStep.category);
+  }, [currentStep.category]);
+
+  const handleSelectCategory = useCallback(
+    (category: CurriculumCategory) => {
+      setActiveCategory(category);
+      if (currentStep.category !== category) {
+        const firstStep =
+          category === 'showcase' ? SHOWCASE_STEPS[0] : TUTORIAL_STEPS[0];
+        if (firstStep) {
+          selectStep(firstStep.id);
+        }
+      }
+    },
+    [currentStep.category, selectStep]
+  );
+
+  const visibleTracks =
+    activeCategory === 'showcase' ? SHOWCASE_TRACKS : CURRICULUM_TRACKS;
+  const visibleCategorySteps = useMemo(
+    () => filteredSteps.filter(s => s.category === activeCategory),
+    [filteredSteps, activeCategory]
   );
 
   const ActiveComponent = currentStep.Component;
   const activeStepDisplayTitle = getStepNavTitle(currentStep, pgLang);
 
   const bridgedLocale =
-    currentStep.id === 'themes-and-i18n' ? undefined : pgLang;
+    currentStep.id === 'i18n-and-locale' ? undefined : pgLang;
 
   return (
     <div
@@ -422,8 +459,14 @@ export function App() {
 
         <div className="pg-header-main">
           <nav className="pg-breadcrumb" aria-label="Current example breadcrumb">
-            <span className="pg-breadcrumb-cat pg-breadcrumb-cat-tutorial">
-              Tutorial
+            <span
+              className={`pg-breadcrumb-cat ${
+                currentStep.category === 'showcase'
+                  ? 'pg-breadcrumb-cat-showcase'
+                  : 'pg-breadcrumb-cat-tutorial'
+              }`}
+            >
+              {currentStep.category === 'showcase' ? 'Showcase' : 'Tutorial'}
             </span>
             <span className="pg-breadcrumb-sep" aria-hidden="true">
               /
@@ -524,17 +567,39 @@ export function App() {
               </div>
             </div>
 
-            <div className="pg-sidebar-scroll">
-              {filteredSteps.length > 0 && (
-                <section className="pg-nav-section">
-                  <div className="pg-nav-section-header pg-nav-section-header-tutorial">
-                    <GraduationCap size={14} />
-                    <span>TUTORIAL ({CURRICULUM_STEPS.length})</span>
-                  </div>
+            <div className="pg-category-tabs" role="tablist" aria-label="Example categories">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeCategory === 'tutorial'}
+                onClick={() => handleSelectCategory('tutorial')}
+                className={`pg-category-tab ${
+                  activeCategory === 'tutorial' ? 'pg-category-tab-active' : ''
+                }`}
+              >
+                <GraduationCap size={14} />
+                <span>Tutorial ({TUTORIAL_STEPS.length})</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeCategory === 'showcase'}
+                onClick={() => handleSelectCategory('showcase')}
+                className={`pg-category-tab ${
+                  activeCategory === 'showcase' ? 'pg-category-tab-active' : ''
+                }`}
+              >
+                <Sparkles size={14} />
+                <span>Showcase ({SHOWCASE_STEPS.length})</span>
+              </button>
+            </div>
 
+            <div className="pg-sidebar-scroll">
+              {visibleCategorySteps.length > 0 && (
+                <section className="pg-nav-section">
                   <div className="pg-tutorial-tracks">
-                    {CURRICULUM_TRACKS.map(track => {
-                      const trackSteps = filteredSteps.filter(
+                    {visibleTracks.map(track => {
+                      const trackSteps = visibleCategorySteps.filter(
                         s => s.trackId === track.id
                       );
                       if (trackSteps.length === 0) return null;
@@ -583,7 +648,11 @@ export function App() {
 
         <main className="pg-stage">
           <TutorialGuideBanner
-            stepIndexBadge={getStepBadgeIndex(currentStep)}
+            stepIndexBadge={
+              currentStep.category === 'showcase'
+                ? currentStep.stepBadge
+                : getStepBadgeIndex(currentStep)
+            }
             title={currentStep.title}
             summary={currentStep.summary}
             apiTags={currentStep.apiTags}

@@ -211,7 +211,9 @@ export const TutorialGuideBanner: React.FC<TutorialGuideBannerProps> = ({
     </div>
   );
 
-  const eyebrowLabel = `STEP ${stepIndexBadge}`;
+  const eyebrowLabel = stepIndexBadge.includes(' ')
+    ? stepIndexBadge
+    : `STEP ${stepIndexBadge}`;
 
   return (
     <section className="pg-guide-banner" aria-label="Interactive Example Guide">

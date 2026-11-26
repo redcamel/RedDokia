@@ -11,6 +11,9 @@ const rawModules = import.meta.glob<string>(
   [
     '../tutorial/**/layoutSchema.ts',
     '../tutorial/**/{react,vue,svelte,vanilla}/*',
+    '../showcase/**/layoutSchema.ts',
+    '../showcase/**/sceneState.ts',
+    '../showcase/**/{react,vue,svelte,vanilla}/*',
   ],
   { query: '?raw', import: 'default' }
 );
@@ -21,16 +24,20 @@ const STANDARD_STEP_STATIC_PROPS: Record<string, Partial<RedDokiaProps>> = {
   },
 };
 
+export type CurriculumCategory = 'tutorial' | 'showcase';
+
 export type TrackId =
   | 'track1'
   | 'track2'
   | 'track3'
   | 'track4'
   | 'track5'
-  | 'track6';
+  | 'track6'
+  | 'showcase';
 
 export interface CurriculumStepItem {
   id: string;
+  category: CurriculumCategory;
   folderPath: string;
   trackId: TrackId;
   stepBadge: string;
@@ -50,8 +57,10 @@ export interface CurriculumStepItem {
 
 type CurriculumStepDefinition = Omit<
   CurriculumStepItem,
-  'Component' | 'loadFiles'
->;
+  'category' | 'Component' | 'loadFiles'
+> & {
+  category?: CurriculumCategory;
+};
 
 export interface CurriculumTrackMeta {
   id: TrackId;
@@ -71,10 +80,11 @@ const sourceFilesCache = new Map<string, StepSourceFiles>();
 function getLazyComponent(folderPath: string) {
   let comp = lazyComponentCache.get(folderPath);
   if (!comp) {
-    const stepDirName = folderPath.replace(/^examples\/tutorial\//, '');
+    const stepRelPath = folderPath.replace(/^examples\//, '');
+    const stepDirName = stepRelPath.split('/').pop()!;
     comp = React.lazy(async () => ({
       default: createStandardStepStageHost(
-        stepDirName,
+        stepRelPath,
         STANDARD_STEP_STATIC_PROPS[stepDirName]
       ),
     }));
@@ -119,14 +129,21 @@ async function loadStepSourceFiles(
     );
   });
 
-  const [fwLayoutRaw, rootLayoutRaw, viewsSchemaTs, indexRaw, ...panelRaws] =
-    await Promise.all([
-      loadRaw(`${fwPrefix}/layoutSchema.ts`),
-      loadRaw(`${prefix}/layoutSchema.ts`),
-      loadRaw(`${fwPrefix}/viewsSchema.ts`),
-      loadRaw(`${fwPrefix}/${indexFile}`),
-      ...panelKeys.map((k) => loadRaw(k)),
-    ]);
+  const [
+    fwLayoutRaw,
+    rootLayoutRaw,
+    sharedStateRaw,
+    viewsSchemaTs,
+    indexRaw,
+    ...panelRaws
+  ] = await Promise.all([
+    loadRaw(`${fwPrefix}/layoutSchema.ts`),
+    loadRaw(`${prefix}/layoutSchema.ts`),
+    loadRaw(`${prefix}/sceneState.ts`),
+    loadRaw(`${fwPrefix}/viewsSchema.ts`),
+    loadRaw(`${fwPrefix}/${indexFile}`),
+    ...panelKeys.map((k) => loadRaw(k)),
+  ]);
   const layoutSchemaTs = fwLayoutRaw || rootLayoutRaw;
 
   const extraEntries = panelKeys.map((key, idx) => {
@@ -147,6 +164,13 @@ async function loadStepSourceFiles(
     };
   });
   extraEntries.sort((a, b) => a.orderIdx - b.orderIdx);
+  if (sharedStateRaw) {
+    extraEntries.push({
+      label: 'sceneState.ts',
+      code: sharedStateRaw,
+      orderIdx: 999999,
+    });
+  }
 
   const resolvedFw: StepSourceFiles = {
     layoutSchemaTs,
@@ -162,9 +186,14 @@ function defineCurriculumStep(
   def: CurriculumStepDefinition,
   index: number
 ): CurriculumStepItem {
+  const category: CurriculumCategory = def.category ?? 'tutorial';
   return {
     ...def,
-    stepBadge: `STEP ${String(index + 1).padStart(2, '0')}`,
+    category,
+    stepBadge:
+      category === 'showcase'
+        ? `SHOWCASE ${String(index + 1).padStart(2, '0')}`
+        : `STEP ${String(index + 1).padStart(2, '0')}`,
     Component: getLazyComponent(def.folderPath),
     loadFiles: (framework?: PlaygroundFramework) =>
       loadStepSourceFiles(def, framework),
@@ -822,5 +851,66 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
   },
 ];
 
-export const CURRICULUM_STEPS: CurriculumStepItem[] =
-  RAW_CURRICULUM_STEPS.map((def, idx) => defineCurriculumStep(def, idx));
+export const SHOWCASE_TRACKS: CurriculumTrackMeta[] = [
+  {
+    id: 'showcase',
+    title: {
+      ko: '✨ 실전 쇼케이스',
+      en: '✨ Interactive Showcases',
+    },
+  },
+];
+
+const RAW_SHOWCASE_STEPS: CurriculumStepDefinition[] = [
+  {
+    id: 'canvas-transform-studio',
+    category: 'showcase',
+    folderPath: 'examples/showcase/canvas-transform-studio',
+    trackId: 'showcase',
+    stepBadge: 'SHOWCASE 01',
+    shortTitle: 'Canvas Transform Studio',
+    supportedFrameworks: ['react'],
+    title: {
+      ko: '회전 사각형 캔버스 & 실시간 트랜스폼 인스펙터',
+      en: 'Rotating Canvas Rectangle & Live Transform Inspector',
+    },
+    summary: {
+      ko: '계속 회전하는 HiDPI 캔버스 사각형과 우측 인스펙터 패널을 경량 공유 스토어로 연결해 색상·크기·좌표를 실시간 제어합니다.\n직접 해보기: 우측 슬라이더·컬러 피커를 움직여 보고, 인스펙터 탭을 Alt + 드래그로 플로팅 창으로 떼어내도 실시간 연동되는지 확인해 보세요.',
+      en: 'Connects a continuously rotating HiDPI canvas rectangle to a live inspector panel via a zero-allocation shared transform store.\nTry it: Adjust color, width, height, and X/Y sliders, or Alt + Drag the Inspector into a floating window while editing live.',
+    },
+    apiTags: [
+      'HiDPI <canvas>',
+      'width / height',
+      'rightTopEdgeBar',
+      'Zero-Allocation rAF',
+    ],
+    keywords: [
+      'showcase',
+      'canvas',
+      'rect',
+      'rotate',
+      'slider',
+      'color',
+      'inspector',
+      'transform',
+      '쇼케이스',
+      '캔버스',
+      '회전',
+      '슬라이더',
+      '컬러피커',
+    ],
+  },
+];
+
+export const TUTORIAL_STEPS: CurriculumStepItem[] = RAW_CURRICULUM_STEPS.map(
+  (def, idx) => defineCurriculumStep(def, idx)
+);
+
+export const SHOWCASE_STEPS: CurriculumStepItem[] = RAW_SHOWCASE_STEPS.map(
+  (def, idx) => defineCurriculumStep(def, idx)
+);
+
+export const CURRICULUM_STEPS: CurriculumStepItem[] = [
+  ...TUTORIAL_STEPS,
+  ...SHOWCASE_STEPS,
+];

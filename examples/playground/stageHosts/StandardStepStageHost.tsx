@@ -13,12 +13,18 @@ import VanillaGroupActions from '../../tutorial/group-header-actions/vanilla/Gro
 import type { PlaygroundFramework } from '../components/CodeInspectorDrawer';
 
 const layoutModules = import.meta.glob<Record<string, RedDokiaLayoutSchema>>(
-  '../../tutorial/**/layoutSchema.ts',
+  [
+    '../../tutorial/**/layoutSchema.ts',
+    '../../showcase/**/layoutSchema.ts',
+  ],
   { eager: true }
 );
 
 const reactViewsModules = import.meta.glob<Record<string, RedDokiaViewSchema[]>>(
-  '../../tutorial/*/react/viewsSchema.ts',
+  [
+    '../../tutorial/*/react/viewsSchema.ts',
+    '../../showcase/*/react/viewsSchema.ts',
+  ],
   { eager: true }
 );
 
@@ -88,19 +94,23 @@ export interface StandardStepStageHostProps extends Partial<RedDokiaProps> {
 }
 
 export function createStandardStepStageHost(
-  stepDirName: string,
+  stepRelPath: string,
   staticProps?: Partial<RedDokiaProps>
 ): React.FC<StandardStepStageHostProps> {
-  const rootLayoutKey = `../../tutorial/${stepDirName}/layoutSchema.ts`;
-  const reactViewsKey = `../../tutorial/${stepDirName}/react/viewsSchema.ts`;
-  const vueViewsKey = `../../tutorial/${stepDirName}/vue/viewsSchema.ts`;
-  const svelteViewsKey = `../../tutorial/${stepDirName}/svelte/viewsSchema.ts`;
-  const vanillaViewsKey = `../../tutorial/${stepDirName}/vanilla/viewsSchema.ts`;
+  const normalizedBase = stepRelPath.includes('/')
+    ? stepRelPath
+    : `tutorial/${stepRelPath}`;
+  const stepDirName = normalizedBase.split('/').pop()!;
+  const rootLayoutKey = `../../${normalizedBase}/layoutSchema.ts`;
+  const reactViewsKey = `../../${normalizedBase}/react/viewsSchema.ts`;
+  const vueViewsKey = `../../${normalizedBase}/vue/viewsSchema.ts`;
+  const svelteViewsKey = `../../${normalizedBase}/svelte/viewsSchema.ts`;
+  const vanillaViewsKey = `../../${normalizedBase}/vanilla/viewsSchema.ts`;
 
   const resolveLayoutSchema = (
     fw: PlaygroundFramework
   ): RedDokiaLayoutSchema => {
-    const fwLayoutKey = `../../tutorial/${stepDirName}/${fw}/layoutSchema.ts`;
+    const fwLayoutKey = `../../${normalizedBase}/${fw}/layoutSchema.ts`;
     return (
       extractExport(layoutModules[fwLayoutKey], 'LayoutSchema') ??
       extractExport(layoutModules[rootLayoutKey], 'LayoutSchema')!
