@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { RedDokiaStore } from '../RedDokiaStore';
+import { findGroupContainingViewInTree } from '../layout/treeOps';
 import type { RedDokiaViewSchema } from '../types';
 
 const VIEWS: RedDokiaViewSchema[] = [
@@ -84,5 +85,51 @@ describe('Production edge-case hardening (SPEC_175)', () => {
     expect(store.getActiveTheme()).not.toBe(theme1);
     store.controller.setLocale('ko');
     expect(store.getLocaleStrings()).not.toBe(locale1);
+  });
+
+  it('recalls popout and floating views into contents even when an EdgeBar group is focused', () => {
+    const store = new RedDokiaStore({
+      views: [
+        { id: 'editor', title: 'Editor' },
+        { id: 'inspector', title: 'Inspector' },
+      ],
+      layout: {
+        contents: ['editor'],
+        rightTopEdgeBar: { children: ['inspector'], size: 280 },
+      },
+    });
+
+    // Pop out editor, then focus the right EdgeBar group
+    store.popoutView('editor');
+    store.controller.openView('inspector');
+    expect(store.layoutState.activeGroupId).toBe('group-right-top');
+
+    // Dock back to main window without explicit targetGroupId -> must return to contents, not EdgeBar
+    store.recallPopoutView('editor');
+    const afterPopout = store.layoutState;
+    expect(afterPopout.activeGroupId).not.toBe('group-right-top');
+    const popoutHost = findGroupContainingViewInTree(
+      afterPopout.rootGrid,
+      'editor'
+    );
+    expect(popoutHost).toBeTruthy();
+    expect(popoutHost?.edgeBar).toBeFalsy();
+    expect(popoutHost?.id).not.toBe('group-right-top');
+
+    // Same guarantee for floating window redock when EdgeBar is focused
+    store.floatView('editor');
+    const floatId = store.layoutState.floatingGroups?.[0]?.id;
+    expect(floatId).toBeTruthy();
+    store.controller.openView('inspector');
+    expect(store.layoutState.activeGroupId).toBe('group-right-top');
+    store.redockFloatingGroup(floatId!);
+    expect(store.layoutState.activeGroupId).not.toBe('group-right-top');
+    const floatHost = findGroupContainingViewInTree(
+      store.layoutState.rootGrid,
+      'editor'
+    );
+    expect(floatHost).toBeTruthy();
+    expect(floatHost?.edgeBar).toBeFalsy();
+    expect(floatHost?.id).not.toBe('group-right-top');
   });
 });

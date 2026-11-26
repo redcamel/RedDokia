@@ -1560,6 +1560,38 @@ export class RedDokiaStore {
     });
   }
 
+  #resolveRecallTargetGroupId(
+    rootGrid: LayoutNode,
+    explicitTargetGroupId?: string,
+    activeGroupId?: string
+  ): string | undefined {
+    if (explicitTargetGroupId) return explicitTargetGroupId;
+    if (activeGroupId) {
+      const activeGroup = findGroupByIdInTree(rootGrid, activeGroupId);
+      if (
+        activeGroup &&
+        !activeGroup.edgeBar &&
+        !activeGroup.edgeSlot &&
+        !activeGroup.locked
+      ) {
+        return activeGroup.id;
+      }
+    }
+    const allGroups = listAllGroupsInTree(rootGrid);
+    const contentsGroup =
+      allGroups.find(
+        (group) =>
+          !group.edgeBar &&
+          !group.edgeSlot &&
+          !group.locked &&
+          (group.isContentsRootGroup || group.role === 'document')
+      ) ||
+      allGroups.find(
+        (group) => !group.edgeBar && !group.edgeSlot && !group.locked
+      );
+    return contentsGroup?.id;
+  }
+
   public redockFloatingView(viewId: string, targetGroupId?: string): void {
     this.setLayoutState((prev) => {
       const floats = prev.floatingGroups || [];
@@ -1579,11 +1611,16 @@ export class RedDokiaStore {
               };
             });
 
+      const resolvedTargetId = this.#resolveRecallTargetGroupId(
+        prev.rootGrid,
+        targetGroupId,
+        prev.activeGroupId
+      );
       const opened = openViewInDocumentGroupInTree(
         prev.rootGrid,
         viewId,
         this.getFallbackTreeFactory(),
-        targetGroupId || prev.activeGroupId
+        resolvedTargetId
       );
 
       return {
@@ -1610,7 +1647,11 @@ export class RedDokiaStore {
       );
 
       let nextTree = prev.rootGrid;
-      let destGroupId = targetGroupId || prev.activeGroupId;
+      let destGroupId = this.#resolveRecallTargetGroupId(
+        prev.rootGrid,
+        targetGroupId,
+        prev.activeGroupId
+      );
       for (let i = 0; i < floatGrp.views.length; i++) {
         const opened = openViewInDocumentGroupInTree(
           nextTree,
@@ -1621,7 +1662,7 @@ export class RedDokiaStore {
         nextTree = opened.rootGrid;
         if (opened.activeGroupId) destGroupId = opened.activeGroupId;
       }
-      if (floatGrp.activeViewId) {
+      if (floatGrp.activeViewId && destGroupId) {
         nextTree = activateViewInGroupInTree(
           nextTree,
           floatGrp.activeViewId,
@@ -1630,7 +1671,7 @@ export class RedDokiaStore {
       }
       return {
         ...prev,
-        activeGroupId: destGroupId,
+        activeGroupId: destGroupId || prev.activeGroupId,
         rootGrid: nextTree,
         floatingGroups: nextFloats,
       };
@@ -1783,7 +1824,11 @@ export class RedDokiaStore {
 
     this.setLayoutState((prev) => {
       let nextTree = prev.rootGrid;
-      let destGroupId = targetGroupId || prev.activeGroupId;
+      let destGroupId = this.#resolveRecallTargetGroupId(
+        prev.rootGrid,
+        targetGroupId,
+        prev.activeGroupId
+      );
       for (let i = 0; i < viewsToRecall.length; i++) {
         const opened = openViewInDocumentGroupInTree(
           nextTree,
@@ -1794,14 +1839,16 @@ export class RedDokiaStore {
         nextTree = opened.rootGrid;
         if (opened.activeGroupId) destGroupId = opened.activeGroupId;
       }
-      nextTree = activateViewInGroupInTree(
-        nextTree,
-        activeToRestore,
-        destGroupId
-      );
+      if (destGroupId) {
+        nextTree = activateViewInGroupInTree(
+          nextTree,
+          activeToRestore,
+          destGroupId
+        );
+      }
       return {
         ...prev,
-        activeGroupId: destGroupId,
+        activeGroupId: destGroupId || prev.activeGroupId,
         rootGrid: nextTree,
       };
     });
@@ -1812,11 +1859,16 @@ export class RedDokiaStore {
       removeViewFromPopoutWindows(prev, viewId, this.mruViewIds)
     );
     this.setLayoutState((prev) => {
+      const resolvedTargetId = this.#resolveRecallTargetGroupId(
+        prev.rootGrid,
+        undefined,
+        prev.activeGroupId
+      );
       const opened = openViewInDocumentGroupInTree(
         prev.rootGrid,
         viewId,
         this.getFallbackTreeFactory(),
-        prev.activeGroupId
+        resolvedTargetId
       );
       return {
         ...prev,
