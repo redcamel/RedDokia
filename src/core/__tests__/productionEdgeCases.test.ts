@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { RedDokiaStore } from '../RedDokiaStore';
-import { findGroupContainingViewInTree } from '../layout/treeOps';
+import { findGroupContainingViewInTree } from '../treeOps';
 import type { RedDokiaViewSchema } from '../types';
 
 const VIEWS: RedDokiaViewSchema[] = [
