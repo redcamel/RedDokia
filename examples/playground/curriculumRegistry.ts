@@ -21,7 +21,7 @@ const STANDARD_STEP_STATIC_PROPS: Record<string, Partial<RedDokiaProps>> = {
   },
 };
 
-export type TrackId = 'track1' | 'track2' | 'track3' | 'track4';
+export type TrackId = 'track1' | 'track2' | 'track3' | 'track4' | 'track5';
 
 export interface CurriculumStepItem {
   id: string;
@@ -176,22 +176,29 @@ export const CURRICULUM_TRACKS: CurriculumTrackMeta[] = [
   {
     id: 'track2',
     title: {
-      ko: '🛠️ Track 2 · 워크벤치 쉘 & 디자인 커스터마이징',
-      en: '🛠️ Track 2 · Workbench Shell & Design Customization',
+      ko: '🛠️ Track 2 · 워크벤치 쉘',
+      en: '🛠️ Track 2 · Workbench Shell',
     },
   },
   {
     id: 'track3',
     title: {
-      ko: '📑 Track 3 · 탭 라이프사이클 & 런타임 제어',
-      en: '📑 Track 3 · Tab Lifecycle & Runtime Control',
+      ko: '📑 Track 3 · 그룹·탭 확장 & 런타임 제어',
+      en: '📑 Track 3 · Group/Tab Extensions & Runtime Control',
     },
   },
   {
     id: 'track4',
     title: {
-      ko: '🚀 Track 4 · 멀티 윈도우 & 레이아웃 영속성',
-      en: '🚀 Track 4 · Multi-Window & Persistence',
+      ko: '🚀 Track 4 · 멀티 윈도우 & Keep-Alive',
+      en: '🚀 Track 4 · Multi-Window & Keep-Alive',
+    },
+  },
+  {
+    id: 'track5',
+    title: {
+      ko: '🎨 Track 5 · 영속성 · 테마 & 다국어',
+      en: '🎨 Track 5 · Persistence, Themes & i18n',
     },
   },
 ];
@@ -409,10 +416,13 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     ],
     keywords: ['topbar', 'statusbar', 'shell', 'chrome', '상단바', '상태바'],
   },
+  // ============================================================================
+  // Track 3 · Group/Tab Extensions & Runtime Control (Steps 08–12)
+  // ============================================================================
   {
     id: 'group-header-actions',
     folderPath: 'examples/tutorial/group-header-actions',
-    trackId: 'track2',
+    trackId: 'track3',
     stepBadge: 'STEP 08',
     shortTitle: 'Group Header Custom Actions',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
@@ -438,7 +448,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
   {
     id: 'tab-context-menus',
     folderPath: 'examples/tutorial/tab-context-menus',
-    trackId: 'track2',
+    trackId: 'track3',
     stepBadge: 'STEP 09',
     shortTitle: 'Tab Right-Click Context Menus',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
@@ -460,49 +470,10 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     ],
   },
   {
-    id: 'themes-and-i18n',
-    folderPath: 'examples/tutorial/themes-and-i18n',
-    trackId: 'track2',
-    stepBadge: 'STEP 10',
-    shortTitle: 'Themes, Brand Tokens & i18n',
-    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
-    title: {
-      ko: '내장 테마 전환(setTheme) · 브랜드 디자인 토큰(customTheme) & 다국어(locale / localeStrings)',
-      en: 'Built-in Themes (setTheme), Brand Tokens (customTheme) & Runtime i18n (locale)',
-    },
-    summary: {
-      ko: 'setTheme(\'dark\' | \'light\') & customTheme — 내장 다크·라이트 테마를 즉시 전환하고, 브랜드 액센트 색상·라운드 등 개별 CSS 디자인 토큰을 오버라이드합니다.\nlocale / setLocale(\'ko\' | \'en\') & localeStrings — 컨텍스트 메뉴와 툴팁 UI 언어를 실시간 전환하고 특정 문구를 커스터마이징합니다.',
-      en: 'setTheme(\'dark\' | \'light\') & customTheme — Switch built-in dark/light themes at runtime and override individual brand CSS tokens.\nlocale / setLocale(\'ko\' | \'en\') & localeStrings — Toggle Korean/English UI menus and tooltips at runtime and customize specific dictionary strings.',
-    },
-    apiTags: [
-      'setTheme()',
-      'customTheme',
-      'locale / setLocale()',
-      'localeStrings',
-    ],
-    keywords: [
-      'theme',
-      'dark',
-      'light',
-      'customtheme',
-      'token',
-      'locale',
-      'i18n',
-      'localestrings',
-      '테마',
-      '다국어',
-      '디자인토큰',
-    ],
-  },
-
-  // ============================================================================
-  // Track 3 · Tab Lifecycle & Runtime Control (Steps 10–12)
-  // ============================================================================
-  {
     id: 'tab-states-and-bulk-close',
     folderPath: 'examples/tutorial/tab-states-and-bulk-close',
     trackId: 'track3',
-    stepBadge: 'STEP 11',
+    stepBadge: 'STEP 10',
     shortTitle: 'Pinned, Dirty (●), Badges & Bulk Close',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -531,7 +502,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     id: 'close-guard',
     folderPath: 'examples/tutorial/close-guard',
     trackId: 'track3',
-    stepBadge: 'STEP 12',
+    stepBadge: 'STEP 11',
     shortTitle: 'Async Close Guard (Promise Modal)',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -557,7 +528,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     id: 'controller-and-dynamic-views',
     folderPath: 'examples/tutorial/controller-and-dynamic-views',
     trackId: 'track3',
-    stepBadge: 'STEP 13',
+    stepBadge: 'STEP 12',
     shortTitle: 'External Controller, Dynamic Views & Layout Switching',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -594,13 +565,13 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
   },
 
   // ============================================================================
-  // Track 4 · Multi-Window & Persistence (Steps 13–15)
+  // Track 4 · Multi-Window & Keep-Alive (Steps 13–14)
   // ============================================================================
   {
     id: 'floating-and-state-keepalive',
     folderPath: 'examples/tutorial/floating-and-state-keepalive',
     trackId: 'track4',
-    stepBadge: 'STEP 14',
+    stepBadge: 'STEP 13',
     shortTitle: 'Floating Windows & State Keep-Alive',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -631,7 +602,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     id: 'popout-window',
     folderPath: 'examples/tutorial/popout-window',
     trackId: 'track4',
-    stepBadge: 'STEP 15',
+    stepBadge: 'STEP 14',
     shortTitle: 'Multi-Monitor OS Pop-out Window',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -652,11 +623,15 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       '멀티모니터',
     ],
   },
+
+  // ============================================================================
+  // Track 5 · Persistence, Themes & i18n (Steps 15–16)
+  // ============================================================================
   {
     id: 'persistence',
     folderPath: 'examples/tutorial/persistence',
-    trackId: 'track4',
-    stepBadge: 'STEP 16',
+    trackId: 'track5',
+    stepBadge: 'STEP 15',
     shortTitle: 'Auto-Save & JSON Snapshot Persistence',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -683,6 +658,41 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       '저장',
       '스냅샷',
       '영속화',
+    ],
+  },
+  {
+    id: 'themes-and-i18n',
+    folderPath: 'examples/tutorial/themes-and-i18n',
+    trackId: 'track5',
+    stepBadge: 'STEP 16',
+    shortTitle: 'Themes, Brand Tokens & i18n',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
+    title: {
+      ko: '내장 테마 전환(setTheme) · 브랜드 디자인 토큰(customTheme) & 다국어(locale / localeStrings)',
+      en: 'Built-in Themes (setTheme), Brand Tokens (customTheme) & Runtime i18n (locale)',
+    },
+    summary: {
+      ko: 'setTheme(\'dark\' | \'light\') & customTheme — 내장 다크·라이트 테마를 즉시 전환하고, 브랜드 액센트 색상·라운드 등 개별 CSS 디자인 토큰을 오버라이드합니다.\nlocale / setLocale(\'ko\' | \'en\') & localeStrings — 컨텍스트 메뉴와 툴팁 UI 언어를 실시간 전환하고 특정 문구를 커스터마이징합니다.',
+      en: 'setTheme(\'dark\' | \'light\') & customTheme — Switch built-in dark/light themes at runtime and override individual brand CSS tokens.\nlocale / setLocale(\'ko\' | \'en\') & localeStrings — Toggle Korean/English UI menus and tooltips at runtime and customize specific dictionary strings.',
+    },
+    apiTags: [
+      'setTheme()',
+      'customTheme',
+      'locale / setLocale()',
+      'localeStrings',
+    ],
+    keywords: [
+      'theme',
+      'dark',
+      'light',
+      'customtheme',
+      'token',
+      'locale',
+      'i18n',
+      'localestrings',
+      '테마',
+      '다국어',
+      '디자인토큰',
     ],
   },
 ];
