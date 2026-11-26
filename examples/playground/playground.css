@@ -1493,3 +1493,178 @@ button:disabled,
   border-color: #2563eb;
 }
 
+/* ============================================================================
+ * Tutorial Panel Semantic Visual Polish (SPEC_187)
+ * Scoped strictly to playground view hosts & empty contents so core chrome
+ * (.rd-group-header, .rd-tab, .rd-context-menu, etc.) stays untouched.
+ * Uses only RedDokia --rd-* tokens so Dark/Light & customTheme adapt live.
+ * ========================================================================== */
+.pg-stage .rd-view-host,
+.pg-stage .rd-empty-contents {
+  font-family: var(--pg-font-sans);
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--rd-text-main);
+}
+
+.pg-stage .rd-view-host h3,
+.pg-stage .rd-empty-contents h3 {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+  color: var(--rd-text-main);
+}
+
+.pg-stage .rd-view-host h4,
+.pg-stage .rd-empty-contents h4 {
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--rd-text-main);
+}
+
+.pg-stage .rd-view-host p,
+.pg-stage .rd-empty-contents p {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--rd-text-muted);
+}
+
+.pg-stage .rd-view-host ul,
+.pg-stage .rd-empty-contents ul {
+  margin: 0 0 14px;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pg-stage .rd-view-host li,
+.pg-stage .rd-empty-contents li {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--rd-text-muted);
+}
+
+.pg-stage .rd-view-host li::marker,
+.pg-stage .rd-empty-contents li::marker {
+  color: color-mix(in srgb, var(--rd-accent) 72%, var(--rd-text-muted));
+}
+
+.pg-stage .rd-view-host strong,
+.pg-stage .rd-empty-contents strong {
+  color: var(--rd-text-main);
+  font-weight: 600;
+}
+
+.pg-stage .rd-view-host code,
+.pg-stage .rd-empty-contents code {
+  font-family: var(--pg-font-mono);
+  font-size: 11.75px;
+  font-weight: 500;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background-color: color-mix(in srgb, var(--rd-accent) 12%, var(--rd-panel-bg));
+  border: 1px solid color-mix(in srgb, var(--rd-accent) 22%, var(--rd-border));
+  color: var(--rd-text-main);
+  word-break: break-word;
+}
+
+.pg-stage .rd-view-host pre,
+.pg-stage .rd-empty-contents pre {
+  margin: 10px 0 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--rd-border);
+  background-color: var(--rd-shell-bg);
+  color: var(--rd-text-main);
+  font-family: var(--pg-font-mono);
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-x: auto;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.pg-stage .rd-view-host pre code,
+.pg-stage .rd-empty-contents pre code {
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-size: inherit;
+}
+
+.pg-stage .rd-view-host button,
+.pg-stage .rd-empty-contents button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 5px 12px;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--rd-border) 88%, var(--rd-text-muted));
+  background-color: color-mix(in srgb, var(--rd-panel-bg) 82%, var(--rd-group-header-bg));
+  color: var(--rd-text-main);
+  font-family: var(--pg-font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease,
+    transform 0.08s ease;
+}
+
+.pg-stage .rd-view-host button:hover,
+.pg-stage .rd-empty-contents button:hover {
+  background-color: color-mix(in srgb, var(--rd-accent) 16%, var(--rd-panel-bg));
+  border-color: color-mix(in srgb, var(--rd-accent) 55%, var(--rd-border));
+  color: var(--rd-text-main);
+}
+
+.pg-stage .rd-view-host button:active,
+.pg-stage .rd-empty-contents button:active {
+  transform: translateY(0.5px);
+}
+
+.pg-stage .rd-view-host button:focus-visible,
+.pg-stage .rd-empty-contents button:focus-visible {
+  outline: 2px solid var(--rd-accent);
+  outline-offset: 1px;
+}
+
+.pg-stage .rd-view-host input[type='text'],
+.pg-stage .rd-view-host input:not([type]),
+.pg-stage .rd-view-host textarea {
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--rd-border);
+  background-color: var(--rd-shell-bg);
+  color: var(--rd-text-main);
+  font-family: var(--pg-font-sans);
+  font-size: 12.5px;
+  line-height: 1.5;
+  outline: none;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.pg-stage .rd-view-host textarea {
+  font-family: var(--pg-font-mono);
+  font-size: 12px;
+  resize: vertical;
+}
+
+.pg-stage .rd-view-host input[type='text']:focus,
+.pg-stage .rd-view-host input:not([type]):focus,
+.pg-stage .rd-view-host textarea:focus {
+  border-color: var(--rd-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--rd-accent) 22%, transparent);
+}
+
+
