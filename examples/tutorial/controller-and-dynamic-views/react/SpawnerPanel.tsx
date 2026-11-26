@@ -2,8 +2,8 @@ import { useState } from 'react';
 import type { RedDokiaViewRenderProps } from 'reddokia';
 
 /**
- * [EN] Spawner sidebar panel that opens parameterized tabs via `controller.openView(id, { templateId, params })` and controls group focus/maximize.
- * [KO] `controller.openView(id, { templateId, params })`로 파라미터화된 동적 탭을 열고 그룹 포커스/최대화를 제어하는 스포너 패널입니다.
+ * [EN] Spawner sidebar panel demonstrating fixed-ID open/focus and parameterized dynamic tabs via `controller.openView()`.
+ * [KO] 고정 ID 탭 재포커스/열기와 파라미터화된 동적 탭 생성(`controller.openView()`)을 시연하는 스포너 패널입니다.
  */
 export default function SpawnerPanel({
   controller,
@@ -11,6 +11,16 @@ export default function SpawnerPanel({
 }: RedDokiaViewRenderProps) {
   const [seq, setSeq] = useState(2);
   const runtimeCount = Object.keys(layoutState.runtimeViews ?? {}).length;
+
+  const openOrFocusDragon = () => {
+    controller.openView('entity-dragon', {
+      templateId: 'entity-template',
+      targetGroupId: 'contents',
+      title: 'Dragon Boss',
+      badge: 'BOSS',
+      params: { entityName: 'DragonBoss', hp: 950 },
+    });
+  };
 
   const spawnCustomEntity = () => {
     const n = seq;
@@ -28,14 +38,27 @@ export default function SpawnerPanel({
       <h3>Spawner</h3>
       <ul>
         <li>
-          Clone <code>entity-template</code> with custom <code>params</code> via{' '}
-          <code>openView()</code>
+          Fixed ID: click <code>Dragon Boss</code> again to focus the existing tab
+          instead of duplicating it
+        </li>
+        <li>
+          Dynamic clone: spawn unique views from <code>entity-template</code> with
+          custom <code>params</code>
         </li>
         <li>
           Active runtime views: <strong>{runtimeCount}</strong>
         </li>
       </ul>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <button
+          type="button"
+          onClick={() => controller.openView('entity-template', { targetGroupId: 'contents' })}
+        >
+          Open / Focus PlayerRig
+        </button>
+        <button type="button" onClick={openOrFocusDragon}>
+          Open / Focus Dragon Boss
+        </button>
         <button type="button" onClick={spawnCustomEntity}>
           + Spawn Entity Tab
         </button>

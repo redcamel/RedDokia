@@ -21,7 +21,13 @@ const STANDARD_STEP_STATIC_PROPS: Record<string, Partial<RedDokiaProps>> = {
   },
 };
 
-export type TrackId = 'track1' | 'track2' | 'track3' | 'track4' | 'track5';
+export type TrackId =
+  | 'track1'
+  | 'track2'
+  | 'track3'
+  | 'track4'
+  | 'track5'
+  | 'track6';
 
 export interface CurriculumStepItem {
   id: string;
@@ -183,22 +189,29 @@ export const CURRICULUM_TRACKS: CurriculumTrackMeta[] = [
   {
     id: 'track3',
     title: {
-      ko: '📑 Track 3 · 그룹·탭 확장 & 런타임 제어',
-      en: '📑 Track 3 · Group/Tab Extensions & Runtime Control',
+      ko: '📑 Track 3 · 탭 & 그룹 인터랙션',
+      en: '📑 Track 3 · Tab & Group Interactions',
     },
   },
   {
     id: 'track4',
     title: {
-      ko: '🚀 Track 4 · 멀티 윈도우 & Keep-Alive',
-      en: '🚀 Track 4 · Multi-Window & Keep-Alive',
+      ko: '🎛️ Track 4 · 컨트롤러 & 외부 드래그',
+      en: '🎛️ Track 4 · Controller & External Drag',
     },
   },
   {
     id: 'track5',
     title: {
-      ko: '🎨 Track 5 · 영속성 · 테마 & 다국어',
-      en: '🎨 Track 5 · Persistence, Themes & i18n',
+      ko: '🚀 Track 5 · 멀티 윈도우 & Keep-Alive',
+      en: '🚀 Track 5 · Multi-Window & Keep-Alive',
+    },
+  },
+  {
+    id: 'track6',
+    title: {
+      ko: '🎨 Track 6 · 영속성 · 테마 & 다국어',
+      en: '🎨 Track 6 · Persistence, Themes & i18n',
     },
   },
 ];
@@ -524,26 +537,27 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       '보호',
     ],
   },
+  // ============================================================================
+  // Track 4 · Controller & External Drag (Steps 12–13)
+  // ============================================================================
   {
     id: 'controller-and-dynamic-views',
     folderPath: 'examples/tutorial/controller-and-dynamic-views',
-    trackId: 'track3',
+    trackId: 'track4',
     stepBadge: 'STEP 12',
-    shortTitle: 'External Controller, Dynamic Views & Layout Switching',
+    shortTitle: 'External Controller & Dynamic Views',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '외부 컨트롤러 제어(ref / setLayout) & 런타임 동적 파라미터 탭 생성(params)',
-      en: 'External Host Control (ref / setLayout) & Runtime Dynamic Views',
+      ko: '외부 컨트롤러 제어(ref / setLayout) & 런타임 동적 파라미터 탭(openView)',
+      en: 'External Host Control (ref / setLayout) & Runtime Dynamic Views (openView)',
     },
     summary: {
-      ko: 'ref / onReady — 외부 툴바에서 활성 그룹 분할(splitGroup), 사이드 패널 토글(toggleSidePanel), Zen 최대화(toggleMaximizeGroup), 레이아웃 전환(setLayout) 및 초기화(resetLayout)를 제어합니다.\nopenView · startExternalDrag() · onExternalNativeDrop — 클릭·포인터 드래그·OS 파일 탐색기(HTML5 DnD)를 통해 동적 파라미터 탭을 그리드 5방향 어디든 즉시 도킹합니다.',
-      en: 'ref / onReady — Drive group splitting (splitGroup), side panel toggling (toggleSidePanel), Zen maximize (toggleMaximizeGroup), layout switching (setLayout), and layout reset from an external toolbar.\nopenView · startExternalDrag() · onExternalNativeDrop — Spawn parameterized dynamic tabs via click, external pointer drag, or native HTML5 / OS file drop onto any 5-zone dock target.',
+      ko: 'ref / onReady — 외부 툴바에서 활성 그룹 분할(splitGroup), 사이드 패널 토글(toggleSidePanel), Zen 최대화(toggleMaximizeGroup), 레이아웃 전환(setLayout) 및 초기화(resetLayout)를 제어합니다.\nopenView(id, { templateId, params }) — 고정 ID 탭은 이미 열려 있으면 포커스하고 닫혀 있으면 다시 열며, 동적 ID로 파라미터화된 새 탭을 무한 복제합니다.',
+      en: 'ref / onReady — Drive group splitting (splitGroup), side panel toggling (toggleSidePanel), Zen maximize (toggleMaximizeGroup), layout switching (setLayout), and layout reset from an external toolbar.\nopenView(id, { templateId, params }) — Focuses an already-open fixed-ID tab or reopens it if closed, and clones parameterized runtime views on demand.',
     },
     apiTags: [
       'ref / onReady',
       'openView(id, { templateId, params })',
-      'startExternalDrag()',
-      'onExternalNativeDrop',
       'splitGroup()',
       'toggleSidePanel()',
       'setLayout() / resetLayout()',
@@ -555,6 +569,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       'dynamic',
       'templateid',
       'params',
+      'openview',
       'setlayout',
       'resetlayout',
       'zen',
@@ -563,15 +578,52 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       '레이아웃전환',
     ],
   },
+  {
+    id: 'external-drag-and-drop',
+    folderPath: 'examples/tutorial/external-drag-and-drop',
+    trackId: 'track4',
+    stepBadge: 'STEP 13',
+    shortTitle: 'External Palette Drag & OS File Drop',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
+    title: {
+      ko: '외부 위젯 팔레트 드래그(startExternalDrag) & OS 로컬 파일 드롭(onExternalNativeDrop)',
+      en: 'External Widget Palette Drag (startExternalDrag) & OS File Drop (onExternalNativeDrop)',
+    },
+    summary: {
+      ko: 'startExternalDrag() — 도킹 영역 바깥의 툴바·팔레트 위젯 카드를 포인터로 끌어 그리드 5방향 어디든 즉시 도킹합니다.\nonExternalNativeDrop — HTML5 드래그 칩 또는 OS 파일 탐색기에서 로컬 파일을 끌어다 놓으면 실시간 도킹 프리뷰와 함께 새 탭으로 생성합니다.',
+      en: 'startExternalDrag() — Drag external toolbar or palette widget cards into any 5-zone dock target with live preview.\nonExternalNativeDrop — Drop HTML5 draggable chips or real OS files directly onto the grid to spawn tabs automatically.',
+    },
+    apiTags: [
+      'startExternalDrag()',
+      'onExternalNativeDrop',
+      'templateId',
+      'params',
+    ],
+    keywords: [
+      'drag',
+      'drop',
+      'external',
+      'palette',
+      'widget',
+      'file',
+      'native',
+      'dnd',
+      'startexternaldrag',
+      'onexternalnativedrop',
+      '외부드래그',
+      '파일드롭',
+      '팔레트',
+    ],
+  },
 
   // ============================================================================
-  // Track 4 · Multi-Window & Keep-Alive (Steps 13–14)
+  // Track 5 · Multi-Window & Keep-Alive (Steps 14–15)
   // ============================================================================
   {
     id: 'floating-and-state-keepalive',
     folderPath: 'examples/tutorial/floating-and-state-keepalive',
-    trackId: 'track4',
-    stepBadge: 'STEP 13',
+    trackId: 'track5',
+    stepBadge: 'STEP 14',
     shortTitle: 'Floating Windows & State Keep-Alive',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -601,8 +653,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
   {
     id: 'popout-window',
     folderPath: 'examples/tutorial/popout-window',
-    trackId: 'track4',
-    stepBadge: 'STEP 14',
+    trackId: 'track5',
+    stepBadge: 'STEP 15',
     shortTitle: 'Multi-Monitor OS Pop-out Window',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -625,13 +677,13 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
   },
 
   // ============================================================================
-  // Track 5 · Persistence, Themes & i18n (Steps 15–16)
+  // Track 6 · Persistence, Themes & i18n (Steps 16–17)
   // ============================================================================
   {
     id: 'persistence',
     folderPath: 'examples/tutorial/persistence',
-    trackId: 'track5',
-    stepBadge: 'STEP 15',
+    trackId: 'track6',
+    stepBadge: 'STEP 16',
     shortTitle: 'Auto-Save & JSON Snapshot Persistence',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -663,8 +715,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
   {
     id: 'themes-and-i18n',
     folderPath: 'examples/tutorial/themes-and-i18n',
-    trackId: 'track5',
-    stepBadge: 'STEP 16',
+    trackId: 'track6',
+    stepBadge: 'STEP 17',
     shortTitle: 'Themes, Brand Tokens & i18n',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {

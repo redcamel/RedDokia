@@ -8,7 +8,7 @@ const runtimeCount = computed(
   () => Object.keys(props.layoutState.runtimeViews ?? {}).length
 );
 
-function spawnDragon() {
+function openOrFocusDragon() {
   props.controller.openView('entity-dragon', {
     templateId: 'entity-template',
     targetGroupId: 'contents',
@@ -34,15 +34,27 @@ function spawnCustomEntity() {
     <h3>Spawner</h3>
     <ul>
       <li>
-        Clone <code>entity-template</code> with custom <code>params</code> via
-        <code>openView()</code>
+        Fixed ID: click <code>Dragon Boss</code> again to focus the existing tab
+        instead of duplicating it
+      </li>
+      <li>
+        Dynamic clone: spawn unique views from <code>entity-template</code> with
+        custom <code>params</code>
       </li>
       <li>
         Active runtime views: <strong>{{ runtimeCount }}</strong>
       </li>
     </ul>
     <div style="display: flex; gap: 8px; flex-wrap: wrap">
-      <button type="button" @click="spawnDragon">Spawn Dragon Boss</button>
+      <button
+        type="button"
+        @click="controller.openView('entity-template', { targetGroupId: 'contents' })"
+      >
+        Open / Focus PlayerRig
+      </button>
+      <button type="button" @click="openOrFocusDragon">
+        Open / Focus Dragon Boss
+      </button>
       <button type="button" @click="spawnCustomEntity">+ Spawn Entity Tab</button>
       <button
         type="button"

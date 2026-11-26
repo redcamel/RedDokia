@@ -191,7 +191,7 @@ export function createStandardStepStageHost(
           },
         };
       }
-      if (stepDirName === 'controller-and-dynamic-views') {
+      if (stepDirName === 'external-drag-and-drop') {
         return {
           onExternalNativeDrop: ({
             files,
@@ -204,11 +204,13 @@ export function createStandardStepStageHost(
             if (files.length > 0) {
               return files.map((file, idx) => ({
                 viewId: `native-file-${n}-${idx}`,
-                templateId: 'entity-template',
+                templateId: 'dropped-widget',
                 title: file.name,
                 params: {
-                  entityName: file.name,
-                  hp: Math.max(1, Math.round(file.size / 1024)),
+                  source: 'OS File Drop',
+                  kind: file.type || 'application/octet-stream',
+                  label: file.name,
+                  sizeKb: Math.max(1, Math.round(file.size / 1024)),
                 },
               }));
             }
@@ -216,9 +218,13 @@ export function createStandardStepStageHost(
               dataTransfer?.getData('text/plain') || `NativeAsset_${n}`;
             return {
               viewId: `native-asset-${n}`,
-              templateId: 'entity-template',
+              templateId: 'dropped-widget',
               title: `${label} #${n}`,
-              params: { entityName: label, hp: 500 },
+              params: {
+                source: 'HTML5 Drag & Drop',
+                kind: 'Asset',
+                label,
+              },
             };
           },
         };
@@ -360,17 +366,19 @@ export function createStandardStepStageHost(
         extraReactProps.localeStrings = {
           closeTabTooltip: '탭 닫기',
         };
-      } else if (stepDirName === 'controller-and-dynamic-views') {
+      } else if (stepDirName === 'external-drag-and-drop') {
         extraReactProps.onExternalNativeDrop = ({ files, dataTransfer }) => {
           const n = Date.now() % 10000;
           if (files.length > 0) {
             return files.map((file, idx) => ({
               viewId: `native-file-${n}-${idx}`,
-              templateId: 'entity-template',
+              templateId: 'dropped-widget',
               title: file.name,
               params: {
-                entityName: file.name,
-                hp: Math.max(1, Math.round(file.size / 1024)),
+                source: 'OS File Drop',
+                kind: file.type || 'application/octet-stream',
+                label: file.name,
+                sizeKb: Math.max(1, Math.round(file.size / 1024)),
               },
             }));
           }
@@ -378,9 +386,13 @@ export function createStandardStepStageHost(
             dataTransfer?.getData('text/plain') || `NativeAsset_${n}`;
           return {
             viewId: `native-asset-${n}`,
-            templateId: 'entity-template',
+            templateId: 'dropped-widget',
             title: `${label} #${n}`,
-            params: { entityName: label, hp: 500 },
+            params: {
+              source: 'HTML5 Drag & Drop',
+              kind: 'Asset',
+              label,
+            },
           };
         };
       }
@@ -523,40 +535,6 @@ export function createStandardStepStageHost(
             </button>
             <button
               type="button"
-              data-testid="external-drag-widget-chip"
-              style={{ cursor: 'grab' }}
-              onPointerDown={(e) => {
-                const n = extSeq;
-                setExtSeq(n + 1);
-                controllerRef.current?.startExternalDrag(e, {
-                  viewId: `entity-drag-${n}`,
-                  templateId: 'entity-template',
-                  title: `Dragged Widget #${n}`,
-                  params: { entityName: `DropUnit_${n}`, hp: 200 + n * 25 },
-                });
-              }}
-            >
-              ⋮⋮ Drag Widget to Dock
-            </button>
-            <div
-              draggable
-              data-testid="native-drag-file-chip"
-              style={{
-                cursor: 'grab',
-                padding: '4px 10px',
-                borderRadius: 6,
-                border: '1px dashed var(--rd-accent)',
-                fontSize: 12,
-                userSelect: 'none',
-              }}
-              onDragStart={(e) => {
-                e.dataTransfer.setData('text/plain', 'Asset_Scene.glb');
-              }}
-            >
-              📄 Drop File / Asset
-            </div>
-            <button
-              type="button"
               onClick={() => controllerRef.current?.toggleSidePanel('left')}
             >
               Toggle Left
@@ -575,6 +553,74 @@ export function createStandardStepStageHost(
             >
               Reset
             </button>
+          </header>
+          <div style={HOST_STAGE_STYLE}>{coreStage}</div>
+        </div>
+      );
+    }
+
+    if (stepDirName === 'external-drag-and-drop') {
+      return (
+        <div className="pg-stage-host-shell" style={HOST_SHELL_COL_STYLE}>
+          <header className="pg-stage-host-bar" style={HOST_BAR_STYLE}>
+            <button
+              type="button"
+              data-testid="external-drag-widget-chip"
+              style={{ cursor: 'grab' }}
+              onPointerDown={(e) => {
+                const n = extSeq;
+                setExtSeq(n + 1);
+                controllerRef.current?.startExternalDrag(e, {
+                  viewId: `widget-drag-${n}`,
+                  templateId: 'dropped-widget',
+                  title: `Dragged Widget #${n}`,
+                  params: {
+                    source: 'startExternalDrag',
+                    kind: 'Chart',
+                    label: `AnalyticsChart_${n}`,
+                  },
+                });
+              }}
+            >
+              ⋮⋮ Drag Widget: Chart
+            </button>
+            <button
+              type="button"
+              style={{ cursor: 'grab' }}
+              onPointerDown={(e) => {
+                const n = extSeq;
+                setExtSeq(n + 1);
+                controllerRef.current?.startExternalDrag(e, {
+                  viewId: `telemetry-drag-${n}`,
+                  templateId: 'dropped-widget',
+                  title: `Telemetry #${n}`,
+                  params: {
+                    source: 'startExternalDrag',
+                    kind: 'Telemetry',
+                    label: `NodeMetrics_${n}`,
+                  },
+                });
+              }}
+            >
+              ⋮⋮ Drag Widget: Telemetry
+            </button>
+            <div
+              draggable
+              data-testid="native-drag-file-chip"
+              style={{
+                cursor: 'grab',
+                padding: '4px 10px',
+                borderRadius: 6,
+                border: '1px dashed var(--rd-accent)',
+                fontSize: 12,
+                userSelect: 'none',
+              }}
+              onDragStart={(e) => {
+                e.dataTransfer.setData('text/plain', 'Asset_Scene.glb');
+              }}
+            >
+              📄 Drop File / Asset
+            </div>
           </header>
           <div style={HOST_STAGE_STYLE}>{coreStage}</div>
         </div>

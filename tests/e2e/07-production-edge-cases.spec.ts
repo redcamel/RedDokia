@@ -4,7 +4,7 @@ test.describe('07 · Production Edge-Cases (Native DnD, 35-Tab Stress, Mobile Cl
   test('docks an external HTML5 draggable asset/file via onExternalNativeDrop with live drop preview', async ({
     page,
   }) => {
-    await page.goto('#controller-and-dynamic-views');
+    await page.goto('#external-drag-and-drop');
     const root = page.locator('.reddokia-root');
     await expect(root).toBeVisible();
 

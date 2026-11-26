@@ -34,42 +34,15 @@
       background: var(--rd-group-header-bg);
     "
   >
+    <button type="button" onclick={() => dock?.splitGroup(undefined, 'horizontal')}>
+      Split Right
+    </button>
     <button type="button" onclick={() => dock?.toggleMaximizeGroup()}>
       Zen Maximize
     </button>
     <button type="button" onclick={spawnFromToolbar}>
       + Spawn Tab from Toolbar
     </button>
-    <button
-      type="button"
-      style="cursor: grab"
-      onpointerdown={(e) => {
-        const n = extSeq;
-        extSeq = n + 1;
-        dock?.startExternalDrag(e, {
-          viewId: `entity-drag-${n}`,
-          templateId: 'entity-template',
-          title: `Dragged Widget #${n}`,
-          params: { entityName: `DropUnit_${n}`, hp: 200 + n * 25 },
-        });
-      }}
-    >
-      ⋮⋮ Drag Widget to Dock
-    </button>
-    <div
-      draggable="true"
-      style="
-        cursor: grab;
-        padding: 4px 10px;
-        border-radius: 6px;
-        border: 1px dashed var(--rd-accent);
-        font-size: 12px;
-        user-select: none;
-      "
-      ondragstart={(e) => e.dataTransfer?.setData('text/plain', 'Asset_Scene.glb')}
-    >
-      📄 Drop File / Asset
-    </div>
     <button type="button" onclick={() => dock?.toggleSidePanel('left')}>
       Toggle Left
     </button>
@@ -82,29 +55,6 @@
   </header>
 
   <div style="flex: 1; min-height: 0">
-    <RedDokia
-      bind:this={dock}
-      views={viewsSchema}
-      layout={layoutSchema}
-      onExternalNativeDrop={({ files, dataTransfer }) => {
-        const n = extSeq;
-        extSeq = n + 1;
-        if (files.length > 0) {
-          return files.map((file, idx) => ({
-            viewId: `native-file-${n}-${idx}`,
-            templateId: 'entity-template',
-            title: file.name,
-            params: { entityName: file.name, hp: Math.max(1, Math.round(file.size / 1024)) },
-          }));
-        }
-        const label = dataTransfer?.getData('text/plain') || `NativeAsset_${n}`;
-        return {
-          viewId: `native-asset-${n}`,
-          templateId: 'entity-template',
-          title: `${label} #${n}`,
-          params: { entityName: label, hp: 500 },
-        };
-      }}
-    />
+    <RedDokia bind:this={dock} views={viewsSchema} layout={layoutSchema} />
   </div>
 </div>

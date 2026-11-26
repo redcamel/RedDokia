@@ -22,9 +22,18 @@ export default function InspectorPanel({
           Group focused: <strong>{isActive ? 'YES' : 'NO'}</strong>
         </li>
         <li>
-          Use the external <code>&lt;header&gt;</code> toolbar or{' '}
+          Use the external <code>&lt;header&gt;</code> toolbar or the button below to
+          control group focus.
         </li>
       </ul>
-      </div>
+      <button
+        type="button"
+        onClick={() =>
+          controller.openView('entity-template', { targetGroupId: 'contents' })
+        }
+      >
+        Focus Contents
+      </button>
+    </div>
   );
 }

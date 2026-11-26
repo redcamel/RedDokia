@@ -35,44 +35,18 @@ export default function App() {
           background: 'var(--rd-group-header-bg)',
         }}
       >
+        <button
+          type="button"
+          onClick={() => dockRef.current?.splitGroup(undefined, 'horizontal')}
+        >
+          Split Right
+        </button>
         <button type="button" onClick={() => dockRef.current?.toggleMaximizeGroup()}>
           Zen Maximize
         </button>
         <button type="button" onClick={spawnFromToolbar}>
           + Spawn Tab from Toolbar
         </button>
-        <button
-          type="button"
-          style={{ cursor: 'grab' }}
-          onPointerDown={(e) => {
-            const n = extSeq;
-            setExtSeq(n + 1);
-            dockRef.current?.startExternalDrag(e, {
-              viewId: `entity-drag-${n}`,
-              templateId: 'entity-template',
-              title: `Dragged Widget #${n}`,
-              params: { entityName: `DropUnit_${n}`, hp: 200 + n * 25 },
-            });
-          }}
-        >
-          ⋮⋮ Drag Widget to Dock
-        </button>
-        <div
-          draggable
-          style={{
-            cursor: 'grab',
-            padding: '4px 10px',
-            borderRadius: 6,
-            border: '1px dashed var(--rd-accent)',
-            fontSize: 12,
-            userSelect: 'none',
-          }}
-          onDragStart={(e) => {
-            e.dataTransfer.setData('text/plain', 'Asset_Scene.glb');
-          }}
-        >
-          📄 Drop File / Asset
-        </div>
         <button type="button" onClick={() => dockRef.current?.toggleSidePanel('left')}>
           Toggle Left
         </button>
@@ -85,32 +59,8 @@ export default function App() {
       </header>
 
       <div style={{ flex: 1, minHeight: 0 }}>
-        <RedDokia
-          ref={dockRef}
-          views={viewsSchema}
-          layout={layoutSchema}
-          onExternalNativeDrop={({ files, dataTransfer }) => {
-            const n = extSeq;
-            setExtSeq(n + 1);
-            if (files.length > 0) {
-              return files.map((file, idx) => ({
-                viewId: `native-file-${n}-${idx}`,
-                templateId: 'entity-template',
-                title: file.name,
-                params: { entityName: file.name, hp: Math.max(1, Math.round(file.size / 1024)) },
-              }));
-            }
-            const label = dataTransfer?.getData('text/plain') || `NativeAsset_${n}`;
-            return {
-              viewId: `native-asset-${n}`,
-              templateId: 'entity-template',
-              title: `${label} #${n}`,
-              params: { entityName: label, hp: 500 },
-            };
-          }}
-        />
+        <RedDokia ref={dockRef} views={viewsSchema} layout={layoutSchema} />
       </div>
     </div>
   );
 }
-

@@ -55,7 +55,7 @@ test.describe('01 · Core Docking, Tab Activation & Drag-to-Dock', () => {
   test('drags an external toolbar widget chip into the grid via startExternalDrag', async ({
     page,
   }) => {
-    await page.goto('#controller-and-dynamic-views');
+    await page.goto('#external-drag-and-drop');
     const root = page.locator('.reddokia-root');
     await expect(root).toBeVisible();
 

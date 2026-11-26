@@ -16,8 +16,15 @@ defineProps<RedDokiaViewRenderProps>();
         <strong>{{ layoutState.activeGroupId === groupId ? 'YES' : 'NO' }}</strong>
       </li>
       <li>
-        Use the external <code>&lt;header&gt;</code> toolbar or
+        Use the external <code>&lt;header&gt;</code> toolbar or the button below to
+        control group focus.
       </li>
     </ul>
-    </div>
+    <button
+      type="button"
+      @click="controller.openView('entity-template', { targetGroupId: 'contents' })"
+    >
+      Focus Contents
+    </button>
+  </div>
 </template>

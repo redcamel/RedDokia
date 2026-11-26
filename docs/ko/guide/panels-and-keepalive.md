@@ -1,6 +1,6 @@
 # 패널 작성 & Zero-Unmount Keep-Alive
 
-> 라이브 예제: <a href="../../../examples/#controller-and-dynamic-views" target="_self">STEP 12 · 동적 파라미터 탭(<code>params</code>)</a> · <a href="../../../examples/#floating-and-state-keepalive" target="_self">STEP 13 · 플로팅 &amp; Keep-Alive</a>
+> 라이브 예제: <a href="../../../examples/#controller-and-dynamic-views" target="_self">STEP 12 · 동적 파라미터 탭(<code>params</code>)</a> · <a href="../../../examples/#floating-and-state-keepalive" target="_self">STEP 14 · 플로팅 &amp; Keep-Alive</a>
 
 ---
 

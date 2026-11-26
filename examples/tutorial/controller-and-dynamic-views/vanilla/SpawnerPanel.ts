@@ -4,8 +4,8 @@ import type {
 } from 'reddokia';
 
 /**
- * [EN] Pure DOM spawner panel opening parameterized tabs via `controller.openView(id, { templateId, params })`.
- * [KO] `controller.openView(id, { templateId, params })`로 파라미터화된 동적 탭을 여는 순수 DOM 스포너 패널입니다.
+ * [EN] Pure DOM spawner panel demonstrating fixed-ID open/focus and parameterized dynamic tabs via `controller.openView()`.
+ * [KO] 고정 ID 탭 재포커스/열기와 파라미터화된 동적 탭 생성(`controller.openView()`)을 시연하는 순수 DOM 스포너 패널입니다.
  */
 const SpawnerPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   let currentProps = initialProps;
@@ -15,31 +15,38 @@ const SpawnerPanel: RedDokiaViewMountHandler = (container, initialProps) => {
     <div style="padding: 20px">
       <h3>Spawner</h3>
       <ul>
-        <li>Clone <code>entity-template</code> with custom <code>params</code> via <code>openView()</code></li>
+        <li>Fixed ID: click <code>Dragon Boss</code> again to focus the existing tab instead of duplicating it</li>
+        <li>Dynamic clone: spawn unique views from <code>entity-template</code> with custom <code>params</code></li>
         <li>Active runtime views: <strong data-count>0</strong></li>
       </ul>
       <div style="display: flex; gap: 8px; flex-wrap: wrap">
-        <button type="button" data-dragon>+ Open "Dragon Boss" (HP 950)</button>
+        <button type="button" data-player>Open / Focus PlayerRig</button>
+        <button type="button" data-dragon>Open / Focus Dragon Boss</button>
         <button type="button" data-spawn></button>
-        <button type="button" data-focus-right>Focus Right →</button>
         <button type="button" data-max-center>Maximize Contents</button>
       </div>
     </div>
   `;
 
+  const playerBtn = container.querySelector<HTMLButtonElement>('[data-player]')!;
   const dragonBtn = container.querySelector<HTMLButtonElement>('[data-dragon]')!;
   const spawnBtn = container.querySelector<HTMLButtonElement>('[data-spawn]')!;
-  const focusRightBtn = container.querySelector<HTMLButtonElement>('[data-focus-right]')!;
   const maxCenterBtn = container.querySelector<HTMLButtonElement>('[data-max-center]')!;
   const countEl = container.querySelector<HTMLElement>('[data-count]')!;
 
   const syncDom = (props: RedDokiaViewRenderProps) => {
     currentProps = props;
-    spawnBtn.textContent = `+ Spawn Entity Detail #${seq} (params)`;
+    spawnBtn.textContent = `+ Spawn Entity Detail #${seq}`;
     countEl.textContent = String(Object.keys(props.layoutState.runtimeViews ?? {}).length);
   };
 
   syncDom(initialProps);
+
+  playerBtn.addEventListener('click', () => {
+    currentProps.controller.openView('entity-template', {
+      targetGroupId: 'contents',
+    });
+  });
 
   dragonBtn.addEventListener('click', () => {
     currentProps.controller.openView('entity-dragon', {
@@ -60,9 +67,6 @@ const SpawnerPanel: RedDokiaViewMountHandler = (container, initialProps) => {
       params: { entityName: `ScoutDrone_${n}`, hp: 80 + n * 25 },
     });
     syncDom(currentProps);
-  });
-
-  focusRightBtn.addEventListener('click', () => {
   });
 
   maxCenterBtn.addEventListener('click', () => {
