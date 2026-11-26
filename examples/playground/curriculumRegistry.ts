@@ -218,7 +218,7 @@ export const CURRICULUM_TRACKS: CurriculumTrackMeta[] = [
 
 const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
   // ============================================================================
-  // Track 1 · Core Layout & Size Constraints (Steps 01–05)
+  // Track 1 · Core Layout & Size Constraints (Steps 01–06)
   // ============================================================================
   {
     id: 'quickstart',
@@ -228,12 +228,12 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     shortTitle: 'Hello World (Quickstart)',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: 'Hello World — 첫 워크스페이스 띄우기',
-      en: 'Hello World — Your First Workspace',
+      ko: 'Hello World — 첫 도킹 워크스페이스 띄우기',
+      en: 'Hello World — Your First Docking Workspace',
     },
     summary: {
-      ko: "일반 컴포넌트 2개를 views 배열에 등록(title 생략 시 id 자동 변환: 'explorer' → 'Explorer')하고 contents: { children: [['explorer'], ['preview']] }로 나란히 배치합니다 (분할 없는 단일 그룹은 contents: ['explorer', 'preview'] 축약 가능).\n탭 헤더를 드래그해 위치를 바꾸거나 경계선을 움직여 크기를 조절해 보세요.",
-      en: "Register 2 plain components in views (omitting title auto-formats id: 'explorer' → 'Explorer') and place them side by side via contents: { children: [['explorer'], ['preview']] } (or use contents: ['explorer', 'preview'] for a single unsplit group).\nDrag tab headers to rearrange or drag the divider to resize.",
+      ko: '일반 컴포넌트를 views에 등록하고 contents에 배치하기만 하면 드래그·분할·리사이즈가 바로 동작합니다.\n직접 해보기: 탭을 끌어 다른 영역에 합치거나, 가운데 경계선을 드래그해 크기를 조절해 보세요.',
+      en: 'Register plain components in views and place them in contents to get instant drag, split, and resize support.\nTry it: Drag a tab onto the other panel to merge, or drag the center divider to resize.',
     },
     apiTags: ['RedDokia', 'views', 'contents', 'children'],
     keywords: [
@@ -254,12 +254,12 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     shortTitle: 'Multi-Tab Groups & Group Options',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '멀티 탭 그룹 & 그룹 객체 설정 — children 배열 · activeViewId · icon · closable',
-      en: 'Multi-Tab Groups & Group Object Config — children Array, activeViewId, icon & closable',
+      ko: '멀티 탭 그룹 — 초기 활성 탭 · 아이콘 · 닫기 방지',
+      en: 'Multi-Tab Groups — Active Tab, Icons & Non-Closable Tabs',
     },
     summary: {
-      ko: "contents 내부에서 배열 축약형(['editor-a', 'editor-b'])과 상세 그룹 객체({ children: ['console', 'problems'], activeViewId: 'problems' })로 멀티 탭 그룹을 구성합니다.\nactiveViewId로 초기 활성 탭을 지정하고, RedDokiaIcons 상수 및 closable: false로 탭 아이콘과 닫기 방지 옵션을 설정합니다.",
-      en: "Stack multiple tabs in a group inside contents using array shorthand (['editor-a', 'editor-b']) or a group object ({ children: ['console', 'problems'], activeViewId: 'problems' }).\nSpecify the initial active tab via activeViewId, and configure built-in tab icons (RedDokiaIcons) and non-closable panels (closable: false).",
+      ko: '한 그룹 안에 여러 탭을 묶어 배치하고, 초기 선택 탭(activeViewId), 내장 아이콘(RedDokiaIcons), 닫기 방지(closable: false)를 설정합니다.\n직접 해보기: 탭을 클릭해 전환하고, 닫기 버튼(×)이 없는 고정 탭과 일반 탭의 차이를 확인해 보세요.',
+      en: 'Stack multiple tabs inside a group with an initial active tab (activeViewId), built-in icons (RedDokiaIcons), and close protection (closable: false).\nTry it: Switch between tabs and compare regular closable tabs with non-closable ones.',
     },
     apiTags: [
       "['editor-a', 'editor-b']",
@@ -288,12 +288,12 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     shortTitle: 'Nested row & col Splits',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '다중 중첩 분할 — col(수직 분할) · row(수평 분할) 중첩과 50:50 균등 분할',
-      en: 'Nested Splits — Combining col (Vertical) & row (Horizontal) Splits',
+      ko: '다중 중첩 분할 — 좌우(row) · 위아래(col) 그리드 구성',
+      en: 'Nested Splits — Combining Left-Right (row) & Top-Bottom (col)',
     },
     summary: {
-      ko: "contents 내부에 { type: 'col', children: [...] }(수직 분할)과 { type: 'row', children: [...] }(수평 분할, 기본값이므로 생략 가능)을 중첩 선언해 다중 분할 그리드를 구성합니다.\n각 구분선을 드래그해 비율을 조절하거나, 구분선 더블클릭으로 50:50 균등 분할합니다.",
-      en: "Nest { type: 'col', children: [...] } (vertical split) and { type: 'row', children: [...] } (horizontal split, default when type is omitted) inside contents to form a multi-split grid.\nDrag any divider to resize or double-click any divider to equalize 50:50.",
+      ko: '좌우 배치(row, 기본값)와 위아래 배치(col)를 중첩해 2×2 같은 복합 분할 레이아웃을 선언합니다.\n직접 해보기: 아무 경계선이나 드래그해 비율을 바꾼 뒤, 경계선을 더블클릭해 50:50으로 균등 정렬해 보세요.',
+      en: 'Nest left-right splits (row, default) and top-bottom splits (col) to build multi-pane grids.\nTry it: Drag any divider to resize, then double-click the divider to equalize 50:50.',
     },
     apiTags: ["type: 'col'", "type: 'row'", 'children', 'contents'],
     keywords: [
@@ -316,12 +316,12 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     shortTitle: 'Fixed Width, Min/Max & Snap',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '크기 제약 — 고정 폭(fixed) · 최소/최대 크기(minSize/maxSize) · 밀어서 접기(snap)',
+      ko: '크기 제약 — 고정 폭 · 최소/최대 한계 · 밀어서 접기',
       en: 'Size Constraints — Fixed Width, Min/Max Bounds & Snap Collapse',
     },
     summary: {
-      ko: 'contents 내부의 각 분할 그룹에 크기 제약 옵션을 부여합니다.\nfixed: true로 창 리사이즈 시 픽셀 폭(220px)을 고정하고, minSize / maxSize로 드래그 범위를 제한하며, snap: true로 최소 폭 절반 이하로 밀면 자동으로 접히게 설정합니다.',
-      en: 'Configure size constraints on split groups inside contents.\nLock pixel width (220px) on window resize via fixed: true, clamp drag resize bounds via minSize / maxSize, and snap shut when dragged past half of minSize via snap: true.',
+      ko: '창 크기가 변해도 폭을 유지하는 fixed, 드래그 범위를 제한하는 minSize/maxSize, 끝까지 밀면 자동으로 접히는 snap 옵션을 비교합니다.\n직접 해보기: 상단 뷰포트 폭 버튼을 눌러 고정 폭을 확인하고, 우측 경계선을 90px 이하로 끝까지 밀어 접어 보세요.',
+      en: 'Compare fixed pixel width on viewport resize, minSize/maxSize drag bounds, and snap-to-collapse when dragged past half of minSize.\nTry it: Switch viewport widths above, then drag the right divider past 90px to snap it shut.',
     },
     apiTags: ['size', 'minSize / maxSize', 'fixed: true', 'snap: true'],
     keywords: [
@@ -343,12 +343,12 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     shortTitle: 'Empty Contents Welcome Screen',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '빈 본문 Welcome 화면 — renderEmptyContents',
-      en: 'Empty Contents Welcome Screen — renderEmptyContents',
+      ko: '빈 본문 Welcome 화면 — 모든 탭을 닫았을 때의 시작 화면',
+      en: 'Empty Contents Welcome Screen — Custom Fallback When All Tabs Close',
     },
     summary: {
-      ko: 'contents 영역의 모든 탭을 닫아도 본문 영역이 무너지지 않고 커스텀 시작 화면(renderEmptyContents)을 표시합니다.\n빈 화면의 버튼에서 controller.openView()를 호출해 문서를 다시 열 수 있습니다.',
-      en: 'When all tabs in contents are closed, the document stage stays open and renders your custom renderEmptyContents screen.\nUse controller.openView() from the empty screen to reopen documents.',
+      ko: '본문(contents)의 모든 탭을 닫아도 영역이 사라지지 않고 커스텀 시작 화면(renderEmptyContents)을 표시합니다.\n직접 해보기: Close All Tabs 버튼을 눌러 빈 화면을 확인한 뒤, Reopen 버튼으로 문서를 다시 열어 보세요.',
+      en: 'Even after every tab in contents is closed, the document stage stays open and renders your custom renderEmptyContents screen.\nTry it: Click Close All Tabs to see the welcome screen, then reopen a document.',
     },
     apiTags: ['renderEmptyContents', 'emptyBehavior', 'controller.openView()'],
     keywords: ['contents', 'empty', 'welcome', '빈화면', '웰컴'],
@@ -361,12 +361,12 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     shortTitle: 'Locked & Headerless Groups',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '그룹 잠금(locked) & 헤더 숨김(showHeader: false)',
-      en: 'Locked (locked) & Headerless (showHeader: false) Groups',
+      ko: '그룹 잠금 & 헤더 숨김 — 고정 프리뷰·키오스크 영역 보호',
+      en: 'Locked & Headerless Groups — Protecting Fixed Preview Zones',
     },
     summary: {
-      ko: 'showHeader: false로 탭 바를 숨겨 키오스크/프리뷰 영역을 구성하고, locked: true로 외부 탭 드롭·분할·닫기를 차단합니다.\nsetGroupOptions() 및 toggleGroupLock()으로 런타임 전환도 가능합니다.',
-      en: 'Hide tab bars with showHeader: false for chromeless preview/kiosk zones, and block incoming drops or closes via locked: true.\nToggle both options at runtime via setGroupOptions() and toggleGroupLock().',
+      ko: 'showHeader: false로 탭 바를 숨기고, locked: true로 외부 탭 드롭·분할·닫기를 차단해 고정 프리뷰 영역을 보호합니다.\n직접 해보기: 좌측 탭을 우측 패널 위로 끌어 드롭이 차단되는지 확인하고, 토글 버튼으로 헤더와 잠금을 바꿔 보세요.',
+      en: 'Hide tab bars with showHeader: false and block incoming drops or accidental closes with locked: true.\nTry it: Drag the left tab over the right preview to see drops blocked, then toggle header and lock at runtime.',
     },
     apiTags: [
       'showHeader: false',
@@ -386,22 +386,22 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
   },
 
   // ============================================================================
-  // Track 2 · Workbench Shell & Design Customization (Steps 06–09)
+  // Track 2 · Workbench Shell (Steps 07–08)
   // ============================================================================
   {
     id: 'edgebar-sidebars',
     folderPath: 'examples/tutorial/edgebar-sidebars',
     trackId: 'track2',
-    stepBadge: 'STEP 06',
+    stepBadge: 'STEP 07',
     shortTitle: 'EdgeBar Tool Sidebars',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '외곽 툴 윈도우 바(EdgeBar) — leftTopEdgeBar · leftBottomEdgeBar · rightTopEdgeBar · bottomLeftEdgeBar',
-      en: 'Peripheral Tool Window Bars (EdgeBar) — leftTopEdgeBar, leftBottomEdgeBar, rightTopEdgeBar & bottomLeftEdgeBar',
+      ko: '외곽 사이드바(EdgeBar) — 좌·우·하단 접이식 도구 패널',
+      en: 'EdgeBar Tool Sidebars — Collapsible Left, Right & Bottom Rails',
     },
     summary: {
-      ko: "leftTopEdgeBar / leftBottomEdgeBar / rightTopEdgeBar / bottomLeftEdgeBar — 좌·우·하단 외곽 아이콘 레일(EdgeBar)에 고정할 툴 윈도우 목록을 선언하며, collapsed: true로 초기에는 레일로 접어둔 채 시작할 수 있습니다.\n우측 레일의 Inspector 아이콘을 클릭해 접혀 있던 사이드바를 펼치거나, 레일 아이콘을 드래그해 슬롯 위치를 재배치해 보세요.",
-      en: "leftTopEdgeBar / leftBottomEdgeBar / rightTopEdgeBar / bottomLeftEdgeBar — Pins tool windows to peripheral EdgeBar rails, with collapsed: true to start folded into the rail.\nClick the Inspector icon on the right rail to expand it, or drag rail icons across slots to reorganize.",
+      ko: 'IDE처럼 좌·우·하단 외곽 아이콘 레일에 도구 패널을 배치하고, collapsed: true로 접힌 상태로 시작할 수 있습니다.\n직접 해보기: 우측 레일의 Inspector 아이콘을 눌러 패널을 펼치거나, 레일 아이콘을 다른 슬롯으로 드래그해 보세요.',
+      en: 'Pin collapsible tool panels to IDE-style left, right, and bottom icon rails, optionally starting folded with collapsed: true.\nTry it: Click the Inspector icon on the right rail to expand it, or drag rail icons between slots.',
     },
     apiTags: [
       'leftTopEdgeBar',
@@ -426,16 +426,16 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     id: 'shell-bars',
     folderPath: 'examples/tutorial/shell-bars',
     trackId: 'track2',
-    stepBadge: 'STEP 07',
+    stepBadge: 'STEP 08',
     shortTitle: 'TopBar, StatusBar & Custom Slots',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '상단바(TopBar) · 상태바(StatusBar) & 우측 커스텀 액션 슬롯',
-      en: 'TopBar, StatusBar & Custom Right Action Slots',
+      ko: '상단 메뉴바(TopBar) · 하단 상태바(StatusBar) & 커스텀 슬롯',
+      en: 'TopBar Menu, StatusBar & Custom Action Slots',
     },
     summary: {
-      ko: "layoutSchema의 topBar({ logoText, title, menus, renderRight: TopBarRight })와 statusBar({ renderRight: StatusBarRight })로 상단바·상태바를 선언합니다.\ntopBar.menus에 데이터 배열만 전달하면 다단계 서브메뉴(>)를 포함한 데스크톱 메뉴바가 자동 생성되며, 우측 슬롯은 개별 컴포넌트 파일로 연결합니다.",
-      en: "Configure topBar ({ logoText, title, menus, renderRight: TopBarRight }) and statusBar ({ renderRight: StatusBarRight }) declaratively in layoutSchema.\nPass a pure data array to topBar.menus to automatically render a desktop menu bar with cascading submenus (>).",
+      ko: 'topBar.menus에 메뉴 데이터만 넘기면 다단계 드롭다운 메뉴바가 자동 생성되며, 상·하단 우측에는 커스텀 컴포넌트를 넣을 수 있습니다.\n직접 해보기: 상단 File · Edit · View 메뉴를 열어 분할·테마 전환을 실행하고, 우측 커스텀 슬롯을 확인해 보세요.',
+      en: 'Pass a plain menu array to topBar.menus to generate a desktop menu bar with submenus, and mount custom components in right-side slots.\nTry it: Open the File, Edit, and View menus to trigger workbench actions and inspect the custom right slots.',
     },
     apiTags: [
       'topBar.menus',
@@ -445,23 +445,24 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     ],
     keywords: ['topbar', 'statusbar', 'shell', 'chrome', '상단바', '상태바'],
   },
+
   // ============================================================================
-  // Track 3 · Group/Tab Extensions & Runtime Control (Steps 08–12)
+  // Track 3 · Tab & Group Interactions (Steps 09–12)
   // ============================================================================
   {
     id: 'group-header-actions',
     folderPath: 'examples/tutorial/group-header-actions',
     trackId: 'track3',
-    stepBadge: 'STEP 08',
+    stepBadge: 'STEP 09',
     shortTitle: 'Group Header Custom Actions',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '그룹 헤더 우측 커스텀 액션 슬롯 (renderGroupActions)',
-      en: 'Custom Group Header Actions Slot (renderGroupActions)',
+      ko: '그룹 헤더 커스텀 액션 버튼 — 탭 바 우측 확장',
+      en: 'Group Header Custom Action Buttons',
     },
     summary: {
-      ko: 'renderGroupActions — 각 도킹 그룹 탭 바 우측(잠금·최대화 버튼 앞)에 `+`(현재 그룹에 탭 추가), `◫`(좌우 분할) 같은 도메인 전용 액션 버튼을 프레임워크 컴포넌트로 주입합니다.',
-      en: 'renderGroupActions — Injects framework-native custom action buttons (`+` add tab, `◫` split group) into the right side of every docked group header bar.',
+      ko: 'renderGroupActions로 각 도킹 그룹 탭 바 우측에 + (새 탭 추가)나 ◫ (우측 분할) 같은 앱 전용 액션 버튼을 주입합니다.\n직접 해보기: 탭 바 오른쪽 끝의 + 버튼을 눌러 현재 그룹에 새 탭을 추가하거나, ◫ 버튼으로 그룹을 분할해 보세요.',
+      en: 'Use renderGroupActions to inject custom toolbar buttons (+ add tab, ◫ split group) on the right side of every group header.\nTry it: Click + to add a new tab in the current group, or click ◫ to split the group side by side.',
     },
     apiTags: ['renderGroupActions', 'RedDokiaGroupActionsRenderProps'],
     keywords: [
@@ -478,16 +479,16 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     id: 'tab-context-menus',
     folderPath: 'examples/tutorial/tab-context-menus',
     trackId: 'track3',
-    stepBadge: 'STEP 09',
+    stepBadge: 'STEP 10',
     shortTitle: 'Tab Right-Click Context Menus',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '탭 우클릭 커스텀 컨텍스트 메뉴 확장 (getTabContextMenuItems)',
-      en: 'Custom Tab Right-Click Context Menus (getTabContextMenuItems)',
+      ko: '탭 우클릭 커스텀 컨텍스트 메뉴 확장',
+      en: 'Custom Tab Right-Click Context Menus',
     },
     summary: {
-      ko: 'getTabContextMenuItems — 기본 탭 우클릭 컨텍스트 메뉴에 구분선·아이콘이 포함된 앱 전용 항목을 추가하고 updateView()로 탭 제목/메타데이터를 실시간 갱신합니다.',
-      en: 'getTabContextMenuItems — Appends custom domain menu items with icons and dividers to the built-in tab right-click menu and updates tab metadata via updateView().',
+      ko: 'getTabContextMenuItems로 기본 탭 우클릭 메뉴 아래에 아이콘·구분선이 있는 앱 전용 항목을 손쉽게 추가합니다.\n직접 해보기: 아무 탭 헤더나 우클릭한 뒤 맨 아래 커스텀 메뉴 항목을 눌러 탭 제목이 실시간으로 바뀌는지 확인해 보세요.',
+      en: 'Append domain-specific menu items with icons and dividers to the built-in tab right-click menu via getTabContextMenuItems.\nTry it: Right-click any tab header and click the custom item at the bottom to update the tab title live.',
     },
     apiTags: ['getTabContextMenuItems', 'updateView()'],
     keywords: [
@@ -502,16 +503,16 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     id: 'tab-states-and-bulk-close',
     folderPath: 'examples/tutorial/tab-states-and-bulk-close',
     trackId: 'track3',
-    stepBadge: 'STEP 10',
+    stepBadge: 'STEP 11',
     shortTitle: 'Pinned, Dirty (●), Badges & Bulk Close',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '고정 탭(pinned) · 미저장 도트(dirty ●) · 실시간 배지(badge) & 일괄 닫기',
-      en: 'Pinned Tabs, Dirty Dot (●), Live Badges & Bulk Close',
+      ko: '탭 상태 표시(고정 · 미저장 ● · 배지) & 안전한 일괄 닫기',
+      en: 'Tab States (Pinned, Dirty ●, Badges) & Safe Bulk Close',
     },
     summary: {
-      ko: 'pinned / dirty (●) / badge — 탭 고정, 미저장 도트(●), 실시간 카운트 배지를 런타임에 토글합니다.\ncloseSavedViews(groupId) — 일반 저장 탭만 일괄 닫으면서 고정(pinned) 탭과 미저장(dirty) 탭은 자동으로 보호합니다.',
-      en: 'pinned / dirty (●) / badge — Toggles tab pinning, unsaved dirty indicators (●), and live count badges at runtime.\ncloseSavedViews(groupId) — Bulk-closes clean tabs while automatically protecting pinned and dirty tabs.',
+      ko: '탭 고정(pinned), 미저장 점(dirty ●), 숫자 배지(badge)를 런타임에 제어하고, 저장된 탭만 안전하게 일괄 닫기할 수 있습니다.\n직접 해보기: Pin·Dirty·Badge를 토글한 뒤 Close Saved Tabs를 눌러 고정·미저장 탭이 보호되는지 확인해 보세요.',
+      en: 'Toggle pinned tabs, unsaved dirty dots (●), and live count badges at runtime, then bulk-close only clean tabs safely.\nTry it: Toggle Pin/Dirty/Badge, then click Close Saved Tabs to see pinned and dirty tabs stay protected.',
     },
     apiTags: ['pinned: true', 'dirty: true', 'badge', 'closeSavedViews()'],
     keywords: [
@@ -531,16 +532,16 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     id: 'close-guard',
     folderPath: 'examples/tutorial/close-guard',
     trackId: 'track3',
-    stepBadge: 'STEP 11',
+    stepBadge: 'STEP 12',
     shortTitle: 'Async Close Guard (Promise Modal)',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '비동기 탭 닫기 보호 모달 (onBeforeCloseView Promise 인터셉터)',
-      en: 'Async Tab Close Guard (onBeforeCloseView Promise Interceptor)',
+      ko: '비동기 탭 닫기 확인 모달 (Close Guard)',
+      en: 'Async Tab Close Confirmation Guard',
     },
     summary: {
-      ko: 'onBeforeCloseView — 탭 닫기 버튼(×)이나 휠 클릭 시 호출되며, Promise<boolean>을 반환해 닫기 진행 여부를 비동기로 결정합니다.\ndirty: true 탭을 닫으려 할 때 커스텀 확인 모달을 띄워 닫기를 취소(false)하거나 변경사항 파기 후 승인(true)할 수 있습니다.',
-      en: 'onBeforeCloseView — Intercepts tab close actions and awaits a Promise<boolean> before removing the view.\nPrompts a custom confirmation modal on dirty: true tabs to cancel (false) or confirm discard (true).',
+      ko: 'onBeforeCloseView에서 Promise<boolean>을 반환해, 저장되지 않은 탭을 닫기 직전에 커스텀 확인 모달로 가로챌 수 있습니다.\n직접 해보기: 미저장(●) 표시가 있는 탭의 닫기 버튼(×)을 눌러 확인 모달에서 취소 또는 닫기를 테스트해 보세요.',
+      en: 'Return a Promise<boolean> from onBeforeCloseView to intercept tab closes with a custom confirmation modal before removal.\nTry it: Click the close button (×) on a dirty (●) tab and test canceling or discarding changes.',
     },
     apiTags: ['onBeforeCloseView', 'Promise<boolean>'],
     keywords: [
@@ -553,23 +554,24 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       '보호',
     ],
   },
+
   // ============================================================================
-  // Track 4 · Controller & External Drag (Steps 12–13)
+  // Track 4 · Controller & External Drag (Steps 13–14)
   // ============================================================================
   {
     id: 'controller-and-dynamic-views',
     folderPath: 'examples/tutorial/controller-and-dynamic-views',
     trackId: 'track4',
-    stepBadge: 'STEP 12',
+    stepBadge: 'STEP 13',
     shortTitle: 'External Controller & Dynamic Views',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '외부 컨트롤러 제어(ref / setLayout) & 런타임 동적 파라미터 탭(openView)',
-      en: 'External Host Control (ref / setLayout) & Runtime Dynamic Views (openView)',
+      ko: '외부 컨트롤러 제어 & 동적 파라미터 탭 열기',
+      en: 'External Controller & Dynamic Parameterized Tabs',
     },
     summary: {
-      ko: 'ref / onReady — 외부 툴바에서 활성 그룹 분할(splitGroup), 사이드 패널 토글(toggleSidePanel), Zen 최대화(toggleMaximizeGroup), 레이아웃 전환(setLayout) 및 초기화(resetLayout)를 제어합니다.\nopenView(id, { templateId, params }) — 고정 ID 탭은 이미 열려 있으면 포커스하고 닫혀 있으면 다시 열며, 동적 ID로 파라미터화된 새 탭을 무한 복제합니다.',
-      en: 'ref / onReady — Drive group splitting (splitGroup), side panel toggling (toggleSidePanel), Zen maximize (toggleMaximizeGroup), layout switching (setLayout), and layout reset from an external toolbar.\nopenView(id, { templateId, params }) — Focuses an already-open fixed-ID tab or reopens it if closed, and clones parameterized runtime views on demand.',
+      ko: '도킹 영역 바깥의 툴바(ref / onReady)에서 분할·사이드바·레이아웃 전환을 제어하고, 하나의 템플릿으로 파라미터가 다른 탭을 동적 생성합니다.\n직접 해보기: 상단 툴바 버튼과 좌측 Spawner의 고정 ID 재포커스(Dragon Boss) 및 동적 복제(+ Spawn)를 비교해 보세요.',
+      en: 'Control splits, sidebars, and layout presets from an external toolbar (ref / onReady), and spawn parameterized tabs from a shared template.\nTry it: Use the top toolbar and compare fixed-ID focus (Dragon Boss) vs. dynamic cloning (+ Spawn) in the Spawner.',
     },
     apiTags: [
       'ref / onReady',
@@ -598,16 +600,16 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     id: 'external-drag-and-drop',
     folderPath: 'examples/tutorial/external-drag-and-drop',
     trackId: 'track4',
-    stepBadge: 'STEP 13',
+    stepBadge: 'STEP 14',
     shortTitle: 'External Palette Drag & OS File Drop',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '외부 위젯 팔레트 드래그(startExternalDrag) & OS 로컬 파일 드롭(onExternalNativeDrop)',
-      en: 'External Widget Palette Drag (startExternalDrag) & OS File Drop (onExternalNativeDrop)',
+      ko: '외부 위젯 팔레트 드래그 & OS 로컬 파일 드롭',
+      en: 'External Widget Palette Drag & OS File Drop',
     },
     summary: {
-      ko: 'startExternalDrag() — 도킹 영역 바깥의 툴바·팔레트 위젯 카드를 포인터로 끌어 그리드 5방향 어디든 즉시 도킹합니다.\nonExternalNativeDrop — HTML5 드래그 칩 또는 OS 파일 탐색기에서 로컬 파일을 끌어다 놓으면 실시간 도킹 프리뷰와 함께 새 탭으로 생성합니다.',
-      en: 'startExternalDrag() — Drag external toolbar or palette widget cards into any 5-zone dock target with live preview.\nonExternalNativeDrop — Drop HTML5 draggable chips or real OS files directly onto the grid to spawn tabs automatically.',
+      ko: '바깥 툴바의 위젯 카드를 포인터로 끌어 도킹(startExternalDrag)하거나, HTML5 에셋·OS 로컬 파일을 끌어다 놓아(onExternalNativeDrop) 새 탭을 만듭니다.\n직접 해보기: 상단 ⋮⋮ 위젯 버튼이나 📄 파일 칩(또는 PC 탐색기의 실제 파일)을 중앙 영역으로 끌어다 놓아 보세요.',
+      en: 'Drag external palette cards into any dock zone (startExternalDrag), or drop HTML5 chips and real OS files (onExternalNativeDrop) to open tabs.\nTry it: Drag a ⋮⋮ widget button, the 📄 asset chip, or a real file from your OS explorer onto the grid.',
     },
     apiTags: [
       'startExternalDrag()',
@@ -633,27 +635,27 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
   },
 
   // ============================================================================
-  // Track 5 · Multi-Window & View Lifecycle (Steps 14–16)
+  // Track 5 · Multi-Window & View Lifecycle (Steps 15–17)
   // ============================================================================
   {
     id: 'floating-and-state-keepalive',
     folderPath: 'examples/tutorial/floating-and-state-keepalive',
     trackId: 'track5',
-    stepBadge: 'STEP 14',
+    stepBadge: 'STEP 15',
     shortTitle: 'Floating Windows & State Keep-Alive',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '플로팅 윈도우(Tear-Off) 분리 & 이동 시 컴포넌트 상태 100% 보존',
-      en: 'Tear-Off Floating Windows & 100% Component State Preservation',
+      ko: '플로팅 윈도우 분리 & 이동 시 컴포넌트 상태 100% 보존',
+      en: 'Floating Windows & Zero-Unmount State Keep-Alive',
     },
     summary: {
-      ko: 'eagerMount: true — 비활성 백그라운드 탭도 초기 로드 즉시 마운트하여 백그라운드 루프나 스트림을 유지합니다.\nfloatView() / Alt+Drag — 탭을 8방향 리사이즈 플로팅 창으로 분리·재도킹해도 언마운트 없이 컴포넌트 상태가 100% 보존됩니다.',
-      en: 'eagerMount: true — Mounts background tabs immediately on startup without waiting for first selection.\nfloatView() / Alt+Drag — Detach tabs into 8-way resizable floating windows and re-dock them with zero unmount.',
+      ko: '탭을 8방향 리사이즈 플로팅 창으로 분리하거나 다시 도킹해도 컴포넌트가 언마운트되지 않아 입력값과 카운터가 그대로 유지됩니다.\n직접 해보기: 카운터를 올리거나 텍스트를 입력한 뒤, Alt + 드래그 또는 floatView 버튼으로 분리·재도킹해도 상태가 유지되는지 확인해 보세요.',
+      en: 'Detach tabs into resizable floating windows and redock them with zero unmount—preserving live counters, inputs, and DOM state.\nTry it: Increment the counter or type text, then Alt + Drag or click floatView to detach and redock without losing state.',
     },
     apiTags: [
       'floatView()',
+      'floatGroup()',
       'redockFloatingGroup()',
-      'eagerMount: true',
       'Zero-Unmount',
     ],
     keywords: [
@@ -670,16 +672,16 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     id: 'popout-window',
     folderPath: 'examples/tutorial/popout-window',
     trackId: 'track5',
-    stepBadge: 'STEP 15',
+    stepBadge: 'STEP 16',
     shortTitle: 'Multi-Monitor OS Pop-out Window',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '멀티 모니터 OS 브라우저 창 팝아웃 (popoutView · popoutGroup · 본체 복귀)',
-      en: 'Multi-Monitor OS Browser Pop-out (popoutView & dockBackPopoutView)',
+      ko: '멀티 모니터 OS 창 팝아웃 & 본체 복귀',
+      en: 'Multi-Monitor OS Browser Pop-out & Dock Back',
     },
     summary: {
-      ko: 'popoutView() / popoutGroup() — 단일 탭 또는 그룹 전체를 네이티브 OS 브라우저 창(window.open)으로 분리하여 서브 모니터에 배치합니다.\ndockBackPopoutView() — 테마 스타일시트와 내부 상태가 실시간 동기화되며, 언제든 본체 그리드로 복귀시킬 수 있습니다.',
-      en: 'popoutView() / popoutGroup() — Detach single tabs or entire groups into native OS browser windows (window.open) for multi-monitor workflows.\ndockBackPopoutView() — Keeps theme stylesheets and component state synchronized with instant recall.',
+      ko: '단일 탭이나 그룹 전체를 별도 OS 브라우저 창(window.open)으로 분리해 서브 모니터에 배치하고, 스타일과 상태를 동기화합니다.\n직접 해보기: Popout 버튼으로 새 브라우저 창을 띄운 뒤, 창을 닫거나 Dock Back 버튼을 눌러 본체로 복귀시켜 보세요.',
+      en: 'Detach a tab or entire group into a native OS browser window (window.open) for multi-monitor setups with live theme and state sync.\nTry it: Click Popout to open a child window, then close it or click Dock Back to return it to the grid.',
     },
     apiTags: ['popoutView()', 'popoutGroup()', 'dockBackPopoutView()'],
     keywords: [
@@ -695,16 +697,16 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     id: 'view-resize-and-visibility',
     folderPath: 'examples/tutorial/view-resize-and-visibility',
     trackId: 'track5',
-    stepBadge: 'STEP 16',
+    stepBadge: 'STEP 17',
     shortTitle: 'View Resize & Visibility Lifecycle',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '뷰 리사이즈(onViewResize · width/height) & 비활성 탭 가시성 제어(isActive / visible)',
-      en: 'View Resize (onViewResize · width/height) & Visibility Lifecycle (isActive / visible)',
+      ko: '뷰 리사이즈 대응 & 비활성 탭 자동 일시정지',
+      en: 'View Resize & Background Tab Auto-Pause',
     },
     summary: {
-      ko: 'onViewResize · width / height — 새시 드래그나 창 리사이즈 시 HiDPI <canvas>·차트·에디터 해상도를 실시간 재조정합니다.\nisActive / visible — 다른 탭으로 가려지면 requestAnimationFrame 루프를 자동 일시정지해 CPU/GPU 자원을 절약하고, 복귀 시 기존 프레임에서 즉시 재개합니다.',
-      en: 'onViewResize · width / height — Dynamically resizes HiDPI <canvas>, charts, and editors in real time as sashes or viewports move.\nisActive / visible — Automatically pauses requestAnimationFrame loops when hidden behind another tab and resumes seamlessly without unmounting.',
+      ko: '패널 크기 변화(width/height · onViewResize)에 맞춰 HiDPI 캔버스를 즉시 리사이즈하고, 다른 탭에 가려지면(isActive: false) 애니메이션 루프를 자동 정지합니다.\n직접 해보기: 가운데 경계선을 드래그해 캔버스 리사이즈를 확인하고, Notes 탭으로 전환했다 돌아와 프레임이 이어지는지 확인해 보세요.',
+      en: 'Resize HiDPI canvases immediately on width/height and onViewResize updates, and pause animation loops automatically when hidden (isActive: false).\nTry it: Drag the center divider to watch the canvas resize, then switch to the Notes tab and back to see frames resume.',
     },
     apiTags: [
       'onViewResize',
@@ -731,22 +733,22 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
   },
 
   // ============================================================================
-  // Track 6 · Persistence, Themes & i18n (Steps 17–18)
+  // Track 6 · Persistence, Themes & i18n (Steps 18–20)
   // ============================================================================
   {
     id: 'persistence',
     folderPath: 'examples/tutorial/persistence',
     trackId: 'track6',
-    stepBadge: 'STEP 17',
+    stepBadge: 'STEP 18',
     shortTitle: 'Auto-Save & JSON Snapshot Persistence',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '자동 저장(storageKey) & JSON 스냅샷 직렬화·복원(exportLayoutJson / importLayoutJson)',
-      en: 'Auto Persistence (storageKey) & JSON Snapshot Serialization',
+      ko: '레이아웃 자동 저장 & JSON 스냅샷 백업·복원',
+      en: 'Auto-Save Persistence & JSON Snapshot Export/Import',
     },
     summary: {
-      ko: 'storageKey — 레이아웃 변경 시 localStorage에 자동 저장하고 새로고침 시 복원합니다.\nexportLayoutJson() / importLayoutJson() — 동적 탭(params)과 플로팅 창까지 포함한 전체 상태를 JSON으로 직렬화·복원합니다.',
-      en: 'storageKey — Automatically persists layout changes to localStorage and restores them across reloads.\nexportLayoutJson() / importLayoutJson() — Serializes and restores full workspace snapshots including dynamic views.',
+      ko: 'storageKey로 localStorage에 레이아웃을 자동 저장하고, exportLayoutJson / importLayoutJson으로 전체 배치를 JSON 문자열로 백업·복원합니다.\n직접 해보기: 탭을 옮긴 뒤 Export JSON → Reset Layout → Import JSON 순서로 눌러 배치가 정확히 복원되는지 확인해 보세요.',
+      en: 'Auto-save layouts to localStorage via storageKey, and serialize or restore full workspace snapshots via exportLayoutJson / importLayoutJson.\nTry it: Rearrange tabs, then click Export JSON → Reset Layout → Import JSON to restore your exact layout.',
     },
     apiTags: [
       'storageKey',
@@ -774,12 +776,12 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     shortTitle: 'Themes & Brand Design Tokens',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '내장 테마 전환(setTheme) & 브랜드 디자인 토큰(customTheme)',
-      en: 'Built-in Themes (setTheme) & Brand Design Tokens (customTheme)',
+      ko: '내장 다크/라이트 테마 전환 & 브랜드 디자인 토큰',
+      en: 'Built-in Dark/Light Themes & Brand Design Tokens',
     },
     summary: {
-      ko: "setTheme('dark' | 'light') — 내장 다크·라이트 테마를 런타임에 즉시 전환합니다.\ncustomTheme — 활성 테마 위에 브랜드 액센트 색상·라운드 등 개별 CSS 디자인 토큰을 오버라이드하고 실시간 스와치를 확인합니다.",
-      en: "setTheme('dark' | 'light') — Switch built-in dark and light themes at runtime.\ncustomTheme — Override individual brand CSS design tokens on top of the active theme and inspect live swatches.",
+      ko: 'setTheme으로 다크·라이트 테마를 즉시 전환하고, customTheme으로 브랜드 액센트 색상·모서리 둥글기 등 개별 CSS 토큰을 덮어씁니다.\n직접 해보기: Dark / Light 버튼을 번갈아 눌러 우측 CSS 토큰 스와치와 전체 워크벤치 색상이 즉시 바뀌는지 확인해 보세요.',
+      en: 'Switch between built-in dark and light themes with setTheme, and override individual brand CSS tokens via customTheme.\nTry it: Toggle Dark and Light Theme buttons to watch the workbench and live CSS token swatches update immediately.',
     },
     apiTags: ['setTheme()', 'customTheme', '--rd-* tokens'],
     keywords: [
@@ -800,12 +802,12 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     shortTitle: 'Runtime i18n & Locale Strings',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '다국어 로케일 전환(setLocale) & UI 문구 오버라이드(localeStrings)',
-      en: 'Runtime Locale Switching (setLocale) & UI String Overrides (localeStrings)',
+      ko: '다국어 로케일 전환 & 개별 UI 문구 커스터마이징',
+      en: 'Runtime Locale Switching & Custom UI Strings',
     },
     summary: {
-      ko: "locale / setLocale('ko' | 'en') — 탭 컨텍스트 메뉴와 툴팁 UI 언어를 런타임에 즉시 전환합니다.\nlocaleStrings — 전체 사전을 교체하지 않고 원하는 특정 문구(예: closeTabTooltip)만 부분 오버라이드합니다.",
-      en: "locale / setLocale('ko' | 'en') — Switch tab context menu and tooltip UI languages at runtime.\nlocaleStrings — Override individual UI strings (such as closeTabTooltip) without replacing the full dictionary.",
+      ko: 'setLocale로 탭 메뉴와 툴팁 언어를 런타임에 즉시 전환하고, localeStrings로 원하는 문구만 부분 커스터마이징합니다.\n직접 해보기: 한국어(ko)와 English(en)를 전환한 뒤 탭 헤더를 우클릭하거나 닫기 버튼(×)에 마우스를 올려 툴팁을 비교해 보세요.',
+      en: 'Switch tab context menus and tooltips between Korean and English at runtime with setLocale, and customize specific labels via localeStrings.\nTry it: Switch between ko and en, then right-click a tab header or hover the close button (×) to compare labels.',
     },
     apiTags: ['locale', 'setLocale()', 'getLocale()', 'localeStrings'],
     keywords: [
