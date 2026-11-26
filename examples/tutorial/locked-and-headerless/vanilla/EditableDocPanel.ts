@@ -8,7 +8,7 @@ const EditableDocPanel: RedDokiaViewMountHandler = (
   initialProps
 ) => {
   let currentProps = initialProps;
-  let headerVisible = false;
+  let isHeaderVisible = false;
 
   container.innerHTML = `
     <div style="padding: 20px">
@@ -25,10 +25,11 @@ const EditableDocPanel: RedDokiaViewMountHandler = (
   const lockBtn = container.querySelector<HTMLButtonElement>('[data-lock]')!;
 
   headerBtn.addEventListener('click', () => {
-    headerVisible = !headerVisible;
-    headerBtn.textContent = `Toggle Right Header (${headerVisible ? 'SHOWN' : 'HIDDEN'})`;
+    const shouldShowHeader = !isHeaderVisible;
+    isHeaderVisible = shouldShowHeader;
+    headerBtn.textContent = `Toggle Right Header (${shouldShowHeader ? 'SHOWN' : 'HIDDEN'})`;
     currentProps.controller.setGroupOptions('kiosk-preview', {
-      showHeader: headerVisible,
+      showHeader: shouldShowHeader,
     });
   });
 

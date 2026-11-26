@@ -16,9 +16,9 @@
     <li>
       This panel: <strong>{Math.round(width)} × {Math.round(height)}px</strong>
     </li>
-    {#each entries as [id, v] (id)}
+    {#each entries as [viewId, viewRect] (viewId)}
       <li>
-        <code>{id}</code>: {Math.round(v.width)} × {Math.round(v.height)}px ({v.visible ? 'visible' : 'hidden'})
+        <code>{viewId}</code>: {Math.round(viewRect.width)} × {Math.round(viewRect.height)}px ({viewRect.visible ? 'visible' : 'hidden'})
       </li>
     {/each}
   </ul>

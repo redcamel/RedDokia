@@ -44,12 +44,12 @@ export default function FloatingControlPanel({
 
       <ul>
         {floatingGroups.length > 0 ? (
-          floatingGroups.map(fg => (
-            <li key={fg.id}>
-              <strong>{fg.id}</strong> · [{fg.views.join(', ')}]{' '}
+          floatingGroups.map((floatingGroup) => (
+            <li key={floatingGroup.id}>
+              <strong>{floatingGroup.id}</strong> · [{floatingGroup.views.join(', ')}]{' '}
               <button
                 type="button"
-                onClick={() => controller.redockFloatingGroup(fg.id)}
+                onClick={() => controller.redockFloatingGroup(floatingGroup.id)}
               >
                 Redock
               </button>

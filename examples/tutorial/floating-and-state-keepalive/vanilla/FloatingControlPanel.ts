@@ -30,17 +30,17 @@ const FloatingControlPanel: RedDokiaViewMountHandler = (
 
   const syncDom = (props: RedDokiaViewRenderProps) => {
     currentProps = props;
-    const fgs = props.layoutState.floatingGroups ?? [];
-    if (fgs.length === 0) {
+    const floatingGroups = props.layoutState.floatingGroups ?? [];
+    if (floatingGroups.length === 0) {
       listEl.innerHTML = `<li>No active floating windows — click a button above or <code>Alt + Drag</code> a tab</li>`;
       return;
     }
-    listEl.innerHTML = fgs
+    listEl.innerHTML = floatingGroups
       .map(
-        fg => `
+        (floatingGroup) => `
         <li>
-          <strong>${fg.id}</strong> · [${fg.views.join(', ')}]
-          <button type="button" data-redock="${fg.id}">Redock</button>
+          <strong>${floatingGroup.id}</strong> · [${floatingGroup.views.join(', ')}]
+          <button type="button" data-redock="${floatingGroup.id}">Redock</button>
         </li>
       `
       )

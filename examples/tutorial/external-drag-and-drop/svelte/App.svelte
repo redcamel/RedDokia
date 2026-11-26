@@ -8,7 +8,7 @@
   import { viewsSchema } from './viewsSchema';
 
   let dock: RedDokiaSvelteComponentInstance | undefined = $state();
-  let seq = $state(2);
+  let nextWidgetIndex = $state(2);
 </script>
 
 <div style="width: 100%; height: 100%; display: flex; flex-direction: column">
@@ -27,16 +27,16 @@
       type="button"
       style="cursor: grab"
       onpointerdown={(e) => {
-        const n = seq;
-        seq = n + 1;
+        const widgetIndex = nextWidgetIndex;
+        nextWidgetIndex = widgetIndex + 1;
         dock?.startExternalDrag(e, {
-          viewId: `widget-drag-${n}`,
+          viewId: `widget-drag-${widgetIndex}`,
           templateId: 'dropped-widget',
-          title: `Dragged Widget #${n}`,
+          title: `Dragged Widget #${widgetIndex}`,
           params: {
             source: 'startExternalDrag',
             kind: 'Chart',
-            label: `AnalyticsChart_${n}`,
+            label: `AnalyticsChart_${widgetIndex}`,
           },
         });
       }}
@@ -47,16 +47,16 @@
       type="button"
       style="cursor: grab"
       onpointerdown={(e) => {
-        const n = seq;
-        seq = n + 1;
+        const widgetIndex = nextWidgetIndex;
+        nextWidgetIndex = widgetIndex + 1;
         dock?.startExternalDrag(e, {
-          viewId: `telemetry-drag-${n}`,
+          viewId: `telemetry-drag-${widgetIndex}`,
           templateId: 'dropped-widget',
-          title: `Telemetry #${n}`,
+          title: `Telemetry #${widgetIndex}`,
           params: {
             source: 'startExternalDrag',
             kind: 'Telemetry',
-            label: `NodeMetrics_${n}`,
+            label: `NodeMetrics_${widgetIndex}`,
           },
         });
       }}
@@ -85,11 +85,11 @@
       views={viewsSchema}
       layout={layoutSchema}
       onExternalNativeDrop={({ files, dataTransfer }) => {
-        const n = seq;
-        seq = n + 1;
+        const widgetIndex = nextWidgetIndex;
+        nextWidgetIndex = widgetIndex + 1;
         if (files.length > 0) {
-          return files.map((file, idx) => ({
-            viewId: `native-file-${n}-${idx}`,
+          return files.map((file, fileIdx) => ({
+            viewId: `native-file-${widgetIndex}-${fileIdx}`,
             templateId: 'dropped-widget',
             title: file.name,
             params: {
@@ -100,11 +100,12 @@
             },
           }));
         }
-        const label = dataTransfer?.getData('text/plain') || `NativeAsset_${n}`;
+        const label =
+          dataTransfer?.getData('text/plain') || `NativeAsset_${widgetIndex}`;
         return {
-          viewId: `native-asset-${n}`,
+          viewId: `native-asset-${widgetIndex}`,
           templateId: 'dropped-widget',
-          title: `${label} #${n}`,
+          title: `${label} #${widgetIndex}`,
           params: {
             source: 'HTML5 Drag & Drop',
             kind: 'Asset',

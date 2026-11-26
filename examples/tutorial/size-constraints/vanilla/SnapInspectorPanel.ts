@@ -17,10 +17,10 @@ const SnapInspectorPanel: RedDokiaViewMountHandler = (
     </div>
   `;
 
-  const wEl = container.querySelector<HTMLElement>('[data-w]')!;
+  const widthEl = container.querySelector<HTMLElement>('[data-w]')!;
 
   const syncDom = (props: RedDokiaViewRenderProps) => {
-    wEl.textContent = `${Math.round(props.width)}px`;
+    widthEl.textContent = `${Math.round(props.width)}px`;
   };
 
   syncDom(initialProps);

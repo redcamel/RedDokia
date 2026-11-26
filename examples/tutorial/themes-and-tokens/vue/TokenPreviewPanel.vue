@@ -14,8 +14,8 @@ const TOKENS = [
     <h3>Live CSS Design Tokens</h3>
     <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px">
       <div
-        v-for="t in TOKENS"
-        :key="t.name"
+        v-for="token in TOKENS"
+        :key="token.name"
         style="padding: 10px; border-radius: 8px; border: 1px solid var(--rd-border); background: var(--rd-panel-bg)"
       >
         <div
@@ -23,12 +23,12 @@ const TOKENS = [
             height: '28px',
             borderRadius: '5px',
             marginBottom: '8px',
-            background: `var(${t.name})`,
+            background: `var(${token.name})`,
             border: '1px solid var(--rd-border)',
           }"
         />
-        <div style="font-size: 12px; font-weight: 600">{{ t.label }}</div>
-        <code style="font-size: 11px; opacity: 0.8">{{ t.name }}</code>
+        <div style="font-size: 12px; font-weight: 600">{{ token.label }}</div>
+        <code style="font-size: 11px; opacity: 0.8">{{ token.name }}</code>
       </div>
     </div>
   </div>

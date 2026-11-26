@@ -9,7 +9,7 @@ export default function SpawnerPanel({
   controller,
   layoutState,
 }: RedDokiaViewRenderProps) {
-  const [seq, setSeq] = useState(2);
+  const [nextEntityIndex, setNextEntityIndex] = useState(2);
   const runtimeCount = Object.keys(layoutState.runtimeViews ?? {}).length;
 
   const openOrFocusDragon = () => {
@@ -23,13 +23,16 @@ export default function SpawnerPanel({
   };
 
   const spawnCustomEntity = () => {
-    const n = seq;
-    setSeq(n + 1);
-    controller.openView(`entity-custom-${n}`, {
+    const entityIndex = nextEntityIndex;
+    setNextEntityIndex(entityIndex + 1);
+    controller.openView(`entity-custom-${entityIndex}`, {
       templateId: 'entity-template',
       targetGroupId: 'contents',
-      title: `Entity Detail #${n}`,
-      params: { entityName: `ScoutDrone_${n}`, hp: 80 + n * 25 },
+      title: `Entity Detail #${entityIndex}`,
+      params: {
+        entityName: `ScoutDrone_${entityIndex}`,
+        hp: 80 + entityIndex * 25,
+      },
     });
   };
 

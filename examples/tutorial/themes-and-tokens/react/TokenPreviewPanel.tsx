@@ -12,9 +12,9 @@ export default function TokenPreviewPanel() {
     <div style={{ padding: 20 }}>
       <h3>Live CSS Design Tokens</h3>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: 10 }}>
-        {TOKENS.map((t) => (
+        {TOKENS.map((token) => (
           <div
-            key={t.name}
+            key={token.name}
             style={{
               padding: 10,
               borderRadius: 8,
@@ -27,12 +27,12 @@ export default function TokenPreviewPanel() {
                 height: 28,
                 borderRadius: 5,
                 marginBottom: 8,
-                background: `var(${t.name})`,
+                background: `var(${token.name})`,
                 border: '1px solid var(--rd-border)',
               }}
             />
-            <div style={{ fontSize: 12, fontWeight: 600 }}>{t.label}</div>
-            <code style={{ fontSize: 11, opacity: 0.8 }}>{t.name}</code>
+            <div style={{ fontSize: 12, fontWeight: 600 }}>{token.label}</div>
+            <code style={{ fontSize: 11, opacity: 0.8 }}>{token.name}</code>
           </div>
         ))}
       </div>

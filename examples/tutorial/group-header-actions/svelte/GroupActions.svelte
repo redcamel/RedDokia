@@ -3,16 +3,16 @@
 
   let { groupId, activeViewId, views, controller }: RedDokiaGroupActionsRenderProps =
     $props();
-  let noteSeq = 1;
+  let nextNoteIndex = 1;
 
   function handleAddTab() {
     const templateId = activeViewId || views[0];
     if (!templateId) return;
-    const n = noteSeq++;
-    controller.openView(`quick-note-${n}`, {
+    const noteIndex = nextNoteIndex++;
+    controller.openView(`quick-note-${noteIndex}`, {
       templateId,
       targetGroupId: groupId,
-      title: `Quick Note #${n}`,
+      title: `Quick Note #${noteIndex}`,
     });
   }
 

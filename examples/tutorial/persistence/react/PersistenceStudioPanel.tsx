@@ -24,8 +24,10 @@ export default function PersistenceStudioPanel({
       setStatus('Click "Export JSON" first to capture a snapshot.');
       return;
     }
-    const ok = controller.importLayoutJson(jsonText);
-    setStatus(ok ? 'Restored snapshot via importLayoutJson()!' : 'Invalid JSON.');
+    const isRestored = controller.importLayoutJson(jsonText);
+    setStatus(
+      isRestored ? 'Restored snapshot via importLayoutJson()!' : 'Invalid JSON.'
+    );
   };
 
   return (

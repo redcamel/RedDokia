@@ -41,12 +41,14 @@ const StatefulCounterPanel: RedDokiaViewMountHandler = (
 
   const syncDom = (props: RedDokiaViewRenderProps) => {
     currentProps = props;
-    const fg = (props.layoutState.floatingGroups ?? []).find(g =>
-      g.views.includes(props.viewId)
+    const floatingGroup = (props.layoutState.floatingGroups ?? []).find(
+      (group) => group.views.includes(props.viewId)
     );
     countEl.textContent = String(count);
-    groupEl.textContent = fg ? `${fg.id} (Floating)` : (props.groupId ?? '');
-    floatBtn.textContent = fg
+    groupEl.textContent = floatingGroup
+      ? `${floatingGroup.id} (Floating)`
+      : (props.groupId ?? '');
+    floatBtn.textContent = floatingGroup
       ? 'Re-Dock to Grid (redockFloatingGroup)'
       : 'Float This Tab (floatView)';
   };
@@ -59,11 +61,11 @@ const StatefulCounterPanel: RedDokiaViewMountHandler = (
   });
 
   floatBtn.addEventListener('click', () => {
-    const fg = (currentProps.layoutState.floatingGroups ?? []).find(g =>
-      g.views.includes(currentProps.viewId)
+    const floatingGroup = (currentProps.layoutState.floatingGroups ?? []).find(
+      (group) => group.views.includes(currentProps.viewId)
     );
-    if (fg) {
-      currentProps.controller.redockFloatingGroup(fg.id);
+    if (floatingGroup) {
+      currentProps.controller.redockFloatingGroup(floatingGroup.id);
     } else {
       currentProps.controller.floatView(currentProps.viewId, {
         left: 60,

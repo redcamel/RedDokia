@@ -8,16 +8,16 @@
   import { viewsSchema } from './viewsSchema';
 
   let dock: RedDokiaSvelteComponentInstance | undefined = $state();
-  let extSeq = $state(2);
+  let nextTabIndex = $state(2);
 
   function spawnFromToolbar() {
-    const n = extSeq;
-    extSeq = n + 1;
-    dock?.openView(`entity-ext-${n}`, {
+    const tabIndex = nextTabIndex;
+    nextTabIndex = tabIndex + 1;
+    dock?.openView(`entity-ext-${tabIndex}`, {
       templateId: 'entity-template',
       targetGroupId: 'contents',
-      title: `Entity Detail #${n} (Toolbar)`,
-      params: { entityName: `TurretUnit_${n}`, hp: 100 + n * 50 },
+      title: `Entity Detail #${tabIndex} (Toolbar)`,
+      params: { entityName: `TurretUnit_${tabIndex}`, hp: 100 + tabIndex * 50 },
     });
   }
 </script>

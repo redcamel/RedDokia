@@ -22,8 +22,8 @@ const ResizeLogPanel: RedDokiaViewMountHandler = (container, initialProps) => {
     const entries = Object.entries(props.geometry.viewRects);
     let html = `<li>This panel: <strong>${Math.round(props.width)} × ${Math.round(props.height)}px</strong></li>`;
     for (let i = 0; i < entries.length; i++) {
-      const [id, v] = entries[i];
-      html += `<li><code>${id}</code>: ${Math.round(v.width)} × ${Math.round(v.height)}px (${v.visible ? 'visible' : 'hidden'})</li>`;
+      const [viewId, viewRect] = entries[i];
+      html += `<li><code>${viewId}</code>: ${Math.round(viewRect.width)} × ${Math.round(viewRect.height)}px (${viewRect.visible ? 'visible' : 'hidden'})</li>`;
     }
     listEl.innerHTML = html;
   };

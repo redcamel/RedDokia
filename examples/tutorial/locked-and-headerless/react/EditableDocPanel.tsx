@@ -4,12 +4,12 @@ import type { RedDokiaViewRenderProps } from 'reddokia';
 export default function EditableDocPanel({
   controller,
 }: RedDokiaViewRenderProps) {
-  const [headerVisible, setHeaderVisible] = useState(false);
+  const [isHeaderVisible, setIsHeaderVisible] = useState(false);
 
   const toggleHeader = () => {
-    const next = !headerVisible;
-    setHeaderVisible(next);
-    controller.setGroupOptions('kiosk-preview', { showHeader: next });
+    const shouldShowHeader = !isHeaderVisible;
+    setIsHeaderVisible(shouldShowHeader);
+    controller.setGroupOptions('kiosk-preview', { showHeader: shouldShowHeader });
   };
 
   return (
@@ -21,7 +21,7 @@ export default function EditableDocPanel({
       </p>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <button type="button" onClick={toggleHeader}>
-          Toggle Right Header ({headerVisible ? 'SHOWN' : 'HIDDEN'})
+          Toggle Right Header ({isHeaderVisible ? 'SHOWN' : 'HIDDEN'})
         </button>
         <button
           type="button"

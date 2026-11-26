@@ -9,7 +9,7 @@ import type {
  */
 const SpawnerPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   let currentProps = initialProps;
-  let seq = 2;
+  let nextEntityIndex = 2;
 
   container.innerHTML = `
     <div style="padding: 20px">
@@ -36,7 +36,7 @@ const SpawnerPanel: RedDokiaViewMountHandler = (container, initialProps) => {
 
   const syncDom = (props: RedDokiaViewRenderProps) => {
     currentProps = props;
-    spawnBtn.textContent = `+ Spawn Entity Detail #${seq}`;
+    spawnBtn.textContent = `+ Spawn Entity Detail #${nextEntityIndex}`;
     countEl.textContent = String(Object.keys(props.layoutState.runtimeViews ?? {}).length);
   };
 
@@ -59,12 +59,15 @@ const SpawnerPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   });
 
   spawnBtn.addEventListener('click', () => {
-    const n = seq++;
-    currentProps.controller.openView(`entity-custom-${n}`, {
+    const entityIndex = nextEntityIndex++;
+    currentProps.controller.openView(`entity-custom-${entityIndex}`, {
       templateId: 'entity-template',
       targetGroupId: 'contents',
-      title: `Entity Detail #${n}`,
-      params: { entityName: `ScoutDrone_${n}`, hp: 80 + n * 25 },
+      title: `Entity Detail #${entityIndex}`,
+      params: {
+        entityName: `ScoutDrone_${entityIndex}`,
+        hp: 80 + entityIndex * 25,
+      },
     });
     syncDom(currentProps);
   });

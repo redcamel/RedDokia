@@ -2,16 +2,16 @@
 import type { RedDokiaGroupActionsRenderProps } from 'reddokia';
 
 const props = defineProps<RedDokiaGroupActionsRenderProps>();
-let noteSeq = 1;
+let nextNoteIndex = 1;
 
 function handleAddTab() {
   const templateId = props.activeViewId || props.views[0];
   if (!templateId) return;
-  const n = noteSeq++;
-  props.controller.openView(`quick-note-${n}`, {
+  const noteIndex = nextNoteIndex++;
+  props.controller.openView(`quick-note-${noteIndex}`, {
     templateId,
     targetGroupId: props.groupId,
-    title: `Quick Note #${n}`,
+    title: `Quick Note #${noteIndex}`,
   });
 }
 

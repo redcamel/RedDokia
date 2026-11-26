@@ -9,16 +9,16 @@ import { viewsSchema } from './viewsSchema';
  */
 export default function App() {
   const dockRef = useRef<RedDokiaController>(null);
-  const [extSeq, setExtSeq] = useState(2);
+  const [nextTabIndex, setNextTabIndex] = useState(2);
 
   const spawnFromToolbar = () => {
-    const n = extSeq;
-    setExtSeq(n + 1);
-    dockRef.current?.openView(`entity-ext-${n}`, {
+    const tabIndex = nextTabIndex;
+    setNextTabIndex(tabIndex + 1);
+    dockRef.current?.openView(`entity-ext-${tabIndex}`, {
       templateId: 'entity-template',
       targetGroupId: 'contents',
-      title: `Entity Detail #${n} (Toolbar)`,
-      params: { entityName: `TurretUnit_${n}`, hp: 100 + n * 50 },
+      title: `Entity Detail #${tabIndex} (Toolbar)`,
+      params: { entityName: `TurretUnit_${tabIndex}`, hp: 100 + tabIndex * 50 },
     });
   };
 

@@ -19,9 +19,9 @@ const entries = computed(() => Object.entries(props.geometry.viewRects));
         This panel:
         <strong>{{ Math.round(width) }} × {{ Math.round(height) }}px</strong>
       </li>
-      <li v-for="[id, v] in entries" :key="id">
-        <code>{{ id }}</code>: {{ Math.round(v.width) }} ×
-        {{ Math.round(v.height) }}px ({{ v.visible ? 'visible' : 'hidden' }})
+      <li v-for="[viewId, viewRect] in entries" :key="viewId">
+        <code>{{ viewId }}</code>: {{ Math.round(viewRect.width) }} ×
+        {{ Math.round(viewRect.height) }}px ({{ viewRect.visible ? 'visible' : 'hidden' }})
       </li>
     </ul>
   </div>

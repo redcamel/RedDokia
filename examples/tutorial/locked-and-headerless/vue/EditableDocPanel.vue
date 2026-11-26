@@ -3,12 +3,13 @@ import { ref } from 'vue';
 import type { RedDokiaViewRenderProps } from 'reddokia';
 
 const props = defineProps<RedDokiaViewRenderProps>();
-const headerVisible = ref(false);
+const isHeaderVisible = ref(false);
 
 function toggleHeader() {
-  headerVisible.value = !headerVisible.value;
+  const shouldShowHeader = !isHeaderVisible.value;
+  isHeaderVisible.value = shouldShowHeader;
   props.controller.setGroupOptions('kiosk-preview', {
-    showHeader: headerVisible.value,
+    showHeader: shouldShowHeader,
   });
 }
 </script>
@@ -22,7 +23,7 @@ function toggleHeader() {
     </p>
     <div style="display: flex; gap: 8px; flex-wrap: wrap">
       <button type="button" @click="toggleHeader">
-        Toggle Right Header ({{ headerVisible ? 'SHOWN' : 'HIDDEN' }})
+        Toggle Right Header ({{ isHeaderVisible ? 'SHOWN' : 'HIDDEN' }})
       </button>
       <button
         type="button"

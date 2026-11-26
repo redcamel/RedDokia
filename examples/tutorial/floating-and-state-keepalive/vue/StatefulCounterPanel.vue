@@ -7,8 +7,8 @@ const count = ref(1);
 const note = ref('Draft shader parameters...');
 
 const floatingGroup = computed(() =>
-  (props.layoutState.floatingGroups ?? []).find(fg =>
-    fg.views.includes(props.viewId)
+  (props.layoutState.floatingGroups ?? []).find((group) =>
+    group.views.includes(props.viewId)
   )
 );
 </script>

@@ -9,7 +9,7 @@ import { layoutSchema } from '../layoutSchema';
 import { viewsSchema } from './viewsSchema';
 
 const dockRef = ref<RedDokiaVueExpose | null>(null);
-const seq = ref(2);
+const nextWidgetIndex = ref(2);
 </script>
 
 <template>
@@ -30,15 +30,15 @@ const seq = ref(2);
         style="cursor: grab"
         @pointerdown="
           (e) => {
-            const n = seq++;
+            const widgetIndex = nextWidgetIndex++;
             dockRef?.startExternalDrag(e, {
-              viewId: `widget-drag-${n}`,
+              viewId: `widget-drag-${widgetIndex}`,
               templateId: 'dropped-widget',
-              title: `Dragged Widget #${n}`,
+              title: `Dragged Widget #${widgetIndex}`,
               params: {
                 source: 'startExternalDrag',
                 kind: 'Chart',
-                label: `AnalyticsChart_${n}`,
+                label: `AnalyticsChart_${widgetIndex}`,
               },
             });
           }
@@ -51,15 +51,15 @@ const seq = ref(2);
         style="cursor: grab"
         @pointerdown="
           (e) => {
-            const n = seq++;
+            const widgetIndex = nextWidgetIndex++;
             dockRef?.startExternalDrag(e, {
-              viewId: `telemetry-drag-${n}`,
+              viewId: `telemetry-drag-${widgetIndex}`,
               templateId: 'dropped-widget',
-              title: `Telemetry #${n}`,
+              title: `Telemetry #${widgetIndex}`,
               params: {
                 source: 'startExternalDrag',
                 kind: 'Telemetry',
-                label: `NodeMetrics_${n}`,
+                label: `NodeMetrics_${widgetIndex}`,
               },
             });
           }
@@ -90,10 +90,10 @@ const seq = ref(2);
         :layout="layoutSchema"
         :on-external-native-drop="
           ({ files, dataTransfer }) => {
-            const n = seq++;
+            const widgetIndex = nextWidgetIndex++;
             if (files.length > 0) {
-              return files.map((file, idx) => ({
-                viewId: `native-file-${n}-${idx}`,
+              return files.map((file, fileIdx) => ({
+                viewId: `native-file-${widgetIndex}-${fileIdx}`,
                 templateId: 'dropped-widget',
                 title: file.name,
                 params: {
@@ -104,11 +104,11 @@ const seq = ref(2);
                 },
               }));
             }
-            const label = dataTransfer?.getData('text/plain') || `NativeAsset_${n}`;
+            const label = dataTransfer?.getData('text/plain') || `NativeAsset_${widgetIndex}`;
             return {
-              viewId: `native-asset-${n}`,
+              viewId: `native-asset-${widgetIndex}`,
               templateId: 'dropped-widget',
-              title: `${label} #${n}`,
+              title: `${label} #${widgetIndex}`,
               params: {
                 source: 'HTML5 Drag & Drop',
                 kind: 'Asset',

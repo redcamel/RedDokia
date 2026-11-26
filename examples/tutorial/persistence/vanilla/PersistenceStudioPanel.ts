@@ -53,13 +53,13 @@ const PersistenceStudioPanel: RedDokiaViewMountHandler = (
   });
 
   importBtn.addEventListener('click', () => {
-    const raw = textareaEl.value.trim();
-    if (!raw) {
+    const snapshotJson = textareaEl.value.trim();
+    if (!snapshotJson) {
       statusEl.textContent = 'Click "Export JSON" first to capture a snapshot.';
       return;
     }
-    const ok = currentProps.controller.importLayoutJson(raw);
-    statusEl.textContent = ok
+    const isRestored = currentProps.controller.importLayoutJson(snapshotJson);
+    statusEl.textContent = isRestored
       ? 'Restored snapshot via importLayoutJson()!'
       : 'Invalid JSON.';
   });

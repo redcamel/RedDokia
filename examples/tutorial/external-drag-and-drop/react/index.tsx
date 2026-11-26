@@ -9,7 +9,7 @@ import { viewsSchema } from './viewsSchema';
  */
 export default function App() {
   const dockRef = useRef<RedDokiaController>(null);
-  const [seq, setSeq] = useState(2);
+  const [nextWidgetIndex, setNextWidgetIndex] = useState(2);
 
   return (
     <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column' }}>
@@ -28,16 +28,16 @@ export default function App() {
           type="button"
           style={{ cursor: 'grab' }}
           onPointerDown={(e) => {
-            const n = seq;
-            setSeq(n + 1);
+            const widgetIndex = nextWidgetIndex;
+            setNextWidgetIndex(widgetIndex + 1);
             dockRef.current?.startExternalDrag(e, {
-              viewId: `widget-drag-${n}`,
+              viewId: `widget-drag-${widgetIndex}`,
               templateId: 'dropped-widget',
-              title: `Dragged Widget #${n}`,
+              title: `Dragged Widget #${widgetIndex}`,
               params: {
                 source: 'startExternalDrag',
                 kind: 'Chart',
-                label: `AnalyticsChart_${n}`,
+                label: `AnalyticsChart_${widgetIndex}`,
               },
             });
           }}
@@ -48,16 +48,16 @@ export default function App() {
           type="button"
           style={{ cursor: 'grab' }}
           onPointerDown={(e) => {
-            const n = seq;
-            setSeq(n + 1);
+            const widgetIndex = nextWidgetIndex;
+            setNextWidgetIndex(widgetIndex + 1);
             dockRef.current?.startExternalDrag(e, {
-              viewId: `telemetry-drag-${n}`,
+              viewId: `telemetry-drag-${widgetIndex}`,
               templateId: 'dropped-widget',
-              title: `Telemetry #${n}`,
+              title: `Telemetry #${widgetIndex}`,
               params: {
                 source: 'startExternalDrag',
                 kind: 'Telemetry',
-                label: `NodeMetrics_${n}`,
+                label: `NodeMetrics_${widgetIndex}`,
               },
             });
           }}
@@ -88,11 +88,11 @@ export default function App() {
           views={viewsSchema}
           layout={layoutSchema}
           onExternalNativeDrop={({ files, dataTransfer }) => {
-            const n = seq;
-            setSeq(n + 1);
+            const widgetIndex = nextWidgetIndex;
+            setNextWidgetIndex(widgetIndex + 1);
             if (files.length > 0) {
-              return files.map((file, idx) => ({
-                viewId: `native-file-${n}-${idx}`,
+              return files.map((file, fileIdx) => ({
+                viewId: `native-file-${widgetIndex}-${fileIdx}`,
                 templateId: 'dropped-widget',
                 title: file.name,
                 params: {
@@ -103,11 +103,12 @@ export default function App() {
                 },
               }));
             }
-            const label = dataTransfer?.getData('text/plain') || `NativeAsset_${n}`;
+            const label =
+              dataTransfer?.getData('text/plain') || `NativeAsset_${widgetIndex}`;
             return {
-              viewId: `native-asset-${n}`,
+              viewId: `native-asset-${widgetIndex}`,
               templateId: 'dropped-widget',
-              title: `${label} #${n}`,
+              title: `${label} #${widgetIndex}`,
               params: {
                 source: 'HTML5 Drag & Drop',
                 kind: 'Asset',

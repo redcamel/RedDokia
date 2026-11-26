@@ -9,15 +9,15 @@ import { focusLayoutSchema, layoutSchema } from '../layoutSchema';
 import { viewsSchema } from './viewsSchema';
 
 const dockRef = ref<RedDokiaVueExpose | null>(null);
-const extSeq = ref(2);
+const nextTabIndex = ref(2);
 
 function spawnFromToolbar() {
-  const n = extSeq.value++;
-  dockRef.value?.openView(`entity-ext-${n}`, {
+  const tabIndex = nextTabIndex.value++;
+  dockRef.value?.openView(`entity-ext-${tabIndex}`, {
     templateId: 'entity-template',
     targetGroupId: 'contents',
-    title: `Entity Detail #${n} (Toolbar)`,
-    params: { entityName: `TurretUnit_${n}`, hp: 100 + n * 50 },
+    title: `Entity Detail #${tabIndex} (Toolbar)`,
+    params: { entityName: `TurretUnit_${tabIndex}`, hp: 100 + tabIndex * 50 },
   });
 }
 </script>

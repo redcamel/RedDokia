@@ -125,7 +125,7 @@ export function createStandardStepStageHost(
       title: string;
       resolve: (allow: boolean) => void;
     } | null>(null);
-    const [extSeq, setExtSeq] = useState(2);
+    const [nextItemIndex, setNextItemIndex] = useState(2);
     const [simWidth, setSimWidth] = useState<number | null>(null);
     const lastResizeElRef = useRef<HTMLElement | null>(null);
 
@@ -533,13 +533,16 @@ export function createStandardStepStageHost(
               type="button"
               className="pg-btn-primary"
               onClick={() => {
-                const n = extSeq;
-                setExtSeq(n + 1);
-                controllerRef.current?.openView(`entity-ext-${n}`, {
+                const itemIndex = nextItemIndex;
+                setNextItemIndex(itemIndex + 1);
+                controllerRef.current?.openView(`entity-ext-${itemIndex}`, {
                   templateId: 'entity-template',
                   targetGroupId: 'contents',
-                  title: `Entity Detail #${n} (Toolbar)`,
-                  params: { entityName: `TurretUnit_${n}`, hp: 100 + n * 50 },
+                  title: `Entity Detail #${itemIndex} (Toolbar)`,
+                  params: {
+                    entityName: `TurretUnit_${itemIndex}`,
+                    hp: 100 + itemIndex * 50,
+                  },
                 });
               }}
             >
@@ -580,16 +583,16 @@ export function createStandardStepStageHost(
               data-testid="external-drag-widget-chip"
               style={{ cursor: 'grab' }}
               onPointerDown={(e) => {
-                const n = extSeq;
-                setExtSeq(n + 1);
+                const itemIndex = nextItemIndex;
+                setNextItemIndex(itemIndex + 1);
                 controllerRef.current?.startExternalDrag(e, {
-                  viewId: `widget-drag-${n}`,
+                  viewId: `widget-drag-${itemIndex}`,
                   templateId: 'dropped-widget',
-                  title: `Dragged Widget #${n}`,
+                  title: `Dragged Widget #${itemIndex}`,
                   params: {
                     source: 'startExternalDrag',
                     kind: 'Chart',
-                    label: `AnalyticsChart_${n}`,
+                    label: `AnalyticsChart_${itemIndex}`,
                   },
                 });
               }}
@@ -600,16 +603,16 @@ export function createStandardStepStageHost(
               type="button"
               style={{ cursor: 'grab' }}
               onPointerDown={(e) => {
-                const n = extSeq;
-                setExtSeq(n + 1);
+                const itemIndex = nextItemIndex;
+                setNextItemIndex(itemIndex + 1);
                 controllerRef.current?.startExternalDrag(e, {
-                  viewId: `telemetry-drag-${n}`,
+                  viewId: `telemetry-drag-${itemIndex}`,
                   templateId: 'dropped-widget',
-                  title: `Telemetry #${n}`,
+                  title: `Telemetry #${itemIndex}`,
                   params: {
                     source: 'startExternalDrag',
                     kind: 'Telemetry',
-                    label: `NodeMetrics_${n}`,
+                    label: `NodeMetrics_${itemIndex}`,
                   },
                 });
               }}

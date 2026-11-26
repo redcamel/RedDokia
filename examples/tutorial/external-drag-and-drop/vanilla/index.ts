@@ -3,7 +3,7 @@ import { layoutSchema } from '../layoutSchema';
 import { viewsSchema } from './viewsSchema';
 
 const container = document.getElementById('app')!;
-let seq = 2;
+let nextWidgetIndex = 2;
 
 /**
  * [EN] Wires external palette pointer drags (`startExternalDrag`) and HTML5 / OS native file drops (`onExternalNativeDrop`) in Vanilla JS.
@@ -13,10 +13,10 @@ export const dock = new RedDokia(container, {
   views: viewsSchema,
   layout: layoutSchema,
   onExternalNativeDrop({ files, dataTransfer }) {
-    const n = seq++;
+    const widgetIndex = nextWidgetIndex++;
     if (files.length > 0) {
-      return files.map((file, idx) => ({
-        viewId: `native-file-${n}-${idx}`,
+      return files.map((file, fileIdx) => ({
+        viewId: `native-file-${widgetIndex}-${fileIdx}`,
         templateId: 'dropped-widget',
         title: file.name,
         params: {
@@ -27,11 +27,12 @@ export const dock = new RedDokia(container, {
         },
       }));
     }
-    const label = dataTransfer?.getData('text/plain') || `NativeAsset_${n}`;
+    const label =
+      dataTransfer?.getData('text/plain') || `NativeAsset_${widgetIndex}`;
     return {
-      viewId: `native-asset-${n}`,
+      viewId: `native-asset-${widgetIndex}`,
       templateId: 'dropped-widget',
-      title: `${label} #${n}`,
+      title: `${label} #${widgetIndex}`,
       params: {
         source: 'HTML5 Drag & Drop',
         kind: 'Asset',
@@ -43,11 +44,11 @@ export const dock = new RedDokia(container, {
 
 // Example external palette drag binding:
 // chartChip.addEventListener('pointerdown', (e) => {
-//   const n = seq++;
+//   const widgetIndex = nextWidgetIndex++;
 //   dock.startExternalDrag(e, {
-//     viewId: `widget-drag-${n}`,
+//     viewId: `widget-drag-${widgetIndex}`,
 //     templateId: 'dropped-widget',
-//     title: `Dragged Widget #${n}`,
-//     params: { source: 'startExternalDrag', kind: 'Chart', label: `AnalyticsChart_${n}` },
+//     title: `Dragged Widget #${widgetIndex}`,
+//     params: { source: 'startExternalDrag', kind: 'Chart', label: `AnalyticsChart_${widgetIndex}` },
 //   });
 // });

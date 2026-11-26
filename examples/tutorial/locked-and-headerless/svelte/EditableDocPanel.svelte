@@ -2,11 +2,12 @@
   import type { RedDokiaViewRenderProps } from 'reddokia';
 
   let { controller }: RedDokiaViewRenderProps = $props();
-  let headerVisible = $state(false);
+  let isHeaderVisible = $state(false);
 
   function toggleHeader() {
-    headerVisible = !headerVisible;
-    controller.setGroupOptions('kiosk-preview', { showHeader: headerVisible });
+    const shouldShowHeader = !isHeaderVisible;
+    isHeaderVisible = shouldShowHeader;
+    controller.setGroupOptions('kiosk-preview', { showHeader: shouldShowHeader });
   }
 </script>
 
@@ -18,7 +19,7 @@
   </p>
   <div style="display: flex; gap: 8px; flex-wrap: wrap">
     <button type="button" onclick={toggleHeader}>
-      Toggle Right Header ({headerVisible ? 'SHOWN' : 'HIDDEN'})
+      Toggle Right Header ({isHeaderVisible ? 'SHOWN' : 'HIDDEN'})
     </button>
     <button
       type="button"

@@ -14,8 +14,8 @@ export default function StatefulCounterPanel({
   const [count, setCount] = useState(1);
   const [note, setNote] = useState('Draft shader parameters...');
 
-  const floatingGroup = (layoutState.floatingGroups ?? []).find(fg =>
-    fg.views.includes(viewId)
+  const floatingGroup = (layoutState.floatingGroups ?? []).find((group) =>
+    group.views.includes(viewId)
   );
 
   return (

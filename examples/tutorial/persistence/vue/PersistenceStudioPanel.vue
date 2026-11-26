@@ -17,8 +17,8 @@ function handleImport() {
     status.value = 'Click "Export JSON" first to capture a snapshot.';
     return;
   }
-  const ok = props.controller.importLayoutJson(jsonText.value);
-  status.value = ok
+  const isRestored = props.controller.importLayoutJson(jsonText.value);
+  status.value = isRestored
     ? 'Restored snapshot via importLayoutJson()!'
     : 'Invalid JSON.';
 }

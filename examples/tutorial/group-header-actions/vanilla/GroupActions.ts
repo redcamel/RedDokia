@@ -1,6 +1,6 @@
 import type { RedDokiaGroupActionsRenderProps } from 'reddokia';
 
-let noteSeq = 1;
+let nextNoteIndex = 1;
 
 /**
  * [EN] Pure DOM group header actions slot handler (`renderGroupActions`).
@@ -21,11 +21,11 @@ export default function GroupActions(
   addBtn.addEventListener('click', () => {
     const templateId = current.activeViewId || current.views[0];
     if (!templateId) return;
-    const n = noteSeq++;
-    current.controller.openView(`quick-note-${n}`, {
+    const noteIndex = nextNoteIndex++;
+    current.controller.openView(`quick-note-${noteIndex}`, {
       templateId,
       targetGroupId: current.groupId,
-      title: `Quick Note #${n}`,
+      title: `Quick Note #${noteIndex}`,
     });
   });
 

@@ -17,14 +17,14 @@ const LiveCanvasPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   `;
 
   const stateEl = container.querySelector<HTMLElement>('[data-state]')!;
-  const vpEl = container.querySelector<HTMLElement>('[data-vp]')!;
-  const csEl = container.querySelector<HTMLElement>('[data-cs]')!;
+  const viewportSizeEl = container.querySelector<HTMLElement>('[data-vp]')!;
+  const canvasSizeEl = container.querySelector<HTMLElement>('[data-cs]')!;
   const framesEl = container.querySelector<HTMLElement>('[data-frames]')!;
   const canvas = container.querySelector<HTMLCanvasElement>('[data-canvas]')!;
   const ctx = canvas.getContext('2d');
 
-  let canvasW = 120;
-  let canvasH = 120;
+  let canvasWidth = 120;
+  let canvasHeight = 120;
   let dpr = window.devicePixelRatio || 1;
   let isRunning = false;
   let phase = 0;
@@ -33,33 +33,31 @@ const LiveCanvasPanel: RedDokiaViewMountHandler = (container, initialProps) => {
 
   const drawFrame = () => {
     if (!ctx) return;
-    const w = canvasW;
-    const h = canvasH;
-    const midY = h * 0.5;
-    const amp = Math.max(14, h * 0.24);
+    const midY = canvasHeight * 0.5;
+    const amplitude = Math.max(14, canvasHeight * 0.24);
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = '#0f1218';
-    ctx.fillRect(0, 0, w, h);
+    ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
     ctx.lineWidth = 1;
-    for (let gx = 40; gx < w; gx += 40) {
+    for (let gx = 40; gx < canvasWidth; gx += 40) {
       ctx.beginPath();
       ctx.moveTo(gx, 0);
-      ctx.lineTo(gx, h);
+      ctx.lineTo(gx, canvasHeight);
       ctx.stroke();
     }
     ctx.beginPath();
     ctx.moveTo(0, midY);
-    ctx.lineTo(w, midY);
+    ctx.lineTo(canvasWidth, midY);
     ctx.stroke();
 
     ctx.strokeStyle = '#3b82f6';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    for (let x = 0; x <= w; x += 4) {
-      const y = midY + Math.sin(x * 0.025 + phase) * amp;
+    for (let x = 0; x <= canvasWidth; x += 4) {
+      const y = midY + Math.sin(x * 0.025 + phase) * amplitude;
       if (x === 0) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
     }
@@ -68,8 +66,8 @@ const LiveCanvasPanel: RedDokiaViewMountHandler = (container, initialProps) => {
     ctx.strokeStyle = '#10b981';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    for (let x = 0; x <= w; x += 4) {
-      const y = midY + Math.cos(x * 0.018 - phase * 1.3) * (amp * 0.6);
+    for (let x = 0; x <= canvasWidth; x += 4) {
+      const y = midY + Math.cos(x * 0.018 - phase * 1.3) * (amplitude * 0.6);
       if (x === 0) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
     }
@@ -88,23 +86,23 @@ const LiveCanvasPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   };
 
   const syncDom = (props: RedDokiaViewRenderProps) => {
-    const nextW = Math.max(120, Math.floor(props.width - 40));
-    const nextH = Math.max(120, Math.floor(props.height - 130));
+    const nextWidth = Math.max(120, Math.floor(props.width - 40));
+    const nextHeight = Math.max(120, Math.floor(props.height - 130));
     const nextRunning = props.isActive && props.visible !== false;
 
-    vpEl.textContent = `${Math.round(props.width)} × ${Math.round(props.height)}px`;
-    csEl.textContent = `${nextW} × ${nextH}px`;
+    viewportSizeEl.textContent = `${Math.round(props.width)} × ${Math.round(props.height)}px`;
+    canvasSizeEl.textContent = `${nextWidth} × ${nextHeight}px`;
     stateEl.textContent = nextRunning ? 'RUNNING' : 'PAUSED';
     stateEl.style.color = nextRunning ? '#10b981' : '#f59e0b';
 
-    if (nextW !== canvasW || nextH !== canvasH) {
-      canvasW = nextW;
-      canvasH = nextH;
+    if (nextWidth !== canvasWidth || nextHeight !== canvasHeight) {
+      canvasWidth = nextWidth;
+      canvasHeight = nextHeight;
       dpr = window.devicePixelRatio || 1;
-      canvas.width = Math.floor(canvasW * dpr);
-      canvas.height = Math.floor(canvasH * dpr);
-      canvas.style.width = `${canvasW}px`;
-      canvas.style.height = `${canvasH}px`;
+      canvas.width = Math.floor(canvasWidth * dpr);
+      canvas.height = Math.floor(canvasHeight * dpr);
+      canvas.style.width = `${canvasWidth}px`;
+      canvas.style.height = `${canvasHeight}px`;
       drawFrame();
     }
 

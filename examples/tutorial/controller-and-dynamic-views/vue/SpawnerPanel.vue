@@ -3,7 +3,7 @@ import { computed, ref } from 'vue';
 import type { RedDokiaViewRenderProps } from 'reddokia';
 
 const props = defineProps<RedDokiaViewRenderProps>();
-const seq = ref(2);
+const nextEntityIndex = ref(2);
 const runtimeCount = computed(
   () => Object.keys(props.layoutState.runtimeViews ?? {}).length
 );
@@ -19,12 +19,15 @@ function openOrFocusDragon() {
 }
 
 function spawnCustomEntity() {
-  const n = seq.value++;
-  props.controller.openView(`entity-custom-${n}`, {
+  const entityIndex = nextEntityIndex.value++;
+  props.controller.openView(`entity-custom-${entityIndex}`, {
     templateId: 'entity-template',
     targetGroupId: 'contents',
-    title: `Entity Detail #${n}`,
-    params: { entityName: `ScoutDrone_${n}`, hp: 80 + n * 25 },
+    title: `Entity Detail #${entityIndex}`,
+    params: {
+      entityName: `ScoutDrone_${entityIndex}`,
+      hp: 80 + entityIndex * 25,
+    },
   });
 }
 </script>

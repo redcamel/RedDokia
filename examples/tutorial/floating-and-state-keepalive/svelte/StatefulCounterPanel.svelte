@@ -6,7 +6,7 @@
   let note = $state('Draft shader parameters...');
 
   let floatingGroup = $derived(
-    (layoutState.floatingGroups ?? []).find(fg => fg.views.includes(viewId))
+    (layoutState.floatingGroups ?? []).find((group) => group.views.includes(viewId))
   );
 </script>
 

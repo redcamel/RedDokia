@@ -12,11 +12,11 @@
 <div style="padding: 20px">
   <h3>Live CSS Design Tokens</h3>
   <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px">
-    {#each TOKENS as t (t.name)}
+    {#each TOKENS as token (token.name)}
       <div style="padding: 10px; border-radius: 8px; border: 1px solid var(--rd-border); background: var(--rd-panel-bg)">
-        <div style="height: 28px; border-radius: 5px; margin-bottom: 8px; background: var({t.name}); border: 1px solid var(--rd-border)"></div>
-        <div style="font-size: 12px; font-weight: 600">{t.label}</div>
-        <code style="font-size: 11px; opacity: 0.8">{t.name}</code>
+        <div style="height: 28px; border-radius: 5px; margin-bottom: 8px; background: var({token.name}); border: 1px solid var(--rd-border)"></div>
+        <div style="font-size: 12px; font-weight: 600">{token.label}</div>
+        <code style="font-size: 11px; opacity: 0.8">{token.name}</code>
       </div>
     {/each}
   </div>

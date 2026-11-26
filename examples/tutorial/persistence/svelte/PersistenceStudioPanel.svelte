@@ -16,8 +16,8 @@
       status = 'Click "Export JSON" first to capture a snapshot.';
       return;
     }
-    const ok = controller.importLayoutJson(jsonText);
-    status = ok
+    const isRestored = controller.importLayoutJson(jsonText);
+    status = isRestored
       ? 'Restored snapshot via importLayoutJson()!'
       : 'Invalid JSON.';
   }
