@@ -203,8 +203,8 @@ export const CURRICULUM_TRACKS: CurriculumTrackMeta[] = [
   {
     id: 'track5',
     title: {
-      ko: '🚀 Track 5 · 멀티 윈도우 & Keep-Alive',
-      en: '🚀 Track 5 · Multi-Window & Keep-Alive',
+      ko: '🚀 Track 5 · 멀티 윈도우 & 라이프사이클',
+      en: '🚀 Track 5 · Multi-Window & View Lifecycle',
     },
   },
   {
@@ -617,7 +617,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
   },
 
   // ============================================================================
-  // Track 5 · Multi-Window & Keep-Alive (Steps 14–15)
+  // Track 5 · Multi-Window & View Lifecycle (Steps 14–16)
   // ============================================================================
   {
     id: 'floating-and-state-keepalive',
@@ -675,15 +675,53 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       '멀티모니터',
     ],
   },
+  {
+    id: 'view-resize-and-visibility',
+    folderPath: 'examples/tutorial/view-resize-and-visibility',
+    trackId: 'track5',
+    stepBadge: 'STEP 16',
+    shortTitle: 'View Resize & Visibility Lifecycle',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
+    title: {
+      ko: '뷰 리사이즈(onViewResize · width/height) & 비활성 탭 가시성 제어(isActive / visible)',
+      en: 'View Resize (onViewResize · width/height) & Visibility Lifecycle (isActive / visible)',
+    },
+    summary: {
+      ko: 'onViewResize · width / height — 새시 드래그나 창 리사이즈 시 HiDPI <canvas>·차트·에디터 해상도를 실시간 재조정합니다.\nisActive / visible — 다른 탭으로 가려지면 requestAnimationFrame 루프를 자동 일시정지해 CPU/GPU 자원을 절약하고, 복귀 시 기존 프레임에서 즉시 재개합니다.',
+      en: 'onViewResize · width / height — Dynamically resizes HiDPI <canvas>, charts, and editors in real time as sashes or viewports move.\nisActive / visible — Automatically pauses requestAnimationFrame loops when hidden behind another tab and resumes seamlessly without unmounting.',
+    },
+    apiTags: [
+      'onViewResize',
+      'width / height',
+      'isActive / visible',
+      'geometry.viewRects',
+    ],
+    keywords: [
+      'resize',
+      'onviewresize',
+      'canvas',
+      'hidpi',
+      'visibility',
+      'isactive',
+      'pause',
+      'raf',
+      'webgl',
+      'chart',
+      '리사이즈',
+      '캔버스',
+      '가시성',
+      '일시정지',
+    ],
+  },
 
   // ============================================================================
-  // Track 6 · Persistence, Themes & i18n (Steps 16–17)
+  // Track 6 · Persistence, Themes & i18n (Steps 17–18)
   // ============================================================================
   {
     id: 'persistence',
     folderPath: 'examples/tutorial/persistence',
     trackId: 'track6',
-    stepBadge: 'STEP 16',
+    stepBadge: 'STEP 17',
     shortTitle: 'Auto-Save & JSON Snapshot Persistence',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -716,7 +754,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     id: 'themes-and-i18n',
     folderPath: 'examples/tutorial/themes-and-i18n',
     trackId: 'track6',
-    stepBadge: 'STEP 17',
+    stepBadge: 'STEP 18',
     shortTitle: 'Themes, Brand Tokens & i18n',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {

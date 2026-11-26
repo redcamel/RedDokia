@@ -127,6 +127,7 @@ export function createStandardStepStageHost(
     } | null>(null);
     const [extSeq, setExtSeq] = useState(2);
     const [simWidth, setSimWidth] = useState<number | null>(null);
+    const lastResizeElRef = useRef<HTMLElement | null>(null);
 
     const handleBeforeCloseView = async (
       viewId: string,
@@ -264,6 +265,9 @@ export function createStandardStepStageHost(
         onViewResize: (
           evt: Parameters<NonNullable<RedDokiaProps['onViewResize']>>[0]
         ) => {
+          if (lastResizeElRef.current) {
+            lastResizeElRef.current.textContent = `${evt.viewId} → ${Math.round(evt.width)} × ${Math.round(evt.height)}px`;
+          }
           propsRef.current.onViewResize?.(evt);
         },
       });
@@ -409,6 +413,9 @@ export function createStandardStepStageHost(
             props.onReady?.(ctrl);
           }}
           onViewResize={(evt) => {
+            if (lastResizeElRef.current) {
+              lastResizeElRef.current.textContent = `${evt.viewId} → ${Math.round(evt.width)} × ${Math.round(evt.height)}px`;
+            }
             props.onViewResize?.(evt);
           }}
         />
@@ -621,6 +628,22 @@ export function createStandardStepStageHost(
             >
               📄 Drop File / Asset
             </div>
+          </header>
+          <div style={HOST_STAGE_STYLE}>{coreStage}</div>
+        </div>
+      );
+    }
+
+    if (stepDirName === 'view-resize-and-visibility') {
+      return (
+        <div className="pg-stage-host-shell" style={HOST_SHELL_COL_STYLE}>
+          <header className="pg-stage-host-bar" style={HOST_BAR_STYLE}>
+            <span>
+              Last <code>onViewResize</code>:
+            </span>
+            <strong ref={lastResizeElRef}>
+              Drag the center sash to observe resize events
+            </strong>
           </header>
           <div style={HOST_STAGE_STYLE}>{coreStage}</div>
         </div>
