@@ -310,7 +310,9 @@ export class PopoutWindowDom {
         const recallTabBtn = doc.createElement('button');
         recallTabBtn.type = 'button';
         recallTabBtn.className = 'rd-tab__btn rd-tab__btn--close';
-        recallTabBtn.title = localeStrings.redockToMainWindow;
+        recallTabBtn.title = p.originEdgeSlot
+          ? localeStrings.redockToEdgeBar
+          : localeStrings.redockToMainWindow;
         const xSvg = createSvgIconElement('X', 'rd-icon-xs', doc);
         if (xSvg) recallTabBtn.appendChild(xSvg);
         recallTabBtn.addEventListener('click', (e) => {
@@ -350,10 +352,17 @@ export class PopoutWindowDom {
     const dockBackBtn = doc.createElement('button');
     dockBackBtn.type = 'button';
     dockBackBtn.className = 'rd-popout__dock-btn';
-    const laySvg = createSvgIconElement('Layout', 'rd-icon-xs', doc);
+    const isEdgeOrigin = Boolean(p.originEdgeSlot);
+    const laySvg = createSvgIconElement(
+      isEdgeOrigin ? 'ArrowRightToLine' : 'Layout',
+      'rd-icon-xs',
+      doc
+    );
     if (laySvg) dockBackBtn.appendChild(laySvg);
     const span = doc.createElement('span');
-    span.textContent = localeStrings.redockToMainWindow;
+    span.textContent = isEdgeOrigin
+      ? localeStrings.redockToEdgeBar
+      : localeStrings.redockToMainWindow;
     dockBackBtn.appendChild(span);
     dockBackBtn.addEventListener('click', () => {
       this.#store.redockPopoutGroup(activeViewId);

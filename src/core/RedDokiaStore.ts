@@ -1803,6 +1803,15 @@ export class RedDokiaStore {
     const spec = viewsMap.get(viewId);
     if (!spec) return;
 
+    const hostFloatBeforePopout = (this.layoutState.floatingGroups || []).find(
+      (fg) => fg.views.includes(viewId)
+    );
+    const sourceGridBeforePopout = hostFloatBeforePopout
+      ? null
+      : findGroupContainingViewInTree(this.layoutState.rootGrid, viewId);
+    const originEdgeSlot =
+      hostFloatBeforePopout?.originEdgeSlot ?? sourceGridBeforePopout?.edgeSlot;
+
     this.setPopoutWindows((prev) => {
       const cleaned = removeViewFromPopoutWindows(
         prev,
@@ -1817,6 +1826,7 @@ export class RedDokiaStore {
           views: [viewId],
           width: size?.width ?? 760,
           height: size?.height ?? 540,
+          ...(originEdgeSlot ? { originEdgeSlot } : {}),
         },
       ];
     });
@@ -1872,6 +1882,7 @@ export class RedDokiaStore {
     const activeVid =
       (floatGrp ? floatGrp.activeViewId : gridGrp?.activeViewId) ||
       viewsList[0];
+    const originEdgeSlot = floatGrp?.originEdgeSlot ?? gridGrp?.edgeSlot;
 
     this.setPopoutWindows((prev) => {
       let cleaned = prev;
@@ -1890,6 +1901,7 @@ export class RedDokiaStore {
           views: viewsList,
           width: size?.width ?? 820,
           height: size?.height ?? 580,
+          ...(originEdgeSlot ? { originEdgeSlot } : {}),
         },
       ];
     });
@@ -1938,6 +1950,7 @@ export class RedDokiaStore {
         : [popEntry.viewId]
       : [popoutIdOrViewId];
     const activeToRestore = popEntry?.viewId || popoutIdOrViewId;
+    const originEdgeSlot = popEntry?.originEdgeSlot;
 
     this.setPopoutWindows((prev) =>
       prev.filter(
@@ -1950,20 +1963,34 @@ export class RedDokiaStore {
 
     this.setLayoutState((prev) => {
       let nextTree = prev.rootGrid;
-      let destGroupId = this.#resolveRedockTargetGroupId(
-        prev.rootGrid,
-        targetGroupId,
-        prev.activeGroupId
-      );
-      for (let i = 0; i < viewsToRedock.length; i++) {
-        const opened = openViewInContentsGroupInTree(
-          nextTree,
-          viewsToRedock[i],
-          this.getFallbackTreeFactory(),
-          destGroupId
+      let destGroupId: string | null = null;
+      if (!targetGroupId && originEdgeSlot) {
+        for (let i = 0; i < viewsToRedock.length; i++) {
+          const docked = dockViewToEdgeSlotInTree(
+            nextTree,
+            viewsToRedock[i],
+            originEdgeSlot,
+            this.getFallbackTreeFactory()
+          );
+          nextTree = docked.rootGrid;
+          if (docked.activeGroupId) destGroupId = docked.activeGroupId;
+        }
+      } else {
+        destGroupId = this.#resolveRedockTargetGroupId(
+          prev.rootGrid,
+          targetGroupId,
+          prev.activeGroupId
         );
-        nextTree = opened.rootGrid;
-        if (opened.activeGroupId) destGroupId = opened.activeGroupId;
+        for (let i = 0; i < viewsToRedock.length; i++) {
+          const opened = openViewInContentsGroupInTree(
+            nextTree,
+            viewsToRedock[i],
+            this.getFallbackTreeFactory(),
+            destGroupId
+          );
+          nextTree = opened.rootGrid;
+          if (opened.activeGroupId) destGroupId = opened.activeGroupId;
+        }
       }
       if (destGroupId) {
         nextTree = activateViewInGroupInTree(
@@ -1981,10 +2008,29 @@ export class RedDokiaStore {
   }
 
   public redockPopoutView(viewId: string, targetGroupId?: string): void {
+    const popEntry = this.popoutWindows.find((p) => {
+      const list = p.views && p.views.length > 0 ? p.views : [p.viewId];
+      return list.includes(viewId);
+    });
+    const originEdgeSlot = popEntry?.originEdgeSlot;
+
     this.setPopoutWindows((prev) =>
       removeViewFromPopoutWindows(prev, viewId, this.mruViewIds)
     );
     this.setLayoutState((prev) => {
+      if (!targetGroupId && originEdgeSlot) {
+        const docked = dockViewToEdgeSlotInTree(
+          prev.rootGrid,
+          viewId,
+          originEdgeSlot,
+          this.getFallbackTreeFactory()
+        );
+        return {
+          ...prev,
+          activeGroupId: docked.activeGroupId || prev.activeGroupId,
+          rootGrid: docked.rootGrid,
+        };
+      }
       const resolvedTargetId = this.#resolveRedockTargetGroupId(
         prev.rootGrid,
         targetGroupId,

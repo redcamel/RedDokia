@@ -1044,6 +1044,12 @@ export interface RedDokiaPopoutWindow {
    * @ko 팝아웃 창의 세로 높이 (px).
    */
   height: number;
+
+  /**
+   * Original EdgeBar slot (`edgeSlot`) if this pop-out originated from an EdgeBar panel or EdgeBar-origin floating window.
+   * @ko 이 팝아웃 창이 에지바 패널(또는 에지바 출신 플로팅 창)에서 분리된 경우 원래 소속되어 있던 EdgeBar 슬롯(`edgeSlot`).
+   */
+  originEdgeSlot?: RedDokiaEdgeSlot;
 }
 
 /**
