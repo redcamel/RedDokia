@@ -67,12 +67,7 @@ const StatefulCounterPanel: RedDokiaViewMountHandler = (
     if (floatingGroup) {
       currentProps.controller.redockFloatingGroup(floatingGroup.id);
     } else {
-      currentProps.controller.floatView(currentProps.viewId, {
-        left: 60,
-        top: 48,
-        width: 360,
-        height: 250,
-      });
+      currentProps.controller.floatView(currentProps.viewId);
     }
   });
 

@@ -46,16 +46,7 @@
         Re-Dock to Grid (redockFloatingGroup)
       </button>
     {:else}
-      <button
-        type="button"
-        onclick={() =>
-          controller.floatView(viewId, {
-            left: 60,
-            top: 48,
-            width: 360,
-            height: 250,
-          })}
-      >
+      <button type="button" onclick={() => controller.floatView(viewId)}>
         Float This Tab (floatView)
       </button>
     {/if}

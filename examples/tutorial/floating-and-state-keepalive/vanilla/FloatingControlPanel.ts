@@ -50,21 +50,11 @@ const FloatingControlPanel: RedDokiaViewMountHandler = (
   syncDom(initialProps);
 
   floatViewBtn.addEventListener('click', () => {
-    currentProps.controller.floatView('stateful-counter', {
-      left: 60,
-      top: 48,
-      width: 360,
-      height: 250,
-    });
+    currentProps.controller.floatView('stateful-counter');
   });
 
   floatGroupBtn.addEventListener('click', () => {
-    currentProps.controller.floatGroup('rightTopEdgeBar', {
-      left: 110,
-      top: 80,
-      width: 320,
-      height: 220,
-    });
+    currentProps.controller.floatGroup('rightTopEdgeBar');
   });
 
   listEl.addEventListener('click', e => {

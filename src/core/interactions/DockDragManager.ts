@@ -715,7 +715,10 @@ export class DockDragManager {
         };
       });
     } else if (kind === 'tear-off-float') {
-      this.#store.floatView(viewId, previewRect);
+      this.#store.floatView(viewId, {
+        left: previewRect.left,
+        top: previewRect.top,
+      });
     } else if (
       (kind === 'tab-bar' || kind === 'group-zone') &&
       hitGroupId

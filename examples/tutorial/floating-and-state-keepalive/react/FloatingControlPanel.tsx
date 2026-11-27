@@ -16,27 +16,13 @@ export default function FloatingControlPanel({
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <button
           type="button"
-          onClick={() =>
-            controller.floatView('stateful-counter', {
-              left: 60,
-              top: 48,
-              width: 360,
-              height: 250,
-            })
-          }
+          onClick={() => controller.floatView('stateful-counter')}
         >
           floatView(&apos;stateful-counter&apos;)
         </button>
         <button
           type="button"
-          onClick={() =>
-            controller.floatGroup('rightTopEdgeBar', {
-              left: 110,
-              top: 80,
-              width: 320,
-              height: 220,
-            })
-          }
+          onClick={() => controller.floatGroup('rightTopEdgeBar')}
         >
           floatGroup(&apos;rightTopEdgeBar&apos;)
         </button>

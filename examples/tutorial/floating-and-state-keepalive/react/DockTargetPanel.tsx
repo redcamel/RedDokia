@@ -22,14 +22,7 @@ export default function DockTargetPanel({
       </ul>
       <button
         type="button"
-        onClick={() =>
-          controller.floatView('dock-target', {
-            left: 140,
-            top: 90,
-            width: 300,
-            height: 200,
-          })
-        }
+        onClick={() => controller.floatView('dock-target')}
       >
         Float &quot;Dock Target&quot;
       </button>

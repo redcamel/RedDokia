@@ -23,12 +23,7 @@ const DockTargetPanel: RedDokiaViewMountHandler = (container, initialProps) => {
 
   const btn = container.querySelector<HTMLButtonElement>('[data-float-target]')!;
   btn.addEventListener('click', () => {
-    currentProps.controller.floatView('dock-target', {
-      left: 140,
-      top: 90,
-      width: 300,
-      height: 200,
-    });
+    currentProps.controller.floatView('dock-target');
   });
 
   return {

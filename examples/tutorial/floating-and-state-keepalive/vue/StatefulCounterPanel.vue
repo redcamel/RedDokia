@@ -49,18 +49,7 @@ const floatingGroup = computed(() =>
       >
         Re-Dock to Grid (redockFloatingGroup)
       </button>
-      <button
-        v-else
-        type="button"
-        @click="
-          controller.floatView(viewId, {
-            left: 60,
-            top: 48,
-            width: 360,
-            height: 250,
-          })
-        "
-      >
+      <button v-else type="button" @click="controller.floatView(viewId)">
         Float This Tab (floatView)
       </button>
     </div>

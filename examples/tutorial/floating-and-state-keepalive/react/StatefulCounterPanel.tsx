@@ -56,14 +56,7 @@ export default function StatefulCounterPanel({
         ) : (
           <button
             type="button"
-            onClick={() =>
-              controller.floatView(viewId, {
-                left: 60,
-                top: 48,
-                width: 360,
-                height: 250,
-              })
-            }
+            onClick={() => controller.floatView(viewId)}
           >
             Float This Tab (floatView)
           </button>

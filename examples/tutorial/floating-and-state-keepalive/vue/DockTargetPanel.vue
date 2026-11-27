@@ -21,17 +21,7 @@ defineProps<RedDokiaViewRenderProps>();
         <code>floatView()</code>
       </li>
     </ul>
-    <button
-      type="button"
-      @click="
-        controller.floatView('dock-target', {
-          left: 140,
-          top: 90,
-          width: 300,
-          height: 200,
-        })
-      "
-    >
+    <button type="button" @click="controller.floatView('dock-target')">
       Float "Dock Target"
     </button>
   </div>

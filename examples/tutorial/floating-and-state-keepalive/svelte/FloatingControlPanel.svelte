@@ -12,28 +12,10 @@
 <div style="padding: 20px">
   <h3>Floating Control</h3>
   <div style="display: flex; gap: 8px; flex-wrap: wrap">
-    <button
-      type="button"
-      onclick={() =>
-        controller.floatView('stateful-counter', {
-          left: 60,
-          top: 48,
-          width: 360,
-          height: 250,
-        })}
-    >
+    <button type="button" onclick={() => controller.floatView('stateful-counter')}>
       floatView('stateful-counter')
     </button>
-    <button
-      type="button"
-      onclick={() =>
-        controller.floatGroup('rightTopEdgeBar', {
-          left: 110,
-          top: 80,
-          width: 320,
-          height: 220,
-        })}
-    >
+    <button type="button" onclick={() => controller.floatGroup('rightTopEdgeBar')}>
       floatGroup('rightTopEdgeBar')
     </button>
   </div>
