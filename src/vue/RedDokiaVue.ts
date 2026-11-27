@@ -129,6 +129,7 @@ const VUE_PROP_KEYS = [
   'onViewResize',
   'onReady',
   'getTabContextMenuItems',
+  'tabContextMenuMode',
   'defaultThemeId',
   'customTheme',
   'locale',

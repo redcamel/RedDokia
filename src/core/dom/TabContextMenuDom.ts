@@ -1,5 +1,6 @@
 import { createSvgIconElement } from '../icons/svgRegistry';
 import type { RedDokiaStore } from '../RedDokiaStore';
+import type { RedDokiaTabContextMenuItem } from '../types';
 import { type CustomIconBridge, renderIconIntoDom } from './domUtils';
 
 /**
@@ -42,6 +43,7 @@ interface ContextMenuActionItem {
   shortcut?: string;
   icon?: unknown;
   danger?: boolean;
+  disabled?: boolean;
   dividerBefore?: boolean;
   onClick: () => void;
 }
@@ -345,6 +347,18 @@ export function buildTabContextMenuItems(
     }
   }
 
+  const defaultItems: RedDokiaTabContextMenuItem[] = items.map((item) => ({
+    id: item.id,
+    label: item.label,
+    shortcut: item.shortcut,
+    icon: item.icon as RedDokiaTabContextMenuItem['icon'],
+    danger: item.danger,
+    disabled: item.disabled,
+    dividerBefore: item.dividerBefore,
+    action: item.onClick,
+  }));
+
+  const isReplaceMode = options.tabContextMenuMode === 'replace';
   const extraItems =
     (targetViewSpec &&
       options.getTabContextMenuItems?.({
@@ -352,17 +366,47 @@ export function buildTabContextMenuItems(
         viewSpec: targetViewSpec,
         groupId,
         controller,
+        defaultItems,
       })) ||
     [];
+
+  if (isReplaceMode) {
+    const replaced: ContextMenuActionItem[] = [];
+    for (let i = 0; i < extraItems.length; i++) {
+      const { id, label, shortcut, icon, danger, disabled, dividerBefore, action } =
+        extraItems[i];
+      replaced.push({
+        id,
+        label,
+        shortcut,
+        icon,
+        danger,
+        disabled,
+        dividerBefore,
+        onClick: () => {
+          if (disabled) return;
+          store.contextMenu = null;
+          action();
+          closeMenu();
+        },
+      });
+    }
+    return replaced;
+  }
+
   for (let i = 0; i < extraItems.length; i++) {
-    const { id, label, icon, danger, dividerBefore, action } = extraItems[i];
+    const { id, label, shortcut, icon, danger, disabled, dividerBefore, action } =
+      extraItems[i];
     items.push({
       id: `custom:${id}`,
       label,
+      shortcut,
       icon,
       danger,
+      disabled,
       dividerBefore: i === 0 || dividerBefore,
       onClick: () => {
+        if (disabled) return;
         store.contextMenu = null;
         action();
         closeMenu();
@@ -428,12 +472,20 @@ export class TabContextMenuDom {
     }
 
     const { x, y, viewId, groupId } = ctx;
+    const items = buildTabContextMenuItems(this.#store, viewId, groupId);
+    if (items.length === 0) {
+      this.#menuEl.remove();
+      this.#menuEl = null;
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('keydown', this.#boundOnKeyDown);
+      }
+      return;
+    }
+
     this.#menuEl.innerHTML = '';
 
-    const items = buildTabContextMenuItems(this.#store, viewId, groupId);
-
     for (let i = 0; i < items.length; i++) {
-      const { dividerBefore, danger, icon, label, shortcut, onClick } =
+      const { dividerBefore, danger, disabled, icon, label, shortcut, onClick } =
         items[i];
       if (dividerBefore && i > 0) {
         const div = document.createElement('div');
@@ -444,6 +496,9 @@ export class TabContextMenuDom {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `rd-context-item${danger ? ' danger' : ''}`;
+      if (disabled) {
+        btn.disabled = true;
+      }
 
       const labelWrap = document.createElement('span');
       labelWrap.className = 'rd-context-item-label';

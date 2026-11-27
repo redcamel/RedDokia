@@ -2175,8 +2175,17 @@ export interface RedDokiaGroupActionsRenderProps {
 }
 
 /**
- * Custom menu item appended to the right-click tab context menu via `getTabContextMenuItems`.
- * @ko `getTabContextMenuItems` 콜백을 통해 탭 우클릭 컨텍스트 메뉴에 추가할 커스텀 항목 인터페이스입니다.
+ * Controls how custom items returned by `getTabContextMenuItems` combine with RedDokia's built-in tab context menu items.
+ * - `'append'` (default): appends custom items below the built-in menu items.
+ * - `'replace'`: hides the built-in items and renders only the items returned by `getTabContextMenuItems` (which may selectively reuse `defaultItems`).
+ *
+ * @ko `getTabContextMenuItems`가 반환한 커스텀 항목을 내장 탭 컨텍스트 메뉴와 결합하는 방식입니다 (`'append'` 기본값: 뒤에 추가 / `'replace'`: 기본 메뉴를 숨기고 반환된 항목만 표시).
+ */
+export type RedDokiaTabContextMenuMode = 'append' | 'replace';
+
+/**
+ * Custom menu item rendered in the right-click tab context menu via `getTabContextMenuItems`.
+ * @ko `getTabContextMenuItems` 콜백을 통해 탭 우클릭 컨텍스트 메뉴에 표시할 항목 인터페이스입니다.
  */
 export interface RedDokiaTabContextMenuItem {
   /**
@@ -2192,6 +2201,12 @@ export interface RedDokiaTabContextMenuItem {
   label: string;
 
   /**
+   * Optional shortcut hint rendered on the right side of the menu item.
+   * @ko 메뉴 항목 우측에 표시할 선택적 단축키 힌트 문자열.
+   */
+  shortcut?: string;
+
+  /**
    * Optional leading icon for the menu item.
    * @ko 항목 좌측에 표시할 선택적 아이콘.
    */
@@ -2202,6 +2217,12 @@ export interface RedDokiaTabContextMenuItem {
    * @ko `true`일 경우 위험/삭제 동작을 나타내는 붉은 강조 스타일을 적용합니다.
    */
   danger?: boolean;
+
+  /**
+   * Disables the menu item and prevents clicking when `true`.
+   * @ko `true`일 경우 메뉴 항목을 비활성화하고 클릭을 차단합니다.
+   */
+  disabled?: boolean;
 
   /**
    * Renders a horizontal separator line immediately above this item when `true`.
@@ -2244,6 +2265,12 @@ export interface RedDokiaTabContextMenuProps {
    * @ko 워크벤치 명령형 컨트롤러 인스턴스.
    */
   controller: RedDokiaController;
+
+  /**
+   * Built-in RedDokia context menu items for this tab; useful when filtering or composing items in `'replace'` mode.
+   * @ko 해당 탭에 대해 생성된 RedDokia 기본 컨텍스트 메뉴 항목 배열입니다 (`'replace'` 모드에서 원하는 기본 항목만 선별·조합할 때 활용할 수 있습니다).
+   */
+  defaultItems: RedDokiaTabContextMenuItem[];
 }
 
 /**
@@ -2288,12 +2315,19 @@ export interface RedDokiaProps {
   onReady?: (controller: RedDokiaController) => void;
 
   /**
-   * Supplies additional custom menu items to append to a tab's right-click context menu.
-   * @ko 탭 우클릭 컨텍스트 메뉴에 추가할 커스텀 메뉴 항목 배열을 반환하는 콜백.
+   * Supplies custom menu items for a tab's right-click context menu.
+   * Combined with built-in items according to {@link tabContextMenuMode} (`'append'` by default, or `'replace'` to show only returned items).
+   * @ko 탭 우클릭 컨텍스트 메뉴 항목을 반환하는 콜백입니다. {@link tabContextMenuMode}에 따라 기본 메뉴 뒤에 추가(`'append'`)하거나 기본 메뉴를 대체(`'replace'`)합니다.
    */
   getTabContextMenuItems?: (
     props: RedDokiaTabContextMenuProps
   ) => RedDokiaTabContextMenuItem[];
+
+  /**
+   * Controls whether `getTabContextMenuItems` appends to (`'append'`, default) or replaces (`'replace'`) the built-in tab context menu items.
+   * @ko `getTabContextMenuItems` 결과를 기본 탭 컨텍스트 메뉴 뒤에 추가할지(`'append'`, 기본값), 기본 메뉴를 숨기고 대체할지(`'replace'`) 지정합니다.
+   */
+  tabContextMenuMode?: RedDokiaTabContextMenuMode;
 
   /**
    * Custom component or DOM mount handler rendered on the right side of each docked group header bar.

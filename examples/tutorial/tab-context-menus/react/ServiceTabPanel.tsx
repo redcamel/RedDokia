@@ -1,70 +1,43 @@
-import { RedDokiaIcons, type RedDokiaViewRenderProps } from 'reddokia';
-
-const STATUS_TEMPLATES = [
-  {
-    label: 'Healthy (9ms)',
-    status: 'healthy',
-    latency: '9ms',
-    icon: RedDokiaIcons.CheckCircle2,
-  },
-  {
-    label: 'Warning (96ms)',
-    status: 'warning',
-    latency: '96ms',
-    icon: RedDokiaIcons.AlertCircle,
-  },
-  {
-    label: 'Critical (340ms)',
-    status: 'critical',
-    latency: '340ms',
-    icon: RedDokiaIcons.Flame,
-  },
-];
+import type { RedDokiaViewRenderProps } from 'reddokia';
 
 /**
- * [EN] Service telemetry panel that mutates `viewSpec` via `controller.updateView` in real time.
- * [KO] `controller.updateView`로 탭 아이콘과 `viewSpec.params`를 실시간으로 갱신하는 패널입니다.
+ * [EN] Minimal tab body displaying live tab metadata updated exclusively via right-click custom context menu actions.
+ * [KO] 탭 우클릭 커스텀 컨텍스트 메뉴 액션으로 변경된 탭 메타데이터와 최근 실행 결과를 표시하는 패널입니다.
  */
 export default function ServiceTabPanel({
   viewId,
   viewSpec,
-  controller,
 }: RedDokiaViewRenderProps) {
-  const status = (viewSpec?.params?.status as string) || 'healthy';
-  const latency = (viewSpec?.params?.latency as string) || '10ms';
+  const title = viewSpec?.title ?? viewId;
+  const isVerified = title.startsWith('[VERIFIED] ');
+  const lastAction =
+    (viewSpec?.params?.lastAction as string) ||
+    'Right-click a tab header above to run a custom action';
 
   return (
     <div style={{ padding: 20 }}>
-      <h3>
-        {viewSpec?.title ?? viewId} ({status.toUpperCase()} · {latency})
-      </h3>
+      <h3>{title}</h3>
+      <p>
+        Right-click any tab header above to open the extended context menu built
+        with <code>getTabContextMenuItems</code>.
+      </p>
       <ul>
         <li>
-          <code>getTabContextMenuItems</code> — Right-click a tab to select{' '}
-          <strong>Toggle [VERIFIED] Tag</strong>
+          <strong>Tab ID:</strong> <code>{viewId}</code>
         </li>
         <li>
-          <code>updateView(id, &#123; icon, params &#125;)</code> — Updates the
-          tab icon and telemetry state in real time
+          <strong>Verified Tag:</strong> <code>{isVerified ? 'ON' : 'OFF'}</code>
+        </li>
+        <li>
+          <strong>Last Context Menu Action:</strong> <code>{lastAction}</code>
         </li>
       </ul>
-
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        {STATUS_TEMPLATES.map((item) => (
-          <button
-            key={item.status}
-            type="button"
-            onClick={() =>
-              controller.updateView(viewId, {
-                icon: item.icon,
-                params: { status: item.status, latency: item.latency },
-              })
-            }
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
+      <p style={{ marginTop: 12, opacity: 0.8 }}>
+        Custom items at the bottom of the right-click menu:{' '}
+        <strong>Toggle [VERIFIED] Tag</strong> ·{' '}
+        <strong>Highlight Tab Icon</strong> ·{' '}
+        <strong>Reset Tab Metadata</strong> (disabled when unmodified).
+      </p>
     </div>
   );
 }

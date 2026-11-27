@@ -1,83 +1,50 @@
-import {
-  RedDokiaIcons,
-  type RedDokiaViewMountHandler,
-  type RedDokiaViewRenderProps,
+import type {
+  RedDokiaViewMountHandler,
+  RedDokiaViewRenderProps,
 } from 'reddokia';
 
-const STATUS_TEMPLATES = [
-  {
-    label: 'Healthy (9ms)',
-    status: 'healthy',
-    latency: '9ms',
-    icon: RedDokiaIcons.CheckCircle2,
-  },
-  {
-    label: 'Warning (96ms)',
-    status: 'warning',
-    latency: '96ms',
-    icon: RedDokiaIcons.AlertCircle,
-  },
-  {
-    label: 'Critical (340ms)',
-    status: 'critical',
-    latency: '340ms',
-    icon: RedDokiaIcons.Flame,
-  },
-];
-
 /**
- * [EN] Pure DOM panel mount handler that mutates `viewSpec` via `controller.updateView` in real time.
- * [KO] `controller.updateView`로 탭 아이콘과 `viewSpec.params`를 실시간 갱신하는 순수 DOM 마운트 핸들러입니다.
+ * [EN] Pure DOM panel displaying live tab metadata updated exclusively via right-click custom context menu actions.
+ * [KO] 탭 우클릭 커스텀 컨텍스트 메뉴 액션으로 변경된 탭 메타데이터와 최근 실행 결과를 표시하는 순수 DOM 패널입니다.
  */
 const ServiceTabPanel: RedDokiaViewMountHandler = (container, initialProps) => {
-  let currentProps: RedDokiaViewRenderProps = initialProps;
-
   container.innerHTML = `
     <div style="padding: 20px">
       <h3 data-title></h3>
+      <p>
+        Right-click any tab header above to open the extended context menu built
+        with <code>getTabContextMenuItems</code>.
+      </p>
       <ul>
-        <li><code>getTabContextMenuItems</code> — Right-click a tab to select <strong>Toggle [VERIFIED] Tag</strong></li>
-        <li><code>updateView(id, { icon, params })</code> — Updates the tab icon and telemetry state in real time</li>
+        <li><strong>Tab ID:</strong> <code data-view-id></code></li>
+        <li><strong>Verified Tag:</strong> <code data-verified></code></li>
+        <li><strong>Last Context Menu Action:</strong> <code data-last-action></code></li>
       </ul>
-
-      <div style="display: flex; gap: 8px; flex-wrap: wrap">
-        ${STATUS_TEMPLATES.map(
-          (item) => `
-          <button
-            type="button"
-            data-status="${item.status}"
-            data-latency="${item.latency}"
-            data-icon="${item.icon}"
-          >
-            ${item.label}
-          </button>
-        `
-        ).join('')}
-      </div>
+      <p style="margin-top: 12px; opacity: 0.8">
+        Custom items at the bottom of the right-click menu:
+        <strong>Toggle [VERIFIED] Tag</strong> ·
+        <strong>Highlight Tab Icon</strong> ·
+        <strong>Reset Tab Metadata</strong> (disabled when unmodified).
+      </p>
     </div>
   `;
 
   const titleEl = container.querySelector('[data-title]')!;
-  const buttons = container.querySelectorAll<HTMLButtonElement>('[data-status]');
+  const viewIdEl = container.querySelector('[data-view-id]')!;
+  const verifiedEl = container.querySelector('[data-verified]')!;
+  const lastActionEl = container.querySelector('[data-last-action]')!;
 
-  for (const btn of Array.from(buttons)) {
-    const statusVal = btn.getAttribute('data-status')!;
-    const latencyVal = btn.getAttribute('data-latency')!;
-    const iconVal = btn.getAttribute('data-icon')!;
-    btn.addEventListener('click', () => {
-      currentProps.controller.updateView(currentProps.viewId, {
-        icon: iconVal,
-        params: { status: statusVal, latency: latencyVal },
-      });
-    });
-  }
+  const syncDOM = (props: RedDokiaViewRenderProps) => {
+    const title = props.viewSpec?.title ?? props.viewId;
+    const isVerified = title.startsWith('[VERIFIED] ');
+    const lastAction =
+      (props.viewSpec?.params?.lastAction as string) ||
+      'Right-click a tab header above to run a custom action';
 
-  const syncDOM = (p: RedDokiaViewRenderProps) => {
-    currentProps = p;
-    const status = String(p.viewSpec?.params?.status ?? 'healthy');
-    const latency = String(p.viewSpec?.params?.latency ?? '10ms');
-
-    titleEl.textContent = `${p.viewSpec?.title ?? p.viewId} (${status.toUpperCase()} · ${latency})`;
+    titleEl.textContent = title;
+    viewIdEl.textContent = props.viewId;
+    verifiedEl.textContent = isVerified ? 'ON' : 'OFF';
+    lastActionEl.textContent = lastAction;
   };
 
   syncDOM(initialProps);

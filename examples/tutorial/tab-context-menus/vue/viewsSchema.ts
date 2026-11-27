@@ -1,30 +1,38 @@
 import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
 import ServiceTabPanel from './ServiceTabPanel.vue';
 
-/**
- * [EN] View registry mapping 3 service telemetry tabs (with initial `params`) to ServiceTabPanel.vue.
- * [KO] 초기 `params`가 설정된 3개의 서비스 탭을 `ServiceTabPanel.vue`와 매핑하는 뷰 레지스트리입니다.
- */
 export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'api-gateway',
-    title: 'Service Tab (API)',
+    title: 'API Gateway',
     icon: RedDokiaIcons.Activity,
-    params: { status: 'healthy', latency: '12ms' },
+    params: {
+      baseTitle: 'API Gateway',
+      baseIcon: RedDokiaIcons.Activity,
+      lastAction: 'Right-click a tab header above to run a custom action',
+    },
     component: ServiceTabPanel,
   },
   {
     id: 'auth-worker',
-    title: 'Service Tab (Auth)',
+    title: 'Auth Worker',
     icon: RedDokiaIcons.Shield,
-    params: { status: 'warning', latency: '84ms' },
+    params: {
+      baseTitle: 'Auth Worker',
+      baseIcon: RedDokiaIcons.Shield,
+      lastAction: 'Right-click a tab header above to run a custom action',
+    },
     component: ServiceTabPanel,
   },
   {
     id: 'runtime-logs',
-    title: 'Service Tab (Logs)',
+    title: 'Runtime Logs',
     icon: RedDokiaIcons.Terminal,
-    params: { status: 'healthy', latency: '4ms' },
+    params: {
+      baseTitle: 'Runtime Logs',
+      baseIcon: RedDokiaIcons.Terminal,
+      lastAction: 'Right-click a tab header above to run a custom action',
+    },
     component: ServiceTabPanel,
   },
 ];

@@ -527,10 +527,10 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Custom Tab Right-Click Context Menus',
     },
     summary: {
-      ko: 'getTabContextMenuItems로 기본 탭 우클릭 메뉴 아래에 아이콘·구분선이 있는 앱 전용 항목을 손쉽게 추가합니다.\n직접 해보기: 아무 탭 헤더나 우클릭한 뒤 맨 아래 커스텀 메뉴 항목을 눌러 탭 제목이 실시간으로 바뀌는지 확인해 보세요.',
-      en: 'Append domain-specific menu items with icons and dividers to the built-in tab right-click menu via getTabContextMenuItems.\nTry it: Right-click any tab header and click the custom item at the bottom to update the tab title live.',
+      ko: 'tabContextMenuMode="replace"와 getTabContextMenuItems로 기본 우클릭 메뉴를 숨기고 커스텀 항목만 표시하거나 defaultItems와 조합할 수 있습니다.\n직접 해보기: 아무 탭 헤더나 우클릭해 커스텀 메뉴 3종([VERIFIED] 태그·아이콘 강조·동적 disabled 리셋)만 깔끔하게 뜨는지 확인해 보세요.',
+      en: 'Use tabContextMenuMode="replace" with getTabContextMenuItems to show only custom items (or selectively reuse defaultItems).\nTry it: Right-click any tab header to test the 3 custom items (verified tag, icon highlight, and dynamic disabled reset).',
     },
-    apiTags: ['getTabContextMenuItems', 'updateView()'],
+    apiTags: ['getTabContextMenuItems', "tabContextMenuMode: 'replace'", 'defaultItems', 'disabled'],
     keywords: [
       'custom',
       'contextmenu',

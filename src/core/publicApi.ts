@@ -47,6 +47,7 @@ export type {
   RedDokiaSplitSchema,
   RedDokiaStatusBarSchema,
   RedDokiaTabContextMenuItem,
+  RedDokiaTabContextMenuMode,
   RedDokiaTabContextMenuProps,
   RedDokiaTheme,
   RedDokiaThemeId,

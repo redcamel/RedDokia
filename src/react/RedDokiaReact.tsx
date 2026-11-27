@@ -174,6 +174,7 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         injectStyles,
         styleNonce,
         renderGroupActions,
+        tabContextMenuMode,
       } = p;
       return {
         views,
@@ -188,6 +189,7 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         injectStyles,
         styleNonce,
         renderGroupActions,
+        tabContextMenuMode,
         onReady: (ctrl) => {
           latestPropsRef.current.onReady?.(ctrl);
         },
@@ -289,6 +291,7 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
       props.className,
       props.style,
       props.renderGroupActions,
+      props.tabContextMenuMode,
       props.onExternalNativeDrop,
     ]);
 

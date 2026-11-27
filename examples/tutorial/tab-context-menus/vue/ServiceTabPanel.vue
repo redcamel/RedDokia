@@ -1,60 +1,41 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { RedDokiaIcons, type RedDokiaViewRenderProps } from 'reddokia';
+import type { RedDokiaViewRenderProps } from 'reddokia';
 
 const props = defineProps<RedDokiaViewRenderProps>();
 
-const STATUS_TEMPLATES = [
-  {
-    label: 'Healthy (9ms)',
-    status: 'healthy',
-    latency: '9ms',
-    icon: RedDokiaIcons.CheckCircle2,
-  },
-  {
-    label: 'Warning (96ms)',
-    status: 'warning',
-    latency: '96ms',
-    icon: RedDokiaIcons.AlertCircle,
-  },
-  {
-    label: 'Critical (340ms)',
-    status: 'critical',
-    latency: '340ms',
-    icon: RedDokiaIcons.Flame,
-  },
-];
-
-const status = computed(() => (props.viewSpec?.params?.status as string) || 'healthy');
-const latency = computed(() => (props.viewSpec?.params?.latency as string) || '10ms');
+const title = computed(() => props.viewSpec?.title ?? props.viewId);
+const isVerified = computed(() => title.value.startsWith('[VERIFIED] '));
+const lastAction = computed(
+  () =>
+    (props.viewSpec?.params?.lastAction as string) ||
+    'Right-click a tab header above to run a custom action'
+);
 </script>
 
 <template>
   <div style="padding: 20px">
-    <h3>{{ viewSpec?.title ?? viewId }} ({{ status.toUpperCase() }} · {{ latency }})</h3>
+    <h3>{{ title }}</h3>
+    <p>
+      Right-click any tab header above to open the extended context menu built
+      with <code>getTabContextMenuItems</code>.
+    </p>
     <ul>
       <li>
-        <code>getTabContextMenuItems</code> — Right-click a tab to select <strong>Toggle [VERIFIED] Tag</strong>
+        <strong>Tab ID:</strong> <code>{{ viewId }}</code>
       </li>
       <li>
-        <code>updateView(id, &#123; icon, params &#125;)</code> — Updates the tab icon and telemetry state in real time
+        <strong>Verified Tag:</strong> <code>{{ isVerified ? 'ON' : 'OFF' }}</code>
+      </li>
+      <li>
+        <strong>Last Context Menu Action:</strong> <code>{{ lastAction }}</code>
       </li>
     </ul>
-
-    <div style="display: flex; gap: 8px; flex-wrap: wrap">
-      <button
-        v-for="item in STATUS_TEMPLATES"
-        :key="item.status"
-        type="button"
-        @click="
-          controller.updateView(viewId, {
-            icon: item.icon,
-            params: { status: item.status, latency: item.latency },
-          })
-        "
-      >
-        {{ item.label }}
-      </button>
-    </div>
+    <p style="margin-top: 12px; opacity: 0.8">
+      Custom items at the bottom of the right-click menu:
+      <strong>Toggle [VERIFIED] Tag</strong> ·
+      <strong>Highlight Tab Icon</strong> ·
+      <strong>Reset Tab Metadata</strong> (disabled when unmodified).
+    </p>
   </div>
 </template>
