@@ -229,6 +229,7 @@ export class FloatingLayerDom {
     };
 
     let newlyActivatedTabEl: HTMLElement | null = null;
+    let hasClosableTab = false;
     const activeTabIdsInWin = this.#activeTabIdsBuf;
     activeTabIdsInWin.clear();
     for (let idx = 0; idx < views.length; idx++) {
@@ -246,6 +247,7 @@ export class FloatingLayerDom {
       } = spec;
       const isTabActive = activeVid === vid;
       const isClosable = closable !== false && !pinned;
+      if (isClosable) hasClosableTab = true;
 
       let tabDiv = tabElements.get(vid);
       if (!tabDiv) {
@@ -435,7 +437,7 @@ export class FloatingLayerDom {
     }
     this.#pendingScrollCheckLists.push(tabListEl);
 
-    // Header actions: Pop-out, Close
+    // Header actions: Pop-out, Close (when closable)
     actionsEl.innerHTML = '';
 
     // 1. Pop-out button
@@ -455,19 +457,21 @@ export class FloatingLayerDom {
       )
     );
 
-    // 2. Close floating window
-    actionsEl.appendChild(
-      createGroupActionButton(
-        'X',
-        localeStrings.closeTabTooltip,
-        () => {
-          const toClose = [...views];
-          for (let i = 0; i < toClose.length; i++) {
-            this.#store.requestCloseView(toClose[i]);
+    // 2. Close floating window (only when at least one tab is closable & unpinned)
+    if (hasClosableTab) {
+      actionsEl.appendChild(
+        createGroupActionButton(
+          'X',
+          localeStrings.closeTabTooltip,
+          () => {
+            const toClose = [...views];
+            for (let i = 0; i < toClose.length; i++) {
+              this.#store.requestCloseView(toClose[i]);
+            }
           }
-        }
-      )
-    );
+        )
+      );
+    }
 
     // Body content + resize handles
     bodyEl.style.display = 'flex';
