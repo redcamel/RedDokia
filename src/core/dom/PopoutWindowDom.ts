@@ -258,6 +258,9 @@ export class PopoutWindowDom {
 
     applyThemeCssVars(rootEl, theme);
 
+    const isEdgeOrigin = Boolean(p.originEdgeSlot);
+    rootEl.classList.toggle('rd-popout--edge', isEdgeOrigin);
+
     // Sync pop-out tab bar
     tabListEl.innerHTML = '';
     for (let idx = 0; idx < viewsList.length; idx++) {
@@ -271,6 +274,7 @@ export class PopoutWindowDom {
       tabDiv.tabIndex = isAct ? 0 : -1;
       tabDiv.className = [
         'rd-tab',
+        isEdgeOrigin && viewsList.length === 1 ? 'edgebar-single' : '',
         isAct ? 'active' : '',
         spec?.pinned ? 'pinned' : '',
       ]
@@ -352,7 +356,6 @@ export class PopoutWindowDom {
     const dockBackBtn = doc.createElement('button');
     dockBackBtn.type = 'button';
     dockBackBtn.className = 'rd-popout__dock-btn';
-    const isEdgeOrigin = Boolean(p.originEdgeSlot);
     const laySvg = createSvgIconElement(
       isEdgeOrigin ? 'ArrowRightToLine' : 'Layout',
       'rd-icon-xs',

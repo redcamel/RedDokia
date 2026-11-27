@@ -393,21 +393,24 @@ body[data-reddokia-dragging='true'] canvas {
   height: 0 !important;
 }
 
-/* JetBrains-Style Tool Window Header for EdgeBar Groups & EdgeBar-Origin Floating Windows */
+/* JetBrains-Style Tool Window Header for EdgeBar Groups, Floating & Pop-out Windows */
 .rd-group.edgebar-group .rd-group-header,
-.rd-floating-window--edge .rd-floating-header {
+.rd-floating-window--edge .rd-floating-header,
+.rd-popout--edge .rd-popout__header {
   padding: 0 10px;
 }
 
 .rd-group.edgebar-group .rd-tab-list,
-.rd-floating-window--edge .rd-tab-list {
+.rd-floating-window--edge .rd-tab-list,
+.rd-popout--edge .rd-tab-list {
   align-items: center !important;
   padding-top: 0;
   gap: 4px;
 }
 
 .rd-group.edgebar-group .rd-tab.edgebar-single,
-.rd-floating-window--edge .rd-tab.edgebar-single {
+.rd-floating-window--edge .rd-tab.edgebar-single,
+.rd-popout--edge .rd-tab.edgebar-single {
   flex: 1 1 0%;
   min-width: 0;
   height: 100%;
@@ -430,7 +433,9 @@ body[data-reddokia-dragging='true'] canvas {
 .rd-group.edgebar-group .rd-tab.edgebar-single .rd-tab__icon,
 .rd-group.edgebar-group .rd-tab.edgebar-single .rd-view-svg-icon,
 .rd-floating-window--edge .rd-tab.edgebar-single .rd-tab__icon,
-.rd-floating-window--edge .rd-tab.edgebar-single .rd-view-svg-icon {
+.rd-floating-window--edge .rd-tab.edgebar-single .rd-view-svg-icon,
+.rd-popout--edge .rd-tab.edgebar-single .rd-tab__icon,
+.rd-popout--edge .rd-tab.edgebar-single .rd-view-svg-icon {
   opacity: 1;
   color: var(--rd-accent);
 }
