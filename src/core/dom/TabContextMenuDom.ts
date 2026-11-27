@@ -65,7 +65,7 @@ export function buildTabContextMenuItems(
   const { floatingGroups } = layoutState;
   const localeStrings = store.getLocaleStrings();
   const viewsMap = store.getViewsMap();
-  const targetViewSpec = viewsMap.get(viewId);
+  const targetViewSchema = viewsMap.get(viewId);
   const floatingHost =
     (floatingGroups || []).find(
       (fg) => fg.id === groupId || fg.views.includes(viewId)
@@ -82,10 +82,10 @@ export function buildTabContextMenuItems(
       ? gridGroup.views.length
       : 1;
   const isClosable =
-    !targetViewSpec?.pinned &&
+    !targetViewSchema?.pinned &&
     (isEdgeBarManaged
-      ? targetViewSpec?.closable === true
-      : targetViewSpec?.closable !== false);
+      ? targetViewSchema?.closable === true
+      : targetViewSchema?.closable !== false);
 
   const closeMenu = () => {
     store.contextMenu = null;
@@ -136,10 +136,10 @@ export function buildTabContextMenuItems(
   } else {
     items.push({
       id: 'toggle-pin',
-      label: targetViewSpec?.pinned
+      label: targetViewSchema?.pinned
         ? localeStrings.unpinTab
         : localeStrings.pinTab,
-      icon: targetViewSpec?.pinned ? 'PinOff' : 'Pin',
+      icon: targetViewSchema?.pinned ? 'PinOff' : 'Pin',
       onClick: () => {
         store.contextMenu = null;
         store.controller.togglePinView(viewId);
@@ -337,8 +337,8 @@ export function buildTabContextMenuItems(
         {
           id: 'lock-group',
           label: isGroupLocked
-            ? localeStrings.unlockGroup || '그룹 잠금 해제'
-            : localeStrings.lockGroup || '그룹 레이아웃 잠금',
+            ? localeStrings.unlockGroup
+            : localeStrings.lockGroup,
           icon: isGroupLocked ? 'Unlock' : 'Lock',
           onClick: () => {
             store.contextMenu = null;
@@ -363,21 +363,21 @@ export function buildTabContextMenuItems(
 
   const ctxProps: RedDokiaTabContextMenuProps = {
     viewId,
-    viewSchema: targetViewSpec,
+    viewSchema: targetViewSchema,
     groupId,
     controller,
     defaultItems,
   };
 
   const activeMenuOption: RedDokiaTabContextMenuOption | undefined =
-    targetViewSpec?.tabContextMenu !== undefined
-      ? targetViewSpec.tabContextMenu
+    targetViewSchema?.tabContextMenu !== undefined
+      ? targetViewSchema.tabContextMenu
       : options.tabContextMenu;
 
   let isReplaceMode = false;
   let extraItems: RedDokiaTabContextMenuItem[] = [];
 
-  if (targetViewSpec && activeMenuOption !== undefined) {
+  if (targetViewSchema && activeMenuOption !== undefined) {
     if (Array.isArray(activeMenuOption)) {
       extraItems = activeMenuOption;
     } else if (typeof activeMenuOption === 'function') {

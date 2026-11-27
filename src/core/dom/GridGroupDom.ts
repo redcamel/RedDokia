@@ -708,7 +708,7 @@ export class GridGroupDom {
       pinBtn.type = 'button';
       pinBtn.className = 'rd-tab__btn rd-tab__btn--pin';
       pinBtn.title =
-        localeStrings.pinnedTooltip || '고정됨 (클릭하여 고정 해제)';
+        localeStrings.pinnedTooltip;
       const pinSvg = createSvgIconElement('Pin', 'rd-icon-xs rd-tab-pin-svg');
       if (pinSvg) pinBtn.appendChild(pinSvg);
       pinBtn.addEventListener('click', (e) => {
@@ -737,7 +737,7 @@ export class GridGroupDom {
       } else {
         const dotWrap = document.createElement('span');
         dotWrap.className = 'rd-tab__btn';
-        dotWrap.title = localeStrings.dirtyTooltip || '저장되지 않은 변경사항';
+        dotWrap.title = localeStrings.dirtyTooltip;
         const dot = document.createElement('span');
         dot.className = 'rd-tab__dirty-dot';
         dotWrap.appendChild(dot);
@@ -992,7 +992,7 @@ export class GridGroupDom {
       const lockBadge = document.createElement('span');
       lockBadge.className = 'rd-group-lock-badge';
       lockBadge.title =
-        localeStrings.lockedGroupTooltip || '잠긴 그룹 (분할 및 탭 이동 제한)';
+        localeStrings.lockedGroupTooltip;
       const lSvg = createSvgIconElement('Lock', 'rd-group-action-svg');
       if (lSvg) lockBadge.appendChild(lSvg);
       actionsWrapEl.appendChild(lockBadge);

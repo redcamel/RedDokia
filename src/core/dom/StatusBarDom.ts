@@ -19,13 +19,13 @@ export class StatusBarDom {
   #rightClusterEl: HTMLDivElement | null = null;
 
   #customLeftSlotEl: HTMLDivElement | null = null;
-  #mountedRenderLeftRef: unknown = undefined;
+  #mountedLeftRef: unknown = undefined;
   #customLeftCleanup: (() => void) | null = null;
   #customLeftUpdate: ((arg: any) => void) | null = null;
   #customLeftUsesDynamicMount = false;
 
   #customRightSlotEl: HTMLDivElement | null = null;
-  #mountedRenderRightRef: unknown = undefined;
+  #mountedRightRef: unknown = undefined;
   #customRightCleanup: (() => void) | null = null;
   #customRightUpdate: ((arg: any) => void) | null = null;
   #customRightUsesDynamicMount = false;
@@ -56,9 +56,9 @@ export class StatusBarDom {
     hasCustomRightSlot: boolean,
     hasCustomLeftSlot = false
   ): void {
-    const statusBarSpec = this.#store.getActiveStatusBarSchema();
+    const statusBarSchema = this.#store.getActiveStatusBarSchema();
 
-    if (!statusBarSpec) {
+    if (!statusBarSchema) {
       if (this.#barEl) {
         this.#teardownCustomLeftSlot();
         this.#teardownCustomRightSlot();
@@ -87,40 +87,40 @@ export class StatusBarDom {
       this.#rootEl.appendChild(this.#barEl);
     }
 
-    const { left, right } = statusBarSpec;
+    const { left, right } = statusBarSchema;
     const { controller, layoutState } = this.#store;
 
     if (this.#leftClusterEl) {
-      const directRenderLeft = !hasCustomLeftSlot ? left : undefined;
-      if (hasCustomLeftSlot || directRenderLeft) {
+      const directLeft = !hasCustomLeftSlot ? left : undefined;
+      if (hasCustomLeftSlot || directLeft) {
         if (
           !this.#customLeftSlotEl ||
-          this.#mountedRenderLeftRef !== directRenderLeft
+          this.#mountedLeftRef !== directLeft
         ) {
           this.#teardownCustomLeftSlot();
           this.#customLeftSlotEl?.remove();
           this.#customLeftSlotEl = document.createElement('div');
           this.#customLeftSlotEl.className = 'rd-statusbar__left';
-          this.#mountedRenderLeftRef = directRenderLeft;
+          this.#mountedLeftRef = directLeft;
 
-          if (directRenderLeft) {
+          if (directLeft) {
             const slotProps = { controller, layoutState };
             let res: any;
             if (
               this.#mountDynamicComponent &&
-              (typeof directRenderLeft === 'object' ||
-                typeof directRenderLeft === 'function')
+              (typeof directLeft === 'object' ||
+                typeof directLeft === 'function')
             ) {
               this.#customLeftUsesDynamicMount = true;
               res = this.#mountDynamicComponent(
-                directRenderLeft,
+                directLeft,
                 this.#customLeftSlotEl,
                 slotProps
               );
-            } else if (typeof directRenderLeft === 'function') {
+            } else if (typeof directLeft === 'function') {
               this.#customLeftUsesDynamicMount = false;
               res = invokeDomSlotHandler(
-                directRenderLeft as any,
+                directLeft as any,
                 this.#customLeftSlotEl,
                 controller,
                 slotProps
@@ -147,42 +147,42 @@ export class StatusBarDom {
         this.#teardownCustomLeftSlot();
         this.#customLeftSlotEl.remove();
         this.#customLeftSlotEl = null;
-        this.#mountedRenderLeftRef = undefined;
+        this.#mountedLeftRef = undefined;
       }
     }
 
     if (this.#rightClusterEl) {
-      const directRenderRight = !hasCustomRightSlot ? right : undefined;
+      const directRight = !hasCustomRightSlot ? right : undefined;
 
-      if (hasCustomRightSlot || directRenderRight) {
+      if (hasCustomRightSlot || directRight) {
         if (
           !this.#customRightSlotEl ||
-          this.#mountedRenderRightRef !== directRenderRight
+          this.#mountedRightRef !== directRight
         ) {
           this.#teardownCustomRightSlot();
           this.#customRightSlotEl?.remove();
           this.#customRightSlotEl = document.createElement('div');
           this.#customRightSlotEl.className = 'rd-statusbar__right';
-          this.#mountedRenderRightRef = directRenderRight;
+          this.#mountedRightRef = directRight;
 
-          if (directRenderRight) {
+          if (directRight) {
             const slotProps = { controller, layoutState };
             let res: any;
             if (
               this.#mountDynamicComponent &&
-              (typeof directRenderRight === 'object' ||
-                typeof directRenderRight === 'function')
+              (typeof directRight === 'object' ||
+                typeof directRight === 'function')
             ) {
               this.#customRightUsesDynamicMount = true;
               res = this.#mountDynamicComponent(
-                directRenderRight,
+                directRight,
                 this.#customRightSlotEl,
                 slotProps
               );
-            } else if (typeof directRenderRight === 'function') {
+            } else if (typeof directRight === 'function') {
               this.#customRightUsesDynamicMount = false;
               res = invokeDomSlotHandler(
-                directRenderRight as any,
+                directRight as any,
                 this.#customRightSlotEl,
                 controller,
                 slotProps
@@ -209,7 +209,7 @@ export class StatusBarDom {
         this.#teardownCustomRightSlot();
         this.#customRightSlotEl.remove();
         this.#customRightSlotEl = null;
-        this.#mountedRenderRightRef = undefined;
+        this.#mountedRightRef = undefined;
       }
     }
   }

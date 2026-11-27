@@ -56,6 +56,7 @@ export interface RedDokiaSvelteComponent {
  *
  * @ko Svelte 컴포넌트(Svelte 4 클래스 컴포넌트, Svelte 5 마운트 객체, 또는 Vanilla 마운트 함수)를 영구 `hostEl` 컨테이너에 마운트하고 `update`/`unmount` 생명주기를 연결합니다.
  */
+/** @internal */
 export function mountSvelteViewComponent(
   comp: any,
   container: HTMLElement,

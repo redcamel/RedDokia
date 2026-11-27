@@ -88,7 +88,7 @@ export class PopoutWindowDom {
     const viewsMap = this.#store.getViewsMap();
     const localeStrings = this.#store.getLocaleStrings();
     const theme = this.#store.getActiveTheme();
-    const activeSpec = viewsMap.get(activeViewId);
+    const activeSchema = viewsMap.get(activeViewId);
 
     let entry = this.#entries.get(popId);
     if (!entry || entry.childWin.closed) {
@@ -252,7 +252,7 @@ export class PopoutWindowDom {
     const { childWin, rootEl, tabListEl, actionsEl, bodyEl, mountedViewId } =
       entry;
     const doc = childWin.document;
-    doc.title = `${activeSpec?.title || activeViewId}${
+    doc.title = `${activeSchema?.title || activeViewId}${
       viewsList.length > 1 ? ` (+${viewsList.length - 1})` : ''
     } — RedDokia Pop-out`;
 

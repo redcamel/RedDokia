@@ -203,14 +203,14 @@ export class FloatingLayerDom {
     const localeStrings = this.#store.getLocaleStrings();
     const viewsMap = this.#store.getViewsMap();
     const activeVid = activeViewId || views[0] || '';
-    const activeSpec = viewsMap.get(activeVid);
+    const activeSchema = viewsMap.get(activeVid);
     const isFocused = this.#store.layoutState.activeGroupId === winId;
     const { winEl, headerEl, tabListEl, tabElements, actionsEl, bodyEl, resizeHandles } =
       entry;
 
     winEl.setAttribute(
       'aria-label',
-      activeSpec?.title || `Floating panel ${winId}`
+      activeSchema?.title || `Floating panel ${winId}`
     );
     winEl.className = [
       'rd-floating-window',
@@ -366,7 +366,7 @@ export class FloatingLayerDom {
         pinBtn.type = 'button';
         pinBtn.className = 'rd-tab__btn rd-tab__btn--pin';
         pinBtn.title =
-          localeStrings.pinnedTooltip || '고정됨 (클릭하여 고정 해제)';
+          localeStrings.pinnedTooltip;
         const pinSvg = createSvgIconElement(
           'Pin',
           'rd-icon-xs rd-tab-pin-svg'
@@ -476,7 +476,7 @@ export class FloatingLayerDom {
     for (const hEl of resizeHandles.values()) {
       hEl.style.display = '';
       hEl.title =
-        localeStrings.floatingResizeTooltip || '드래그하여 플로팅 창 크기 조절';
+        localeStrings.floatingResizeTooltip;
     }
 
     if (activeVid) {

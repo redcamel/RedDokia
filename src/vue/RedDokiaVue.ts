@@ -57,6 +57,7 @@ export interface RedDokiaVueComponent {
  *
  * @ko `viewSchema.component`가 Vue 컴포넌트 정의인지 또는 2인자 Vanilla DOM 마운트 함수(`(container, ctx) => ...`)인지 판별합니다.
  */
+/** @internal */
 export function isVueComponentDefinition(comp: unknown): boolean {
   if (!comp) return false;
   if (typeof comp === 'object') {
@@ -99,6 +100,7 @@ function ensureVueViewComponentProps<T>(comp: T): T {
  *
  * @ko `views` 배열의 Vue 컴포넌트가 표준 `RedDokiaViewRenderProps`를 수용하도록 정규화합니다.
  */
+/** @internal */
 export function normalizeVueViews(
   views: RedDokiaProps['views'] | undefined
 ): RedDokiaProps['views'] {
