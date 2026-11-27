@@ -1,4 +1,4 @@
-import type { RedDokiaGlobalActionsRenderProps } from 'reddokia';
+import type { RedDokiaGroupActionsRenderProps } from 'reddokia';
 
 let nextNoteIndex = 1;
 
@@ -11,7 +11,7 @@ export default function GlobalActions({
   activeViewId,
   views,
   controller,
-}: RedDokiaGlobalActionsRenderProps) {
+}: RedDokiaGroupActionsRenderProps) {
   const handleAddTab = () => {
     const templateId = activeViewId || views[0];
     if (!templateId) return;
