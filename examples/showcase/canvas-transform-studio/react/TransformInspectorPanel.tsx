@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
+  commitSceneHistory,
   patchSceneTransform,
   resetSceneTransform,
   sceneTransformState,
@@ -62,7 +63,11 @@ export default function TransformInspectorPanel() {
           <input
             type="color"
             value={transform.color}
-            onChange={(e) => patchSceneTransform({ color: e.target.value })}
+            onChange={(e) => {
+              const color = e.target.value;
+              patchSceneTransform({ color });
+              commitSceneHistory(`Color → ${color.toUpperCase()}`, 'Color → ');
+            }}
           />
         </span>
       </label>
@@ -83,6 +88,12 @@ export default function TransformInspectorPanel() {
             value={transform[key]}
             onChange={(e) =>
               patchSceneTransform({ [key]: Number(e.target.value) })
+            }
+            onPointerUp={() =>
+              commitSceneHistory(`${label} → ${sceneTransformState[key]}${unit}`)
+            }
+            onKeyUp={() =>
+              commitSceneHistory(`${label} → ${sceneTransformState[key]}${unit}`)
             }
           />
         </label>

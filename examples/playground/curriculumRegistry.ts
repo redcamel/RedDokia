@@ -875,14 +875,14 @@ const RAW_SHOWCASE_STEPS: CurriculumStepDefinition[] = [
       en: 'Mini Canvas Editor (Edit · Save · Load)',
     },
     summary: {
-      ko: 'HiDPI 캔버스·트랜스폼 인스펙터·JSON 세이브 모니터를 공유 문서 스토어로 연결해 편집 → dirty 표시 → 저장 → 재로드 복원 흐름을 검증합니다.\n직접 해보기: 슬라이더로 값을 바꾼 뒤 Save를 누르고, Reset Transform이나 새로고침 후 Restore·Import .json으로 정확히 복원되는지 확인해 보세요.',
-      en: 'Connects a HiDPI canvas, transform inspector, and JSON save monitor to verify the full Edit → Dirty → Save → Reload round-trip workflow.\nTry it: Edit sliders, click Save, then Reset Transform (or reload) and click Restore / Import .json to verify exact restoration.',
+      ko: '좌측 히스토리(Undo/Redo), 중앙 HiDPI 캔버스, 우측 인스펙터·JSON 세이브 패널을 하나의 문서 스토어로 연결한 미니 그래픽 에디터입니다.\n직접 해보기: 슬라이더로 여러 번 편집한 뒤 좌측 History에서 과거 시점으로 이동하거나, Save 후 Reset·Restore 및 .json 입출력을 테스트해 보세요.',
+      en: 'A mini graphics editor connecting left History (Undo/Redo), center HiDPI canvas, and right Inspector & JSON Save panels via a single document store.\nTry it: Make several edits, time-travel in the left History panel, or test Save, Reset, Restore, and .json Export/Import.',
     },
     apiTags: [
       'HiDPI <canvas>',
       'setViewDirty()',
+      'Undo / Redo History',
       'Save / Load JSON',
-      'rightBottomEdgeBar',
     ],
     keywords: [
       'showcase',

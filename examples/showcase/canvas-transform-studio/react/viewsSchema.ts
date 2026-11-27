@@ -1,9 +1,17 @@
 import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
 import CanvasStagePanel from './CanvasStagePanel';
 import DataMonitorPanel from './DataMonitorPanel';
+import HistoryPanel from './HistoryPanel';
 import TransformInspectorPanel from './TransformInspectorPanel';
 
 export const viewsSchema: RedDokiaViewSchema[] = [
+  {
+    id: 'history-panel',
+    title: 'History',
+    icon: RedDokiaIcons.RotateCcw,
+    closable: false,
+    component: HistoryPanel,
+  },
   {
     id: 'canvas-stage',
     title: 'Canvas Stage',
