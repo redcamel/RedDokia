@@ -26,7 +26,7 @@ Every view (React/Vue/Svelte component or Vanilla `(container, ctx) => ...` moun
 | `viewSchema` | Resolved `RedDokiaViewSchema` merged with runtime patches |
 | `params` | Custom typed parameters passed when opening dynamic views |
 | `width` / `height` | Live viewport dimensions in pixels |
-| `isActive` / `visible` | Whether the view is currently foregrounded/visible |
+| `active` / `visible` | Whether the view is currently foregrounded/visible |
 | `groupId` | Host group ID (`'popout'` when in an OS pop-out window) |
 | `controller` | Imperative `RedDokiaController` instance |
 

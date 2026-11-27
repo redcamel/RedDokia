@@ -45,9 +45,9 @@ function appendFormattedMenuLabel(
 
 /**
  * Vanilla DOM renderer for the top workbench bar (`.rd-topbar`).
- * Renders `topBar.logoText`, `topBar.title`, declarative `topBar.menus` (with cascading submenus), `topBar.renderLeft`, and `topBar.renderRight` slot content.
+ * Renders `topBar.logoText`, `topBar.title`, declarative `topBar.menus` (with cascading submenus), `topBar.left`, and `topBar.right` slot content.
  *
- * @ko 워크벤치 상단 툴바(`.rd-topbar`)를 렌더링하는 Vanilla DOM 컨트롤러입니다. `layout.topBar`에 설정된 `logoText`, `title`, 선언형 `menus`(다단계 서브메뉴 지원), `renderLeft`, `renderRight` 슬롯을 렌더링합니다.
+ * @ko 워크벤치 상단 툴바(`.rd-topbar`)를 렌더링하는 Vanilla DOM 컨트롤러입니다. `layout.topBar`에 설정된 `logoText`, `title`, 선언형 `menus`(다단계 서브메뉴 지원), `left`, `right` 슬롯을 렌더링합니다.
  */
 export class TopBarDom {
   #store: RedDokiaStore;
@@ -144,7 +144,7 @@ export class TopBarDom {
       this.#rootEl.insertBefore(this.#headerEl, this.#rootEl.firstChild);
     }
 
-    const { logoText, title, menus, renderLeft, renderRight } = topBarSpec;
+    const { logoText, title, menus, left, right } = topBarSpec;
     const { controller, layoutState } = this.#store;
 
     if (this.#leftClusterEl) {
@@ -170,7 +170,7 @@ export class TopBarDom {
         this.#openMenuIndex = null;
       }
 
-      const directRenderLeft = !hasCustomLeftSlot ? renderLeft : undefined;
+      const directRenderLeft = !hasCustomLeftSlot ? left : undefined;
       if (hasCustomLeftSlot || directRenderLeft) {
         if (
           !this.#customLeftSlotEl ||
@@ -227,7 +227,7 @@ export class TopBarDom {
     }
 
     if (this.#rightClusterEl) {
-      const directRenderRight = !hasCustomRightSlot ? renderRight : undefined;
+      const directRenderRight = !hasCustomRightSlot ? right : undefined;
 
       if (hasCustomRightSlot || directRenderRight) {
         if (

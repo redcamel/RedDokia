@@ -387,10 +387,10 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Empty Contents Welcome Screen — Custom Fallback When All Tabs Close',
     },
     summary: {
-      ko: '본문(contents)의 모든 탭을 닫아도 영역이 사라지지 않고 커스텀 시작 화면(renderEmptyContents)을 표시합니다.\n직접 해보기: Close All Tabs 버튼을 눌러 빈 화면을 확인한 뒤, Reopen 버튼으로 문서를 다시 열어 보세요.',
-      en: 'Even after every tab in contents is closed, the document stage stays open and renders your custom renderEmptyContents screen.\nTry it: Click Close All Tabs to see the welcome screen, then reopen a document.',
+      ko: '본문(contents)의 모든 탭을 닫아도 영역이 사라지지 않고 커스텀 시작 화면(emptyContents)을 표시합니다.\n직접 해보기: Close All Tabs 버튼을 눌러 빈 화면을 확인한 뒤, Reopen 버튼으로 문서를 다시 열어 보세요.',
+      en: 'Even after every tab in contents is closed, the document stage stays open and renders your custom emptyContents screen.\nTry it: Click Close All Tabs to see the welcome screen, then reopen a document.',
     },
-    apiTags: ['renderEmptyContents', 'emptyBehavior', 'controller.openView()'],
+    apiTags: ['emptyContents', 'emptyBehavior', 'controller.openView()'],
     keywords: ['contents', 'empty', 'welcome', '빈화면', '웰컴'],
   },
   {
@@ -480,7 +480,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     apiTags: [
       'topBar.menus',
       'statusBar',
-      'renderLeft / renderRight',
+      'left / right',
       'TopBarRight / StatusBarRight',
     ],
     keywords: ['topbar', 'statusbar', 'shell', 'chrome', '상단바', '상태바'],
@@ -744,13 +744,13 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'View Resize & Background Tab Auto-Pause',
     },
     summary: {
-      ko: '패널 크기 변화(width/height · onViewResize)에 맞춰 HiDPI 캔버스를 즉시 리사이즈하고, 다른 탭에 가려지면(isActive: false) 애니메이션 루프를 자동 정지합니다.\n직접 해보기: 가운데 경계선을 드래그해 캔버스 리사이즈를 확인하고, Notes 탭으로 전환했다 돌아와 프레임이 이어지는지 확인해 보세요.',
-      en: 'Resize HiDPI canvases immediately on width/height and onViewResize updates, and pause animation loops automatically when hidden (isActive: false).\nTry it: Drag the center divider to watch the canvas resize, then switch to the Notes tab and back to see frames resume.',
+      ko: '패널 크기 변화(width/height · onViewResize)에 맞춰 HiDPI 캔버스를 즉시 리사이즈하고, 다른 탭에 가려지면(active: false) 애니메이션 루프를 자동 정지합니다.\n직접 해보기: 가운데 경계선을 드래그해 캔버스 리사이즈를 확인하고, Notes 탭으로 전환했다 돌아와 프레임이 이어지는지 확인해 보세요.',
+      en: 'Resize HiDPI canvases immediately on width/height and onViewResize updates, and pause animation loops automatically when hidden (active: false).\nTry it: Drag the center divider to watch the canvas resize, then switch to the Notes tab and back to see frames resume.',
     },
     apiTags: [
       'onViewResize',
       'width / height',
-      'isActive / visible',
+      'active / visible',
       'geometry.viewRects',
     ],
     keywords: [
@@ -819,10 +819,10 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Built-in Dark/Light Themes & Brand Design Tokens',
     },
     summary: {
-      ko: 'setTheme으로 다크·라이트 테마를 즉시 전환하고, customTheme으로 브랜드 액센트 색상·모서리 둥글기 등 개별 CSS 토큰을 덮어씁니다.\n직접 해보기: Dark / Light 버튼을 번갈아 눌러 우측 CSS 토큰 스와치와 전체 워크벤치 색상이 즉시 바뀌는지 확인해 보세요.',
-      en: 'Switch between built-in dark and light themes with setTheme, and override individual brand CSS tokens via customTheme.\nTry it: Toggle Dark and Light Theme buttons to watch the workbench and live CSS token swatches update immediately.',
+      ko: 'setTheme으로 다크·라이트 테마를 즉시 전환하고, themeTokens으로 브랜드 액센트 색상·모서리 둥글기 등 개별 CSS 토큰을 덮어씁니다.\n직접 해보기: Dark / Light 버튼을 번갈아 눌러 우측 CSS 토큰 스와치와 전체 워크벤치 색상이 즉시 바뀌는지 확인해 보세요.',
+      en: 'Switch between built-in dark and light themes with setTheme, and override individual brand CSS tokens via themeTokens.\nTry it: Toggle Dark and Light Theme buttons to watch the workbench and live CSS token swatches update immediately.',
     },
-    apiTags: ['setTheme()', 'customTheme', '--rd-* tokens'],
+    apiTags: ['setTheme()', 'themeTokens', '--rd-* tokens'],
     keywords: [
       'theme',
       'dark',

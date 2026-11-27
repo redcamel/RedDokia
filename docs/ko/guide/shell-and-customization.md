@@ -7,7 +7,7 @@
 ## 1. 6-슬롯 `EdgeBar` · `TopBar` · `StatusBar`
 
 - **6-슬롯 `EdgeBar`**: 좌/우 외곽 레일(`left-top`, `left-bottom`, `right-top`, `right-bottom`, `bottom-left`, `bottom-right`)을 `edgeBar: true` 옵션만으로 활성화합니다. 아이콘 클릭으로 패널을 접고 펼칠 수 있으며, 아이콘을 드래그해 다른 슬롯이나 그리드로 직접 도킹할 수 있습니다.
-- **`TopBar` & `StatusBar`**: 선언형 `menus`, `logoText`, `title`과 좌/우 커스텀 슬롯(`renderLeft`, `renderRight`)을 내장합니다.
+- **`TopBar` & `StatusBar`**: 선언형 `menus`, `logoText`, `title`과 좌/우 커스텀 슬롯(`left`, `right`)을 내장합니다.
 
 ---
 
@@ -79,8 +79,8 @@ const views = [
 
 ---
 
-## 4. 테마(`defaultThemeId` · `customTheme`) & 다국어(`locale` · `localeStrings`)
+## 4. 테마(`theme` · `themeTokens`) & 다국어(`locale` · `localeStrings`)
 
 - **내장 테마**: `'dark'` / `'light'` — 런타임에 `controller.setTheme('light')`로 즉시 전환합니다.
-- **브랜드 토큰 오버라이드**: `customTheme` 전달 (예: `{ accent: '#6366f1', islandRadius: '10px' }`)
+- **브랜드 토큰 오버라이드**: `themeTokens` 전달 (예: `{ accent: '#6366f1', islandRadius: '10px' }`)
 - **다국어**: `'en'` / `'ko'` 내장 지원 (`controller.setLocale('ko')`) 및 `localeStrings`로 개별 문구 오버라이드 가능.

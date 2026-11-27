@@ -9,7 +9,7 @@ const DocumentPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   container.innerHTML = `
     <div style="padding: 20px">
       <h3 data-title></h3>
-      <p>Close all tabs in this <code>contents</code> group to trigger <code>renderEmptyContents</code>.</p>
+      <p>Close all tabs in this <code>contents</code> group to trigger <code>emptyContents</code>.</p>
       <button type="button" data-close-all>Close All Tabs</button>
     </div>
   `;

@@ -10,7 +10,7 @@ defineProps<RedDokiaViewRenderProps>();
     <ul>
       <li>
         While this tab is active, <code>Live Canvas</code> receives
-        <code>isActive: false</code> and pauses its
+        <code>active: false</code> and pauses its
         <code>requestAnimationFrame</code> loop automatically.
       </li>
       <li>

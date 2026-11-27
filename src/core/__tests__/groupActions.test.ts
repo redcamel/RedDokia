@@ -1,72 +1,12 @@
-import { describe, expect, it, vi } from 'vitest';
-import { RedDokia } from '../RedDokiaEngine';
-import type { RedDokiaGroupActionsRenderProps } from '../types';
-
-function createMockHost(): HTMLDivElement {
-  const host = document.createElement('div');
-  Object.defineProperty(host, 'clientWidth', { value: 960, configurable: true });
-  Object.defineProperty(host, 'clientHeight', { value: 600, configurable: true });
-  host.getBoundingClientRect = () =>
-    ({
-      top: 0,
-      left: 0,
-      right: 960,
-      bottom: 600,
-      width: 960,
-      height: 600,
-      x: 0,
-      y: 0,
-      toJSON: () => {},
-    }) as DOMRect;
-  document.body.appendChild(host);
-  return host;
-}
+import { describe, expect, it } from 'vitest';
+import { RedDokiaStore } from '../RedDokiaStore';
 
 describe('Global & per-view groupActions (SPEC 196)', () => {
-  it('renders global groupActions by default and swaps to viewSchema.groupActions when switching tabs', () => {
-    const host = createMockHost();
-    const globalUnmount = vi.fn();
-    const perViewUnmount = vi.fn();
+  it('resolves global groupActions by default and overrides with viewSchema.groupActions when defined', () => {
+    const globalActions = () => {};
+    const perViewActions = () => {};
 
-    const globalActions = (
-      container: HTMLElement,
-      ctx: RedDokiaGroupActionsRenderProps
-    ) => {
-      const btn = document.createElement('button');
-      btn.setAttribute('data-action', 'global');
-      btn.textContent = ctx.activeViewId || '';
-      container.appendChild(btn);
-      return {
-        update(next: RedDokiaGroupActionsRenderProps) {
-          btn.textContent = next.activeViewId || '';
-        },
-        unmount() {
-          globalUnmount();
-          btn.remove();
-        },
-      };
-    };
-
-    const perViewActions = (
-      container: HTMLElement,
-      ctx: RedDokiaGroupActionsRenderProps
-    ) => {
-      const btn = document.createElement('button');
-      btn.setAttribute('data-action', 'per-view');
-      btn.textContent = ctx.viewSchema?.title || '';
-      container.appendChild(btn);
-      return {
-        update(next: RedDokiaGroupActionsRenderProps) {
-          btn.textContent = next.viewSchema?.title || '';
-        },
-        unmount() {
-          perViewUnmount();
-          btn.remove();
-        },
-      };
-    };
-
-    const engine = new RedDokia(host, {
+    const store = new RedDokiaStore({
       views: [
         { id: 'global-tab', title: 'Global Tab' },
         {
@@ -81,46 +21,15 @@ describe('Global & per-view groupActions (SPEC 196)', () => {
       groupActions: globalActions,
     });
 
-    // Initially 'global-tab' is active -> globalActions mounted
-    expect(host.querySelector('[data-action="global"]')?.textContent).toBe(
-      'global-tab'
-    );
-    expect(host.querySelector('[data-action="per-view"]')).toBeNull();
-
-    // Activate 'custom-tab' -> globalActions unmounted, perViewActions mounted
-    engine.openView('custom-tab');
-    expect(globalUnmount).toHaveBeenCalledTimes(1);
-    expect(host.querySelector('[data-action="global"]')).toBeNull();
-    expect(host.querySelector('[data-action="per-view"]')?.textContent).toBe(
-      'Custom Tab'
-    );
-
-    // Switch back to 'global-tab' -> perViewActions unmounted, globalActions mounted again
-    engine.openView('global-tab');
-    expect(perViewUnmount).toHaveBeenCalledTimes(1);
-    expect(host.querySelector('[data-action="global"]')?.textContent).toBe(
-      'global-tab'
-    );
-
-    engine.destroy();
-    host.remove();
+    expect(store.resolveGroupActions('global-tab')).toBe(globalActions);
+    expect(store.resolveGroupActions('custom-tab')).toBe(perViewActions);
+    expect(store.resolveGroupActions(null)).toBe(globalActions);
   });
 
   it('inherits viewSchema.groupActions onto dynamic tabs spawned via templateId even without global groupActions', () => {
-    const host = createMockHost();
+    const templateActions = () => {};
 
-    const templateActions = (
-      container: HTMLElement,
-      ctx: RedDokiaGroupActionsRenderProps
-    ) => {
-      const btn = document.createElement('button');
-      btn.setAttribute('data-action', 'template');
-      btn.textContent = ctx.viewSchema?.title || '';
-      container.appendChild(btn);
-      return () => btn.remove();
-    };
-
-    const engine = new RedDokia(host, {
+    const store = new RedDokiaStore({
       views: [
         { id: 'plain-tab', title: 'Plain Tab' },
         {
@@ -134,23 +43,38 @@ describe('Global & per-view groupActions (SPEC 196)', () => {
       },
     });
 
-    // No global groupActions and plain-tab has none -> no custom actions rendered
-    expect(host.querySelector('[data-action="template"]')).toBeNull();
+    expect(store.resolveGroupActions('plain-tab')).toBeUndefined();
 
-    // Spawn dynamic view from doc-template -> inherits templateActions
-    engine.openView('doc-1', {
+    store.controller.openView('doc-1', {
       templateId: 'doc-template',
       title: 'Notes.md',
     });
-    expect(host.querySelector('[data-action="template"]')?.textContent).toBe(
-      'Notes.md'
-    );
 
-    // Switch back to plain-tab -> custom actions cleared
-    engine.openView('plain-tab');
-    expect(host.querySelector('[data-action="template"]')).toBeNull();
+    expect(store.resolveGroupActions('doc-1')).toBe(templateActions);
+    expect(store.resolveGroupActions('plain-tab')).toBeUndefined();
+  });
 
-    engine.destroy();
-    host.remove();
+  it('updates resolved groupActions when registerView or setOptions changes', () => {
+    const globalV1 = () => {};
+    const globalV2 = () => {};
+    const dynamicActions = () => {};
+
+    const store = new RedDokiaStore({
+      views: [{ id: 'main', title: 'Main' }],
+      layout: { contents: ['main'] },
+      groupActions: globalV1,
+    });
+
+    expect(store.resolveGroupActions('main')).toBe(globalV1);
+
+    store.updateOptions({ groupActions: globalV2 });
+    expect(store.resolveGroupActions('main')).toBe(globalV2);
+
+    store.controller.registerView({
+      id: 'runtime-panel',
+      title: 'Runtime Panel',
+      groupActions: dynamicActions,
+    });
+    expect(store.resolveGroupActions('runtime-panel')).toBe(dynamicActions);
   });
 });

@@ -8,7 +8,7 @@
   <h3>{viewSchema?.title ?? viewId}</h3>
   <p>
     Close all tabs in this <code>contents</code> group to trigger
-    <code>renderEmptyContents</code>.
+    <code>emptyContents</code>.
   </p>
   <button type="button" onclick={() => controller.closeAllViews()}>
     Close All Tabs

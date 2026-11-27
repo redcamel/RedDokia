@@ -2,13 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import type { RedDokiaViewRenderProps } from 'reddokia';
 
 /**
- * [EN] HiDPI responsive `<canvas>` that resizes immediately on `width`/`height` changes and automatically pauses its rAF loop when hidden (`!isActive || visible === false`).
- * [KO] `width`/`height` 변경 시 HiDPI 캔버스를 즉시 리사이즈하고, 탭이 가려지면(`!isActive || visible === false`) rAF 루프를 자동 일시정지하는 패널입니다.
+ * [EN] HiDPI responsive `<canvas>` that resizes immediately on `width`/`height` changes and automatically pauses its rAF loop when hidden (`!active || visible === false`).
+ * [KO] `width`/`height` 변경 시 HiDPI 캔버스를 즉시 리사이즈하고, 탭이 가려지면(`!active || visible === false`) rAF 루프를 자동 일시정지하는 패널입니다.
  */
 export default function LiveCanvasPanel({
   width,
   height,
-  isActive,
+  active,
   visible,
 }: RedDokiaViewRenderProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -16,7 +16,7 @@ export default function LiveCanvasPanel({
   const frameRef = useRef(0);
   const [frames, setFrames] = useState(0);
 
-  const isRunning = isActive && visible !== false;
+  const isRunning = active && visible !== false;
   const canvasWidth = Math.max(120, Math.floor(width - 40));
   const canvasHeight = Math.max(120, Math.floor(height - 130));
 

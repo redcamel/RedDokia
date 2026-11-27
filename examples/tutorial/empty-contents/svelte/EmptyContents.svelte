@@ -8,7 +8,7 @@
   <h3>Contents Stage Stays Open</h3>
   <p>
     When all tabs in <code>contents</code> are closed, the workspace stays open
-    and renders <code>renderEmptyContents</code>.
+    and renders <code>emptyContents</code>.
   </p>
   <div style="display: flex; gap: 8px; justify-content: center">
     <button type="button" onclick={() => controller.openView('main-doc')}>

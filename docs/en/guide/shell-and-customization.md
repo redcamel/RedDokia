@@ -7,7 +7,7 @@
 ## 1. 6-Slot `EdgeBar`, `TopBar`, and `StatusBar`
 
 - **6-Slot `EdgeBar`**: Enable JetBrains/VS Code-style outer tool rails (`left-top`, `left-bottom`, `right-top`, `right-bottom`, `bottom-left`, `bottom-right`) with `edgeBar: true`. Click icons to expand/collapse drawers or drag icons directly across slots and into the grid.
-- **`TopBar` & `StatusBar`**: Declarative `menus`, `logoText`, `title`, and custom `renderLeft` / `renderRight` slots built right in.
+- **`TopBar` & `StatusBar`**: Declarative `menus`, `logoText`, `title`, and custom `left` / `right` slots built right in.
 
 ---
 
@@ -79,8 +79,8 @@ const views = [
 
 ---
 
-## 4. Theming (`defaultThemeId` · `customTheme`) & i18n (`locale` · `localeStrings`)
+## 4. Theming (`theme` · `themeTokens`) & i18n (`locale` · `localeStrings`)
 
 - **Built-in Themes**: `'dark'` and `'light'` — switch live via `controller.setTheme('light')`.
-- **Design Token Overrides**: pass `customTheme` (e.g. `{ accent: '#6366f1', islandRadius: '10px' }`)
+- **Design Token Overrides**: pass `themeTokens` (e.g. `{ accent: '#6366f1', islandRadius: '10px' }`)
 - **Localization**: Built-in `'en'` and `'ko'` dictionaries (`controller.setLocale('ko')`) plus granular `localeStrings` overrides.

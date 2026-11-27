@@ -247,7 +247,7 @@ export function createStandardStepStageHost(
       }
       if (stepDirName === 'themes-and-tokens') {
         return {
-          customTheme: {
+          themeTokens: {
             accent: '#6366f1',
             islandRadius: '10px',
           },
@@ -485,7 +485,7 @@ export function createStandardStepStageHost(
           ];
         };
       } else if (stepDirName === 'themes-and-tokens') {
-        extraReactProps.customTheme = {
+        extraReactProps.themeTokens = {
           accent: '#6366f1',
           islandRadius: '10px',
         };

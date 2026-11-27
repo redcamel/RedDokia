@@ -1,8 +1,8 @@
 import type { RedDokiaSlotRenderProps } from 'reddokia';
 
 /**
- * [EN] Custom TopBar right-side component (`topBar.renderRight`) toggling between dark and light themes.
- * [KO] 상단바 우측 슬롯(`topBar.renderRight`)에서 다크/라이트 테마를 전환하는 컴포넌트입니다.
+ * [EN] Custom TopBar right-side component (`topBar.right`) toggling between dark and light themes.
+ * [KO] 상단바 우측 슬롯(`topBar.right`)에서 다크/라이트 테마를 전환하는 컴포넌트입니다.
  */
 export default function TopBarRight({
   controller,

@@ -516,10 +516,10 @@ export class RedDokiaStore {
     const extractFromSchema = (schema?: RedDokiaLayoutSchema | null): unknown => {
       if (!schema || typeof schema !== 'object') return undefined;
       if (
-        'renderEmptyContents' in schema &&
-        (schema as RedDokiaZoneLayoutSchema).renderEmptyContents
+        'emptyContents' in schema &&
+        (schema as RedDokiaZoneLayoutSchema).emptyContents
       ) {
-        return (schema as RedDokiaZoneLayoutSchema).renderEmptyContents;
+        return (schema as RedDokiaZoneLayoutSchema).emptyContents;
       }
       if ('contents' in schema) {
         const contentsVal = (schema as RedDokiaZoneLayoutSchema).contents;
@@ -527,10 +527,10 @@ export class RedDokiaStore {
           contentsVal &&
           typeof contentsVal === 'object' &&
           !Array.isArray(contentsVal) &&
-          'renderEmptyContents' in contentsVal &&
-          contentsVal.renderEmptyContents
+          'emptyContents' in contentsVal &&
+          contentsVal.emptyContents
         ) {
-          return contentsVal.renderEmptyContents;
+          return contentsVal.emptyContents;
         }
       }
       return undefined;
@@ -570,12 +570,12 @@ export class RedDokiaStore {
     opts: RedDokiaProps
   ): RedDokiaLayoutState {
     const {
-      defaultThemeId: optDefaultThemeId,
+      theme: optTheme,
       layout,
       views,
       storageKey,
     } = opts;
-    const defaultThemeId = optDefaultThemeId || DEFAULT_THEME_ID;
+    const defaultThemeId = optTheme || DEFAULT_THEME_ID;
 
     const fallbackFactory = () => resolveInitialLayoutTree(layout, views);
     const rootGrid = fallbackFactory();
@@ -645,13 +645,13 @@ export class RedDokiaStore {
     let shouldNotify = false;
 
     if (
-      nextOptions.defaultThemeId !== undefined &&
-      nextOptions.defaultThemeId !== prev.defaultThemeId &&
-      nextOptions.defaultThemeId !== this.#layoutState.themeId
+      nextOptions.theme !== undefined &&
+      nextOptions.theme !== prev.theme &&
+      nextOptions.theme !== this.#layoutState.themeId
     ) {
       this.#layoutState = {
         ...this.#layoutState,
-        themeId: nextOptions.defaultThemeId,
+        themeId: nextOptions.theme,
       };
       shouldNotify = true;
     }
@@ -672,7 +672,7 @@ export class RedDokiaStore {
     if (
       nextOptions.views !== prev.views ||
       nextOptions.layout !== prev.layout ||
-      nextOptions.customTheme !== prev.customTheme ||
+      nextOptions.themeTokens !== prev.themeTokens ||
       nextOptions.locale !== prev.locale ||
       nextOptions.groupActions !== prev.groupActions ||
       nextOptions.localeStrings !== prev.localeStrings ||
@@ -719,18 +719,18 @@ export class RedDokiaStore {
 
   public getActiveTheme(): RedDokiaTheme {
     const { themeId } = this.#layoutState;
-    const { customTheme } = this.#options;
+    const { themeTokens } = this.#options;
     if (
       this.#cachedActiveTheme &&
       this.#cachedThemeKeyId === themeId &&
-      this.#cachedThemeKeyCustom === customTheme
+      this.#cachedThemeKeyCustom === themeTokens
     ) {
       return this.#cachedActiveTheme;
     }
     const base = REDDOKIA_THEMES[themeId] || REDDOKIA_THEMES.dark;
-    const resolved = customTheme ? { ...base, ...customTheme } : base;
+    const resolved = themeTokens ? { ...base, ...themeTokens } : base;
     this.#cachedThemeKeyId = themeId;
-    this.#cachedThemeKeyCustom = customTheme;
+    this.#cachedThemeKeyCustom = themeTokens;
     this.#cachedActiveTheme = resolved;
     return resolved;
   }
@@ -2402,7 +2402,7 @@ export class RedDokiaStore {
         const restored = parseAndReconcileSnapshot(jsonString, {
           baseViews: this.#getBaseViewsRecord(),
           fallbackTreeFactory: this.getFallbackTreeFactory(),
-          defaultThemeId: this.#options.defaultThemeId || DEFAULT_THEME_ID,
+          defaultThemeId: this.#options.theme || DEFAULT_THEME_ID,
           defaultActiveGroupId: this.#layoutState.activeGroupId,
           existingState: this.#layoutState,
           hasDirectDynamicComponent: (vid) =>

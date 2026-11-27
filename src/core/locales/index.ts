@@ -16,7 +16,7 @@ const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
   lockedGroupTooltip: '외부 탭 드롭 잠금 활성화됨 (Locked Group)',
   emptyContentsMessage: '열려 있는 탭이 없습니다',
   emptyContentsSubMessage:
-    '탭을 이곳으로 드래그하거나, renderEmptyContents 옵션으로 이 화면을 자유롭게 커스텀하세요.',
+    '탭을 이곳으로 드래그하거나, emptyContents 옵션으로 이 화면을 자유롭게 커스텀하세요.',
   sashResizeTooltip:
     '드래그하여 크기 조절 · 더블클릭하여 균등 분할',
 
@@ -62,7 +62,7 @@ const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
   lockedGroupTooltip: 'External tab drop locked (Locked Group)',
   emptyContentsMessage: 'No open tabs',
   emptyContentsSubMessage:
-    'Drag a tab here, or customize this screen using the renderEmptyContents option.',
+    'Drag a tab here, or customize this screen using the emptyContents option.',
   sashResizeTooltip:
     'Drag to resize · Double-click to equalize',
 

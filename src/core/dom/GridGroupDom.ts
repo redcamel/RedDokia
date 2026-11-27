@@ -122,7 +122,7 @@ export class GridGroupDom {
   public sync(
     geometry: RedDokiaSolvedGeometry,
     options: {
-      hasCustomRenderEmptyContents: boolean;
+      hasCustomEmptyContents: boolean;
       hasCustomGroupActions?: (renderer?: unknown) => boolean;
     }
   ): void {
@@ -161,7 +161,7 @@ export class GridGroupDom {
     groupId: string,
     gRect: RedDokiaGroupGeometry,
     options: {
-      hasCustomRenderEmptyContents: boolean;
+      hasCustomEmptyContents: boolean;
       hasCustomGroupActions?: (renderer?: unknown) => boolean;
     }
   ): void {
@@ -275,7 +275,7 @@ export class GridGroupDom {
     const isContentsGroup =
       !isEdgeBarGroup && Boolean(isContentsRootGroup || role === 'document');
     const {
-      hasCustomRenderEmptyContents,
+      hasCustomEmptyContents,
       hasCustomGroupActions,
     } = options;
 
@@ -568,11 +568,11 @@ export class GridGroupDom {
         entry.emptyContentsEl.className = 'rd-empty-contents';
         entry.bodyEl.appendChild(entry.emptyContentsEl);
       }
-      const emptyContentsRenderer = !hasCustomRenderEmptyContents
+      const emptyContentsRenderer = !hasCustomEmptyContents
         ? this.#store.getActiveEmptyContentsRenderer()
         : undefined;
 
-      if (hasCustomRenderEmptyContents) {
+      if (hasCustomEmptyContents) {
         if (entry.emptyContentsEl.hasAttribute('data-default-empty')) {
           entry.emptyContentsEl.innerHTML = '';
           entry.emptyContentsEl.removeAttribute('data-default-empty');
@@ -629,7 +629,7 @@ export class GridGroupDom {
       } else {
         const subText =
           localeStrings.emptyContentsSubMessage ||
-          'Drag a tab here or customize via renderEmptyContents';
+          'Drag a tab here or customize via emptyContents';
         const emptySig = `${localeStrings.emptyContentsMessage}|${subText}`;
         if (
           entry.emptyContentsEl.getAttribute('data-default-empty') !== emptySig

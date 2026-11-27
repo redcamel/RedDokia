@@ -102,48 +102,48 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
     const isReactSlotCallback = (fn: unknown): boolean =>
       typeof fn === 'function' && (fn as (...args: any[]) => any).length < 2;
 
-    const extractTopBarRenderLeft = (layout: RedDokiaProps['layout']) =>
+    const extractTopBarLeft = (layout: RedDokiaProps['layout']) =>
       layout &&
       typeof layout === 'object' &&
       'topBar' in layout &&
       typeof layout.topBar === 'object' &&
       layout.topBar !== null
-        ? layout.topBar.renderLeft
+        ? layout.topBar.left
         : undefined;
 
-    const extractTopBarRenderRight = (layout: RedDokiaProps['layout']) =>
+    const extractTopBarRight = (layout: RedDokiaProps['layout']) =>
       layout &&
       typeof layout === 'object' &&
       'topBar' in layout &&
       typeof layout.topBar === 'object' &&
       layout.topBar !== null
-        ? layout.topBar.renderRight
+        ? layout.topBar.right
         : undefined;
 
-    const extractStatusBarRenderLeft = (layout: RedDokiaProps['layout']) =>
+    const extractStatusBarLeft = (layout: RedDokiaProps['layout']) =>
       layout &&
       typeof layout === 'object' &&
       'statusBar' in layout &&
       typeof layout.statusBar === 'object' &&
       layout.statusBar !== null
-        ? layout.statusBar.renderLeft
+        ? layout.statusBar.left
         : undefined;
 
-    const extractStatusBarRenderRight = (layout: RedDokiaProps['layout']) =>
+    const extractStatusBarRight = (layout: RedDokiaProps['layout']) =>
       layout &&
       typeof layout === 'object' &&
       'statusBar' in layout &&
       typeof layout.statusBar === 'object' &&
       layout.statusBar !== null
-        ? layout.statusBar.renderRight
+        ? layout.statusBar.right
         : undefined;
 
     const extractEmptyContentsRenderer = (
       layout: RedDokiaProps['layout']
     ): unknown => {
       if (!layout || typeof layout !== 'object') return undefined;
-      if ('renderEmptyContents' in layout && layout.renderEmptyContents) {
-        return layout.renderEmptyContents;
+      if ('emptyContents' in layout && layout.emptyContents) {
+        return layout.emptyContents;
       }
       if ('contents' in layout) {
         const contentsVal = layout.contents;
@@ -151,10 +151,10 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
           contentsVal &&
           typeof contentsVal === 'object' &&
           !Array.isArray(contentsVal) &&
-          'renderEmptyContents' in contentsVal &&
-          contentsVal.renderEmptyContents
+          'emptyContents' in contentsVal &&
+          contentsVal.emptyContents
         ) {
-          return contentsVal.renderEmptyContents;
+          return contentsVal.emptyContents;
         }
       }
       return undefined;
@@ -164,8 +164,8 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
       const {
         views,
         layout,
-        defaultThemeId,
-        customTheme,
+        theme,
+        themeTokens,
         locale,
         localeStrings,
         storageKey,
@@ -179,8 +179,8 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
       return {
         views,
         layout,
-        defaultThemeId,
-        customTheme,
+        theme,
+        themeTokens,
         locale,
         localeStrings,
         storageKey,
@@ -221,27 +221,27 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         container,
         buildEngineOptions(latestPropsRef.current),
         {
-          hasRenderTopBarLeft: () =>
+          hasTopBarLeft: () =>
             isReactSlotCallback(
-              engineRef.current?.getActiveTopBarSpec()?.renderLeft ??
-                extractTopBarRenderLeft(latestPropsRef.current.layout)
+              engineRef.current?.getActiveTopBarSpec()?.left ??
+                extractTopBarLeft(latestPropsRef.current.layout)
             ),
-          hasRenderTopBarRight: () =>
+          hasTopBarRight: () =>
             isReactSlotCallback(
-              engineRef.current?.getActiveTopBarSpec()?.renderRight ??
-                extractTopBarRenderRight(latestPropsRef.current.layout)
+              engineRef.current?.getActiveTopBarSpec()?.right ??
+                extractTopBarRight(latestPropsRef.current.layout)
             ),
-          hasRenderStatusBarLeft: () =>
+          hasStatusBarLeft: () =>
             isReactSlotCallback(
-              engineRef.current?.getActiveStatusBarSchema()?.renderLeft ??
-                extractStatusBarRenderLeft(latestPropsRef.current.layout)
+              engineRef.current?.getActiveStatusBarSchema()?.left ??
+                extractStatusBarLeft(latestPropsRef.current.layout)
             ),
-          hasRenderStatusBarRight: () =>
+          hasStatusBarRight: () =>
             isReactSlotCallback(
-              engineRef.current?.getActiveStatusBarSchema()?.renderRight ??
-                extractStatusBarRenderRight(latestPropsRef.current.layout)
+              engineRef.current?.getActiveStatusBarSchema()?.right ??
+                extractStatusBarRight(latestPropsRef.current.layout)
             ),
-          hasRenderEmptyContents: () =>
+          hasEmptyContents: () =>
             isReactSlotCallback(
               engineRef.current?.getActiveEmptyContentsRenderer() ??
                 extractEmptyContentsRenderer(latestPropsRef.current.layout)
@@ -282,8 +282,8 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
     }, [
       props.views,
       props.layout,
-      props.defaultThemeId,
-      props.customTheme,
+      props.theme,
+      props.themeTokens,
       props.locale,
       props.localeStrings,
       props.className,
@@ -349,8 +349,8 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         }
       }
 
-      // 2. Custom TopBar Left & Right (`topBar.renderLeft`, `topBar.renderRight`)
-      const topLeftRender = engine.getActiveTopBarSpec()?.renderLeft;
+      // 2. Custom TopBar Left & Right (`topBar.left`, `topBar.right`)
+      const topLeftRender = engine.getActiveTopBarSpec()?.left;
       if (isReactSlotCallback(topLeftRender)) {
         const TopLeftComp =
           topLeftRender as React.ComponentType<RedDokiaSlotRenderProps>;
@@ -369,7 +369,7 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         }
       }
 
-      const topRightRender = engine.getActiveTopBarSpec()?.renderRight;
+      const topRightRender = engine.getActiveTopBarSpec()?.right;
       if (isReactSlotCallback(topRightRender)) {
         const TopRightComp =
           topRightRender as React.ComponentType<RedDokiaSlotRenderProps>;
@@ -388,9 +388,9 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         }
       }
 
-      // 3. Custom StatusBar Left & Right (`statusBar.renderLeft`, `statusBar.renderRight`)
+      // 3. Custom StatusBar Left & Right (`statusBar.left`, `statusBar.right`)
       const statusLeftRender =
-        engine.getActiveStatusBarSchema()?.renderLeft;
+        engine.getActiveStatusBarSchema()?.left;
       if (isReactSlotCallback(statusLeftRender)) {
         const StatusLeftComp =
           statusLeftRender as React.ComponentType<RedDokiaSlotRenderProps>;
@@ -410,7 +410,7 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
       }
 
       const statusRightRender =
-        engine.getActiveStatusBarSchema()?.renderRight;
+        engine.getActiveStatusBarSchema()?.right;
       if (isReactSlotCallback(statusRightRender)) {
         const StatusRightComp =
           statusRightRender as React.ComponentType<RedDokiaSlotRenderProps>;
@@ -429,7 +429,7 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         }
       }
 
-      // 6. Custom Empty Contents (`renderEmptyContents` in `layout`)
+      // 6. Custom Empty Contents (`emptyContents` in `layout`)
       const emptyContentsRender =
         engine.getActiveEmptyContentsRenderer();
       if (isReactSlotCallback(emptyContentsRender)) {
@@ -491,8 +491,8 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         for (let vIdx = 0; vIdx < grp.views.length; vIdx++) {
           const viewId = grp.views[vIdx];
           const spec = viewsMap.get(viewId);
-          const isActive = activeVid === viewId;
-          const shouldMount = isActive || Boolean(spec?.eagerMount);
+          const active = activeVid === viewId;
+          const shouldMount = active || Boolean(spec?.eagerMount);
 
           ssrFallbackNodes.push(
             <span key={`ssr-tab:${grp.id}:${viewId}`} className="rd-tab__title">
@@ -509,8 +509,8 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
             viewSchema: spec,
             params: (spec.params || {}) as Record<string, any>,
             groupId: grp.id,
-            isActive,
-            visible: isActive && !grp.collapsed,
+            active,
+            visible: active && !grp.collapsed,
             width: vRect?.width || 0,
             height: vRect?.height || 0,
             layoutState: ssrStore.layoutState,

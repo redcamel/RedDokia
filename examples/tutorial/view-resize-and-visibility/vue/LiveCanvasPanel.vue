@@ -8,7 +8,7 @@ const frames = ref(0);
 let phase = 0;
 let frameCount = 0;
 
-const isRunning = computed(() => props.isActive && props.visible !== false);
+const isRunning = computed(() => props.active && props.visible !== false);
 const canvasWidth = computed(() => Math.max(120, Math.floor(props.width - 40)));
 const canvasHeight = computed(() => Math.max(120, Math.floor(props.height - 130)));
 

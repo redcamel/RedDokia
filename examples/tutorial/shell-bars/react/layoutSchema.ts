@@ -78,7 +78,7 @@ export const layoutSchema: RedDokiaLayoutSchema = {
     logoText: 'RD',
     title: 'RedDokia Studio',
     menus: topBarMenus,
-    renderRight: TopBarRight,
+    right: TopBarRight,
   },
   leftTopEdgeBar: {
     children: ['workspace'],
@@ -86,6 +86,6 @@ export const layoutSchema: RedDokiaLayoutSchema = {
   },
   contents: ['editor'],
   statusBar: {
-    renderRight: StatusBarRight,
+    right: StatusBarRight,
   },
 };

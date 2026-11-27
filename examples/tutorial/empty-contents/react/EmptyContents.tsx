@@ -8,7 +8,7 @@ export default function EmptyContents({
       <h3>Contents Stage Stays Open</h3>
       <p>
         When all tabs in <code>contents</code> are closed, the workspace stays
-        open and renders <code>renderEmptyContents</code>.
+        open and renders <code>emptyContents</code>.
       </p>
       <div style={{ display: 'flex', gap: 8, justifyContent: 'center' }}>
         <button type="button" onClick={() => controller.openView('main-doc')}>

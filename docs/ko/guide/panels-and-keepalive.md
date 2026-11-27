@@ -26,7 +26,7 @@ RedDokia는 각 뷰마다 영구적인 호스트 DOM 엘리먼트(`hostEl`)를 �
 | `viewSchema` | 런타임 패치가 병합된 최신 `RedDokiaViewSchema` |
 | `params` | 동적 탭 생성 시 주입된 커스텀 파라미터 객체 |
 | `width` / `height` | 현재 컨텐츠 영역의 실시간 픽셀 크기 |
-| `isActive` / `visible` | 현재 화면에 활성 표시 중인지 여부 |
+| `active` / `visible` | 현재 화면에 활성 표시 중인지 여부 |
 | `groupId` | 소속 그룹 ID (팝아웃 시 `'popout'`) |
 | `controller` | 워크벤치 제어용 `RedDokiaController` |
 

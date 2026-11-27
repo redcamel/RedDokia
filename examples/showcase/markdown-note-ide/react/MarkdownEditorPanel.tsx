@@ -54,7 +54,7 @@ export default function MarkdownEditorPanel({
   viewId,
   viewSchema,
   params,
-  isActive,
+  active,
   controller,
 }: RedDokiaViewRenderProps) {
   const noteId = String(params?.noteId ?? viewId);
@@ -64,10 +64,10 @@ export default function MarkdownEditorPanel({
   const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
-    if (isActive) {
+    if (active) {
       setActiveNote(noteId);
     }
-  }, [isActive, noteId]);
+  }, [active, noteId]);
 
   useEffect(() => {
     if (!showPreview || markedApi) return;

@@ -54,8 +54,8 @@ Double-clicking any split sash immediately equalizes its two adjacent panes to `
 
 ---
 
-## 3. Protected Groups (`renderEmptyContents` · `showHeader` · `locked`)
+## 3. Protected Groups (`emptyContents` · `showHeader` · `locked`)
 
-- **`renderEmptyContents`**: Keeps the primary `contents` workspace alive and renders a custom watermark/welcome screen when all tabs are closed.
+- **`emptyContents`**: Keeps the primary `contents` workspace alive and renders a custom watermark/welcome screen when all tabs are closed.
 - **`showHeader: false`**: Hides the tab bar for chromeless canvas/preview surfaces.
 - **`locked: true`**: Blocks external tab drops, splits, and tab closing on protected kiosk/viewport groups.

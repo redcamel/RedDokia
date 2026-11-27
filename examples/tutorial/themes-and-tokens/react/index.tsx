@@ -7,7 +7,7 @@ export default function App() {
     <RedDokia
       views={viewsSchema}
       layout={layoutSchema}
-      customTheme={{
+      themeTokens={{
         accent: '#6366f1',
         islandRadius: '10px',
       }}

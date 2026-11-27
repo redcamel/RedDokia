@@ -7,5 +7,5 @@
 <RedDokia
   views={viewsSchema}
   layout={layoutSchema}
-  customTheme={{ accent: '#6366f1', islandRadius: '10px' }}
+  themeTokens={{ accent: '#6366f1', islandRadius: '10px' }}
 />

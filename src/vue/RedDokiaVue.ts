@@ -72,7 +72,7 @@ const VUE_VIEW_RENDER_PROP_KEYS = [
   'viewId',
   'viewSchema',
   'groupId',
-  'isActive',
+  'active',
   'visible',
   'width',
   'height',
@@ -129,8 +129,8 @@ const VUE_PROP_KEYS = [
   'onViewResize',
   'onReady',
   'tabContextMenu',
-  'defaultThemeId',
-  'customTheme',
+  'theme',
+  'themeTokens',
   'locale',
   'localeStrings',
   'storageKey',
@@ -178,49 +178,49 @@ function createRedDokiaVueComponent(
         },
       };
 
-      const extractTopBarRenderLeft = (layout: unknown) =>
+      const extractTopBarLeft = (layout: unknown) =>
         layout &&
         typeof layout === 'object' &&
         'topBar' in layout &&
         typeof (layout as any).topBar === 'object' &&
         (layout as any).topBar !== null
-          ? (layout as any).topBar.renderLeft
+          ? (layout as any).topBar.left
           : undefined;
 
-      const extractTopBarRenderRight = (layout: unknown) =>
+      const extractTopBarRight = (layout: unknown) =>
         layout &&
         typeof layout === 'object' &&
         'topBar' in layout &&
         typeof (layout as any).topBar === 'object' &&
         (layout as any).topBar !== null
-          ? (layout as any).topBar.renderRight
+          ? (layout as any).topBar.right
           : undefined;
 
-      const extractStatusBarRenderLeft = (layout: unknown) =>
+      const extractStatusBarLeft = (layout: unknown) =>
         layout &&
         typeof layout === 'object' &&
         'statusBar' in layout &&
         typeof (layout as any).statusBar === 'object' &&
         (layout as any).statusBar !== null
-          ? (layout as any).statusBar.renderLeft
+          ? (layout as any).statusBar.left
           : undefined;
 
-      const extractStatusBarRenderRight = (layout: unknown) =>
+      const extractStatusBarRight = (layout: unknown) =>
         layout &&
         typeof layout === 'object' &&
         'statusBar' in layout &&
         typeof (layout as any).statusBar === 'object' &&
         (layout as any).statusBar !== null
-          ? (layout as any).statusBar.renderRight
+          ? (layout as any).statusBar.right
           : undefined;
 
       const extractEmptyContentsRenderer = (layout: unknown): unknown => {
         if (!layout || typeof layout !== 'object') return undefined;
         if (
-          'renderEmptyContents' in layout &&
-          (layout as any).renderEmptyContents
+          'emptyContents' in layout &&
+          (layout as any).emptyContents
         ) {
-          return (layout as any).renderEmptyContents;
+          return (layout as any).emptyContents;
         }
         if ('contents' in layout) {
           const contentsVal = (layout as any).contents;
@@ -228,10 +228,10 @@ function createRedDokiaVueComponent(
             contentsVal &&
             typeof contentsVal === 'object' &&
             !Array.isArray(contentsVal) &&
-            'renderEmptyContents' in contentsVal &&
-            contentsVal.renderEmptyContents
+            'emptyContents' in contentsVal &&
+            contentsVal.emptyContents
           ) {
-            return contentsVal.renderEmptyContents;
+            return contentsVal.emptyContents;
           }
         }
         return undefined;
@@ -292,31 +292,31 @@ function createRedDokiaVueComponent(
         if (!el) return;
 
         const engine = new RedDokiaCore(el, buildOptions(), {
-          hasRenderTopBarLeft: () =>
+          hasTopBarLeft: () =>
             Boolean(slots['top-bar-left']) ||
             isVueComponentDefinition(
-              engineRef.value?.getActiveTopBarSpec()?.renderLeft ??
-                extractTopBarRenderLeft(props.layout)
+              engineRef.value?.getActiveTopBarSpec()?.left ??
+                extractTopBarLeft(props.layout)
             ),
-          hasRenderTopBarRight: () =>
+          hasTopBarRight: () =>
             Boolean(slots['top-bar-right']) ||
             isVueComponentDefinition(
-              engineRef.value?.getActiveTopBarSpec()?.renderRight ??
-                extractTopBarRenderRight(props.layout)
+              engineRef.value?.getActiveTopBarSpec()?.right ??
+                extractTopBarRight(props.layout)
             ),
-          hasRenderStatusBarLeft: () =>
+          hasStatusBarLeft: () =>
             Boolean(slots['status-bar-left']) ||
             isVueComponentDefinition(
-              engineRef.value?.getActiveStatusBarSchema()?.renderLeft ??
-                extractStatusBarRenderLeft(props.layout)
+              engineRef.value?.getActiveStatusBarSchema()?.left ??
+                extractStatusBarLeft(props.layout)
             ),
-          hasRenderStatusBarRight: () =>
+          hasStatusBarRight: () =>
             Boolean(slots['status-bar-right']) ||
             isVueComponentDefinition(
-              engineRef.value?.getActiveStatusBarSchema()?.renderRight ??
-                extractStatusBarRenderRight(props.layout)
+              engineRef.value?.getActiveStatusBarSchema()?.right ??
+                extractStatusBarRight(props.layout)
             ),
-          hasRenderEmptyContents: () =>
+          hasEmptyContents: () =>
             Boolean(slots['empty-contents']) ||
             isVueComponentDefinition(
               engineRef.value?.getActiveEmptyContentsRenderer() ??
@@ -347,8 +347,8 @@ function createRedDokiaVueComponent(
         () => [
           props.views,
           props.layout,
-          props.defaultThemeId,
-          props.customTheme,
+          props.theme,
+          props.themeTokens,
           props.locale,
           props.localeStrings,
           props.className,
@@ -417,7 +417,7 @@ function createRedDokiaVueComponent(
         const engine = engineRef.value;
         if (engine) {
           const topLeftSlot = slots['top-bar-left'];
-          const topLeftComp = engine.getActiveTopBarSpec()?.renderLeft;
+          const topLeftComp = engine.getActiveTopBarSpec()?.left;
           if (topLeftSlot || isVueComponentDefinition(topLeftComp)) {
             const topLeftEl = engine.getCustomTopBarLeftElement();
             if (topLeftEl) {
@@ -447,7 +447,7 @@ function createRedDokiaVueComponent(
           }
 
           const topRightSlot = slots['top-bar-right'];
-          const topRightComp = engine.getActiveTopBarSpec()?.renderRight;
+          const topRightComp = engine.getActiveTopBarSpec()?.right;
           if (topRightSlot || isVueComponentDefinition(topRightComp)) {
             const topRightEl = engine.getCustomTopBarRightElement();
             if (topRightEl) {
@@ -478,7 +478,7 @@ function createRedDokiaVueComponent(
 
           const statusLeftSlot = slots['status-bar-left'];
           const statusLeftComp =
-            engine.getActiveStatusBarSchema()?.renderLeft;
+            engine.getActiveStatusBarSchema()?.left;
           if (statusLeftSlot || isVueComponentDefinition(statusLeftComp)) {
             const statusLeftEl = engine.getCustomStatusBarLeftElement();
             if (statusLeftEl) {
@@ -509,7 +509,7 @@ function createRedDokiaVueComponent(
 
           const statusRightSlot = slots['status-bar-right'];
           const statusRightComp =
-            engine.getActiveStatusBarSchema()?.renderRight;
+            engine.getActiveStatusBarSchema()?.right;
           if (statusRightSlot || isVueComponentDefinition(statusRightComp)) {
             const statusRightEl = engine.getCustomStatusBarRightElement();
             if (statusRightEl) {

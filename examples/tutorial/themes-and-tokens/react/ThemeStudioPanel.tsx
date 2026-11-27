@@ -21,7 +21,7 @@ export default function ThemeStudioPanel({
         </button>
       </div>
       <p style={{ fontSize: 12.5, opacity: 0.8 }}>
-        <code>customTheme</code> overrides individual CSS variables such as{' '}
+        <code>themeTokens</code> overrides individual CSS variables such as{' '}
         <code>accent: &apos;#6366f1&apos;</code> and{' '}
         <code>islandRadius: &apos;10px&apos;</code> on top of the active theme.
       </p>

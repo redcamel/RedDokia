@@ -36,11 +36,11 @@ import { SashResizeManager } from './interactions/SashResizeManager';
  * @ko React 등 호스트 UI 프레임워크 어댑터가 엔진 동기화 패스를 관찰하고 커스텀 슬롯 및 아이콘 포털을 연결하기 위해 사용하는 브릿지 인터페이스입니다.
  */
 export interface RedDokiaAdapterBridge {
-  hasRenderTopBarLeft?: () => boolean;
-  hasRenderTopBarRight?: () => boolean;
-  hasRenderStatusBarLeft?: () => boolean;
-  hasRenderStatusBarRight?: () => boolean;
-  hasRenderEmptyContents?: () => boolean;
+  hasTopBarLeft?: () => boolean;
+  hasTopBarRight?: () => boolean;
+  hasStatusBarLeft?: () => boolean;
+  hasStatusBarRight?: () => boolean;
+  hasEmptyContents?: () => boolean;
   hasGroupActions?: (renderer?: unknown) => boolean;
   customIconBridge?: CustomIconBridge;
   mountDynamicComponent?: (
@@ -307,14 +307,14 @@ export class RedDokia implements RedDokiaInstance {
       this.#store.options.style as Record<string, unknown> | undefined
     );
     this.#topBarDom.sync(
-      Boolean(this.#bridge?.hasRenderTopBarRight?.()),
-      Boolean(this.#bridge?.hasRenderTopBarLeft?.())
+      Boolean(this.#bridge?.hasTopBarRight?.()),
+      Boolean(this.#bridge?.hasTopBarLeft?.())
     );
     this.#leftEdgeBarDom.sync(this.#gridElement);
     this.#rightEdgeBarDom.sync(null);
     this.#statusBarDom.sync(
-      Boolean(this.#bridge?.hasRenderStatusBarRight?.()),
-      Boolean(this.#bridge?.hasRenderStatusBarLeft?.())
+      Boolean(this.#bridge?.hasStatusBarRight?.()),
+      Boolean(this.#bridge?.hasStatusBarLeft?.())
     );
 
     // Measure initial grid size & observe resizes
@@ -485,8 +485,8 @@ export class RedDokia implements RedDokiaInstance {
 
     // 1. Sync TopBar
     this.#topBarDom.sync(
-      Boolean(this.#bridge?.hasRenderTopBarRight?.()),
-      Boolean(this.#bridge?.hasRenderTopBarLeft?.())
+      Boolean(this.#bridge?.hasTopBarRight?.()),
+      Boolean(this.#bridge?.hasTopBarLeft?.())
     );
 
     // 2. Sync Left & Right EdgeBars around gridElement before solving geometry
@@ -494,8 +494,8 @@ export class RedDokia implements RedDokiaInstance {
     this.#leftEdgeBarDom.sync(this.#gridElement, edgeGroups);
     this.#rightEdgeBarDom.sync(null, edgeGroups);
     this.#statusBarDom.sync(
-      Boolean(this.#bridge?.hasRenderStatusBarRight?.()),
-      Boolean(this.#bridge?.hasRenderStatusBarLeft?.())
+      Boolean(this.#bridge?.hasStatusBarRight?.()),
+      Boolean(this.#bridge?.hasStatusBarLeft?.())
     );
 
     const gridW = this.#gridElement.clientWidth;
@@ -537,8 +537,8 @@ export class RedDokia implements RedDokiaInstance {
 
     // 3. Sync Docked Groups (moves active docked view hostEls into their group bodies)
     this.#gridGroupDom.sync(geometry, {
-      hasCustomRenderEmptyContents: Boolean(
-        this.#bridge?.hasRenderEmptyContents?.()
+      hasCustomEmptyContents: Boolean(
+        this.#bridge?.hasEmptyContents?.()
       ),
       hasCustomGroupActions: this.#bridge?.hasGroupActions,
     });
@@ -600,7 +600,7 @@ export class RedDokia implements RedDokiaInstance {
         viewSchema: spec,
         params: (spec?.params || {}) as Record<string, any>,
         groupId: popWin ? 'popout' : vRect?.groupId || null,
-        isActive: isVisible,
+        active: isVisible,
         visible: isVisible,
         width: popWin ? popWin.width : vRect?.width || 0,
         height: popWin ? popWin.height : vRect?.height || 0,

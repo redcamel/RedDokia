@@ -87,11 +87,11 @@ export class StatusBarDom {
       this.#rootEl.appendChild(this.#barEl);
     }
 
-    const { renderLeft, renderRight } = statusBarSpec;
+    const { left, right } = statusBarSpec;
     const { controller, layoutState } = this.#store;
 
     if (this.#leftClusterEl) {
-      const directRenderLeft = !hasCustomLeftSlot ? renderLeft : undefined;
+      const directRenderLeft = !hasCustomLeftSlot ? left : undefined;
       if (hasCustomLeftSlot || directRenderLeft) {
         if (
           !this.#customLeftSlotEl ||
@@ -152,7 +152,7 @@ export class StatusBarDom {
     }
 
     if (this.#rightClusterEl) {
-      const directRenderRight = !hasCustomRightSlot ? renderRight : undefined;
+      const directRenderRight = !hasCustomRightSlot ? right : undefined;
 
       if (hasCustomRightSlot || directRenderRight) {
         if (

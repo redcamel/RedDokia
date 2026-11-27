@@ -43,7 +43,7 @@ describe('reddokia/svelte official adapter', () => {
     const fakeProps = {
       viewId: 'viewport',
       groupId: 'center',
-      isActive: true,
+      active: true,
       visible: true,
       width: 800,
       height: 600,
@@ -72,7 +72,7 @@ describe('reddokia/svelte official adapter', () => {
     const fakeProps = {
       viewId: 'welcome',
       groupId: 'left',
-      isActive: true,
+      active: true,
       visible: true,
       width: 300,
       height: 400,

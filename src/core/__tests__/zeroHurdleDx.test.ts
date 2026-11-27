@@ -331,7 +331,7 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     expect(rightGroup?.collapsed).toBe(true);
   });
 
-  it('keeps an empty contents group for renderEmptyContents when all unlocked tabs are closed in any order alongside a locked kiosk group (contents-and-kiosk regression)', () => {
+  it('keeps an empty contents group for emptyContents when all unlocked tabs are closed in any order alongside a locked kiosk group (contents-and-kiosk regression)', () => {
     const createKioskStore = () =>
       new RedDokiaStore({
         views: [
@@ -391,7 +391,7 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     ]);
   });
 
-  it('keeps an empty contents group for renderEmptyContents when only closable: false views remain in sibling groups (SPEC 152)', () => {
+  it('keeps an empty contents group for emptyContents when only closable: false views remain in sibling groups (SPEC 152)', () => {
     const store = new RedDokiaStore({
       views: [
         { id: 'explorer', title: 'Explorer', closable: false },
@@ -418,7 +418,7 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     expect(store.getAllGroups().length).toBe(2);
 
     // Close the last closable tab ('console') -> only 'explorer' (closable: false) remains in the sibling group,
-    // so the emptied group is preserved as an empty contents root group (views: []) to trigger renderEmptyContents!
+    // so the emptied group is preserved as an empty contents root group (views: []) to trigger emptyContents!
     store.controller.closeView('console');
     const groupsAfterAllClosableClosed = store.getAllGroups();
     expect(groupsAfterAllClosableClosed.length).toBe(2);
@@ -455,7 +455,7 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     expect(children.map((c) => c.size)).toEqual([500, 500, 500]);
   });
 
-  it('supports topBar and statusBar directly in layout schema as boolean or object with renderRight (SPEC 153)', () => {
+  it('supports topBar and statusBar directly in layout schema as boolean or object with right (SPEC 153)', () => {
     const storeDefault = new RedDokiaStore({
       views: [{ id: 'editor' }],
       layout: {
@@ -477,13 +477,13 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
         topBar: {
           title: 'My IDE',
           logoText: 'ID',
-          renderLeft: renderTopLeft,
-          renderRight: renderTopRight,
+          left: renderTopLeft,
+          right: renderTopRight,
         },
         contents: ['editor'],
         statusBar: {
-          renderLeft: renderStatusLeft,
-          renderRight: renderStatusRight,
+          left: renderStatusLeft,
+          right: renderStatusRight,
         },
       },
     });
@@ -493,12 +493,12 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     expect(storeWithBars.getActiveTopBarSpec()).toEqual({
       title: 'My IDE',
       logoText: 'ID',
-      renderLeft: renderTopLeft,
-      renderRight: renderTopRight,
+      left: renderTopLeft,
+      right: renderTopRight,
     });
     expect(storeWithBars.getActiveStatusBarSchema()).toEqual({
-      renderLeft: renderStatusLeft,
-      renderRight: renderStatusRight,
+      left: renderStatusLeft,
+      right: renderStatusRight,
     });
   });
 
@@ -532,7 +532,7 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     expect(store.getEdgeGroups().leftTopEdgeBar).toBeNull();
   });
 
-  it('supports renderEmptyContents inside layoutSchema (both top-level and inside contents object, SPEC 157)', () => {
+  it('supports emptyContents inside layoutSchema (both top-level and inside contents object, SPEC 157)', () => {
     const emptyA = () => {};
     const emptyB = () => {};
 
@@ -541,7 +541,7 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
       layout: {
         contents: {
           children: ['doc-1'],
-          renderEmptyContents: emptyA,
+          emptyContents: emptyA,
         },
       },
     });
@@ -550,7 +550,7 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
 
     store.controller.setLayout({
       contents: ['doc-1'],
-      renderEmptyContents: emptyB,
+      emptyContents: emptyB,
     });
 
     expect(store.getActiveEmptyContentsRenderer()).toBe(emptyB);

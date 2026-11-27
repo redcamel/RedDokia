@@ -54,8 +54,8 @@ export const layoutSchema: RedDokiaLayoutSchema = {
 
 ---
 
-## 3. 그룹 보호 옵션 (`renderEmptyContents` · `showHeader` · `locked`)
+## 3. 그룹 보호 옵션 (`emptyContents` · `showHeader` · `locked`)
 
-- **`renderEmptyContents`**: `contents` 영역의 모든 탭이 닫혀도 그룹이 사라지지 않고 커스텀 시작 화면(Watermark)을 표시합니다.
+- **`emptyContents`**: `contents` 영역의 모든 탭이 닫혀도 그룹이 사라지지 않고 커스텀 시작 화면(Watermark)을 표시합니다.
 - **`showHeader: false`**: 탭 헤더 바를 숨겨 크롬리스(Chromeless) 뷰포트/프리뷰 영역을 구성합니다.
 - **`locked: true`**: 외부 탭 드롭 병합·분할 및 탭 닫기를 차단하여 핵심 캔버스/키오스크 영역을 보호합니다.

@@ -4,8 +4,8 @@ import { layoutSchema } from '../layoutSchema';
 import { viewsSchema } from './viewsSchema';
 
 /**
- * [EN] Demonstrates host-level `onViewResize` telemetry combined with panel-level `width`/`height` and `isActive`/`visible` rAF pause/resume.
- * [KO] 호스트 레벨 `onViewResize` 이벤트 수신과 패널 내부 `width`/`height`·`isActive`/`visible` 기반 rAF 일시정지/재개를 시연합니다.
+ * [EN] Demonstrates host-level `onViewResize` telemetry combined with panel-level `width`/`height` and `active`/`visible` rAF pause/resume.
+ * [KO] 호스트 레벨 `onViewResize` 이벤트 수신과 패널 내부 `width`/`height`·`active`/`visible` 기반 rAF 일시정지/재개를 시연합니다.
  */
 export default function App() {
   const [lastResize, setLastResize] = useState<RedDokiaResizeEvent | null>(null);

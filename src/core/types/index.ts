@@ -389,7 +389,7 @@ export interface RedDokiaGroupSchema {
    * Custom empty-state component or DOM mount handler displayed when all tabs in the `contents` root group are closed.
    * @ko 본문(`contents`) 루트 그룹의 모든 탭이 닫혔을 때 표시할 커스텀 빈 화면 컴포넌트 또는 DOM 마운트 핸들러.
    */
-  renderEmptyContents?:
+  emptyContents?:
     | RedDokiaSlotMountHandler
     | ((props: RedDokiaEmptyContentsRenderProps) => any)
     | unknown;
@@ -580,7 +580,7 @@ export interface RedDokiaSplitSchema {
    * Custom empty-state component or DOM mount handler displayed when all closable tabs in the `contents` stage are closed.
    * @ko 본문(`contents`) 영역의 모든 탭이 닫혔을 때 표시할 커스텀 빈 화면 컴포넌트 또는 DOM 마운트 핸들러.
    */
-  renderEmptyContents?:
+  emptyContents?:
     | RedDokiaSlotMountHandler
     | ((props: RedDokiaEmptyContentsRenderProps) => any)
     | unknown;
@@ -611,8 +611,8 @@ export type RedDokiaContentsZoneValue =
   | RedDokiaSplitSchema;
 
 /**
- * Props passed to custom shell bar components (`topBar.renderLeft`, `topBar.renderRight`, `statusBar.renderLeft`, and `statusBar.renderRight`).
- * @ko 상단바·하단 상태바의 `renderLeft` / `renderRight` 컴포넌트/콜백에 전달되는 렌더 컨텍스트 Props입니다.
+ * Props passed to custom shell bar components (`topBar.left`, `topBar.right`, `statusBar.left`, and `statusBar.right`).
+ * @ko 상단바·하단 상태바의 `left` / `right` 컴포넌트/콜백에 전달되는 렌더 컨텍스트 Props입니다.
  */
 export interface RedDokiaSlotRenderProps {
   /**
@@ -740,7 +740,7 @@ export interface RedDokiaTopBarSchema {
    * Accepts a React component, Vue component, Svelte component, or Vanilla `(slotEl, controller) => ...` handler.
    * @ko 상단 바 좌측 영역(`logoText`·`title` 우측)에 렌더링할 커스텀 컴포넌트(React/Vue/Svelte) 또는 DOM 마운트 핸들러(Vanilla).
    */
-  renderLeft?:
+  left?:
     | RedDokiaSlotMountHandler
     | ((props: RedDokiaSlotRenderProps) => any)
     | unknown;
@@ -750,7 +750,7 @@ export interface RedDokiaTopBarSchema {
    * Accepts a React component, Vue component, Svelte component, or Vanilla `(slotEl, controller) => ...` handler.
    * @ko 상단 바 우측 끝에 렌더링할 커스텀 컴포넌트(React/Vue/Svelte) 또는 DOM 마운트 핸들러(Vanilla).
    */
-  renderRight?:
+  right?:
     | RedDokiaSlotMountHandler
     | ((props: RedDokiaSlotRenderProps) => any)
     | unknown;
@@ -766,7 +766,7 @@ export interface RedDokiaStatusBarSchema {
    * Accepts a React component, Vue component, Svelte component, or Vanilla `(slotEl, controller) => ...` handler.
    * @ko 하단 상태 표시줄 좌측 끝에 렌더링할 커스텀 컴포넌트(React/Vue/Svelte) 또는 DOM 마운트 핸들러(Vanilla).
    */
-  renderLeft?:
+  left?:
     | RedDokiaSlotMountHandler
     | ((props: RedDokiaSlotRenderProps) => any)
     | unknown;
@@ -776,7 +776,7 @@ export interface RedDokiaStatusBarSchema {
    * Accepts a React component, Vue component, Svelte component, or Vanilla `(slotEl, controller) => ...` handler.
    * @ko 하단 상태 표시줄 우측 끝에 렌더링할 커스텀 컴포넌트(React/Vue/Svelte) 또는 DOM 마운트 핸들러(Vanilla).
    */
-  renderRight?:
+  right?:
     | RedDokiaSlotMountHandler
     | ((props: RedDokiaSlotRenderProps) => any)
     | unknown;
@@ -845,7 +845,7 @@ export interface RedDokiaZoneLayoutSchema {
    * Custom empty-state component or DOM mount handler displayed when all closable tabs in the `contents` stage are closed.
    * @ko 본문(`contents`) 영역의 모든 탭이 닫혔을 때 표시할 커스텀 빈 화면 컴포넌트 또는 DOM 마운트 핸들러.
    */
-  renderEmptyContents?:
+  emptyContents?:
     | RedDokiaSlotMountHandler
     | ((props: RedDokiaEmptyContentsRenderProps) => any)
     | unknown;
@@ -2111,7 +2111,7 @@ export interface RedDokiaViewRenderProps<TParams = Record<string, any>> {
    * Whether this view is currently the active visible tab in its host group.
    * @ko 호스트 그룹 내에서 현재 활성 선택되어 화면에 보이는 탭인지 여부.
    */
-  isActive: boolean;
+  active: boolean;
 
   /**
    * Whether this view is currently visible in a docked, floating, or pop-out host.
@@ -2151,8 +2151,8 @@ export interface RedDokiaViewRenderProps<TParams = Record<string, any>> {
 }
 
 /**
- * Props passed to the `renderEmptyContents` slot when the persistent contents document area has zero open tabs.
- * @ko 본문(contents) 문서 영역에 열린 탭이 하나도 없을 때 `renderEmptyContents` 커스텀 슬롯에 전달되는 Props입니다.
+ * Props passed to the `emptyContents` slot when the persistent contents document area has zero open tabs.
+ * @ko 본문(contents) 문서 영역에 열린 탭이 하나도 없을 때 `emptyContents` 커스텀 슬롯에 전달되는 Props입니다.
  */
 export interface RedDokiaEmptyContentsRenderProps {
   /**
@@ -2291,7 +2291,7 @@ export interface RedDokiaTabContextMenuItem {
    * Optional leading icon for the menu item.
    * @ko 항목 좌측에 표시할 선택적 아이콘.
    */
-  icon?: string | React.ReactNode | React.ComponentType<{ className?: string }>;
+  icon?: RedDokiaIconValue;
 
   /**
    * Styles the menu item in destructive/danger red when `true`.
@@ -2421,13 +2421,13 @@ export interface RedDokiaProps {
    * Design-token overrides applied on top of whichever theme is currently active.
    * @ko 현재 활성 테마 위에 즉석으로 덮어쓸 디자인 토큰 부분 오버라이드 객체.
    */
-  customTheme?: Partial<RedDokiaTheme>;
+  themeTokens?: Partial<RedDokiaTheme>;
 
   /**
    * Initial theme ID (`'dark'` or `'light'`, `'dark'` by default).
    * @ko 초기 적용할 기본 테마 ID (`'dark'` 또는 `'light'`, 기본값 `'dark'`).
    */
-  defaultThemeId?: RedDokiaThemeId;
+  theme?: RedDokiaThemeId;
 
   /**
    * `localStorage` key used to automatically persist and restore layout snapshots across reloads.
@@ -2587,8 +2587,8 @@ export type RedDokiaViewMountHandler<TParams = Record<string, any>> = (
 ) => void | (() => void) | RedDokiaViewLifecycle<TParams>;
 
 /**
- * Lifecycle returned by custom DOM slot callbacks (`topBar.renderRight`, `statusBar.renderRight`, `renderEmptyContents`).
- * @ko 커스텀 DOM 슬롯 콜백(`topBar.renderRight`, `statusBar.renderRight`, `renderEmptyContents`)이 반환할 수 있는 생명주기 핸들입니다.
+ * Lifecycle returned by custom DOM slot callbacks (`topBar.right`, `statusBar.right`, `emptyContents`).
+ * @ko 커스텀 DOM 슬롯 콜백(`topBar.right`, `statusBar.right`, `emptyContents`)이 반환할 수 있는 생명주기 핸들입니다.
  */
 export interface RedDokiaSlotLifecycle<TContext = RedDokiaController> {
   /**
@@ -2605,8 +2605,8 @@ export interface RedDokiaSlotLifecycle<TContext = RedDokiaController> {
 }
 
 /**
- * Function signature for rendering/mounting custom DOM elements into a shell slot (`topBar.renderRight`, `statusBar.renderRight`, or `renderEmptyContents`).
- * @ko 상단 툴바(`topBar.renderRight`), 하단 상태바(`statusBar.renderRight`), 또는 빈 본문 영역(`renderEmptyContents`)에 커스텀 DOM 요소를 마운트하는 함수 시그니처입니다.
+ * Function signature for rendering/mounting custom DOM elements into a shell slot (`topBar.right`, `statusBar.right`, or `emptyContents`).
+ * @ko 상단 툴바(`topBar.right`), 하단 상태바(`statusBar.right`), 또는 빈 본문 영역(`emptyContents`)에 커스텀 DOM 요소를 마운트하는 함수 시그니처입니다.
  */
 export type RedDokiaSlotMountHandler = (
   container: HTMLElement,

@@ -18,7 +18,7 @@ const ThemeStudioPanel: RedDokiaViewMountHandler = (
         <button type="button" data-light>Light Theme</button>
       </div>
       <p style="font-size: 12.5px; opacity: 0.8">
-        <code>customTheme</code> overrides individual CSS variables such as
+        <code>themeTokens</code> overrides individual CSS variables such as
         <code>accent: '#6366f1'</code> and <code>islandRadius: '10px'</code> on top of the active theme.
       </p>
     </div>

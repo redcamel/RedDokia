@@ -844,7 +844,7 @@ export function LandingApp() {
                     <RedDokia
                       ref={demoCtrlRef}
                       locale={lang}
-                      defaultThemeId={demoTheme}
+                      theme={demoTheme}
                       views={LANDING_DEMO_VIEWS}
                       layout={LANDING_DEMO_LAYOUT}
                     />

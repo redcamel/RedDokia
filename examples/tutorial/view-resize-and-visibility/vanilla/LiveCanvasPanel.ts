@@ -88,7 +88,7 @@ const LiveCanvasPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   const syncDom = (props: RedDokiaViewRenderProps) => {
     const nextWidth = Math.max(120, Math.floor(props.width - 40));
     const nextHeight = Math.max(120, Math.floor(props.height - 130));
-    const nextRunning = props.isActive && props.visible !== false;
+    const nextRunning = props.active && props.visible !== false;
 
     viewportSizeEl.textContent = `${Math.round(props.width)} × ${Math.round(props.height)}px`;
     canvasSizeEl.textContent = `${nextWidth} × ${nextHeight}px`;

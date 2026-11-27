@@ -5,8 +5,8 @@ import { viewsSchema } from './viewsSchema';
 const container = document.getElementById('app')!;
 
 /**
- * [EN] Connects `onViewResize` telemetry with panel-level `width`/`height` and `isActive`/`visible` lifecycle updates in Vanilla JS.
- * [KO] Vanilla JS에서 `onViewResize` 이벤트와 패널 내부 `width`/`height`·`isActive`/`visible` 라이프사이클을 연결합니다.
+ * [EN] Connects `onViewResize` telemetry with panel-level `width`/`height` and `active`/`visible` lifecycle updates in Vanilla JS.
+ * [KO] Vanilla JS에서 `onViewResize` 이벤트와 패널 내부 `width`/`height`·`active`/`visible` 라이프사이클을 연결합니다.
  */
 export const dock = new RedDokia(container, {
   views: viewsSchema,

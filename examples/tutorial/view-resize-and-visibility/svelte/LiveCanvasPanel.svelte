@@ -1,13 +1,13 @@
 <script lang="ts">
   import type { RedDokiaViewRenderProps } from 'reddokia';
 
-  let { width, height, isActive, visible }: RedDokiaViewRenderProps = $props();
+  let { width, height, active, visible }: RedDokiaViewRenderProps = $props();
   let canvasEl: HTMLCanvasElement | undefined = $state();
   let frames = $state(0);
   let phase = 0;
   let frameCount = 0;
 
-  let isRunning = $derived(isActive && visible !== false);
+  let isRunning = $derived(active && visible !== false);
   let canvasWidth = $derived(Math.max(120, Math.floor(width - 40)));
   let canvasHeight = $derived(Math.max(120, Math.floor(height - 130)));
 
