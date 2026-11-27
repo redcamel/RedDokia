@@ -74,6 +74,8 @@ const topBarMenus: RedDokiaTopBarMenu[] = [
 ];
 
 export const layoutSchema: RedDokiaLayoutSchema = {
+  // [EN] Declarative TopBar with desktop menus and custom `right` slot
+  // [KO] 선언형 상단 메뉴바와 우측 커스텀 슬롯(`right`) 구성
   topBar: {
     logoText: 'RD',
     title: 'RedDokia Studio',
@@ -85,6 +87,8 @@ export const layoutSchema: RedDokiaLayoutSchema = {
     size: 220,
   },
   contents: ['editor'],
+  // [EN] Bottom StatusBar with custom `right` slot
+  // [KO] 하단 상태 표시줄 및 우측 커스텀 슬롯(`right`) 구성
   statusBar: {
     right: StatusBarRight,
   },

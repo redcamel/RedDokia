@@ -22,6 +22,8 @@ export const viewsSchema: RedDokiaViewSchema[] = [
     id: 'per-view-menu-tab',
     title: 'Per-View Menu',
     icon: RedDokiaIcons.Shield,
+    // [EN] Per-view override: `mode: "replace"` hides built-in items and composes custom items with `defaultItems`
+    // [KO] 개별 뷰 오버라이드: `mode: "replace"`로 기본 메뉴를 숨기고 `defaultItems`와 조합합니다
     tabContextMenu: {
       mode: 'replace',
       items: ({ viewId, viewSchema, controller }) => {

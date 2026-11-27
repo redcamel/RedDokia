@@ -16,6 +16,8 @@ export const dock = new RedDokia(container, {
   layout: layoutSchema,
   // [EN] Intercept tab closure with an async Promise<boolean> confirmation modal
   // [KO] 탭이 닫히기 직전 비동기 Promise<boolean> 모달을 띄워 닫기 여부를 결정
+  // [EN] Return `false` (or `Promise<false>`) to cancel closing a dirty tab
+  // [KO] `false`(또는 `Promise<false>`)를 반환하면 미저장 탭 닫기를 취소합니다
   onBeforeCloseView: async (viewId, viewSchema) => {
     if (!viewSchema?.dirty) return true;
     return new Promise<boolean>((resolve) => {

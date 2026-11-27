@@ -11,5 +11,7 @@ const container = document.getElementById('app')!;
 export const dock = new RedDokia(container, {
   views: viewsSchema,
   layout: layoutSchema,
+  // [EN] Automatically persists and restores layout snapshots in `localStorage`
+  // [KO] `localStorage`에 레이아웃 스냅샷을 자동 저장하고 새로고침 시 복원합니다
   storageKey: 'reddokia-tutorial-persistence-v1',
 });

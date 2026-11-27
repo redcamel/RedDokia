@@ -9,6 +9,8 @@ import PreviewPanel from './PreviewPanel.vue';
  * [KO] `title`을 생략하면(`'explorer'`) `id`를 기반으로 탭 제목(`'Explorer'`)이 자동 생성됩니다.
  */
 export const viewsSchema: RedDokiaViewSchema[] = [
+  // [EN] Omitting `title` auto-formats `id` into "Explorer"
+  // [KO] `title`을 생략하면 `id`를 "Explorer"로 자동 포맷합니다
   { id: 'explorer', component: ExplorerPanel },
   { id: 'preview', title: 'Preview', component: PreviewPanel },
 ];

@@ -17,6 +17,8 @@ export const viewsSchema: RedDokiaViewSchema[] = [
     id: 'per-view-actions-tab',
     title: 'Per-View Actions',
     icon: RedDokiaIcons.Sliders,
+    // [EN] Per-view override: replaces global `groupActions` whenever this tab is active
+    // [KO] 개별 뷰 오버라이드: 이 탭이 활성화되면 전역 `groupActions` 대신 전용 버튼을 렌더링합니다
     groupActions: PerViewActions,
     component: GroupActionsTabPanel,
   },

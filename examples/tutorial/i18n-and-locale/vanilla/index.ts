@@ -10,6 +10,8 @@ export const dock = new RedDokia(document.getElementById('app')!, {
   views: viewsSchema,
   layout: layoutSchema,
   locale: 'ko',
+  // [EN] Overrides individual UI labels/tooltips on top of the active built-in locale
+  // [KO] 현재 활성 내장 언어 사전 위에 특정 UI 문구만 개별 오버라이드합니다
   localeStrings: {
     closeTabTooltip: '탭 닫기 (Custom)',
   },

@@ -16,6 +16,8 @@ export const viewsSchema: RedDokiaViewSchema[] = [
     component: SpawnerPanel,
   },
   {
+    // [EN] Base template view cloned dynamically via `controller.openView(id, { templateId, params })`
+    // [KO] `controller.openView(id, { templateId, params })`로 동적 복제되는 기준 템플릿 뷰
     id: 'entity-template',
     templateId: 'entity-template',
     title: 'Entity Detail #1',
