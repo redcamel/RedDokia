@@ -1609,8 +1609,9 @@ export class RedDokiaStore {
 
   public floatGroup(groupId: string, rect?: Partial<RedDokiaRect>): void {
     const grp = findGroupByIdInTree(this.layoutState.rootGrid, groupId);
-    if (!grp || grp.locked || grp.views.length === 0) return;
-    const originEdgeSlot = grp.edgeSlot;
+    if (!grp || grp.locked || grp.edgeBar || grp.edgeSlot || grp.views.length === 0) {
+      return;
+    }
     const viewsToMove = [...grp.views];
 
     if (this.#popoutWindows.length > 0) {
@@ -1636,7 +1637,7 @@ export class RedDokiaStore {
       const existingFloats = prev.floatingGroups || [];
       const resolvedRect = this.#resolveInitialFloatingRect(
         groupId,
-        originEdgeSlot,
+        undefined,
         260,
         180,
         existingFloats.length,
@@ -1656,7 +1657,6 @@ export class RedDokiaStore {
         views: extracted.extractedViews,
         activeViewId: extracted.extractedActiveViewId,
         zOrder: maxZ + 1,
-        ...(originEdgeSlot ? { originEdgeSlot } : {}),
       };
 
       return {
@@ -1885,7 +1885,7 @@ export class RedDokiaStore {
 
     const viewsList = floatGrp
       ? [...floatGrp.views]
-      : gridGrp && !gridGrp.locked
+      : gridGrp && !gridGrp.locked && !gridGrp.edgeBar && !gridGrp.edgeSlot
         ? [...gridGrp.views]
         : [];
     if (viewsList.length === 0) return;
@@ -1893,7 +1893,7 @@ export class RedDokiaStore {
     const activeVid =
       (floatGrp ? floatGrp.activeViewId : gridGrp?.activeViewId) ||
       viewsList[0];
-    const originEdgeSlot = floatGrp?.originEdgeSlot ?? gridGrp?.edgeSlot;
+    const originEdgeSlot = floatGrp?.originEdgeSlot;
 
     this.setPopoutWindows((prev) => {
       let cleaned = prev;

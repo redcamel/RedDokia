@@ -181,4 +181,39 @@ describe('Phase 10: Multi-Tab Popout Lifecycle, Dynamic View GC Protection & Flo
     });
     expect(DEFAULT_REDDOKIA_POPOUT_FAVICON.startsWith('data:image/svg+xml;charset=utf-8,')).toBe(true);
   });
+
+  it('blocks floatGroup and popoutGroup on EdgeBar-managed groups while allowing single-view floatView and popoutView', () => {
+    const store = new RedDokiaStore({
+      views: [
+        { id: 'doc1', title: 'Document 1' },
+        { id: 'edge1', title: 'Edge Panel 1' },
+        { id: 'edge2', title: 'Edge Panel 2' }
+      ],
+      layout: {
+        contents: { children: [['doc1']] },
+        rightTopEdgeBar: { children: ['edge1', 'edge2'], size: 260 }
+      }
+    });
+
+    // EdgeBar group-level float / popout must be ignored
+    store.floatGroup('rightTopEdgeBar');
+    expect(store.layoutState.floatingGroups || []).toHaveLength(0);
+
+    store.popoutGroup('rightTopEdgeBar');
+    expect(store.popoutWindows).toHaveLength(0);
+
+    // Individual EdgeBar tool window floatView must still work and keep originEdgeSlot
+    store.floatView('edge1');
+    const floats = store.layoutState.floatingGroups || [];
+    expect(floats).toHaveLength(1);
+    expect(floats[0].views).toEqual(['edge1']);
+    expect(floats[0].originEdgeSlot).toBe('right-top');
+
+    // Converting that single EdgeBar floating window to a pop-out must still work
+    store.popoutGroup(floats[0].id);
+    expect(store.layoutState.floatingGroups || []).toHaveLength(0);
+    expect(store.popoutWindows).toHaveLength(1);
+    expect(store.popoutWindows[0].views).toEqual(['edge1']);
+    expect(store.popoutWindows[0].originEdgeSlot).toBe('right-top');
+  });
 });

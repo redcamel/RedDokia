@@ -24,8 +24,8 @@ export const layoutSchema: RedDokiaLayoutSchema = {
   contents: {
     children: [['non-closable-tab'], ['closable-tab']],
   },
-  // [EN] Right EdgeBar with 2 tabs for testing single & multi-tab EdgeBar-origin floating
-  // [KO] 단일·멀티 탭 에지바 출신 플로팅 및 복귀를 테스트할 우측 2탭 에지바 패널
+  // [EN] Right EdgeBar with 2 tool panels for testing individual EdgeBar-origin floating & dock-back
+  // [KO] 개별 에지바 도구 창 플로팅 및 원위치 복귀를 테스트할 우측 2패널 에지바 슬롯
   rightTopEdgeBar: {
     children: ['edgebar-panel', 'edgebar-panel-2'],
     size: 260,
