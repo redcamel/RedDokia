@@ -258,3 +258,86 @@ export function invokeDomSlotHandler<TDomArg, TSingleArg = TDomArg>(
   }
   return res;
 }
+
+export type DynamicComponentMounter = (
+  comp: unknown,
+  container: HTMLElement,
+  initialProps: any
+) => any;
+
+/**
+ * Shared lifecycle controller for mounting, updating, and tearing down custom DOM / framework slots
+ * (`topBar.left`/`right`, `statusBar.left`/`right`, `emptyContents`, `groupActions`).
+ *
+ * @ko 커스텀 DOM 및 프레임워크 슬롯(`topBar.left`/`right`, `statusBar.left`/`right`, `emptyContents`, `groupActions`)의 마운트·업데이트·클린업 생명주기를 통합 관리하는 공용 컨트롤러입니다.
+ */
+export class DomSlotController {
+  #mountedRef: unknown = undefined;
+  #usesDynamicMount = false;
+  #cleanup: (() => void) | null = null;
+  #update: ((arg: any) => void) | null = null;
+
+  public get mountedRef(): unknown {
+    return this.#mountedRef;
+  }
+
+  public sync(
+    container: HTMLElement,
+    renderer: unknown,
+    domArg: unknown,
+    slotProps: unknown,
+    mountDynamicComponent?: DynamicComponentMounter
+  ): void {
+    if (!renderer) {
+      this.teardown();
+      return;
+    }
+    if (this.#mountedRef !== renderer) {
+      this.teardown();
+      container.innerHTML = '';
+      this.#mountedRef = renderer;
+
+      let res: any;
+      if (
+        mountDynamicComponent &&
+        (typeof renderer === 'object' || typeof renderer === 'function')
+      ) {
+        this.#usesDynamicMount = true;
+        res = mountDynamicComponent(renderer, container, slotProps);
+      } else if (typeof renderer === 'function') {
+        this.#usesDynamicMount = false;
+        res = invokeDomSlotHandler(
+          renderer as any,
+          container,
+          domArg,
+          slotProps
+        );
+      }
+
+      if (typeof res === 'function') {
+        this.#cleanup = res;
+      } else if (res && typeof res === 'object') {
+        this.#update =
+          typeof res.update === 'function' ? res.update.bind(res) : null;
+        this.#cleanup =
+          typeof res.unmount === 'function'
+            ? res.unmount.bind(res)
+            : typeof res.destroy === 'function'
+              ? res.destroy.bind(res)
+              : null;
+      }
+    } else if (this.#update) {
+      this.#update(this.#usesDynamicMount ? slotProps : domArg);
+    }
+  }
+
+  public teardown(): void {
+    if (this.#cleanup) {
+      this.#cleanup();
+      this.#cleanup = null;
+    }
+    this.#update = null;
+    this.#mountedRef = undefined;
+    this.#usesDynamicMount = false;
+  }
+}

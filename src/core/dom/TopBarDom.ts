@@ -3,7 +3,8 @@ import type { RedDokiaTopBarMenu, RedDokiaTopBarMenuItem } from '../types';
 import type { RedDokiaStore } from '../RedDokiaStore';
 import {
   type CustomIconBridge,
-  invokeDomSlotHandler,
+  DomSlotController,
+  type DynamicComponentMounter,
   renderIconIntoDom,
 } from './domUtils';
 
@@ -52,11 +53,7 @@ function appendFormattedMenuLabel(
 export class TopBarDom {
   #store: RedDokiaStore;
   #rootEl: HTMLElement;
-  #mountDynamicComponent?: (
-    comp: unknown,
-    container: HTMLElement,
-    initialProps: any
-  ) => any;
+  #mountDynamicComponent?: DynamicComponentMounter;
   #customIconBridge?: CustomIconBridge;
   #headerEl: HTMLElement | null = null;
   #leftClusterEl: HTMLDivElement | null = null;
@@ -66,25 +63,15 @@ export class TopBarDom {
   #iconCleanups: Array<() => void> = [];
 
   #customLeftSlotEl: HTMLDivElement | null = null;
-  #mountedLeftRef: unknown = undefined;
-  #customLeftCleanup: (() => void) | null = null;
-  #customLeftUpdate: ((arg: any) => void) | null = null;
-  #customLeftUsesDynamicMount = false;
+  #leftSlot = new DomSlotController();
 
   #customRightSlotEl: HTMLDivElement | null = null;
-  #mountedRightRef: unknown = undefined;
-  #customRightCleanup: (() => void) | null = null;
-  #customRightUpdate: ((arg: any) => void) | null = null;
-  #customRightUsesDynamicMount = false;
+  #rightSlot = new DomSlotController();
 
   constructor(
     store: RedDokiaStore,
     rootEl: HTMLElement,
-    mountDynamicComponent?: (
-      comp: unknown,
-      container: HTMLElement,
-      initialProps: any
-    ) => any,
+    mountDynamicComponent?: DynamicComponentMounter,
     customIconBridge?: CustomIconBridge
   ) {
     this.#store = store;
@@ -117,8 +104,8 @@ export class TopBarDom {
     if (!topBarSchema) {
       this.#openMenuIndex = null;
       if (this.#headerEl) {
-        this.#teardownCustomLeftSlot();
-        this.#teardownCustomRightSlot();
+        this.#leftSlot.teardown();
+        this.#rightSlot.teardown();
         this.#headerEl.remove();
         this.#headerEl = null;
         this.#leftClusterEl = null;
@@ -172,119 +159,45 @@ export class TopBarDom {
 
       const directLeft = !hasCustomLeftSlot ? left : undefined;
       if (hasCustomLeftSlot || directLeft) {
-        if (
-          !this.#customLeftSlotEl ||
-          this.#mountedLeftRef !== directLeft
-        ) {
-          this.#teardownCustomLeftSlot();
+        if (!this.#customLeftSlotEl) {
           this.#customLeftSlotEl = document.createElement('div');
           this.#customLeftSlotEl.className = 'rd-topbar__left';
-          this.#mountedLeftRef = directLeft;
-
-          if (directLeft) {
-            const slotProps = { controller, layoutState };
-            let res: any;
-            if (
-              this.#mountDynamicComponent &&
-              (typeof directLeft === 'object' ||
-                typeof directLeft === 'function')
-            ) {
-              this.#customLeftUsesDynamicMount = true;
-              res = this.#mountDynamicComponent(
-                directLeft,
-                this.#customLeftSlotEl,
-                slotProps
-              );
-            } else if (typeof directLeft === 'function') {
-              this.#customLeftUsesDynamicMount = false;
-              res = invokeDomSlotHandler(
-                directLeft as any,
-                this.#customLeftSlotEl,
-                controller,
-                slotProps
-              );
-            }
-            if (typeof res === 'function') {
-              this.#customLeftCleanup = res;
-            } else if (res && typeof res === 'object') {
-              this.#customLeftUpdate = res.update ?? null;
-              this.#customLeftCleanup = res.unmount ?? res.destroy ?? null;
-            }
-          }
-        } else if (this.#customLeftUpdate) {
-          this.#customLeftUpdate(
-            this.#customLeftUsesDynamicMount
-              ? { controller, layoutState }
-              : controller
-          );
         }
+        this.#leftSlot.sync(
+          this.#customLeftSlotEl,
+          directLeft,
+          controller,
+          { controller, layoutState },
+          this.#mountDynamicComponent
+        );
         this.#leftClusterEl.appendChild(this.#customLeftSlotEl);
       } else if (this.#customLeftSlotEl) {
-        this.#teardownCustomLeftSlot();
+        this.#leftSlot.teardown();
         this.#customLeftSlotEl = null;
-        this.#mountedLeftRef = undefined;
       }
     }
 
     if (this.#rightClusterEl) {
       const directRight = !hasCustomRightSlot ? right : undefined;
-
       if (hasCustomRightSlot || directRight) {
-        if (
-          !this.#customRightSlotEl ||
-          this.#mountedRightRef !== directRight
-        ) {
-          this.#teardownCustomRightSlot();
-          this.#customRightSlotEl?.remove();
+        if (!this.#customRightSlotEl) {
           this.#customRightSlotEl = document.createElement('div');
           this.#customRightSlotEl.className = 'rd-topbar__right';
-          this.#mountedRightRef = directRight;
-
-          if (directRight) {
-            const slotProps = { controller, layoutState };
-            let res: any;
-            if (
-              this.#mountDynamicComponent &&
-              (typeof directRight === 'object' ||
-                typeof directRight === 'function')
-            ) {
-              this.#customRightUsesDynamicMount = true;
-              res = this.#mountDynamicComponent(
-                directRight,
-                this.#customRightSlotEl,
-                slotProps
-              );
-            } else if (typeof directRight === 'function') {
-              this.#customRightUsesDynamicMount = false;
-              res = invokeDomSlotHandler(
-                directRight as any,
-                this.#customRightSlotEl,
-                controller,
-                slotProps
-              );
-            }
-            if (typeof res === 'function') {
-              this.#customRightCleanup = res;
-            } else if (res && typeof res === 'object') {
-              this.#customRightUpdate = res.update ?? null;
-              this.#customRightCleanup = res.unmount ?? res.destroy ?? null;
-            }
-          }
-        } else if (this.#customRightUpdate) {
-          this.#customRightUpdate(
-            this.#customRightUsesDynamicMount
-              ? { controller, layoutState }
-              : controller
-          );
         }
+        this.#rightSlot.sync(
+          this.#customRightSlotEl,
+          directRight,
+          controller,
+          { controller, layoutState },
+          this.#mountDynamicComponent
+        );
         if (this.#customRightSlotEl.parentElement !== this.#rightClusterEl) {
           this.#rightClusterEl.appendChild(this.#customRightSlotEl);
         }
       } else if (this.#customRightSlotEl) {
-        this.#teardownCustomRightSlot();
+        this.#rightSlot.teardown();
         this.#customRightSlotEl.remove();
         this.#customRightSlotEl = null;
-        this.#mountedRightRef = undefined;
       }
     }
   }
@@ -446,28 +359,10 @@ export class TopBarDom {
     this.#iconCleanups.length = 0;
   }
 
-  #teardownCustomLeftSlot(): void {
-    if (this.#customLeftCleanup) {
-      this.#customLeftCleanup();
-      this.#customLeftCleanup = null;
-    }
-    this.#customLeftUpdate = null;
-    this.#customLeftUsesDynamicMount = false;
-  }
-
-  #teardownCustomRightSlot(): void {
-    if (this.#customRightCleanup) {
-      this.#customRightCleanup();
-      this.#customRightCleanup = null;
-    }
-    this.#customRightUpdate = null;
-    this.#customRightUsesDynamicMount = false;
-  }
-
   public destroy(): void {
     this.#clearIconCleanups();
-    this.#teardownCustomLeftSlot();
-    this.#teardownCustomRightSlot();
+    this.#leftSlot.teardown();
+    this.#rightSlot.teardown();
     if (this.#headerEl) {
       this.#headerEl.remove();
       this.#headerEl = null;

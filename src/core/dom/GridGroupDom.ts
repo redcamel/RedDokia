@@ -16,8 +16,9 @@ import {
 import type { DockDragManager } from '../interactions/DockDragManager';
 import {
   type CustomIconBridge,
+  DomSlotController,
+  type DynamicComponentMounter,
   createGroupActionButton,
-  invokeDomSlotHandler,
   renderIconIntoDom,
   safeMoveElement,
   scrollActiveTabIntoView,
@@ -31,15 +32,10 @@ interface GroupDomEntry {
   tabElements: Map<string, HTMLDivElement>;
   actionsWrapEl: HTMLDivElement;
   customActionsEl: HTMLDivElement | null;
-  mountedGroupActionsRef?: unknown;
-  customActionsCleanup: (() => void) | null;
-  customActionsUpdate: ((props: RedDokiaGroupActionsRenderProps) => void) | null;
+  actionsSlot: DomSlotController;
   bodyEl: HTMLDivElement;
   emptyContentsEl: HTMLDivElement | null;
-  mountedEmptyRef?: unknown;
-  customEmptyUsesDynamicMount?: boolean;
-  customEmptyCleanup: (() => void) | null;
-  customEmptyUpdate: ((ctrl: any) => void) | null;
+  emptySlot: DomSlotController;
   lastActiveViewId: string | null;
 }
 
@@ -55,11 +51,7 @@ export class GridGroupDom {
   #dragManager: DockDragManager;
   #getOrCreateViewHost: (viewId: string) => HTMLElement;
   #customIconBridge?: CustomIconBridge;
-  #mountDynamicComponent?: (
-    comp: unknown,
-    container: HTMLElement,
-    initialProps: any
-  ) => any;
+  #mountDynamicComponent?: DynamicComponentMounter;
 
   #groupEntries: Map<string, GroupDomEntry> = new Map();
   #visibleGroupIds: Set<string> = new Set();
@@ -242,12 +234,10 @@ export class GridGroupDom {
         tabElements: new Map(),
         actionsWrapEl,
         customActionsEl: null,
-        customActionsCleanup: null,
-        customActionsUpdate: null,
+        actionsSlot: new DomSlotController(),
         bodyEl,
         emptyContentsEl: null,
-        customEmptyCleanup: null,
-        customEmptyUpdate: null,
+        emptySlot: new DomSlotController(),
         lastActiveViewId: null,
       };
       this.#groupEntries.set(groupId, entry);
@@ -579,52 +569,14 @@ export class GridGroupDom {
         this.#customEmptyContentsSlots.set(groupId, entry.emptyContentsEl);
       } else if (emptyContentsRenderer) {
         const { controller } = this.#store;
-        if (
-          (!entry.customEmptyCleanup && !entry.customEmptyUpdate) ||
-          entry.mountedEmptyRef !== emptyContentsRenderer
-        ) {
-          if (entry.customEmptyCleanup) {
-            entry.customEmptyCleanup();
-            entry.customEmptyCleanup = null;
-          }
-          entry.customEmptyUpdate = null;
-          entry.emptyContentsEl.innerHTML = '';
-          entry.emptyContentsEl.removeAttribute('data-default-empty');
-          entry.mountedEmptyRef = emptyContentsRenderer;
-
-          const slotProps = { controller };
-          let res: any;
-          if (
-            this.#mountDynamicComponent &&
-            (typeof emptyContentsRenderer === 'object' ||
-              typeof emptyContentsRenderer === 'function')
-          ) {
-            entry.customEmptyUsesDynamicMount = true;
-            res = this.#mountDynamicComponent(
-              emptyContentsRenderer,
-              entry.emptyContentsEl,
-              slotProps
-            );
-          } else if (typeof emptyContentsRenderer === 'function') {
-            entry.customEmptyUsesDynamicMount = false;
-            res = invokeDomSlotHandler(
-              emptyContentsRenderer as any,
-              entry.emptyContentsEl,
-              controller,
-              slotProps
-            );
-          }
-          if (typeof res === 'function') {
-            entry.customEmptyCleanup = res;
-          } else if (res && typeof res === 'object') {
-            entry.customEmptyUpdate = res.update ?? null;
-            entry.customEmptyCleanup = res.unmount ?? res.destroy ?? null;
-          }
-        } else if (entry.customEmptyUpdate) {
-          entry.customEmptyUpdate(
-            entry.customEmptyUsesDynamicMount ? { controller } : controller
-          );
-        }
+        entry.emptyContentsEl.removeAttribute('data-default-empty');
+        entry.emptySlot.sync(
+          entry.emptyContentsEl,
+          emptyContentsRenderer,
+          controller,
+          { controller },
+          this.#mountDynamicComponent
+        );
       } else {
         const subText =
           localeStrings.emptyContentsSubMessage ||
@@ -652,11 +604,7 @@ export class GridGroupDom {
       }
     } else {
       if (entry.emptyContentsEl) {
-        if (entry.customEmptyCleanup) {
-          entry.customEmptyCleanup();
-          entry.customEmptyCleanup = null;
-        }
-        entry.customEmptyUpdate = null;
+        entry.emptySlot.teardown();
         entry.emptyContentsEl.remove();
         entry.emptyContentsEl = null;
       }
@@ -816,11 +764,8 @@ export class GridGroupDom {
       actionsWrapEl.appendChild(entry.customActionsEl);
 
       if (useFrameworkPortal) {
-        if (entry.customActionsCleanup) {
-          entry.customActionsCleanup();
-          entry.customActionsCleanup = null;
-          entry.customActionsUpdate = null;
-          entry.mountedGroupActionsRef = undefined;
+        if (entry.actionsSlot.mountedRef !== undefined) {
+          entry.actionsSlot.teardown();
           entry.customActionsEl.innerHTML = '';
         }
         this.#customGroupActionsSlots.set(groupId, {
@@ -829,68 +774,16 @@ export class GridGroupDom {
           renderer: activeGroupActions,
         });
       } else if (directGroupActions) {
-        if (entry.mountedGroupActionsRef !== directGroupActions) {
-          if (entry.customActionsCleanup) {
-            entry.customActionsCleanup();
-            entry.customActionsCleanup = null;
-            entry.customActionsUpdate = null;
-          }
-          entry.customActionsEl.innerHTML = '';
-          entry.mountedGroupActionsRef = directGroupActions;
-          if (
-            this.#mountDynamicComponent &&
-            (typeof directGroupActions === 'object' ||
-              typeof directGroupActions === 'function')
-          ) {
-            const res = this.#mountDynamicComponent(
-              directGroupActions,
-              entry.customActionsEl,
-              actionProps
-            );
-            if (typeof res === 'function') {
-              entry.customActionsCleanup = res;
-            } else if (res && typeof res === 'object') {
-              entry.customActionsUpdate =
-                typeof res.update === 'function'
-                  ? res.update.bind(res)
-                  : null;
-              entry.customActionsCleanup =
-                typeof res.unmount === 'function'
-                  ? res.unmount.bind(res)
-                  : null;
-            }
-          } else {
-            const res = invokeDomSlotHandler(
-              directGroupActions as any,
-              entry.customActionsEl,
-              actionProps as any
-            );
-            if (typeof res === 'function') {
-              entry.customActionsCleanup = res;
-            } else if (res && typeof res === 'object') {
-              entry.customActionsUpdate =
-                typeof res.update === 'function'
-                  ? (res.update.bind(res) as (
-                      props: RedDokiaGroupActionsRenderProps
-                    ) => void)
-                  : null;
-              entry.customActionsCleanup =
-                typeof res.unmount === 'function'
-                  ? res.unmount.bind(res)
-                  : null;
-            }
-          }
-        } else {
-          entry.customActionsUpdate?.(actionProps);
-        }
+        entry.actionsSlot.sync(
+          entry.customActionsEl,
+          directGroupActions,
+          actionProps,
+          actionProps,
+          this.#mountDynamicComponent
+        );
       }
     } else if (entry.customActionsEl) {
-      if (entry.customActionsCleanup) {
-        entry.customActionsCleanup();
-        entry.customActionsCleanup = null;
-        entry.customActionsUpdate = null;
-      }
-      entry.mountedGroupActionsRef = undefined;
+      entry.actionsSlot.teardown();
       entry.customActionsEl = null;
     }
 
@@ -1048,15 +941,8 @@ export class GridGroupDom {
   }
 
   #cleanupGroupEntry(entry: GroupDomEntry): void {
-    if (entry.customEmptyCleanup) {
-      entry.customEmptyCleanup();
-      entry.customEmptyCleanup = null;
-    }
-    if (entry.customActionsCleanup) {
-      entry.customActionsCleanup();
-      entry.customActionsCleanup = null;
-      entry.customActionsUpdate = null;
-    }
+    entry.emptySlot.teardown();
+    entry.actionsSlot.teardown();
   }
 
   public destroy(): void {
