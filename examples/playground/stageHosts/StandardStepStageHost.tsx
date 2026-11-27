@@ -661,70 +661,58 @@ export function createStandardStepStageHost(
           <header className="pg-stage-host-bar">
             <span className="pg-stage-host-label">
               <span className="pg-stage-host-dot" aria-hidden="true" />
-              External Palette
+              External Drag
             </span>
             <span className="pg-stage-host-divider" aria-hidden="true" />
-            <button
-              type="button"
-              data-testid="external-drag-widget-chip"
-              style={{ cursor: 'grab' }}
-              onPointerDown={(e) => {
-                const itemIndex = nextItemIndex;
-                setNextItemIndex(itemIndex + 1);
-                controllerRef.current?.startExternalDrag(e, {
-                  viewId: `widget-drag-${itemIndex}`,
-                  templateId: 'dropped-widget',
-                  title: `Dragged Widget #${itemIndex}`,
-                  params: {
-                    source: 'startExternalDrag',
-                    kind: 'Chart',
-                    label: `AnalyticsChart_${itemIndex}`,
-                  },
-                });
-              }}
-            >
-              ⋮⋮ Drag Widget: Chart
-            </button>
-            <button
-              type="button"
-              style={{ cursor: 'grab' }}
-              onPointerDown={(e) => {
-                const itemIndex = nextItemIndex;
-                setNextItemIndex(itemIndex + 1);
-                controllerRef.current?.startExternalDrag(e, {
-                  viewId: `telemetry-drag-${itemIndex}`,
-                  templateId: 'dropped-widget',
-                  title: `Telemetry #${itemIndex}`,
-                  params: {
-                    source: 'startExternalDrag',
-                    kind: 'Telemetry',
-                    label: `NodeMetrics_${itemIndex}`,
-                  },
-                });
-              }}
-            >
-              ⋮⋮ Drag Widget: Telemetry
-            </button>
-            <div
-              draggable
-              data-testid="native-drag-file-chip"
-              style={{
-                cursor: 'grab',
-                padding: '4px 10px',
-                borderRadius: 7,
-                border: '1px dashed rgba(129, 140, 248, 0.5)',
-                background: 'rgba(99, 102, 241, 0.08)',
-                color: '#c7d2fe',
-                fontSize: 12,
-                fontWeight: 500,
-                userSelect: 'none',
-              }}
-              onDragStart={(e) => {
-                e.dataTransfer.setData('text/plain', 'Asset_Scene.glb');
-              }}
-            >
-              📄 Drop File / Asset
+            <div className="pg-drag-api-group">
+              <code className="pg-drag-api-name">startExternalDrag</code>
+              <div
+                role="button"
+                tabIndex={0}
+                className="pg-drag-chip"
+                data-testid="external-drag-widget-chip"
+                title="Pointer drag with RedDokia docking ghost & zone guides"
+                onPointerDown={(e) => {
+                  const itemIndex = nextItemIndex;
+                  setNextItemIndex(itemIndex + 1);
+                  controllerRef.current?.startExternalDrag(e, {
+                    viewId: `widget-drag-${itemIndex}`,
+                    templateId: 'dropped-widget',
+                    title: `Chart Widget #${itemIndex}`,
+                    params: {
+                      source: 'startExternalDrag',
+                      kind: 'Chart',
+                      label: `AnalyticsChart_${itemIndex}`,
+                    },
+                  });
+                }}
+              >
+                <span className="pg-drag-chip-grip" aria-hidden="true">
+                  ⋮⋮
+                </span>
+                <span>Chart Widget</span>
+                <span className="pg-drag-chip-hint">drag ↓</span>
+              </div>
             </div>
+            <span className="pg-stage-host-divider" aria-hidden="true" />
+            <div className="pg-drag-api-group">
+              <code className="pg-drag-api-name">onExternalNativeDrop</code>
+              <div
+                draggable
+                className="pg-drag-chip pg-drag-chip--native"
+                data-testid="native-drag-file-chip"
+                title="Browser HTML5 drag or real OS file drop"
+                onDragStart={(e) => {
+                  e.dataTransfer.setData('text/plain', 'Asset_Scene.glb');
+                }}
+              >
+                <span>📄 Asset_Scene.glb</span>
+                <span className="pg-drag-chip-hint">HTML5 ↓</span>
+              </div>
+            </div>
+            <span className="pg-stage-host-meta">
+              or drop any <strong>OS file</strong> ↓
+            </span>
           </header>
           <div className="pg-stage-host-canvas">{coreStage}</div>
         </div>

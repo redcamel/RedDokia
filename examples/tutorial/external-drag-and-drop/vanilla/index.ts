@@ -54,55 +54,32 @@ export const dock = new RedDokia(dockHost, {
   },
 });
 
-// [EN] Bind pointer-down handlers to start an interactive dock drag (`startExternalDrag`) from external palette chips.
-// [KO] 외부 팔레트 버튼의 `pointerdown`에서 `startExternalDrag`를 호출해 도킹 드래그를 시작합니다.
-const addExternalDragChip = (
-  buttonLabel: string,
-  kind: 'Chart' | 'Telemetry',
-  idPrefix: string,
-  titlePrefix: string,
-  labelPrefix: string
-) => {
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.textContent = buttonLabel;
-  btn.style.cursor = 'grab';
-  btn.addEventListener('pointerdown', (e) => {
-    const widgetIndex = nextWidgetIndex++;
-    dock.startExternalDrag(e, {
-      viewId: `${idPrefix}-${widgetIndex}`,
-      templateId: 'dropped-widget',
-      title: `${titlePrefix} #${widgetIndex}`,
-      params: {
-        source: 'startExternalDrag',
-        kind,
-        label: `${labelPrefix}_${widgetIndex}`,
-      },
-    });
+// [EN] Pointer-drag chip calling `dock.startExternalDrag()` to show RedDokia docking guides.
+// [KO] `dock.startExternalDrag()`를 호출해 RedDokia 도킹 가이드를 띄우는 포인터 드래그 칩입니다.
+const chartChip = document.createElement('button');
+chartChip.type = 'button';
+chartChip.textContent = '⋮⋮ Chart Widget (startExternalDrag)';
+chartChip.style.cursor = 'grab';
+chartChip.addEventListener('pointerdown', (e) => {
+  const widgetIndex = nextWidgetIndex++;
+  dock.startExternalDrag(e, {
+    viewId: `widget-drag-${widgetIndex}`,
+    templateId: 'dropped-widget',
+    title: `Chart Widget #${widgetIndex}`,
+    params: {
+      source: 'startExternalDrag',
+      kind: 'Chart',
+      label: `AnalyticsChart_${widgetIndex}`,
+    },
   });
-  palette.appendChild(btn);
-};
-
-addExternalDragChip(
-  '⋮⋮ Drag Widget: Chart',
-  'Chart',
-  'widget-drag',
-  'Dragged Widget',
-  'AnalyticsChart'
-);
-addExternalDragChip(
-  '⋮⋮ Drag Widget: Telemetry',
-  'Telemetry',
-  'telemetry-drag',
-  'Telemetry',
-  'NodeMetrics'
-);
+});
+palette.appendChild(chartChip);
 
 // [EN] Native HTML5 draggable chip that triggers `onExternalNativeDrop` on drop.
 // [KO] 드롭 시 `onExternalNativeDrop`을 트리거하는 네이티브 HTML5 드래그 칩입니다.
 const nativeChip = document.createElement('div');
 nativeChip.draggable = true;
-nativeChip.textContent = '📄 Drop File / Asset';
+nativeChip.textContent = '📄 Asset_Scene.glb (onExternalNativeDrop)';
 nativeChip.style.cssText =
   'cursor:grab;padding:4px 10px;border-radius:6px;border:1px dashed var(--rd-accent);font-size:12px;user-select:none;';
 nativeChip.addEventListener('dragstart', (e) => {

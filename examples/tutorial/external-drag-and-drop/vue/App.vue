@@ -44,28 +44,7 @@ const nextWidgetIndex = ref(2);
           }
         "
       >
-        ⋮⋮ Drag Widget: Chart
-      </button>
-      <button
-        type="button"
-        style="cursor: grab"
-        @pointerdown="
-          (e) => {
-            const widgetIndex = nextWidgetIndex++;
-            dockRef?.startExternalDrag(e, {
-              viewId: `telemetry-drag-${widgetIndex}`,
-              templateId: 'dropped-widget',
-              title: `Telemetry #${widgetIndex}`,
-              params: {
-                source: 'startExternalDrag',
-                kind: 'Telemetry',
-                label: `NodeMetrics_${widgetIndex}`,
-              },
-            });
-          }
-        "
-      >
-        ⋮⋮ Drag Widget: Telemetry
+        ⋮⋮ Chart Widget (startExternalDrag)
       </button>
       <div
         draggable="true"
@@ -79,7 +58,7 @@ const nextWidgetIndex = ref(2);
         "
         @dragstart="(e) => e.dataTransfer?.setData('text/plain', 'Asset_Scene.glb')"
       >
-        📄 Drop File / Asset
+        📄 Asset_Scene.glb (onExternalNativeDrop)
       </div>
     </header>
 

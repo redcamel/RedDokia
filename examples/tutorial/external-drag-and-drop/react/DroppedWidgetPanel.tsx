@@ -9,11 +9,28 @@ export default function DroppedWidgetPanel({
   viewSchema,
   params,
 }: RedDokiaViewRenderProps) {
+  const isInitial = params?.source === 'Initial Workspace';
+
   return (
     <div style={{ padding: 20 }}>
       <h3>
         {viewSchema?.title ?? viewId} (<code>{viewId}</code>)
       </h3>
+      {isInitial && (
+        <div
+          style={{
+            marginBottom: 14,
+            padding: '12px 14px',
+            borderRadius: 8,
+            border: '1px dashed var(--rd-accent)',
+            background: 'rgba(99, 102, 241, 0.08)',
+          }}
+        >
+          <strong>Drop here to dock a new tab:</strong> drag any chip from the top{' '}
+          <code>External Palette</code> (press &amp; drag, don&apos;t just click) or drop a
+          real file from your OS file explorer.
+        </div>
+      )}
       <ul>
         <li>
           Source: <strong>{String(params?.source ?? 'Unknown')}</strong>

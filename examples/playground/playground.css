@@ -1626,6 +1626,86 @@ button:disabled,
   border-color: rgba(165, 180, 252, 0.55);
 }
 
+.pg-drag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 28px;
+  padding: 4px 10px 4px 8px;
+  border-radius: 7px;
+  border: 1px dashed rgba(148, 163, 184, 0.34);
+  background: rgba(255, 255, 255, 0.035);
+  color: #e2e8f0;
+  font-family: var(--pg-font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: grab;
+  user-select: none;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease,
+    transform 0.12s ease;
+}
+
+.pg-drag-chip:hover {
+  background: rgba(99, 102, 241, 0.12);
+  border-color: rgba(129, 140, 248, 0.55);
+  color: #ffffff;
+}
+
+.pg-drag-chip:active {
+  cursor: grabbing;
+  transform: scale(0.98);
+}
+
+.pg-drag-chip--native {
+  border-color: rgba(56, 189, 248, 0.42);
+  background: rgba(56, 189, 248, 0.07);
+  color: #bae6fd;
+}
+
+.pg-drag-chip--native:hover {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.7);
+  color: #f0f9ff;
+}
+
+.pg-drag-chip-grip {
+  color: #64748b;
+  font-size: 12px;
+  letter-spacing: -1px;
+}
+
+.pg-drag-chip-hint {
+  font-family: var(--pg-font-mono);
+  font-size: 10px;
+  color: #64748b;
+  padding-left: 2px;
+}
+
+.pg-drag-chip:hover .pg-drag-chip-hint {
+  color: #a5b4fc;
+}
+
+.pg-drag-chip--native:hover .pg-drag-chip-hint {
+  color: #7dd3fc;
+}
+
+.pg-drag-api-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pg-drag-api-name {
+  font-family: var(--pg-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: #94a3b8;
+  user-select: none;
+}
+
 /* ============================================================================
  * Tutorial Panel Semantic Visual Polish (SPEC_187)
  * Scoped strictly to playground view hosts & empty contents so core chrome
