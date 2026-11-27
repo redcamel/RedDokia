@@ -208,12 +208,19 @@ export class FloatingLayerDom {
     const { winEl, headerEl, tabListEl, tabElements, actionsEl, bodyEl, resizeHandles } =
       entry;
 
+    const isEdgeOrigin = Boolean(win.originEdgeSlot);
+    if (win.originEdgeSlot) {
+      winEl.setAttribute('data-origin-edge-slot', win.originEdgeSlot);
+    } else {
+      winEl.removeAttribute('data-origin-edge-slot');
+    }
     winEl.setAttribute(
       'aria-label',
       activeSchema?.title || `Floating panel ${winId}`
     );
     winEl.className = [
       'rd-floating-window',
+      isEdgeOrigin ? 'rd-floating-window--edge' : '',
       isFocused ? 'focused' : '',
     ]
       .filter(Boolean)
@@ -437,10 +444,23 @@ export class FloatingLayerDom {
     }
     this.#pendingScrollCheckLists.push(tabListEl);
 
-    // Header actions: Pop-out, Close (when closable)
+    // Header actions: Dock Back (EdgeBar origin), Pop-out, Close (when closable)
     actionsEl.innerHTML = '';
 
-    // 1. Pop-out button
+    // 1. Dock back to originating EdgeBar slot (only for EdgeBar-origin floating windows)
+    if (win.originEdgeSlot) {
+      actionsEl.appendChild(
+        createGroupActionButton(
+          'ArrowRightToLine',
+          localeStrings.redockToMainWindow,
+          () => {
+            this.#store.controller.redockFloatingGroup(winId);
+          }
+        )
+      );
+    }
+
+    // 2. Pop-out button
     actionsEl.appendChild(
       createGroupActionButton(
         'ExternalLink',

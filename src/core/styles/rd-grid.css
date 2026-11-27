@@ -597,6 +597,28 @@ body[data-reddokia-dragging='true'] canvas {
   opacity: 1;
 }
 
+.rd-floating-window--edge {
+  border-color: color-mix(in srgb, var(--rd-accent) 48%, var(--rd-border));
+  border-top: 2px solid var(--rd-accent);
+}
+
+.rd-floating-window--edge.focused {
+  border-color: var(--rd-accent);
+}
+
+.rd-floating-window--edge .rd-floating-header {
+  background-color: color-mix(
+    in srgb,
+    var(--rd-accent) 7%,
+    var(--rd-edgebar-bg, var(--rd-group-header-bg))
+  );
+}
+
+.rd-floating-window--edge.focused .rd-floating__se-corner {
+  border-right-color: var(--rd-accent);
+  border-bottom-color: var(--rd-accent);
+}
+
 .rd-floating-header {
   height: var(--rd-tabbar-height, 40px);
   border-bottom: 1px solid var(--rd-border);

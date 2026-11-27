@@ -1001,6 +1001,13 @@ export interface RedDokiaFloatingGroup {
    * @ko 열려 있는 플로팅 창들 간의 Z축 스태킹 순서 값.
    */
   zOrder: number;
+
+  /**
+   * Original EdgeBar slot (`edgeSlot`) if this floating window was detached from an EdgeBar panel.
+   * Used to distinguish tool-window floating panels and redock them back to their originating EdgeBar slot.
+   * @ko 이 플로팅 창이 외곽 EdgeBar 패널에서 분리된 경우 원래 소속되어 있던 EdgeBar 슬롯(`edgeSlot`). 도구 패널 플로팅 구분 및 원래 에지바 복귀에 사용됩니다.
+   */
+  originEdgeSlot?: RedDokiaEdgeSlot;
 }
 
 /**

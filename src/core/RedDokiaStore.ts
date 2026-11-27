@@ -17,6 +17,7 @@ import {
   closeViewsToRightInGroupInTree,
   compileLayoutSchema,
   createFallbackContentsTree,
+  dockViewToEdgeSlotInTree,
   dockViewToTargetInTree,
   extractGroupViewsForFloatingInTree,
   openViewInContentsGroupInTree,
@@ -168,6 +169,20 @@ function listAllGroupsInTree(node: RedDokiaLayoutNode): RedDokiaGroupNode[] {
   }
   walk(node);
   return out;
+}
+
+function findGroupContainingViewInTree(
+  node: RedDokiaLayoutNode,
+  viewId: string
+): RedDokiaGroupNode | null {
+  if (node.type === 'group') {
+    return node.views.includes(viewId) ? node : null;
+  }
+  for (let i = 0; i < node.children.length; i++) {
+    const found = findGroupContainingViewInTree(node.children[i], viewId);
+    if (found) return found;
+  }
+  return null;
 }
 
 export function findGroupByIdInTree(
@@ -1458,6 +1473,8 @@ export class RedDokiaStore {
         };
       }
 
+      const sourceGroup = findGroupContainingViewInTree(prev.rootGrid, viewId);
+      const originEdgeSlot = sourceGroup?.edgeSlot;
       const nextTree = closeViewByIdInTree(
         prev.rootGrid,
         viewId,
@@ -1490,6 +1507,7 @@ export class RedDokiaStore {
         views: [viewId],
         activeViewId: viewId,
         zOrder: maxZ + 1,
+        ...(originEdgeSlot ? { originEdgeSlot } : {}),
       };
 
       return {
@@ -1507,6 +1525,7 @@ export class RedDokiaStore {
   public floatGroup(groupId: string, rect?: Partial<RedDokiaRect>): void {
     const grp = findGroupByIdInTree(this.layoutState.rootGrid, groupId);
     if (!grp || grp.locked || grp.views.length === 0) return;
+    const originEdgeSlot = grp.edgeSlot;
     const viewsToMove = [...grp.views];
 
     if (this.#popoutWindows.length > 0) {
@@ -1555,6 +1574,7 @@ export class RedDokiaStore {
         views: extracted.extractedViews,
         activeViewId: extracted.extractedActiveViewId,
         zOrder: maxZ + 1,
+        ...(originEdgeSlot ? { originEdgeSlot } : {}),
       };
 
       return {
@@ -1658,20 +1678,35 @@ export class RedDokiaStore {
       );
 
       let nextTree = prev.rootGrid;
-      let destGroupId = this.#resolveRedockTargetGroupId(
-        prev.rootGrid,
-        targetGroupId,
-        prev.activeGroupId
-      );
-      for (let i = 0; i < floatGrp.views.length; i++) {
-        const opened = openViewInContentsGroupInTree(
-          nextTree,
-          floatGrp.views[i],
-          this.getFallbackTreeFactory(),
-          destGroupId
+      let destGroupId: string | null = null;
+      if (!targetGroupId && floatGrp.originEdgeSlot) {
+        const edgeSlot = floatGrp.originEdgeSlot;
+        for (let i = 0; i < floatGrp.views.length; i++) {
+          const docked = dockViewToEdgeSlotInTree(
+            nextTree,
+            floatGrp.views[i],
+            edgeSlot,
+            this.getFallbackTreeFactory()
+          );
+          nextTree = docked.rootGrid;
+          if (docked.activeGroupId) destGroupId = docked.activeGroupId;
+        }
+      } else {
+        destGroupId = this.#resolveRedockTargetGroupId(
+          prev.rootGrid,
+          targetGroupId,
+          prev.activeGroupId
         );
-        nextTree = opened.rootGrid;
-        if (opened.activeGroupId) destGroupId = opened.activeGroupId;
+        for (let i = 0; i < floatGrp.views.length; i++) {
+          const opened = openViewInContentsGroupInTree(
+            nextTree,
+            floatGrp.views[i],
+            this.getFallbackTreeFactory(),
+            destGroupId
+          );
+          nextTree = opened.rootGrid;
+          if (opened.activeGroupId) destGroupId = opened.activeGroupId;
+        }
       }
       if (floatGrp.activeViewId && destGroupId) {
         nextTree = activateViewInGroupInTree(

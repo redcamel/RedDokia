@@ -136,4 +136,33 @@ describe('Production edge-case hardening (SPEC_175)', () => {
     expect(floatHost?.edgeBar).toBeFalsy();
     expect(floatHost?.id).not.toBe('group-right-top');
   });
+
+  it('records originEdgeSlot when floating from an EdgeBar and redocks back to the same EdgeBar slot', () => {
+    const store = new RedDokiaStore({
+      views: [
+        { id: 'editor', title: 'Editor', component: () => null },
+        { id: 'inspector', title: 'Inspector', component: () => null },
+      ],
+      layout: {
+        contents: ['editor'],
+        rightTopEdgeBar: { children: ['inspector'], size: 280 },
+      },
+    });
+
+    store.floatView('inspector');
+    const floating = store.layoutState.floatingGroups?.[0];
+    expect(floating).toBeTruthy();
+    expect(floating?.originEdgeSlot).toBe('right-top');
+
+    // Redock without explicit targetGroupId -> must return to originating right-top EdgeBar
+    store.redockFloatingGroup(floating!.id);
+    expect(store.layoutState.floatingGroups ?? []).toHaveLength(0);
+    const restoredHost = findGroupWithView(
+      store.layoutState.rootGrid,
+      'inspector'
+    );
+    expect(restoredHost).toBeTruthy();
+    expect(restoredHost?.edgeSlot).toBe('right-top');
+    expect(restoredHost?.collapsed).toBeFalsy();
+  });
 });
