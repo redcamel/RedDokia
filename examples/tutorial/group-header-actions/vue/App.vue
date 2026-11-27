@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { RedDokia } from 'reddokia/vue';
 import { layoutSchema } from '../layoutSchema';
-import GroupActions from './GroupActions.vue';
+import GlobalActions from './GlobalActions.vue';
 import { viewsSchema } from './viewsSchema';
 </script>
 
@@ -9,6 +9,6 @@ import { viewsSchema } from './viewsSchema';
   <RedDokia
     :views="viewsSchema"
     :layout="layoutSchema"
-    :groupActions="GroupActions"
+    :groupActions="GlobalActions"
   />
 </template>

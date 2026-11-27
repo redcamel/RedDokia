@@ -1,4 +1,4 @@
-import type { RedDokiaGroupActionsRenderProps } from 'reddokia';
+import type { RedDokiaGlobalActionsRenderProps } from 'reddokia';
 
 let nextNoteIndex = 1;
 
@@ -6,9 +6,9 @@ let nextNoteIndex = 1;
  * [EN] Pure DOM group header actions slot handler (`groupActions`).
  * [KO] 순수 DOM 그룹 헤더 우측 커스텀 액션 슬롯 핸들러(`groupActions`)입니다.
  */
-export default function GroupActions(
+export default function GlobalActions(
   container: HTMLElement,
-  initialProps: RedDokiaGroupActionsRenderProps
+  initialProps: RedDokiaGlobalActionsRenderProps
 ) {
   let current = initialProps;
 
@@ -43,7 +43,7 @@ export default function GroupActions(
   container.appendChild(splitBtn);
 
   return {
-    update: (next: RedDokiaGroupActionsRenderProps) => {
+    update: (next: RedDokiaGlobalActionsRenderProps) => {
       current = next;
     },
   };

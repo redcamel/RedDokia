@@ -1,6 +1,6 @@
 import { RedDokia } from 'reddokia';
 import { layoutSchema } from '../layoutSchema';
-import GroupActions from './GroupActions';
+import GlobalActions from './GlobalActions';
 import { viewsSchema } from './viewsSchema';
 
 const container = document.getElementById('app')!;
@@ -8,5 +8,5 @@ const container = document.getElementById('app')!;
 export const dock = new RedDokia(container, {
   views: viewsSchema,
   layout: layoutSchema,
-  groupActions: GroupActions,
+  groupActions: GlobalActions,
 });

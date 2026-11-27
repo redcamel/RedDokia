@@ -1,6 +1,6 @@
 import { RedDokia } from 'reddokia/react';
 import { layoutSchema } from '../layoutSchema';
-import GroupActions from './GroupActions';
+import GlobalActions from './GlobalActions';
 import { viewsSchema } from './viewsSchema';
 
 /**
@@ -12,7 +12,7 @@ export default function App() {
     <RedDokia
       views={viewsSchema}
       layout={layoutSchema}
-      groupActions={GroupActions}
+      groupActions={GlobalActions}
     />
   );
 }

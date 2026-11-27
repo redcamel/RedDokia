@@ -8,8 +8,8 @@ import {
   type RedDokiaViewSchema,
 } from 'reddokia/react';
 import { focusLayoutSchema as controllerFocusLayoutSchema } from '../../tutorial/controller-and-dynamic-views/layoutSchema';
-import ReactGroupActions from '../../tutorial/group-header-actions/react/GroupActions';
-import VanillaGroupActions from '../../tutorial/group-header-actions/vanilla/GroupActions';
+import ReactGlobalActions from '../../tutorial/group-header-actions/react/GlobalActions';
+import VanillaGlobalActions from '../../tutorial/group-header-actions/vanilla/GlobalActions';
 import type { PlaygroundFramework } from '../components/CodeInspectorDrawer';
 
 const layoutModules = import.meta.glob<Record<string, RedDokiaLayoutSchema>>(
@@ -161,7 +161,7 @@ export function createStandardStepStageHost(
       }
       if (stepDirName === 'group-header-actions') {
         return {
-          groupActions: VanillaGroupActions,
+          groupActions: VanillaGlobalActions,
         };
       }
       if (stepDirName === 'tab-context-menus') {
@@ -409,7 +409,7 @@ export function createStandardStepStageHost(
       if (stepDirName === 'close-guard') {
         extraReactProps.onBeforeCloseView = handleBeforeCloseView;
       } else if (stepDirName === 'group-header-actions') {
-        extraReactProps.groupActions = ReactGroupActions;
+        extraReactProps.groupActions = ReactGlobalActions;
       } else if (stepDirName === 'tab-context-menus') {
         extraReactProps.tabContextMenu = ({
           viewId,
