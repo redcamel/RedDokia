@@ -1,7 +1,7 @@
 import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
 import MonitorAPanel from './MonitorAPanel.svelte';
 import MonitorBPanel from './MonitorBPanel.svelte';
-import PopControlPanel from './PopControlPanel.svelte';
+import PopoutControlPanel from './PopoutControlPanel.svelte';
 
 /**
  * [EN] View registry mapping the Multi-Monitor OS Browser Window Popout panels in Svelte 5.
@@ -10,10 +10,10 @@ import PopControlPanel from './PopControlPanel.svelte';
 export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'control',
-    title: 'Pop Control',
+    title: 'Popout Control',
     icon: RedDokiaIcons.ExternalLink,
     closable: false,
-    component: PopControlPanel,
+    component: PopoutControlPanel,
   },
   {
     id: 'monitor-a',

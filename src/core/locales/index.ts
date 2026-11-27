@@ -5,7 +5,7 @@ import type { RedDokiaLocale, RedDokiaLocaleStrings } from '../types';
  * @ko RedDokia 내장 한국어(`ko`) UI 문자열 사전입니다.
  */
 const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
-  // GridGroupView & Sash
+  // GridGroupDom & Sash
   pinnedTooltip: '고정됨 (클릭하여 고정 해제)',
   dirtyClosableTooltip: '저장되지 않은 변경사항 (클릭하여 닫기)',
   dirtyTooltip: '저장되지 않은 변경사항',
@@ -37,11 +37,12 @@ const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
   popoutWindow: '새 브라우저 창으로 팝아웃 (Pop-out)',
   popoutGroupWindow: '이 그룹 전체 팝아웃 창으로 분리 (Pop-out Group)',
   maximizeRestoreGroup: '그룹 최대화 / 복원',
+  collapsePanel: '패널 접기',
   lockGroup: '그룹 잠금 (Lock Group)',
   unlockGroup: '그룹 잠금 해제 (Unlock Group)',
 
   // Floating & Pop-out
-  dockBackToMainWindow: 'Dock Back to Main Window',
+  redockToMainWindow: '메인 창으로 복귀 (Re-dock)',
   floatingResizeTooltip: '드래그하여 플로팅 창 크기 조절 (8방향 지원)'
 };
 
@@ -50,7 +51,7 @@ const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
  * @ko RedDokia 내장 영어(`en`) UI 문자열 사전입니다.
  */
 const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
-  // GridGroupView & Sash
+  // GridGroupDom & Sash
   pinnedTooltip: 'Pinned (Click to unpin)',
   dirtyClosableTooltip: 'Unsaved changes (Click to close)',
   dirtyTooltip: 'Unsaved changes',
@@ -82,11 +83,12 @@ const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
   popoutWindow: 'Pop-out to Browser Window',
   popoutGroupWindow: 'Pop-out Entire Group',
   maximizeRestoreGroup: 'Maximize / Restore Group',
+  collapsePanel: 'Collapse Panel',
   lockGroup: 'Lock Group',
   unlockGroup: 'Unlock Group',
 
   // Floating & Pop-out
-  dockBackToMainWindow: 'Dock Back to Main Window',
+  redockToMainWindow: 'Re-dock to Main Window',
   floatingResizeTooltip: 'Drag to resize Floating Window (8-way)'
 };
 

@@ -1,12 +1,12 @@
 <script lang="ts">
   import type { RedDokiaViewRenderProps } from 'reddokia';
 
-  let { viewId, viewSpec, controller }: RedDokiaViewRenderProps = $props();
-  const isDirty = $derived(Boolean(viewSpec?.dirty));
+  let { viewId, viewSchema, controller }: RedDokiaViewRenderProps = $props();
+  const isDirty = $derived(Boolean(viewSchema?.dirty));
 </script>
 
 <div style="padding: 20px">
-  <h3>{viewSpec?.title ?? viewId}</h3>
+  <h3>{viewSchema?.title ?? viewId}</h3>
   <ul>
     <li>
       <code>dirty: {String(isDirty)}</code> —

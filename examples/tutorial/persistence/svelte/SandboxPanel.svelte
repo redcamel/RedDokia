@@ -1,11 +1,11 @@
 <script lang="ts">
   import type { RedDokiaViewRenderProps } from 'reddokia';
 
-  let { viewId, viewSpec, groupId, controller }: RedDokiaViewRenderProps = $props();
+  let { viewId, viewSchema, groupId, controller }: RedDokiaViewRenderProps = $props();
 </script>
 
 <div style="padding: 20px">
-  <h3>{viewSpec?.title ?? viewId} (<code>{groupId}</code>)</h3>
+  <h3>{viewSchema?.title ?? viewId} (<code>{groupId}</code>)</h3>
   <ul>
     <li>
       Drag this tab, resize splitters, or click below to record a layout

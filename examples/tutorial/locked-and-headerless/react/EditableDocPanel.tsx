@@ -25,7 +25,7 @@ export default function EditableDocPanel({
         </button>
         <button
           type="button"
-          onClick={() => controller.toggleGroupLock('kiosk-preview')}
+          onClick={() => controller.toggleLockGroup('kiosk-preview')}
         >
           Toggle Right Lock
         </button>

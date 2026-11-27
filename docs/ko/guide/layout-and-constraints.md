@@ -6,7 +6,7 @@
 
 ## 1. 선언형 Zone 레이아웃 스키마
 
-`RedDokiaZoneLayoutShorthand`를 사용하면 IDE 스타일의 **좌(`left`) · 중앙(`contents`) · 우(`right`) · 하단(`bottom`) · 상단바(`topBar`) · 상태바(`statusBar`)** 구조를 직관적으로 선언할 수 있습니다.
+`RedDokiaZoneLayoutSchema`를 사용하면 IDE 스타일의 **좌(`left`) · 중앙(`contents`) · 우(`right`) · 하단(`bottom`) · 상단바(`topBar`) · 상태바(`statusBar`)** 구조를 직관적으로 선언할 수 있습니다.
 
 ```ts
 import type { RedDokiaLayoutSchema } from 'reddokia';
@@ -36,7 +36,7 @@ export const layoutSchema: RedDokiaLayoutSchema = {
 
 ---
 
-## 2. 크기 제약 (`NodeConstraints`)
+## 2. 크기 제약 (`RedDokiaNodeConstraints`)
 
 분할 노드와 그룹 노드에 `constraints`를 지정하면 120fps TypedArray 지오메트리 솔버가 리사이즈·뷰포트 축소 시에도 제약을 엄격히 보장합니다.
 

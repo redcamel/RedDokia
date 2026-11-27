@@ -56,7 +56,7 @@ export class StatusBarDom {
     hasCustomRightSlot: boolean,
     hasCustomLeftSlot = false
   ): void {
-    const statusBarSpec = this.#store.getActiveStatusBarSpec();
+    const statusBarSpec = this.#store.getActiveStatusBarSchema();
 
     if (!statusBarSpec) {
       if (this.#barEl) {

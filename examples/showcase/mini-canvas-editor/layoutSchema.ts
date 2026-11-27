@@ -81,12 +81,12 @@ const topBarMenus: RedDokiaTopBarMenu[] = [
       {
         label: 'Toggle History Panel',
         icon: RedDokiaIcons.Layers,
-        action: (ctrl) => ctrl.toggleSidePanel('left'),
+        action: (ctrl) => ctrl.toggleEdgeBar('left'),
       },
       {
         label: 'Toggle Right Panels',
         icon: RedDokiaIcons.Sliders,
-        action: (ctrl) => ctrl.toggleSidePanel('right'),
+        action: (ctrl) => ctrl.toggleEdgeBar('right'),
       },
       {
         label: 'Reset Layout',

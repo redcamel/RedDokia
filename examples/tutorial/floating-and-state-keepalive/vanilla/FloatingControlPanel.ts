@@ -17,7 +17,7 @@ const FloatingControlPanel: RedDokiaViewMountHandler = (
     <div style="padding: 20px">
       <h3>Floating Control</h3>
       <div style="display: flex; gap: 8px; flex-wrap: wrap">
-        <button type="button" data-float-view>floatView('stateful-canvas')</button>
+        <button type="button" data-float-view>floatView('stateful-counter')</button>
         <button type="button" data-float-group>floatGroup('rightTopEdgeBar')</button>
       </div>
       <ul data-list></ul>
@@ -50,7 +50,7 @@ const FloatingControlPanel: RedDokiaViewMountHandler = (
   syncDom(initialProps);
 
   floatViewBtn.addEventListener('click', () => {
-    currentProps.controller.floatView('stateful-canvas', {
+    currentProps.controller.floatView('stateful-counter', {
       left: 60,
       top: 48,
       width: 360,

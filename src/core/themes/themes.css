@@ -15,24 +15,24 @@
   --rd-statusbar-height: 28px;
 
   --rd-shell-bg: #0f1014;
-  --rd-toolbar-bg: #181a20;
-  --rd-stripe-bg: #181a20;
+  --rd-topbar-bg: #181a20;
+  --rd-edgebar-bg: #181a20;
   --rd-group-header-bg: #20232b;
-  --rd-editor-bg: #13151a;
+  --rd-contents-bg: #13151a;
   --rd-panel-bg: #1c1e24;
   --rd-border: #2b2f3a;
   --rd-accent: #3574f0;
-  --rd-accent-teal: #06b6d4;
+  --rd-accent-secondary: #06b6d4;
   --rd-text-main: #d4d7df;
   --rd-text-muted: #848a96;
   --rd-tab-active-bg: #13151a;
   --rd-island-radius: 10px;
 
-  --rd-color-warning: #fbbf24;
-  --rd-color-danger: #fb7185;
-  --rd-color-danger-bg: rgba(244, 63, 94, 0.16);
+  --rd-warning: #fbbf24;
+  --rd-danger: #fb7185;
+  --rd-danger-bg: rgba(244, 63, 94, 0.16);
   --rd-text-on-accent: #ffffff;
-  --rd-text-on-teal: #041316;
+  --rd-text-on-accent-secondary: #041316;
   --rd-sash-grip: rgba(255, 255, 255, 0.78);
 
   --rd-shadow-group: 0 4px 14px rgba(0, 0, 0, 0.24);
@@ -41,10 +41,10 @@
     0 0 0 1px color-mix(in srgb, var(--rd-accent) 36%, transparent);
   --rd-shadow-floating:
     0 24px 52px rgba(0, 0, 0, 0.58),
-    0 0 0 1px color-mix(in srgb, var(--rd-accent-teal) 32%, transparent);
+    0 0 0 1px color-mix(in srgb, var(--rd-accent-secondary) 32%, transparent);
   --rd-shadow-floating-active:
     0 28px 60px rgba(0, 0, 0, 0.66),
-    0 0 0 1.5px color-mix(in srgb, var(--rd-accent-teal) 68%, transparent);
+    0 0 0 1.5px color-mix(in srgb, var(--rd-accent-secondary) 68%, transparent);
   --rd-shadow-popover:
     0 18px 38px rgba(0, 0, 0, 0.48),
     0 4px 12px rgba(0, 0, 0, 0.28);
@@ -53,24 +53,24 @@
 /* Light Theme Tokens */
 [data-reddokia-theme="light"] {
   --rd-shell-bg: #ebecf0;
-  --rd-toolbar-bg: #f7f8fa;
-  --rd-stripe-bg: #f7f8fa;
+  --rd-topbar-bg: #f7f8fa;
+  --rd-edgebar-bg: #f7f8fa;
   --rd-group-header-bg: #f7f8fa;
-  --rd-editor-bg: #ffffff;
+  --rd-contents-bg: #ffffff;
   --rd-panel-bg: #f7f8fa;
   --rd-border: #dfe1e5;
   --rd-accent: #3574f0;
-  --rd-accent-teal: #0891b2;
+  --rd-accent-secondary: #0891b2;
   --rd-text-main: #1e1f22;
   --rd-text-muted: #6c707e;
   --rd-tab-active-bg: #ffffff;
   --rd-island-radius: 10px;
 
-  --rd-color-warning: #d97706;
-  --rd-color-danger: #e11d48;
-  --rd-color-danger-bg: rgba(225, 29, 72, 0.1);
+  --rd-warning: #d97706;
+  --rd-danger: #e11d48;
+  --rd-danger-bg: rgba(225, 29, 72, 0.1);
   --rd-text-on-accent: #ffffff;
-  --rd-text-on-teal: #ffffff;
+  --rd-text-on-accent-secondary: #ffffff;
   --rd-sash-grip: rgba(255, 255, 255, 0.92);
 
   --rd-shadow-group:
@@ -81,10 +81,10 @@
     0 0 0 1px color-mix(in srgb, var(--rd-accent) 32%, transparent);
   --rd-shadow-floating:
     0 20px 44px rgba(15, 23, 42, 0.2),
-    0 0 0 1px color-mix(in srgb, var(--rd-accent-teal) 38%, transparent);
+    0 0 0 1px color-mix(in srgb, var(--rd-accent-secondary) 38%, transparent);
   --rd-shadow-floating-active:
     0 24px 52px rgba(15, 23, 42, 0.26),
-    0 0 0 1.5px color-mix(in srgb, var(--rd-accent-teal) 72%, transparent);
+    0 0 0 1.5px color-mix(in srgb, var(--rd-accent-secondary) 72%, transparent);
   --rd-shadow-popover:
     0 14px 32px rgba(15, 23, 42, 0.16),
     0 2px 8px rgba(15, 23, 42, 0.08);
@@ -166,7 +166,7 @@
 /* Keyboard Focus Indicators */
 .reddokia-root button:focus-visible,
 .reddokia-root [role="tab"]:focus-visible {
-  outline: 2px solid var(--rd-accent-teal);
+  outline: 2px solid var(--rd-accent-secondary);
   outline-offset: -2px;
 }
 

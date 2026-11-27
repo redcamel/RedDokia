@@ -11,13 +11,13 @@ export default function App() {
     <RedDokia
       views={viewsSchema}
       layout={layoutSchema}
-      tabContextMenu={({ viewId, viewSpec, controller }) => {
-        const currentTitle = viewSpec?.title || viewId;
-        const baseTitle = (viewSpec?.params?.baseTitle as string) || currentTitle;
+      tabContextMenu={({ viewId, viewSchema, controller }) => {
+        const currentTitle = viewSchema?.title || viewId;
+        const baseTitle = (viewSchema?.params?.baseTitle as string) || currentTitle;
         const baseIcon =
-          (viewSpec?.params?.baseIcon as string) || RedDokiaIcons.Activity;
+          (viewSchema?.params?.baseIcon as string) || RedDokiaIcons.Activity;
         const isVerified = currentTitle.startsWith('[VERIFIED] ');
-        const isHighlighted = viewSpec?.icon === RedDokiaIcons.Sparkles;
+        const isHighlighted = viewSchema?.icon === RedDokiaIcons.Sparkles;
         const isModified = isVerified || isHighlighted;
 
         return [
@@ -33,7 +33,7 @@ export default function App() {
               controller.updateView(viewId, {
                 title: nextTitle,
                 params: {
-                  ...viewSpec?.params,
+                  ...viewSchema?.params,
                   lastAction: isVerified
                     ? 'Removed [VERIFIED] tag'
                     : 'Added [VERIFIED] tag',
@@ -49,7 +49,7 @@ export default function App() {
               controller.updateView(viewId, {
                 icon: isHighlighted ? baseIcon : RedDokiaIcons.Sparkles,
                 params: {
-                  ...viewSpec?.params,
+                  ...viewSchema?.params,
                   lastAction: isHighlighted
                     ? 'Restored default tab icon'
                     : 'Highlighted tab icon (Sparkles)',
@@ -67,7 +67,7 @@ export default function App() {
                 title: baseTitle,
                 icon: baseIcon,
                 params: {
-                  ...viewSpec?.params,
+                  ...viewSchema?.params,
                   lastAction: 'Reset tab title & icon to defaults',
                 },
               });

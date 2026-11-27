@@ -19,13 +19,13 @@ const pending = ref<PendingCloseRequest | null>(null);
 
 async function handleBeforeClose(
   viewId: string,
-  viewSpec?: RedDokiaViewSchema
+  viewSchema?: RedDokiaViewSchema
 ) {
-  if (!viewSpec?.dirty) return true;
+  if (!viewSchema?.dirty) return true;
   return new Promise<boolean>((resolve) => {
     pending.value = {
       viewId,
-      title: viewSpec.title || viewId,
+      title: viewSchema.title || viewId,
       resolve,
     };
   });

@@ -1,8 +1,8 @@
 import type {
   DockHitTarget,
-  DockZone,
-  EdgeSlot,
-  GroupGeometry,
+  RedDokiaDockZone,
+  RedDokiaEdgeSlot,
+  RedDokiaGroupGeometry,
   RedDokiaFloatingGroup
 } from './types';
 import { TAB_HEADER_HEIGHT } from './geometrySolver';
@@ -113,8 +113,8 @@ export function hitTestDockTarget(
   localY: number,
   containerWidth: number,
   containerHeight: number,
-  groupRects: Record<string, GroupGeometry>,
-  edgeHoverSlot: EdgeSlot | null = null,
+  groupRects: Record<string, RedDokiaGroupGeometry>,
+  edgeHoverSlot: RedDokiaEdgeSlot | null = null,
   targetBuffer: DockHitTarget = _defaultHitBuffer,
   floatingGroups?: RedDokiaFloatingGroup[],
   sourceGroupId?: string | null,
@@ -207,14 +207,14 @@ export function hitTestDockTarget(
           const relY = (localY - gTop) / Math.max(1, gHeight);
           out.kind = 'edge-slot';
           if (relY < 0.25) {
-            out.edgeSlot = `${side}-top` as EdgeSlot;
+            out.edgeSlot = `${side}-top` as RedDokiaEdgeSlot;
             previewRect.top = gTop;
             previewRect.left = gLeft;
             previewRect.width = gWidth;
             previewRect.height = Math.round(gHeight * 0.5);
           } else if (relY > 0.75) {
             const halfH = Math.round(gHeight * 0.5);
-            out.edgeSlot = `${side}-bottom` as EdgeSlot;
+            out.edgeSlot = `${side}-bottom` as RedDokiaEdgeSlot;
             previewRect.top = gTop + gHeight - halfH;
             previewRect.left = gLeft;
             previewRect.width = gWidth;
@@ -458,7 +458,7 @@ export function hitTestDockTarget(
       const relY = (localY - bodyTop) / bodyHeight;
       const edgeThreshold = 0.25;
 
-      let zone: DockZone = 'center';
+      let zone: RedDokiaDockZone = 'center';
       if (relX < edgeThreshold) {
         zone = 'left';
       } else if (relX > 1 - edgeThreshold) {

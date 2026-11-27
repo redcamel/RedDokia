@@ -1,11 +1,11 @@
 import type {
-  DockZone,
+  RedDokiaDockZone,
   EdgeGroupsScanResult,
-  EdgeSlot,
-  GroupNode,
-  GroupRole,
-  LayoutNode,
-  LayoutOrientation,
+  RedDokiaEdgeSlot,
+  RedDokiaGroupNode,
+  RedDokiaGroupRole,
+  RedDokiaLayoutNode,
+  RedDokiaLayoutOrientation,
   RedDokiaContentsZoneValue,
   RedDokiaEdgeBarZoneValue,
   RedDokiaGroupSchema,
@@ -13,8 +13,8 @@ import type {
   RedDokiaLayoutSchema,
   RedDokiaSplitSchema,
   RedDokiaViewSchema,
-  RedDokiaZoneLayoutShorthand,
-  SplitNode
+  RedDokiaZoneLayoutSchema,
+  RedDokiaSplitNode
 } from './types';
 
 let _treeNodeUidCounter = 0;
@@ -25,8 +25,8 @@ function createUniqueTreeId(prefix: string): string {
 }
 
 interface InternalGroupSchema extends RedDokiaGroupSchema {
-  role?: GroupRole;
-  edgeSlot?: EdgeSlot;
+  role?: RedDokiaGroupRole;
+  edgeSlot?: RedDokiaEdgeSlot;
   edgeBar?: boolean;
   collapsed?: boolean;
   contentsStage?: boolean;
@@ -104,8 +104,8 @@ function buildSideColumnNode(
     splitId: string;
     topId: string;
     bottomId: string;
-    topSlot?: EdgeSlot;
-    bottomSlot?: EdgeSlot;
+    topSlot?: RedDokiaEdgeSlot;
+    bottomSlot?: RedDokiaEdgeSlot;
     colSize: number;
   }
 ): InternalNodeSchema | null {
@@ -161,8 +161,8 @@ function buildZoneNodeSchema(
   spec: RedDokiaContentsZoneValue | InternalGroupSchema | undefined,
   defaults: {
     id: string;
-    role: GroupRole;
-    edgeSlot?: EdgeSlot;
+    role: RedDokiaGroupRole;
+    edgeSlot?: RedDokiaEdgeSlot;
     contentsStage?: boolean;
     size: number;
     minSize?: number;
@@ -284,11 +284,11 @@ function buildBottomRowNode(
 }
 
 /**
- * Expands a flat {@link RedDokiaZoneLayoutShorthand} object (`{ contents, leftTopEdgeBar, leftBottomEdgeBar, rightTopEdgeBar, rightBottomEdgeBar, bottomLeftEdgeBar, bottomRightEdgeBar }`) into a standard `RedDokiaSplitSchema` tree.
+ * Expands a flat {@link RedDokiaZoneLayoutSchema} object (`{ contents, leftTopEdgeBar, leftBottomEdgeBar, rightTopEdgeBar, rightBottomEdgeBar, bottomLeftEdgeBar, bottomRightEdgeBar }`) into a standard `RedDokiaSplitSchema` tree.
  * @ko 평면 영역 스키마 객체(`{ contents, leftTopEdgeBar, leftBottomEdgeBar, rightTopEdgeBar, rightBottomEdgeBar, bottomLeftEdgeBar, bottomRightEdgeBar }`)를 표준 `RedDokiaSplitSchema` 트리로 확장합니다.
  */
 export function expandZoneLayoutShorthand(
-  zone: RedDokiaZoneLayoutShorthand
+  zone: RedDokiaZoneLayoutSchema
 ): RedDokiaSplitSchema {
   const {
     leftTopEdgeBar,
@@ -349,7 +349,7 @@ export function expandZoneLayoutShorthand(
   if (!omitContents) {
     rootChildren.push(
       buildZoneNodeSchema(contents, {
-        id: 'group-editor-1',
+        id: 'group-contents-1',
         role: 'document',
         contentsStage: true,
         size: contentsSize,
@@ -430,8 +430,8 @@ export function expandZoneLayoutShorthand(
 }
 
 /**
- * Compiles a declarative `RedDokiaLayoutSchema` tree into a normalized runtime `SplitNode` hierarchy.
- * @ko 선언적 `RedDokiaLayoutSchema` 트리를 런타임 실행용 `SplitNode` 계층으로 컴파일합니다.
+ * Compiles a declarative `RedDokiaLayoutSchema` tree into a normalized runtime `RedDokiaSplitNode` hierarchy.
+ * @ko 선언적 `RedDokiaLayoutSchema` 트리를 런타임 실행용 `RedDokiaSplitNode` 계층으로 컴파일합니다.
  *
  * @remarks
  * Assigns deterministic IDs, resolves shorthand `row`/`col` split orientations, and guarantees at least one protected contents-stage document group exists.
@@ -443,7 +443,7 @@ export function expandZoneLayoutShorthand(
  * @returns Compiled runtime root split node.
  * @ko @returns 컴파일된 런타임 루트 분할 노드.
  */
-export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
+export function compileLayoutSchema(schema: RedDokiaLayoutSchema): RedDokiaSplitNode {
   const resolvedSchema: InternalSplitSchema =
     schema &&
     typeof schema === 'object' &&
@@ -451,7 +451,7 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
       ('children' in schema && Array.isArray(schema.children)))
       ? (schema as InternalSplitSchema)
       : (expandZoneLayoutShorthand(
-          (schema || {}) as RedDokiaZoneLayoutShorthand
+          (schema || {}) as RedDokiaZoneLayoutSchema
         ) as InternalSplitSchema);
 
   let splitSeq = 0;
@@ -482,7 +482,7 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
     rawNode: InternalNodeSchema,
     inContentsStage: boolean,
     isRoot: boolean
-  ): LayoutNode {
+  ): RedDokiaLayoutNode {
     const node: Exclude<InternalNodeSchema, string[]> = Array.isArray(
       rawNode
     )
@@ -491,7 +491,7 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
 
     if (isSplitSchemaNode(node)) {
       splitSeq += 1;
-      const orientation: LayoutOrientation =
+      const orientation: RedDokiaLayoutOrientation =
         node.type === 'col' ? 'vertical' : 'horizontal';
       const isContents = Boolean(node.contentsStage);
       const nextInContents = inContentsStage || isContents;
@@ -504,7 +504,7 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
             ? 'split-editors'
             : `split-${splitSeq}`);
 
-      const compiledChildren: LayoutNode[] = new Array(node.children.length);
+      const compiledChildren: RedDokiaLayoutNode[] = new Array(node.children.length);
       for (let i = 0; i < node.children.length; i++) {
         compiledChildren[i] = compileNode(
           node.children[i],
@@ -555,7 +555,7 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
     if (!id) {
       if (isContentsRoot && !assignedDefaultEditorId) {
         assignedDefaultEditorId = true;
-        id = 'group-editor-1';
+        id = 'group-contents-1';
       } else if (g.edgeSlot) {
         id = `group-${g.edgeSlot}`;
       } else {
@@ -596,15 +596,15 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
     };
   }
 
-  const root = compileNode(resolvedSchema, false, true) as SplitNode;
+  const root = compileNode(resolvedSchema, false, true) as RedDokiaSplitNode;
 
   // Promote the first non-edge document group when explicit SplitSchema omits contentsStage flags
   if (!assignedContentsRoot) {
-    function markFirstDocGroup(node: LayoutNode): boolean {
+    function markFirstDocGroup(node: RedDokiaLayoutNode): boolean {
       if (node.type === 'group' && !node.edgeSlot) {
         node.isContentsRootGroup = true;
         node.emptyBehavior = 'keep';
-        if (!node.id || node.id === 'group-1') node.id = 'group-editor-1';
+        if (!node.id || node.id === 'group-1') node.id = 'group-contents-1';
         return true;
       }
       if (node.type === 'split') {
@@ -626,26 +626,26 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): SplitNode {
 }
 
 /**
- * Resolves a group identifier or zone alias (`'contents'`, `'leftTopEdgeBar'`, `'leftBottomEdgeBar'`, `'rightTopEdgeBar'`, `'rightBottomEdgeBar'`, `'bottomLeftEdgeBar'`, `'bottomRightEdgeBar'`) to an actual `GroupNode.id` in `root`.
- * @ko 그룹 ID 또는 영역 별칭(`'contents'`, `'leftTopEdgeBar'`, `'leftBottomEdgeBar'`, `'rightTopEdgeBar'`, `'rightBottomEdgeBar'`, `'bottomLeftEdgeBar'`, `'bottomRightEdgeBar'`)을 트리 내 실제 `GroupNode.id`로 해석합니다.
+ * Resolves a group identifier or zone alias (`'contents'`, `'leftTopEdgeBar'`, `'leftBottomEdgeBar'`, `'rightTopEdgeBar'`, `'rightBottomEdgeBar'`, `'bottomLeftEdgeBar'`, `'bottomRightEdgeBar'`) to an actual `RedDokiaGroupNode.id` in `root`.
+ * @ko 그룹 ID 또는 영역 별칭(`'contents'`, `'leftTopEdgeBar'`, `'leftBottomEdgeBar'`, `'rightTopEdgeBar'`, `'rightBottomEdgeBar'`, `'bottomLeftEdgeBar'`, `'bottomRightEdgeBar'`)을 트리 내 실제 `RedDokiaGroupNode.id`로 해석합니다.
  */
 export function resolveGroupIdInTree(
-  root: LayoutNode,
+  root: RedDokiaLayoutNode,
   groupIdOrAlias: string
 ): string {
   if (!groupIdOrAlias) return groupIdOrAlias;
 
   let exactMatch = false;
-  let contentsGroup: GroupNode | null = null;
-  let leftTopEdgeBarGroup: GroupNode | null = null;
-  let leftBottomEdgeBarGroup: GroupNode | null = null;
-  let rightTopEdgeBarGroup: GroupNode | null = null;
-  let rightBottomEdgeBarGroup: GroupNode | null = null;
-  let bottomLeftEdgeBarGroup: GroupNode | null = null;
-  let bottomRightEdgeBarGroup: GroupNode | null = null;
-  const allGroups: GroupNode[] = [];
+  let contentsGroup: RedDokiaGroupNode | null = null;
+  let leftTopEdgeBarGroup: RedDokiaGroupNode | null = null;
+  let leftBottomEdgeBarGroup: RedDokiaGroupNode | null = null;
+  let rightTopEdgeBarGroup: RedDokiaGroupNode | null = null;
+  let rightBottomEdgeBarGroup: RedDokiaGroupNode | null = null;
+  let bottomLeftEdgeBarGroup: RedDokiaGroupNode | null = null;
+  let bottomRightEdgeBarGroup: RedDokiaGroupNode | null = null;
+  const allGroups: RedDokiaGroupNode[] = [];
 
-  function scan(n: LayoutNode) {
+  function scan(n: RedDokiaLayoutNode) {
     if (n.type === 'group') {
       allGroups.push(n);
       if (n.id === groupIdOrAlias) exactMatch = true;
@@ -674,23 +674,23 @@ export function resolveGroupIdInTree(
 
   switch (groupIdOrAlias) {
     case 'leftTopEdgeBar':
-      return (leftTopEdgeBarGroup as GroupNode | null)?.id ?? groupIdOrAlias;
+      return (leftTopEdgeBarGroup as RedDokiaGroupNode | null)?.id ?? groupIdOrAlias;
     case 'leftBottomEdgeBar':
-      return (leftBottomEdgeBarGroup as GroupNode | null)?.id ?? groupIdOrAlias;
+      return (leftBottomEdgeBarGroup as RedDokiaGroupNode | null)?.id ?? groupIdOrAlias;
     case 'contents':
       return (
-        (contentsGroup as GroupNode | null)?.id ??
+        (contentsGroup as RedDokiaGroupNode | null)?.id ??
         allGroups[0]?.id ??
         groupIdOrAlias
       );
     case 'rightTopEdgeBar':
-      return (rightTopEdgeBarGroup as GroupNode | null)?.id ?? groupIdOrAlias;
+      return (rightTopEdgeBarGroup as RedDokiaGroupNode | null)?.id ?? groupIdOrAlias;
     case 'rightBottomEdgeBar':
-      return (rightBottomEdgeBarGroup as GroupNode | null)?.id ?? groupIdOrAlias;
+      return (rightBottomEdgeBarGroup as RedDokiaGroupNode | null)?.id ?? groupIdOrAlias;
     case 'bottomLeftEdgeBar':
-      return (bottomLeftEdgeBarGroup as GroupNode | null)?.id ?? groupIdOrAlias;
+      return (bottomLeftEdgeBarGroup as RedDokiaGroupNode | null)?.id ?? groupIdOrAlias;
     case 'bottomRightEdgeBar':
-      return (bottomRightEdgeBarGroup as GroupNode | null)?.id ?? groupIdOrAlias;
+      return (bottomRightEdgeBarGroup as RedDokiaGroupNode | null)?.id ?? groupIdOrAlias;
     default:
       return groupIdOrAlias;
   }
@@ -705,7 +705,7 @@ export function resolveGroupIdInTree(
  * @returns Isolated structural copy of `node`.
  * @ko @returns 원본과 참조가 분리된 `node`의 구조적 사본.
  */
-export function cloneLayoutTree<T extends LayoutNode>(node: T): T {
+export function cloneLayoutTree<T extends RedDokiaLayoutNode>(node: T): T {
   if (node.type === 'group') {
     const { constraints, views } = node;
     return {
@@ -715,7 +715,7 @@ export function cloneLayoutTree<T extends LayoutNode>(node: T): T {
     } as T;
   }
   const { constraints, children } = node;
-  const clonedChildren: LayoutNode[] = new Array(children.length);
+  const clonedChildren: RedDokiaLayoutNode[] = new Array(children.length);
   for (let i = 0; i < children.length; i++) {
     clonedChildren[i] = cloneLayoutTree(children[i]);
   }
@@ -736,7 +736,7 @@ export function cloneLayoutTree<T extends LayoutNode>(node: T): T {
  * @ko @returns 노드가 타일 그리드에서 공간을 차지하지 않으면 `true`, 아니면 `false`.
  */
 export function isSubtreeCollapsed(
-  node: LayoutNode | null | undefined
+  node: RedDokiaLayoutNode | null | undefined
 ): boolean {
   if (!node) return true;
   if (node.type === 'split') {
@@ -767,7 +767,7 @@ export function isSubtreeCollapsed(
  * @ko @returns 계산된 유효 최소 크기 (px).
  */
 export function getEffectiveMinSize(
-  node: LayoutNode,
+  node: RedDokiaLayoutNode,
   parentOrientation: 'horizontal' | 'vertical',
   viewsMap?: Record<string, RedDokiaViewSchema>
 ): number {
@@ -827,7 +827,7 @@ export function getEffectiveMinSize(
  * @ko @returns 계산된 유효 최대 크기 (px).
  */
 export function getEffectiveMaxSize(
-  node: LayoutNode,
+  node: RedDokiaLayoutNode,
   parentOrientation: 'horizontal' | 'vertical',
   viewsMap?: Record<string, RedDokiaViewSchema>,
   precomputedMinFloor?: number
@@ -865,7 +865,7 @@ export function getEffectiveMaxSize(
  * @returns Normalized fallback root split node.
  * @ko @returns 정규화된 기본 폴백 루트 분할 노드.
  */
-export function createFallbackContentsTree(): SplitNode {
+export function createFallbackContentsTree(): RedDokiaSplitNode {
   return {
     id: 'root-split',
     type: 'split',
@@ -888,7 +888,7 @@ export function createFallbackContentsTree(): SplitNode {
             constraints: { minSize: 180, snap: false },
             children: [
               {
-                id: 'group-editor-1',
+                id: 'group-contents-1',
                 type: 'group',
                 size: 1000,
                 cachedSize: 1000,
@@ -922,7 +922,7 @@ export function createFallbackContentsTree(): SplitNode {
  * @ko @returns 정규화된 레이아웃 노드, 또는 비루트 브랜치가 제거된 경우 `null`.
  */
 function hasNonEdgeViewsInTree(
-  node: LayoutNode,
+  node: RedDokiaLayoutNode,
   excludeGroupId?: string,
   nonClosableViewIds?: ReadonlySet<string>
 ): boolean {
@@ -951,7 +951,7 @@ function hasNonEdgeViewsInTree(
   return false;
 }
 
-function hasContentsRootInSubtree(node: LayoutNode): boolean {
+function hasContentsRootInSubtree(node: RedDokiaLayoutNode): boolean {
   if (node.type === 'group') {
     return Boolean(node.isContentsRootGroup);
   }
@@ -962,7 +962,7 @@ function hasContentsRootInSubtree(node: LayoutNode): boolean {
 }
 
 function promoteFirstContentsCandidate(
-  node: LayoutNode,
+  node: RedDokiaLayoutNode,
   allowEdgeGroup = false,
   nonClosableViewIds?: ReadonlySet<string>
 ): boolean {
@@ -999,9 +999,9 @@ function promoteFirstContentsCandidate(
   return false;
 }
 
-function deduplicateContentsRootGroups(node: LayoutNode): void {
-  const roots: GroupNode[] = [];
-  const collect = (n: LayoutNode) => {
+function deduplicateContentsRootGroups(node: RedDokiaLayoutNode): void {
+  const roots: RedDokiaGroupNode[] = [];
+  const collect = (n: RedDokiaLayoutNode) => {
     if (n.type === 'group') {
       if (n.isContentsRootGroup) roots.push(n);
     } else {
@@ -1025,12 +1025,12 @@ function deduplicateContentsRootGroups(node: LayoutNode): void {
 }
 
 export function normalizeTree(
-  node: LayoutNode | null | undefined,
+  node: RedDokiaLayoutNode | null | undefined,
   isRoot = true,
-  fallbackFactory: () => SplitNode = createFallbackContentsTree,
+  fallbackFactory: () => RedDokiaSplitNode = createFallbackContentsTree,
   rootContext?: { hasOtherNonEdgeViews: (groupId: string) => boolean },
   nonClosableViewIds?: ReadonlySet<string>
-): LayoutNode | null {
+): RedDokiaLayoutNode | null {
   if (!node) return null;
 
   const hadContentsRootInitially = isRoot ? hasContentsRootInSubtree(node) : false;
@@ -1093,7 +1093,7 @@ export function normalizeTree(
     node.id === 'split-contents' ||
     Boolean(node.isContentsStage);
 
-  const nextChildren: LayoutNode[] = [];
+  const nextChildren: RedDokiaLayoutNode[] = [];
   for (let i = 0; i < node.children.length; i++) {
     const child = normalizeTree(
       node.children[i],
@@ -1120,7 +1120,7 @@ export function normalizeTree(
   if (node.isContentsStage) {
     if (nextChildren.length === 0) {
       nextChildren.push({
-        id: 'group-editor-1',
+        id: 'group-contents-1',
         type: 'group',
         size: 500,
         cachedSize: 500,
@@ -1154,7 +1154,7 @@ export function normalizeTree(
   if (nextChildren.length === 1 && !isRoot && !isProtectedSplit) {
     return { ...nextChildren[0], size: node.size };
   }
-  let resultSplit: SplitNode = { ...node, children: nextChildren };
+  let resultSplit: RedDokiaSplitNode = { ...node, children: nextChildren };
   if (isRoot && nextChildren.length === 1 && nextChildren[0].type === 'split') {
     resultSplit = {
       ...nextChildren[0],
@@ -1187,7 +1187,7 @@ export function normalizeTree(
  * @returns Cloned root split node with the updated collapse state.
  * @ko @returns 접힘 상태가 갱신된 복제 루트 분할 노드.
  */
-export function toggleNodeCollapseInTree(root: SplitNode, targetId: string): SplitNode {
+export function toggleNodeCollapseInTree(root: RedDokiaSplitNode, targetId: string): RedDokiaSplitNode {
   const grpResolved = resolveGroupIdInTree(root, targetId);
   const resolvedTargetId =
     grpResolved !== targetId
@@ -1197,7 +1197,7 @@ export function toggleNodeCollapseInTree(root: SplitNode, targetId: string): Spl
         : targetId;
   const clone = cloneLayoutTree(root);
 
-  function walk(node: LayoutNode, parentSplit: SplitNode | null = null): boolean {
+  function walk(node: RedDokiaLayoutNode, parentSplit: RedDokiaSplitNode | null = null): boolean {
     if (node.id === resolvedTargetId) {
       if (
         (node.type === 'group' && node.isContentsRootGroup) ||
@@ -1242,8 +1242,8 @@ export function toggleNodeCollapseInTree(root: SplitNode, targetId: string): Spl
 }
 
 /**
- * Toggles the collapsed state of the group assigned to a specific `EdgeSlot`.
- * @ko 지정된 가장자리 슬롯(`EdgeSlot`)에 할당된 그룹의 접힘 상태를 토글합니다.
+ * Toggles the collapsed state of the group assigned to a specific `RedDokiaEdgeSlot`.
+ * @ko 지정된 가장자리 슬롯(`RedDokiaEdgeSlot`)에 할당된 그룹의 접힘 상태를 토글합니다.
  *
  * @param root - Current root split node.
  * @ko @param root - 현재 루트 분할 노드.
@@ -1252,9 +1252,9 @@ export function toggleNodeCollapseInTree(root: SplitNode, targetId: string): Spl
  * @returns Updated root split node, or `root` unchanged if the slot is absent.
  * @ko @returns 갱신된 루트 분할 노드, 또는 해당 슬롯 그룹이 없으면 원본 `root`.
  */
-export function toggleEdgeSlotInTree(root: SplitNode, slot: EdgeSlot): SplitNode {
+export function toggleEdgeSlotInTree(root: RedDokiaSplitNode, slot: RedDokiaEdgeSlot): RedDokiaSplitNode {
   const scanned = scanEdgeGroups(root);
-  const slotMap: Record<EdgeSlot, GroupNode | null> = {
+  const slotMap: Record<RedDokiaEdgeSlot, RedDokiaGroupNode | null> = {
     'left-top': scanned.leftTopEdgeBar,
     'left-bottom': scanned.leftBottomEdgeBar,
     'right-top': scanned.rightTopEdgeBar,
@@ -1281,14 +1281,14 @@ export function toggleEdgeSlotInTree(root: SplitNode, slot: EdgeSlot): SplitNode
  * @ko @returns 활성화 또는 접힘 처리가 반영된 복제 루트 분할 노드.
  */
 export function activateOrToggleEdgeViewInTree(
-  root: SplitNode,
+  root: RedDokiaSplitNode,
   groupId: string,
   viewId: string
-): SplitNode {
+): RedDokiaSplitNode {
   const resolvedGroupId = resolveGroupIdInTree(root, groupId);
   const clone = cloneLayoutTree(root);
 
-  function walk(node: LayoutNode, parentSplit: SplitNode | null = null): boolean {
+  function walk(node: RedDokiaLayoutNode, parentSplit: RedDokiaSplitNode | null = null): boolean {
     if (node.type === 'group' && node.id === resolvedGroupId) {
       if (!node.views.includes(viewId)) return true;
       const isCurrentlyCollapsed =
@@ -1338,14 +1338,14 @@ export function activateOrToggleEdgeViewInTree(
  * @returns Updated root grid, resolved active group ID, and any replaced preview view ID.
  * @ko @returns 갱신된 루트 그리드, 활성화된 그룹 ID 및 교체된 프리뷰 뷰 ID 결과 객체.
  */
-export function openViewInDocumentGroupInTree(
-  root: SplitNode,
+export function openViewInContentsGroupInTree(
+  root: RedDokiaSplitNode,
   viewId: string,
-  fallbackFactory?: () => SplitNode,
+  fallbackFactory?: () => RedDokiaSplitNode,
   preferredGroupId?: string,
   replacePreviewViewIds?: ReadonlySet<string>
 ): {
-  rootGrid: SplitNode;
+  rootGrid: RedDokiaSplitNode;
   activeGroupId: string | null;
   replacedViewId?: string | null;
 } {
@@ -1353,13 +1353,13 @@ export function openViewInDocumentGroupInTree(
     ? resolveGroupIdInTree(root, preferredGroupId)
     : undefined;
   const clone = cloneLayoutTree(root);
-  let existingGroup: GroupNode | null = null;
-  let existingParent: SplitNode | null = null;
-  let preferredGroup: GroupNode | null = null;
-  let preferredParent: SplitNode | null = null;
-  let targetDocGroup: GroupNode | null = null;
+  let existingGroup: RedDokiaGroupNode | null = null;
+  let existingParent: RedDokiaSplitNode | null = null;
+  let preferredGroup: RedDokiaGroupNode | null = null;
+  let preferredParent: RedDokiaSplitNode | null = null;
+  let targetDocGroup: RedDokiaGroupNode | null = null;
 
-  function search(node: LayoutNode, parent: SplitNode | null = null) {
+  function search(node: RedDokiaLayoutNode, parent: RedDokiaSplitNode | null = null) {
     if (node.type === 'group') {
       if (node.views.includes(viewId)) {
         existingGroup = node;
@@ -1382,19 +1382,19 @@ export function openViewInDocumentGroupInTree(
   search(clone, null);
 
   if (existingGroup) {
-    (existingGroup as GroupNode).collapsed = false;
-    (existingGroup as GroupNode).activeViewId = viewId;
-    if (existingParent) (existingParent as SplitNode).collapsed = false;
+    (existingGroup as RedDokiaGroupNode).collapsed = false;
+    (existingGroup as RedDokiaGroupNode).activeViewId = viewId;
+    if (existingParent) (existingParent as RedDokiaSplitNode).collapsed = false;
     return {
       rootGrid: clone,
-      activeGroupId: (existingGroup as GroupNode).id,
+      activeGroupId: (existingGroup as RedDokiaGroupNode).id,
       replacedViewId: null
     };
   }
 
   const destGroup = preferredGroup || targetDocGroup;
   if (destGroup) {
-    const grp = destGroup as GroupNode;
+    const grp = destGroup as RedDokiaGroupNode;
     grp.collapsed = false;
     let replacedViewId: string | null = null;
 
@@ -1414,9 +1414,9 @@ export function openViewInDocumentGroupInTree(
     }
 
     grp.activeViewId = viewId;
-    if (preferredParent) (preferredParent as SplitNode).collapsed = false;
+    if (preferredParent) (preferredParent as RedDokiaSplitNode).collapsed = false;
     return {
-      rootGrid: (normalizeTree(clone, true, fallbackFactory) as SplitNode) || clone,
+      rootGrid: (normalizeTree(clone, true, fallbackFactory) as RedDokiaSplitNode) || clone,
       activeGroupId: grp.id,
       replacedViewId
     };
@@ -1472,15 +1472,15 @@ export function resolveNextActiveViewByMru(
  * @ko @returns `viewId` 제거 및 정규화가 완료된 루트 분할 노드.
  */
 export function closeViewByIdInTree(
-  root: SplitNode,
+  root: RedDokiaSplitNode,
   viewId: string,
-  fallbackFactory?: () => SplitNode,
+  fallbackFactory?: () => RedDokiaSplitNode,
   mruViewIds?: readonly string[],
   nonClosableViewIds?: ReadonlySet<string>
-): SplitNode {
+): RedDokiaSplitNode {
   const clone = cloneLayoutTree(root);
 
-  function walk(node: LayoutNode) {
+  function walk(node: RedDokiaLayoutNode) {
     if (node.type === 'group') {
       const idx = node.views.indexOf(viewId);
       if (idx !== -1) {
@@ -1508,7 +1508,7 @@ export function closeViewByIdInTree(
       fallbackFactory,
       undefined,
       nonClosableViewIds
-    ) as SplitNode) || clone
+    ) as RedDokiaSplitNode) || clone
   );
 }
 
@@ -1530,16 +1530,16 @@ export function closeViewByIdInTree(
  * @ko @returns 정규화된 루트 분할 노드.
  */
 export function closeOtherViewsInGroupInTree(
-  root: SplitNode,
+  root: RedDokiaSplitNode,
   groupId: string,
   keepViewId: string,
-  fallbackFactory?: () => SplitNode,
+  fallbackFactory?: () => RedDokiaSplitNode,
   protectedViewIds?: ReadonlySet<string>
-): SplitNode {
+): RedDokiaSplitNode {
   const resolvedGroupId = resolveGroupIdInTree(root, groupId);
   const clone = cloneLayoutTree(root);
 
-  function walk(node: LayoutNode): boolean {
+  function walk(node: RedDokiaLayoutNode): boolean {
     if (node.type === 'group' && node.id === resolvedGroupId) {
       if (node.views.includes(keepViewId)) {
         const nextViews: string[] = [];
@@ -1570,7 +1570,7 @@ export function closeOtherViewsInGroupInTree(
       fallbackFactory,
       undefined,
       protectedViewIds
-    ) as SplitNode) || clone
+    ) as RedDokiaSplitNode) || clone
   );
 }
 
@@ -1594,17 +1594,17 @@ export function closeOtherViewsInGroupInTree(
  * @ko @returns 정규화된 루트 분할 노드.
  */
 export function closeViewsToRightInGroupInTree(
-  root: SplitNode,
+  root: RedDokiaSplitNode,
   groupId: string,
   pivotViewId: string,
-  fallbackFactory?: () => SplitNode,
+  fallbackFactory?: () => RedDokiaSplitNode,
   protectedViewIds?: ReadonlySet<string>,
   mruViewIds?: readonly string[]
-): SplitNode {
+): RedDokiaSplitNode {
   const resolvedGroupId = resolveGroupIdInTree(root, groupId);
   const clone = cloneLayoutTree(root);
 
-  function walk(node: LayoutNode): boolean {
+  function walk(node: RedDokiaLayoutNode): boolean {
     if (node.type === 'group' && node.id === resolvedGroupId) {
       const pivotIdx = node.views.indexOf(pivotViewId);
       if (pivotIdx !== -1) {
@@ -1643,7 +1643,7 @@ export function closeViewsToRightInGroupInTree(
       fallbackFactory,
       undefined,
       protectedViewIds
-    ) as SplitNode) || clone
+    ) as RedDokiaSplitNode) || clone
   );
 }
 
@@ -1665,17 +1665,17 @@ export function closeViewsToRightInGroupInTree(
  * @ko @returns 정규화된 루트 분할 노드.
  */
 export function closeSavedViewsInGroupInTree(
-  root: SplitNode,
+  root: RedDokiaSplitNode,
   groupId: string,
-  fallbackFactory?: () => SplitNode,
+  fallbackFactory?: () => RedDokiaSplitNode,
   keepViewIds?: ReadonlySet<string>,
   mruViewIds?: readonly string[],
   nonClosableViewIds?: ReadonlySet<string>
-): SplitNode {
+): RedDokiaSplitNode {
   const resolvedGroupId = resolveGroupIdInTree(root, groupId);
   const clone = cloneLayoutTree(root);
 
-  function walk(node: LayoutNode): boolean {
+  function walk(node: RedDokiaLayoutNode): boolean {
     if (node.type === 'group' && node.id === resolvedGroupId) {
       const nextViews: string[] = [];
       for (let i = 0; i < node.views.length; i++) {
@@ -1710,7 +1710,7 @@ export function closeSavedViewsInGroupInTree(
       fallbackFactory,
       undefined,
       nonClosableViewIds ?? keepViewIds
-    ) as SplitNode) || clone
+    ) as RedDokiaSplitNode) || clone
   );
 }
 
@@ -1732,12 +1732,12 @@ export function closeSavedViewsInGroupInTree(
  * @ko @returns 정규화된 루트 분할 노드.
  */
 export function closeAllViewsInGroupInTree(
-  root: SplitNode,
+  root: RedDokiaSplitNode,
   groupId: string,
-  fallbackFactory?: () => SplitNode,
+  fallbackFactory?: () => RedDokiaSplitNode,
   protectedViewIds?: ReadonlySet<string>,
   mruViewIds?: readonly string[]
-): SplitNode {
+): RedDokiaSplitNode {
   return closeSavedViewsInGroupInTree(
     root,
     groupId,
@@ -1767,7 +1767,7 @@ export function closeAllViewsInGroupInTree(
  * @returns Normalized root grid and the resulting active group ID.
  * @ko @returns 정규화된 루트 그리드와 도킹 결과 활성 그룹 ID.
  */
-function removeViewFromTreeInPlace(node: LayoutNode, viewId: string): void {
+function removeViewFromTreeInPlace(node: RedDokiaLayoutNode, viewId: string): void {
   if (node.type === 'group') {
     const idx = node.views.indexOf(viewId);
     if (idx !== -1) {
@@ -1788,7 +1788,7 @@ function removeViewFromTreeInPlace(node: LayoutNode, viewId: string): void {
   }
 }
 
-function isEdgeBarBranch(node: LayoutNode): boolean {
+function isEdgeBarBranch(node: RedDokiaLayoutNode): boolean {
   if (node.type === 'group') {
     return Boolean(node.edgeBar);
   }
@@ -1799,10 +1799,10 @@ function isEdgeBarBranch(node: LayoutNode): boolean {
 }
 
 function insertRootEdgeGroupInTree(
-  clone: SplitNode,
-  newGroup: GroupNode,
-  zone: Exclude<DockZone, 'center'>
-): SplitNode {
+  clone: RedDokiaSplitNode,
+  newGroup: RedDokiaGroupNode,
+  zone: Exclude<RedDokiaDockZone, 'center'>
+): RedDokiaSplitNode {
   if (clone.orientation === 'horizontal') {
     let startIdx = 0;
     while (
@@ -1841,7 +1841,7 @@ function insertRootEdgeGroupInTree(
       }
       const middleSize =
         middle.reduce((sum, n) => sum + (n.size || 500), 0) || 760;
-      const wrappedMiddle: SplitNode = {
+      const wrappedMiddle: RedDokiaSplitNode = {
         id: createUniqueTreeId('split-contents'),
         type: 'split',
         orientation: 'vertical',
@@ -1881,19 +1881,19 @@ function insertRootEdgeGroupInTree(
 }
 
 export function dockViewToTargetInTree(
-  root: SplitNode,
+  root: RedDokiaSplitNode,
   viewId: string,
   targetGroupId: string,
-  zone: DockZone,
-  defaultRole: GroupRole = 'any',
-  fallbackFactory?: () => SplitNode
-): { rootGrid: SplitNode; activeGroupId: string } {
+  zone: RedDokiaDockZone,
+  defaultRole: RedDokiaGroupRole = 'any',
+  fallbackFactory?: () => RedDokiaSplitNode
+): { rootGrid: RedDokiaSplitNode; activeGroupId: string } {
   targetGroupId = resolveGroupIdInTree(root, targetGroupId);
   const clone = cloneLayoutTree(root);
 
   if (zone !== 'center') {
     let isSoleViewSelfSplit = false;
-    const checkSoleSelf = (n: LayoutNode) => {
+    const checkSoleSelf = (n: RedDokiaLayoutNode) => {
       if (n.type === 'group') {
         if (
           n.id === targetGroupId &&
@@ -1918,7 +1918,7 @@ export function dockViewToTargetInTree(
 
   if (zone === 'center') {
     let matched = false;
-    function addCenter(node: LayoutNode, parent: SplitNode | null = null) {
+    function addCenter(node: RedDokiaLayoutNode, parent: RedDokiaSplitNode | null = null) {
       if (matched) return;
       if (node.type === 'group' && node.id === targetGroupId) {
         if (!node.views.includes(viewId)) node.views.push(viewId);
@@ -1936,7 +1936,7 @@ export function dockViewToTargetInTree(
     addCenter(clone, null);
     return {
       activeGroupId: targetGroupId,
-      rootGrid: (normalizeTree(clone, true, fallbackFactory) as SplitNode) || clone
+      rootGrid: (normalizeTree(clone, true, fallbackFactory) as RedDokiaSplitNode) || clone
     };
   }
 
@@ -1945,9 +1945,9 @@ export function dockViewToTargetInTree(
   const newGroupId = createUniqueTreeId('group');
   let splitMatched = false;
 
-  function splitTarget(node: LayoutNode): LayoutNode {
+  function splitTarget(node: RedDokiaLayoutNode): RedDokiaLayoutNode {
     if (node.type === 'split' && !splitMatched) {
-      const nextChildren: LayoutNode[] = new Array(node.children.length);
+      const nextChildren: RedDokiaLayoutNode[] = new Array(node.children.length);
       for (let i = 0; i < node.children.length; i++) {
         const child = node.children[i];
         if (!splitMatched && child.type === 'group' && child.id === targetGroupId) {
@@ -1956,7 +1956,7 @@ export function dockViewToTargetInTree(
           const childSpan = child.size || 500;
           const halfSpan = Math.max(120, Math.round(childSpan / 2));
           const childSplitSize = sameAxis ? halfSpan : 500;
-          const newGroup: GroupNode = {
+          const newGroup: RedDokiaGroupNode = {
             id: newGroupId,
             type: 'group',
             size: childSplitSize,
@@ -1968,7 +1968,7 @@ export function dockViewToTargetInTree(
             views: [viewId],
             activeViewId: viewId
           };
-          const updatedTargetGroup: GroupNode = {
+          const updatedTargetGroup: RedDokiaGroupNode = {
             ...child,
             size: childSplitSize,
             cachedSize: childSplitSize,
@@ -2007,13 +2007,13 @@ export function dockViewToTargetInTree(
   const mutated = splitTarget(clone);
   return {
     activeGroupId: newGroupId,
-    rootGrid: (normalizeTree(mutated, true, fallbackFactory) as SplitNode) || clone
+    rootGrid: (normalizeTree(mutated, true, fallbackFactory) as RedDokiaSplitNode) || clone
   };
 }
 
 /**
- * Docks a view into a named workbench `EdgeSlot`, creating the edge group or side column split if needed.
- * @ko 뷰를 지정된 워크벤치 가장자리 슬롯(`EdgeSlot`)에 도킹하며, 필요 시 슬롯 그룹이나 측면 컬럼 분할을 생성합니다.
+ * Docks a view into a named workbench `RedDokiaEdgeSlot`, creating the edge group or side column split if needed.
+ * @ko 뷰를 지정된 워크벤치 가장자리 슬롯(`RedDokiaEdgeSlot`)에 도킹하며, 필요 시 슬롯 그룹이나 측면 컬럼 분할을 생성합니다.
  *
  * @param root - Current root split node.
  * @ko @param root - 현재 루트 분할 노드.
@@ -2027,17 +2027,17 @@ export function dockViewToTargetInTree(
  * @ko @returns 정규화된 루트 그리드와 `viewId`가 배치된 가장자리 그룹 ID.
  */
 export function dockViewToEdgeSlotInTree(
-  root: SplitNode,
+  root: RedDokiaSplitNode,
   viewId: string,
-  slot: EdgeSlot,
-  fallbackFactory?: () => SplitNode,
+  slot: RedDokiaEdgeSlot,
+  fallbackFactory?: () => RedDokiaSplitNode,
   insertIndex?: number | null
-): { rootGrid: SplitNode; activeGroupId: string } {
+): { rootGrid: RedDokiaSplitNode; activeGroupId: string } {
   const clone = cloneLayoutTree(root);
 
   let effectiveInsertIndex = insertIndex;
   if (effectiveInsertIndex !== undefined && effectiveInsertIndex !== null) {
-    const inspectSameSlot = (n: LayoutNode): void => {
+    const inspectSameSlot = (n: RedDokiaLayoutNode): void => {
       if (n.type === 'group' && n.edgeSlot === slot) {
         const prevIdx = n.views.indexOf(viewId);
         if (prevIdx !== -1 && prevIdx < effectiveInsertIndex!) {
@@ -2057,7 +2057,7 @@ export function dockViewToEdgeSlotInTree(
   let targetGroupId = '';
   const isBottomSlot = slot === 'bottom-left' || slot === 'bottom-right';
 
-  function attachToEdge(node: LayoutNode, parentSplit: SplitNode | null = null): boolean {
+  function attachToEdge(node: RedDokiaLayoutNode, parentSplit: RedDokiaSplitNode | null = null): boolean {
     if (node.type === 'group' && node.edgeSlot === slot) {
       const existingIdx = node.views.indexOf(viewId);
       if (existingIdx !== -1) {
@@ -2091,7 +2091,7 @@ export function dockViewToEdgeSlotInTree(
   }
 
   if (!attachToEdge(clone, null)) {
-    const createdGroup: GroupNode = {
+    const createdGroup: RedDokiaGroupNode = {
       id: `group-${slot}`,
       type: 'group',
       size: isBottomSlot ? 210 : 250,
@@ -2111,12 +2111,12 @@ export function dockViewToEdgeSlotInTree(
     };
     targetGroupId = createdGroup.id;
 
-    const mainRow: SplitNode =
+    const mainRow: RedDokiaSplitNode =
       clone.orientation === 'horizontal'
         ? clone
         : ((clone.children.find(
             (c) => c.type === 'split' && c.orientation === 'horizontal'
-          ) as SplitNode | undefined) || clone);
+          ) as RedDokiaSplitNode | undefined) || clone);
 
     if (slot === 'left-top' || slot === 'left-bottom') {
       const existingLeftIdx = mainRow.children.findIndex(
@@ -2208,7 +2208,7 @@ export function dockViewToEdgeSlotInTree(
       }
     } else if (isBottomSlot) {
       if (clone.orientation !== 'vertical') {
-        const wrappedMainRow: SplitNode = {
+        const wrappedMainRow: RedDokiaSplitNode = {
           ...clone,
           id: clone.id === 'root-split' ? 'split-main-row' : clone.id,
           size: 720,
@@ -2270,7 +2270,7 @@ export function dockViewToEdgeSlotInTree(
 
   return {
     activeGroupId: targetGroupId,
-    rootGrid: (normalizeTree(clone, true, fallbackFactory) as SplitNode) || clone
+    rootGrid: (normalizeTree(clone, true, fallbackFactory) as RedDokiaSplitNode) || clone
   };
 }
 
@@ -2292,16 +2292,16 @@ export function dockViewToEdgeSlotInTree(
  * @ko @returns 정규화된 루트 그리드와 활성 외곽 그룹 ID.
  */
 export function dockViewToRootEdgeInTree(
-  root: SplitNode,
+  root: RedDokiaSplitNode,
   viewId: string,
-  zone: Exclude<DockZone, 'center'>,
-  defaultRole: GroupRole = 'any',
-  fallbackFactory?: () => SplitNode
-): { rootGrid: SplitNode; activeGroupId: string } {
+  zone: Exclude<RedDokiaDockZone, 'center'>,
+  defaultRole: RedDokiaGroupRole = 'any',
+  fallbackFactory?: () => RedDokiaSplitNode
+): { rootGrid: RedDokiaSplitNode; activeGroupId: string } {
 
-  let sourceGroup: GroupNode | null = null;
+  let sourceGroup: RedDokiaGroupNode | null = null;
   let activeGroupCount = 0;
-  function inspectGroups(node: LayoutNode) {
+  function inspectGroups(node: RedDokiaLayoutNode) {
     if (node.type === 'group') {
       if (node.views.length > 0 && !node.collapsed) {
         activeGroupCount += 1;
@@ -2317,7 +2317,7 @@ export function dockViewToRootEdgeInTree(
   }
   inspectGroups(root);
 
-  const src = sourceGroup as GroupNode | null;
+  const src = sourceGroup as RedDokiaGroupNode | null;
   if (src && src.views.length === 1) {
     if (activeGroupCount <= 1) {
       return { rootGrid: root, activeGroupId: src.id };
@@ -2340,7 +2340,7 @@ export function dockViewToRootEdgeInTree(
   removeViewFromTreeInPlace(clone, viewId);
 
   const newGroupId = createUniqueTreeId(`group-root-${zone}`);
-  const newGroup: GroupNode = {
+  const newGroup: RedDokiaGroupNode = {
     id: newGroupId,
     type: 'group',
     size: 240,
@@ -2358,7 +2358,7 @@ export function dockViewToRootEdgeInTree(
   return {
     activeGroupId: newGroupId,
     rootGrid:
-      (normalizeTree(mutatedRoot, true, fallbackFactory) as SplitNode) || mutatedRoot
+      (normalizeTree(mutatedRoot, true, fallbackFactory) as RedDokiaSplitNode) || mutatedRoot
   };
 }
 
@@ -2382,17 +2382,17 @@ export function dockViewToRootEdgeInTree(
  * @ko @returns 정규화된 루트 분할 노드.
  */
 export function reorderGroupViewInTree(
-  root: SplitNode,
+  root: RedDokiaSplitNode,
   targetGroupId: string,
   viewId: string,
   targetIndex: number,
-  fallbackFactory?: () => SplitNode,
+  fallbackFactory?: () => RedDokiaSplitNode,
   pinnedViewIds?: ReadonlySet<string>
-): SplitNode {
+): RedDokiaSplitNode {
   targetGroupId = resolveGroupIdInTree(root, targetGroupId);
   const clone = cloneLayoutTree(root);
 
-  function removeExisting(node: LayoutNode) {
+  function removeExisting(node: RedDokiaLayoutNode) {
     if (node.type === 'group') {
       const idx = node.views.indexOf(viewId);
       if (idx !== -1) {
@@ -2415,7 +2415,7 @@ export function reorderGroupViewInTree(
 
   removeExisting(clone);
 
-  function insertAtTarget(node: LayoutNode, parent: SplitNode | null = null): boolean {
+  function insertAtTarget(node: RedDokiaLayoutNode, parent: RedDokiaSplitNode | null = null): boolean {
     if (node.type === 'group' && node.id === targetGroupId) {
       let minIdx = 0;
       let maxIdx = node.views.length;
@@ -2449,7 +2449,7 @@ export function reorderGroupViewInTree(
   }
 
   insertAtTarget(clone, null);
-  return (normalizeTree(clone, true, fallbackFactory) as SplitNode) || clone;
+  return (normalizeTree(clone, true, fallbackFactory) as RedDokiaSplitNode) || clone;
 }
 
 /**
@@ -2463,11 +2463,11 @@ export function reorderGroupViewInTree(
  * @returns Cloned root split node with equalized child weights.
  * @ko @returns 자식 비율이 균등화된 복제 루트 분할 노드.
  */
-export function equalizeSplitChildrenInTree(root: SplitNode, splitId: string): SplitNode {
+export function equalizeSplitChildrenInTree(root: RedDokiaSplitNode, splitId: string): RedDokiaSplitNode {
   if (splitId === 'root') splitId = root.id;
   const clone = cloneLayoutTree(root);
 
-  function walk(node: LayoutNode): boolean {
+  function walk(node: RedDokiaLayoutNode): boolean {
     if (node.type === 'split') {
       if (node.id === splitId) {
         const count = node.children.length;
@@ -2506,7 +2506,7 @@ export function equalizeSplitChildrenInTree(root: SplitNode, splitId: string): S
  * @returns Edge group references and left/right sidebar visibility summary.
  * @ko @returns 가장자리 그룹 참조와 좌우 사이드바 가시성 요약 객체.
  */
-export function scanEdgeGroups(root: SplitNode): EdgeGroupsScanResult {
+export function scanEdgeGroups(root: RedDokiaSplitNode): EdgeGroupsScanResult {
   const result: EdgeGroupsScanResult = {
     leftCol: null,
     leftTopEdgeBar: null,
@@ -2522,7 +2522,7 @@ export function scanEdgeGroups(root: SplitNode): EdgeGroupsScanResult {
     bottomVisible: false,
   };
 
-  function scan(node: LayoutNode) {
+  function scan(node: RedDokiaLayoutNode) {
     if (node.type === 'split') {
       for (let i = 0; i < node.children.length; i++) {
         const c = node.children[i];
@@ -2595,13 +2595,13 @@ export function scanEdgeGroups(root: SplitNode): EdgeGroupsScanResult {
  * @ko @returns 정합성 보정 및 정규화가 완료된 루트 분할 노드.
  */
 export function reconcileRestoredTree(
-  root: SplitNode,
+  root: RedDokiaSplitNode,
   validViewIds: ReadonlySet<string>,
-  fallbackFactory: () => SplitNode = createFallbackContentsTree
-): SplitNode {
+  fallbackFactory: () => RedDokiaSplitNode = createFallbackContentsTree
+): RedDokiaSplitNode {
   const clone = cloneLayoutTree(root);
 
-  function pruneOrphans(node: LayoutNode) {
+  function pruneOrphans(node: RedDokiaLayoutNode) {
     if (node.type === 'group') {
       const filteredViews: string[] = [];
       for (let i = 0; i < node.views.length; i++) {
@@ -2640,11 +2640,11 @@ export function reconcileRestoredTree(
  * @ko @returns 정규화된 잔여 루트 그리드와 추출된 뷰 목록 및 활성 뷰 ID.
  */
 export function extractGroupViewsForFloatingInTree(
-  root: SplitNode,
+  root: RedDokiaSplitNode,
   groupId: string,
-  fallbackFactory?: () => SplitNode
+  fallbackFactory?: () => RedDokiaSplitNode
 ): {
-  rootGrid: SplitNode;
+  rootGrid: RedDokiaSplitNode;
   extractedViews: string[];
   extractedActiveViewId: string | null;
 } {
@@ -2653,7 +2653,7 @@ export function extractGroupViewsForFloatingInTree(
   let extractedViews: string[] = [];
   let extractedActiveViewId: string | null = null;
 
-  function extract(node: LayoutNode): boolean {
+  function extract(node: RedDokiaLayoutNode): boolean {
     if (node.type === 'group') {
       if (node.id === groupId && node.views.length > 0) {
         extractedViews = node.views.slice();
@@ -2680,7 +2680,7 @@ export function extractGroupViewsForFloatingInTree(
   }
 
   const normalized =
-    (normalizeTree(clone, true, fallbackFactory) as SplitNode) || clone;
+    (normalizeTree(clone, true, fallbackFactory) as RedDokiaSplitNode) || clone;
   return {
     rootGrid: normalized,
     extractedViews,

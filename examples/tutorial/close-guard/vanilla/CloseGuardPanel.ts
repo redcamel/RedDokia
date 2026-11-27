@@ -36,7 +36,7 @@ const CloseGuardPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   const reopenBtn = container.querySelector<HTMLButtonElement>('[data-reopen-btn]')!;
 
   toggleBtn.addEventListener('click', () => {
-    const isDirty = Boolean(currentProps.viewSpec?.dirty);
+    const isDirty = Boolean(currentProps.viewSchema?.dirty);
     currentProps.controller.setViewDirty(currentProps.viewId, !isDirty);
   });
 
@@ -50,8 +50,8 @@ const CloseGuardPanel: RedDokiaViewMountHandler = (container, initialProps) => {
 
   const syncDOM = (p: RedDokiaViewRenderProps) => {
     currentProps = p;
-    const isDirty = Boolean(p.viewSpec?.dirty);
-    titleEl.textContent = p.viewSpec?.title ?? p.viewId;
+    const isDirty = Boolean(p.viewSchema?.dirty);
+    titleEl.textContent = p.viewSchema?.title ?? p.viewId;
     dirtyItemEl.innerHTML = `<code>dirty: ${String(isDirty)}</code> — ${
       isDirty ? 'Protected by async close modal' : 'Closes immediately'
     }`;

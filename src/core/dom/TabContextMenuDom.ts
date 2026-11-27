@@ -125,11 +125,11 @@ export function buildTabContextMenuItems(
       },
       {
         id: 'collapse-panel',
-        label: localeStrings.collapsePanelTooltip || '패널 접기',
+        label: localeStrings.collapsePanel,
         icon: 'Minus',
         onClick: () => {
           store.contextMenu = null;
-          store.controller.toggleGroupCollapse(groupId);
+          store.controller.toggleCollapseGroup(groupId);
           closeMenu();
         },
       }
@@ -343,7 +343,7 @@ export function buildTabContextMenuItems(
           icon: isGroupLocked ? 'Unlock' : 'Lock',
           onClick: () => {
             store.contextMenu = null;
-            store.controller.toggleGroupLock(groupId);
+            store.controller.toggleLockGroup(groupId);
             closeMenu();
           },
         }
@@ -364,7 +364,7 @@ export function buildTabContextMenuItems(
 
   const ctxProps: RedDokiaTabContextMenuProps = {
     viewId,
-    viewSpec: targetViewSpec,
+    viewSchema: targetViewSpec,
     groupId,
     controller,
     defaultItems,

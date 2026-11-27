@@ -3,12 +3,12 @@ import { computed } from 'vue';
 import type { RedDokiaViewRenderProps } from 'reddokia';
 
 const props = defineProps<RedDokiaViewRenderProps>();
-const isDirty = computed(() => Boolean(props.viewSpec?.dirty));
+const isDirty = computed(() => Boolean(props.viewSchema?.dirty));
 </script>
 
 <template>
   <div style="padding: 20px">
-    <h3>{{ viewSpec?.title ?? viewId }}</h3>
+    <h3>{{ viewSchema?.title ?? viewId }}</h3>
     <ul>
       <li>
         <code>dirty: {{ String(isDirty) }}</code> —

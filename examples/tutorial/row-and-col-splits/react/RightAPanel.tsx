@@ -1,15 +1,15 @@
 /**
- * [EN] First pane in the right `type: 'row'` horizontal split (`['top-right']`).
- * [KO] 우측 `type: 'row'` 수평 분할의 첫 번째 패널(`['top-right']`)입니다.
+ * [EN] First pane in the right `type: 'row'` horizontal split (`['right-a']`).
+ * [KO] 우측 `type: 'row'` 수평 분할의 첫 번째 패널(`['right-a']`)입니다.
  */
-export default function TopRightPanel() {
+export default function RightAPanel() {
   return (
     <div style={{ padding: 20 }}>
       <h3>Left-Right A (row)</h3>
       <ul>
         <li>
           Placed side by side via{' '}
-          <code>{`{ type: 'row', children: [['top-right'], ['bottom-right']] }`}</code>
+          <code>{`{ type: 'row', children: [['right-a'], ['right-b']] }`}</code>
         </li>
         <li>
           Since <code>&apos;row&apos;</code> is the default split direction,{' '}

@@ -29,7 +29,7 @@ export interface SceneHistoryState {
   index: number;
 }
 
-const STORAGE_KEY = 'reddokia:showcase:canvas-transform-studio:save-v1';
+const STORAGE_KEY = 'reddokia:showcase:mini-canvas-editor:save-v1';
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 const MAX_HISTORY_ENTRIES = 40;
 

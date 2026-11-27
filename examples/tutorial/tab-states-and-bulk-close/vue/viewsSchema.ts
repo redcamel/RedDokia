@@ -7,7 +7,7 @@ import TabStateControlPanel from './TabStateControlPanel.vue';
  */
 export const viewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'dashboard',
+    id: 'pinned-tab',
     title: 'Tab State (Pinned)',
     icon: RedDokiaIcons.Pin,
     pinned: true,
@@ -15,7 +15,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
     component: TabStateControlPanel,
   },
   {
-    id: 'shader-dirty',
+    id: 'dirty-tab',
     title: 'Tab State (Dirty)',
     icon: RedDokiaIcons.Flame,
     dirty: true,
@@ -23,13 +23,13 @@ export const viewsSchema: RedDokiaViewSchema[] = [
     component: TabStateControlPanel,
   },
   {
-    id: 'scene-saved',
+    id: 'saved-tab-a',
     title: 'Tab State A (Saved)',
     icon: RedDokiaIcons.FileCode,
     component: TabStateControlPanel,
   },
   {
-    id: 'utils-saved',
+    id: 'saved-tab-b',
     title: 'Tab State B (Saved)',
     icon: RedDokiaIcons.FileText,
     component: TabStateControlPanel,

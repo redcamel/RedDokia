@@ -23,7 +23,7 @@
     </button>
     <button
       type="button"
-      onclick={() => controller.toggleGroupLock('kiosk-preview')}
+      onclick={() => controller.toggleLockGroup('kiosk-preview')}
     >
       Toggle Right Lock
     </button>

@@ -6,14 +6,14 @@ import type { RedDokiaViewRenderProps } from 'reddokia';
  */
 export default function SandboxPanel({
   viewId,
-  viewSpec,
+  viewSchema,
   groupId,
   controller,
 }: RedDokiaViewRenderProps) {
   return (
     <div style={{ padding: 20 }}>
       <h3>
-        {viewSpec?.title ?? viewId} (<code>{groupId}</code>)
+        {viewSchema?.title ?? viewId} (<code>{groupId}</code>)
       </h3>
       <ul>
         <li>

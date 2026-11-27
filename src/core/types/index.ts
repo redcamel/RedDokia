@@ -12,13 +12,13 @@ import type { RedDokiaIconName } from '../icons/svgRegistry';
  * Axis direction along which a split container arranges its children.
  * @ko 분할 컨테이너가 자식 노드를 배치하는 축 방향입니다 (`'horizontal'`: 좌우 배치, `'vertical'`: 상하 배치).
  */
-export type LayoutOrientation = 'horizontal' | 'vertical';
+export type RedDokiaLayoutOrientation = 'horizontal' | 'vertical';
 
 /**
  * Named peripheral tool-window slot anchored to an outer workbench edge.
  * @ko 워크벤치 외곽 사이드바 및 하단 바에 연결되는 주변부 도구 패널 슬롯 위치입니다.
  */
-export type EdgeSlot =
+export type RedDokiaEdgeSlot =
   | 'left-top'
   | 'left-bottom'
   | 'right-top'
@@ -30,25 +30,25 @@ export type EdgeSlot =
  * Semantic role of a tab group used to route newly opened views and govern empty-group retention.
  * @ko 새로 열리는 뷰의 기본 배치 경로와 빈 그룹 유지 정책을 결정하는 그룹 역할입니다.
  */
-export type GroupRole = 'tool' | 'document' | 'any';
+export type RedDokiaGroupRole = 'tool' | 'document' | 'any';
 
 /**
  * Policy determining whether a group remains in the tree or is pruned once its last view closes.
  * @ko 그룹 내 모든 탭이 닫혔을 때 빈 영역을 유지할지(`'keep'`) 트리에서 제거할지(`'prune'`) 결정하는 정책입니다.
  */
-export type EmptyBehavior = 'keep' | 'prune';
+export type RedDokiaEmptyBehavior = 'keep' | 'prune';
 
 /**
  * Directional drop zone within a target group or root container during drag-and-dock gestures.
  * @ko 드래그 앤 도킹 시 대상 그룹 또는 루트 컨테이너 내부의 드롭 분할 방향 영역입니다.
  */
-export type DockZone = 'center' | 'left' | 'right' | 'top' | 'bottom';
+export type RedDokiaDockZone = 'center' | 'left' | 'right' | 'top' | 'bottom';
 
 /**
  * Pixel-aligned bounding rectangle relative to the layout container origin.
  * @ko 레이아웃 컨테이너 원점 기준의 픽셀 단위 사각형 영역 좌표 및 크기입니다.
  */
-export interface Rect {
+export interface RedDokiaRect {
   /**
    * Top offset in pixels.
    * @ko 상단 오프셋 좌표 (px).
@@ -78,7 +78,7 @@ export interface Rect {
  * Size bounds and resize behavior constraints attached to a layout tree node.
  * @ko 레이아웃 트리 노드에 부여되는 크기 제한 및 리사이즈 동작 제약 조건입니다.
  */
-export interface NodeConstraints {
+export interface RedDokiaNodeConstraints {
   /**
    * Minimum guaranteed size in pixels along the parent split axis.
    * @ko 부모 분할 축 방향의 최소 보장 크기 (px).
@@ -132,7 +132,7 @@ export interface NodeConstraints {
  * Leaf node in the normalized layout tree representing a tabbed panel group.
  * @ko 정규화된 레이아웃 트리에서 탭 패널 그룹을 나타내는 리프(leaf) 노드입니다.
  */
-export interface GroupNode {
+export interface RedDokiaGroupNode {
   /**
    * Unique identifier of the group node.
    * @ko 그룹 노드의 고유 식별자.
@@ -167,7 +167,7 @@ export interface GroupNode {
    * Semantic role governing view placement and empty-state behavior.
    * @ko 뷰 배치 대상 탐색 및 빈 상태 동작을 결정하는 그룹 역할.
    */
-  role?: GroupRole;
+  role?: RedDokiaGroupRole;
 
   /**
    * Marks the primary contents document root group that persists even when all tabs are closed.
@@ -179,13 +179,13 @@ export interface GroupNode {
    * Explicit empty-group retention policy when the last tab in this group closes.
    * @ko 마지막 탭이 닫혔을 때 빈 그룹을 유지할지 제거할지 결정하는 정책.
    */
-  emptyBehavior?: EmptyBehavior;
+  emptyBehavior?: RedDokiaEmptyBehavior;
 
   /**
    * Associated peripheral edge-bar slot if this group acts as a docked tool sidebar/panel.
    * @ko 이 그룹이 외곽 사이드바/하단 슬롯에 연결된 경우 해당 슬롯 식별자.
    */
-  edgeSlot?: EdgeSlot;
+  edgeSlot?: RedDokiaEdgeSlot;
 
   /**
    * Enables the peripheral tool window icon rail (`EdgeBar`) for this group's side (`left` or `right`).
@@ -197,7 +197,7 @@ export interface GroupNode {
    * Min/max dimension bounds and snap/fixed constraints for this group.
    * @ko 이 그룹에 적용되는 최소/최대 크기 및 스냅·고정 제약 조건.
    */
-  constraints?: NodeConstraints;
+  constraints?: RedDokiaNodeConstraints;
 
   /**
    * Ordered list of view IDs currently hosted as tabs in this group.
@@ -228,7 +228,7 @@ export interface GroupNode {
  * Branch node in the normalized layout tree that divides space among child nodes along an axis.
  * @ko 자식 노드들을 가로 또는 세로 축으로 분할 배치하는 레이아웃 트리의 분기(branch) 노드입니다.
  */
-export interface SplitNode {
+export interface RedDokiaSplitNode {
   /**
    * Unique identifier of the split container node.
    * @ko 분할 컨테이너 노드의 고유 식별자.
@@ -245,7 +245,7 @@ export interface SplitNode {
    * Axis along which child nodes are laid out (`'horizontal'` or `'vertical'`).
    * @ko 자식 노드들이 배치되는 분할 축 방향 (`'horizontal'` 또는 `'vertical'`).
    */
-  orientation: LayoutOrientation;
+  orientation: RedDokiaLayoutOrientation;
 
   /**
    * Proportional weight or size share within the parent split container.
@@ -275,20 +275,20 @@ export interface SplitNode {
    * Size bounds and resize priority constraints applied to this split branch.
    * @ko 이 분할 컨테이너에 적용되는 크기 제한 및 리사이즈 제약 조건.
    */
-  constraints?: NodeConstraints;
+  constraints?: RedDokiaNodeConstraints;
 
   /**
-   * Ordered child layout nodes (`GroupNode` or nested `SplitNode`).
+   * Ordered child layout nodes (`RedDokiaGroupNode` or nested `RedDokiaSplitNode`).
    * @ko 분할 축 순서대로 배치된 자식 레이아웃 노드 목록.
    */
-  children: LayoutNode[];
+  children: RedDokiaLayoutNode[];
 }
 
 /**
- * Discriminated union of any node (`GroupNode` or `SplitNode`) in the normalized layout tree.
- * @ko 정규화된 레이아웃 트리를 구성하는 모든 노드(`GroupNode` 또는 `SplitNode`) 유니온 타입입니다.
+ * Discriminated union of any node (`RedDokiaGroupNode` or `RedDokiaSplitNode`) in the normalized layout tree.
+ * @ko 정규화된 레이아웃 트리를 구성하는 모든 노드(`RedDokiaGroupNode` 또는 `RedDokiaSplitNode`) 유니온 타입입니다.
  */
-export type LayoutNode = GroupNode | SplitNode;
+export type RedDokiaLayoutNode = RedDokiaGroupNode | RedDokiaSplitNode;
 
 /**
  * Declarative authoring schema for defining a tabbed group in `layout`.
@@ -596,14 +596,14 @@ export type RedDokiaLayoutNodeSchema =
   | string[];
 
 /**
- * Value accepted for any peripheral `*EdgeBar` zone (`leftTopEdgeBar`, `leftBottomEdgeBar`, `rightTopEdgeBar`, `rightBottomEdgeBar`, `bottomLeftEdgeBar`, `bottomRightEdgeBar`) in {@link RedDokiaZoneLayoutShorthand}.
- * @ko {@link RedDokiaZoneLayoutShorthand}의 6개 외곽 에지바 슬롯(`*EdgeBar`)에 지정할 수 있는 값 타입입니다 (뷰 ID 배열 또는 단일 에지바 그룹 옵션 객체).
+ * Value accepted for any peripheral `*EdgeBar` zone (`leftTopEdgeBar`, `leftBottomEdgeBar`, `rightTopEdgeBar`, `rightBottomEdgeBar`, `bottomLeftEdgeBar`, `bottomRightEdgeBar`) in {@link RedDokiaZoneLayoutSchema}.
+ * @ko {@link RedDokiaZoneLayoutSchema}의 6개 외곽 에지바 슬롯(`*EdgeBar`)에 지정할 수 있는 값 타입입니다 (뷰 ID 배열 또는 단일 에지바 그룹 옵션 객체).
  */
 export type RedDokiaEdgeBarZoneValue = string[] | RedDokiaEdgeBarSchema;
 
 /**
- * Value accepted for the central `contents` workspace zone in {@link RedDokiaZoneLayoutShorthand}.
- * @ko {@link RedDokiaZoneLayoutShorthand}의 본문 `contents` 영역에 지정할 수 있는 값 타입입니다 (뷰 ID 배열, 단일 그룹 옵션 객체, 또는 `'row' | 'col'` 중첩 분할 트리).
+ * Value accepted for the central `contents` workspace zone in {@link RedDokiaZoneLayoutSchema}.
+ * @ko {@link RedDokiaZoneLayoutSchema}의 본문 `contents` 영역에 지정할 수 있는 값 타입입니다 (뷰 ID 배열, 단일 그룹 옵션 객체, 또는 `'row' | 'col'` 중첩 분할 트리).
  */
 export type RedDokiaContentsZoneValue =
   | string[]
@@ -713,8 +713,8 @@ export interface RedDokiaTopBarMenu {
 }
 
 /**
- * Declarative schema for the top workbench bar (`topBar` in {@link RedDokiaZoneLayoutShorthand}).
- * @ko {@link RedDokiaZoneLayoutShorthand}의 상단 툴바(`topBar`)를 선언적으로 설정하는 스키마입니다.
+ * Declarative schema for the top workbench bar (`topBar` in {@link RedDokiaZoneLayoutSchema}).
+ * @ko {@link RedDokiaZoneLayoutSchema}의 상단 툴바(`topBar`)를 선언적으로 설정하는 스키마입니다.
  */
 export interface RedDokiaTopBarSchema {
   /**
@@ -757,8 +757,8 @@ export interface RedDokiaTopBarSchema {
 }
 
 /**
- * Declarative schema for the bottom workbench status bar (`statusBar` in {@link RedDokiaZoneLayoutShorthand}).
- * @ko {@link RedDokiaZoneLayoutShorthand}의 하단 상태 표시줄(`statusBar`)을 선언적으로 설정하는 스키마입니다.
+ * Declarative schema for the bottom workbench status bar (`statusBar` in {@link RedDokiaZoneLayoutSchema}).
+ * @ko {@link RedDokiaZoneLayoutSchema}의 하단 상태 표시줄(`statusBar`)을 선언적으로 설정하는 스키마입니다.
  */
 export interface RedDokiaStatusBarSchema {
   /**
@@ -786,7 +786,7 @@ export interface RedDokiaStatusBarSchema {
  * Concise flat zone map shorthand accepted by `layout` in place of a nested split tree.
  * @ko 중첩 분할 트리 대신 `layout`에 바로 전달할 수 있는 평면 영역(Zone) 축약 레이아웃 명세입니다.
  */
-export interface RedDokiaZoneLayoutShorthand {
+export interface RedDokiaZoneLayoutSchema {
   /**
    * Top workbench bar configuration (`true` or a {@link RedDokiaTopBarSchema} object).
    * @ko 상단 워크벤치 툴바(`topBar`) 표시 여부(`true`) 또는 세부 설정 객체({@link RedDokiaTopBarSchema}).
@@ -857,13 +857,13 @@ export interface RedDokiaZoneLayoutShorthand {
  */
 export type RedDokiaLayoutSchema =
   | RedDokiaSplitSchema
-  | RedDokiaZoneLayoutShorthand;
+  | RedDokiaZoneLayoutSchema;
 
 /**
  * Computed pixel bounding box and render metadata for a docked group.
  * @ko 도킹 그리드 그룹의 계산된 픽셀 좌표 및 렌더링 메타데이터입니다.
  */
-export interface GroupGeometry extends Rect {
+export interface RedDokiaGroupGeometry extends RedDokiaRect {
   /**
    * Whether the group is currently collapsed and hidden from the grid.
    * @ko 그룹이 현재 접혀서 그리드에서 숨겨진 상태인지 여부.
@@ -871,17 +871,17 @@ export interface GroupGeometry extends Rect {
   collapsed: boolean;
 
   /**
-   * Reference to the underlying normalized `GroupNode` in the layout tree.
-   * @ko 레이아웃 트리 내 원본 `GroupNode` 참조.
+   * Reference to the underlying normalized `RedDokiaGroupNode` in the layout tree.
+   * @ko 레이아웃 트리 내 원본 `RedDokiaGroupNode` 참조.
    */
-  node: GroupNode;
+  node: RedDokiaGroupNode;
 }
 
 /**
  * Computed viewport geometry and visibility state for an individual view body.
  * @ko 개별 뷰 컨텐츠 영역의 계산된 뷰포트 좌표, 가시성 및 레이어 상태입니다.
  */
-export interface ViewGeometry extends Rect {
+export interface RedDokiaViewGeometry extends RedDokiaRect {
   /**
    * ID of the host docked or floating group currently owning this view.
    * @ko 현재 이 뷰를 소유하고 있는 도킹 그룹 또는 플로팅 그룹의 ID.
@@ -911,7 +911,7 @@ export interface ViewGeometry extends Rect {
  * Interactive resize sash (divider) geometry positioned between two adjacent split children.
  * @ko 인접한 두 분할 자식 노드 사이에 배치되는 리사이즈 새시(구분선) 지오메트리 정보입니다.
  */
-export interface SashGeometry {
+export interface RedDokiaSashGeometry {
   /**
    * Unique identifier of the sash handle.
    * @ko 새시 핸들의 고유 식별자.
@@ -919,8 +919,8 @@ export interface SashGeometry {
   id: string;
 
   /**
-   * ID of the parent `SplitNode` governed by this sash.
-   * @ko 이 새시가 속한 부모 `SplitNode`의 ID.
+   * ID of the parent `RedDokiaSplitNode` governed by this sash.
+   * @ko 이 새시가 속한 부모 `RedDokiaSplitNode`의 ID.
    */
   splitId: string;
 
@@ -928,7 +928,7 @@ export interface SashGeometry {
    * Orientation of the parent split (`'horizontal'` produces a vertical divider; `'vertical'` produces a horizontal divider).
    * @ko 부모 분할 컨테이너의 방향 (`'horizontal'`일 때 세로 구분선, `'vertical'`일 때 가로 구분선).
    */
-  orientation: LayoutOrientation;
+  orientation: RedDokiaLayoutOrientation;
 
   /**
    * ID of the child node immediately preceding the sash.
@@ -946,7 +946,7 @@ export interface SashGeometry {
    * Hit-box rectangle of the sash handle in pixels.
    * @ko 픽셀 단위의 새시 드래그 히트박스 영역.
    */
-  rect: Rect;
+  rect: RedDokiaRect;
 }
 
 /**
@@ -1043,30 +1043,30 @@ export interface RedDokiaPopoutWindow {
  * Complete output of the headless layout geometry solver for a given container viewport.
  * @ko 주어진 컨테이너 뷰포트 크기에 대해 헤드리스 지오메트리 솔버가 산출한 전체 좌표 계산 결과입니다.
  */
-export interface SolvedGeometry {
+export interface RedDokiaSolvedGeometry {
   /**
-   * Bounding rectangles indexed by layout node ID (`SplitNode` and `GroupNode`).
-   * @ko 모든 레이아웃 노드(`SplitNode`, `GroupNode`) ID별 픽셀 영역 맵.
+   * Bounding rectangles indexed by layout node ID (`RedDokiaSplitNode` and `RedDokiaGroupNode`).
+   * @ko 모든 레이아웃 노드(`RedDokiaSplitNode`, `RedDokiaGroupNode`) ID별 픽셀 영역 맵.
    */
-  nodeRects: Record<string, Rect>;
+  nodeRects: Record<string, RedDokiaRect>;
 
   /**
-   * Computed group geometries indexed by `GroupNode` ID.
+   * Computed group geometries indexed by `RedDokiaGroupNode` ID.
    * @ko 그룹 노드 ID별 상세 그룹 지오메트리 맵.
    */
-  groupRects: Record<string, GroupGeometry>;
+  groupRects: Record<string, RedDokiaGroupGeometry>;
 
   /**
    * Computed view content geometries indexed by view ID (including docked and floating views).
    * @ko 도킹·플로팅 뷰를 모두 포함한 뷰 ID별 컨텐츠 뷰포트 지오메트리 맵.
    */
-  viewRects: Record<string, ViewGeometry>;
+  viewRects: Record<string, RedDokiaViewGeometry>;
 
   /**
    * Interactive 1D sash handles between visible split children.
    * @ko 화면에 표시되는 분할 자식 노드들 사이의 1축 리사이즈 새시 목록.
    */
-  sashes: SashGeometry[];
+  sashes: RedDokiaSashGeometry[];
 }
 
 /**
@@ -1117,13 +1117,13 @@ export interface DockHitTarget {
    * Directional split/center drop zone when `kind` is `'group-zone'` or `'root-zone'`.
    * @ko 그룹 분할 또는 최외곽 루트 분할 시의 드롭 방향 영역 (`'center'`, `'left'`, `'right'`, `'top'`, `'bottom'`).
    */
-  zone: DockZone | null;
+  zone: RedDokiaDockZone | null;
 
   /**
    * Target peripheral edge slot when hovering over an edge bar (`kind === 'edge-slot'`).
-   * @ko 외곽 사이드바/하단 바 슬롯 위에 드롭할 때의 대상 `EdgeSlot` (해당 없으면 `null`).
+   * @ko 외곽 사이드바/하단 바 슬롯 위에 드롭할 때의 대상 `RedDokiaEdgeSlot` (해당 없으면 `null`).
    */
-  edgeSlot: EdgeSlot | null;
+  edgeSlot: RedDokiaEdgeSlot | null;
 
   /**
    * Zero-based insertion index when reordering or inserting directly into a tab bar.
@@ -1135,7 +1135,7 @@ export interface DockHitTarget {
    * Bounding box in pixels used to render the translucent dock drop preview overlay.
    * @ko 반투명 도킹 드롭 가이드 프리뷰를 렌더링할 픽셀 영역 좌표.
    */
-  previewRect: Rect;
+  previewRect: RedDokiaRect;
 }
 
 /**
@@ -1204,16 +1204,16 @@ export interface RedDokiaTheme {
   shellBg?: string;
 
   /**
-   * Top toolbar background color (`--rd-toolbar-bg`).
-   * @ko 상단 툴바 배경색 (`--rd-toolbar-bg`).
+   * Top toolbar background color (`--rd-topbar-bg`).
+   * @ko 상단 툴바 배경색 (`--rd-topbar-bg`).
    */
-  toolbarBg?: string;
+  topBarBg?: string;
 
   /**
-   * Peripheral edge stripe bar background color (`--rd-stripe-bg`).
-   * @ko 좌·우 외곽 사이드 레일 배경색 (`--rd-stripe-bg`).
+   * Peripheral edge stripe bar background color (`--rd-edgebar-bg`).
+   * @ko 좌·우 외곽 사이드 레일 배경색 (`--rd-edgebar-bg`).
    */
-  stripeBg?: string;
+  edgeBarBg?: string;
 
   /**
    * Tab group header bar background color (`--rd-group-header-bg`).
@@ -1222,10 +1222,10 @@ export interface RedDokiaTheme {
   groupHeaderBg?: string;
 
   /**
-   * Center document/editor group content background color (`--rd-editor-bg`).
-   * @ko 중앙 문서/에디터 그룹 컨텐츠 영역 배경색 (`--rd-editor-bg`).
+   * Center document/editor group content background color (`--rd-contents-bg`).
+   * @ko 중앙 문서/에디터 그룹 컨텐츠 영역 배경색 (`--rd-contents-bg`).
    */
-  editorBg?: string;
+  contentsBg?: string;
 
   /**
    * Tool panel content background color (`--rd-panel-bg`).
@@ -1246,10 +1246,10 @@ export interface RedDokiaTheme {
   accent?: string;
 
   /**
-   * Secondary accent color (`--rd-accent-teal`).
-   * @ko 보조 포인트 강조색 (`--rd-accent-teal`).
+   * Secondary accent color (`--rd-accent-secondary`).
+   * @ko 보조 포인트 강조색 (`--rd-accent-secondary`).
    */
-  accentTeal?: string;
+  accentSecondary?: string;
 
   /**
    * Primary foreground text color (`--rd-text-main`).
@@ -1288,16 +1288,16 @@ export interface RedDokiaTheme {
   fontMono?: string;
 
   /**
-   * Semantic warning indicator color (`--rd-color-warning`).
-   * @ko 경고 상태 시맨틱 색상 (`--rd-color-warning`).
+   * Semantic warning indicator color (`--rd-warning`).
+   * @ko 경고 상태 시맨틱 색상 (`--rd-warning`).
    */
-  colorWarning?: string;
+  warning?: string;
 
   /**
-   * Semantic danger/destructive action color (`--rd-color-danger`).
-   * @ko 위험/삭제 액션 시맨틱 색상 (`--rd-color-danger`).
+   * Semantic danger/destructive action color (`--rd-danger`).
+   * @ko 위험/삭제 액션 시맨틱 색상 (`--rd-danger`).
    */
-  colorDanger?: string;
+  danger?: string;
 }
 
 /**
@@ -1333,7 +1333,7 @@ export interface RedDokiaViewSchema<TParams = Record<string, any>> {
    * Preferred group role (`'tool'`, `'document'`, or `'any'`) when opening this view without an explicit target group.
    * @ko 대상 그룹 지정 없이 뷰를 열 때 우선 배치될 기본 그룹 역할 (`'tool'`, `'document'`, `'any'`).
    */
-  defaultRole?: GroupRole;
+  defaultRole?: RedDokiaGroupRole;
 
   /**
    * Optional counter or status badge displayed on the tab and edge-bar button.
@@ -1457,7 +1457,7 @@ export interface RedDokiaOpenViewOptions<TParams = Record<string, any>> {
    * Preferred group role used when `targetGroupId` is omitted.
    * @ko `targetGroupId` 생략 시 배치 대상 그룹 탐색에 사용할 기본 역할.
    */
-  defaultRole?: GroupRole;
+  defaultRole?: RedDokiaGroupRole;
 
   /**
    * Whether the opened tab can be closed by the user.
@@ -1579,10 +1579,10 @@ export interface RedDokiaLayoutState {
   maximizedGroupId: string | null;
 
   /**
-   * Root `SplitNode` of the normalized docked layout tree.
-   * @ko 정규화된 도킹 그리드 레이아웃 트리의 최상위 루트 `SplitNode`.
+   * Root `RedDokiaSplitNode` of the normalized docked layout tree.
+   * @ko 정규화된 도킹 그리드 레이아웃 트리의 최상위 루트 `RedDokiaSplitNode`.
    */
-  rootGrid: SplitNode;
+  rootGrid: RedDokiaSplitNode;
 
   /**
    * Open Zero-Unmount floating window groups layered above the grid.
@@ -1636,10 +1636,10 @@ export interface RedDokiaSerializedSnapshot {
   activeGroupId: string;
 
   /**
-   * Persisted root `SplitNode` of the docked layout tree.
-   * @ko 저장된 도킹 그리드 루트 `SplitNode` 트리.
+   * Persisted root `RedDokiaSplitNode` of the docked layout tree.
+   * @ko 저장된 도킹 그리드 루트 `RedDokiaSplitNode` 트리.
    */
-  rootGrid: SplitNode;
+  rootGrid: RedDokiaSplitNode;
 
   /**
    * Persisted floating window groups.
@@ -1655,55 +1655,55 @@ export interface RedDokiaSerializedSnapshot {
 }
 
 /**
- * Lookup result returned when scanning the layout tree for peripheral `EdgeSlot` groups and side columns.
- * @ko 레이아웃 트리에서 좌·우 사이드 컬럼 및 외곽 `EdgeSlot` 그룹 노드를 탐색한 스캔 결과입니다.
+ * Lookup result returned when scanning the layout tree for peripheral `RedDokiaEdgeSlot` groups and side columns.
+ * @ko 레이아웃 트리에서 좌·우 사이드 컬럼 및 외곽 `RedDokiaEdgeSlot` 그룹 노드를 탐색한 스캔 결과입니다.
  */
 export interface EdgeGroupsScanResult {
   /**
    * Left vertical tool column split node, if present.
    * @ko 좌측 사이드바 세로 분할 컬럼 노드 (없으면 `null`).
    */
-  leftCol: SplitNode | null;
+  leftCol: RedDokiaSplitNode | null;
   /**
    * Group bound to the `'left-top'` edge slot, if present.
    * @ko `'left-top'` 슬롯에 바인딩된 그룹 노드 (없으면 `null`).
    */
-  leftTopEdgeBar: GroupNode | null;
+  leftTopEdgeBar: RedDokiaGroupNode | null;
   /**
    * Group bound to the `'left-bottom'` edge slot, if present.
    * @ko `'left-bottom'` 슬롯에 바인딩된 그룹 노드 (없으면 `null`).
    */
-  leftBottomEdgeBar: GroupNode | null;
+  leftBottomEdgeBar: RedDokiaGroupNode | null;
   /**
    * Right vertical tool column split node, if present.
    * @ko 우측 사이드바 세로 분할 컬럼 노드 (없으면 `null`).
    */
-  rightCol: SplitNode | null;
+  rightCol: RedDokiaSplitNode | null;
   /**
    * Group bound to the `'right-top'` edge slot, if present.
    * @ko `'right-top'` 슬롯에 바인딩된 그룹 노드 (없으면 `null`).
    */
-  rightTopEdgeBar: GroupNode | null;
+  rightTopEdgeBar: RedDokiaGroupNode | null;
   /**
    * Group bound to the `'right-bottom'` edge slot, if present.
    * @ko `'right-bottom'` 슬롯에 바인딩된 그룹 노드 (없으면 `null`).
    */
-  rightBottomEdgeBar: GroupNode | null;
+  rightBottomEdgeBar: RedDokiaGroupNode | null;
   /**
    * Bottom horizontal tool row split node, if present.
    * @ko 하단 패널 가로 분할 로우 노드 (없으면 `null`).
    */
-  bottomRow: SplitNode | null;
+  bottomRow: RedDokiaSplitNode | null;
   /**
    * Group bound to the `'bottom-left'` edge slot, if present.
    * @ko `'bottom-left'` 하단 좌측 슬롯에 바인딩된 그룹 노드 (없으면 `null`).
    */
-  bottomLeftEdgeBar: GroupNode | null;
+  bottomLeftEdgeBar: RedDokiaGroupNode | null;
   /**
    * Group bound to the `'bottom-right'` edge slot, if present.
    * @ko `'bottom-right'` 하단 우측 슬롯에 바인딩된 그룹 노드 (없으면 `null`).
    */
-  bottomRightEdgeBar: GroupNode | null;
+  bottomRightEdgeBar: RedDokiaGroupNode | null;
   /**
    * Whether at least one left-edge group is currently expanded in the grid.
    * @ko 좌측 사이드바에 펼쳐진 그룹이 하나 이상 존재하는지 여부.
@@ -1733,7 +1733,7 @@ export type RedDokiaLocale = 'ko' | 'en';
  * @ko RedDokia 전반의 툴팁 및 컨텍스트 메뉴에 사용되는 다국어 UI 문자열 사전 인터페이스입니다. `RedDokia`의 `localeStrings` prop에 부분 객체를 전달하여 원하는 문구만 개별 커스터마이징할 수 있습니다.
  */
 export interface RedDokiaLocaleStrings {
-  // GridGroupView & Sash
+  // GridGroupDom & Sash
   pinnedTooltip: string;
   dirtyClosableTooltip: string;
   dirtyTooltip: string;
@@ -1741,10 +1741,10 @@ export interface RedDokiaLocaleStrings {
   overflowTabsTooltip: string;
   restoreGroupTooltip: string;
   collapsePanelTooltip: string;
-  lockedGroupTooltip?: string;
+  lockedGroupTooltip: string;
   emptyContentsMessage: string;
-  emptyContentsSubMessage?: string;
-  sashResizeTooltip?: string;
+  emptyContentsSubMessage: string;
+  sashResizeTooltip: string;
 
   // TabContextMenu
   pinTab: string;
@@ -1757,18 +1757,19 @@ export interface RedDokiaLocaleStrings {
   splitRightMove: string;
   splitDownMove: string;
   redockToGrid: string;
-  redockGroupToGrid?: string;
+  redockGroupToGrid: string;
   floatWindow: string;
-  floatGroupWindow?: string;
+  floatGroupWindow: string;
   popoutWindow: string;
-  popoutGroupWindow?: string;
+  popoutGroupWindow: string;
   maximizeRestoreGroup: string;
-  lockGroup?: string;
-  unlockGroup?: string;
+  collapsePanel: string;
+  lockGroup: string;
+  unlockGroup: string;
 
   // Floating & Pop-out
-  dockBackToMainWindow: string;
-  floatingResizeTooltip?: string;
+  redockToMainWindow: string;
+  floatingResizeTooltip: string;
 }
 
 /**
@@ -1833,7 +1834,7 @@ export interface RedDokiaController {
    * @ko 런타임에 새로운 `RedDokiaViewSchema`을 동적 등록하고 선택적으로 즉시 탭으로 엽니다.
    */
   registerView: <TParams = Record<string, any>>(
-    spec: RedDokiaViewSchema<TParams>,
+    schema: RedDokiaViewSchema<TParams>,
     options?: { open?: boolean; targetGroupId?: string }
   ) => void;
 
@@ -1885,7 +1886,7 @@ export interface RedDokiaController {
    */
   splitGroup: (
     groupId: string | undefined,
-    direction: LayoutOrientation,
+    direction: RedDokiaLayoutOrientation,
     newViewId?: string
   ) => void;
 
@@ -1893,37 +1894,37 @@ export interface RedDokiaController {
    * Moves and docks `viewId` into `targetGroupId` at the specified directional `zone`.
    * @ko 특정 뷰를 대상 그룹(`targetGroupId`)의 지정된 도킹 영역(`zone`)으로 이동·분할 도킹합니다.
    */
-  dockViewToGroup: (viewId: string, targetGroupId: string, zone: DockZone) => void;
+  dockViewToGroup: (viewId: string, targetGroupId: string, zone: RedDokiaDockZone) => void;
 
   /**
    * Detaches a single view tab into a Zero-Unmount floating window at optional `rect` coordinates.
    * @ko 단일 뷰 탭을 그리드에서 분리하여 지정 좌표(`rect`)의 Zero-Unmount 플로팅 창으로 띄웁니다.
    */
-  floatView: (viewId: string, rect?: Partial<Rect>) => void;
+  floatView: (viewId: string, rect?: Partial<RedDokiaRect>) => void;
 
   /**
    * Detaches all tabs of a docked `groupId` together into a multi-tab Zero-Unmount floating window.
    * @ko 지정한 도킹 그룹의 모든 탭을 하나의 다중 탭 Zero-Unmount 플로팅 창으로 분리합니다.
    */
-  floatGroup: (groupId: string, rect?: Partial<Rect>) => void;
+  floatGroup: (groupId: string, rect?: Partial<RedDokiaRect>) => void;
 
   /**
-   * Re-docks all views of a floating window back into `preferredGroupId` or an appropriate grid group.
-   * @ko 플로팅 창의 모든 탭을 지정한 선호 그룹(`preferredGroupId`) 또는 적절한 그리드 그룹으로 재도킹합니다.
+   * Re-docks all views of a floating window back into `targetGroupId` or an appropriate grid group.
+   * @ko 플로팅 창의 모든 탭을 지정한 대상 그룹(`targetGroupId`) 또는 적절한 그리드 그룹으로 재도킹합니다.
    */
-  redockFloatingGroup: (floatingId: string, preferredGroupId?: string) => void;
+  redockFloatingGroup: (floatingGroupId: string, targetGroupId?: string) => void;
 
   /**
-   * Detaches a view into a native OS browser pop-out window via `window.open` React Portal.
-   * @ko 특정 뷰를 별도 OS 네이티브 브라우저 팝아웃 창(`window.open` 포털)으로 분리합니다.
+   * Detaches a view into a native OS browser pop-out window via `window.open`.
+   * @ko 특정 뷰를 별도 OS 네이티브 브라우저 팝아웃 창(`window.open`)으로 분리합니다.
    */
-  popoutView: (viewId: string, rect?: Partial<Rect>) => void;
+  popoutView: (viewId: string, rect?: Partial<RedDokiaRect>) => void;
 
   /**
    * Detaches an entire group's tabs into a multi-tab native OS browser pop-out window.
    * @ko 그룹 전체의 모든 탭을 다중 탭 OS 네이티브 브라우저 팝아웃 창으로 분리합니다.
    */
-  popoutGroup: (groupId: string, rect?: Partial<Rect>) => void;
+  popoutGroup: (groupId: string, rect?: Partial<RedDokiaRect>) => void;
 
   /**
    * Returns all view IDs currently hosted inside open native pop-out windows.
@@ -1932,14 +1933,17 @@ export interface RedDokiaController {
   getPopoutViewIds: () => string[];
 
   /**
-   * Docks a popped-out view (or its entire pop-out window) back into the main workbench grid.
-   * @ko 팝아웃 창에 분리된 뷰(또는 팝아웃 창 전체 탭)를 메인 워크벤치 그리드로 다시 도킹합니다.
+   * Re-docks a single view from a native pop-out window back into the main workbench grid.
+   * @ko 팝아웃 창 내의 특정 뷰 하나를 메인 워크벤치 그리드로 다시 도킹합니다.
    */
-  dockBackPopoutView: (
-    viewId: string,
-    preferredGroupId?: string,
-    singleTabOnly?: boolean
-  ) => void;
+  redockPopoutView: (viewId: string, targetGroupId?: string) => void;
+
+  /**
+   * Re-docks all views of a native pop-out window back into the main workbench grid.
+   * Accepts either a pop-out window ID or any view ID hosted inside that pop-out window.
+   * @ko 팝아웃 창 전체의 모든 탭을 메인 워크벤치 그리드로 다시 도킹합니다. 팝아웃 창 ID 또는 해당 창에 포함된 뷰 ID를 전달할 수 있습니다.
+   */
+  redockPopoutGroup: (popoutIdOrViewId: string, targetGroupId?: string) => void;
 
   /**
    * Updates per-group chromeless header visibility (`showHeader`) or drop/close lock (`locked`) flags.
@@ -1954,19 +1958,19 @@ export interface RedDokiaController {
    * Toggles the collapsed/expanded state of a docked group.
    * @ko 지정한 도킹 그룹의 접힘/펼침 상태를 토글합니다.
    */
-  toggleGroupCollapse: (groupId: string) => void;
+  toggleCollapseGroup: (groupId: string) => void;
 
   /**
-   * Toggles visibility of the tool panel bound to the specified peripheral `EdgeSlot`.
-   * @ko 지정한 외곽 `EdgeSlot` 패널의 열림/닫힘 상태를 토글합니다.
+   * Toggles visibility of the tool panel bound to the specified peripheral `RedDokiaEdgeSlot`.
+   * @ko 지정한 외곽 `RedDokiaEdgeSlot` 패널의 열림/닫힘 상태를 토글합니다.
    */
-  toggleEdgeSlot: (slot: EdgeSlot) => void;
+  toggleEdgeSlot: (slot: RedDokiaEdgeSlot) => void;
 
   /**
-   * Toggles collapse/expand of the specified peripheral side panel (`'left'`, `'right'`, or `'bottom'`).
-   * @ko 지정한 외곽 사이드 패널(`'left'`, `'right'`, `'bottom'`)의 접힘/펼침 상태를 토글합니다.
+   * Toggles collapse/expand of the specified peripheral edge bar (`'left'`, `'right'`, or `'bottom'`).
+   * @ko 지정한 외곽 엣지 바(`'left'`, `'right'`, `'bottom'`)의 접힘/펼침 상태를 토글합니다.
    */
-  toggleSidePanel: (side: 'left' | 'right' | 'bottom') => void;
+  toggleEdgeBar: (edge: 'left' | 'right' | 'bottom') => void;
 
   /**
    * Toggles Zen Mode maximization on `groupId` (defaults to the currently active group).
@@ -1985,6 +1989,12 @@ export interface RedDokiaController {
    * @ko 지정한 테마 ID(`'dark'` 또는 `'light'`)로 워크벤치 활성 테마를 변경합니다.
    */
   setTheme: (themeId: RedDokiaThemeId) => void;
+
+  /**
+   * Returns the currently active workbench theme ID (`'dark'` or `'light'`).
+   * @ko 현재 적용된 워크벤치 활성 테마 ID(`'dark'` 또는 `'light'`)를 반환합니다.
+   */
+  getTheme: () => RedDokiaThemeId;
 
   /**
    * Changes the active UI locale (`'ko'` or `'en'`) at runtime.
@@ -2020,13 +2030,13 @@ export interface RedDokiaController {
    * Toggles the drop/close lock flag on `groupId` (defaults to the active group).
    * @ko 지정한 그룹(생략 시 활성 그룹)의 잠금(`locked`) 상태를 토글합니다.
    */
-  toggleGroupLock: (groupId?: string) => void;
+  toggleLockGroup: (groupId?: string) => void;
 
   /**
    * Re-docks a single view from a floating window back into the main grid.
    * @ko 플로팅 창 내의 특정 뷰 하나를 메인 그리드로 다시 도킹합니다.
    */
-  redockFloatingView: (viewId: string, preferredGroupId?: string) => void;
+  redockFloatingView: (viewId: string, targetGroupId?: string) => void;
 
   /**
    * Switches the active workbench layout to the given declarative `layout` schema.
@@ -2076,7 +2086,7 @@ export interface RedDokiaViewRenderProps<TParams = Record<string, any>> {
    * Resolved `RedDokiaViewSchema` metadata merged with any runtime patches.
    * @ko 런타임 메타데이터 패치가 병합된 최종 `RedDokiaViewSchema` 명세 객체.
    */
-  viewSpec?: RedDokiaViewSchema<TParams>;
+  viewSchema?: RedDokiaViewSchema<TParams>;
 
   /**
    * Custom typed parameters associated with this view instance.
@@ -2124,7 +2134,7 @@ export interface RedDokiaViewRenderProps<TParams = Record<string, any>> {
    * Latest solved layout geometry across all nodes, groups, views, and sashes.
    * @ko 솔버가 계산한 최신 노드·그룹·뷰·새시 지오메트리 정보.
    */
-  geometry: SolvedGeometry;
+  geometry: RedDokiaSolvedGeometry;
 
   /**
    * Imperative workbench controller instance.
@@ -2295,7 +2305,7 @@ export interface RedDokiaTabContextMenuProps {
    * Resolved specification of the right-clicked view.
    * @ko 우클릭된 뷰의 `RedDokiaViewSchema` 명세 정보.
    */
-  viewSpec?: RedDokiaViewSchema;
+  viewSchema?: RedDokiaViewSchema;
 
   /**
    * ID of the group owning the right-clicked tab.
@@ -2375,7 +2385,7 @@ export interface RedDokiaProps {
       ) =>
         | void
         | (() => void)
-        | RedDokiaDomSlotLifecycle<RedDokiaGroupActionsRenderProps>)
+        | RedDokiaSlotLifecycle<RedDokiaGroupActionsRenderProps>)
     | ((props: RedDokiaGroupActionsRenderProps) => any)
     | unknown;
 
@@ -2385,7 +2395,7 @@ export interface RedDokiaProps {
    */
   onBeforeCloseView?: (
     viewId: string,
-    viewSpec?: RedDokiaViewSchema
+    viewSchema?: RedDokiaViewSchema
   ) => boolean | void | Promise<boolean>;
 
   /**
@@ -2497,7 +2507,7 @@ export interface RedDokiaExternalNativeDropEvent {
    * Resolved 5-direction docking zone (`'center' | 'left' | 'right' | 'top' | 'bottom'`).
    * @ko 판정된 5방향 도킹 영역 (`'center' | 'left' | 'right' | 'top' | 'bottom'`).
    */
-  zone: DockZone;
+  zone: RedDokiaDockZone;
 
   /**
    * Viewport client X coordinate at drop time.
@@ -2561,7 +2571,7 @@ export type RedDokiaViewMountHandler<TParams = Record<string, any>> = (
  * Lifecycle returned by custom DOM slot callbacks (`topBar.renderRight`, `statusBar.renderRight`, `renderEmptyContents`).
  * @ko 커스텀 DOM 슬롯 콜백(`topBar.renderRight`, `statusBar.renderRight`, `renderEmptyContents`)이 반환할 수 있는 생명주기 핸들입니다.
  */
-export interface RedDokiaDomSlotLifecycle<TContext = RedDokiaController> {
+export interface RedDokiaSlotLifecycle<TContext = RedDokiaController> {
   /**
    * Called when slot context updates.
    * @ko 슬롯 컨텍스트가 갱신될 때 호출됩니다.
@@ -2582,7 +2592,7 @@ export interface RedDokiaDomSlotLifecycle<TContext = RedDokiaController> {
 export type RedDokiaSlotMountHandler = (
   container: HTMLElement,
   controller: RedDokiaController
-) => void | (() => void) | RedDokiaDomSlotLifecycle<RedDokiaController>;
+) => void | (() => void) | RedDokiaSlotLifecycle<RedDokiaController>;
 
 /**
  * Active RedDokia workbench instance returned by `new RedDokia(container, props)`.

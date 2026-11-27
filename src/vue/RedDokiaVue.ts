@@ -51,11 +51,11 @@ export interface RedDokiaVueComponent {
 }
 
 /**
- * Checks whether a `viewSpec.component` value is a Vue component definition
+ * Checks whether a `viewSchema.component` value is a Vue component definition
  * (an object with `setup` / `render` / `template` / `__name`, or a 0/1-arg functional component)
  * vs. a 2-argument Vanilla DOM mount callback `(container, ctx) => ...`.
  *
- * @ko `viewSpec.component`가 Vue 컴포넌트 정의인지 또는 2인자 Vanilla DOM 마운트 함수(`(container, ctx) => ...`)인지 판별합니다.
+ * @ko `viewSchema.component`가 Vue 컴포넌트 정의인지 또는 2인자 Vanilla DOM 마운트 함수(`(container, ctx) => ...`)인지 판별합니다.
  */
 export function isVueComponentDefinition(comp: unknown): boolean {
   if (!comp) return false;
@@ -70,7 +70,7 @@ export function isVueComponentDefinition(comp: unknown): boolean {
 
 const VUE_VIEW_RENDER_PROP_KEYS = [
   'viewId',
-  'viewSpec',
+  'viewSchema',
   'groupId',
   'isActive',
   'visible',
@@ -307,13 +307,13 @@ function createRedDokiaVueComponent(
           hasRenderStatusBarLeft: () =>
             Boolean(slots['status-bar-left']) ||
             isVueComponentDefinition(
-              engineRef.value?.getActiveStatusBarSpec()?.renderLeft ??
+              engineRef.value?.getActiveStatusBarSchema()?.renderLeft ??
                 extractStatusBarRenderLeft(props.layout)
             ),
           hasRenderStatusBarRight: () =>
             Boolean(slots['status-bar-right']) ||
             isVueComponentDefinition(
-              engineRef.value?.getActiveStatusBarSpec()?.renderRight ??
+              engineRef.value?.getActiveStatusBarSchema()?.renderRight ??
                 extractStatusBarRenderRight(props.layout)
             ),
           hasRenderEmptyContents: () =>
@@ -401,7 +401,7 @@ function createRedDokiaVueComponent(
         const entries = mountedEntries.value;
         for (let i = 0; i < entries.length; i++) {
           const entry = entries[i];
-          const comp = entry.renderProps.viewSpec?.component;
+          const comp = entry.renderProps.viewSchema?.component;
           if (comp && isVueComponentDefinition(comp)) {
             ensureVueViewComponentProps(comp);
             teleports.push(
@@ -478,7 +478,7 @@ function createRedDokiaVueComponent(
 
           const statusLeftSlot = slots['status-bar-left'];
           const statusLeftComp =
-            engine.getActiveStatusBarSpec()?.renderLeft;
+            engine.getActiveStatusBarSchema()?.renderLeft;
           if (statusLeftSlot || isVueComponentDefinition(statusLeftComp)) {
             const statusLeftEl = engine.getCustomStatusBarLeftElement();
             if (statusLeftEl) {
@@ -509,7 +509,7 @@ function createRedDokiaVueComponent(
 
           const statusRightSlot = slots['status-bar-right'];
           const statusRightComp =
-            engine.getActiveStatusBarSpec()?.renderRight;
+            engine.getActiveStatusBarSchema()?.renderRight;
           if (statusRightSlot || isVueComponentDefinition(statusRightComp)) {
             const statusRightEl = engine.getCustomStatusBarRightElement();
             if (statusRightEl) {

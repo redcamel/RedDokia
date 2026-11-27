@@ -44,7 +44,7 @@ function spawnFromToolbar() {
       <button type="button" @click="spawnFromToolbar">
         + Spawn Tab from Toolbar
       </button>
-      <button type="button" @click="dockRef?.toggleSidePanel('left')">
+      <button type="button" @click="dockRef?.toggleEdgeBar('left')">
         Toggle Left
       </button>
       <button type="button" @click="dockRef?.setLayout(focusLayoutSchema)">

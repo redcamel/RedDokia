@@ -19,7 +19,7 @@ import {
   createFallbackContentsTree,
   dockViewToTargetInTree,
   extractGroupViewsForFloatingInTree,
-  openViewInDocumentGroupInTree,
+  openViewInContentsGroupInTree,
   reorderGroupViewInTree,
   resolveGroupIdInTree,
   scanEdgeGroups,
@@ -29,13 +29,13 @@ import {
 import { resolveRedDokiaLocale } from './locales';
 import { DEFAULT_THEME_ID, REDDOKIA_THEMES } from './themes';
 import type {
-  DockZone,
+  RedDokiaDockZone,
   EdgeGroupsScanResult,
-  EdgeSlot,
-  GroupNode,
-  LayoutNode,
-  LayoutOrientation,
-  Rect,
+  RedDokiaEdgeSlot,
+  RedDokiaGroupNode,
+  RedDokiaLayoutNode,
+  RedDokiaLayoutOrientation,
+  RedDokiaRect,
   RedDokiaController,
   RedDokiaExternalDragOptions,
   RedDokiaFloatingGroup,
@@ -48,12 +48,13 @@ import type {
   RedDokiaProps,
   RedDokiaStatusBarSchema,
   RedDokiaTheme,
+  RedDokiaThemeId,
   RedDokiaTopBarSchema,
   RedDokiaViewMetadataPatch,
   RedDokiaViewSchema,
-  RedDokiaZoneLayoutShorthand,
-  SolvedGeometry,
-  SplitNode,
+  RedDokiaZoneLayoutSchema,
+  RedDokiaSolvedGeometry,
+  RedDokiaSplitNode,
 } from './types';
 import {
   normalizeFloatingZOrders,
@@ -81,7 +82,7 @@ export function humanizeViewId(id: string): string {
  *
  * @ko `layout`이 생략되었을 때 기본 워크벤치 레이아웃 트리를 생성합니다. 뷰에 `defaultRole`이 혼재된 경우 좌측과 본문 영역으로 자동 배치합니다.
  */
-export function createDefaultWorkbenchTree(views: RedDokiaViewSchema[]): SplitNode {
+export function createDefaultWorkbenchTree(views: RedDokiaViewSchema[]): RedDokiaSplitNode {
   if (views.length === 0) {
     return createFallbackContentsTree();
   }
@@ -111,7 +112,7 @@ export function createDefaultWorkbenchTree(views: RedDokiaViewSchema[]): SplitNo
   const viewIds = views.map((v) => v.id);
   return compileLayoutSchema({
     contents: {
-      id: 'group-editor-1',
+      id: 'group-contents-1',
       size: 1000,
       children: viewIds,
       activeViewId: viewIds[0] || null,
@@ -140,23 +141,23 @@ export function normalizeViewsInput(
 }
 
 /**
- * Resolves the initial normalized `SplitNode` layout tree from `options`.
+ * Resolves the initial normalized `RedDokiaSplitNode` layout tree from `options`.
  *
- * @ko 옵션으로부터 초기 정규화된 `SplitNode` 레이아웃 트리를 생성합니다.
+ * @ko 옵션으로부터 초기 정규화된 `RedDokiaSplitNode` 레이아웃 트리를 생성합니다.
  */
 function resolveInitialLayoutTree(
   layout: RedDokiaLayoutSchema | undefined,
   views: RedDokiaViewSchema[] | Record<string, RedDokiaViewSchema>
-): SplitNode {
+): RedDokiaSplitNode {
   if (layout) {
     return compileLayoutSchema(layout);
   }
   return createDefaultWorkbenchTree(normalizeViewsInput(views));
 }
 
-function listAllGroupsInTree(node: LayoutNode): GroupNode[] {
-  const out: GroupNode[] = [];
-  function walk(n: LayoutNode) {
+function listAllGroupsInTree(node: RedDokiaLayoutNode): RedDokiaGroupNode[] {
+  const out: RedDokiaGroupNode[] = [];
+  function walk(n: RedDokiaLayoutNode) {
     if (n.type === 'group') {
       out.push(n);
     } else {
@@ -170,10 +171,10 @@ function listAllGroupsInTree(node: LayoutNode): GroupNode[] {
 }
 
 export function findGroupByIdInTree(
-  node: LayoutNode,
+  node: RedDokiaLayoutNode,
   groupId: string
-): GroupNode | null {
-  function searchExact(n: LayoutNode, id: string): GroupNode | null {
+): RedDokiaGroupNode | null {
+  function searchExact(n: RedDokiaLayoutNode, id: string): RedDokiaGroupNode | null {
     if (n.type === 'group') {
       return n.id === id ? n : null;
     }
@@ -195,9 +196,9 @@ export function findGroupByIdInTree(
 }
 
 function findGroupOfViewInTree(
-  node: LayoutNode,
+  node: RedDokiaLayoutNode,
   viewId: string
-): GroupNode | null {
+): RedDokiaGroupNode | null {
   if (node.type === 'group') {
     return node.views.includes(viewId) ? node : null;
   }
@@ -209,12 +210,12 @@ function findGroupOfViewInTree(
 }
 
 export function activateViewInGroupInTree(
-  root: SplitNode,
+  root: RedDokiaSplitNode,
   viewId: string,
   groupId?: string
-): SplitNode {
+): RedDokiaSplitNode {
   const clone = cloneLayoutTree(root);
-  function walk(node: LayoutNode, parent: SplitNode | null = null): boolean {
+  function walk(node: RedDokiaLayoutNode, parent: RedDokiaSplitNode | null = null): boolean {
     if (node.type === 'group') {
       if (
         (groupId ? node.id === groupId : true) &&
@@ -237,19 +238,19 @@ export function activateViewInGroupInTree(
 }
 
 export function setGroupCollapsedInTree(
-  root: SplitNode,
+  root: RedDokiaSplitNode,
   groupId: string,
   collapsed: boolean
-): SplitNode {
+): RedDokiaSplitNode {
   const grp = findGroupByIdInTree(root, groupId);
   if (!grp || Boolean(grp.collapsed) === collapsed) return root;
   return toggleNodeCollapseInTree(root, groupId);
 }
 
 function toggleGroupLockStateInTree(
-  root: SplitNode,
+  root: RedDokiaSplitNode,
   groupId: string
-): SplitNode {
+): RedDokiaSplitNode {
   const clone = cloneLayoutTree(root);
   const grp = findGroupByIdInTree(clone, groupId);
   if (grp) {
@@ -318,7 +319,7 @@ export class RedDokiaStore {
       ) => void)
     | null = null;
 
-  #geometryBuffer: SolvedGeometry = createSolvedGeometryBuffer();
+  #geometryBuffer: RedDokiaSolvedGeometry = createSolvedGeometryBuffer();
   #listeners: Set<RedDokiaStoreListener> = new Set();
 
   constructor(options: RedDokiaProps) {
@@ -430,7 +431,7 @@ export class RedDokiaStore {
     return this.#controller;
   }
 
-  public getFallbackTreeFactory(): () => SplitNode {
+  public getFallbackTreeFactory(): () => RedDokiaSplitNode {
     return () =>
       resolveInitialLayoutTree(this.#options.layout, this.#options.views);
   }
@@ -458,7 +459,7 @@ export class RedDokiaStore {
       typeof activeSchema === 'object' &&
       'topBar' in activeSchema
     ) {
-      const tb = (activeSchema as RedDokiaZoneLayoutShorthand).topBar;
+      const tb = (activeSchema as RedDokiaZoneLayoutSchema).topBar;
       if (!tb) return null;
       return tb === true ? {} : tb;
     }
@@ -468,14 +469,14 @@ export class RedDokiaStore {
       typeof baseSchema === 'object' &&
       'topBar' in baseSchema
     ) {
-      const tb = (baseSchema as RedDokiaZoneLayoutShorthand).topBar;
+      const tb = (baseSchema as RedDokiaZoneLayoutSchema).topBar;
       if (!tb) return null;
       return tb === true ? {} : tb;
     }
     return null;
   }
 
-  public getActiveStatusBarSpec(
+  public getActiveStatusBarSchema(
     opts: RedDokiaProps = this.#options
   ): RedDokiaStatusBarSchema | null {
     const activeSchema = this.#activeLayoutSchema;
@@ -484,7 +485,7 @@ export class RedDokiaStore {
       typeof activeSchema === 'object' &&
       'statusBar' in activeSchema
     ) {
-      const sb = (activeSchema as RedDokiaZoneLayoutShorthand).statusBar;
+      const sb = (activeSchema as RedDokiaZoneLayoutSchema).statusBar;
       if (!sb) return null;
       return sb === true ? {} : sb;
     }
@@ -494,7 +495,7 @@ export class RedDokiaStore {
       typeof baseSchema === 'object' &&
       'statusBar' in baseSchema
     ) {
-      const sb = (baseSchema as RedDokiaZoneLayoutShorthand).statusBar;
+      const sb = (baseSchema as RedDokiaZoneLayoutSchema).statusBar;
       if (!sb) return null;
       return sb === true ? {} : sb;
     }
@@ -506,7 +507,7 @@ export class RedDokiaStore {
   }
 
   public isStatusBarEnabled(opts: RedDokiaProps = this.#options): boolean {
-    return this.getActiveStatusBarSpec(opts) !== null;
+    return this.getActiveStatusBarSchema(opts) !== null;
   }
 
   public getActiveEmptyContentsRenderer(
@@ -516,12 +517,12 @@ export class RedDokiaStore {
       if (!schema || typeof schema !== 'object') return undefined;
       if (
         'renderEmptyContents' in schema &&
-        (schema as RedDokiaZoneLayoutShorthand).renderEmptyContents
+        (schema as RedDokiaZoneLayoutSchema).renderEmptyContents
       ) {
-        return (schema as RedDokiaZoneLayoutShorthand).renderEmptyContents;
+        return (schema as RedDokiaZoneLayoutSchema).renderEmptyContents;
       }
       if ('contents' in schema) {
-        const contentsVal = (schema as RedDokiaZoneLayoutShorthand).contents;
+        const contentsVal = (schema as RedDokiaZoneLayoutSchema).contents;
         if (
           contentsVal &&
           typeof contentsVal === 'object' &&
@@ -541,7 +542,7 @@ export class RedDokiaStore {
     );
   }
 
-  #isLeftEdgeBarEnabled(rootGrid?: LayoutNode): boolean {
+  #isLeftEdgeBarEnabled(rootGrid?: RedDokiaLayoutNode): boolean {
     const tree = rootGrid || this.#layoutState?.rootGrid;
     if (!tree) return false;
     const all = listAllGroupsInTree(tree);
@@ -553,7 +554,7 @@ export class RedDokiaStore {
     );
   }
 
-  #isRightEdgeBarEnabled(rootGrid?: LayoutNode): boolean {
+  #isRightEdgeBarEnabled(rootGrid?: RedDokiaLayoutNode): boolean {
     const tree = rootGrid || this.#layoutState?.rootGrid;
     if (!tree) return false;
     const all = listAllGroupsInTree(tree);
@@ -584,7 +585,7 @@ export class RedDokiaStore {
     const contentsGrp =
       allGroups.find((g) => g.isContentsRootGroup || g.role === 'document') ||
       allGroups[0];
-    const defaultActiveGroupId = contentsGrp?.id || 'group-editor-1';
+    const defaultActiveGroupId = contentsGrp?.id || 'group-contents-1';
 
     if (storageKey && typeof localStorage !== 'undefined') {
       try {
@@ -804,7 +805,7 @@ export class RedDokiaStore {
     return out;
   }
 
-  public getAllGroups(): GroupNode[] {
+  public getAllGroups(): RedDokiaGroupNode[] {
     return listAllGroupsInTree(this.layoutState.rootGrid);
   }
 
@@ -812,7 +813,7 @@ export class RedDokiaStore {
     return scanEdgeGroups(this.layoutState.rootGrid);
   }
 
-  public getActiveGroup(): GroupNode | undefined {
+  public getActiveGroup(): RedDokiaGroupNode | undefined {
     const allGroups = this.getAllGroups();
     return (
       allGroups.find((g) => g.id === this.layoutState.activeGroupId) ||
@@ -837,7 +838,7 @@ export class RedDokiaStore {
     return activeGrp?.activeViewId || null;
   }
 
-  public solveGeometry(): SolvedGeometry {
+  public solveGeometry(): RedDokiaSolvedGeometry {
     const { islandGap } = this.getActiveTheme();
     const viewsRec = this.getViewsRecord();
     const {
@@ -938,7 +939,7 @@ export class RedDokiaStore {
   }
 
   #pruneEvictedDynamicViews(
-    nextTree: SplitNode,
+    nextTree: RedDokiaSplitNode,
     currentRuntimeViews: Record<string, RedDokiaViewMetadataPatch> | undefined,
     nextFloating: RedDokiaFloatingGroup[] | undefined
   ): Record<string, RedDokiaViewMetadataPatch> | undefined {
@@ -959,7 +960,7 @@ export class RedDokiaStore {
     );
 
     const mountedIds = new Set<string>(popoutIds);
-    const collectMounted = (node: LayoutNode) => {
+    const collectMounted = (node: RedDokiaLayoutNode) => {
       if (node.type === 'group') {
         for (let i = 0; i < node.views.length; i++) {
           mountedIds.add(node.views[i]);
@@ -1231,16 +1232,16 @@ export class RedDokiaStore {
     }
   }
 
-  public toggleEdgeSlot(slot: EdgeSlot): void {
+  public toggleEdgeSlot(slot: RedDokiaEdgeSlot): void {
     this.setLayoutState((prev) => ({
       ...prev,
       rootGrid: toggleEdgeSlotInTree(prev.rootGrid, slot),
     }));
   }
 
-  public activateTabInEdgeSlot(slot: EdgeSlot, viewId: string): void {
+  public activateTabInEdgeSlot(slot: RedDokiaEdgeSlot, viewId: string): void {
     const edgeGroups = this.getEdgeGroups();
-    const map: Record<EdgeSlot, GroupNode | null> = {
+    const map: Record<RedDokiaEdgeSlot, RedDokiaGroupNode | null> = {
       'left-top': edgeGroups.leftTopEdgeBar,
       'left-bottom': edgeGroups.leftBottomEdgeBar,
       'right-top': edgeGroups.rightTopEdgeBar,
@@ -1267,7 +1268,7 @@ export class RedDokiaStore {
     });
   }
 
-  public toggleSidePanel(side: 'left' | 'right' | 'bottom'): void {
+  public toggleEdgeBar(edge: 'left' | 'right' | 'bottom'): void {
     const {
       leftCol,
       leftTopEdgeBar,
@@ -1279,7 +1280,7 @@ export class RedDokiaStore {
       bottomLeftEdgeBar,
       bottomRightEdgeBar,
     } = this.getEdgeGroups();
-    if (side === 'left') {
+    if (edge === 'left') {
       const targetNode = leftCol || leftTopEdgeBar || leftBottomEdgeBar;
       if (targetNode) {
         this.setLayoutState((prev) => ({
@@ -1287,7 +1288,7 @@ export class RedDokiaStore {
           rootGrid: toggleNodeCollapseInTree(prev.rootGrid, targetNode.id),
         }));
       }
-    } else if (side === 'right') {
+    } else if (edge === 'right') {
       const targetNode = rightCol || rightTopEdgeBar || rightBottomEdgeBar;
       if (targetNode) {
         this.setLayoutState((prev) => ({
@@ -1343,7 +1344,7 @@ export class RedDokiaStore {
           left: showLeftEdgeBar,
           right: showRightEdgeBar,
         },
-        activeGroupId: contents?.id || 'group-editor-1',
+        activeGroupId: contents?.id || 'group-contents-1',
         maximizedGroupId: null,
         rootGrid,
         floatingGroups: [],
@@ -1410,7 +1411,7 @@ export class RedDokiaStore {
 
   public floatView(
     viewId: string,
-    rect?: Partial<Rect>
+    rect?: Partial<RedDokiaRect>
   ): void {
     const viewsMap = this.getViewsMap();
     const spec = viewsMap.get(viewId);
@@ -1493,7 +1494,7 @@ export class RedDokiaStore {
     });
   }
 
-  public floatGroup(groupId: string, rect?: Partial<Rect>): void {
+  public floatGroup(groupId: string, rect?: Partial<RedDokiaRect>): void {
     const grp = findGroupByIdInTree(this.layoutState.rootGrid, groupId);
     if (!grp || grp.locked || grp.views.length === 0) return;
     const viewsToMove = [...grp.views];
@@ -1560,8 +1561,8 @@ export class RedDokiaStore {
     });
   }
 
-  #resolveRecallTargetGroupId(
-    rootGrid: LayoutNode,
+  #resolveRedockTargetGroupId(
+    rootGrid: RedDokiaLayoutNode,
     explicitTargetGroupId?: string,
     activeGroupId?: string
   ): string | undefined {
@@ -1611,12 +1612,12 @@ export class RedDokiaStore {
               };
             });
 
-      const resolvedTargetId = this.#resolveRecallTargetGroupId(
+      const resolvedTargetId = this.#resolveRedockTargetGroupId(
         prev.rootGrid,
         targetGroupId,
         prev.activeGroupId
       );
-      const opened = openViewInDocumentGroupInTree(
+      const opened = openViewInContentsGroupInTree(
         prev.rootGrid,
         viewId,
         this.getFallbackTreeFactory(),
@@ -1647,13 +1648,13 @@ export class RedDokiaStore {
       );
 
       let nextTree = prev.rootGrid;
-      let destGroupId = this.#resolveRecallTargetGroupId(
+      let destGroupId = this.#resolveRedockTargetGroupId(
         prev.rootGrid,
         targetGroupId,
         prev.activeGroupId
       );
       for (let i = 0; i < floatGrp.views.length; i++) {
-        const opened = openViewInDocumentGroupInTree(
+        const opened = openViewInContentsGroupInTree(
           nextTree,
           floatGrp.views[i],
           this.getFallbackTreeFactory(),
@@ -1806,33 +1807,42 @@ export class RedDokiaStore {
     });
   }
 
-  public recallPopoutView(viewId: string, targetGroupId?: string): void {
+  public redockPopoutGroup(
+    popoutIdOrViewId: string,
+    targetGroupId?: string
+  ): void {
     const popEntry = this.popoutWindows.find((p) => {
+      if ((p.id || p.viewId) === popoutIdOrViewId) return true;
       const list = p.views && p.views.length > 0 ? p.views : [p.viewId];
-      return list.includes(viewId);
+      return list.includes(popoutIdOrViewId);
     });
-    const viewsToRecall = popEntry
+    const viewsToRedock = popEntry
       ? popEntry.views && popEntry.views.length > 0
         ? popEntry.views
         : [popEntry.viewId]
-      : [viewId];
-    const activeToRestore = popEntry?.viewId || viewId;
+      : [popoutIdOrViewId];
+    const activeToRestore = popEntry?.viewId || popoutIdOrViewId;
 
     this.setPopoutWindows((prev) =>
-      prev.filter((p) => p !== popEntry && p.viewId !== viewId)
+      prev.filter(
+        (p) =>
+          p !== popEntry &&
+          (p.id || p.viewId) !== popoutIdOrViewId &&
+          p.viewId !== popoutIdOrViewId
+      )
     );
 
     this.setLayoutState((prev) => {
       let nextTree = prev.rootGrid;
-      let destGroupId = this.#resolveRecallTargetGroupId(
+      let destGroupId = this.#resolveRedockTargetGroupId(
         prev.rootGrid,
         targetGroupId,
         prev.activeGroupId
       );
-      for (let i = 0; i < viewsToRecall.length; i++) {
-        const opened = openViewInDocumentGroupInTree(
+      for (let i = 0; i < viewsToRedock.length; i++) {
+        const opened = openViewInContentsGroupInTree(
           nextTree,
-          viewsToRecall[i],
+          viewsToRedock[i],
           this.getFallbackTreeFactory(),
           destGroupId
         );
@@ -1854,17 +1864,17 @@ export class RedDokiaStore {
     });
   }
 
-  public recallSingleViewFromPopout(viewId: string): void {
+  public redockPopoutView(viewId: string, targetGroupId?: string): void {
     this.setPopoutWindows((prev) =>
       removeViewFromPopoutWindows(prev, viewId, this.mruViewIds)
     );
     this.setLayoutState((prev) => {
-      const resolvedTargetId = this.#resolveRecallTargetGroupId(
+      const resolvedTargetId = this.#resolveRedockTargetGroupId(
         prev.rootGrid,
-        undefined,
+        targetGroupId,
         prev.activeGroupId
       );
-      const opened = openViewInDocumentGroupInTree(
+      const opened = openViewInContentsGroupInTree(
         prev.rootGrid,
         viewId,
         this.getFallbackTreeFactory(),
@@ -1984,7 +1994,7 @@ export class RedDokiaStore {
             };
           }
 
-          const opened = openViewInDocumentGroupInTree(
+          const opened = openViewInContentsGroupInTree(
             prev.rootGrid,
             viewId,
             this.getFallbackTreeFactory(),
@@ -2214,7 +2224,7 @@ export class RedDokiaStore {
 
       splitGroup: (
         groupId: string | undefined,
-        direction: LayoutOrientation,
+        direction: RedDokiaLayoutOrientation,
         newViewId?: string
       ) => {
         const grp = groupId
@@ -2234,7 +2244,7 @@ export class RedDokiaStore {
       dockViewToGroup: (
         viewId: string,
         targetGroupId: string,
-        zone: DockZone
+        zone: RedDokiaDockZone
       ) => {
         const spec = this.getViewsMap().get(viewId);
         this.setLayoutState((prev) => {
@@ -2254,11 +2264,11 @@ export class RedDokiaStore {
         });
       },
 
-      floatView: (viewId: string, rect?: Partial<Rect>) => {
+      floatView: (viewId: string, rect?: Partial<RedDokiaRect>) => {
         this.floatView(viewId, rect);
       },
 
-      floatGroup: (groupId?: string, rect?: Partial<Rect>) => {
+      floatGroup: (groupId?: string, rect?: Partial<RedDokiaRect>) => {
         const targetId = groupId || this.layoutState.activeGroupId;
         this.floatGroup(targetId, rect);
       },
@@ -2274,27 +2284,23 @@ export class RedDokiaStore {
         this.redockFloatingGroup(floatingGroupId, targetGroupId);
       },
 
-      popoutView: (viewId: string, rect?: Partial<Rect>) => {
+      popoutView: (viewId: string, rect?: Partial<RedDokiaRect>) => {
         this.popoutView(viewId, rect);
       },
 
-      popoutGroup: (groupId?: string, rect?: Partial<Rect>) => {
+      popoutGroup: (groupId?: string, rect?: Partial<RedDokiaRect>) => {
         const targetId = groupId || this.layoutState.activeGroupId;
         this.popoutGroup(targetId, rect);
       },
 
       getPopoutViewIds: () => this.#getAllPopoutViewIds(),
 
-      dockBackPopoutView: (
-        viewId: string,
-        preferredGroupId?: string,
-        singleTabOnly?: boolean
-      ) => {
-        if (singleTabOnly) {
-          this.recallSingleViewFromPopout(viewId);
-        } else {
-          this.recallPopoutView(viewId, preferredGroupId);
-        }
+      redockPopoutView: (viewId: string, targetGroupId?: string) => {
+        this.redockPopoutView(viewId, targetGroupId);
+      },
+
+      redockPopoutGroup: (popoutIdOrViewId: string, targetGroupId?: string) => {
+        this.redockPopoutGroup(popoutIdOrViewId, targetGroupId);
       },
 
       setGroupOptions: (
@@ -2319,14 +2325,14 @@ export class RedDokiaStore {
         });
       },
 
-      toggleGroupCollapse: (groupId: string) => {
+      toggleCollapseGroup: (groupId: string) => {
         this.setLayoutState((prev) => ({
           ...prev,
           rootGrid: toggleNodeCollapseInTree(prev.rootGrid, groupId),
         }));
       },
 
-      toggleGroupLock: (groupId?: string) => {
+      toggleLockGroup: (groupId?: string) => {
         const targetId = groupId || this.layoutState.activeGroupId;
         this.setLayoutState((prev) => ({
           ...prev,
@@ -2334,12 +2340,12 @@ export class RedDokiaStore {
         }));
       },
 
-      toggleEdgeSlot: (slot: EdgeSlot) => {
+      toggleEdgeSlot: (slot: RedDokiaEdgeSlot) => {
         this.toggleEdgeSlot(slot);
       },
 
-      toggleSidePanel: (side: 'left' | 'right' | 'bottom') => {
-        this.toggleSidePanel(side);
+      toggleEdgeBar: (edge: 'left' | 'right' | 'bottom') => {
+        this.toggleEdgeBar(edge);
       },
 
       toggleMaximizeGroup: (groupId?: string) => {
@@ -2358,7 +2364,7 @@ export class RedDokiaStore {
         this.#externalDragStarter?.(event, options);
       },
 
-      setTheme: (themeId: string) => {
+      setTheme: (themeId: RedDokiaThemeId) => {
         this.setLayoutState(
           (prev) => ({
             ...prev,
@@ -2366,6 +2372,8 @@ export class RedDokiaStore {
           })
         );
       },
+
+      getTheme: () => (this.#layoutState.themeId as RedDokiaThemeId) || DEFAULT_THEME_ID,
 
       setLocale: (nextLocale: RedDokiaLocale) => {
         this.#localeOverride = nextLocale;

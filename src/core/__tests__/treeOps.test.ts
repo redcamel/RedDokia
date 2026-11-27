@@ -15,7 +15,7 @@ const createDefaultTree = () => {
       children: ['explorer']
     },
     contents: {
-      id: 'group-editor-1',
+      id: 'group-contents-1',
       children: ['pin1', 'doc1', 'doc2']
     }
   };
@@ -30,7 +30,7 @@ describe('treeOps (Core Layout Tree Operations)', () => {
     tree = closeViewByIdInTree(tree, 'doc2', createDefaultTree);
 
     const centerGroup = tree.children.find(
-      c => c.type === 'group' && c.id === 'group-editor-1'
+      c => c.type === 'group' && c.id === 'group-contents-1'
     );
     expect(centerGroup).toBeDefined();
     if (centerGroup && centerGroup.type === 'group') {
@@ -45,7 +45,7 @@ describe('treeOps (Core Layout Tree Operations)', () => {
 
     const reordered = reorderGroupViewInTree(
       tree,
-      'group-editor-1',
+      'group-contents-1',
       'doc2',
       0,
       createDefaultTree,
@@ -53,7 +53,7 @@ describe('treeOps (Core Layout Tree Operations)', () => {
     );
 
     const centerGroup = reordered.children.find(
-      c => c.type === 'group' && c.id === 'group-editor-1'
+      c => c.type === 'group' && c.id === 'group-contents-1'
     );
     expect(centerGroup?.type).toBe('group');
     if (centerGroup && centerGroup.type === 'group') {
@@ -66,7 +66,7 @@ describe('treeOps (Core Layout Tree Operations)', () => {
     const res = dockViewToTargetInTree(
       tree,
       'doc2',
-      'group-editor-1',
+      'group-contents-1',
       'right',
       'document',
       createDefaultTree
@@ -88,7 +88,7 @@ describe('treeOps (Core Layout Tree Operations)', () => {
     );
 
     const centerGroup = reconciled.children.find(
-      c => c.type === 'group' && c.id === 'group-editor-1'
+      c => c.type === 'group' && c.id === 'group-contents-1'
     );
     if (centerGroup && centerGroup.type === 'group') {
       expect(centerGroup.views).toEqual(['doc1']);

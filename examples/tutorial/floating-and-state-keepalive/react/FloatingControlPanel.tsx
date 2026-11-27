@@ -17,7 +17,7 @@ export default function FloatingControlPanel({
         <button
           type="button"
           onClick={() =>
-            controller.floatView('stateful-canvas', {
+            controller.floatView('stateful-counter', {
               left: 60,
               top: 48,
               width: 360,
@@ -25,7 +25,7 @@ export default function FloatingControlPanel({
             })
           }
         >
-          floatView(&apos;stateful-canvas&apos;)
+          floatView(&apos;stateful-counter&apos;)
         </button>
         <button
           type="button"

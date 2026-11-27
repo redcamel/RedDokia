@@ -8,7 +8,7 @@
 </script>
 
 <div style="padding: 20px">
-  <h3>Pop Control</h3>
+  <h3>Popout Control</h3>
   <ul>
     <li>
       Detach tabs or groups into native OS browser windows via
@@ -34,9 +34,9 @@
     </button>
     <button
       type="button"
-      onclick={() => controller.dockBackPopoutView('monitor-a')}
+      onclick={() => controller.redockPopoutView('monitor-a')}
     >
-      dockBackPopoutView('monitor-a')
+      redockPopoutView('monitor-a')
     </button>
   </div>
 </div>

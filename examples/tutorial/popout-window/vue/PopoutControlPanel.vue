@@ -11,7 +11,7 @@ const popoutIds = computed(() => {
 
 <template>
   <div style="padding: 20px">
-    <h3>Pop Control</h3>
+    <h3>Popout Control</h3>
     <ul>
       <li>
         Detach tabs or groups into native OS browser windows via
@@ -37,9 +37,9 @@ const popoutIds = computed(() => {
       </button>
       <button
         type="button"
-        @click="controller.dockBackPopoutView('monitor-a')"
+        @click="controller.redockPopoutView('monitor-a')"
       >
-        dockBackPopoutView('monitor-a')
+        redockPopoutView('monitor-a')
       </button>
     </div>
   </div>

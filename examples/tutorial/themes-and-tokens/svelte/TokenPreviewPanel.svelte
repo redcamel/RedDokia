@@ -2,7 +2,7 @@
   const TOKENS = [
     { name: '--rd-shell-bg', label: 'Shell Backdrop' },
     { name: '--rd-panel-bg', label: 'Side Panel Surface' },
-    { name: '--rd-editor-bg', label: 'Contents Surface' },
+    { name: '--rd-contents-bg', label: 'Contents Surface' },
     { name: '--rd-group-header-bg', label: 'Tab Header Bar' },
     { name: '--rd-accent', label: 'Brand Accent' },
     { name: '--rd-border', label: 'Border Divider' },

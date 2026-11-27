@@ -51,7 +51,7 @@
   height: var(--rd-topbar-height, 40px);
   padding: 0 12px;
   border-bottom: 1px solid var(--rd-border);
-  background-color: var(--rd-toolbar-bg);
+  background-color: var(--rd-topbar-bg);
   color: var(--rd-text-main);
   display: flex;
   align-items: center;
@@ -188,7 +188,7 @@
 /* Left & Right Activity EdgeBars */
 .rd-edgebar {
   width: var(--rd-edgebar-width, 42px);
-  background-color: var(--rd-stripe-bg);
+  background-color: var(--rd-edgebar-bg);
   border-color: var(--rd-border);
   display: flex;
   flex-direction: column;
@@ -280,8 +280,8 @@
   width: 5px;
   height: 5px;
   border-radius: 999px;
-  background-color: var(--rd-color-warning);
-  box-shadow: 0 0 4px color-mix(in srgb, var(--rd-color-warning) 55%, transparent);
+  background-color: var(--rd-warning);
+  box-shadow: 0 0 4px color-mix(in srgb, var(--rd-warning) 55%, transparent);
 }
 
 .rd-edgebar__badge {
@@ -292,8 +292,8 @@
   height: 14px;
   padding: 0 3px;
   border-radius: 999px;
-  background-color: var(--rd-accent-teal);
-  color: var(--rd-text-on-teal);
+  background-color: var(--rd-accent-secondary);
+  color: var(--rd-text-on-accent-secondary);
   font-family: var(--rd-font-mono);
   font-size: 9px;
   font-weight: 700;
@@ -313,7 +313,7 @@
 .rd-statusbar {
   height: var(--rd-statusbar-height, 28px);
   border-top: 1px solid var(--rd-border);
-  background-color: var(--rd-toolbar-bg);
+  background-color: var(--rd-topbar-bg);
   color: var(--rd-text-main);
   padding: 0 12px;
   display: flex;

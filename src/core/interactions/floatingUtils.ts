@@ -1,6 +1,6 @@
 import { resolveNextActiveViewByMru } from '../treeOps';
 import type {
-  LayoutNode,
+  RedDokiaLayoutNode,
   RedDokiaFloatingGroup,
   RedDokiaLayoutState,
   RedDokiaPopoutWindow,
@@ -121,7 +121,7 @@ export function removeViewFromFloatingGroups(
   return changed ? next : floatingGroups;
 }
 
-function collectMainViewIds(node: LayoutNode, out: Set<string>): void {
+function collectMainViewIds(node: RedDokiaLayoutNode, out: Set<string>): void {
   if (node.type === 'group') {
     for (let i = 0; i < node.views.length; i++) {
       out.add(node.views[i]);

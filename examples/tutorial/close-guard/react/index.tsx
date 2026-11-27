@@ -20,13 +20,13 @@ export default function App() {
   // [KO] 사용자가 모달에서 취소 또는 닫기 승인을 클릭할 때 resolve되는 Promise<boolean> 반환
   const handleBeforeCloseView = async (
     viewId: string,
-    viewSpec?: RedDokiaViewSchema
+    viewSchema?: RedDokiaViewSchema
   ) => {
-    if (!viewSpec?.dirty) return true;
+    if (!viewSchema?.dirty) return true;
     return new Promise<boolean>((resolve) => {
       setPending({
         viewId,
-        title: viewSpec.title || viewId,
+        title: viewSchema.title || viewId,
         resolve,
       });
     });

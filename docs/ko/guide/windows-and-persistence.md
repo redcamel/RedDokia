@@ -17,7 +17,7 @@
 ```ts
 controller.popoutView('preview');     // 단일 뷰를 OS 새 창으로 분리
 controller.popoutGroup('editor-grp'); // 그룹 전체를 OS 새 창으로 분리
-controller.dockBackPopoutView('preview'); // 본체 그리드로 즉시 복귀
+controller.redockPopoutView('preview'); // 본체 그리드로 즉시 복귀
 ```
 
 - 호스트 스타일시트(및 Strict CSP `styleNonce`)를 자식 창에 자동 동기화합니다.

@@ -1,8 +1,8 @@
 import type { RedDokiaViewSchema } from 'reddokia';
 import TopLeftPanel from './TopLeftPanel.svelte';
 import BottomLeftPanel from './BottomLeftPanel.svelte';
-import TopRightPanel from './TopRightPanel.svelte';
-import BottomRightPanel from './BottomRightPanel.svelte';
+import RightAPanel from './RightAPanel.svelte';
+import RightBPanel from './RightBPanel.svelte';
 
 /**
  * [EN] Register the 4 nested split panels with `id`, `title`, and `component`.
@@ -11,6 +11,6 @@ import BottomRightPanel from './BottomRightPanel.svelte';
 export const viewsSchema: RedDokiaViewSchema[] = [
   { id: 'top-left', title: 'Top-Left (col)', component: TopLeftPanel },
   { id: 'bottom-left', title: 'Bottom-Left (col)', component: BottomLeftPanel },
-  { id: 'top-right', title: 'Left-Right A (row)', component: TopRightPanel },
-  { id: 'bottom-right', title: 'Left-Right B (row)', component: BottomRightPanel },
+  { id: 'right-a', title: 'Left-Right A (row)', component: RightAPanel },
+  { id: 'right-b', title: 'Left-Right B (row)', component: RightBPanel },
 ];

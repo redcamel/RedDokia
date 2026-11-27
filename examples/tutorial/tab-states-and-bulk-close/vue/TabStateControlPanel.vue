@@ -4,9 +4,9 @@ import type { RedDokiaViewRenderProps } from 'reddokia';
 
 const props = defineProps<RedDokiaViewRenderProps>();
 
-const isPinned = computed(() => Boolean(props.viewSpec?.pinned));
-const isDirty = computed(() => Boolean(props.viewSpec?.dirty));
-const badge = computed(() => props.viewSpec?.badge);
+const isPinned = computed(() => Boolean(props.viewSchema?.pinned));
+const isDirty = computed(() => Boolean(props.viewSchema?.dirty));
+const badge = computed(() => props.viewSchema?.badge);
 const targetGroupId = computed(() => props.groupId ?? 'contents');
 
 function toggleDirty() {
@@ -21,7 +21,7 @@ function incrementBadge() {
 
 <template>
   <div style="padding: 20px">
-    <h3>{{ viewSpec?.title ?? viewId }}</h3>
+    <h3>{{ viewSchema?.title ?? viewId }}</h3>
     <ul>
       <li>
         <code>pinned: {{ String(isPinned) }}</code> — Anchors the tab on the left of the tab bar

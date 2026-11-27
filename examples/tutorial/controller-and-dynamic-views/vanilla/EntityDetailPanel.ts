@@ -31,12 +31,12 @@ const EntityDetailPanel: RedDokiaViewMountHandler = (container, initialProps) =>
 
   const syncDom = (props: RedDokiaViewRenderProps) => {
     currentProps = props;
-    titleEl.textContent = props.viewSpec?.title ?? props.viewId;
+    titleEl.textContent = props.viewSchema?.title ?? props.viewId;
     idEl.textContent = props.viewId;
     nameEl.textContent = String(props.params?.entityName ?? 'UnknownEntity');
     hpEl.textContent = String(props.params?.hp ?? 100);
     paramsEl.textContent = JSON.stringify(props.params ?? {}, null, 2);
-    dirtyBtn.textContent = `Dirty: ${props.viewSpec?.dirty ? 'ON' : 'OFF'}`;
+    dirtyBtn.textContent = `Dirty: ${props.viewSchema?.dirty ? 'ON' : 'OFF'}`;
   };
 
   syncDom(initialProps);
@@ -44,7 +44,7 @@ const EntityDetailPanel: RedDokiaViewMountHandler = (container, initialProps) =>
   dirtyBtn.addEventListener('click', () => {
     currentProps.controller.setViewDirty(
       currentProps.viewId,
-      !currentProps.viewSpec?.dirty
+      !currentProps.viewSchema?.dirty
     );
   });
 

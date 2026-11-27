@@ -6,7 +6,7 @@
 
 ## 1. Declarative Zone Layout Shorthand
 
-Use `RedDokiaZoneLayoutShorthand` to declare IDE-style **left, contents, right, bottom, topBar, and statusBar** regions concisely.
+Use `RedDokiaZoneLayoutSchema` to declare IDE-style **left, contents, right, bottom, topBar, and statusBar** regions concisely.
 
 ```ts
 import type { RedDokiaLayoutSchema } from 'reddokia';
@@ -36,7 +36,7 @@ export const layoutSchema: RedDokiaLayoutSchema = {
 
 ---
 
-## 2. Size Constraints (`NodeConstraints`)
+## 2. Size Constraints (`RedDokiaNodeConstraints`)
 
 Attach `constraints` to any group or split node so the 120fps TypedArray geometry solver enforces min/max/fixed bounds automatically.
 

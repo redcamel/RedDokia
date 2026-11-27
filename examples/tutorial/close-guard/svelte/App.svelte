@@ -18,13 +18,13 @@
 
   async function handleBeforeClose(
     viewId: string,
-    viewSpec?: RedDokiaViewSchema
+    viewSchema?: RedDokiaViewSchema
   ) {
-    if (!viewSpec?.dirty) return true;
+    if (!viewSchema?.dirty) return true;
     return new Promise<boolean>((resolve) => {
       pending = {
         viewId,
-        title: viewSpec.title || viewId,
+        title: viewSchema.title || viewId,
         resolve,
       };
     });

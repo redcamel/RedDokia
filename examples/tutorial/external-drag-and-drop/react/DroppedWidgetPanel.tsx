@@ -6,13 +6,13 @@ import type { RedDokiaViewRenderProps } from 'reddokia';
  */
 export default function DroppedWidgetPanel({
   viewId,
-  viewSpec,
+  viewSchema,
   params,
 }: RedDokiaViewRenderProps) {
   return (
     <div style={{ padding: 20 }}>
       <h3>
-        {viewSpec?.title ?? viewId} (<code>{viewId}</code>)
+        {viewSchema?.title ?? viewId} (<code>{viewId}</code>)
       </h3>
       <ul>
         <li>

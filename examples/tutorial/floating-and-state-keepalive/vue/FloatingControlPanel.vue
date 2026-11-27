@@ -13,7 +13,7 @@ const floatingGroups = computed(() => props.layoutState.floatingGroups ?? []);
       <button
         type="button"
         @click="
-          controller.floatView('stateful-canvas', {
+          controller.floatView('stateful-counter', {
             left: 60,
             top: 48,
             width: 360,
@@ -21,7 +21,7 @@ const floatingGroups = computed(() => props.layoutState.floatingGroups ?? []);
           })
         "
       >
-        floatView('stateful-canvas')
+        floatView('stateful-counter')
       </button>
       <button
         type="button"

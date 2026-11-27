@@ -1,9 +1,9 @@
 import type {
-  LayoutNode,
-  Rect,
+  RedDokiaLayoutNode,
+  RedDokiaRect,
   RedDokiaViewSchema,
-  SashGeometry,
-  SplitNode
+  RedDokiaSashGeometry,
+  RedDokiaSplitNode
 } from './types';
 import {
   getEffectiveMaxSize,
@@ -30,7 +30,7 @@ export interface PreparedSashAxisSession {
    * Mutable split node being resized in the working tree.
    * @ko 작업 트리 내에서 크기가 조정되는 대상 분할 노드.
    */
-  targetSplit: SplitNode;
+  targetSplit: RedDokiaSplitNode;
   /**
    * Base index offset into the module's static TypedArray scratch buffers (`0` or `32`).
    * @ko 정적 TypedArray 스크래치 버퍼 내 기준 인덱스 오프셋 (`0` 또는 `32`).
@@ -83,7 +83,7 @@ export interface PreparedSashAxisSession {
   canSnapAfter: boolean;
 }
 
-function findSplitById(node: LayoutNode, splitId: string): SplitNode | null {
+function findSplitById(node: RedDokiaLayoutNode, splitId: string): RedDokiaSplitNode | null {
   if (node.type === 'split') {
     if (node.id === splitId) return node;
     for (let i = 0; i < node.children.length; i++) {
@@ -117,9 +117,9 @@ function findSplitById(node: LayoutNode, splitId: string): SplitNode | null {
  * @ko @returns 준비된 축 드래그 세션 핸들, 또는 대상 분할 노드나 인접 자식을 찾을 수 없으면 `null`.
  */
 export function prepareSashAxisSession(
-  workingTree: SplitNode,
-  sash: SashGeometry,
-  nodeRects: Record<string, Rect>,
+  workingTree: RedDokiaSplitNode,
+  sash: RedDokiaSashGeometry,
+  nodeRects: Record<string, RedDokiaRect>,
   axisSlot: 0 | 1 = 0,
   viewsMap?: Record<string, RedDokiaViewSchema>
 ): PreparedSashAxisSession | null {

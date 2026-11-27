@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { RedDokiaStore } from '../RedDokiaStore';
-import type { GroupNode, LayoutNode, RedDokiaViewSchema } from '../types';
+import type { RedDokiaGroupNode, RedDokiaLayoutNode, RedDokiaViewSchema } from '../types';
 
-function findGroupWithView(node: LayoutNode, viewId: string): GroupNode | null {
+function findGroupWithView(node: RedDokiaLayoutNode, viewId: string): RedDokiaGroupNode | null {
   if (node.type === 'group') {
     return node.views.includes(viewId) ? node : null;
   }
@@ -115,7 +115,7 @@ describe('Production edge-case hardening (SPEC_175)', () => {
     expect(store.layoutState.activeGroupId).toBe('group-right-top');
 
     // Dock back to main window without explicit targetGroupId -> must return to contents, not EdgeBar
-    store.recallPopoutView('editor');
+    store.redockPopoutGroup('editor');
     const afterPopout = store.layoutState;
     expect(afterPopout.activeGroupId).not.toBe('group-right-top');
     const popoutHost = findGroupWithView(afterPopout.rootGrid, 'editor');

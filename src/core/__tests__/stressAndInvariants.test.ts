@@ -11,15 +11,15 @@ import {
   toggleNodeCollapseInTree
 } from '../treeOps';
 import type {
-  DockZone,
-  GroupNode,
-  LayoutNode,
+  RedDokiaDockZone,
+  RedDokiaGroupNode,
+  RedDokiaLayoutNode,
   RedDokiaLayoutNodeSchema,
   RedDokiaLayoutSchema,
-  SplitNode
+  RedDokiaSplitNode
 } from '../types';
 
-function collectAllGroups(node: LayoutNode, out: GroupNode[] = []): GroupNode[] {
+function collectAllGroups(node: RedDokiaLayoutNode, out: RedDokiaGroupNode[] = []): RedDokiaGroupNode[] {
   if (node.type === 'group') {
     out.push(node);
   } else {
@@ -93,7 +93,7 @@ describe('stressAndInvariants', () => {
       'v9',
       'v10'
     ];
-    const createDefault = (): SplitNode =>
+    const createDefault = (): RedDokiaSplitNode =>
       compileLayoutSchema({
         leftTopEdgeBar: { id: 'g-left', children: ['v1', 'v2'] },
         contents: {
@@ -104,8 +104,8 @@ describe('stressAndInvariants', () => {
       });
 
     let tree = createDefault();
-    const zones: DockZone[] = ['center', 'left', 'right', 'top', 'bottom'];
-    const outerZones: Array<Exclude<DockZone, 'center'>> = [
+    const zones: RedDokiaDockZone[] = ['center', 'left', 'right', 'top', 'bottom'];
+    const outerZones: Array<Exclude<RedDokiaDockZone, 'center'>> = [
       'left',
       'right',
       'top',

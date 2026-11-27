@@ -80,7 +80,7 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     ]);
     expect(roleTree.children.length).toBe(2);
     expect(roleTree.children[0].id).toBe('group-left-top');
-    expect(roleTree.children[1].id).toBe('group-editor-1');
+    expect(roleTree.children[1].id).toBe('group-contents-1');
 
     // Compile direct zone layout via compileLayoutSchema
     const compiled = compileLayoutSchema({
@@ -465,7 +465,7 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     expect(storeDefault.isTopBarEnabled()).toBe(false);
     expect(storeDefault.isStatusBarEnabled()).toBe(false);
     expect(storeDefault.getActiveTopBarSpec()).toBeNull();
-    expect(storeDefault.getActiveStatusBarSpec()).toBeNull();
+    expect(storeDefault.getActiveStatusBarSchema()).toBeNull();
 
     const renderTopLeft = () => {};
     const renderTopRight = () => {};
@@ -496,7 +496,7 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
       renderLeft: renderTopLeft,
       renderRight: renderTopRight,
     });
-    expect(storeWithBars.getActiveStatusBarSpec()).toEqual({
+    expect(storeWithBars.getActiveStatusBarSchema()).toEqual({
       renderLeft: renderStatusLeft,
       renderRight: renderStatusRight,
     });

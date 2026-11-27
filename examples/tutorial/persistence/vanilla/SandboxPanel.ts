@@ -30,7 +30,7 @@ const SandboxPanel: RedDokiaViewMountHandler = (container, initialProps) => {
 
   const syncDom = (props: RedDokiaViewRenderProps) => {
     currentProps = props;
-    titleEl.textContent = props.viewSpec?.title ?? props.viewId;
+    titleEl.textContent = props.viewSchema?.title ?? props.viewId;
     groupEl.textContent = props.groupId ?? '';
   };
 

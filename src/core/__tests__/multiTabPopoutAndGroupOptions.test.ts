@@ -12,7 +12,7 @@ import {
   parseAndReconcileSnapshot,
 } from '../snapshotSerializer';
 import { hitTestDockTarget } from '../hitTester';
-import { prepareSashAxisSession } from '../sashResizeController';
+import { prepareSashAxisSession } from '../sashResizeSolver';
 import type { RedDokiaLayoutSchema, RedDokiaLayoutState } from '../types';
 
 describe('Phase 9: Headerless Parity, Undo/Redo Group Options, Auto-Scroll, Multi-Tab Popout & Headless Core', () => {

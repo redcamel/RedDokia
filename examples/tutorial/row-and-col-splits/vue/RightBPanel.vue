@@ -1,7 +1,7 @@
 <template>
   <!--
-    [EN] Second pane in the right `type: 'row'` horizontal split (`['bottom-right']`).
-    [KO] 우측 `type: 'row'` 수평 분할의 두 번째 패널(`['bottom-right']`)입니다.
+    [EN] Second pane in the right `type: 'row'` horizontal split (`['right-b']`).
+    [KO] 우측 `type: 'row'` 수평 분할의 두 번째 패널(`['right-b']`)입니다.
   -->
   <div style="padding: 20px">
     <h3>Left-Right B (row)</h3>

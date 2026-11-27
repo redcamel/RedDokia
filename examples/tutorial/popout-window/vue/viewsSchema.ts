@@ -1,7 +1,7 @@
 import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
 import MonitorAPanel from './MonitorAPanel.vue';
 import MonitorBPanel from './MonitorBPanel.vue';
-import PopControlPanel from './PopControlPanel.vue';
+import PopoutControlPanel from './PopoutControlPanel.vue';
 
 /**
  * [EN] View registry mapping the Multi-Monitor OS Browser Window Popout panels in Vue 3.
@@ -10,10 +10,10 @@ import PopControlPanel from './PopControlPanel.vue';
 export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'control',
-    title: 'Pop Control',
+    title: 'Popout Control',
     icon: RedDokiaIcons.ExternalLink,
     closable: false,
-    component: PopControlPanel,
+    component: PopoutControlPanel,
   },
   {
     id: 'monitor-a',

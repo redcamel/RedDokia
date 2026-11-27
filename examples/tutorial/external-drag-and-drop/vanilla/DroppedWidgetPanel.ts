@@ -31,7 +31,7 @@ const DroppedWidgetPanel: RedDokiaViewMountHandler = (
 
   const syncDom = (props: RedDokiaViewRenderProps) => {
     const params = props.params ?? {};
-    titleEl.textContent = props.viewSpec?.title ?? props.viewId;
+    titleEl.textContent = props.viewSchema?.title ?? props.viewId;
     idEl.textContent = props.viewId;
     sourceEl.textContent = String(params.source ?? 'Unknown');
     kindEl.textContent = String(params.kind ?? 'Widget');

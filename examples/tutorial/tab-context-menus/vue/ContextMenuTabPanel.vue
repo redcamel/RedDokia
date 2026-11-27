@@ -4,15 +4,15 @@ import type { RedDokiaViewRenderProps } from 'reddokia';
 
 const props = defineProps<RedDokiaViewRenderProps>();
 
-const title = computed(() => props.viewSpec?.title ?? props.viewId);
+const title = computed(() => props.viewSchema?.title ?? props.viewId);
 const menuPattern = computed(
   () =>
-    (props.viewSpec?.params?.menuPattern as string) ||
+    (props.viewSchema?.params?.menuPattern as string) ||
     'Global tabContextMenu'
 );
 const lastAction = computed(
   () =>
-    (props.viewSpec?.params?.lastAction as string) ||
+    (props.viewSchema?.params?.lastAction as string) ||
     'Right-click a tab header above to run a custom action'
 );
 </script>

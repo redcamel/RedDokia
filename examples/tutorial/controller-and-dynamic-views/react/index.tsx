@@ -47,7 +47,7 @@ export default function App() {
         <button type="button" onClick={spawnFromToolbar}>
           + Spawn Tab from Toolbar
         </button>
-        <button type="button" onClick={() => dockRef.current?.toggleSidePanel('left')}>
+        <button type="button" onClick={() => dockRef.current?.toggleEdgeBar('left')}>
           Toggle Left
         </button>
         <button type="button" onClick={() => dockRef.current?.setLayout(focusLayoutSchema)}>

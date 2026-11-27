@@ -1200,7 +1200,7 @@ button:disabled,
 }
 
 :where(.rd-view-host, .rd-workbench__view-frame, .rd-empty-contents) li::marker {
-  color: var(--rd-accent-teal, #2dd4bf);
+  color: var(--rd-accent-secondary, #2dd4bf);
 }
 
 :where(.pg-stage-viewport, .rd-view-host, .rd-workbench__view-frame) code {

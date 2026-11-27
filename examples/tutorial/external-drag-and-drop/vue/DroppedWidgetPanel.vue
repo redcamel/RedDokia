@@ -7,7 +7,7 @@ defineProps<RedDokiaViewRenderProps>();
 <template>
   <div style="padding: 20px">
     <h3>
-      {{ viewSpec?.title ?? viewId }} (<code>{{ viewId }}</code>)
+      {{ viewSchema?.title ?? viewId }} (<code>{{ viewId }}</code>)
     </h3>
     <ul>
       <li>

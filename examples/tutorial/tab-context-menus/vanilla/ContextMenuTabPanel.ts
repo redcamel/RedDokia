@@ -29,13 +29,13 @@ const ContextMenuTabPanel: RedDokiaViewMountHandler = (container, initialProps) 
   const lastActionEl = container.querySelector('[data-last-action]')!;
 
   const syncDOM = (props: RedDokiaViewRenderProps) => {
-    titleEl.textContent = props.viewSpec?.title ?? props.viewId;
+    titleEl.textContent = props.viewSchema?.title ?? props.viewId;
     viewIdEl.textContent = props.viewId;
     patternEl.textContent =
-      (props.viewSpec?.params?.menuPattern as string) ||
+      (props.viewSchema?.params?.menuPattern as string) ||
       'Global tabContextMenu';
     lastActionEl.textContent =
-      (props.viewSpec?.params?.lastAction as string) ||
+      (props.viewSchema?.params?.lastAction as string) ||
       'Right-click a tab header above to run a custom action';
   };
 

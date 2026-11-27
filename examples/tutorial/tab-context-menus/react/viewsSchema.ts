@@ -29,8 +29,8 @@ export const viewsSchema: RedDokiaViewSchema[] = [
     icon: RedDokiaIcons.Shield,
     tabContextMenu: {
       mode: 'replace',
-      items: ({ viewId, viewSpec, controller }) => {
-        const isHighlighted = viewSpec?.icon === RedDokiaIcons.Sparkles;
+      items: ({ viewId, viewSchema, controller }) => {
+        const isHighlighted = viewSchema?.icon === RedDokiaIcons.Sparkles;
         return [
           {
             id: 'run-per-view-action',
@@ -39,7 +39,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
             action: () =>
               controller.updateView(viewId, {
                 params: {
-                  ...viewSpec?.params,
+                  ...viewSchema?.params,
                   lastAction: 'Ran Per-View Action (replace mode)',
                 },
               }),
@@ -52,7 +52,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
               controller.updateView(viewId, {
                 icon: isHighlighted ? RedDokiaIcons.Shield : RedDokiaIcons.Sparkles,
                 params: {
-                  ...viewSpec?.params,
+                  ...viewSchema?.params,
                   lastAction: isHighlighted
                     ? 'Restored default tab icon'
                     : 'Highlighted tab icon (Sparkles)',
@@ -69,7 +69,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
               controller.updateView(viewId, {
                 icon: RedDokiaIcons.Shield,
                 params: {
-                  ...viewSpec?.params,
+                  ...viewSchema?.params,
                   lastAction: 'Reset Per-View Menu icon',
                 },
               }),

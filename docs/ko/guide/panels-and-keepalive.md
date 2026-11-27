@@ -23,7 +23,7 @@ RedDokia는 각 뷰마다 영구적인 호스트 DOM 엘리먼트(`hostEl`)를 �
 | 속성 | 설명 |
 | :--- | :--- |
 | `viewId` | 현재 뷰 인스턴스의 고유 ID |
-| `viewSpec` | 런타임 패치가 병합된 최신 `RedDokiaViewSchema` |
+| `viewSchema` | 런타임 패치가 병합된 최신 `RedDokiaViewSchema` |
 | `params` | 동적 탭 생성 시 주입된 커스텀 파라미터 객체 |
 | `width` / `height` | 현재 컨텐츠 영역의 실시간 픽셀 크기 |
 | `isActive` / `visible` | 현재 화면에 활성 표시 중인지 여부 |

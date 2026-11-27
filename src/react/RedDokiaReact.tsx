@@ -233,12 +233,12 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
             ),
           hasRenderStatusBarLeft: () =>
             isReactSlotCallback(
-              engineRef.current?.getActiveStatusBarSpec()?.renderLeft ??
+              engineRef.current?.getActiveStatusBarSchema()?.renderLeft ??
                 extractStatusBarRenderLeft(latestPropsRef.current.layout)
             ),
           hasRenderStatusBarRight: () =>
             isReactSlotCallback(
-              engineRef.current?.getActiveStatusBarSpec()?.renderRight ??
+              engineRef.current?.getActiveStatusBarSchema()?.renderRight ??
                 extractStatusBarRenderRight(latestPropsRef.current.layout)
             ),
           hasRenderEmptyContents: () =>
@@ -320,7 +320,7 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
       const mountedViews = engine.getMountedViewEntries();
       for (let i = 0; i < mountedViews.length; i++) {
         const { viewId, hostEl, renderProps } = mountedViews[i];
-        const spec = renderProps.viewSpec;
+        const spec = renderProps.viewSchema;
         const ViewComponent = spec?.component;
         const isMountComponent = Boolean(
           typeof ViewComponent === 'function' &&
@@ -390,7 +390,7 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
 
       // 3. Custom StatusBar Left & Right (`statusBar.renderLeft`, `statusBar.renderRight`)
       const statusLeftRender =
-        engine.getActiveStatusBarSpec()?.renderLeft;
+        engine.getActiveStatusBarSchema()?.renderLeft;
       if (isReactSlotCallback(statusLeftRender)) {
         const StatusLeftComp =
           statusLeftRender as React.ComponentType<RedDokiaSlotRenderProps>;
@@ -410,7 +410,7 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
       }
 
       const statusRightRender =
-        engine.getActiveStatusBarSpec()?.renderRight;
+        engine.getActiveStatusBarSchema()?.renderRight;
       if (isReactSlotCallback(statusRightRender)) {
         const StatusRightComp =
           statusRightRender as React.ComponentType<RedDokiaSlotRenderProps>;
@@ -506,7 +506,7 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
           const vRect = geometry.viewRects[viewId];
           const renderProps: RedDokiaViewRenderProps = {
             viewId,
-            viewSpec: spec,
+            viewSchema: spec,
             params: (spec.params || {}) as Record<string, any>,
             groupId: grp.id,
             isActive,

@@ -2,7 +2,7 @@ import {
   createSvgIconElement,
   isValidViewIconValue,
 } from '../icons/svgRegistry';
-import type { RedDokiaDomSlotLifecycle, RedDokiaTheme } from '../types';
+import type { RedDokiaSlotLifecycle, RedDokiaTheme } from '../types';
 
 /**
  * Optional adapter callback allowing host frameworks (e.g. React) to render custom framework icon nodes into a DOM slot.
@@ -120,22 +120,22 @@ export function applyThemeCssVars(
     id,
     islandGap,
     shellBg,
-    toolbarBg,
-    stripeBg,
+    topBarBg,
+    edgeBarBg,
     groupHeaderBg,
-    editorBg,
+    contentsBg,
     panelBg,
     border,
     accent,
-    accentTeal,
+    accentSecondary,
     textMain,
     textMuted,
     tabActiveBg,
     islandRadius,
     fontSans,
     fontMono,
-    colorWarning,
-    colorDanger,
+    warning,
+    danger,
   } = theme;
   rootEl.setAttribute('data-reddokia-theme', id);
   rootEl.style.setProperty('--rd-island-gap', `${islandGap}px`);
@@ -149,22 +149,22 @@ export function applyThemeCssVars(
   };
 
   setOrRemove('--rd-shell-bg', shellBg);
-  setOrRemove('--rd-toolbar-bg', toolbarBg);
-  setOrRemove('--rd-stripe-bg', stripeBg);
+  setOrRemove('--rd-topbar-bg', topBarBg);
+  setOrRemove('--rd-edgebar-bg', edgeBarBg);
   setOrRemove('--rd-group-header-bg', groupHeaderBg);
-  setOrRemove('--rd-editor-bg', editorBg);
+  setOrRemove('--rd-contents-bg', contentsBg);
   setOrRemove('--rd-panel-bg', panelBg);
   setOrRemove('--rd-border', border);
   setOrRemove('--rd-accent', accent);
-  setOrRemove('--rd-accent-teal', accentTeal);
+  setOrRemove('--rd-accent-secondary', accentSecondary);
   setOrRemove('--rd-text-main', textMain);
   setOrRemove('--rd-text-muted', textMuted);
   setOrRemove('--rd-tab-active-bg', tabActiveBg);
   setOrRemove('--rd-island-radius', islandRadius);
   setOrRemove('--rd-font-sans', fontSans);
   setOrRemove('--rd-font-mono', fontMono);
-  setOrRemove('--rd-color-warning', colorWarning);
-  setOrRemove('--rd-color-danger', colorDanger);
+  setOrRemove('--rd-warning', warning);
+  setOrRemove('--rd-danger', danger);
 
   if (inlineStyle) {
     for (const [k, v] of Object.entries(inlineStyle)) {
@@ -192,7 +192,7 @@ export function invokeDomSlotHandler<TDomArg, TSingleArg = TDomArg>(
   container: HTMLElement,
   domArg: TDomArg,
   singleArg?: TSingleArg
-): void | (() => void) | RedDokiaDomSlotLifecycle<TDomArg> {
+): void | (() => void) | RedDokiaSlotLifecycle<TDomArg> {
   if (typeof fn !== 'function') return undefined;
 
   const fnSrc = Function.prototype.toString.call(fn);

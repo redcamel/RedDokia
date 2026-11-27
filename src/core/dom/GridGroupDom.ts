@@ -4,9 +4,9 @@ import {
 } from '../icons/svgRegistry';
 import { syncTabListScrollIndicators } from '../tabScrollErgonomics';
 import type {
-  GroupGeometry,
+  RedDokiaGroupGeometry,
   RedDokiaGroupActionsRenderProps,
-  SolvedGeometry,
+  RedDokiaSolvedGeometry,
 } from '../types';
 import {
   activateViewInGroupInTree,
@@ -112,7 +112,7 @@ export class GridGroupDom {
   }
 
   public sync(
-    geometry: SolvedGeometry,
+    geometry: RedDokiaSolvedGeometry,
     options: {
       hasCustomRenderEmptyContents: boolean;
       hasCustomRenderGroupActions?: boolean;
@@ -151,7 +151,7 @@ export class GridGroupDom {
 
   #syncSingleGroup(
     groupId: string,
-    gRect: GroupGeometry,
+    gRect: RedDokiaGroupGeometry,
     options: {
       hasCustomRenderEmptyContents: boolean;
       hasCustomRenderGroupActions?: boolean;
@@ -355,14 +355,14 @@ export class GridGroupDom {
 
     for (let idx = 0; idx < headerViews.length; idx++) {
       const vid = headerViews[idx];
-      const viewSpec = viewsMap.get(vid);
-      if (!viewSpec) continue;
+      const viewSchema = viewsMap.get(vid);
+      if (!viewSchema) continue;
       activeTabIdsInGroup.add(vid);
       const {
         title: specTitle,
         pinned,
         closable,
-      } = viewSpec;
+      } = viewSchema;
 
       const isActive = activeVid === vid;
       const isClosable =
@@ -516,7 +516,7 @@ export class GridGroupDom {
       tabDiv.setAttribute('data-default-tab', 'true');
       this.#populateDefaultTabContent(
         tabDiv,
-        viewSpec,
+        viewSchema,
         isClosable && !isLocked,
         closeThisTab,
         () => this.#store.controller.togglePinView(vid)
@@ -663,7 +663,7 @@ export class GridGroupDom {
 
   #populateDefaultTabContent(
     tabDiv: HTMLElement,
-    viewSpec: ReturnType<RedDokiaStore['getViewsMap']> extends Map<
+    viewSchema: ReturnType<RedDokiaStore['getViewsMap']> extends Map<
       string,
       infer V
     >
@@ -674,7 +674,7 @@ export class GridGroupDom {
     togglePinThisTab: () => void
   ): void {
     const localeStrings = this.#store.getLocaleStrings();
-    const { icon, title, badge, pinned, dirty } = viewSpec;
+    const { icon, title, badge, pinned, dirty } = viewSchema;
 
     const iconCleanup = renderIconIntoDom(
       tabDiv,
@@ -753,7 +753,7 @@ export class GridGroupDom {
 
   #syncGroupHeaderActions(
     entry: GroupDomEntry,
-    gRect: GroupGeometry,
+    gRect: RedDokiaGroupGeometry,
     isMaximized: boolean,
     isLocked: boolean,
     hasCustomRenderGroupActions: boolean

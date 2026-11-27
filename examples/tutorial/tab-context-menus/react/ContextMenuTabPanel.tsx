@@ -6,14 +6,14 @@ import type { RedDokiaViewRenderProps } from 'reddokia';
  */
 export default function ContextMenuTabPanel({
   viewId,
-  viewSpec,
+  viewSchema,
 }: RedDokiaViewRenderProps) {
-  const title = viewSpec?.title ?? viewId;
+  const title = viewSchema?.title ?? viewId;
   const menuPattern =
-    (viewSpec?.params?.menuPattern as string) ||
+    (viewSchema?.params?.menuPattern as string) ||
     'Global tabContextMenu';
   const lastAction =
-    (viewSpec?.params?.lastAction as string) ||
+    (viewSchema?.params?.lastAction as string) ||
     'Right-click a tab header above to run a custom action';
 
   return (

@@ -27,7 +27,7 @@ function toggleHeader() {
       </button>
       <button
         type="button"
-        @click="controller.toggleGroupLock('kiosk-preview')"
+        @click="controller.toggleLockGroup('kiosk-preview')"
       >
         Toggle Right Lock
       </button>

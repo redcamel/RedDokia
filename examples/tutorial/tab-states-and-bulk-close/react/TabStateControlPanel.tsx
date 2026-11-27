@@ -7,17 +7,17 @@ import type { RedDokiaViewRenderProps } from 'reddokia';
 export default function TabStateControlPanel({
   viewId,
   groupId,
-  viewSpec,
+  viewSchema,
   controller,
 }: RedDokiaViewRenderProps) {
-  const isPinned = Boolean(viewSpec?.pinned);
-  const isDirty = Boolean(viewSpec?.dirty);
-  const badge = viewSpec?.badge;
+  const isPinned = Boolean(viewSchema?.pinned);
+  const isDirty = Boolean(viewSchema?.dirty);
+  const badge = viewSchema?.badge;
   const targetGroupId = groupId ?? 'contents';
 
   return (
     <div style={{ padding: 20 }}>
-      <h3>{viewSpec?.title ?? viewId}</h3>
+      <h3>{viewSchema?.title ?? viewId}</h3>
       <ul>
         <li>
           <code>pinned: {String(isPinned)}</code> — Anchors the tab on the left of the tab bar

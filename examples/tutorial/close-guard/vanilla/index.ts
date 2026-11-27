@@ -16,15 +16,15 @@ export const dock = new RedDokia(container, {
   layout: layoutSchema,
   // [EN] Intercept tab closure with an async Promise<boolean> confirmation modal
   // [KO] 탭이 닫히기 직전 비동기 Promise<boolean> 모달을 띄워 닫기 여부를 결정
-  onBeforeCloseView: async (viewId, viewSpec) => {
-    if (!viewSpec?.dirty) return true;
+  onBeforeCloseView: async (viewId, viewSchema) => {
+    if (!viewSchema?.dirty) return true;
     return new Promise<boolean>((resolve) => {
       const modal = document.createElement('div');
       modal.style.cssText =
         'position:absolute;inset:0;z-index:999;background:var(--rd-backdrop-bg,rgba(10,14,24,0.58));display:flex;align-items:center;justify-content:center;';
       modal.innerHTML = `
         <div style="max-width:400px;padding:20px;border-radius:10px;background:var(--rd-panel-bg);border:1px solid var(--rd-border);color:var(--rd-text-main);display:flex;flex-direction:column;gap:14px;">
-          <strong>Unsaved Changes in "${viewSpec.title || viewId}"</strong>
+          <strong>Unsaved Changes in "${viewSchema.title || viewId}"</strong>
           <p style="margin:0;color:var(--rd-text-muted);font-size:14px;">This tab has unsaved edits (<code>dirty: true</code>). Discard changes and close?</p>
           <div style="display:flex;justify-content:flex-end;gap:10px;">
             <button type="button" data-cancel>Cancel (Keep Open)</button>

@@ -11,14 +11,14 @@
     <button
       type="button"
       onclick={() =>
-        controller.floatView('stateful-canvas', {
+        controller.floatView('stateful-counter', {
           left: 60,
           top: 48,
           width: 360,
           height: 250,
         })}
     >
-      floatView('stateful-canvas')
+      floatView('stateful-counter')
     </button>
     <button
       type="button"

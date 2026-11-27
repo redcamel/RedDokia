@@ -23,7 +23,7 @@ Every view (React/Vue/Svelte component or Vanilla `(container, ctx) => ...` moun
 | Property | Description |
 | :--- | :--- |
 | `viewId` | Unique ID of the view instance |
-| `viewSpec` | Resolved `RedDokiaViewSchema` merged with runtime patches |
+| `viewSchema` | Resolved `RedDokiaViewSchema` merged with runtime patches |
 | `params` | Custom typed parameters passed when opening dynamic views |
 | `width` / `height` | Live viewport dimensions in pixels |
 | `isActive` / `visible` | Whether the view is currently foregrounded/visible |

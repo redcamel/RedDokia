@@ -1,5 +1,5 @@
 import { createSvgIconElement } from '../icons/svgRegistry';
-import type { SolvedGeometry } from '../types';
+import type { RedDokiaSolvedGeometry } from '../types';
 import type { RedDokiaStore } from '../RedDokiaStore';
 import type { ActiveDragSessionState } from '../interactions/DockDragManager';
 
@@ -30,14 +30,14 @@ export class DockOverlaysDom {
   }
 
   public sync(
-    geometry: SolvedGeometry,
+    geometry: RedDokiaSolvedGeometry,
     dragSession: ActiveDragSessionState | null
   ): void {
     this.#syncDragOverlays(geometry, dragSession);
   }
 
   #syncDragOverlays(
-    geometry: SolvedGeometry,
+    geometry: RedDokiaSolvedGeometry,
     dragSession: ActiveDragSessionState | null
   ): void {
     const hit = dragSession?.hitTarget;
@@ -72,7 +72,7 @@ export class DockOverlaysDom {
         kind === 'tear-off-float' || isSelfCenterNoOp ? 'dashed' : 'solid';
       this.#previewEl.style.borderColor =
         kind === 'root-zone'
-          ? 'var(--rd-accent-teal)'
+          ? 'var(--rd-accent-secondary)'
           : 'var(--rd-accent)';
       this.#previewEl.setAttribute(
         'data-preview-mode',

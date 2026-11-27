@@ -1,15 +1,15 @@
 <script lang="ts">
   import type { RedDokiaViewRenderProps } from 'reddokia';
 
-  let { viewId, viewSpec }: RedDokiaViewRenderProps = $props();
+  let { viewId, viewSchema }: RedDokiaViewRenderProps = $props();
 
-  const title = $derived(viewSpec?.title ?? viewId);
+  const title = $derived(viewSchema?.title ?? viewId);
   const menuPattern = $derived(
-    (viewSpec?.params?.menuPattern as string) ||
+    (viewSchema?.params?.menuPattern as string) ||
       'Global tabContextMenu'
   );
   const lastAction = $derived(
-    (viewSpec?.params?.lastAction as string) ||
+    (viewSchema?.params?.lastAction as string) ||
       'Right-click a tab header above to run a custom action'
   );
 </script>

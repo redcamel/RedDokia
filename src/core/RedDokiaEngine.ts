@@ -419,8 +419,8 @@ export class RedDokia implements RedDokiaInstance {
   }
 
   /** @internal */
-  public getActiveStatusBarSpec(): RedDokiaStatusBarSchema | null {
-    return this.#store.getActiveStatusBarSpec();
+  public getActiveStatusBarSchema(): RedDokiaStatusBarSchema | null {
+    return this.#store.getActiveStatusBarSchema();
   }
 
   /** @internal */
@@ -599,7 +599,7 @@ export class RedDokia implements RedDokiaInstance {
       );
       const renderProps: RedDokiaViewRenderProps = {
         viewId: vid,
-        viewSpec: spec,
+        viewSchema: spec,
         params: (spec?.params || {}) as Record<string, any>,
         groupId: popWin ? 'popout' : vRect?.groupId || null,
         isActive: isVisible,

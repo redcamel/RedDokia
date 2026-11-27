@@ -6,14 +6,14 @@ import type { RedDokiaViewRenderProps } from 'reddokia';
  */
 export default function CloseGuardPanel({
   viewId,
-  viewSpec,
+  viewSchema,
   controller,
 }: RedDokiaViewRenderProps) {
-  const isDirty = Boolean(viewSpec?.dirty);
+  const isDirty = Boolean(viewSchema?.dirty);
 
   return (
     <div style={{ padding: 20 }}>
-      <h3>{viewSpec?.title ?? viewId}</h3>
+      <h3>{viewSchema?.title ?? viewId}</h3>
       <ul>
         <li>
           <code>dirty: {String(isDirty)}</code> —{' '}

@@ -1,12 +1,12 @@
 <script lang="ts">
   import type { RedDokiaViewRenderProps } from 'reddokia';
 
-  let { viewId, viewSpec, params }: RedDokiaViewRenderProps = $props();
+  let { viewId, viewSchema, params }: RedDokiaViewRenderProps = $props();
 </script>
 
 <div style="padding: 20px">
   <h3>
-    {viewSpec?.title ?? viewId} (<code>{viewId}</code>)
+    {viewSchema?.title ?? viewId} (<code>{viewId}</code>)
   </h3>
   <ul>
     <li>

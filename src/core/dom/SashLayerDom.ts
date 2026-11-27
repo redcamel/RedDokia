@@ -1,6 +1,6 @@
 import type {
-  SashGeometry,
-  SolvedGeometry,
+  RedDokiaSashGeometry,
+  RedDokiaSolvedGeometry,
 } from '../types';
 import type { RedDokiaStore } from '../RedDokiaStore';
 import type { SashResizeManager } from '../interactions/SashResizeManager';
@@ -16,9 +16,9 @@ export class SashLayerDom {
   #sashManager: SashResizeManager;
 
   #sashElements: Map<string, HTMLDivElement> = new Map();
-  #latestSashes: Map<string, SashGeometry> = new Map();
+  #latestSashes: Map<string, RedDokiaSashGeometry> = new Map();
   #activeSashIds: Set<string> = new Set();
-  #latestGeometry: SolvedGeometry | null = null;
+  #latestGeometry: RedDokiaSolvedGeometry | null = null;
 
   constructor(
     store: RedDokiaStore,
@@ -41,7 +41,7 @@ export class SashLayerDom {
     window.addEventListener('pointercancel', clear);
   }
 
-  public sync(geometry: SolvedGeometry): void {
+  public sync(geometry: RedDokiaSolvedGeometry): void {
     this.#latestGeometry = geometry;
     const { sashResizeTooltip } = this.#store.getLocaleStrings();
     const { sashes } = geometry;

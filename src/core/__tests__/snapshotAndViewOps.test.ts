@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   compileLayoutSchema,
-  openViewInDocumentGroupInTree
+  openViewInContentsGroupInTree
 } from '../treeOps';
 import {
   createSerializedSnapshotJson,
@@ -17,7 +17,7 @@ const TEST_SCHEMA: RedDokiaLayoutSchema = {
     activeViewId: 'explorer'
   },
   contents: {
-    id: 'group-editor-1',
+    id: 'group-contents-1',
     size: 600,
     children: ['main.ts', 'preview-1.ts'],
     activeViewId: 'preview-1.ts'
@@ -35,11 +35,11 @@ describe('& Phase-2 Features', () => {
     const root = compileLayoutSchema(TEST_SCHEMA);
     const previewSet = new Set<string>(['preview-1.ts']);
 
-    const res = openViewInDocumentGroupInTree(
+    const res = openViewInContentsGroupInTree(
       root,
       'preview-2.ts',
       undefined,
-      'group-editor-1',
+      'group-contents-1',
       previewSet
     );
 
@@ -57,7 +57,7 @@ describe('& Phase-2 Features', () => {
     const state: RedDokiaLayoutState = {
       themeId: 'dark',
       edgeBars: { left: true, right: true },
-      activeGroupId: 'group-editor-1',
+      activeGroupId: 'group-contents-1',
       maximizedGroupId: null,
       rootGrid: root,
       runtimeViews: {
@@ -75,7 +75,7 @@ describe('& Phase-2 Features', () => {
       },
       fallbackTreeFactory: () => root,
       defaultThemeId: 'dark',
-      defaultActiveGroupId: 'group-editor-1'
+      defaultActiveGroupId: 'group-contents-1'
     });
 
     expect(restored).not.toBeNull();

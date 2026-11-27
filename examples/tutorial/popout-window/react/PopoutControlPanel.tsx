@@ -1,17 +1,17 @@
 import type { RedDokiaViewRenderProps } from 'reddokia';
 
 /**
- * [EN] Control deck panel ('control') demonstrating OS window popout and dock-back APIs (`popoutView`, `popoutGroup`, `dockBackPopoutView`).
- * [KO] OS 브라우저 창 팝아웃(`popoutView`, `popoutGroup`) 및 본체 재도킹(`dockBackPopoutView`) API를 시연하는 컨트롤 패널입니다.
+ * [EN] Control deck panel ('control') demonstrating OS window popout and dock-back APIs (`popoutView`, `popoutGroup`, `redockPopoutView`).
+ * [KO] OS 브라우저 창 팝아웃(`popoutView`, `popoutGroup`) 및 본체 재도킹(`redockPopoutView`) API를 시연하는 컨트롤 패널입니다.
  */
-export default function PopControlPanel({
+export default function PopoutControlPanel({
   controller,
 }: RedDokiaViewRenderProps) {
   const popoutIds = controller.getPopoutViewIds();
 
   return (
     <div style={{ padding: 20 }}>
-      <h3>Pop Control</h3>
+      <h3>Popout Control</h3>
       <ul>
         <li>
           Detach tabs or groups into native OS browser windows via{' '}
@@ -41,9 +41,9 @@ export default function PopControlPanel({
         </button>
         <button
           type="button"
-          onClick={() => controller.dockBackPopoutView('monitor-a')}
+          onClick={() => controller.redockPopoutView('monitor-a')}
         >
-          dockBackPopoutView(&apos;monitor-a&apos;)
+          redockPopoutView(&apos;monitor-a&apos;)
         </button>
       </div>
     </div>

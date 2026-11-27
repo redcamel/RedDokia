@@ -6,7 +6,7 @@ defineProps<RedDokiaViewRenderProps>();
 
 <template>
   <div style="padding: 20px">
-    <h3>{{ viewSpec?.title ?? viewId }} (<code>{{ groupId }}</code>)</h3>
+    <h3>{{ viewSchema?.title ?? viewId }} (<code>{{ groupId }}</code>)</h3>
     <ul>
       <li>
         Drag this tab, resize splitters, or click below to record a layout

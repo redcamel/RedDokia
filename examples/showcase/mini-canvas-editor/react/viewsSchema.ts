@@ -47,7 +47,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   },
   {
     id: 'data-monitor',
-    title: 'Live Data',
+    title: 'Data Monitor',
     icon: RedDokiaIcons.FileCode,
     closable: false,
     component: DataMonitorPanel,

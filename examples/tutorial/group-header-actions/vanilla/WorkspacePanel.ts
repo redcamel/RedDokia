@@ -11,7 +11,7 @@ const WorkspacePanel: RedDokiaViewMountHandler = (container, initialCtx) => {
   container.appendChild(wrap);
 
   const sync = (ctx: typeof initialCtx) => {
-    titleEl.textContent = ctx.viewSpec?.title || ctx.viewId;
+    titleEl.textContent = ctx.viewSchema?.title || ctx.viewId;
     descEl.textContent = `Use the custom + and ◫ buttons in the group header bar (groupId: ${ctx.groupId}) injected via renderGroupActions.`;
   };
   sync(initialCtx);

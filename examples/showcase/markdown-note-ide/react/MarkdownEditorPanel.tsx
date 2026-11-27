@@ -52,7 +52,7 @@ function loadMarkedOnDemand(): Promise<MarkedModule['marked']> {
  */
 export default function MarkdownEditorPanel({
   viewId,
-  viewSpec,
+  viewSchema,
   params,
   isActive,
   controller,
@@ -92,14 +92,14 @@ export default function MarkdownEditorPanel({
         return;
       }
       controller.setViewDirty(viewId, isNoteDirty(noteId));
-      if (viewSpec?.title !== current.title) {
+      if (viewSchema?.title !== current.title) {
         controller.updateView(viewId, { title: current.title });
       }
       setTick((t) => t + 1);
     };
     sync();
     return subscribeNotes(sync);
-  }, [controller, noteId, viewId, viewSpec?.title]);
+  }, [controller, noteId, viewId, viewSchema?.title]);
 
   const note = getNoteById(noteId);
   const previewHtml = useMemo(() => {

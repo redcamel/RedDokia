@@ -141,13 +141,13 @@ export function createStandardStepStageHost(
 
     const handleBeforeCloseView = async (
       viewId: string,
-      viewSpec?: RedDokiaViewSchema
+      viewSchema?: RedDokiaViewSchema
     ) => {
-      if (!viewSpec?.dirty) return true;
+      if (!viewSchema?.dirty) return true;
       return new Promise<boolean>((resolve) => {
         setPendingClose({
           viewId,
-          title: viewSpec.title || viewId,
+          title: viewSchema.title || viewId,
           resolve,
         });
       });
@@ -168,20 +168,20 @@ export function createStandardStepStageHost(
         return {
           tabContextMenu: ({
             viewId,
-            viewSpec,
+            viewSchema,
             controller,
           }: {
             viewId: string;
-            viewSpec?: RedDokiaViewSchema;
+            viewSchema?: RedDokiaViewSchema;
             controller: RedDokiaController;
           }) => {
-            const currentTitle = viewSpec?.title || viewId;
+            const currentTitle = viewSchema?.title || viewId;
             const baseTitle =
-              (viewSpec?.params?.baseTitle as string) || currentTitle;
+              (viewSchema?.params?.baseTitle as string) || currentTitle;
             const baseIcon =
-              (viewSpec?.params?.baseIcon as string) || RedDokiaIcons.Activity;
+              (viewSchema?.params?.baseIcon as string) || RedDokiaIcons.Activity;
             const isVerified = currentTitle.startsWith('[VERIFIED] ');
-            const isHighlighted = viewSpec?.icon === RedDokiaIcons.Sparkles;
+            const isHighlighted = viewSchema?.icon === RedDokiaIcons.Sparkles;
             const isModified = isVerified || isHighlighted;
 
             return [
@@ -199,7 +199,7 @@ export function createStandardStepStageHost(
                   controller.updateView(viewId, {
                     title: nextTitle,
                     params: {
-                      ...viewSpec?.params,
+                      ...viewSchema?.params,
                       lastAction: isVerified
                         ? 'Removed [VERIFIED] tag'
                         : 'Added [VERIFIED] tag',
@@ -217,7 +217,7 @@ export function createStandardStepStageHost(
                   controller.updateView(viewId, {
                     icon: isHighlighted ? baseIcon : RedDokiaIcons.Sparkles,
                     params: {
-                      ...viewSpec?.params,
+                      ...viewSchema?.params,
                       lastAction: isHighlighted
                         ? 'Restored default tab icon'
                         : 'Highlighted tab icon (Sparkles)',
@@ -235,7 +235,7 @@ export function createStandardStepStageHost(
                     title: baseTitle,
                     icon: baseIcon,
                     params: {
-                      ...viewSpec?.params,
+                      ...viewSchema?.params,
                       lastAction: 'Reset tab title & icon to defaults',
                     },
                   });
@@ -413,16 +413,16 @@ export function createStandardStepStageHost(
       } else if (stepDirName === 'tab-context-menus') {
         extraReactProps.tabContextMenu = ({
           viewId,
-          viewSpec,
+          viewSchema,
           controller,
         }) => {
-          const currentTitle = viewSpec?.title || viewId;
+          const currentTitle = viewSchema?.title || viewId;
           const baseTitle =
-            (viewSpec?.params?.baseTitle as string) || currentTitle;
+            (viewSchema?.params?.baseTitle as string) || currentTitle;
           const baseIcon =
-            (viewSpec?.params?.baseIcon as string) || RedDokiaIcons.Activity;
+            (viewSchema?.params?.baseIcon as string) || RedDokiaIcons.Activity;
           const isVerified = currentTitle.startsWith('[VERIFIED] ');
-          const isHighlighted = viewSpec?.icon === RedDokiaIcons.Sparkles;
+          const isHighlighted = viewSchema?.icon === RedDokiaIcons.Sparkles;
           const isModified = isVerified || isHighlighted;
 
           return [
@@ -440,7 +440,7 @@ export function createStandardStepStageHost(
                 controller.updateView(viewId, {
                   title: nextTitle,
                   params: {
-                    ...viewSpec?.params,
+                    ...viewSchema?.params,
                     lastAction: isVerified
                       ? 'Removed [VERIFIED] tag'
                       : 'Added [VERIFIED] tag',
@@ -458,7 +458,7 @@ export function createStandardStepStageHost(
                 controller.updateView(viewId, {
                   icon: isHighlighted ? baseIcon : RedDokiaIcons.Sparkles,
                   params: {
-                    ...viewSpec?.params,
+                    ...viewSchema?.params,
                     lastAction: isHighlighted
                       ? 'Restored default tab icon'
                       : 'Highlighted tab icon (Sparkles)',
@@ -476,7 +476,7 @@ export function createStandardStepStageHost(
                   title: baseTitle,
                   icon: baseIcon,
                   params: {
-                    ...viewSpec?.params,
+                    ...viewSchema?.params,
                     lastAction: 'Reset tab title & icon to defaults',
                   },
                 });
@@ -668,7 +668,7 @@ export function createStandardStepStageHost(
             </button>
             <button
               type="button"
-              onClick={() => controllerRef.current?.toggleSidePanel('left')}
+              onClick={() => controllerRef.current?.toggleEdgeBar('left')}
             >
               Toggle Left
             </button>

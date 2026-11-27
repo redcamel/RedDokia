@@ -13,7 +13,7 @@ import { solveLayoutGeometry } from '../geometrySolver';
 import {
   applySashAxisDelta,
   prepareSashAxisSession
-} from '../sashResizeController';
+} from '../sashResizeSolver';
 import { hitTestDockTarget } from '../hitTester';
 import { resolveRedDokiaLocale } from '../locales';
 import type { RedDokiaViewSchema } from '../types';
@@ -25,7 +25,7 @@ describe('Phase 4 Roadmap Features', () => {
         type: 'row',
         children: [
           {
-            id: 'group-editor-1',
+            id: 'group-contents-1',
             children: ['tab-a', 'tab-b', 'tab-c', 'tab-d'],
             activeViewId: 'tab-c'
           }
@@ -59,7 +59,7 @@ describe('Phase 4 Roadmap Features', () => {
         type: 'row',
         children: [
           {
-            id: 'group-editor-1',
+            id: 'group-contents-1',
             children: ['tab-1', 'tab-2', 'tab-3', 'tab-4-pinned', 'tab-5'],
             activeViewId: 'tab-5'
           }
@@ -69,7 +69,7 @@ describe('Phase 4 Roadmap Features', () => {
       const protectedSet = new Set(['tab-4-pinned']);
       const nextRoot = closeViewsToRightInGroupInTree(
         root,
-        'group-editor-1',
+        'group-contents-1',
         'tab-2',
         undefined,
         protectedSet,
@@ -89,7 +89,7 @@ describe('Phase 4 Roadmap Features', () => {
         type: 'row',
         children: [
           {
-            id: 'group-editor-1',
+            id: 'group-contents-1',
             children: ['saved-1', 'dirty-2', 'saved-3', 'pinned-4'],
             activeViewId: 'saved-3'
           }
@@ -99,7 +99,7 @@ describe('Phase 4 Roadmap Features', () => {
       const keepSet = new Set(['dirty-2', 'pinned-4']);
       const nextRoot = closeSavedViewsInGroupInTree(
         root,
-        'group-editor-1',
+        'group-contents-1',
         undefined,
         keepSet,
         ['saved-3', 'dirty-2']
@@ -118,7 +118,7 @@ describe('Phase 4 Roadmap Features', () => {
         type: 'row',
         children: [
           {
-            id: 'group-editor-1',
+            id: 'group-contents-1',
             children: ['pinned-1', 'doc-2', 'doc-3'],
             activeViewId: 'doc-3'
           }
@@ -128,7 +128,7 @@ describe('Phase 4 Roadmap Features', () => {
       const protectedSet = new Set(['pinned-1']);
       const nextRoot = closeAllViewsInGroupInTree(
         root,
-        'group-editor-1',
+        'group-contents-1',
         undefined,
         protectedSet
       );
@@ -143,7 +143,7 @@ describe('Phase 4 Roadmap Features', () => {
   });
 
   describe('Axis-Aware Per-Panel & Per-View Min/Max Pixel Constraints', () => {
-    it('evaluates axis-specific minWidth/maxWidth and active view minWidth/maxWidth in geometrySolver and sashResizeController', () => {
+    it('evaluates axis-specific minWidth/maxWidth and active view minWidth/maxWidth in geometrySolver and sashResizeSolver', () => {
       const viewsMap: Record<string, RedDokiaViewSchema> = {
         inspector: {
           id: 'inspector',
@@ -170,7 +170,7 @@ describe('Phase 4 Roadmap Features', () => {
             snap: false
           },
           {
-            id: 'group-editor-1',
+            id: 'group-contents-1',
             children: ['editor'],
             size: 500
           }
@@ -196,7 +196,7 @@ describe('Phase 4 Roadmap Features', () => {
       );
 
       expect(solved.groupRects['group-inspector'].width).toBe(380);
-      expect(solved.groupRects['group-editor-1'].width).toBe(820);
+      expect(solved.groupRects['group-contents-1'].width).toBe(820);
 
       const sash = solved.sashes[0];
       const session = prepareSashAxisSession(
@@ -222,7 +222,7 @@ describe('Phase 4 Roadmap Features', () => {
         type: 'row',
         children: [
           {
-            id: 'group-editor-1',
+            id: 'group-contents-1',
             children: ['editor-1']
           }
         ]

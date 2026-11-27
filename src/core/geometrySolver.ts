@@ -1,12 +1,12 @@
 import type {
-  GroupGeometry,
-  LayoutNode,
-  Rect,
+  RedDokiaGroupGeometry,
+  RedDokiaLayoutNode,
+  RedDokiaRect,
   RedDokiaFloatingGroup,
   RedDokiaViewSchema,
-  SashGeometry,
-  SolvedGeometry,
-  ViewGeometry
+  RedDokiaSashGeometry,
+  RedDokiaSolvedGeometry,
+  RedDokiaViewGeometry
 } from './types';
 import {
   getEffectiveMaxSize,
@@ -34,13 +34,13 @@ const _scratchMinSizes = new Float64Array(MAX_TREE_DEPTH * SCRATCH_STRIDE);
 const _scratchMaxSizes = new Float64Array(MAX_TREE_DEPTH * SCRATCH_STRIDE);
 
 /**
- * Creates a reusable `SolvedGeometry` buffer backed by prototype-free dictionary maps.
- * @ko 프로토타입 없는 맵 기반의 재사용 가능한 `SolvedGeometry` 결과 버퍼를 생성합니다.
+ * Creates a reusable `RedDokiaSolvedGeometry` buffer backed by prototype-free dictionary maps.
+ * @ko 프로토타입 없는 맵 기반의 재사용 가능한 `RedDokiaSolvedGeometry` 결과 버퍼를 생성합니다.
  *
  * @returns Empty solved geometry buffer ready for in-place reuse across resize frames.
  * @ko @returns 리사이즈 프레임 간 인플레이스 재사용이 가능한 빈 기하 결과 버퍼.
  */
-export function createSolvedGeometryBuffer(): SolvedGeometry {
+export function createSolvedGeometryBuffer(): RedDokiaSolvedGeometry {
   return {
     nodeRects: Object.create(null),
     groupRects: Object.create(null),
@@ -50,7 +50,7 @@ export function createSolvedGeometryBuffer(): SolvedGeometry {
 }
 
 function setOrMutateRect(
-  map: Record<string, Rect>,
+  map: Record<string, RedDokiaRect>,
   id: string,
   top: number,
   left: number,
@@ -96,16 +96,16 @@ function setOrMutateRect(
  * @ko @returns 계산된 픽셀 기하 좌표 결과 (`targetBuffer` 제공 시 동일 참조 반환).
  */
 export function solveLayoutGeometry(
-  rootNode: LayoutNode | null | undefined,
-  containerRect: Rect,
-  targetBuffer?: SolvedGeometry,
+  rootNode: RedDokiaLayoutNode | null | undefined,
+  containerRect: RedDokiaRect,
+  targetBuffer?: RedDokiaSolvedGeometry,
   maximizedGroupId?: string | null,
   islandGap = 0,
   floatingGroups?: RedDokiaFloatingGroup[],
   viewsMap?: Record<string, RedDokiaViewSchema>
-): SolvedGeometry {
+): RedDokiaSolvedGeometry {
   const reuseInPlace = Boolean(targetBuffer);
-  const out: SolvedGeometry = targetBuffer || {
+  const out: RedDokiaSolvedGeometry = targetBuffer || {
     nodeRects: {},
     groupRects: {},
     viewRects: {},
@@ -120,7 +120,7 @@ export function solveLayoutGeometry(
     height: cHeight
   } = containerRect;
 
-  // Reset view visibility and group/node rects in place (without deleting or reallocating existing GroupGeometry/Rect objects)
+  // Reset view visibility and group/node rects in place (without deleting or reallocating existing RedDokiaGroupGeometry/RedDokiaRect objects)
   // so that pruned groups are marked collapsed=true and zero-sized while active groups preserve their object identity for 120fps GC-free reuse.
   if (reuseInPlace) {
     for (const viewId in viewRects) {
@@ -196,7 +196,7 @@ export function solveLayoutGeometry(
     }
   }
 
-  function hasGroupInTree(node: LayoutNode, targetId: string): boolean {
+  function hasGroupInTree(node: RedDokiaLayoutNode, targetId: string): boolean {
     if (node.type === 'group') {
       return node.id === targetId;
     }
@@ -208,7 +208,7 @@ export function solveLayoutGeometry(
 
   // Fast-path maximized group projection: expand target group to container bounds and suppress grid sashes
   if (maximizedGroupId && rootNode && hasGroupInTree(rootNode, maximizedGroupId)) {
-    function traverseMaximized(node: LayoutNode): void {
+    function traverseMaximized(node: RedDokiaLayoutNode): void {
       if (node.type === 'group') {
         const { id: nodeId, activeViewId, showHeader } = node;
         const isMaxTarget = nodeId === maximizedGroupId;
@@ -292,7 +292,7 @@ export function solveLayoutGeometry(
   }
 
   function traverse(
-    node: LayoutNode | null | undefined,
+    node: RedDokiaLayoutNode | null | undefined,
     top: number,
     left: number,
     width: number,
@@ -337,7 +337,7 @@ export function solveLayoutGeometry(
         existingGroup.collapsed = isCollapsed;
         existingGroup.node = node;
       } else {
-        const gGeom: GroupGeometry = {
+        const gGeom: RedDokiaGroupGeometry = {
           top: gTop,
           left: gLeft,
           width: gWidth,
@@ -369,7 +369,7 @@ export function solveLayoutGeometry(
           existingView.floating = false;
           existingView.zOrder = 0;
         } else {
-          const vGeom: ViewGeometry = {
+          const vGeom: RedDokiaViewGeometry = {
             top: vTop,
             left: vLeft,
             width: vWidth,
@@ -666,7 +666,7 @@ export function solveLayoutGeometry(
             existingSash.rect.width = sWidth;
             existingSash.rect.height = sHeight;
           } else {
-            const newSash: SashGeometry = {
+            const newSash: RedDokiaSashGeometry = {
               id: sashId,
               splitId: node.id,
               orientation: node.orientation,

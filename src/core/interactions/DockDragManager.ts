@@ -12,9 +12,9 @@ import {
 } from '../treeOps';
 import type {
   DockHitTarget,
-  EdgeSlot,
+  RedDokiaEdgeSlot,
   RedDokiaExternalDragOptions,
-  SolvedGeometry,
+  RedDokiaSolvedGeometry,
 } from '../types';
 import {
   findGroupByIdInTree,
@@ -49,7 +49,7 @@ export class DockDragManager {
   #store: RedDokiaStore;
   #getRootElement: () => HTMLElement | null;
   #getGridElement: () => HTMLElement | null;
-  #onDragSessionChange: (geometry?: SolvedGeometry) => void;
+  #onDragSessionChange: (geometry?: RedDokiaSolvedGeometry) => void;
 
   #dragSession: ActiveDragSessionState | null = null;
   #pointerSessionBuffer: ActiveDragSessionState = {
@@ -98,7 +98,7 @@ export class DockDragManager {
     store: RedDokiaStore,
     getRootElement: () => HTMLElement | null,
     getGridElement: () => HTMLElement | null,
-    onDragSessionChange: (geometry?: SolvedGeometry) => void
+    onDragSessionChange: (geometry?: RedDokiaSolvedGeometry) => void
   ) {
     this.#store = store;
     this.#getRootElement = getRootElement;
@@ -334,7 +334,7 @@ export class DockDragManager {
     const geometry = this.#store.solveGeometry();
     const { width: containerW, height: containerH } = this.#store.containerSize;
 
-    let edgeHoverSlot: EdgeSlot | null = null;
+    let edgeHoverSlot: RedDokiaEdgeSlot | null = null;
     let edgeInsertIndex: number | undefined;
     let pinLeft: number | undefined;
     let pinTop: number | undefined;
@@ -388,11 +388,11 @@ export class DockDragManager {
       }
 
       if (hoveredSide) {
-        const topSlot: EdgeSlot =
+        const topSlot: RedDokiaEdgeSlot =
           hoveredSide === 'left' ? 'left-top' : 'right-top';
-        const bottomSlot: EdgeSlot =
+        const bottomSlot: RedDokiaEdgeSlot =
           hoveredSide === 'left' ? 'left-bottom' : 'right-bottom';
-        const cornerSlot: EdgeSlot =
+        const cornerSlot: RedDokiaEdgeSlot =
           hoveredSide === 'left' ? 'bottom-left' : 'bottom-right';
 
         if (hoveredBarEl) {

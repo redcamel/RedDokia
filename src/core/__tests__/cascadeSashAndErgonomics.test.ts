@@ -6,12 +6,12 @@ import {
 import {
   prepareSashAxisSession,
   applySashAxisDelta
-} from '../sashResizeController';
+} from '../sashResizeSolver';
 import { solveLayoutGeometry } from '../geometrySolver';
 import { createSerializedSnapshotJson } from '../snapshotSerializer';
 import { clampContextMenuPosition } from '../dom/TabContextMenuDom';
 import type {
-  GroupNode,
+  RedDokiaGroupNode,
   RedDokiaLayoutSchema,
   RedDokiaLayoutState
 } from '../types';
@@ -47,7 +47,7 @@ describe('Phase 6 Ultra-Deep Ergonomics & Precision', () => {
   describe('EdgeBar Smart Tab Switch vs Toggle Collapse (activateOrToggleEdgeViewInTree)', () => {
     it('switches activeViewId without collapsing when clicking an inactive view in an open Edge group', () => {
       const root = createTestIdeTree();
-      const beforeGroup = root.children[0] as GroupNode;
+      const beforeGroup = root.children[0] as RedDokiaGroupNode;
       expect(beforeGroup.collapsed).toBeFalsy();
       expect(beforeGroup.activeViewId).toBe('explorer');
 
@@ -56,7 +56,7 @@ describe('Phase 6 Ultra-Deep Ergonomics & Precision', () => {
         'grp_left',
         'search'
       );
-      const afterGroup = switchedTree.children[0] as GroupNode;
+      const afterGroup = switchedTree.children[0] as RedDokiaGroupNode;
       expect(afterGroup.collapsed).toBe(false);
       expect(afterGroup.activeViewId).toBe('search');
     });
@@ -68,7 +68,7 @@ describe('Phase 6 Ultra-Deep Ergonomics & Precision', () => {
         'grp_left',
         'explorer'
       );
-      const afterGroup = collapsedTree.children[0] as GroupNode;
+      const afterGroup = collapsedTree.children[0] as RedDokiaGroupNode;
       expect(afterGroup.collapsed).toBe(true);
     });
 
@@ -79,14 +79,14 @@ describe('Phase 6 Ultra-Deep Ergonomics & Precision', () => {
         'grp_left',
         'explorer'
       );
-      expect((collapsedTree.children[0] as GroupNode).collapsed).toBe(true);
+      expect((collapsedTree.children[0] as RedDokiaGroupNode).collapsed).toBe(true);
 
       const reopenedTree = activateOrToggleEdgeViewInTree(
         collapsedTree,
         'grp_left',
         'git'
       );
-      const reopenedGroup = reopenedTree.children[0] as GroupNode;
+      const reopenedGroup = reopenedTree.children[0] as RedDokiaGroupNode;
       expect(reopenedGroup.collapsed).toBe(false);
       expect(reopenedGroup.activeViewId).toBe('git');
     });
@@ -96,7 +96,7 @@ describe('Phase 6 Ultra-Deep Ergonomics & Precision', () => {
     it('normalizes collapsed sibling size and cachedSize to pixel scale during sash resize to prevent Pixel-Ratio Drift', () => {
       const tree = createTestIdeTree();
 
-      const rightGroup = tree.children[2] as GroupNode;
+      const rightGroup = tree.children[2] as RedDokiaGroupNode;
       rightGroup.collapsed = true;
       rightGroup.size = 20;
       rightGroup.cachedSize = 20;
@@ -142,7 +142,7 @@ describe('Phase 6 Ultra-Deep Ergonomics & Precision', () => {
   describe('Pop-out Window Snapshot Persistence', () => {
     it('merges active popoutViewIds back into serialized snapshot rootGrid so popout views are not lost on reload', () => {
       const root = createTestIdeTree();
-      const docGroup = root.children[1] as GroupNode;
+      const docGroup = root.children[1] as RedDokiaGroupNode;
 
       docGroup.views = docGroup.views.filter(v => v !== 'welcome');
       docGroup.activeViewId = docGroup.views[0] ?? null;
@@ -164,8 +164,8 @@ describe('Phase 6 Ultra-Deep Ergonomics & Precision', () => {
       );
       const parsed = JSON.parse(json);
       const savedDocGroup = parsed.rootGrid.children.find(
-        (c: GroupNode) => c.id === 'grp_center_doc'
-      ) as GroupNode;
+        (c: RedDokiaGroupNode) => c.id === 'grp_center_doc'
+      ) as RedDokiaGroupNode;
       expect(savedDocGroup.views).toContain('welcome');
     });
   });

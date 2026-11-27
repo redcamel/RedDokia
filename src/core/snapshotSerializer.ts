@@ -1,15 +1,15 @@
 import type {
-  LayoutNode,
+  RedDokiaLayoutNode,
   RedDokiaFloatingGroup,
   RedDokiaLayoutState,
   RedDokiaSerializedSnapshot,
   RedDokiaViewMetadataPatch,
   RedDokiaViewSchema,
-  SplitNode
+  RedDokiaSplitNode
 } from './types';
 import {
   normalizeTree,
-  openViewInDocumentGroupInTree,
+  openViewInContentsGroupInTree,
   reconcileRestoredTree
 } from './treeOps';
 
@@ -33,7 +33,7 @@ import {
  * @ko @returns 정리된 런타임 뷰 메타데이터 맵, 또는 항목이 없으면 `undefined`.
  */
 export function pruneClosedDynamicViews(
-  nextRoot: SplitNode,
+  nextRoot: RedDokiaSplitNode,
   currentRuntimeViews: Record<string, RedDokiaViewMetadataPatch> | undefined,
   nextFloatingGroups: RedDokiaFloatingGroup[] | undefined,
   baseViews: Record<string, RedDokiaViewSchema>,
@@ -43,7 +43,7 @@ export function pruneClosedDynamicViews(
   if (!currentRuntimeViews) return undefined;
   const mountedIds = new Set<string>();
 
-  function collectMounted(node: LayoutNode) {
+  function collectMounted(node: RedDokiaLayoutNode) {
     if (node.type === 'group') {
       for (let i = 0; i < node.views.length; i++) {
         mountedIds.add(node.views[i]);
@@ -129,7 +129,7 @@ export function createSerializedSnapshotJson(
   state: RedDokiaLayoutState,
   fallbackVersion = '1',
   popoutViewIds?: readonly string[],
-  fallbackTreeFactory?: () => SplitNode
+  fallbackTreeFactory?: () => RedDokiaSplitNode
 ): string {
   const {
     rootGrid,
@@ -145,7 +145,7 @@ export function createSerializedSnapshotJson(
     for (let i = 0; i < popoutViewIds.length; i++) {
       const vId = popoutViewIds[i];
       if (!vId) continue;
-      const res = openViewInDocumentGroupInTree(
+      const res = openViewInContentsGroupInTree(
         serializedRoot,
         vId,
         fallbackTreeFactory
@@ -181,7 +181,7 @@ interface ParseSnapshotOptions {
    * Factory returning a clean fallback root split tree when restoration empties the grid.
    * @ko 복원 결과가 비어 있을 때 기본 루트 분할 트리를 생성하는 팩토리 함수.
    */
-  fallbackTreeFactory: () => SplitNode;
+  fallbackTreeFactory: () => RedDokiaSplitNode;
   /**
    * Fallback theme identifier when omitted from the snapshot.
    * @ko 스냅샷에 테마 ID가 없을 때 사용할 기본 테마 식별자.
@@ -256,7 +256,7 @@ export function parseAndReconcileSnapshot(
     if (parsedRootGrid && typeof parsedRootGrid === 'object') {
       if (parsedRootGrid.type !== 'split') return null;
       const normalizedRestored = normalizeTree(
-        parsedRootGrid as SplitNode,
+        parsedRootGrid as RedDokiaSplitNode,
         true,
         fallbackTreeFactory
       );

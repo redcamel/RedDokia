@@ -13,9 +13,9 @@ type RedDokiaSvgChildNode = readonly [tag: string, attrs: Readonly<Record<string
 
 /**
  * Strongly-typed constant map of all built-in RedDokia SVG icon names.
- * Use `RedDokiaIcons.FolderTree`, `RedDokiaIcons.Terminal`, etc. in `viewsSchema` and context menus for full IDE autocomplete and type safety.
+ * Use `RedDokiaIcons.FolderTree`, `RedDokiaIcons.Terminal`, etc. in `views` and context menus for full IDE autocomplete and type safety.
  *
- * @ko RedDokia에 내장된 전체 SVG 아이콘 이름 상수 객체입니다. `viewsSchema` 및 컨텍스트 메뉴 등에서 `RedDokiaIcons.FolderTree`, `RedDokiaIcons.Terminal` 형태로 사용하면 IDE 자동완성과 타입 안전성을 보장받을 수 있습니다.
+ * @ko RedDokia에 내장된 전체 SVG 아이콘 이름 상수 객체입니다. `views` 및 컨텍스트 메뉴 등에서 `RedDokiaIcons.FolderTree`, `RedDokiaIcons.Terminal` 형태로 사용하면 IDE 자동완성과 타입 안전성을 보장받을 수 있습니다.
  */
 export const RedDokiaIcons = {
   Activity: 'Activity',

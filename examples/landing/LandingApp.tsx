@@ -132,7 +132,7 @@ const DEMO_PANEL_ROOT_STYLE: React.CSSProperties = {
   height: '100%',
   padding: 18,
   overflow: 'auto',
-  backgroundColor: 'var(--rd-editor-bg)',
+  backgroundColor: 'var(--rd-contents-bg)',
   color: 'var(--rd-text-main)',
   display: 'flex',
   flexDirection: 'column',
@@ -151,7 +151,7 @@ const DEMO_PILL_STYLE: React.CSSProperties = {
   fontFamily: 'var(--rd-font-mono)',
   fontSize: 12,
   fontWeight: 600,
-  color: 'var(--rd-accent-teal)',
+  color: 'var(--rd-accent-secondary)',
   backgroundColor: 'var(--rd-group-header-bg)',
   border: '1px solid var(--rd-border)',
   fontVariantNumeric: 'tabular-nums'

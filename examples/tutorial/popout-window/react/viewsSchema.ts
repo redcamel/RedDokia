@@ -1,7 +1,7 @@
 import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
 import MonitorAPanel from './MonitorAPanel';
 import MonitorBPanel from './MonitorBPanel';
-import PopControlPanel from './PopControlPanel';
+import PopoutControlPanel from './PopoutControlPanel';
 
 /**
  * [EN] View registry mapping the Multi-Monitor OS Browser Window Popout panels to React functional components.
@@ -10,10 +10,10 @@ import PopControlPanel from './PopControlPanel';
 export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'control',
-    title: 'Pop Control',
+    title: 'Popout Control',
     icon: RedDokiaIcons.ExternalLink,
     closable: false,
-    component: PopControlPanel,
+    component: PopoutControlPanel,
   },
   {
     id: 'monitor-a',

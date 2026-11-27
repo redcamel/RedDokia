@@ -98,7 +98,7 @@ export class PopoutWindowDom {
       const childWin = window.open('', `reddokia_popout_${popId}`, features);
       if (!childWin) {
         // Popup blocked (e.g. macOS Safari default policy): roll back immediately to prevent ghost views
-        this.#store.recallPopoutView(activeViewId);
+        this.#store.redockPopoutGroup(activeViewId);
         return;
       }
 
@@ -207,7 +207,7 @@ export class PopoutWindowDom {
         }
         currentEntry.observer?.disconnect();
         this.#entries.delete(popId);
-        this.#store.recallPopoutView(recallTarget);
+        this.#store.redockPopoutGroup(recallTarget);
       };
 
       const onResize = () => {
@@ -310,12 +310,12 @@ export class PopoutWindowDom {
         const recallTabBtn = doc.createElement('button');
         recallTabBtn.type = 'button';
         recallTabBtn.className = 'rd-tab__btn rd-tab__btn--close';
-        recallTabBtn.title = localeStrings.dockBackToMainWindow;
+        recallTabBtn.title = localeStrings.redockToMainWindow;
         const xSvg = createSvgIconElement('X', 'rd-icon-xs', doc);
         if (xSvg) recallTabBtn.appendChild(xSvg);
         recallTabBtn.addEventListener('click', (e) => {
           e.stopPropagation();
-          this.#store.recallSingleViewFromPopout(vid);
+          this.#store.redockPopoutView(vid);
         });
         tabDiv.appendChild(recallTabBtn);
       }
@@ -327,7 +327,7 @@ export class PopoutWindowDom {
         if (e.button === 1 && viewsList.length > 1) {
           e.preventDefault();
           e.stopPropagation();
-          this.#store.recallSingleViewFromPopout(vid);
+          this.#store.redockPopoutView(vid);
         }
       });
       tabDiv.addEventListener('keydown', (e) => {
@@ -338,7 +338,7 @@ export class PopoutWindowDom {
           this.#store.activatePopoutTab(popId, viewsList[nextIdx]);
         } else if (e.key === 'Delete' && viewsList.length > 1) {
           e.preventDefault();
-          this.#store.recallSingleViewFromPopout(vid);
+          this.#store.redockPopoutView(vid);
         }
       });
 
@@ -353,10 +353,10 @@ export class PopoutWindowDom {
     const laySvg = createSvgIconElement('Layout', 'rd-icon-xs', doc);
     if (laySvg) dockBackBtn.appendChild(laySvg);
     const span = doc.createElement('span');
-    span.textContent = localeStrings.dockBackToMainWindow;
+    span.textContent = localeStrings.redockToMainWindow;
     dockBackBtn.appendChild(span);
     dockBackBtn.addEventListener('click', () => {
-      this.#store.recallPopoutView(activeViewId);
+      this.#store.redockPopoutGroup(activeViewId);
     });
     actionsEl.appendChild(dockBackBtn);
 

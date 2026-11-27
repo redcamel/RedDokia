@@ -6,7 +6,7 @@ import type { RedDokiaViewRenderProps } from 'reddokia';
  */
 export default function EntityDetailPanel({
   viewId,
-  viewSpec,
+  viewSchema,
   params,
   controller,
 }: RedDokiaViewRenderProps) {
@@ -16,7 +16,7 @@ export default function EntityDetailPanel({
   return (
     <div style={{ padding: 20 }}>
       <h3>
-        {viewSpec?.title ?? viewId} (<code>{viewId}</code>)
+        {viewSchema?.title ?? viewId} (<code>{viewId}</code>)
       </h3>
       <ul>
         <li>
@@ -29,9 +29,9 @@ export default function EntityDetailPanel({
       <pre>{JSON.stringify(params ?? {}, null, 2)}</pre>
       <button
         type="button"
-        onClick={() => controller.setViewDirty(viewId, !viewSpec?.dirty)}
+        onClick={() => controller.setViewDirty(viewId, !viewSchema?.dirty)}
       >
-        Dirty: {viewSpec?.dirty ? 'ON' : 'OFF'}
+        Dirty: {viewSchema?.dirty ? 'ON' : 'OFF'}
       </button>
     </div>
   );

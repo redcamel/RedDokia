@@ -6,8 +6,8 @@ import {
 import { saveNoteAsMd } from '../notesStore';
 import MarkdownEditorPanel from './MarkdownEditorPanel';
 
-const noteContextMenuItems = ({ viewId, viewSpec }: RedDokiaTabContextMenuProps) => {
-  const noteId = String(viewSpec?.params?.noteId ?? viewId);
+const noteContextMenuItems = ({ viewId, viewSchema }: RedDokiaTabContextMenuProps) => {
+  const noteId = String(viewSchema?.params?.noteId ?? viewId);
   return [
     {
       id: 'save-note-md',

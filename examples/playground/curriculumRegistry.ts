@@ -412,7 +412,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       'showHeader: false',
       'locked: true',
       'setGroupOptions()',
-      'toggleGroupLock()',
+      'toggleLockGroup()',
     ],
     keywords: [
       'headerless',
@@ -617,7 +617,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       'ref / onReady',
       'openView(id, { templateId, params })',
       'splitGroup()',
-      'toggleSidePanel()',
+      'toggleEdgeBar()',
       'setLayout() / resetLayout()',
       'toggleMaximizeGroup()',
     ],
@@ -723,7 +723,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       ko: '단일 탭이나 그룹 전체를 별도 OS 브라우저 창(window.open)으로 분리해 서브 모니터에 배치하고, 스타일과 상태를 동기화합니다.\n직접 해보기: Popout 버튼으로 새 브라우저 창을 띄운 뒤, 창을 닫거나 Dock Back 버튼을 눌러 본체로 복귀시켜 보세요.',
       en: 'Detach a tab or entire group into a native OS browser window (window.open) for multi-monitor setups with live theme and state sync.\nTry it: Click Popout to open a child window, then close it or click Dock Back to return it to the grid.',
     },
-    apiTags: ['popoutView()', 'popoutGroup()', 'dockBackPopoutView()'],
+    apiTags: ['popoutView()', 'popoutGroup()', 'redockPopoutView()'],
     keywords: [
       'popout',
       'window.open',
@@ -874,9 +874,9 @@ export const SHOWCASE_TRACKS: CurriculumTrackMeta[] = [
 
 const RAW_SHOWCASE_STEPS: CurriculumStepDefinition[] = [
   {
-    id: 'canvas-transform-studio',
+    id: 'mini-canvas-editor',
     category: 'showcase',
-    folderPath: 'examples/showcase/canvas-transform-studio',
+    folderPath: 'examples/showcase/mini-canvas-editor',
     trackId: 'showcase',
     stepBadge: 'SHOWCASE 01',
     shortTitle: 'Mini Canvas Editor',

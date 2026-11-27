@@ -9,7 +9,7 @@ import StatefulCounterPanel from './StatefulCounterPanel.vue';
  */
 export const viewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'stateful-canvas',
+    id: 'stateful-counter',
     title: 'Stateful Counter',
     icon: RedDokiaIcons.Activity,
     closable: false,

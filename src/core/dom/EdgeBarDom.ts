@@ -1,4 +1,4 @@
-import type { EdgeGroupsScanResult, EdgeSlot, GroupNode } from '../types';
+import type { EdgeGroupsScanResult, RedDokiaEdgeSlot, RedDokiaGroupNode } from '../types';
 import type { RedDokiaStore } from '../RedDokiaStore';
 import type { DockDragManager } from '../interactions/DockDragManager';
 import { type CustomIconBridge, renderIconIntoDom } from './domUtils';
@@ -48,9 +48,9 @@ export class EdgeBarDom {
       bottomLeftEdgeBar,
       bottomRightEdgeBar,
     } = precomputedEdgeGroups ?? this.#store.getEdgeGroups();
-    const topSlot: EdgeSlot = isLeft ? 'left-top' : 'right-top';
-    const bottomSlot: EdgeSlot = isLeft ? 'left-bottom' : 'right-bottom';
-    const cornerSlot: EdgeSlot = isLeft ? 'bottom-left' : 'bottom-right';
+    const topSlot: RedDokiaEdgeSlot = isLeft ? 'left-top' : 'right-top';
+    const bottomSlot: RedDokiaEdgeSlot = isLeft ? 'left-bottom' : 'right-bottom';
+    const cornerSlot: RedDokiaEdgeSlot = isLeft ? 'bottom-left' : 'bottom-right';
     const rawTopGroup = isLeft ? leftTopEdgeBar : rightTopEdgeBar;
     const rawBottomGroup = isLeft ? leftBottomEdgeBar : rightBottomEdgeBar;
     const rawCornerGroup = isLeft ? bottomLeftEdgeBar : bottomRightEdgeBar;
@@ -127,12 +127,12 @@ export class EdgeBarDom {
 
   #buildSignature(
     showSide: boolean,
-    topGroup: GroupNode | null,
-    bottomGroup: GroupNode | null,
-    cornerGroup: GroupNode | null,
+    topGroup: RedDokiaGroupNode | null,
+    bottomGroup: RedDokiaGroupNode | null,
+    cornerGroup: RedDokiaGroupNode | null,
     viewsMap: Map<string, { title?: string; icon?: unknown; dirty?: boolean; badge?: string | number }>
   ): string {
-    const part = (g: GroupNode | null): string => {
+    const part = (g: RedDokiaGroupNode | null): string => {
       if (!g || g.views.length === 0) return '-';
       let s = `${g.id}:${g.collapsed ? 1 : 0}:${g.activeViewId || ''}:`;
       for (let i = 0; i < g.views.length; i++) {
@@ -148,8 +148,8 @@ export class EdgeBarDom {
   }
 
   #renderSlotBucket(
-    slot: EdgeSlot,
-    groupNode: GroupNode | null,
+    slot: RedDokiaEdgeSlot,
+    groupNode: RedDokiaGroupNode | null,
     bucketKind: 'top' | 'bottom' | 'corner'
   ): HTMLDivElement {
     const isLeft = this.#side === 'left';

@@ -1,16 +1,16 @@
 <script lang="ts">
   import type { RedDokiaViewRenderProps } from 'reddokia';
 
-  let { viewId, groupId, viewSpec, controller }: RedDokiaViewRenderProps = $props();
+  let { viewId, groupId, viewSchema, controller }: RedDokiaViewRenderProps = $props();
 
-  const isPinned = $derived(Boolean(viewSpec?.pinned));
-  const isDirty = $derived(Boolean(viewSpec?.dirty));
-  const badge = $derived(viewSpec?.badge);
+  const isPinned = $derived(Boolean(viewSchema?.pinned));
+  const isDirty = $derived(Boolean(viewSchema?.dirty));
+  const badge = $derived(viewSchema?.badge);
   const targetGroupId = $derived(groupId ?? 'contents');
 </script>
 
 <div style="padding: 20px">
-  <h3>{viewSpec?.title ?? viewId}</h3>
+  <h3>{viewSchema?.title ?? viewId}</h3>
   <ul>
     <li>
       <code>pinned: {String(isPinned)}</code> — Anchors the tab on the left of the tab bar

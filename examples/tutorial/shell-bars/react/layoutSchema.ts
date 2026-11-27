@@ -58,7 +58,7 @@ const topBarMenus: RedDokiaTopBarMenu[] = [
       {
         label: 'Toggle Left Sidebar',
         shortcut: 'Ctrl+B',
-        action: (ctrl) => ctrl.toggleSidePanel('left'),
+        action: (ctrl) => ctrl.toggleEdgeBar('left'),
       },
       {
         label: 'Switch Theme (Dark / Light)',

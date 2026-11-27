@@ -6,7 +6,7 @@ defineProps<RedDokiaViewRenderProps>();
 
 <template>
   <div style="padding: 20px">
-    <h3>{{ viewSpec?.title ?? viewId }} (<code>{{ viewId }}</code>)</h3>
+    <h3>{{ viewSchema?.title ?? viewId }} (<code>{{ viewId }}</code>)</h3>
     <ul>
       <li>
         <code>params.entityName</code>:
@@ -19,9 +19,9 @@ defineProps<RedDokiaViewRenderProps>();
     <pre>{{ JSON.stringify(params ?? {}, null, 2) }}</pre>
     <button
       type="button"
-      @click="controller.setViewDirty(viewId, !viewSpec?.dirty)"
+      @click="controller.setViewDirty(viewId, !viewSchema?.dirty)"
     >
-      Dirty: {{ viewSpec?.dirty ? 'ON' : 'OFF' }}
+      Dirty: {{ viewSchema?.dirty ? 'ON' : 'OFF' }}
     </button>
   </div>
 </template>

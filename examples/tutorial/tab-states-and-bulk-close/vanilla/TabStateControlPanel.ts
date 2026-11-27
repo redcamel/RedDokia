@@ -59,12 +59,12 @@ const TabStateControlPanel: RedDokiaViewMountHandler = (
   });
 
   toggleDirtyBtn.addEventListener('click', () => {
-    const isDirty = Boolean(currentProps.viewSpec?.dirty);
+    const isDirty = Boolean(currentProps.viewSchema?.dirty);
     currentProps.controller.setViewDirty(currentProps.viewId, !isDirty);
   });
 
   incBadgeBtn.addEventListener('click', () => {
-    const nextCount = Number(currentProps.viewSpec?.badge ?? 0) + 1;
+    const nextCount = Number(currentProps.viewSchema?.badge ?? 0) + 1;
     currentProps.controller.updateView(currentProps.viewId, { badge: nextCount });
   });
 
@@ -85,11 +85,11 @@ const TabStateControlPanel: RedDokiaViewMountHandler = (
 
   const syncDOM = (p: RedDokiaViewRenderProps) => {
     currentProps = p;
-    const isPinned = Boolean(p.viewSpec?.pinned);
-    const isDirty = Boolean(p.viewSpec?.dirty);
-    const badge = p.viewSpec?.badge;
+    const isPinned = Boolean(p.viewSchema?.pinned);
+    const isDirty = Boolean(p.viewSchema?.dirty);
+    const badge = p.viewSchema?.badge;
 
-    titleEl.textContent = p.viewSpec?.title ?? p.viewId;
+    titleEl.textContent = p.viewSchema?.title ?? p.viewId;
     pinItemEl.innerHTML = `<code>pinned: ${String(isPinned)}</code> — Anchors the tab on the left of the tab bar`;
     dirtyItemEl.innerHTML = `<code>dirty: ${String(isDirty)}</code> — Displays an unsaved indicator dot (<code>●</code>)${
       badge !== undefined ? ` · <code>badge: ${String(badge)}</code>` : ''

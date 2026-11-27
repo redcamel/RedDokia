@@ -7,7 +7,7 @@
   z-index: 200;
   display: flex;
   border-radius: 8px;
-  border: 2px solid var(--rd-accent-teal);
+  border: 2px solid var(--rd-accent-secondary);
   background-color: color-mix(in srgb, var(--rd-accent) 22%, transparent);
   backdrop-filter: blur(2px);
   align-items: center;
@@ -28,8 +28,8 @@
 
 .rd-drop-preview[data-preview-mode="float"] {
   border-radius: var(--rd-island-radius);
-  border-color: var(--rd-accent-teal);
-  background-color: color-mix(in srgb, var(--rd-accent-teal) 18%, transparent);
+  border-color: var(--rd-accent-secondary);
+  background-color: color-mix(in srgb, var(--rd-accent-secondary) 18%, transparent);
   box-shadow: var(--rd-shadow-floating);
 }
 
@@ -41,7 +41,7 @@
   z-index: 400;
   padding: 7px 13px;
   border-radius: 8px;
-  border: 1px solid var(--rd-accent-teal);
+  border: 1px solid var(--rd-accent-secondary);
   background-color: var(--rd-panel-bg);
   color: var(--rd-text-main);
   font-size: 12.5px;
@@ -56,8 +56,8 @@
   pointer-events: none;
   width: 3px;
   border-radius: 999px;
-  background-color: var(--rd-accent-teal);
-  box-shadow: 0 0 10px var(--rd-accent-teal);
+  background-color: var(--rd-accent-secondary);
+  box-shadow: 0 0 10px var(--rd-accent-secondary);
 }
 
 .rd-tab-insert-pin__cap {
@@ -67,8 +67,8 @@
   width: 8px;
   height: 8px;
   border-radius: 999px;
-  background-color: var(--rd-accent-teal);
-  box-shadow: 0 0 6px var(--rd-accent-teal);
+  background-color: var(--rd-accent-secondary);
+  box-shadow: 0 0 6px var(--rd-accent-secondary);
 }
 
 .rd-tab-insert-pin__cap--top {
@@ -125,11 +125,11 @@
 }
 
 .rd-context-item.danger {
-  color: var(--rd-color-danger);
+  color: var(--rd-danger);
 }
 
 .rd-context-item.danger:hover:not(:disabled) {
-  background-color: var(--rd-color-danger-bg);
+  background-color: var(--rd-danger-bg);
 }
 
 .rd-context-item-label {
@@ -150,11 +150,11 @@
 }
 
 .rd-context-item.danger .rd-context-svg-icon {
-  color: var(--rd-color-danger);
+  color: var(--rd-danger);
 }
 
 .rd-context-svg-icon.active {
-  color: var(--rd-accent-teal);
+  color: var(--rd-accent-secondary);
 }
 
 .rd-context-svg-icon.muted {

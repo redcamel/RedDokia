@@ -17,7 +17,7 @@
 ```ts
 controller.popoutView('preview');          // Detach a single view to an OS window
 controller.popoutGroup('editor-grp');      // Detach an entire group to an OS window
-controller.dockBackPopoutView('preview');  // Recall back into the main grid
+controller.redockPopoutView('preview');  // Recall back into the main grid
 ```
 
 - Automatically mirrors host stylesheets (and Strict CSP `styleNonce`) into child windows.

@@ -20,7 +20,7 @@ const baseViews: Record<string, RedDokiaViewSchema> = {
 const createFallbackTree = () => {
   const schema: RedDokiaLayoutSchema = {
     leftTopEdgeBar: { id: 'group-left', children: ['explorer'] },
-    contents: { id: 'group-editor-1', children: ['shaderTemplate'] }
+    contents: { id: 'group-contents-1', children: ['shaderTemplate'] }
   };
   return compileLayoutSchema(schema);
 };
@@ -30,7 +30,7 @@ describe('snapshotSerializer', () => {
     const rootGrid = compileLayoutSchema({
       leftTopEdgeBar: { id: 'group-left', children: ['explorer'] },
       contents: {
-        id: 'group-editor-1',
+        id: 'group-contents-1',
         children: ['shaderTemplate', 'dyn-shader-1'],
         activeViewId: 'dyn-shader-1'
       }
@@ -75,7 +75,7 @@ describe('snapshotSerializer', () => {
       baseViews,
       fallbackTreeFactory: createFallbackTree,
       defaultThemeId: 'dark',
-      defaultActiveGroupId: 'group-editor-1'
+      defaultActiveGroupId: 'group-contents-1'
     });
 
     expect(restored).not.toBeNull();
@@ -100,7 +100,7 @@ describe('snapshotSerializer', () => {
   it('prunes orphan runtime views that have no valid template and are not in baseViews', () => {
     const rootGrid = compileLayoutSchema({
       contents: {
-        id: 'group-editor-1',
+        id: 'group-contents-1',
         children: ['shaderTemplate', 'orphan-view']
       }
     });
@@ -110,7 +110,7 @@ describe('snapshotSerializer', () => {
       version: '1',
       themeId: 'dark',
       edgeBars: { left: true, right: true },
-      activeGroupId: 'group-editor-1',
+      activeGroupId: 'group-contents-1',
       rootGrid,
       runtimeViews: {
         'orphan-view': {
@@ -124,7 +124,7 @@ describe('snapshotSerializer', () => {
       baseViews,
       fallbackTreeFactory: createFallbackTree,
       defaultThemeId: 'dark',
-      defaultActiveGroupId: 'group-editor-1'
+      defaultActiveGroupId: 'group-contents-1'
     });
 
     expect(restored).not.toBeNull();

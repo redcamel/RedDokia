@@ -34,7 +34,7 @@ const EditableDocPanel: RedDokiaViewMountHandler = (
   });
 
   lockBtn.addEventListener('click', () => {
-    currentProps.controller.toggleGroupLock('kiosk-preview');
+    currentProps.controller.toggleLockGroup('kiosk-preview');
   });
 
   return {
