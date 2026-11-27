@@ -82,14 +82,14 @@ function extractEdgeBarViews(
   return Array.isArray(spec.children) ? spec.children.slice() : [];
 }
 
-function toEdgeBarSpec(
-  edgeBarSpec: RedDokiaEdgeBarZoneValue | undefined
+function toEdgeBarSchema(
+  edgeBarSchema: RedDokiaEdgeBarZoneValue | undefined
 ): InternalGroupSchema | undefined {
-  if (!edgeBarSpec) return undefined;
-  const edgeViews = extractEdgeBarViews(edgeBarSpec);
-  const edgeObj = Array.isArray(edgeBarSpec)
+  if (!edgeBarSchema) return undefined;
+  const edgeViews = extractEdgeBarViews(edgeBarSchema);
+  const edgeObj = Array.isArray(edgeBarSchema)
     ? { children: edgeViews }
-    : edgeBarSpec;
+    : edgeBarSchema;
   return {
     ...edgeObj,
     children: edgeViews,
@@ -98,8 +98,8 @@ function toEdgeBarSpec(
 }
 
 function buildSideColumnNode(
-  topSpec: InternalGroupSchema | undefined,
-  bottomSpec: InternalGroupSchema | undefined,
+  topSchema: InternalGroupSchema | undefined,
+  bottomSchema: InternalGroupSchema | undefined,
   options: {
     splitId: string;
     topId: string;
@@ -109,8 +109,8 @@ function buildSideColumnNode(
     colSize: number;
   }
 ): InternalNodeSchema | null {
-  const hasTop = hasZoneValueContent(topSpec);
-  const hasBottom = hasZoneValueContent(bottomSpec);
+  const hasTop = hasZoneValueContent(topSchema);
+  const hasBottom = hasZoneValueContent(bottomSchema);
   if (!hasTop && !hasBottom) return null;
 
   const { splitId, topId, bottomId, topSlot, bottomSlot, colSize } = options;
@@ -122,13 +122,13 @@ function buildSideColumnNode(
       size: colSize,
       minSize: 120,
       children: [
-        buildZoneNodeSchema(topSpec, {
+        buildZoneNodeSchema(topSchema, {
           id: topId,
           role: 'tool',
           edgeSlot: topSlot,
           size: 500,
         }),
-        buildZoneNodeSchema(bottomSpec, {
+        buildZoneNodeSchema(bottomSchema, {
           id: bottomId,
           role: 'tool',
           edgeSlot: bottomSlot,
@@ -139,7 +139,7 @@ function buildSideColumnNode(
   }
 
   if (hasTop) {
-    return buildZoneNodeSchema(topSpec, {
+    return buildZoneNodeSchema(topSchema, {
       id: topId,
       role: 'tool',
       edgeSlot: topSlot,
@@ -148,7 +148,7 @@ function buildSideColumnNode(
     });
   }
 
-  return buildZoneNodeSchema(bottomSpec, {
+  return buildZoneNodeSchema(bottomSchema, {
     id: bottomId,
     role: 'tool',
     edgeSlot: bottomSlot,
@@ -203,7 +203,7 @@ function buildZoneNodeSchema(
     };
   }
 
-  const gSpec = spec as InternalGroupSchema;
+  const groupSchema = spec as InternalGroupSchema;
   const {
     id,
     role,
@@ -213,10 +213,10 @@ function buildZoneNodeSchema(
     minSize,
     children: rawChildren,
     activeViewId
-  } = gSpec;
+  } = groupSchema;
   const children = Array.isArray(rawChildren) ? rawChildren.slice() : [];
   return {
-    ...gSpec,
+    ...groupSchema,
     id: id ?? defId,
     role: role ?? defRole,
     edgeSlot: edgeSlot !== undefined ? edgeSlot : defEdgeSlot,
@@ -231,12 +231,12 @@ function buildZoneNodeSchema(
 }
 
 function buildBottomRowNode(
-  leftSpec: InternalGroupSchema | undefined,
-  rightSpec: InternalGroupSchema | undefined,
+  leftSchema: InternalGroupSchema | undefined,
+  rightSchema: InternalGroupSchema | undefined,
   rowSize: number
 ): InternalNodeSchema | null {
-  const hasLeft = hasZoneValueContent(leftSpec);
-  const hasRight = hasZoneValueContent(rightSpec);
+  const hasLeft = hasZoneValueContent(leftSchema);
+  const hasRight = hasZoneValueContent(rightSchema);
   if (!hasLeft && !hasRight) return null;
 
   if (hasLeft && hasRight) {
@@ -246,14 +246,14 @@ function buildBottomRowNode(
       size: rowSize,
       minSize: 120,
       children: [
-        buildZoneNodeSchema(leftSpec, {
+        buildZoneNodeSchema(leftSchema, {
           id: 'group-bottom-left',
           role: 'tool',
           edgeSlot: 'bottom-left',
           size: 500,
           minSize: 120,
         }),
-        buildZoneNodeSchema(rightSpec, {
+        buildZoneNodeSchema(rightSchema, {
           id: 'group-bottom-right',
           role: 'tool',
           edgeSlot: 'bottom-right',
@@ -265,7 +265,7 @@ function buildBottomRowNode(
   }
 
   if (hasLeft) {
-    return buildZoneNodeSchema(leftSpec, {
+    return buildZoneNodeSchema(leftSchema, {
       id: 'group-bottom-left',
       role: 'tool',
       edgeSlot: 'bottom-left',
@@ -274,7 +274,7 @@ function buildBottomRowNode(
     });
   }
 
-  return buildZoneNodeSchema(rightSpec, {
+  return buildZoneNodeSchema(rightSchema, {
     id: 'group-bottom-right',
     role: 'tool',
     edgeSlot: 'bottom-right',
@@ -299,33 +299,33 @@ export function expandZoneLayoutShorthand(
     bottomRightEdgeBar,
     contents
   } = zone;
-  const leftEdgeTopSpec = toEdgeBarSpec(leftTopEdgeBar);
-  const leftEdgeBottomSpec = toEdgeBarSpec(leftBottomEdgeBar);
-  const rightEdgeTopSpec = toEdgeBarSpec(rightTopEdgeBar);
-  const rightEdgeBottomSpec = toEdgeBarSpec(rightBottomEdgeBar);
-  const bottomLeftEdgeSpec = toEdgeBarSpec(bottomLeftEdgeBar);
-  const bottomRightEdgeSpec = toEdgeBarSpec(bottomRightEdgeBar);
+  const leftEdgeTopSchema = toEdgeBarSchema(leftTopEdgeBar);
+  const leftEdgeBottomSchema = toEdgeBarSchema(leftBottomEdgeBar);
+  const rightEdgeTopSchema = toEdgeBarSchema(rightTopEdgeBar);
+  const rightEdgeBottomSchema = toEdgeBarSchema(rightBottomEdgeBar);
+  const bottomLeftEdgeSchema = toEdgeBarSchema(bottomLeftEdgeBar);
+  const bottomRightEdgeSchema = toEdgeBarSchema(bottomRightEdgeBar);
 
   const hasLeftEdge =
-    hasZoneValueContent(leftEdgeTopSpec) ||
-    hasZoneValueContent(leftEdgeBottomSpec);
+    hasZoneValueContent(leftEdgeTopSchema) ||
+    hasZoneValueContent(leftEdgeBottomSchema);
   const hasRightEdge =
-    hasZoneValueContent(rightEdgeTopSpec) ||
-    hasZoneValueContent(rightEdgeBottomSpec);
+    hasZoneValueContent(rightEdgeTopSchema) ||
+    hasZoneValueContent(rightEdgeBottomSchema);
   const hasBottom =
-    hasZoneValueContent(bottomLeftEdgeSpec) ||
-    hasZoneValueContent(bottomRightEdgeSpec);
+    hasZoneValueContent(bottomLeftEdgeSchema) ||
+    hasZoneValueContent(bottomRightEdgeSchema);
   const hasAnyEdgeZone = hasLeftEdge || hasRightEdge || hasBottom;
   const omitContents = contents === undefined && hasAnyEdgeZone;
 
   const leftEdgeSize = hasLeftEdge
-    ? (extractZoneExplicitSize(leftEdgeTopSpec) ??
-      extractZoneExplicitSize(leftEdgeBottomSpec) ??
+    ? (extractZoneExplicitSize(leftEdgeTopSchema) ??
+      extractZoneExplicitSize(leftEdgeBottomSchema) ??
       (omitContents ? 500 : 240))
     : 0;
   const rightEdgeSize = hasRightEdge
-    ? (extractZoneExplicitSize(rightEdgeTopSpec) ??
-      extractZoneExplicitSize(rightEdgeBottomSpec) ??
+    ? (extractZoneExplicitSize(rightEdgeTopSchema) ??
+      extractZoneExplicitSize(rightEdgeBottomSchema) ??
       (omitContents ? 500 : 240))
     : 0;
 
@@ -336,7 +336,7 @@ export function expandZoneLayoutShorthand(
 
   const rootChildren: InternalNodeSchema[] = [];
 
-  const leftEdgeNode = buildSideColumnNode(leftEdgeTopSpec, leftEdgeBottomSpec, {
+  const leftEdgeNode = buildSideColumnNode(leftEdgeTopSchema, leftEdgeBottomSchema, {
     splitId: 'split-left',
     topId: 'group-left-top',
     bottomId: 'group-left-bottom',
@@ -358,8 +358,8 @@ export function expandZoneLayoutShorthand(
   }
 
   const rightEdgeNode = buildSideColumnNode(
-    rightEdgeTopSpec,
-    rightEdgeBottomSpec,
+    rightEdgeTopSchema,
+    rightEdgeBottomSchema,
     {
       splitId: 'split-right',
       topId: 'group-right-top',
@@ -373,12 +373,12 @@ export function expandZoneLayoutShorthand(
 
   if (hasBottom) {
     const bottomSize =
-      extractZoneExplicitSize(bottomLeftEdgeSpec) ??
-      extractZoneExplicitSize(bottomRightEdgeSpec) ??
+      extractZoneExplicitSize(bottomLeftEdgeSchema) ??
+      extractZoneExplicitSize(bottomRightEdgeSchema) ??
       (rootChildren.length === 0 ? 1000 : 280);
     const bottomNode = buildBottomRowNode(
-      bottomLeftEdgeSpec,
-      bottomRightEdgeSpec,
+      bottomLeftEdgeSchema,
+      bottomRightEdgeSchema,
       bottomSize
     )!;
 
@@ -779,12 +779,12 @@ export function getEffectiveMinSize(
 
   if (node.type === 'group') {
     if (viewsMap && node.activeViewId) {
-      const activeSpec = viewsMap[node.activeViewId];
-      if (activeSpec) {
+      const activeSchema = viewsMap[node.activeViewId];
+      if (activeSchema) {
         const viewMin =
           parentOrientation === 'horizontal'
-            ? activeSpec.minWidth
-            : activeSpec.minHeight;
+            ? activeSchema.minWidth
+            : activeSchema.minHeight;
         if (viewMin !== undefined && viewMin > explicitMin) {
           explicitMin = viewMin;
         }
@@ -839,12 +839,12 @@ export function getEffectiveMaxSize(
       : c?.maxHeight ?? c?.maxSize) ?? 100000;
 
   if (node.type === 'group' && viewsMap && node.activeViewId) {
-    const activeSpec = viewsMap[node.activeViewId];
-    if (activeSpec) {
+    const activeSchema = viewsMap[node.activeViewId];
+    if (activeSchema) {
       const viewMax =
         parentOrientation === 'horizontal'
-          ? activeSpec.maxWidth
-          : activeSpec.maxHeight;
+          ? activeSchema.maxWidth
+          : activeSchema.maxHeight;
       if (viewMax !== undefined && viewMax < explicitMax) {
         explicitMax = viewMax;
       }

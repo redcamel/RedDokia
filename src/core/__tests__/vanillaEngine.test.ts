@@ -166,7 +166,7 @@ describe('Universal Vanilla Engine & Headless Store (reddokia)', () => {
     // Split 1-tab group -> no-op (never spawns fake __split_ duplicate views)
     store.controller.splitGroup('qs-right', 'vertical');
     expect(store.getAllGroups().length).toBe(2);
-    expect(store.dynamicRegisteredSpecs.size).toBe(0);
+    expect(store.dynamicRegisteredSchemas.size).toBe(0);
 
     // Merge a tab into qs-left and verify tab switching + multi-tab split
     store.controller.dockViewToGroup('qs_live_bounds', 'qs-left', 'center');

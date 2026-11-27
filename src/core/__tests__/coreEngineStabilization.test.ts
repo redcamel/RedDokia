@@ -36,11 +36,11 @@ describe('Stage 1: Single Core Engine Stabilization (C-01 ~ C-05)', () => {
       { open: true, targetGroupId: 'grp_main' }
     );
     expect(store.everMountedViewIds.has('dyn_single')).toBe(true);
-    expect(store.dynamicRegisteredSpecs.has('dyn_single')).toBe(true);
+    expect(store.dynamicRegisteredSchemas.has('dyn_single')).toBe(true);
 
     ctrl.closeView('dyn_single');
     expect(store.everMountedViewIds.has('dyn_single')).toBe(false);
-    expect(store.dynamicRegisteredSpecs.has('dyn_single')).toBe(false);
+    expect(store.dynamicRegisteredSchemas.has('dyn_single')).toBe(false);
 
     // 2. closeOtherViews dynamic eviction
     ctrl.registerView(
@@ -57,8 +57,8 @@ describe('Stage 1: Single Core Engine Stabilization (C-01 ~ C-05)', () => {
     ctrl.closeOtherViews('grp_main', 'base_1');
     expect(store.everMountedViewIds.has('dyn_other_1')).toBe(false);
     expect(store.everMountedViewIds.has('dyn_other_2')).toBe(false);
-    expect(store.dynamicRegisteredSpecs.has('dyn_other_1')).toBe(false);
-    expect(store.dynamicRegisteredSpecs.has('dyn_other_2')).toBe(false);
+    expect(store.dynamicRegisteredSchemas.has('dyn_other_1')).toBe(false);
+    expect(store.dynamicRegisteredSchemas.has('dyn_other_2')).toBe(false);
 
     // 3. closeViewsToRight dynamic eviction
     ctrl.registerView(
@@ -69,7 +69,7 @@ describe('Stage 1: Single Core Engine Stabilization (C-01 ~ C-05)', () => {
 
     ctrl.closeViewsToRight('grp_main', 'base_1');
     expect(store.everMountedViewIds.has('dyn_right_1')).toBe(false);
-    expect(store.dynamicRegisteredSpecs.has('dyn_right_1')).toBe(false);
+    expect(store.dynamicRegisteredSchemas.has('dyn_right_1')).toBe(false);
 
     // 4. closeSavedViews dynamic eviction
     ctrl.registerView(
@@ -88,17 +88,17 @@ describe('Stage 1: Single Core Engine Stabilization (C-01 ~ C-05)', () => {
     ctrl.setViewDirty('dyn_dirty', false);
     ctrl.closeAllViews('grp_main');
     expect(store.everMountedViewIds.has('dyn_dirty')).toBe(false);
-    expect(store.dynamicRegisteredSpecs.has('dyn_dirty')).toBe(false);
+    expect(store.dynamicRegisteredSchemas.has('dyn_dirty')).toBe(false);
 
     // 6. resetLayout dynamic eviction
     ctrl.registerView(
       { id: 'dyn_reset', title: 'Dynamic Reset' },
       { open: true, targetGroupId: 'grp_main' }
     );
-    expect(store.dynamicRegisteredSpecs.size).toBe(1);
+    expect(store.dynamicRegisteredSchemas.size).toBe(1);
 
     ctrl.resetLayout();
-    expect(store.dynamicRegisteredSpecs.size).toBe(0);
+    expect(store.dynamicRegisteredSchemas.size).toBe(0);
   });
 
   it('[C-04] localizes all built-in locale strings and toasts cleanly in both ko and en locales with zero hardcoded Korean in English mode', () => {

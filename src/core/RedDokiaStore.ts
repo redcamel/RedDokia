@@ -278,8 +278,8 @@ export class RedDokiaStore {
   #popoutWindows: RedDokiaPopoutWindow[] = [];
   #mruViewIds: string[] = [];
   #everMountedViewIds: Set<string> = new Set();
-  #dynamicRegisteredSpecs: Map<string, RedDokiaViewSchema> = new Map();
-  #dynamicSpecsVersion = 0;
+  #dynamicRegisteredSchemas: Map<string, RedDokiaViewSchema> = new Map();
+  #dynamicSchemasVersion = 0;
   #cachedViewsKeyViews: RedDokiaProps['views'] | undefined = undefined;
   #cachedViewsKeyVersion = -1;
   #cachedViewsKeyRuntime: Record<string, RedDokiaViewMetadataPatch> | undefined =
@@ -354,8 +354,8 @@ export class RedDokiaStore {
     return this.#everMountedViewIds;
   }
 
-  public get dynamicRegisteredSpecs(): ReadonlyMap<string, RedDokiaViewSchema> {
-    return this.#dynamicRegisteredSpecs;
+  public get dynamicRegisteredSchemas(): ReadonlyMap<string, RedDokiaViewSchema> {
+    return this.#dynamicRegisteredSchemas;
   }
 
   public get containerSize(): { width: number; height: number } {
@@ -739,7 +739,7 @@ export class RedDokiaStore {
 
   public getViewsMap(): Map<string, RedDokiaViewSchema> {
     const optViews = this.#options.views;
-    const dynVer = this.#dynamicSpecsVersion;
+    const dynVer = this.#dynamicSchemasVersion;
     const runtimeViews = this.#layoutState.runtimeViews;
     if (
       this.#cachedViewsMap &&
@@ -756,7 +756,7 @@ export class RedDokiaStore {
       const v = list[i];
       map.set(v.id, v);
     }
-    for (const [id, spec] of this.#dynamicRegisteredSpecs.entries()) {
+    for (const [id, spec] of this.#dynamicRegisteredSchemas.entries()) {
       const existing = map.get(id);
       map.set(id, existing ? { ...existing, ...spec } : spec);
     }
@@ -961,8 +961,8 @@ export class RedDokiaStore {
       nextFloating,
       baseViews,
       (evictedId) => {
-        if (this.#dynamicRegisteredSpecs.delete(evictedId)) {
-          this.#dynamicSpecsVersion++;
+        if (this.#dynamicRegisteredSchemas.delete(evictedId)) {
+          this.#dynamicSchemasVersion++;
         }
         this.#everMountedViewIds.delete(evictedId);
       },
@@ -989,10 +989,10 @@ export class RedDokiaStore {
         }
       }
     }
-    for (const dynId of Array.from(this.#dynamicRegisteredSpecs.keys())) {
+    for (const dynId of Array.from(this.#dynamicRegisteredSchemas.keys())) {
       if (!baseViews[dynId] && !mountedIds.has(dynId) && this.#everMountedViewIds.has(dynId)) {
-        if (this.#dynamicRegisteredSpecs.delete(dynId)) {
-          this.#dynamicSpecsVersion++;
+        if (this.#dynamicRegisteredSchemas.delete(dynId)) {
+          this.#dynamicSchemasVersion++;
         }
         this.#everMountedViewIds.delete(dynId);
       }
@@ -1936,7 +1936,7 @@ export class RedDokiaStore {
 
         if (component) {
           const existing = this.getViewsMap().get(viewId);
-          this.#dynamicRegisteredSpecs.set(viewId, {
+          this.#dynamicRegisteredSchemas.set(viewId, {
             ...(existing || { id: viewId, title: title || viewId }),
             ...opts,
             id: viewId,
@@ -2084,8 +2084,8 @@ export class RedDokiaStore {
           pinned,
           params,
         } = spec;
-        this.#dynamicRegisteredSpecs.set(id, spec);
-        this.#dynamicSpecsVersion++;
+        this.#dynamicRegisteredSchemas.set(id, spec);
+        this.#dynamicSchemasVersion++;
         if (options?.open) {
           this.controller.openView(id, {
             targetGroupId: options.targetGroupId,
@@ -2105,8 +2105,8 @@ export class RedDokiaStore {
       },
 
       togglePinView: (viewId: string) => {
-        const currentSpec = this.getViewsMap().get(viewId);
-        const nextPinned = !currentSpec?.pinned;
+        const currentSchema = this.getViewsMap().get(viewId);
+        const nextPinned = !currentSchema?.pinned;
         this.controller.updateView(viewId, {
           pinned: nextPinned,
         });
@@ -2408,7 +2408,7 @@ export class RedDokiaStore {
           defaultActiveGroupId: this.#layoutState.activeGroupId,
           existingState: this.#layoutState,
           hasDirectDynamicComponent: (vid) =>
-            this.#dynamicRegisteredSpecs.has(vid),
+            this.#dynamicRegisteredSchemas.has(vid),
         });
         if (!restored) return false;
         this.setLayoutState(restored);
