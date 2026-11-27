@@ -195,11 +195,15 @@ describe('Phase 10: Multi-Tab Popout Lifecycle, Dynamic View GC Protection & Flo
       }
     });
 
+    const edgeGroupId = store
+      .getAllGroups()
+      .find(g => g.edgeSlot === 'right-top')!.id;
+
     // EdgeBar group-level float / popout must be ignored
-    store.floatGroup('rightTopEdgeBar');
+    store.floatGroup(edgeGroupId);
     expect(store.layoutState.floatingGroups || []).toHaveLength(0);
 
-    store.popoutGroup('rightTopEdgeBar');
+    store.popoutGroup(edgeGroupId);
     expect(store.popoutWindows).toHaveLength(0);
 
     // Individual EdgeBar tool window floatView must still work and keep originEdgeSlot
@@ -233,14 +237,14 @@ describe('Phase 10: Multi-Tab Popout Lifecycle, Dynamic View GC Protection & Flo
 
     const edgeBeforePopout = storePopout
       .getAllGroups()
-      .find(g => g.id === 'rightTopEdgeBar');
+      .find(g => g.edgeSlot === 'right-top');
     expect(edgeBeforePopout?.collapsed).toBeFalsy();
     expect(edgeBeforePopout?.activeViewId).toBe('edge1');
 
     storePopout.popoutView('edge1');
     const edgeAfterPopout = storePopout
       .getAllGroups()
-      .find(g => g.id === 'rightTopEdgeBar');
+      .find(g => g.edgeSlot === 'right-top');
     expect(edgeAfterPopout?.views).toEqual(['edge2']);
     expect(edgeAfterPopout?.collapsed).toBe(true);
 
@@ -260,7 +264,7 @@ describe('Phase 10: Multi-Tab Popout Lifecycle, Dynamic View GC Protection & Flo
     storeFloat.floatView('edge1');
     const edgeAfterFloat = storeFloat
       .getAllGroups()
-      .find(g => g.id === 'rightTopEdgeBar');
+      .find(g => g.edgeSlot === 'right-top');
     expect(edgeAfterFloat?.views).toEqual(['edge2']);
     expect(edgeAfterFloat?.collapsed).toBe(true);
 
@@ -280,7 +284,7 @@ describe('Phase 10: Multi-Tab Popout Lifecycle, Dynamic View GC Protection & Flo
     storeInactive.popoutView('edge2');
     const edgeAfterInactive = storeInactive
       .getAllGroups()
-      .find(g => g.id === 'rightTopEdgeBar');
+      .find(g => g.edgeSlot === 'right-top');
     expect(edgeAfterInactive?.views).toEqual(['edge1']);
     expect(edgeAfterInactive?.activeViewId).toBe('edge1');
     expect(edgeAfterInactive?.collapsed).toBeFalsy();

@@ -24,7 +24,6 @@ import {
   reorderGroupViewInTree,
   resolveGroupIdInTree,
   scanEdgeGroups,
-  setGroupCollapsedInTree,
   toggleEdgeSlotInTree,
   toggleNodeCollapseInTree,
 } from './treeOps';
