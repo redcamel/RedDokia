@@ -1161,6 +1161,17 @@ export class RedDokiaStore {
     if (spec?.closable === false || spec?.pinned) return;
 
     const executeClose = () => {
+      const hostPopout = this.popoutWindows.find((p) => {
+        const list = p.views && p.views.length > 0 ? p.views : [p.viewId];
+        return list.includes(viewId);
+      });
+      if (hostPopout) {
+        this.setPopoutWindows((prev) =>
+          removeViewFromPopoutWindows(prev, viewId, this.mruViewIds)
+        );
+        return;
+      }
+
       this.setLayoutState((prev) => {
         const floatingGroups = prev.floatingGroups || [];
         const hostFloating = floatingGroups.find((fg) =>

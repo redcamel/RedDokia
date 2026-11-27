@@ -310,30 +310,32 @@ export class PopoutWindowDom {
         if (pinSvg) tabDiv.appendChild(pinSvg);
       }
 
-      if (viewsList.length > 1) {
-        const recallTabBtn = doc.createElement('button');
-        recallTabBtn.type = 'button';
-        recallTabBtn.className = 'rd-tab__btn rd-tab__btn--close';
-        recallTabBtn.title = p.originEdgeSlot
-          ? localeStrings.redockToEdgeBar
-          : localeStrings.redockToMainWindow;
+      const isClosable =
+        !spec?.pinned &&
+        (isEdgeOrigin ? spec?.closable === true : spec?.closable !== false);
+
+      if (isClosable) {
+        const closeTabBtn = doc.createElement('button');
+        closeTabBtn.type = 'button';
+        closeTabBtn.className = 'rd-tab__btn rd-tab__btn--close';
+        closeTabBtn.title = localeStrings.closeTabTooltip;
         const xSvg = createSvgIconElement('X', 'rd-icon-xs', doc);
-        if (xSvg) recallTabBtn.appendChild(xSvg);
-        recallTabBtn.addEventListener('click', (e) => {
+        if (xSvg) closeTabBtn.appendChild(xSvg);
+        closeTabBtn.addEventListener('click', (e) => {
           e.stopPropagation();
-          this.#store.redockPopoutView(vid);
+          this.#store.requestCloseView(vid);
         });
-        tabDiv.appendChild(recallTabBtn);
+        tabDiv.appendChild(closeTabBtn);
       }
 
       tabDiv.addEventListener('click', () => {
         this.#store.activatePopoutTab(popId, vid);
       });
       tabDiv.addEventListener('auxclick', (e) => {
-        if (e.button === 1 && viewsList.length > 1) {
+        if (e.button === 1 && isClosable) {
           e.preventDefault();
           e.stopPropagation();
-          this.#store.redockPopoutView(vid);
+          this.#store.requestCloseView(vid);
         }
       });
       tabDiv.addEventListener('keydown', (e) => {
@@ -342,9 +344,9 @@ export class PopoutWindowDom {
           const step = e.key === 'ArrowRight' ? 1 : -1;
           const nextIdx = (idx + step + viewsList.length) % viewsList.length;
           this.#store.activatePopoutTab(popId, viewsList[nextIdx]);
-        } else if (e.key === 'Delete' && viewsList.length > 1) {
+        } else if (e.key === 'Delete' && isClosable) {
           e.preventDefault();
-          this.#store.redockPopoutView(vid);
+          this.#store.requestCloseView(vid);
         }
       });
 
