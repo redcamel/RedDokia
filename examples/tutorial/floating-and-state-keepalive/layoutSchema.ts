@@ -1,11 +1,13 @@
 import type { RedDokiaLayoutSchema } from 'reddokia';
 
 /**
- * [EN] Tear off tabs into Floating Windows (`floatView` or `Alt + Drag`) while preserving live component state (Zero-Unmount Keep-Alive).
- * [KO] 탭을 플로팅 창으로 분리(`floatView` 또는 `Alt + 드래그`)하거나 재도킹해도 컴포넌트 내부 상태(카운터·입력값)가 초기화되지 않고 유지됩니다.
+ * [EN] Side-by-side 'stateful-counter' and 'floating-deck' panels so you can increment state and immediately click Float while preserving live component state (Zero-Unmount Keep-Alive).
+ * [KO] 카운터 패널('stateful-counter')과 플로팅 컨트롤('floating-deck')을 좌·우 2패널로 나란히 배치해 카운터를 올린 뒤 바로 Float 버튼을 눌러 상태 유지를 체험합니다.
  */
 export const layoutSchema: RedDokiaLayoutSchema = {
-  contents: ['stateful-counter', 'floating-deck'],
+  contents: {
+    children: [['stateful-counter'], ['floating-deck']],
+  },
   rightTopEdgeBar: {
     children: ['dock-target'],
     size: 280,
