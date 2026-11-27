@@ -5,6 +5,7 @@
     "emitDeclarationOnly": true,
     "declaration": true,
     "declarationMap": true,
+    "stripInternal": true,
     "allowImportingTsExtensions": false,
     "outDir": "./dist",
     "rootDir": "./src"

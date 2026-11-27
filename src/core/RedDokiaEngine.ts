@@ -31,6 +31,7 @@ import { FloatingWindowManager } from './interactions/FloatingWindowManager';
 import { SashResizeManager } from './interactions/SashResizeManager';
 
 /**
+ * @internal
  * Optional adapter bridge used by host UI frameworks (React, Vue, Svelte) to observe engine sync passes and render custom slots/icons.
  *
  * @ko React, Vue, Svelte 등 호스트 UI 프레임워크 어댑터가 엔진 동기화 패스를 관찰하고 커스텀 슬롯 및 아이콘을 연결하기 위해 사용하는 브릿지 인터페이스입니다.
@@ -58,6 +59,7 @@ interface MountedVanillaViewEntry {
 }
 
 /**
+ * @internal
  * Emits a developer warning when a mounted host container has a positive width but `0px` height.
  *
  * @ko 호스트 컨테이너에 너비는 있으나 높이가 `0px`일 때 해결 방법을 안내하는 개발자 경고를 출력합니다.
