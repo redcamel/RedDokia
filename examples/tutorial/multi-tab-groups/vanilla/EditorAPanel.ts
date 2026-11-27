@@ -1,3 +1,5 @@
+import type { RedDokiaViewRenderProps } from 'reddokia';
+
 /**
  * [EN] Groups multiple views in one tab bar and configures icons (`RedDokiaIcons`), `closable: false`, and `activeViewId`.
  * [KO] 여러 뷰를 하나의 탭 그룹으로 묶고 `RedDokiaIcons`, `closable: false`, `activeViewId`를 설정합니다.
@@ -6,7 +8,7 @@ import { RedDokiaIcons, getRedDokiaIconSvg } from 'reddokia';
 
 const iconNames = Object.values(RedDokiaIcons);
 
-export default function EditorAPanel(container: HTMLElement) {
+export default function EditorAPanel(container: HTMLElement, ctx: RedDokiaViewRenderProps) {
   const cardsHtml = iconNames
     .map(
       (name) => `
@@ -24,8 +26,9 @@ export default function EditorAPanel(container: HTMLElement) {
 
   container.innerHTML = `
     <div style="padding: 20px">
-      <h3>Editor A</h3>
+      <h3>${ctx.viewSchema?.title || ctx.viewId}</h3>
       <ul>
+        <li>Props: <code>viewId: ${ctx.viewId}</code> · <code>closable: ${String(ctx.viewSchema?.closable !== false)}</code></li>
         <li>Multi-tab array shorthand: <code>['editor-a', 'editor-b']</code></li>
         <li>Uses a custom SVG path (<code>icon: '/favicon.svg'</code>) for the tab icon</li>
         <li>Click tab headers to switch tabs, or drag any tab header to reorder or split groups</li>

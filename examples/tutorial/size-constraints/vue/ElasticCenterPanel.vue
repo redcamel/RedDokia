@@ -1,16 +1,24 @@
+<!--
+  [EN] Center group configured with `minSize: 260` that absorbs remaining viewport width. Uses `width` and `height` props to display live solved pixel dimensions.
+  [KO] 남은 뷰포트 폭을 유동적으로 흡수하는 중앙 그룹(`minSize: 260`)입니다. `width`와 `height` props로 실시간 계산된 픽셀 크기를 표시합니다.
+-->
+<script setup lang="ts">
+import type { RedDokiaViewRenderProps } from 'reddokia/vue';
+
+const props = defineProps<RedDokiaViewRenderProps>();
+</script>
+
 <template>
-  <!--
-    [EN] Middle group in `contents` that absorbs window resize deltas above `minSize: 260`.
-    [KO] `minSize: 260` 이상에서 창 크기 변화를 탄력적으로 흡수하는 `contents` 내 가변 폭 그룹입니다.
-  -->
   <div style="padding: 20px">
-    <h3>Elastic Group</h3>
+    <h3>Elastic Center Stage</h3>
     <ul>
-      <li><code>minSize: 260</code> — Enforces a 260px minimum width floor</li>
       <li>
-        Flexibly absorbs browser window resize changes while the
-        <code>fixed: true</code> group stays locked at 220px
+        Current size:
+        <strong>
+          {{ Math.round(props.width) }} × {{ Math.round(props.height) }}px
+        </strong>
       </li>
+      <li>Flexible center pane (minSize: 260px) — absorbs remaining width as viewport resizes</li>
     </ul>
   </div>
 </template>

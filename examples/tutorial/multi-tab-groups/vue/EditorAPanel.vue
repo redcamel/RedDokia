@@ -3,6 +3,9 @@
   [KO] 여러 뷰를 하나의 탭 그룹으로 묶고 `RedDokiaIcons`, `closable: false`, `activeViewId`를 설정합니다.
 -->
 <script setup lang="ts">
+import type { RedDokiaViewRenderProps } from 'reddokia/vue';
+
+const props = defineProps<RedDokiaViewRenderProps>();
 import { RedDokiaIcons, getRedDokiaIconSvg } from 'reddokia';
 
 const iconNames = Object.values(RedDokiaIcons);
@@ -10,8 +13,11 @@ const iconNames = Object.values(RedDokiaIcons);
 
 <template>
   <div style="padding: 20px">
-    <h3>Editor A</h3>
+    <h3>{{ props.viewSchema?.title || props.viewId }}</h3>
     <ul>
+      <li>
+        Props: <code>viewId: {{ props.viewId }}</code> · <code>closable: {{ String(props.viewSchema?.closable !== false) }}</code>
+      </li>
       <li>Multi-tab array shorthand: <code>['editor-a', 'editor-b']</code></li>
       <li>
         Uses a custom SVG path (<code>icon: '/favicon.svg'</code>) for the tab

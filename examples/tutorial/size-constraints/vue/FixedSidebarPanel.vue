@@ -1,19 +1,24 @@
+<!--
+  [EN] First group configured with `fixed: true`, `size: 220`, `minSize: 170`, `maxSize: 320`. Uses `width` and `height` props to display live solved pixel dimensions.
+  [KO] `fixed: true`, `size: 220`, `minSize: 170`, `maxSize: 320`이 적용된 고정 폭 그룹입니다. `width`와 `height` props로 실시간 계산된 픽셀 크기를 표시합니다.
+-->
+<script setup lang="ts">
+import type { RedDokiaViewRenderProps } from 'reddokia/vue';
+
+const props = defineProps<RedDokiaViewRenderProps>();
+</script>
+
 <template>
-  <!--
-    [EN] First group in `contents` configured with `fixed: true`, `size: 220`, `minSize: 170`, and `maxSize: 320`.
-    [KO] `contents` 내에서 `fixed: true`, `size: 220`, `minSize: 170`, `maxSize: 320`이 적용된 고정 폭 그룹입니다.
-  -->
   <div style="padding: 20px">
     <h3>Fixed Width Group</h3>
     <ul>
       <li>
-        <code>fixed: true</code> — Locks pixel width (<code>220px</code>) when
-        the browser window resizes
+        Current size:
+        <strong>
+          {{ Math.round(props.width) }} × {{ Math.round(props.height) }}px
+        </strong>
       </li>
-      <li>
-        <code>minSize: 170</code> · <code>maxSize: 320</code> — Clamps manual
-        divider drag range
-      </li>
+      <li>fixed: true (locks 220px on window resize) · bounds: 170px ~ 320px</li>
     </ul>
   </div>
 </template>

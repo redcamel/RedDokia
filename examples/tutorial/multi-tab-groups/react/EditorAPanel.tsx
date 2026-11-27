@@ -3,14 +3,18 @@
  * [KO] 여러 뷰를 하나의 탭 그룹으로 묶고 `RedDokiaIcons`, `closable: false`, `activeViewId`를 설정합니다.
  */
 import { RedDokiaIcons, getRedDokiaIconSvg } from 'reddokia';
+import type { RedDokiaViewRenderProps } from 'reddokia/react';
 
 const iconNames = Object.values(RedDokiaIcons);
 
-export default function EditorAPanel() {
+export default function EditorAPanel({ viewId, viewSchema }: RedDokiaViewRenderProps) {
   return (
     <div style={{ padding: 20 }}>
-      <h3>Editor A</h3>
+      <h3>{viewSchema?.title || viewId}</h3>
       <ul>
+        <li>
+          Props: <code>viewId: {viewId}</code> · <code>closable: {String(viewSchema?.closable !== false)}</code>
+        </li>
         <li>
           Multi-tab array shorthand: <code>{`['editor-a', 'editor-b']`}</code>
         </li>

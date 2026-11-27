@@ -1,37 +1,26 @@
-/**
- * [EN] Applies `size`, `minSize`/`maxSize`, `fixed: true`, and `snap: true` to control sash resize behavior.
- * [KO] `size`, `minSize`/`maxSize`, `fixed: true`, `snap: true`로 패널 크기 제약과 밀어 접기를 제어합니다.
- */
-import type {
-  RedDokiaViewMountHandler,
-  RedDokiaViewRenderProps,
-} from 'reddokia';
+import type { RedDokiaViewRenderProps } from 'reddokia';
 
-const SnapInspectorPanel: RedDokiaViewMountHandler = (
-  container,
-  initialProps
-) => {
+/**
+ * [EN] Third group configured with `snap: true`, `size: 240`, `minSize: 180`, `maxSize: 360`. Uses `width` and `height` props to display live solved pixel dimensions.
+ * [KO] `snap: true`, `size: 240`, `minSize: 180`, `maxSize: 360`이 설정된 스냅 접기 그룹입니다. `width`와 `height` props로 실시간 계산된 픽셀 크기를 표시합니다.
+ */
+export default function SnapInspectorPanel(
+  container: HTMLElement,
+  initialCtx: RedDokiaViewRenderProps
+) {
   container.innerHTML = `
     <div style="padding: 20px">
       <h3>Snap Collapse Group</h3>
       <ul>
-        <li>Current width: <strong data-w></strong> (bounds: <code>180px ~ 360px</code>)</li>
-        <li><code>snap: true</code> — Drag the left divider past <strong>180px</strong> toward the right edge (under 90px) to snap-collapse this group shut.</li>
+        <li>Current size: <strong data-size></strong></li>
+        <li>snap: true (bounds: 180px ~ 360px) — drag past 180px toward the edge (under 90px) to snap shut</li>
       </ul>
     </div>
   `;
-
-  const widthEl = container.querySelector<HTMLElement>('[data-w]')!;
-
-  const syncDom = (props: RedDokiaViewRenderProps) => {
-    widthEl.textContent = `${Math.round(props.width)}px`;
+  const sizeEl = container.querySelector('[data-size]')!;
+  const render = (ctx: RedDokiaViewRenderProps) => {
+    sizeEl.textContent = `${Math.round(ctx.width)} × ${Math.round(ctx.height)}px`;
   };
-
-  syncDom(initialProps);
-
-  return {
-    update: syncDom,
-  };
-};
-
-export default SnapInspectorPanel;
+  render(initialCtx);
+  return { update: render };
+}

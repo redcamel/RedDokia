@@ -1,17 +1,17 @@
 <!--
-  [EN] First pane in the right `type: 'row'` horizontal split (`['right-a']`).
-  [KO] 우측 `type: 'row'` 수평 분할의 첫 번째 패널(`['right-a']`)입니다.
+  [EN] Left pane in the right horizontal split. Reads `groupId` to show which split group currently hosts this tab.
+  [KO] 우측 수평 분할(row)의 좌측 패널입니다. `groupId`를 읽어 현재 이 탭이 속한 분할 그룹 ID를 실시간 표시합니다.
 -->
+<script lang="ts">
+  import type { RedDokiaViewRenderProps } from 'reddokia/svelte';
+
+  let { groupId }: RedDokiaViewRenderProps = $props();
+</script>
+
 <div style="padding: 20px">
   <h3>Left-Right A (row)</h3>
   <ul>
-    <li>
-      Placed side by side via
-      <code>{`{ type: 'row', children: [['right-a'], ['right-b']] }`}</code>
-    </li>
-    <li>
-      Since <code>'row'</code> is the default split direction,
-      <code>type</code> can also be omitted
-    </li>
+    <li>Host group: <code>groupId: {groupId}</code></li>
+    <li>Placed side-by-side in the right row branch</li>
   </ul>
 </div>
