@@ -18,7 +18,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
     title: 'Canvas Stage',
     icon: RedDokiaIcons.Sparkles,
     closable: false,
-    contextMenuItems: [
+    tabContextMenu: [
       {
         id: 'save-scene',
         label: 'Save Scene',

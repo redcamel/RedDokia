@@ -1,6 +1,10 @@
 import { createSvgIconElement } from '../icons/svgRegistry';
 import type { RedDokiaStore } from '../RedDokiaStore';
-import type { RedDokiaTabContextMenuItem } from '../types';
+import type {
+  RedDokiaTabContextMenuItem,
+  RedDokiaTabContextMenuOption,
+  RedDokiaTabContextMenuProps,
+} from '../types';
 import { type CustomIconBridge, renderIconIntoDom } from './domUtils';
 
 /**
@@ -358,7 +362,7 @@ export function buildTabContextMenuItems(
     action: item.onClick,
   }));
 
-  const ctxProps = {
+  const ctxProps: RedDokiaTabContextMenuProps = {
     viewId,
     viewSpec: targetViewSpec,
     groupId,
@@ -366,18 +370,24 @@ export function buildTabContextMenuItems(
     defaultItems,
   };
 
-  const hasPerViewMenu = targetViewSpec?.contextMenuItems !== undefined;
-  const effectiveMode =
-    targetViewSpec?.contextMenuMode ?? options.tabContextMenuMode ?? 'append';
-  const isReplaceMode = effectiveMode === 'replace';
+  const activeMenuOption: RedDokiaTabContextMenuOption | undefined =
+    targetViewSpec?.tabContextMenu !== undefined
+      ? targetViewSpec.tabContextMenu
+      : options.tabContextMenu;
 
+  let isReplaceMode = false;
   let extraItems: RedDokiaTabContextMenuItem[] = [];
-  if (targetViewSpec) {
-    if (hasPerViewMenu) {
-      const perView = targetViewSpec.contextMenuItems;
-      extraItems = typeof perView === 'function' ? perView(ctxProps) : (perView ?? []);
-    } else if (options.getTabContextMenuItems) {
-      extraItems = options.getTabContextMenuItems(ctxProps) || [];
+
+  if (targetViewSpec && activeMenuOption !== undefined) {
+    if (Array.isArray(activeMenuOption)) {
+      extraItems = activeMenuOption;
+    } else if (typeof activeMenuOption === 'function') {
+      extraItems = activeMenuOption(ctxProps) || [];
+    } else {
+      isReplaceMode = activeMenuOption.mode === 'replace';
+      const resolver = activeMenuOption.items;
+      extraItems =
+        typeof resolver === 'function' ? resolver(ctxProps) || [] : resolver || [];
     }
   }
 

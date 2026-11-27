@@ -33,7 +33,7 @@ const ContextMenuTabPanel: RedDokiaViewMountHandler = (container, initialProps) 
     viewIdEl.textContent = props.viewId;
     patternEl.textContent =
       (props.viewSpec?.params?.menuPattern as string) ||
-      'Global getTabContextMenuItems';
+      'Global tabContextMenu';
     lastActionEl.textContent =
       (props.viewSpec?.params?.lastAction as string) ||
       'Right-click a tab header above to run a custom action';

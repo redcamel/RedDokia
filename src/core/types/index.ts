@@ -1396,19 +1396,11 @@ export interface RedDokiaViewSchema<TParams = Record<string, any>> {
   params?: TParams;
 
   /**
-   * Per-view custom right-click tab context menu items (static array or callback).
-   * Takes precedence over the global `getTabContextMenuItems` prop for this view (and any dynamic views cloned from it via `templateId`).
-   * @ko 이 뷰(및 `templateId`로 복제된 동적 탭) 전용 탭 우클릭 컨텍스트 메뉴 항목(정적 배열 또는 콜백 함수). 정의되어 있으면 전역 `getTabContextMenuItems`보다 우선 적용됩니다.
+   * Per-view right-click tab context menu configuration (static array, resolver callback, or `{ mode, items }`).
+   * Takes precedence over the global `tabContextMenu` prop for this view and any dynamic tabs cloned from it via `templateId`.
+   * @ko 이 뷰(및 `templateId`로 복제된 동적 탭) 전용 탭 우클릭 컨텍스트 메뉴 설정(정적 배열, 콜백 함수, 또는 `{ mode, items }` 객체). 정의되어 있으면 전역 `tabContextMenu`보다 우선 적용됩니다.
    */
-  contextMenuItems?:
-    | RedDokiaTabContextMenuItem[]
-    | ((props: RedDokiaTabContextMenuProps) => RedDokiaTabContextMenuItem[]);
-
-  /**
-   * Per-view context menu merge mode (`'append'` or `'replace'`). Falls back to the global `tabContextMenuMode` when omitted.
-   * @ko 이 뷰 전용 탭 컨텍스트 메뉴 결합 모드(`'append'` 또는 `'replace'`). 미지정 시 전역 `tabContextMenuMode`를 따릅니다.
-   */
-  contextMenuMode?: RedDokiaTabContextMenuMode;
+  tabContextMenu?: RedDokiaTabContextMenuOption;
 
   /**
    * Component or mount handler used to render this view's content body across React, Vue, Svelte, or Vanilla environments.
@@ -2190,17 +2182,53 @@ export interface RedDokiaGroupActionsRenderProps {
 }
 
 /**
- * Controls how custom items returned by `getTabContextMenuItems` combine with RedDokia's built-in tab context menu items.
+ * Controls how custom items combine with RedDokia's built-in tab context menu items.
  * - `'append'` (default): appends custom items below the built-in menu items.
- * - `'replace'`: hides the built-in items and renders only the items returned by `getTabContextMenuItems` (which may selectively reuse `defaultItems`).
+ * - `'replace'`: hides the built-in items and renders only the provided items (which may selectively reuse `defaultItems`).
  *
- * @ko `getTabContextMenuItems`가 반환한 커스텀 항목을 내장 탭 컨텍스트 메뉴와 결합하는 방식입니다 (`'append'` 기본값: 뒤에 추가 / `'replace'`: 기본 메뉴를 숨기고 반환된 항목만 표시).
+ * @ko 커스텀 항목을 내장 탭 컨텍스트 메뉴와 결합하는 방식입니다 (`'append'` 기본값: 뒤에 추가 / `'replace'`: 기본 메뉴를 숨기고 지정한 항목만 표시).
  */
 export type RedDokiaTabContextMenuMode = 'append' | 'replace';
 
 /**
- * Custom menu item rendered in the right-click tab context menu via `getTabContextMenuItems`.
- * @ko `getTabContextMenuItems` 콜백을 통해 탭 우클릭 컨텍스트 메뉴에 표시할 항목 인터페이스입니다.
+ * Static array or dynamic resolver callback returning tab context menu items.
+ * @ko 탭 우클릭 컨텍스트 메뉴 항목 배열 또는 이를 반환하는 콜백 함수 타입입니다.
+ */
+export type RedDokiaTabContextMenuItemsResolver =
+  | RedDokiaTabContextMenuItem[]
+  | ((props: RedDokiaTabContextMenuProps) => RedDokiaTabContextMenuItem[]);
+
+/**
+ * Object configuration for `tabContextMenu` specifying both merge `mode` and `items`.
+ * @ko 결합 방식(`mode`)과 메뉴 항목(`items`)을 함께 지정하는 `tabContextMenu` 설정 객체입니다.
+ */
+export interface RedDokiaTabContextMenuConfig {
+  /**
+   * Merge mode (`'append'` by default, or `'replace'` to hide built-in items).
+   * @ko 기본 메뉴와의 결합 모드 (`'append'` 기본값 / `'replace'` 기본 메뉴 대체).
+   */
+  mode?: RedDokiaTabContextMenuMode;
+
+  /**
+   * Custom menu items (static array or callback receiving `defaultItems`).
+   * @ko 커스텀 메뉴 항목 (정적 배열 또는 `defaultItems`를 받는 콜백 함수).
+   */
+  items: RedDokiaTabContextMenuItemsResolver;
+}
+
+/**
+ * Unified option type accepted by both global `<RedDokia tabContextMenu={...} />` and per-view `viewSchema.tabContextMenu`.
+ * Accepts a static item array, a resolver callback (shorthand for `mode: 'append'`), or a `{ mode, items }` config object.
+ *
+ * @ko 전역 `<RedDokia tabContextMenu={...} />`와 개별 `viewSchema.tabContextMenu`에서 동일하게 사용하는 통합 탭 컨텍스트 메뉴 옵션 타입입니다.
+ */
+export type RedDokiaTabContextMenuOption =
+  | RedDokiaTabContextMenuItemsResolver
+  | RedDokiaTabContextMenuConfig;
+
+/**
+ * Custom menu item rendered in the right-click tab context menu via `tabContextMenu`.
+ * @ko `tabContextMenu` 설정을 통해 탭 우클릭 컨텍스트 메뉴에 표시할 항목 인터페이스입니다.
  */
 export interface RedDokiaTabContextMenuItem {
   /**
@@ -2253,8 +2281,8 @@ export interface RedDokiaTabContextMenuItem {
 }
 
 /**
- * Context passed to `getTabContextMenuItems` when building custom right-click actions for a tab.
- * @ko 탭 우클릭 시 `getTabContextMenuItems` 콜백에 전달되는 대상 탭 및 그룹 컨텍스트 정보입니다.
+ * Context passed to a `tabContextMenu` resolver callback when building right-click actions for a tab.
+ * @ko 탭 우클릭 시 `tabContextMenu` 콜백에 전달되는 대상 탭 및 그룹 컨텍스트 정보입니다.
  */
 export interface RedDokiaTabContextMenuProps {
   /**
@@ -2330,19 +2358,11 @@ export interface RedDokiaProps {
   onReady?: (controller: RedDokiaController) => void;
 
   /**
-   * Supplies custom menu items for a tab's right-click context menu.
-   * Combined with built-in items according to {@link tabContextMenuMode} (`'append'` by default, or `'replace'` to show only returned items).
-   * @ko 탭 우클릭 컨텍스트 메뉴 항목을 반환하는 콜백입니다. {@link tabContextMenuMode}에 따라 기본 메뉴 뒤에 추가(`'append'`)하거나 기본 메뉴를 대체(`'replace'`)합니다.
+   * Global right-click tab context menu configuration applied to all tabs unless overridden by `viewSchema.tabContextMenu`.
+   * Accepts a static item array, a resolver callback (`mode: 'append'`), or `{ mode: 'append' | 'replace', items }`.
+   * @ko 모든 탭에 기본 적용되는 전역 탭 우클릭 컨텍스트 메뉴 설정입니다 (`viewSchema.tabContextMenu`가 정의된 뷰에서는 개별 설정이 우선 적용됩니다).
    */
-  getTabContextMenuItems?: (
-    props: RedDokiaTabContextMenuProps
-  ) => RedDokiaTabContextMenuItem[];
-
-  /**
-   * Controls whether `getTabContextMenuItems` appends to (`'append'`, default) or replaces (`'replace'`) the built-in tab context menu items.
-   * @ko `getTabContextMenuItems` 결과를 기본 탭 컨텍스트 메뉴 뒤에 추가할지(`'append'`, 기본값), 기본 메뉴를 숨기고 대체할지(`'replace'`) 지정합니다.
-   */
-  tabContextMenuMode?: RedDokiaTabContextMenuMode;
+  tabContextMenu?: RedDokiaTabContextMenuOption;
 
   /**
    * Custom component or DOM mount handler rendered on the right side of each docked group header bar.

@@ -2,13 +2,13 @@ import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
 import ContextMenuTabPanel from './ContextMenuTabPanel';
 
 /**
- * [EN] Two-tab view registry contrasting global vs per-view tab context menus:
- * - `global-menu-tab`: inherits global `getTabContextMenuItems` (`append`)
- * - `per-view-menu-tab`: overrides via per-view `contextMenuItems` + `contextMenuMode: 'replace'`
+ * [EN] Two-tab view registry contrasting global vs per-view `tabContextMenu`:
+ * - `global-menu-tab`: inherits global `tabContextMenu` (`append`)
+ * - `per-view-menu-tab`: overrides via per-view `tabContextMenu: { mode: 'replace', items }`
  *
- * [KO] 전역 vs 개별 탭 우클릭 컨텍스트 메뉴를 2개 탭으로 비교하는 뷰 레지스트리입니다:
- * - `global-menu-tab`: 전역 `getTabContextMenuItems` 적용 (`append`)
- * - `per-view-menu-tab`: 개별 `viewSchema.contextMenuItems` + `contextMenuMode: 'replace'` 적용
+ * [KO] 전역 vs 개별 `tabContextMenu`를 2개 탭으로 비교하는 뷰 레지스트리입니다:
+ * - `global-menu-tab`: 전역 `tabContextMenu` 적용 (`append`)
+ * - `per-view-menu-tab`: 개별 `viewSchema.tabContextMenu: { mode: 'replace', items }` 적용
  */
 export const viewsSchema: RedDokiaViewSchema[] = [
   {
@@ -16,7 +16,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
     title: 'Global Menu',
     icon: RedDokiaIcons.Activity,
     params: {
-      menuPattern: 'Global getTabContextMenuItems (append)',
+      menuPattern: 'Global tabContextMenu (append)',
       baseTitle: 'Global Menu',
       baseIcon: RedDokiaIcons.Activity,
       lastAction: 'Right-click this tab to see Global (append) menu',
@@ -27,56 +27,58 @@ export const viewsSchema: RedDokiaViewSchema[] = [
     id: 'per-view-menu-tab',
     title: 'Per-View Menu',
     icon: RedDokiaIcons.Shield,
-    contextMenuMode: 'replace',
-    contextMenuItems: ({ viewId, viewSpec, controller }) => {
-      const isHighlighted = viewSpec?.icon === RedDokiaIcons.Sparkles;
-      return [
-        {
-          id: 'run-per-view-action',
-          label: 'Run Per-View Action',
-          icon: RedDokiaIcons.Shield,
-          action: () =>
-            controller.updateView(viewId, {
-              params: {
-                ...viewSpec?.params,
-                lastAction: 'Ran Per-View Action (replace mode)',
-              },
-            }),
-        },
-        {
-          id: 'toggle-tab-icon',
-          label: isHighlighted ? 'Restore Default Icon' : 'Highlight Tab Icon',
-          icon: RedDokiaIcons.Sparkles,
-          action: () =>
-            controller.updateView(viewId, {
-              icon: isHighlighted ? RedDokiaIcons.Shield : RedDokiaIcons.Sparkles,
-              params: {
-                ...viewSpec?.params,
-                lastAction: isHighlighted
-                  ? 'Restored default tab icon'
-                  : 'Highlighted tab icon (Sparkles)',
-              },
-            }),
-        },
-        {
-          id: 'reset-tab-icon',
-          label: 'Reset Icon',
-          icon: RedDokiaIcons.RotateCcw,
-          dividerBefore: true,
-          disabled: !isHighlighted,
-          action: () =>
-            controller.updateView(viewId, {
-              icon: RedDokiaIcons.Shield,
-              params: {
-                ...viewSpec?.params,
-                lastAction: 'Reset Per-View Menu icon',
-              },
-            }),
-        },
-      ];
+    tabContextMenu: {
+      mode: 'replace',
+      items: ({ viewId, viewSpec, controller }) => {
+        const isHighlighted = viewSpec?.icon === RedDokiaIcons.Sparkles;
+        return [
+          {
+            id: 'run-per-view-action',
+            label: 'Run Per-View Action',
+            icon: RedDokiaIcons.Shield,
+            action: () =>
+              controller.updateView(viewId, {
+                params: {
+                  ...viewSpec?.params,
+                  lastAction: 'Ran Per-View Action (replace mode)',
+                },
+              }),
+          },
+          {
+            id: 'toggle-tab-icon',
+            label: isHighlighted ? 'Restore Default Icon' : 'Highlight Tab Icon',
+            icon: RedDokiaIcons.Sparkles,
+            action: () =>
+              controller.updateView(viewId, {
+                icon: isHighlighted ? RedDokiaIcons.Shield : RedDokiaIcons.Sparkles,
+                params: {
+                  ...viewSpec?.params,
+                  lastAction: isHighlighted
+                    ? 'Restored default tab icon'
+                    : 'Highlighted tab icon (Sparkles)',
+                },
+              }),
+          },
+          {
+            id: 'reset-tab-icon',
+            label: 'Reset Icon',
+            icon: RedDokiaIcons.RotateCcw,
+            dividerBefore: true,
+            disabled: !isHighlighted,
+            action: () =>
+              controller.updateView(viewId, {
+                icon: RedDokiaIcons.Shield,
+                params: {
+                  ...viewSpec?.params,
+                  lastAction: 'Reset Per-View Menu icon',
+                },
+              }),
+          },
+        ];
+      },
     },
     params: {
-      menuPattern: "Per-View contextMenuItems + contextMenuMode: 'replace'",
+      menuPattern: "Per-View tabContextMenu ({ mode: 'replace' })",
       baseTitle: 'Per-View Menu',
       baseIcon: RedDokiaIcons.Shield,
       lastAction: 'Right-click this tab to see Custom-Only (replace) menu',

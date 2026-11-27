@@ -166,7 +166,7 @@ export function createStandardStepStageHost(
       }
       if (stepDirName === 'tab-context-menus') {
         return {
-          getTabContextMenuItems: ({
+          tabContextMenu: ({
             viewId,
             viewSpec,
             controller,
@@ -411,7 +411,7 @@ export function createStandardStepStageHost(
       } else if (stepDirName === 'group-header-actions') {
         extraReactProps.renderGroupActions = ReactGroupActions;
       } else if (stepDirName === 'tab-context-menus') {
-        extraReactProps.getTabContextMenuItems = ({
+        extraReactProps.tabContextMenu = ({
           viewId,
           viewSpec,
           controller,

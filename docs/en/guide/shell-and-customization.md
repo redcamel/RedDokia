@@ -33,12 +33,13 @@ Inject custom buttons (e.g. `+ New Tab`, `Split`, `Filter`) into the right actio
 
 ---
 
-## 3. Tab Context Menus (`viewSchema.contextMenuItems` & `getTabContextMenuItems`)
+## 3. Tab Context Menus (`tabContextMenu`)
 
-Either **append** custom items below the built-in menu (`'append'`, default) or **replace** the built-in menu completely (`'replace'`).
+Both global `<RedDokia tabContextMenu={...} />` and per-view `viewSchema.tabContextMenu` share the **exact same unified option (`RedDokiaTabContextMenuOption`)**.
 
-- **Per-view (recommended)**: Declare `contextMenuItems` / `contextMenuMode` directly on `RedDokiaViewSchema` (automatically inherited by dynamic views cloned via `templateId`)
-- **Global policy**: Pass `getTabContextMenuItems` and `tabContextMenuMode` to `<RedDokia />`
+- **Shorthand (`append`)**: Pass an item array or resolver callback to append below the built-in menu.
+- **Config object (`{ mode: 'replace', items }`)**: Hide the built-in menu and show only your items (or selectively reuse items from `defaultItems`).
+- **Precedence**: `viewSchema.tabContextMenu` takes precedence over the global `tabContextMenu` (and is automatically inherited by `templateId` clones).
 
 ```ts
 // 1) Per-view menu on viewSchema (takes precedence over global)
@@ -46,30 +47,36 @@ const views = [
   {
     id: 'per-view-menu-tab',
     title: 'Per-View Menu',
-    contextMenuMode: 'replace',
-    contextMenuItems: ({ defaultItems, viewId, controller }) => [
-      {
-        id: 'mark-verified',
-        label: 'Mark Verified',
-        icon: RedDokiaIcons.CheckCircle2,
-        action: () => controller.updateView(viewId, { badge: 'OK' }),
-      },
-      // Optionally reuse selected built-in items from defaultItems
-      ...defaultItems.filter((item) => item.id === 'close-tab'),
-    ],
+    tabContextMenu: {
+      mode: 'replace',
+      items: ({ defaultItems, viewId, controller }) => [
+        {
+          id: 'mark-verified',
+          label: 'Mark Verified',
+          icon: RedDokiaIcons.CheckCircle2,
+          action: () => controller.updateView(viewId, { badge: 'OK' }),
+        },
+        // Optionally reuse selected built-in items from defaultItems
+        ...defaultItems.filter((item) => item.id === 'close-tab'),
+      ],
+    },
   },
 ];
 
-// 2) Global fallback for views without contextMenuItems
-getTabContextMenuItems={({ viewId, controller }) => [
-  {
-    id: 'mark-verified',
-    label: 'Mark Verified',
-    icon: RedDokiaIcons.CheckCircle2,
-    dividerBefore: true,
-    action: () => controller.updateView(viewId, { badge: 'OK' }),
-  },
-]}
+// 2) Global fallback for views without viewSchema.tabContextMenu
+<RedDokia
+  views={views}
+  layout={layout}
+  tabContextMenu={({ viewId, controller }) => [
+    {
+      id: 'mark-verified',
+      label: 'Mark Verified',
+      icon: RedDokiaIcons.CheckCircle2,
+      dividerBefore: true,
+      action: () => controller.updateView(viewId, { badge: 'OK' }),
+    },
+  ]}
+/>
 ```
 
 ---

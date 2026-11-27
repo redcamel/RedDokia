@@ -6,7 +6,7 @@
   const title = $derived(viewSpec?.title ?? viewId);
   const menuPattern = $derived(
     (viewSpec?.params?.menuPattern as string) ||
-      'Global getTabContextMenuItems'
+      'Global tabContextMenu'
   );
   const lastAction = $derived(
     (viewSpec?.params?.lastAction as string) ||

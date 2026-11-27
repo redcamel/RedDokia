@@ -8,7 +8,7 @@ const title = computed(() => props.viewSpec?.title ?? props.viewId);
 const menuPattern = computed(
   () =>
     (props.viewSpec?.params?.menuPattern as string) ||
-    'Global getTabContextMenuItems'
+    'Global tabContextMenu'
 );
 const lastAction = computed(
   () =>

@@ -26,7 +26,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
     title: 'welcome.md',
     icon: RedDokiaIcons.FileText,
     params: { noteId: 'note-welcome' },
-    contextMenuItems: noteContextMenuItems,
+    tabContextMenu: noteContextMenuItems,
     component: MarkdownEditorPanel,
   },
   {
@@ -34,7 +34,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
     title: 'architecture.md',
     icon: RedDokiaIcons.FileText,
     params: { noteId: 'note-architecture' },
-    contextMenuItems: noteContextMenuItems,
+    tabContextMenu: noteContextMenuItems,
     component: MarkdownEditorPanel,
   },
   {
@@ -42,7 +42,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
     templateId: 'markdown-editor',
     title: 'Markdown Editor',
     icon: RedDokiaIcons.FileText,
-    contextMenuItems: noteContextMenuItems,
+    tabContextMenu: noteContextMenuItems,
     component: MarkdownEditorPanel,
   },
 ];

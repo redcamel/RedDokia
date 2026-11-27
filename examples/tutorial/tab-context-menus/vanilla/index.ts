@@ -5,13 +5,13 @@ import { viewsSchema } from './viewsSchema';
 const container = document.getElementById('app')!;
 
 /**
- * [EN] Mounts the Tab Right-Click Context Menu (`getTabContextMenuItems`) workspace into `container`.
- * [KO] 탭 우클릭 커스텀 컨텍스트 메뉴 확장(`getTabContextMenuItems`) 워크스페이스를 `container`에 직접 마운트합니다.
+ * [EN] Mounts the Tab Right-Click Context Menu (`tabContextMenu`) workspace into `container`.
+ * [KO] 탭 우클릭 커스텀 컨텍스트 메뉴(`tabContextMenu`) 워크스페이스를 `container`에 직접 마운트합니다.
  */
 export const dock = new RedDokia(container, {
   views: viewsSchema,
   layout: layoutSchema,
-  getTabContextMenuItems: ({ viewId, viewSpec, controller }) => {
+  tabContextMenu: ({ viewId, viewSpec, controller }) => {
     const currentTitle = viewSpec?.title || viewId;
     const baseTitle = (viewSpec?.params?.baseTitle as string) || currentTitle;
     const baseIcon =

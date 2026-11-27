@@ -3,15 +3,15 @@ import { layoutSchema } from '../layoutSchema';
 import { viewsSchema } from './viewsSchema';
 
 /**
- * [EN] Mounts the Tab Right-Click Context Menu (`getTabContextMenuItems`) workspace in React.
- * [KO] React 환경에서 탭 우클릭 커스텀 컨텍스트 메뉴 확장(`getTabContextMenuItems`) 워크스페이스를 렌더링합니다.
+ * [EN] Mounts the Tab Right-Click Context Menu (`tabContextMenu`) workspace in React.
+ * [KO] React 환경에서 탭 우클릭 커스텀 컨텍스트 메뉴(`tabContextMenu`) 워크스페이스를 렌더링합니다.
  */
 export default function App() {
   return (
     <RedDokia
       views={viewsSchema}
       layout={layoutSchema}
-      getTabContextMenuItems={({ viewId, viewSpec, controller }) => {
+      tabContextMenu={({ viewId, viewSpec, controller }) => {
         const currentTitle = viewSpec?.title || viewId;
         const baseTitle = (viewSpec?.params?.baseTitle as string) || currentTitle;
         const baseIcon =

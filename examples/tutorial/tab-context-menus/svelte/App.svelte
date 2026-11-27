@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
-   * [EN] Mounts the Tab Right-Click Context Menu (`getTabContextMenuItems`) workspace in Svelte 5.
-   * [KO] Svelte 5 환경에서 탭 우클릭 커스텀 컨텍스트 메뉴 확장(`getTabContextMenuItems`) 워크스페이스를 렌더링합니다.
+   * [EN] Mounts the Tab Right-Click Context Menu (`tabContextMenu`) workspace in Svelte 5.
+   * [KO] Svelte 5 환경에서 탭 우클릭 커스텀 컨텍스트 메뉴(`tabContextMenu`) 워크스페이스를 렌더링합니다.
    */
   import {
     RedDokiaIcons,
@@ -11,7 +11,7 @@
   import { layoutSchema } from '../layoutSchema';
   import { viewsSchema } from './viewsSchema';
 
-  function getTabContextMenuItems({
+  function tabContextMenu({
     viewId,
     viewSpec,
     controller,
@@ -84,5 +84,5 @@
 <RedDokia
   views={viewsSchema}
   layout={layoutSchema}
-  {getTabContextMenuItems}
+  {tabContextMenu}
 />

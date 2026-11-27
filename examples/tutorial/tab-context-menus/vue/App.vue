@@ -1,14 +1,14 @@
 <script setup lang="ts">
 /**
- * [EN] Mounts the Tab Right-Click Context Menu (`getTabContextMenuItems`) workspace in Vue 3.
- * [KO] Vue 3 환경에서 탭 우클릭 커스텀 컨텍스트 메뉴 확장(`getTabContextMenuItems`) 워크스페이스를 렌더링합니다.
+ * [EN] Mounts the Tab Right-Click Context Menu (`tabContextMenu`) workspace in Vue 3.
+ * [KO] Vue 3 환경에서 탭 우클릭 커스텀 컨텍스트 메뉴(`tabContextMenu`) 워크스페이스를 렌더링합니다.
  */
 import { RedDokiaIcons, type RedDokiaTabContextMenuProps } from 'reddokia';
 import { RedDokia } from 'reddokia/vue';
 import { layoutSchema } from '../layoutSchema';
 import { viewsSchema } from './viewsSchema';
 
-function getTabContextMenuItems({
+function tabContextMenu({
   viewId,
   viewSpec,
   controller,
@@ -82,6 +82,6 @@ function getTabContextMenuItems({
   <RedDokia
     :views="viewsSchema"
     :layout="layoutSchema"
-    :getTabContextMenuItems="getTabContextMenuItems"
+    :tabContextMenu="tabContextMenu"
   />
 </template>

@@ -11,7 +11,7 @@ export default function ContextMenuTabPanel({
   const title = viewSpec?.title ?? viewId;
   const menuPattern =
     (viewSpec?.params?.menuPattern as string) ||
-    'Global getTabContextMenuItems';
+    'Global tabContextMenu';
   const lastAction =
     (viewSpec?.params?.lastAction as string) ||
     'Right-click a tab header above to run a custom action';
