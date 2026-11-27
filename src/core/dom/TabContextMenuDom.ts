@@ -239,13 +239,19 @@ export function buildTabContextMenuItems(
     if (isFloatingContext) {
       items.push({
         id: 'redock-view',
-        label: localeStrings.redockToGrid,
+        label: isEdgeOriginFloating
+          ? localeStrings.redockToEdgeBar
+          : localeStrings.redockToGrid,
         shortcut: 'Dock',
-        icon: 'Layout',
+        icon: isEdgeOriginFloating ? 'ArrowRightToLine' : 'Layout',
         dividerBefore: true,
         onClick: () => {
           store.contextMenu = null;
-          store.redockFloatingView(viewId);
+          if (isEdgeOriginFloating && floatingHost) {
+            store.redockFloatingGroup(floatingHost.id);
+          } else {
+            store.redockFloatingView(viewId);
+          }
           closeMenu();
         },
       });

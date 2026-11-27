@@ -43,6 +43,7 @@ const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
 
   // Floating & Pop-out
   redockToMainWindow: '메인 창으로 복귀 (Re-dock)',
+  redockToEdgeBar: '에지바로 다시 도킹',
   floatingResizeTooltip: '드래그하여 플로팅 창 크기 조절 (8방향 지원)'
 };
 
@@ -89,6 +90,7 @@ const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
 
   // Floating & Pop-out
   redockToMainWindow: 'Re-dock to Main Window',
+  redockToEdgeBar: 'Dock Back to EdgeBar',
   floatingResizeTooltip: 'Drag to resize Floating Window (8-way)'
 };
 

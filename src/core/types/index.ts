@@ -1768,6 +1768,11 @@ export interface RedDokiaLocaleStrings {
 
   // Floating & Pop-out
   redockToMainWindow: string;
+  /**
+   * Tooltip and label for docking an EdgeBar-origin floating panel back into its EdgeBar slot.
+   * @ko 에지바에서 분리된 플로팅 패널을 원래 에지바로 다시 도킹하는 버튼의 툴팁 및 라벨.
+   */
+  redockToEdgeBar: string;
   floatingResizeTooltip: string;
 }
 

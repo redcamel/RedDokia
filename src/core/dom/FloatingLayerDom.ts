@@ -466,7 +466,7 @@ export class FloatingLayerDom {
       actionsEl.appendChild(
         createGroupActionButton(
           'ArrowRightToLine',
-          localeStrings.redockToMainWindow,
+          localeStrings.redockToEdgeBar,
           () => {
             this.#store.controller.redockFloatingGroup(winId);
           }
