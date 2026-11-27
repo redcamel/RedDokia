@@ -70,25 +70,6 @@ const HOST_STAGE_STYLE: React.CSSProperties = {
   minHeight: 0,
 };
 
-const HOST_SHELL_COL_STYLE: React.CSSProperties = {
-  width: '100%',
-  height: '100%',
-  display: 'flex',
-  flexDirection: 'column',
-  overflow: 'hidden',
-};
-
-const HOST_BAR_STYLE: React.CSSProperties = {
-  minHeight: 40,
-  padding: '6px 12px',
-  display: 'flex',
-  alignItems: 'center',
-  gap: 8,
-  flexWrap: 'wrap',
-  fontSize: 13,
-  flexShrink: 0,
-};
-
 export interface StandardStepStageHostProps extends Partial<RedDokiaProps> {
   framework?: PlaygroundFramework;
 }
@@ -631,8 +612,13 @@ export function createStandardStepStageHost(
 
     if (stepDirName === 'controller-and-dynamic-views') {
       return (
-        <div className="pg-stage-host-shell" style={HOST_SHELL_COL_STYLE}>
-          <header className="pg-stage-host-bar" style={HOST_BAR_STYLE}>
+        <div className="pg-stage-host-shell">
+          <header className="pg-stage-host-bar">
+            <span className="pg-stage-host-label">
+              <span className="pg-stage-host-dot" aria-hidden="true" />
+              External Host
+            </span>
+            <span className="pg-stage-host-divider" aria-hidden="true" />
             <button
               type="button"
               onClick={() =>
@@ -687,15 +673,20 @@ export function createStandardStepStageHost(
               Reset
             </button>
           </header>
-          <div style={HOST_STAGE_STYLE}>{coreStage}</div>
+          <div className="pg-stage-host-canvas">{coreStage}</div>
         </div>
       );
     }
 
     if (stepDirName === 'external-drag-and-drop') {
       return (
-        <div className="pg-stage-host-shell" style={HOST_SHELL_COL_STYLE}>
-          <header className="pg-stage-host-bar" style={HOST_BAR_STYLE}>
+        <div className="pg-stage-host-shell">
+          <header className="pg-stage-host-bar">
+            <span className="pg-stage-host-label">
+              <span className="pg-stage-host-dot" aria-hidden="true" />
+              External Palette
+            </span>
+            <span className="pg-stage-host-divider" aria-hidden="true" />
             <button
               type="button"
               data-testid="external-drag-widget-chip"
@@ -743,9 +734,12 @@ export function createStandardStepStageHost(
               style={{
                 cursor: 'grab',
                 padding: '4px 10px',
-                borderRadius: 6,
-                border: '1px dashed var(--rd-accent)',
+                borderRadius: 7,
+                border: '1px dashed rgba(129, 140, 248, 0.5)',
+                background: 'rgba(99, 102, 241, 0.08)',
+                color: '#c7d2fe',
                 fontSize: 12,
+                fontWeight: 500,
                 userSelect: 'none',
               }}
               onDragStart={(e) => {
@@ -755,77 +749,76 @@ export function createStandardStepStageHost(
               📄 Drop File / Asset
             </div>
           </header>
-          <div style={HOST_STAGE_STYLE}>{coreStage}</div>
+          <div className="pg-stage-host-canvas">{coreStage}</div>
         </div>
       );
     }
 
     if (stepDirName === 'view-resize-and-visibility') {
       return (
-        <div className="pg-stage-host-shell" style={HOST_SHELL_COL_STYLE}>
-          <header className="pg-stage-host-bar" style={HOST_BAR_STYLE}>
+        <div className="pg-stage-host-shell">
+          <header className="pg-stage-host-bar">
+            <span className="pg-stage-host-label">
+              <span className="pg-stage-host-dot" aria-hidden="true" />
+              Resize Observer
+            </span>
+            <span className="pg-stage-host-divider" aria-hidden="true" />
             <span>
               Last <code>onViewResize</code>:
             </span>
-            <strong ref={lastResizeElRef}>
+            <strong ref={lastResizeElRef} style={{ color: '#f1f5f9' }}>
               Drag the center sash to observe resize events
             </strong>
           </header>
-          <div style={HOST_STAGE_STYLE}>{coreStage}</div>
+          <div className="pg-stage-host-canvas">{coreStage}</div>
         </div>
       );
     }
 
     if (stepDirName === 'size-constraints') {
       return (
-        <div className="pg-stage-host-shell" style={HOST_SHELL_COL_STYLE}>
-          <div className="pg-stage-host-bar" style={HOST_BAR_STYLE}>
-            <span style={{ fontFamily: 'var(--pg-font-mono)', fontSize: 12.5 }}>
-              Viewport Width:{' '}
-              <strong>{simWidth === null ? '100%' : `${simWidth}px`}</strong>
+        <div className="pg-stage-host-shell">
+          <div className="pg-stage-host-bar">
+            <span className="pg-stage-host-label">
+              <span
+                className="pg-stage-host-dot pg-stage-host-dot--simulator"
+                aria-hidden="true"
+              />
+              Viewport Simulator
             </span>
-            <button
-              type="button"
-              className={simWidth === null ? 'pg-btn-primary' : undefined}
-              onClick={() => setSimWidth(null)}
-            >
-              100%
-            </button>
-            <button
-              type="button"
-              className={simWidth === 840 ? 'pg-btn-primary' : undefined}
-              onClick={() => setSimWidth(840)}
-            >
-              840px (&lt;920px)
-            </button>
-            <button
-              type="button"
-              className={simWidth === 620 ? 'pg-btn-primary' : undefined}
-              onClick={() => setSimWidth(620)}
-            >
-              620px (&lt;680px)
-            </button>
+            <span className="pg-stage-host-divider" aria-hidden="true" />
+            <div className="pg-segmented" role="group" aria-label="Viewport width presets">
+              <button
+                type="button"
+                className={simWidth === null ? 'is-active' : undefined}
+                onClick={() => setSimWidth(null)}
+              >
+                100%
+              </button>
+              <button
+                type="button"
+                className={simWidth === 840 ? 'is-active' : undefined}
+                onClick={() => setSimWidth(840)}
+              >
+                840px
+              </button>
+              <button
+                type="button"
+                className={simWidth === 620 ? 'is-active' : undefined}
+                onClick={() => setSimWidth(620)}
+              >
+                620px
+              </button>
+            </div>
+            <span className="pg-stage-host-meta">
+              Container:{' '}
+              <strong>{simWidth === null ? 'Full (100%)' : `${simWidth}px`}</strong>
+            </span>
           </div>
-          <div
-            style={{
-              flex: 1,
-              minHeight: 0,
-              display: 'flex',
-              justifyContent: 'center',
-              overflow: 'auto',
-            }}
-          >
+          <div className="pg-stage-host-sim-viewport">
             <div
-              style={{
-                width: simWidth === null ? '100%' : simWidth,
-                maxWidth: '100%',
-                height: '100%',
-                display: 'flex',
-                borderLeft:
-                  simWidth === null ? undefined : '1px dashed #3b4359',
-                borderRight:
-                  simWidth === null ? undefined : '1px dashed #3b4359',
-              }}
+              className="pg-stage-host-sim-frame"
+              style={{ width: simWidth === null ? '100%' : simWidth }}
             >
               {coreStage}
             </div>
