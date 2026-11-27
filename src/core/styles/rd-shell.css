@@ -185,7 +185,7 @@
   flex-shrink: 0;
 }
 
-/* Left & Right Activity EdgeBars */
+/* Left & Right EdgeBars */
 .rd-edgebar {
   width: var(--rd-edgebar-width, 42px);
   background-color: var(--rd-edgebar-bg);
@@ -309,7 +309,7 @@
   right: -4px;
 }
 
-/* Workbench StatusBar, Bottom Panel Strip & Pop-out Indicators */
+/* Workbench StatusBar & Pop-out Indicators */
 .rd-statusbar {
   height: var(--rd-statusbar-height, 28px);
   border-top: 1px solid var(--rd-border);

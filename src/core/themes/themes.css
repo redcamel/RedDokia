@@ -36,9 +36,6 @@
   --rd-sash-grip: rgba(255, 255, 255, 0.78);
 
   --rd-shadow-group: 0 4px 14px rgba(0, 0, 0, 0.24);
-  --rd-shadow-group-active:
-    0 6px 18px rgba(0, 0, 0, 0.32),
-    0 0 0 1px color-mix(in srgb, var(--rd-accent) 36%, transparent);
   --rd-shadow-floating:
     0 24px 52px rgba(0, 0, 0, 0.58),
     0 0 0 1px color-mix(in srgb, var(--rd-accent-secondary) 32%, transparent);
@@ -76,9 +73,6 @@
   --rd-shadow-group:
     0 2px 8px rgba(15, 23, 42, 0.06),
     0 1px 2px rgba(15, 23, 42, 0.04);
-  --rd-shadow-group-active:
-    0 4px 14px rgba(37, 99, 235, 0.12),
-    0 0 0 1px color-mix(in srgb, var(--rd-accent) 32%, transparent);
   --rd-shadow-floating:
     0 20px 44px rgba(15, 23, 42, 0.2),
     0 0 0 1px color-mix(in srgb, var(--rd-accent-secondary) 38%, transparent);

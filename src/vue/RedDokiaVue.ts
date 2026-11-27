@@ -97,7 +97,7 @@ function ensureVueViewComponentProps<T>(comp: T): T {
  * Normalizes `RedDokiaViewSchema[]` for the Vue adapter so that Vue component definitions
  * accept standard `RedDokiaViewRenderProps` without triggering extraneous attribute warnings.
  *
- * @ko `viewsSchema.ts` 배열의 Vue 컴포넌트가 표준 `RedDokiaViewRenderProps`를 수용하도록 정규화합니다.
+ * @ko `views` 배열의 Vue 컴포넌트가 표준 `RedDokiaViewRenderProps`를 수용하도록 정규화합니다.
  */
 export function normalizeVueViews(
   views: RedDokiaProps['views'] | undefined
@@ -178,65 +178,6 @@ function createRedDokiaVueComponent(
         },
       };
 
-      const extractTopBarLeft = (layout: unknown) =>
-        layout &&
-        typeof layout === 'object' &&
-        'topBar' in layout &&
-        typeof (layout as any).topBar === 'object' &&
-        (layout as any).topBar !== null
-          ? (layout as any).topBar.left
-          : undefined;
-
-      const extractTopBarRight = (layout: unknown) =>
-        layout &&
-        typeof layout === 'object' &&
-        'topBar' in layout &&
-        typeof (layout as any).topBar === 'object' &&
-        (layout as any).topBar !== null
-          ? (layout as any).topBar.right
-          : undefined;
-
-      const extractStatusBarLeft = (layout: unknown) =>
-        layout &&
-        typeof layout === 'object' &&
-        'statusBar' in layout &&
-        typeof (layout as any).statusBar === 'object' &&
-        (layout as any).statusBar !== null
-          ? (layout as any).statusBar.left
-          : undefined;
-
-      const extractStatusBarRight = (layout: unknown) =>
-        layout &&
-        typeof layout === 'object' &&
-        'statusBar' in layout &&
-        typeof (layout as any).statusBar === 'object' &&
-        (layout as any).statusBar !== null
-          ? (layout as any).statusBar.right
-          : undefined;
-
-      const extractEmptyContentsRenderer = (layout: unknown): unknown => {
-        if (!layout || typeof layout !== 'object') return undefined;
-        if (
-          'emptyContents' in layout &&
-          (layout as any).emptyContents
-        ) {
-          return (layout as any).emptyContents;
-        }
-        if ('contents' in layout) {
-          const contentsVal = (layout as any).contents;
-          if (
-            contentsVal &&
-            typeof contentsVal === 'object' &&
-            !Array.isArray(contentsVal) &&
-            'emptyContents' in contentsVal &&
-            contentsVal.emptyContents
-          ) {
-            return contentsVal.emptyContents;
-          }
-        }
-        return undefined;
-      };
-
       const buildOptions = (): RedDokiaProps => {
         const rawLayout = props.layout as RedDokiaLayoutSchema | undefined;
         let resolvedLayout = rawLayout;
@@ -292,36 +233,21 @@ function createRedDokiaVueComponent(
         if (!el) return;
 
         const engine = new RedDokiaCore(el, buildOptions(), {
-          hasTopBarLeft: () =>
+          hasTopBarLeft: (renderer?: unknown) =>
             Boolean(slots['top-bar-left']) ||
-            isVueComponentDefinition(
-              engineRef.value?.getActiveTopBarSpec()?.left ??
-                extractTopBarLeft(props.layout)
-            ),
-          hasTopBarRight: () =>
+            isVueComponentDefinition(renderer),
+          hasTopBarRight: (renderer?: unknown) =>
             Boolean(slots['top-bar-right']) ||
-            isVueComponentDefinition(
-              engineRef.value?.getActiveTopBarSpec()?.right ??
-                extractTopBarRight(props.layout)
-            ),
-          hasStatusBarLeft: () =>
+            isVueComponentDefinition(renderer),
+          hasStatusBarLeft: (renderer?: unknown) =>
             Boolean(slots['status-bar-left']) ||
-            isVueComponentDefinition(
-              engineRef.value?.getActiveStatusBarSchema()?.left ??
-                extractStatusBarLeft(props.layout)
-            ),
-          hasStatusBarRight: () =>
+            isVueComponentDefinition(renderer),
+          hasStatusBarRight: (renderer?: unknown) =>
             Boolean(slots['status-bar-right']) ||
-            isVueComponentDefinition(
-              engineRef.value?.getActiveStatusBarSchema()?.right ??
-                extractStatusBarRight(props.layout)
-            ),
-          hasEmptyContents: () =>
+            isVueComponentDefinition(renderer),
+          hasEmptyContents: (renderer?: unknown) =>
             Boolean(slots['empty-contents']) ||
-            isVueComponentDefinition(
-              engineRef.value?.getActiveEmptyContentsRenderer() ??
-                extractEmptyContentsRenderer(props.layout)
-            ),
+            isVueComponentDefinition(renderer),
           hasGroupActions: (renderer?: unknown) =>
             Boolean(slots['group-actions']) ||
             isVueComponentDefinition(renderer),
@@ -417,7 +343,7 @@ function createRedDokiaVueComponent(
         const engine = engineRef.value;
         if (engine) {
           const topLeftSlot = slots['top-bar-left'];
-          const topLeftComp = engine.getActiveTopBarSpec()?.left;
+          const topLeftComp = engine.getActiveTopBarSchema()?.left;
           if (topLeftSlot || isVueComponentDefinition(topLeftComp)) {
             const topLeftEl = engine.getCustomTopBarLeftElement();
             if (topLeftEl) {
@@ -447,7 +373,7 @@ function createRedDokiaVueComponent(
           }
 
           const topRightSlot = slots['top-bar-right'];
-          const topRightComp = engine.getActiveTopBarSpec()?.right;
+          const topRightComp = engine.getActiveTopBarSchema()?.right;
           if (topRightSlot || isVueComponentDefinition(topRightComp)) {
             const topRightEl = engine.getCustomTopBarRightElement();
             if (topRightEl) {

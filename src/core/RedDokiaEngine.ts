@@ -31,16 +31,16 @@ import { FloatingWindowManager } from './interactions/FloatingWindowManager';
 import { SashResizeManager } from './interactions/SashResizeManager';
 
 /**
- * Optional adapter bridge used by host UI frameworks (such as the React Portal Adapter) to observe engine sync passes and render custom slots/icons.
+ * Optional adapter bridge used by host UI frameworks (React, Vue, Svelte) to observe engine sync passes and render custom slots/icons.
  *
- * @ko React 등 호스트 UI 프레임워크 어댑터가 엔진 동기화 패스를 관찰하고 커스텀 슬롯 및 아이콘 포털을 연결하기 위해 사용하는 브릿지 인터페이스입니다.
+ * @ko React, Vue, Svelte 등 호스트 UI 프레임워크 어댑터가 엔진 동기화 패스를 관찰하고 커스텀 슬롯 및 아이콘을 연결하기 위해 사용하는 브릿지 인터페이스입니다.
  */
 export interface RedDokiaAdapterBridge {
-  hasTopBarLeft?: () => boolean;
-  hasTopBarRight?: () => boolean;
-  hasStatusBarLeft?: () => boolean;
-  hasStatusBarRight?: () => boolean;
-  hasEmptyContents?: () => boolean;
+  hasTopBarLeft?: (renderer?: unknown) => boolean;
+  hasTopBarRight?: (renderer?: unknown) => boolean;
+  hasStatusBarLeft?: (renderer?: unknown) => boolean;
+  hasStatusBarRight?: (renderer?: unknown) => boolean;
+  hasEmptyContents?: (renderer?: unknown) => boolean;
   hasGroupActions?: (renderer?: unknown) => boolean;
   customIconBridge?: CustomIconBridge;
   mountDynamicComponent?: (
@@ -414,8 +414,8 @@ export class RedDokia implements RedDokiaInstance {
   }
 
   /** @internal */
-  public getActiveTopBarSpec(): RedDokiaTopBarSchema | null {
-    return this.#store.getActiveTopBarSpec();
+  public getActiveTopBarSchema(): RedDokiaTopBarSchema | null {
+    return this.#store.getActiveTopBarSchema();
   }
 
   /** @internal */
@@ -433,6 +433,7 @@ export class RedDokia implements RedDokiaInstance {
     return this.#gridGroupDom.customEmptyContentsSlots;
   }
 
+  /** @internal */
   public getCustomGroupActionsSlots() {
     return this.#gridGroupDom.customGroupActionsSlots;
   }
@@ -484,18 +485,20 @@ export class RedDokia implements RedDokiaInstance {
     }
 
     // 1. Sync TopBar
+    const activeTopBar = this.#store.getActiveTopBarSchema();
     this.#topBarDom.sync(
-      Boolean(this.#bridge?.hasTopBarRight?.()),
-      Boolean(this.#bridge?.hasTopBarLeft?.())
+      Boolean(this.#bridge?.hasTopBarRight?.(activeTopBar?.right)),
+      Boolean(this.#bridge?.hasTopBarLeft?.(activeTopBar?.left))
     );
 
     // 2. Sync Left & Right EdgeBars around gridElement before solving geometry
     const edgeGroups = this.#store.getEdgeGroups();
     this.#leftEdgeBarDom.sync(this.#gridElement, edgeGroups);
     this.#rightEdgeBarDom.sync(null, edgeGroups);
+    const activeStatusBar = this.#store.getActiveStatusBarSchema();
     this.#statusBarDom.sync(
-      Boolean(this.#bridge?.hasStatusBarRight?.()),
-      Boolean(this.#bridge?.hasStatusBarLeft?.())
+      Boolean(this.#bridge?.hasStatusBarRight?.(activeStatusBar?.right)),
+      Boolean(this.#bridge?.hasStatusBarLeft?.(activeStatusBar?.left))
     );
 
     const gridW = this.#gridElement.clientWidth;
@@ -538,7 +541,9 @@ export class RedDokia implements RedDokiaInstance {
     // 3. Sync Docked Groups (moves active docked view hostEls into their group bodies)
     this.#gridGroupDom.sync(geometry, {
       hasCustomEmptyContents: Boolean(
-        this.#bridge?.hasEmptyContents?.()
+        this.#bridge?.hasEmptyContents?.(
+          this.#store.getActiveEmptyContentsRenderer()
+        )
       ),
       hasCustomGroupActions: this.#bridge?.hasGroupActions,
     });
@@ -673,7 +678,7 @@ export class RedDokia implements RedDokiaInstance {
       }
     }
 
-    // 9. Notify host framework adapter (e.g. React Portal Adapter)
+    // 9. Notify host framework adapter
     this.#bridge?.onSync?.();
   }
 

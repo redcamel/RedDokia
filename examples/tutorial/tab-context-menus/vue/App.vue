@@ -8,7 +8,7 @@ import { RedDokia } from 'reddokia/vue';
 import { layoutSchema } from '../layoutSchema';
 import { viewsSchema } from './viewsSchema';
 
-function tabContextMenu({
+function globalTabContextMenu({
   viewId,
   viewSchema,
   controller,
@@ -82,6 +82,6 @@ function tabContextMenu({
   <RedDokia
     :views="viewsSchema"
     :layout="layoutSchema"
-    :tabContextMenu="tabContextMenu"
+    :tabContextMenu="globalTabContextMenu"
   />
 </template>

@@ -1,9 +1,11 @@
 import type { RedDokiaLayoutSchema } from 'reddokia';
 
 /**
- * [EN] Two contrasting tabs in one group to compare global `groupActions` (Tab 1) vs per-view `viewSchema.groupActions` (Tab 2).
- * [KO] 하나의 그룹에 2개 탭을 배치해 전역 `groupActions`(탭 1)와 개별 뷰 전용 `viewSchema.groupActions`(탭 2)가 활성 탭 전환 시 즉시 교체되는 동작을 비교합니다.
+ * [EN] Two side-by-side groups, each hosting one tab, to compare global `groupActions` (left) vs per-view `viewSchema.groupActions` (right) at a glance.
+ * [KO] 좌·우 2개 패널에 각각 1개씩 탭을 배치해 전역 `groupActions`(좌)와 개별 뷰 전용 `viewSchema.groupActions`(우)의 차이를 첫 화면에서 바로 비교합니다.
  */
 export const layoutSchema: RedDokiaLayoutSchema = {
-  contents: ['global-actions-tab', 'per-view-actions-tab'],
+  contents: {
+    children: [['global-actions-tab'], ['per-view-actions-tab']],
+  },
 };

@@ -16,6 +16,7 @@ import {
 import type { DockDragManager } from '../interactions/DockDragManager';
 import {
   type CustomIconBridge,
+  createGroupActionButton,
   invokeDomSlotHandler,
   renderIconIntoDom,
   safeMoveElement,
@@ -31,7 +32,6 @@ interface GroupDomEntry {
   actionsWrapEl: HTMLDivElement;
   customActionsEl: HTMLDivElement | null;
   mountedGroupActionsRef?: unknown;
-  customActionsUsesDynamicMount?: boolean;
   customActionsCleanup: (() => void) | null;
   customActionsUpdate: ((props: RedDokiaGroupActionsRenderProps) => void) | null;
   bodyEl: HTMLDivElement;
@@ -521,7 +521,6 @@ export class GridGroupDom {
       };
 
       tabDiv.innerHTML = '';
-      tabDiv.setAttribute('data-default-tab', 'true');
       this.#populateDefaultTabContent(
         tabDiv,
         viewSchema,
@@ -843,7 +842,6 @@ export class GridGroupDom {
             (typeof directGroupActions === 'object' ||
               typeof directGroupActions === 'function')
           ) {
-            entry.customActionsUsesDynamicMount = true;
             const res = this.#mountDynamicComponent(
               directGroupActions,
               entry.customActionsEl,
@@ -862,7 +860,6 @@ export class GridGroupDom {
                   : null;
             }
           } else {
-            entry.customActionsUsesDynamicMount = false;
             const res = invokeDomSlotHandler(
               directGroupActions as any,
               entry.customActionsEl,
@@ -1013,7 +1010,7 @@ export class GridGroupDom {
 
     if (isMaximized) {
       actionsWrapEl.appendChild(
-        this.#createActionBtn(
+        createGroupActionButton(
           'Minimize2',
           localeStrings.restoreGroupTooltip,
           () => this.#store.toggleMaximizeGroup(groupId)
@@ -1029,7 +1026,7 @@ export class GridGroupDom {
 
     if (shouldShowCollapseBtn) {
       actionsWrapEl.appendChild(
-        this.#createActionBtn(
+        createGroupActionButton(
           'Minus',
           localeStrings.collapsePanelTooltip,
           () => {
@@ -1041,24 +1038,6 @@ export class GridGroupDom {
         )
       );
     }
-  }
-
-  #createActionBtn(
-    iconName: string,
-    title: string,
-    onClick: () => void
-  ): HTMLButtonElement {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'rd-group-action-btn';
-    btn.title = title;
-    const svg = createSvgIconElement(iconName, 'rd-group-action-svg');
-    if (svg) btn.appendChild(svg);
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      onClick();
-    });
-    return btn;
   }
 
   #clearTransientCleanups(): void {

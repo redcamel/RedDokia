@@ -180,7 +180,7 @@
   display: block;
 }
 
-/* 1D Split Sashes & 2D Corner Intersections */
+/* Split Sashes */
 .rd-sash {
   z-index: 20;
   display: flex;

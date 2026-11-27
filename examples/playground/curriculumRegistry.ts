@@ -501,8 +501,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Group Header Custom Actions — Global & Per-View Override',
     },
     summary: {
-      ko: '전역 groupActions(탭 1)와 개별 뷰 전용 viewSchema.groupActions(탭 2)를 2개 탭으로 나란히 비교합니다.\n직접 해보기: Global Actions 탭(+ / ◫)과 Per-View Actions 탭(● / ★)을 번갈아 클릭해 헤더 우측 버튼이 즉시 전환되는 것을 확인해 보세요.',
-      en: 'Compare global groupActions (Tab 1) against per-view viewSchema.groupActions (Tab 2) inside one group.\nTry it: Switch between Global Actions (+ / ◫) and Per-View Actions (● / ★) to watch the header buttons swap automatically.',
+      ko: '전역 groupActions(좌측 패널)와 개별 뷰 전용 viewSchema.groupActions(우측 패널)를 좌·우 2개 패널로 나란히 비교합니다.\n직접 해보기: 좌측(+ / ◫)과 우측(● / ★) 헤더 버튼을 각각 눌러 보거나, 두 탭을 한 그룹으로 합쳐 전환해 보세요.',
+      en: 'Compare global groupActions (left panel) against per-view viewSchema.groupActions (right panel) side by side.\nTry it: Click the left (+ / ◫) and right (● / ★) header buttons, or drag both tabs into one group to watch them swap.',
     },
     apiTags: ['groupActions', 'viewSchema.groupActions', 'RedDokiaGroupActionsRenderProps'],
     keywords: [

@@ -30,7 +30,7 @@ export default function GroupActionsTabPanel(
     descEl.innerHTML = isPerView
       ? 'This tab declares its own <code>viewSchema.groupActions</code>. When active, the group header buttons switch to <strong>● (Toggle Dirty)</strong> and <strong>★ (Highlight Icon)</strong>.'
       : 'This tab uses the global <code>groupActions</code> prop on <code>new RedDokia(...)</code>. When active, the group header shows <strong>+ (Add Tab)</strong> and <strong>◫ (Split Right)</strong>.';
-    hintEl.innerHTML = `Switch between the two tabs to watch the right side of the header bar (<code>${ctx.groupId}</code>) update automatically.`;
+    hintEl.innerHTML = `Compare the header buttons on the left and right panels (<code>${ctx.groupId}</code>), or drag both tabs into one group to watch them swap automatically.`;
   };
 
   render(initialCtx);

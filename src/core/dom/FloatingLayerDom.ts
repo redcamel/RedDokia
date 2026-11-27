@@ -9,6 +9,7 @@ import type { DockDragManager } from '../interactions/DockDragManager';
 import type { FloatingWindowManager } from '../interactions/FloatingWindowManager';
 import {
   type CustomIconBridge,
+  createGroupActionButton,
   renderIconIntoDom,
   safeMoveElement,
   scrollActiveTabIntoView,
@@ -339,7 +340,6 @@ export class FloatingLayerDom {
       };
 
       tabDiv.innerHTML = '';
-      tabDiv.setAttribute('data-default-tab', 'true');
 
       const iconCleanup = renderIconIntoDom(
         tabDiv,
@@ -436,12 +436,12 @@ export class FloatingLayerDom {
     }
     this.#pendingScrollCheckLists.push(tabListEl);
 
-    // Header actions: Pop-out, Redock, Close
+    // Header actions: Pop-out, Close
     actionsEl.innerHTML = '';
 
     // 1. Pop-out button
     actionsEl.appendChild(
-      this.#createActionBtn(
+      createGroupActionButton(
         'ExternalLink',
         views.length > 1
           ? localeStrings.popoutGroupWindow || 'Pop-out Group'
@@ -458,7 +458,7 @@ export class FloatingLayerDom {
 
     // 2. Close floating window
     actionsEl.appendChild(
-      this.#createActionBtn(
+      createGroupActionButton(
         'X',
         localeStrings.closeTabTooltip,
         () => {
@@ -484,24 +484,6 @@ export class FloatingLayerDom {
       hostEl.style.display = 'flex';
       safeMoveElement(bodyEl, hostEl);
     }
-  }
-
-  #createActionBtn(
-    iconName: string,
-    title: string,
-    onClick: () => void
-  ): HTMLButtonElement {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'rd-group-action-btn';
-    btn.title = title;
-    const svg = createSvgIconElement(iconName, 'rd-group-action-svg');
-    if (svg) btn.appendChild(svg);
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      onClick();
-    });
-    return btn;
   }
 
   #clearIconCleanups(): void {

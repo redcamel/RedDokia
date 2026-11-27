@@ -6,7 +6,7 @@ import { type CustomIconBridge, renderIconIntoDom } from './domUtils';
 /**
  * Vanilla DOM renderer for a left or right peripheral EdgeBar (`.rd-edgebar`).
  *
- * @ko 좌·우 외곽 사이드바 스트라이프 레일(`.rd-edgebar`)을 렌더링하는 Vanilla DOM 컨트롤러입니다.
+ * @ko 좌·우 외곽 EdgeBar 아이콘 레일(`.rd-edgebar`)을 렌더링하는 Vanilla DOM 컨트롤러입니다.
  */
 export class EdgeBarDom {
   #side: 'left' | 'right';

@@ -297,7 +297,7 @@ export class PopoutWindowDom {
       if (spec?.dirty) {
         const dirtyDot = doc.createElement('span');
         dirtyDot.className = 'rd-tab__dirty-dot';
-        dirtyDot.title = 'Unsaved changes';
+        dirtyDot.title = localeStrings.dirtyTooltip;
         tabDiv.appendChild(dirtyDot);
       }
 

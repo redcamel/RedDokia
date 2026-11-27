@@ -20,8 +20,9 @@ const isPerView = props.viewId === 'per-view-actions-tab';
       <strong>+ (Add Tab)</strong> and <strong>◫ (Split Right)</strong>.
     </p>
     <p style="margin: 0; font-size: 12px; opacity: 0.65">
-      Switch between the two tabs to watch the right side of the header bar (
-      <code>{{ props.groupId }}</code>) update automatically.
+      Compare the header buttons on the left and right panels (
+      <code>{{ props.groupId }}</code>), or drag both tabs into one group to
+      watch them swap automatically.
     </p>
   </div>
 </template>

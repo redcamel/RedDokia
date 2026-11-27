@@ -794,8 +794,8 @@ export interface RedDokiaZoneLayoutSchema {
   topBar?: boolean | RedDokiaTopBarSchema;
 
   /**
-   * Views or group/split configuration placed in the central document/content workspace (`contentsStage: true`).
-   * @ko 중앙 메인 콘텐츠/문서 영역(`contentsStage: true`)에 배치할 뷰 ID 배열, 그룹 옵션 객체, 또는 `'row' | 'col'` 분할 구조.
+   * Views or group/split configuration placed in the central document/content workspace (central contents stage).
+   * @ko 중앙 메인 콘텐츠/문서 영역(central contents stage)에 배치할 뷰 ID 배열, 그룹 옵션 객체, 또는 `'row' | 'col'` 분할 구조.
    */
   contents?: RedDokiaContentsZoneValue;
 
@@ -1204,13 +1204,13 @@ export interface RedDokiaTheme {
   shellBg?: string;
 
   /**
-   * Top toolbar background color (`--rd-topbar-bg`).
-   * @ko 상단 툴바 배경색 (`--rd-topbar-bg`).
+   * TopBar background color (`--rd-topbar-bg`).
+   * @ko 상단 바(`topBar`) 배경색 (`--rd-topbar-bg`).
    */
   topBarBg?: string;
 
   /**
-   * Peripheral edge stripe bar background color (`--rd-edgebar-bg`).
+   * Peripheral EdgeBar rail background color (`--rd-edgebar-bg`).
    * @ko 좌·우 외곽 사이드 레일 배경색 (`--rd-edgebar-bg`).
    */
   edgeBarBg?: string;
@@ -1222,8 +1222,8 @@ export interface RedDokiaTheme {
   groupHeaderBg?: string;
 
   /**
-   * Center document/editor group content background color (`--rd-contents-bg`).
-   * @ko 중앙 문서/에디터 그룹 컨텐츠 영역 배경색 (`--rd-contents-bg`).
+   * Central contents group background color (`--rd-contents-bg`).
+   * @ko 중앙 본문(`contents`) 그룹 컨텐츠 영역 배경색 (`--rd-contents-bg`).
    */
   contentsBg?: string;
 
@@ -1384,7 +1384,7 @@ export interface RedDokiaViewSchema<TParams = Record<string, any>> {
   maxHeight?: number;
 
   /**
-   * Mounts the view's React tree immediately even before its tab is first activated (`false` = lazy mount on first activation).
+   * Mounts the view component immediately even before its tab is first activated (`false` = lazy mount on first activation).
    * @ko 탭이 최초 활성화되기 전에도 즉시 마운트할지 여부 (기본값 `false`: 최초 활성화 시 지연 마운트 후 Zero-Unmount 유지).
    */
   eagerMount?: boolean;
@@ -1711,21 +1711,6 @@ export interface EdgeGroupsScanResult {
    * @ko `'bottom-right'` 하단 우측 슬롯에 바인딩된 그룹 노드 (없으면 `null`).
    */
   bottomRightEdgeBar: RedDokiaGroupNode | null;
-  /**
-   * Whether at least one left-edge group is currently expanded in the grid.
-   * @ko 좌측 사이드바에 펼쳐진 그룹이 하나 이상 존재하는지 여부.
-   */
-  leftVisible: boolean;
-  /**
-   * Whether at least one right-edge group is currently expanded in the grid.
-   * @ko 우측 사이드바에 펼쳐진 그룹이 하나 이상 존재하는지 여부.
-   */
-  rightVisible: boolean;
-  /**
-   * Whether at least one bottom-edge group is currently expanded in the grid.
-   * @ko 하단 패널에 펼쳐진 그룹이 하나 이상 존재하는지 여부.
-   */
-  bottomVisible: boolean;
 }
 
 /**
@@ -1818,7 +1803,7 @@ export interface RedDokiaExternalDragOptions {
 /**
  * Imperative workbench controller exposed via `onReady`, view render props, and customization callbacks.
  * Provides programmatic control over views, tab states, splits, floating/pop-out windows, themes, locales, and layout snapshots.
- * @ko `onReady` 및 각 렌더 콜백으로 전달되는 워크벤치 명령형 컨트롤러 인터페이스입니다. 뷰 열기/닫기, 탭 상태 제어, 분할·도킹, 플로팅·팝아웃 창, 테마·다국어, JSON 직렬화 및 Undo/Redo 히스토리를 프로그래밍 방식으로 제어합니다.
+ * @ko `onReady` 및 각 렌더 콜백으로 전달되는 워크벤치 명령형 컨트롤러 인터페이스입니다. 뷰 열기/닫기, 탭 상태 제어, 분할·도킹, 플로팅·팝아웃 창, 테마·다국어, JSON 직렬화 등을 프로그래밍 방식으로 제어합니다.
  */
 export interface RedDokiaController {
   /**
@@ -2079,8 +2064,8 @@ export interface RedDokiaController {
 }
 
 /**
- * Props injected into every view component (`spec.component`).
- * @ko 각 뷰 컴포넌트(`spec.component`)가 렌더링될 때 주입받는 컨텍스트 Props입니다.
+ * Props injected into every view component (`viewSchema.component`).
+ * @ko 각 뷰 컴포넌트(`viewSchema.component`)가 렌더링될 때 주입받는 컨텍스트 Props입니다.
  */
 export interface RedDokiaViewRenderProps<TParams = Record<string, any>> {
   /**

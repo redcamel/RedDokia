@@ -113,7 +113,7 @@ export class TopBarDom {
     hasCustomLeftSlot = false
   ): void {
     this.#clearIconCleanups();
-    const topBarSpec = this.#store.getActiveTopBarSpec();
+    const topBarSpec = this.#store.getActiveTopBarSchema();
     if (!topBarSpec) {
       this.#openMenuIndex = null;
       if (this.#headerEl) {
@@ -387,18 +387,13 @@ export class TopBarDom {
       const iconSlot = document.createElement('span');
       iconSlot.className = 'rd-context-icon-slot';
       if (icon) {
-        if (typeof icon === 'string') {
-          const svg = createSvgIconElement(icon, 'rd-context-svg-icon');
-          if (svg) iconSlot.appendChild(svg);
-        } else {
-          const cleanup = renderIconIntoDom(
-            iconSlot,
-            icon,
-            'rd-context-svg-icon',
-            this.#customIconBridge
-          );
-          if (cleanup) this.#iconCleanups.push(cleanup);
-        }
+        const cleanup = renderIconIntoDom(
+          iconSlot,
+          icon,
+          'rd-context-svg-icon',
+          this.#customIconBridge
+        );
+        if (cleanup) this.#iconCleanups.push(cleanup);
       }
       labelWrap.appendChild(iconSlot);
 

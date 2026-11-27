@@ -111,6 +111,27 @@ export function renderIconIntoDom(
  *
  * @ko `.reddokia-root` 엘리먼트에 `--rd-*` 테마 CSS 변수와 인라인 스타일을 적용합니다.
  */
+export function createGroupActionButton(
+  iconName: string,
+  title: string,
+  onClick: () => void,
+  extraClass = ''
+): HTMLButtonElement {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = extraClass
+    ? `rd-group-action-btn ${extraClass}`
+    : 'rd-group-action-btn';
+  btn.title = title;
+  const svg = createSvgIconElement(iconName, 'rd-group-action-svg');
+  if (svg) btn.appendChild(svg);
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    onClick();
+  });
+  return btn;
+}
+
 export function applyThemeCssVars(
   rootEl: HTMLElement,
   theme: RedDokiaTheme,
@@ -118,7 +139,6 @@ export function applyThemeCssVars(
 ): void {
   const {
     id,
-    islandGap,
     shellBg,
     topBarBg,
     edgeBarBg,
@@ -138,7 +158,6 @@ export function applyThemeCssVars(
     danger,
   } = theme;
   rootEl.setAttribute('data-reddokia-theme', id);
-  rootEl.style.setProperty('--rd-island-gap', `${islandGap}px`);
 
   const setOrRemove = (prop: string, val?: string) => {
     if (val) {
@@ -179,13 +198,13 @@ export function applyThemeCssVars(
 }
 
 /**
- * Invokes a unified custom slot callback (`render*`) into a DOM `container`.
+ * Invokes a unified custom slot callback (`groupActions`, `emptyContents`, `topBar.left`/`right`, `statusBar.left`/`right`) into a DOM `container`.
  * Supports:
  * 1. Standard 2-argument DOM mount callbacks `(container, domArg) => cleanup | lifecycle`
  * 2. Svelte 5 compiled `{#snippet ...}` functions `($$anchor, () => svelteArg)`
  * 3. 1-argument callbacks `(singleArg) => Node | string | cleanup`
  *
- * @ko 통합 슬롯 콜백(`render*`)을 대상 `container`에 실행합니다. 2-인자 DOM 마운트 함수, Svelte 5 `{#snippet}`, 1-인자 렌더 함수를 모두 지원합니다.
+ * @ko 통합 커스텀 슬롯 콜백(`groupActions`, `emptyContents`, `topBar.left`/`right`, `statusBar.left`/`right`)을 대상 `container`에 실행합니다. 2-인자 DOM 마운트 함수, Svelte 5 `{#snippet}`, 1-인자 렌더 함수를 모두 지원합니다.
  */
 export function invokeDomSlotHandler<TDomArg, TSingleArg = TDomArg>(
   fn: ((...args: any[]) => any) | undefined,

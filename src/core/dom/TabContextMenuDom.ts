@@ -1,4 +1,3 @@
-import { createSvgIconElement } from '../icons/svgRegistry';
 import type { RedDokiaStore } from '../RedDokiaStore';
 import type {
   RedDokiaTabContextMenuItem,
@@ -524,18 +523,13 @@ export class TabContextMenuDom {
       const labelWrap = document.createElement('span');
       labelWrap.className = 'rd-context-item-label';
       if (icon) {
-        if (typeof icon === 'string') {
-          const svg = createSvgIconElement(icon, 'rd-context-svg-icon');
-          if (svg) labelWrap.appendChild(svg);
-        } else {
-          const cleanup = renderIconIntoDom(
-            labelWrap,
-            icon,
-            'rd-context-svg-icon',
-            this.#customIconBridge
-          );
-          if (cleanup) this.#iconCleanups.push(cleanup);
-        }
+        const cleanup = renderIconIntoDom(
+          labelWrap,
+          icon,
+          'rd-context-svg-icon',
+          this.#customIconBridge
+        );
+        if (cleanup) this.#iconCleanups.push(cleanup);
       }
       const textNode = document.createElement('span');
       textNode.textContent = label;

@@ -202,11 +202,6 @@ interface ParseSnapshotOptions {
    * @ko 동적 뷰 ID에 대응하는 인메모리 컴포넌트가 직접 등록되어 있는지 확인하는 조건 함수.
    */
   hasDirectDynamicComponent?: (viewId: string) => boolean;
-  /**
-   * Optional cleanup callback invoked for orphaned dynamic views removed during reconciliation.
-   * @ko 정합성 보정 중 제거된 고아 동적 뷰 ID마다 호출되는 정리 콜백.
-   */
-  onCleanupViewId?: (viewId: string) => void;
 }
 
 /**
@@ -214,16 +209,16 @@ interface ParseSnapshotOptions {
  * @ko 원시 스냅샷 데이터를 파싱하고 등록된 뷰 목록을 기준으로 레이아웃 트리와 플로팅 그룹의 정합성을 보정합니다.
  *
  * @remarks
- * Evicts unknown orphan view IDs, validates version compatibility when `requireVersionMatch` is enabled, and returns `null` safely on malformed input.
+ * Evicts unknown orphan view IDs and returns `null` safely on malformed input.
  * @ko @remarks
- * 등록되지 않은 고아 뷰 ID를 제거하고 `requireVersionMatch` 설정에 따라 버전을 검증하며, 잘못된 입력에 대해서는 예외 없이 `null`을 반환합니다.
+ * 등록되지 않은 고아 뷰 ID를 제거하며, 잘못된 입력에 대해서는 예외 없이 `null`을 반환합니다.
  *
  * @param rawInput - Serialized JSON string or pre-parsed snapshot object.
  * @ko @param rawInput - 직렬화된 JSON 문자열 또는 파싱된 스냅샷 객체.
- * @param options - Validation, fallback, and view-reconciliation options.
- * @ko @param options - 버전 검증, 폴백 및 뷰 정합성 보정 옵션.
- * @returns Reconciled workbench layout state, or `null` if invalid or version-incompatible.
- * @ko @returns 정합성이 보정된 워크벤치 레이아웃 상태, 또는 유효하지 않거나 버전이 불일치하면 `null`.
+ * @param options - Fallback and view-reconciliation options.
+ * @ko @param options - 폴백 및 뷰 정합성 보정 옵션.
+ * @returns Reconciled workbench layout state, or `null` if invalid.
+ * @ko @returns 정합성이 보정된 워크벤치 레이아웃 상태, 또는 유효하지 않으면 `null`.
  */
 export function parseAndReconcileSnapshot(
   rawInput: string | Record<string, any>,
@@ -236,7 +231,6 @@ export function parseAndReconcileSnapshot(
     defaultActiveGroupId,
     existingState,
     hasDirectDynamicComponent,
-    onCleanupViewId
   } = options;
 
   try {
@@ -354,8 +348,7 @@ export function parseAndReconcileSnapshot(
               reconciledTree,
               sanitizedRuntimeViews,
               restoredFloating,
-              baseViews,
-              onCleanupViewId
+              baseViews
             )
           : undefined
       };

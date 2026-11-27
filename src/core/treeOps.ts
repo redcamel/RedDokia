@@ -457,7 +457,7 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): RedDokiaSplit
   let splitSeq = 0;
   let groupSeq = 0;
   let assignedContentsRoot = false;
-  let assignedDefaultEditorId = false;
+  let assignedDefaultContentsId = false;
 
   function hasExplicitContentsGroupNode(
     rawNode: InternalNodeSchema
@@ -553,8 +553,8 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): RedDokiaSplit
       g.size ?? (isEdge ? 240 : 500);
     let id = g.id;
     if (!id) {
-      if (isContentsRoot && !assignedDefaultEditorId) {
-        assignedDefaultEditorId = true;
+      if (isContentsRoot && !assignedDefaultContentsId) {
+        assignedDefaultContentsId = true;
         id = 'group-contents-1';
       } else if (g.edgeSlot) {
         id = `group-${g.edgeSlot}`;
@@ -1275,8 +1275,8 @@ export function toggleEdgeSlotInTree(root: RedDokiaSplitNode, slot: RedDokiaEdge
  * @ko @param root - 현재 루트 분할 노드.
  * @param groupId - Target edge group identifier.
  * @ko @param groupId - 대상 가장자리 그룹 ID.
- * @param viewId - View identifier clicked in the activity bar.
- * @ko @param viewId - 액티비티 바에서 선택된 뷰 ID.
+ * @param viewId - View identifier clicked in the EdgeBar.
+ * @ko @param viewId - EdgeBar에서 선택된 뷰 ID.
  * @returns Cloned root split node reflecting the activated or collapsed edge group.
  * @ko @returns 활성화 또는 접힘 처리가 반영된 복제 루트 분할 노드.
  */
@@ -2019,7 +2019,7 @@ export function dockViewToTargetInTree(
  * @ko @param root - 현재 루트 분할 노드.
  * @param viewId - View identifier to dock into the edge slot.
  * @ko @param viewId - 가장자리 슬롯에 도킹할 뷰 ID.
- * @param slot - Destination edge slot (`left-top`, `left-bottom`, `right-top`, `right-bottom`, `bottom`).
+ * @param slot - Destination edge slot (`left-top`, `left-bottom`, `right-top`, `right-bottom`, `bottom-left`, `bottom-right`).
  * @ko @param slot - 대상 가장자리 슬롯 식별자.
  * @param fallbackFactory - Optional fallback root tree factory.
  * @ko @param fallbackFactory - 선택적 폴백 루트 트리 팩토리.
@@ -2517,9 +2517,6 @@ export function scanEdgeGroups(root: RedDokiaSplitNode): EdgeGroupsScanResult {
     bottomRow: null,
     bottomLeftEdgeBar: null,
     bottomRightEdgeBar: null,
-    leftVisible: false,
-    rightVisible: false,
-    bottomVisible: false,
   };
 
   function scan(node: RedDokiaLayoutNode) {
@@ -2559,25 +2556,6 @@ export function scanEdgeGroups(root: RedDokiaSplitNode): EdgeGroupsScanResult {
   }
 
   scan(root);
-  result.leftVisible = Boolean(
-    (result.leftCol && !isSubtreeCollapsed(result.leftCol)) ||
-      (result.leftTopEdgeBar && !isSubtreeCollapsed(result.leftTopEdgeBar)) ||
-      (result.leftBottomEdgeBar &&
-        !isSubtreeCollapsed(result.leftBottomEdgeBar))
-  );
-  result.rightVisible = Boolean(
-    (result.rightCol && !isSubtreeCollapsed(result.rightCol)) ||
-      (result.rightTopEdgeBar && !isSubtreeCollapsed(result.rightTopEdgeBar)) ||
-      (result.rightBottomEdgeBar &&
-        !isSubtreeCollapsed(result.rightBottomEdgeBar))
-  );
-  result.bottomVisible = Boolean(
-    (result.bottomRow && !isSubtreeCollapsed(result.bottomRow)) ||
-      (result.bottomLeftEdgeBar &&
-        !isSubtreeCollapsed(result.bottomLeftEdgeBar)) ||
-      (result.bottomRightEdgeBar &&
-        !isSubtreeCollapsed(result.bottomRightEdgeBar))
-  );
   return result;
 }
 

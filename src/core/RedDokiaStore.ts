@@ -431,9 +431,11 @@ export class RedDokiaStore {
     return this.#controller;
   }
 
+  readonly #fallbackTreeFactory: () => RedDokiaSplitNode = () =>
+    resolveInitialLayoutTree(this.#options.layout, this.#options.views);
+
   public getFallbackTreeFactory(): () => RedDokiaSplitNode {
-    return () =>
-      resolveInitialLayoutTree(this.#options.layout, this.#options.views);
+    return this.#fallbackTreeFactory;
   }
 
   #getNormalizedViewsList(): RedDokiaViewSchema[] {
@@ -450,7 +452,7 @@ export class RedDokiaStore {
     return out;
   }
 
-  public getActiveTopBarSpec(
+  public getActiveTopBarSchema(
     opts: RedDokiaProps = this.#options
   ): RedDokiaTopBarSchema | null {
     const activeSchema = this.#activeLayoutSchema;
@@ -503,7 +505,7 @@ export class RedDokiaStore {
   }
 
   public isTopBarEnabled(opts: RedDokiaProps = this.#options): boolean {
-    return this.getActiveTopBarSpec(opts) !== null;
+    return this.getActiveTopBarSchema(opts) !== null;
   }
 
   public isStatusBarEnabled(opts: RedDokiaProps = this.#options): boolean {

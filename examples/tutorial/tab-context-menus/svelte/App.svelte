@@ -11,7 +11,7 @@
   import { layoutSchema } from '../layoutSchema';
   import { viewsSchema } from './viewsSchema';
 
-  function tabContextMenu({
+  function globalTabContextMenu({
     viewId,
     viewSchema,
     controller,
@@ -84,5 +84,5 @@
 <RedDokia
   views={viewsSchema}
   layout={layoutSchema}
-  {tabContextMenu}
+  tabContextMenu={globalTabContextMenu}
 />
