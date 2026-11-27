@@ -282,6 +282,22 @@ export function importSceneJsonText(
   }
 }
 
+export function openImportSceneJsonDialog(): void {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json,application/json';
+  input.onchange = () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      importSceneJsonText(String(reader.result ?? ''));
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
 export function subscribeSceneTransform(listener: Listener): () => void {
   listeners.add(listener);
   return () => {
