@@ -1,32 +1,38 @@
 import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
-import DockTargetPanel from './DockTargetPanel.svelte';
-import FloatingControlPanel from './FloatingControlPanel.svelte';
-import StatefulCounterPanel from './StatefulCounterPanel.svelte';
+import EdgeBarFloatPanel from './EdgeBarFloatPanel.svelte';
+import ClosableTabPanel from './ClosableTabPanel.svelte';
+import NonClosableTabPanel from './NonClosableTabPanel.svelte';
 
 /**
- * [EN] View registry mapping the Stateful Counter, Floating Control Deck, and Dock Target panels in Svelte 5.
- * [KO] Svelte 5 환경에서 상태 보존 카운터, 플로팅 컨트롤 데크, 도킹 타겟 패널을 매핑하는 뷰 레지스트리입니다.
+ * [EN] View registry comparing non-closable (`closable: false`), closable, and EdgeBar-origin floating panels in Svelte 5.
+ * [KO] 닫기 불가(`closable: false`) · 닫기 가능 · 에지바 출신 3가지 플로팅 케이스를 비교하는 Svelte 5 뷰 레지스트리입니다.
  */
 export const viewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'stateful-counter',
-    title: 'Stateful Counter',
+    // [EN] Non-closable tab: hides close (×) button even when floated while preserving live state
+    // [KO] 닫기 불가 탭: 플로팅되어도 닫기(×) 버튼이 숨겨지며 카운터/입력 상태가 그대로 보존됩니다.
+    id: 'non-closable-tab',
+    title: 'Non-Closable Tab',
     icon: RedDokiaIcons.Activity,
     closable: false,
     eagerMount: true,
-    component: StatefulCounterPanel,
+    component: NonClosableTabPanel,
   },
   {
-    id: 'floating-deck',
-    title: 'Floating Control',
+    // [EN] Standard closable tab: shows tab & floating window close (×) buttons when floated
+    // [KO] 일반 닫기 가능 탭: 플로팅 시 탭과 플로팅 창 헤더에 닫기(×) 버튼이 표시됩니다.
+    id: 'closable-tab',
+    title: 'Closable Tab',
     icon: RedDokiaIcons.Layers,
     eagerMount: true,
-    component: FloatingControlPanel,
+    component: ClosableTabPanel,
   },
   {
-    id: 'dock-target',
-    title: 'Dock Target',
+    // [EN] EdgeBar tool panel: floats with a flat header, no close (×), and a Dock Back to EdgeBar button
+    // [KO] 에지바 도구 패널: 플로팅 시 플랫 헤더 · 닫기 불가 · 에지바로 다시 도킹 버튼으로 동작합니다.
+    id: 'edgebar-panel',
+    title: 'EdgeBar Panel',
     icon: RedDokiaIcons.Compass,
-    component: DockTargetPanel,
+    component: EdgeBarFloatPanel,
   },
 ];

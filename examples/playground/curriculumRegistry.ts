@@ -686,8 +686,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Floating Windows & Zero-Unmount State Keep-Alive',
     },
     summary: {
-      ko: '탭을 8방향 리사이즈 플로팅 창으로 분리하거나 다시 도킹해도 컴포넌트가 언마운트되지 않아 입력값과 카운터가 그대로 유지됩니다.\n직접 해보기: 카운터를 올리거나 텍스트를 입력한 뒤, Alt + 드래그 또는 floatView 버튼으로 분리·재도킹해도 상태가 유지되는지 확인해 보세요.',
-      en: 'Detach tabs into resizable floating windows and redock them with zero unmount—preserving live counters, inputs, and DOM state.\nTry it: Increment the counter or type text, then Alt + Drag or click floatView to detach and redock without losing state.',
+      ko: '좌(닫기 불가 탭 · 상태 보존) · 중(닫기 가능 일반 탭) · 우(에지바 패널) 3가지 플로팅 동작을 한 화면에서 비교하며, 분리·재도킹 시 컴포넌트 상태가 100% 유지됩니다.\n직접 해보기: 세 패널의 Float 버튼을 각각 눌러 닫기(×) 버튼 유무, 플랫 헤더, 에지바 복귀 동작의 차이를 확인해 보세요.',
+      en: 'Compare three floating modes side by side — Left (non-closable stateful tab), Center (closable tab), and Right (EdgeBar tool panel) — all with zero-unmount state preservation.\nTry it: Float each of the three panels to compare close (×) visibility, flat EdgeBar headers, and Dock Back to EdgeBar.',
     },
     apiTags: [
       'floatView()',
