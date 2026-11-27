@@ -252,8 +252,7 @@ export function buildTabContextMenuItems(
         items.push({
           id: 'redock-group',
           label:
-            localeStrings.redockGroupToGrid ||
-            '그룹 전체 그리드로 복귀 (Re-dock All)',
+            localeStrings.redockGroupToGrid,
           shortcut: 'Dock All',
           icon: 'Layers',
           onClick: () => {
@@ -280,8 +279,7 @@ export function buildTabContextMenuItems(
         items.push({
           id: 'float-group',
           label:
-            localeStrings.floatGroupWindow ||
-            '그룹 전체 플로팅 분리 (Float Group)',
+            localeStrings.floatGroupWindow,
           shortcut: 'Group',
           icon: 'Layers',
           onClick: () => {
@@ -309,8 +307,7 @@ export function buildTabContextMenuItems(
       items.push({
         id: 'popout-group',
         label:
-          localeStrings.popoutGroupWindow ||
-          '그룹 전체 새 창 분리 (Pop-out Group)',
+          localeStrings.popoutGroupWindow,
         shortcut: 'Pop-out All',
         icon: 'ExternalLink',
         onClick: () => {

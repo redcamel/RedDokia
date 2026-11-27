@@ -206,7 +206,7 @@ export function applyThemeCssVars(
  *
  * @ko 통합 커스텀 슬롯 콜백(`groupActions`, `emptyContents`, `topBar.left`/`right`, `statusBar.left`/`right`)을 대상 `container`에 실행합니다. 2-인자 DOM 마운트 함수, Svelte 5 `{#snippet}`, 1-인자 렌더 함수를 모두 지원합니다.
  */
-export function invokeDomSlotHandler<TDomArg, TSingleArg = TDomArg>(
+function invokeDomSlotHandler<TDomArg, TSingleArg = TDomArg>(
   fn: ((...args: any[]) => any) | undefined,
   container: HTMLElement,
   domArg: TDomArg,

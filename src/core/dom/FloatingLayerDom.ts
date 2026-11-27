@@ -383,8 +383,7 @@ export class FloatingLayerDom {
           dirtyBtn.type = 'button';
           dirtyBtn.className = 'rd-tab__btn rd-tab__btn--dirty';
           dirtyBtn.title =
-            localeStrings.dirtyClosableTooltip ||
-            '저장되지 않은 변경사항 (클릭하여 닫기)';
+            localeStrings.dirtyClosableTooltip;
           const dot = document.createElement('span');
           dot.className = 'rd-tab__dirty-dot';
           dirtyBtn.appendChild(dot);
