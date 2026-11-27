@@ -11,8 +11,7 @@ const rawModules = import.meta.glob<string>(
   [
     '../tutorial/**/layoutSchema.ts',
     '../tutorial/**/{react,vue,svelte,vanilla}/*',
-    '../showcase/**/layoutSchema.ts',
-    '../showcase/**/sceneState.ts',
+    '../showcase/*/*.ts',
     '../showcase/**/{react,vue,svelte,vanilla}/*',
   ],
   { query: '?raw', import: 'default' }
@@ -129,22 +128,31 @@ async function loadStepSourceFiles(
     );
   });
 
+  const sharedRootKeys = Object.keys(rawModules)
+    .filter((key) => {
+      if (!key.startsWith(`${prefix}/`)) return false;
+      const fileName = key.slice(prefix.length + 1);
+      return !fileName.includes('/') && fileName !== 'layoutSchema.ts';
+    })
+    .sort();
+
   const [
     fwLayoutRaw,
     rootLayoutRaw,
-    sharedStateRaw,
     viewsSchemaTs,
     indexRaw,
-    ...panelRaws
+    ...panelAndSharedRaws
   ] = await Promise.all([
     loadRaw(`${fwPrefix}/layoutSchema.ts`),
     loadRaw(`${prefix}/layoutSchema.ts`),
-    loadRaw(`${prefix}/sceneState.ts`),
     loadRaw(`${fwPrefix}/viewsSchema.ts`),
     loadRaw(`${fwPrefix}/${indexFile}`),
     ...panelKeys.map((k) => loadRaw(k)),
+    ...sharedRootKeys.map((k) => loadRaw(k)),
   ]);
   const layoutSchemaTs = fwLayoutRaw || rootLayoutRaw;
+  const panelRaws = panelAndSharedRaws.slice(0, panelKeys.length);
+  const sharedRootRaws = panelAndSharedRaws.slice(panelKeys.length);
 
   const extraEntries = panelKeys.map((key, idx) => {
     const fileName = key.slice(fwPrefix.length + 1);
@@ -164,13 +172,16 @@ async function loadStepSourceFiles(
     };
   });
   extraEntries.sort((a, b) => a.orderIdx - b.orderIdx);
-  if (sharedStateRaw) {
-    extraEntries.push({
-      label: 'sceneState.ts',
-      code: sharedStateRaw,
-      orderIdx: 999999,
-    });
-  }
+  sharedRootKeys.forEach((key, idx) => {
+    const code = sharedRootRaws[idx];
+    if (code) {
+      extraEntries.push({
+        label: key.slice(prefix.length + 1),
+        code,
+        orderIdx: 999999 + idx,
+      });
+    }
+  });
 
   const resolvedFw: StepSourceFiles = {
     layoutSchemaTs,
@@ -898,6 +909,41 @@ const RAW_SHOWCASE_STEPS: CurriculumStepDefinition[] = [
       '회전',
       '슬라이더',
       '컬러피커',
+    ],
+  },
+  {
+    id: 'markdown-note-ide',
+    category: 'showcase',
+    folderPath: 'examples/showcase/markdown-note-ide',
+    trackId: 'showcase',
+    stepBadge: 'SHOWCASE 02',
+    shortTitle: 'Markdown Note IDE',
+    supportedFrameworks: ['react'],
+    title: {
+      ko: '멀티 탭 마크다운 노트 IDE (편집 · 라이브 프리뷰)',
+      en: 'Multi-Tab Markdown Note IDE (Edit · Live Preview)',
+    },
+    summary: {
+      ko: '각 마크다운 문서 탭 내부에 소스·라이브 프리뷰 토글(Split/Source)과 직접 파일 저장(Save)을 통합하고, 상단 File 메뉴로 외부 .md 열기·새 탭 생성(openView)을 처리합니다.\n직접 해보기: 우측 상단 Split/Source 버튼으로 프리뷰를 토글하거나, File → Open Note (.md)...로 로컬 파일을 열어 편집·저장해 보세요.',
+      en: 'Each Markdown tab embeds its own Split/Source live preview toggle and direct Save button, with TopBar File actions for opening external .md files and spawning dynamic tabs.\nTry it: Toggle Split/Source inside a tab, or open a local .md file from File → Open Note (.md)... and save directly.',
+    },
+    apiTags: [
+      'openView() Template',
+      'setViewDirty()',
+      'topBar.menus',
+      'Split Editor | Preview',
+    ],
+    keywords: [
+      'showcase',
+      'markdown',
+      'note',
+      'ide',
+      'preview',
+      'multi-tab',
+      '쇼케이스',
+      '마크다운',
+      '노트',
+      '프리뷰',
     ],
   },
 ];
