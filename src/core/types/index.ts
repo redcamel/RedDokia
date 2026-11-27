@@ -2488,6 +2488,13 @@ export interface RedDokiaProps {
   styleNonce?: string;
 
   /**
+   * Optional custom favicon URL (or `data:` URI) applied to OS-level native pop-out browser windows.
+   * When omitted, pop-out windows inherit `<link rel*="icon">` from the host document and fall back to the built-in RedDokia SVG favicon if the host defines none.
+   * @ko OS 네이티브 브라우저 팝아웃 창에 적용할 선택적 커스텀 파비콘 URL (또는 `data:` URI). 생략 시 호스트 문서의 `<link rel*="icon">`을 상속하며, 호스트에 파비콘이 없으면 RedDokia 내장 기본 SVG 파비콘을 사용합니다.
+   */
+  popoutFavicon?: string;
+
+  /**
    * Optional HTML5 native drag-and-drop handler invoked when OS files or `draggable="true"` elements are dropped onto the docking grid.
    * Returning one or more {@link RedDokiaExternalDragOptions} automatically registers and docks them into the dropped group/zone.
    * @ko OS 파일 탐색기나 `draggable="true"` 요소가 도킹 그리드 위로 드롭될 때 호출되는 선택적 HTML5 네이티브 드롭 핸들러입니다. {@link RedDokiaExternalDragOptions} (또는 배열)를 반환하면 드롭된 그룹/방향에 자동으로 뷰를 생성·도킹합니다.

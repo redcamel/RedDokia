@@ -3,6 +3,10 @@ import { removeViewFromPopoutWindows } from '../interactions/floatingUtils';
 import { pruneClosedDynamicViews } from '../snapshotSerializer';
 import { compileLayoutSchema } from '../treeOps';
 import { buildTabContextMenuItems } from '../dom/TabContextMenuDom';
+import {
+  DEFAULT_REDDOKIA_POPOUT_FAVICON,
+  resolvePopoutFaviconSource
+} from '../dom/PopoutWindowDom';
 import { RedDokiaStore } from '../RedDokiaStore';
 import type {
   RedDokiaLayoutSchema,
@@ -136,5 +140,45 @@ describe('Phase 10: Multi-Tab Popout Lifecycle, Dynamic View GC Protection & Flo
     expect(gridLabels).toContain('Float Entire Group');
     expect(gridLabels).toContain('Pop-out Entire Group');
     expect(gridLabels).toContain('Maximize / Restore Group');
+  });
+
+  it('resolves popout favicon priority: custom popoutFavicon > host icon > built-in RedDokia SVG fallback', () => {
+    const baseHref = 'https://example.com/app/workspace';
+
+    // 1. Explicit popoutFavicon always takes priority over host icon and resolves relative URLs
+    const customSvg = resolvePopoutFaviconSource(
+      '/brand/custom.svg',
+      true,
+      baseHref
+    );
+    expect(customSvg).toEqual({
+      mode: 'custom',
+      href: 'https://example.com/brand/custom.svg',
+      isSvg: true
+    });
+
+    const customPng = resolvePopoutFaviconSource(
+      './icon.png',
+      false,
+      baseHref
+    );
+    expect(customPng).toEqual({
+      mode: 'custom',
+      href: 'https://example.com/app/icon.png',
+      isSvg: false
+    });
+
+    // 2. When popoutFavicon is omitted and host has <link rel*="icon">, inherit host icon
+    const inherited = resolvePopoutFaviconSource(undefined, true, baseHref);
+    expect(inherited).toEqual({ mode: 'host' });
+
+    // 3. When neither popoutFavicon nor host icon exists, fall back to built-in RedDokia SVG
+    const fallback = resolvePopoutFaviconSource('   ', false, baseHref);
+    expect(fallback).toEqual({
+      mode: 'default',
+      href: DEFAULT_REDDOKIA_POPOUT_FAVICON,
+      isSvg: true
+    });
+    expect(DEFAULT_REDDOKIA_POPOUT_FAVICON.startsWith('data:image/svg+xml;charset=utf-8,')).toBe(true);
   });
 });

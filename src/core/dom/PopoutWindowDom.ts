@@ -7,6 +7,59 @@ import type { RedDokiaPopoutWindow } from '../types';
 import type { RedDokiaStore } from '../RedDokiaStore';
 import { applyThemeCssVars, safeMoveElement } from './domUtils';
 
+/** Built-in RedDokia SVG favicon used as fallback when neither `popoutFavicon` nor a host `<link rel*="icon">` is present. */
+export const DEFAULT_REDDOKIA_POPOUT_FAVICON =
+  'data:image/svg+xml;charset=utf-8,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">' +
+      '<defs>' +
+      '<linearGradient id="d" x1="2" y1="8" x2="60" y2="62" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#4A608A"/><stop offset="100%" stop-color="#2D3C59"/></linearGradient>' +
+      '<linearGradient id="p" x1="26" y1="2" x2="62" y2="38" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FF4747"/><stop offset="100%" stop-color="#FD9466"/></linearGradient>' +
+      '</defs>' +
+      '<path d="M2 17C2 12.0294 6.02944 8 11 8H32V30C32 32.7614 34.2386 35 37 35H60V53C60 57.9706 55.9706 62 51 62H11C6.02944 62 2 57.9706 2 53V17Z" fill="url(#d)" stroke="#647EB0" stroke-width="3"/>' +
+      '<path d="M13 42V51H22" stroke="#CBD5E1" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<rect x="23" y="5" width="38" height="38" rx="10.5" fill="#090C14" fill-opacity="0.5"/>' +
+      '<rect x="26" y="2" width="36" height="36" rx="9.5" fill="url(#p)"/>' +
+      '<rect x="27" y="3" width="34" height="34" rx="8.5" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/>' +
+      '<rect x="33.5" y="9.5" width="15.5" height="5" rx="2.5" fill="#FFFFFF" fill-opacity="0.95"/>' +
+      '</svg>'
+  );
+
+/**
+ * Resolves the pop-out window favicon strategy (Option A):
+ * 1. Explicit `popoutFavicon` option (resolved against `baseHref`),
+ * 2. Host document `<link rel*="icon">` links when present,
+ * 3. Built-in `DEFAULT_REDDOKIA_POPOUT_FAVICON` fallback.
+ */
+/** @internal */
+export function resolvePopoutFaviconSource(
+  customFavicon: string | undefined,
+  hasHostIcon: boolean,
+  baseHref: string
+): { mode: 'custom'; href: string; isSvg: boolean } | { mode: 'host' } | { mode: 'default'; href: string; isSvg: true } {
+  const trimmed = customFavicon?.trim();
+  if (trimmed) {
+    let resolvedHref = trimmed;
+    try {
+      resolvedHref = new URL(trimmed, baseHref).href;
+    } catch {
+      resolvedHref = trimmed;
+    }
+    const isSvg =
+      /^data:image\/svg\+xml/i.test(resolvedHref) ||
+      /\.svg(?:[?#].*)?$/i.test(resolvedHref);
+    return { mode: 'custom', href: resolvedHref, isSvg };
+  }
+  if (hasHostIcon) {
+    return { mode: 'host' };
+  }
+  return {
+    mode: 'default',
+    href: DEFAULT_REDDOKIA_POPOUT_FAVICON,
+    isSvg: true,
+  };
+}
+
 interface PopoutWindowDomEntry {
   popId: string;
   childWin: Window;
@@ -16,6 +69,7 @@ interface PopoutWindowDomEntry {
   bodyEl: HTMLDivElement;
   observer: MutationObserver | null;
   mountedViewId: string | null;
+  appliedFaviconKey: string | null;
   resizeRafId: number;
   onResize: () => void;
   onClosed: () => void;
@@ -123,7 +177,7 @@ export class PopoutWindowDom {
           .querySelectorAll('[data-rd-synced-style]')
           .forEach((n) => n.remove());
         const headNodes = document.head.querySelectorAll(
-          'style, link[rel="stylesheet"], link[rel*="icon"]'
+          'style, link[rel="stylesheet"]'
         );
         headNodes.forEach((node) => {
           if (node.id === REDDOKIA_STYLE_ELEMENT_ID) return;
@@ -141,7 +195,13 @@ export class PopoutWindowDom {
 
       let observer: MutationObserver | null = null;
       if (typeof MutationObserver !== 'undefined') {
-        observer = new MutationObserver(() => syncStyles());
+        observer = new MutationObserver(() => {
+          syncStyles();
+          const currentEntry = this.#entries.get(popId);
+          if (currentEntry) {
+            this.#syncPopoutFavicon(currentEntry);
+          }
+        });
         observer.observe(document.head, {
           childList: true,
           subtree: true,
@@ -238,6 +298,7 @@ export class PopoutWindowDom {
         bodyEl,
         observer,
         mountedViewId: null,
+        appliedFaviconKey: null,
         resizeRafId: 0,
         onResize,
         onClosed,
@@ -252,6 +313,7 @@ export class PopoutWindowDom {
     const { childWin, rootEl, tabListEl, actionsEl, bodyEl, mountedViewId } =
       entry;
     const doc = childWin.document;
+    this.#syncPopoutFavicon(entry);
     doc.title = `${activeSchema?.title || activeViewId}${
       viewsList.length > 1 ? ` (+${viewsList.length - 1})` : ''
     } — RedDokia Pop-out`;
@@ -414,6 +476,56 @@ export class PopoutWindowDom {
     activeHostEl.style.display = 'flex';
     safeMoveElement(bodyEl, activeHostEl);
     entry.mountedViewId = activeViewId;
+  }
+
+  #syncPopoutFavicon(entry: PopoutWindowDomEntry): void {
+    const doc = entry.childWin.document;
+    const hostIcons = document.head.querySelectorAll('link[rel*="icon"]');
+    const resolved = resolvePopoutFaviconSource(
+      this.#store.options.popoutFavicon,
+      hostIcons.length > 0,
+      window.location.href
+    );
+
+    if (resolved.mode === 'custom' || resolved.mode === 'default') {
+      const nextKey = `${resolved.mode}:${resolved.href}`;
+      if (entry.appliedFaviconKey === nextKey) return;
+      entry.appliedFaviconKey = nextKey;
+
+      doc.head
+        .querySelectorAll('[data-rd-popout-favicon]')
+        .forEach((n) => n.remove());
+      const link = doc.createElement('link');
+      link.rel = 'icon';
+      if (resolved.isSvg) {
+        link.type = 'image/svg+xml';
+      }
+      link.href = resolved.href;
+      link.setAttribute('data-rd-popout-favicon', 'true');
+      doc.head.appendChild(link);
+      return;
+    }
+
+    let hostKey = 'host:';
+    for (let i = 0; i < hostIcons.length; i++) {
+      const el = hostIcons[i] as HTMLLinkElement;
+      hostKey += `${el.rel}|${el.href}|${el.type};`;
+    }
+    if (entry.appliedFaviconKey === hostKey) return;
+    entry.appliedFaviconKey = hostKey;
+
+    doc.head
+      .querySelectorAll('[data-rd-popout-favicon]')
+      .forEach((n) => n.remove());
+    for (let i = 0; i < hostIcons.length; i++) {
+      const el = hostIcons[i] as HTMLLinkElement;
+      const clone = el.cloneNode(true) as HTMLLinkElement;
+      if (el.href) {
+        clone.href = el.href;
+      }
+      clone.setAttribute('data-rd-popout-favicon', 'true');
+      doc.head.appendChild(clone);
+    }
   }
 
   #closePopoutEntry(entry: PopoutWindowDomEntry): void {

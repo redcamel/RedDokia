@@ -141,6 +141,7 @@ const VUE_PROP_KEYS = [
   'groupActions',
   'injectStyles',
   'styleNonce',
+  'popoutFavicon',
   'onExternalNativeDrop',
 ];
 
@@ -282,6 +283,7 @@ function createRedDokiaVueComponent(
           props.className,
           props.style,
           props.groupActions,
+          props.popoutFavicon,
         ],
         () => {
           if (engineRef.value) {

@@ -9,9 +9,10 @@ import {
 } from 'reddokia/react';
 import ReactGlobalActions from '../../tutorial/group-header-actions/react/GlobalActions';
 import VanillaGlobalActions from '../../tutorial/group-header-actions/vanilla/GlobalActions';
+import { popoutFavicon as floatingStepPopoutFavicon } from '../../tutorial/floating-and-state-keepalive/layoutSchema';
 import type { PlaygroundFramework } from '../components/CodeInspectorDrawer';
 
-const layoutModules = import.meta.glob<Record<string, RedDokiaLayoutSchema>>(
+const layoutModules = import.meta.glob<Record<string, RedDokiaLayoutSchema | unknown>>(
   [
     '../../tutorial/**/layoutSchema.ts',
     '../../showcase/**/layoutSchema.ts',
@@ -92,8 +93,13 @@ export function createStandardStepStageHost(
   ): RedDokiaLayoutSchema => {
     const fwLayoutKey = `../../${normalizedBase}/${fw}/layoutSchema.ts`;
     return (
-      extractExport(layoutModules[fwLayoutKey], 'LayoutSchema') ??
-      extractExport(layoutModules[rootLayoutKey], 'LayoutSchema')!
+      (extractExport(layoutModules[fwLayoutKey], 'LayoutSchema') as
+        | RedDokiaLayoutSchema
+        | undefined) ??
+      (extractExport(
+        layoutModules[rootLayoutKey],
+        'LayoutSchema'
+      ) as RedDokiaLayoutSchema)
     );
   };
   const reactViewsSchema =
@@ -142,6 +148,11 @@ export function createStandardStepStageHost(
       if (stepDirName === 'group-header-actions') {
         return {
           groupActions: VanillaGlobalActions,
+        };
+      }
+      if (stepDirName === 'floating-and-state-keepalive') {
+        return {
+          popoutFavicon: floatingStepPopoutFavicon,
         };
       }
       if (stepDirName === 'tab-context-menus') {
@@ -469,6 +480,8 @@ export function createStandardStepStageHost(
           accent: '#6366f1',
           islandRadius: '10px',
         };
+      } else if (stepDirName === 'floating-and-state-keepalive') {
+        extraReactProps.popoutFavicon = floatingStepPopoutFavicon;
       } else if (stepDirName === 'i18n-and-locale') {
         extraReactProps.localeStrings = {
           closeTabTooltip: '탭 닫기 (Custom)',

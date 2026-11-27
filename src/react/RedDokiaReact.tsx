@@ -115,6 +115,7 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         style,
         injectStyles,
         styleNonce,
+        popoutFavicon,
         groupActions,
         tabContextMenu,
       } = p;
@@ -130,6 +131,7 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         style,
         injectStyles,
         styleNonce,
+        popoutFavicon,
         groupActions,
         tabContextMenu,
         onReady: (ctrl) => {
@@ -215,6 +217,7 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
       props.style,
       props.groupActions,
       props.tabContextMenu,
+      props.popoutFavicon,
       props.onExternalNativeDrop,
     ]);
 
