@@ -15,16 +15,21 @@ const EdgeBarFloatPanel: RedDokiaViewMountHandler = (container, initialProps) =>
       <h3>3. EdgeBar Panel</h3>
       <ul>
         <li>Floats with a flat tool-window header and no close (×) button</li>
+        <li><code>isFloating</code>: <strong data-floating>false</strong> · <code>isPopout</code>: <strong data-popout>false</strong></li>
         <li>Cannot be dropped into main content panels — returns to its EdgeBar</li>
       </ul>
       <button type="button" data-float-target></button>
     </div>
   `;
 
+  const floatingEl = container.querySelector<HTMLElement>('[data-floating]')!;
+  const popoutEl = container.querySelector<HTMLElement>('[data-popout]')!;
   const btn = container.querySelector<HTMLButtonElement>('[data-float-target]')!;
 
   const syncDom = (props: RedDokiaViewRenderProps) => {
     currentProps = props;
+    floatingEl.textContent = String(Boolean(props.isFloating));
+    popoutEl.textContent = String(Boolean(props.isPopout));
     btn.style.display = props.isPopout ? 'none' : '';
     btn.textContent = props.isFloating
       ? 'Dock Back to EdgeBar'

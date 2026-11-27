@@ -18,16 +18,21 @@ const ClosableTabPanel: RedDokiaViewMountHandler = (
       <h3>2. Closable Tab</h3>
       <ul>
         <li>Default <code>closable: true</code> — shows tab &amp; window close (×) buttons when floated</li>
+        <li><code>isFloating</code>: <strong data-floating>false</strong> · <code>isPopout</code>: <strong data-popout>false</strong></li>
         <li>Hold <code>Alt + Drag</code> on any tab or click below to float</li>
       </ul>
       <button type="button" data-float-self></button>
     </div>
   `;
 
+  const floatingEl = container.querySelector<HTMLElement>('[data-floating]')!;
+  const popoutEl = container.querySelector<HTMLElement>('[data-popout]')!;
   const floatSelfBtn = container.querySelector<HTMLButtonElement>('[data-float-self]')!;
 
   const syncDom = (props: RedDokiaViewRenderProps) => {
     currentProps = props;
+    floatingEl.textContent = String(Boolean(props.isFloating));
+    popoutEl.textContent = String(Boolean(props.isPopout));
     floatSelfBtn.style.display = props.isPopout ? 'none' : '';
     floatSelfBtn.textContent = props.isFloating
       ? 'Re-Dock to Grid'
