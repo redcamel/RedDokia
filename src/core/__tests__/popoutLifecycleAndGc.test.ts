@@ -216,4 +216,73 @@ describe('Phase 10: Multi-Tab Popout Lifecycle, Dynamic View GC Protection & Flo
     expect(store.popoutWindows[0].views).toEqual(['edge1']);
     expect(store.popoutWindows[0].originEdgeSlot).toBe('right-top');
   });
+
+  it('auto-collapses an EdgeBar slot when its active view is floated or popped out so the next sibling item does not unexpectedly open', () => {
+    // 1. Direct popoutView of active EdgeBar view collapses the EdgeBar slot
+    const storePopout = new RedDokiaStore({
+      views: [
+        { id: 'doc1', title: 'Document 1' },
+        { id: 'edge1', title: 'Edge Panel 1' },
+        { id: 'edge2', title: 'Edge Panel 2' }
+      ],
+      layout: {
+        contents: { children: [['doc1']] },
+        rightTopEdgeBar: { children: ['edge1', 'edge2'], size: 260 }
+      }
+    });
+
+    const edgeBeforePopout = storePopout
+      .getAllGroups()
+      .find(g => g.id === 'rightTopEdgeBar');
+    expect(edgeBeforePopout?.collapsed).toBeFalsy();
+    expect(edgeBeforePopout?.activeViewId).toBe('edge1');
+
+    storePopout.popoutView('edge1');
+    const edgeAfterPopout = storePopout
+      .getAllGroups()
+      .find(g => g.id === 'rightTopEdgeBar');
+    expect(edgeAfterPopout?.views).toEqual(['edge2']);
+    expect(edgeAfterPopout?.collapsed).toBe(true);
+
+    // 2. floatView of active EdgeBar view also collapses the EdgeBar slot
+    const storeFloat = new RedDokiaStore({
+      views: [
+        { id: 'doc1', title: 'Document 1' },
+        { id: 'edge1', title: 'Edge Panel 1' },
+        { id: 'edge2', title: 'Edge Panel 2' }
+      ],
+      layout: {
+        contents: { children: [['doc1']] },
+        rightTopEdgeBar: { children: ['edge1', 'edge2'], size: 260 }
+      }
+    });
+
+    storeFloat.floatView('edge1');
+    const edgeAfterFloat = storeFloat
+      .getAllGroups()
+      .find(g => g.id === 'rightTopEdgeBar');
+    expect(edgeAfterFloat?.views).toEqual(['edge2']);
+    expect(edgeAfterFloat?.collapsed).toBe(true);
+
+    // 3. Detaching an INACTIVE EdgeBar view leaves the currently open active view expanded
+    const storeInactive = new RedDokiaStore({
+      views: [
+        { id: 'doc1', title: 'Document 1' },
+        { id: 'edge1', title: 'Edge Panel 1' },
+        { id: 'edge2', title: 'Edge Panel 2' }
+      ],
+      layout: {
+        contents: { children: [['doc1']] },
+        rightTopEdgeBar: { children: ['edge1', 'edge2'], size: 260 }
+      }
+    });
+
+    storeInactive.popoutView('edge2');
+    const edgeAfterInactive = storeInactive
+      .getAllGroups()
+      .find(g => g.id === 'rightTopEdgeBar');
+    expect(edgeAfterInactive?.views).toEqual(['edge1']);
+    expect(edgeAfterInactive?.activeViewId).toBe('edge1');
+    expect(edgeAfterInactive?.collapsed).toBeFalsy();
+  });
 });

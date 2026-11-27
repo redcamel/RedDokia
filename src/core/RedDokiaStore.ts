@@ -24,6 +24,7 @@ import {
   reorderGroupViewInTree,
   resolveGroupIdInTree,
   scanEdgeGroups,
+  setGroupCollapsedInTree,
   toggleEdgeSlotInTree,
   toggleNodeCollapseInTree,
 } from './treeOps';
@@ -1563,6 +1564,12 @@ export class RedDokiaStore {
 
       const sourceGroup = findGroupContainingViewInTree(prev.rootGrid, viewId);
       const originEdgeSlot = sourceGroup?.edgeSlot;
+      const shouldCollapseEdgeSource = Boolean(
+        sourceGroup &&
+          (sourceGroup.edgeBar || sourceGroup.edgeSlot) &&
+          !sourceGroup.collapsed &&
+          sourceGroup.activeViewId === viewId
+      );
       const resolvedRect = this.#resolveInitialFloatingRect(
         sourceGroup?.id,
         originEdgeSlot,
@@ -1571,13 +1578,16 @@ export class RedDokiaStore {
         existingFloats.length,
         rect
       );
-      const nextTree = closeViewByIdInTree(
+      let nextTree = closeViewByIdInTree(
         prev.rootGrid,
         viewId,
         createFallbackContentsTree,
         this.mruViewIds,
         this.#getProtectedViewIdsSet()
       );
+      if (shouldCollapseEdgeSource && sourceGroup) {
+        nextTree = setGroupCollapsedInTree(nextTree, sourceGroup.id, true);
+      }
       const maxZ = existingFloats.reduce(
         (m, f) => Math.max(m, f.zOrder || 0),
         0
@@ -1860,15 +1870,29 @@ export class RedDokiaStore {
               };
             });
 
+      const sourceGroup = hostFl
+        ? null
+        : findGroupContainingViewInTree(prev.rootGrid, viewId);
+      const shouldCollapseEdgeSource = Boolean(
+        sourceGroup &&
+          (sourceGroup.edgeBar || sourceGroup.edgeSlot) &&
+          !sourceGroup.collapsed &&
+          sourceGroup.activeViewId === viewId
+      );
+      let nextTree = closeViewByIdInTree(
+        prev.rootGrid,
+        viewId,
+        createFallbackContentsTree,
+        this.mruViewIds,
+        this.#getProtectedViewIdsSet()
+      );
+      if (shouldCollapseEdgeSource && sourceGroup) {
+        nextTree = setGroupCollapsedInTree(nextTree, sourceGroup.id, true);
+      }
+
       return {
         ...prev,
-        rootGrid: closeViewByIdInTree(
-          prev.rootGrid,
-          viewId,
-          createFallbackContentsTree,
-          this.mruViewIds,
-          this.#getProtectedViewIdsSet()
-        ),
+        rootGrid: nextTree,
         floatingGroups: nextFloats,
       };
     });
