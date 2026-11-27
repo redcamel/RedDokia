@@ -1,23 +1,19 @@
 import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia/react';
-import WorkspacePanel from './WorkspacePanel';
+import GroupActionsTabPanel from './GroupActionsTabPanel';
+import PerViewActions from './PerViewActions';
 
 export const viewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'editor-main',
-    title: 'Editor.tsx',
-    icon: RedDokiaIcons.FileCode,
-    component: WorkspacePanel,
+    id: 'global-actions-tab',
+    title: 'Global Actions',
+    icon: RedDokiaIcons.Layout,
+    component: GroupActionsTabPanel,
   },
   {
-    id: 'preview-stage',
-    title: 'Preview',
-    icon: RedDokiaIcons.Sparkles,
-    component: WorkspacePanel,
-  },
-  {
-    id: 'inspector-panel',
-    title: 'Inspector',
+    id: 'per-view-actions-tab',
+    title: 'Per-View Actions',
     icon: RedDokiaIcons.Sliders,
-    component: WorkspacePanel,
+    groupActions: PerViewActions,
+    component: GroupActionsTabPanel,
   },
 ];

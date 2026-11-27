@@ -1403,6 +1403,13 @@ export interface RedDokiaViewSchema<TParams = Record<string, any>> {
   tabContextMenu?: RedDokiaTabContextMenuOption;
 
   /**
+   * Per-view custom component or DOM mount handler rendered on the right side of the host group header bar when this view is active.
+   * Takes precedence over the global `groupActions` prop for this view and any dynamic tabs cloned from it via `templateId`.
+   * @ko 이 뷰(및 `templateId`로 복제된 동적 탭)가 그룹의 활성 탭일 때 그룹 헤더 우측에 렌더링할 개별 뷰 전용 액션 슬롯입니다. 정의되어 있으면 전역 `groupActions`보다 우선 적용됩니다.
+   */
+  groupActions?: RedDokiaGroupActionsSlot;
+
+  /**
    * Component or mount handler used to render this view's content body across React, Vue, Svelte, or Vanilla environments.
    * @ko 이 뷰의 본문 컨텐츠를 렌더링할 컴포넌트 또는 DOM 마운트 핸들러 (React, Vue, Svelte, Vanilla 전 환경 단일 인터페이스).
    */
@@ -2156,8 +2163,8 @@ export interface RedDokiaEmptyContentsRenderProps {
 }
 
 /**
- * Props passed to the `renderGroupActions` slot rendered on the right side of each docked group header bar.
- * @ko 각 도킹 그룹 헤더 바 우측의 `renderGroupActions` 커스텀 액션 슬롯에 전달되는 Props입니다.
+ * Props passed to the `groupActions` slot rendered on the right side of each docked group header bar.
+ * @ko 각 도킹 그룹 헤더 바 우측의 `groupActions` 커스텀 액션 슬롯에 전달되는 Props입니다.
  */
 export interface RedDokiaGroupActionsRenderProps {
   /**
@@ -2171,6 +2178,12 @@ export interface RedDokiaGroupActionsRenderProps {
    * @ko 이 그룹에서 현재 활성화된 뷰 탭 ID (빈 그룹일 경우 `null`).
    */
   activeViewId: string | null;
+
+  /**
+   * Schema of the currently active view in this group, if available.
+   * @ko 이 그룹에서 현재 활성화된 뷰의 `RedDokiaViewSchema` (존재하는 경우).
+   */
+  viewSchema?: RedDokiaViewSchema;
 
   /**
    * Ordered list of view IDs currently open in this group.
@@ -2190,6 +2203,21 @@ export interface RedDokiaGroupActionsRenderProps {
    */
   layoutState: RedDokiaLayoutState;
 }
+
+/**
+ * Custom component or DOM mount handler accepted by `RedDokiaProps.groupActions` and `RedDokiaViewSchema.groupActions`.
+ * @ko `RedDokiaProps.groupActions` 및 `RedDokiaViewSchema.groupActions`에 전달하는 그룹 헤더 우측 커스텀 액션 슬롯 타입입니다.
+ */
+export type RedDokiaGroupActionsSlot =
+  | ((
+      container: HTMLElement,
+      ctx: RedDokiaGroupActionsRenderProps
+    ) =>
+      | void
+      | (() => void)
+      | RedDokiaSlotLifecycle<RedDokiaGroupActionsRenderProps>)
+  | ((props: RedDokiaGroupActionsRenderProps) => any)
+  | unknown;
 
 /**
  * Controls how custom items combine with RedDokia's built-in tab context menu items.
@@ -2375,19 +2403,10 @@ export interface RedDokiaProps {
   tabContextMenu?: RedDokiaTabContextMenuOption;
 
   /**
-   * Custom component or DOM mount handler rendered on the right side of each docked group header bar.
-   * @ko 각 도킹 그룹 헤더 바 우측에 커스텀 액션 버튼(`+`, 새로고침, 설정 등)을 렌더링할 컴포넌트 또는 DOM 마운트 핸들러.
+   * Global custom component or DOM mount handler rendered on the right side of each docked group header bar unless overridden by `viewSchema.groupActions`.
+   * @ko 모든 도킹 그룹 헤더 바 우측에 기본 적용되는 전역 커스텀 액션 슬롯입니다 (`viewSchema.groupActions`가 정의된 활성 뷰에서는 개별 설정이 우선 적용됩니다).
    */
-  renderGroupActions?:
-    | ((
-        container: HTMLElement,
-        ctx: RedDokiaGroupActionsRenderProps
-      ) =>
-        | void
-        | (() => void)
-        | RedDokiaSlotLifecycle<RedDokiaGroupActionsRenderProps>)
-    | ((props: RedDokiaGroupActionsRenderProps) => any)
-    | unknown;
+  groupActions?: RedDokiaGroupActionsSlot;
 
   /**
    * Synchronous or asynchronous guard invoked before a view closes; return `false` (or `Promise<false>`) to cancel closing.

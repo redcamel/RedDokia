@@ -11,24 +11,22 @@
 
 ---
 
-## 2. Custom Group Header Actions (`renderGroupActions`)
+## 2. Custom Group Header Actions (`groupActions`)
 
-Inject custom buttons (e.g. `+ New Tab`, `Split`, `Filter`) into the right action area of every group header across Vanilla, React, Vue, and Svelte:
+Configure global header buttons via `<RedDokia groupActions={...} />`, or override them per active tab using `viewSchema.groupActions` (automatically inherited by dynamic tabs spawned via `templateId`):
 
 ```tsx
-<RedDokia
-  views={views}
-  layout={layout}
-  renderGroupActions={({ groupId, activeViewId, controller }) => (
-    <button
-      type="button"
-      className="rd-group-action-btn"
-      onClick={() => controller.splitGroup(groupId, 'horizontal')}
-    >
-      Split
-    </button>
-  )}
-/>
+const views = [
+  { id: 'global-actions-tab', title: 'Global Actions', component: Panel },
+  {
+    id: 'per-view-actions-tab',
+    title: 'Per-View Actions',
+    groupActions: PerViewActions, // Swaps header actions automatically when active
+    component: Panel,
+  },
+];
+
+<RedDokia views={views} layout={layout} groupActions={GlobalGroupActions} />;
 ```
 
 ---

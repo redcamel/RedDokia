@@ -11,24 +11,22 @@
 
 ---
 
-## 2. 그룹 헤더 커스텀 액션 (`renderGroupActions`)
+## 2. 그룹 헤더 커스텀 액션 (`groupActions`)
 
-각 그룹 헤더 우측(잠금·최대화·닫기 버튼 앞)에 `+ 새 탭`, `필터`, `설정` 같은 커스텀 액션 버튼을 모든 프레임워크에서 동일하게 주입할 수 있습니다.
+전역 `<RedDokia groupActions={...} />`로 모든 그룹 헤더 우측에 공통 액션 버튼을 배치하고, 특정 뷰가 활성 탭일 때만 전용 액션으로 교체하려면 `viewSchema.groupActions`를 정의합니다 (`templateId` 동적 탭에도 자동 상속).
 
 ```tsx
-<RedDokia
-  views={views}
-  layout={layout}
-  renderGroupActions={({ groupId, activeViewId, controller }) => (
-    <button
-      type="button"
-      className="rd-group-action-btn"
-      onClick={() => controller.splitGroup(groupId, 'horizontal')}
-    >
-      Split
-    </button>
-  )}
-/>
+const views = [
+  { id: 'global-actions-tab', title: 'Global Actions', component: Panel },
+  {
+    id: 'per-view-actions-tab',
+    title: 'Per-View Actions',
+    groupActions: PerViewActions, // 이 탭이 활성화되면 헤더 액션 자동 전환
+    component: Panel,
+  },
+];
+
+<RedDokia views={views} layout={layout} groupActions={GlobalGroupActions} />;
 ```
 
 ---

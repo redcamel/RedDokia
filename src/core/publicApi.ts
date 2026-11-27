@@ -31,6 +31,7 @@ export type {
   RedDokiaExternalNativeDropEvent,
   RedDokiaFloatingGroup,
   RedDokiaGroupActionsRenderProps,
+  RedDokiaGroupActionsSlot,
   RedDokiaGroupSchema,
   RedDokiaIconValue,
   RedDokiaInstance,

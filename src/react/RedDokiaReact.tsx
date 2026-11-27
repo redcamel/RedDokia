@@ -173,7 +173,7 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         style,
         injectStyles,
         styleNonce,
-        renderGroupActions,
+        groupActions,
         tabContextMenu,
       } = p;
       return {
@@ -188,7 +188,7 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         style,
         injectStyles,
         styleNonce,
-        renderGroupActions,
+        groupActions,
         tabContextMenu,
         onReady: (ctrl) => {
           latestPropsRef.current.onReady?.(ctrl);
@@ -246,8 +246,8 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
               engineRef.current?.getActiveEmptyContentsRenderer() ??
                 extractEmptyContentsRenderer(latestPropsRef.current.layout)
             ),
-          hasRenderGroupActions: () =>
-            isReactSlotCallback(latestPropsRef.current.renderGroupActions),
+          hasGroupActions: (renderer?: unknown) =>
+            isReactSlotCallback(renderer),
           customIconBridge: (slotEl, iconValue, className) => {
             const id = nextIconSlotIdRef.current++;
             customIconSlotsRef.current.set(id, {
@@ -288,7 +288,7 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
       props.localeStrings,
       props.className,
       props.style,
-      props.renderGroupActions,
+      props.groupActions,
       props.tabContextMenu,
       props.onExternalNativeDrop,
     ]);
@@ -449,13 +449,13 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         }
       }
 
-      // 6b. Custom Group Header Actions (`renderGroupActions`)
-      const groupActionsRenderer = props.renderGroupActions;
-      if (isReactSlotCallback(groupActionsRenderer)) {
-        const GroupActionsComp = groupActionsRenderer as React.ComponentType<any>;
-        for (const [groupId, { hostEl, props: actionProps }] of engine
-          .getCustomGroupActionsSlots()
-          .entries()) {
+      // 6b. Custom Group Header Actions (`groupActions` global or `viewSchema.groupActions` per-view)
+      for (const [
+        groupId,
+        { hostEl, props: actionProps, renderer },
+      ] of engine.getCustomGroupActionsSlots().entries()) {
+        if (isReactSlotCallback(renderer)) {
+          const GroupActionsComp = renderer as React.ComponentType<any>;
           portals.push(
             createPortal(
               <GroupActionsComp {...actionProps} />,

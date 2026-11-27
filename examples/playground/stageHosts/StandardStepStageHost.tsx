@@ -161,7 +161,7 @@ export function createStandardStepStageHost(
       }
       if (stepDirName === 'group-header-actions') {
         return {
-          renderGroupActions: VanillaGroupActions,
+          groupActions: VanillaGroupActions,
         };
       }
       if (stepDirName === 'tab-context-menus') {
@@ -409,7 +409,7 @@ export function createStandardStepStageHost(
       if (stepDirName === 'close-guard') {
         extraReactProps.onBeforeCloseView = handleBeforeCloseView;
       } else if (stepDirName === 'group-header-actions') {
-        extraReactProps.renderGroupActions = ReactGroupActions;
+        extraReactProps.groupActions = ReactGroupActions;
       } else if (stepDirName === 'tab-context-menus') {
         extraReactProps.tabContextMenu = ({
           viewId,

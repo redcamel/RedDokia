@@ -41,7 +41,7 @@ export interface RedDokiaAdapterBridge {
   hasRenderStatusBarLeft?: () => boolean;
   hasRenderStatusBarRight?: () => boolean;
   hasRenderEmptyContents?: () => boolean;
-  hasRenderGroupActions?: () => boolean;
+  hasGroupActions?: (renderer?: unknown) => boolean;
   customIconBridge?: CustomIconBridge;
   mountDynamicComponent?: (
     comp: unknown,
@@ -540,9 +540,7 @@ export class RedDokia implements RedDokiaInstance {
       hasCustomRenderEmptyContents: Boolean(
         this.#bridge?.hasRenderEmptyContents?.()
       ),
-      hasCustomRenderGroupActions: Boolean(
-        this.#bridge?.hasRenderGroupActions?.()
-      ),
+      hasCustomGroupActions: this.#bridge?.hasGroupActions,
     });
 
     // 4. Sync Floating Windows (moves active floating view hostEls into floating bodies)

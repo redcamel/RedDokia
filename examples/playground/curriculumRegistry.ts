@@ -497,17 +497,16 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     shortTitle: 'Group Header Custom Actions',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '그룹 헤더 커스텀 액션 버튼 — 탭 바 우측 확장',
-      en: 'Group Header Custom Action Buttons',
+      ko: '그룹 헤더 커스텀 액션 버튼 — 전역 & 뷰별 오버라이드',
+      en: 'Group Header Custom Actions — Global & Per-View Override',
     },
     summary: {
-      ko: 'renderGroupActions로 각 도킹 그룹 탭 바 우측에 + (새 탭 추가)나 ◫ (우측 분할) 같은 앱 전용 액션 버튼을 주입합니다.\n직접 해보기: 탭 바 오른쪽 끝의 + 버튼을 눌러 현재 그룹에 새 탭을 추가하거나, ◫ 버튼으로 그룹을 분할해 보세요.',
-      en: 'Use renderGroupActions to inject custom toolbar buttons (+ add tab, ◫ split group) on the right side of every group header.\nTry it: Click + to add a new tab in the current group, or click ◫ to split the group side by side.',
+      ko: '전역 groupActions(탭 1)와 개별 뷰 전용 viewSchema.groupActions(탭 2)를 2개 탭으로 나란히 비교합니다.\n직접 해보기: Global Actions 탭(+ / ◫)과 Per-View Actions 탭(● / ★)을 번갈아 클릭해 헤더 우측 버튼이 즉시 전환되는 것을 확인해 보세요.',
+      en: 'Compare global groupActions (Tab 1) against per-view viewSchema.groupActions (Tab 2) inside one group.\nTry it: Switch between Global Actions (+ / ◫) and Per-View Actions (● / ★) to watch the header buttons swap automatically.',
     },
-    apiTags: ['renderGroupActions', 'RedDokiaGroupActionsRenderProps'],
+    apiTags: ['groupActions', 'viewSchema.groupActions', 'RedDokiaGroupActionsRenderProps'],
     keywords: [
       'groupactions',
-      'rendergroupactions',
       'header',
       'toolbar',
       'slot',

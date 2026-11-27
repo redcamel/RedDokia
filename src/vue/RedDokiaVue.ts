@@ -136,7 +136,7 @@ const VUE_PROP_KEYS = [
   'storageKey',
   'className',
   'style',
-  'renderGroupActions',
+  'groupActions',
   'injectStyles',
   'styleNonce',
   'onExternalNativeDrop',
@@ -322,9 +322,9 @@ function createRedDokiaVueComponent(
               engineRef.value?.getActiveEmptyContentsRenderer() ??
                 extractEmptyContentsRenderer(props.layout)
             ),
-          hasRenderGroupActions: () =>
+          hasGroupActions: (renderer?: unknown) =>
             Boolean(slots['group-actions']) ||
-            isVueComponentDefinition(props.renderGroupActions),
+            isVueComponentDefinition(renderer),
           mountDynamicComponent: (comp, containerEl, ctx) => {
             if (typeof comp === 'function' && !isVueComponentDefinition(comp)) {
               return (comp as RedDokiaViewMountHandler)(containerEl, ctx);
@@ -353,7 +353,7 @@ function createRedDokiaVueComponent(
           props.localeStrings,
           props.className,
           props.style,
-          props.renderGroupActions,
+          props.groupActions,
         ],
         () => {
           if (engineRef.value) {
@@ -574,32 +574,27 @@ function createRedDokiaVueComponent(
           }
 
           const groupActionsSlot = slots['group-actions'];
-          const groupActionsComp = props.renderGroupActions;
-          if (
-            groupActionsSlot ||
-            isVueComponentDefinition(groupActionsComp)
-          ) {
-            for (const [groupId, { hostEl, props: actionProps }] of engine
-              .getCustomGroupActionsSlots()
-              .entries()) {
-              if (groupActionsSlot) {
-                teleports.push(
-                  h(
-                    Teleport,
-                    { to: hostEl, key: `group-actions:${groupId}` },
-                    groupActionsSlot(actionProps)
-                  )
-                );
-              } else if (groupActionsComp) {
-                ensureVueViewComponentProps(groupActionsComp);
-                teleports.push(
-                  h(
-                    Teleport,
-                    { to: hostEl, key: `group-actions:${groupId}` },
-                    [h(groupActionsComp as any, actionProps)]
-                  )
-                );
-              }
+          for (const [
+            groupId,
+            { hostEl, props: actionProps, renderer },
+          ] of engine.getCustomGroupActionsSlots().entries()) {
+            if (isVueComponentDefinition(renderer)) {
+              ensureVueViewComponentProps(renderer);
+              teleports.push(
+                h(
+                  Teleport,
+                  { to: hostEl, key: `group-actions:${groupId}` },
+                  [h(renderer as any, actionProps)]
+                )
+              );
+            } else if (groupActionsSlot) {
+              teleports.push(
+                h(
+                  Teleport,
+                  { to: hostEl, key: `group-actions:${groupId}` },
+                  groupActionsSlot(actionProps)
+                )
+              );
             }
           }
         }

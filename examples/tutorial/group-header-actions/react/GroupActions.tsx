@@ -3,8 +3,8 @@ import type { RedDokiaGroupActionsRenderProps } from 'reddokia';
 let nextNoteIndex = 1;
 
 /**
- * [EN] Custom group header actions rendered on the right side of each docked group tab bar (`renderGroupActions`).
- * [KO] 각 도킹 그룹 탭 바 우측에 렌더링되는 커스텀 액션 버튼(`renderGroupActions`)입니다.
+ * [EN] Custom group header actions rendered on the right side of each docked group tab bar (`groupActions`).
+ * [KO] 각 도킹 그룹 탭 바 우측에 렌더링되는 커스텀 액션 버튼(`groupActions`)입니다.
  */
 export default function GroupActions({
   groupId,

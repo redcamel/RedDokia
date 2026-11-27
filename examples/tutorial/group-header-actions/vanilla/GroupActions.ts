@@ -3,8 +3,8 @@ import type { RedDokiaGroupActionsRenderProps } from 'reddokia';
 let nextNoteIndex = 1;
 
 /**
- * [EN] Pure DOM group header actions slot handler (`renderGroupActions`).
- * [KO] 순수 DOM 그룹 헤더 우측 커스텀 액션 슬롯 핸들러(`renderGroupActions`)입니다.
+ * [EN] Pure DOM group header actions slot handler (`groupActions`).
+ * [KO] 순수 DOM 그룹 헤더 우측 커스텀 액션 슬롯 핸들러(`groupActions`)입니다.
  */
 export default function GroupActions(
   container: HTMLElement,

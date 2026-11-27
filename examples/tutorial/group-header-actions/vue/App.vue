@@ -9,6 +9,6 @@ import { viewsSchema } from './viewsSchema';
   <RedDokia
     :views="viewsSchema"
     :layout="layoutSchema"
-    :renderGroupActions="GroupActions"
+    :groupActions="GroupActions"
   />
 </template>

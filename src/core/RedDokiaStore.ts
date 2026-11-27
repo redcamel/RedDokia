@@ -674,7 +674,7 @@ export class RedDokiaStore {
       nextOptions.layout !== prev.layout ||
       nextOptions.customTheme !== prev.customTheme ||
       nextOptions.locale !== prev.locale ||
-      nextOptions.renderGroupActions !== prev.renderGroupActions ||
+      nextOptions.groupActions !== prev.groupActions ||
       nextOptions.localeStrings !== prev.localeStrings ||
       nextOptions.className !== prev.className ||
       nextOptions.style !== prev.style
@@ -690,6 +690,14 @@ export class RedDokiaStore {
 
   public getActiveLocale(): RedDokiaLocale {
     return this.#localeOverride ?? this.#options.locale ?? 'en';
+  }
+
+  public resolveGroupActions(activeViewId: string | null): unknown {
+    if (activeViewId) {
+      const viewActions = this.getViewsMap().get(activeViewId)?.groupActions;
+      if (viewActions !== undefined) return viewActions;
+    }
+    return this.#options.groupActions;
   }
 
   public getLocaleStrings(): RedDokiaLocaleStrings {

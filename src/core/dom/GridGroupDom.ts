@@ -70,7 +70,11 @@ export class GridGroupDom {
   #customEmptyContentsSlots: Map<string, HTMLElement> = new Map();
   #customGroupActionsSlots: Map<
     string,
-    { hostEl: HTMLElement; props: RedDokiaGroupActionsRenderProps }
+    {
+      hostEl: HTMLElement;
+      props: RedDokiaGroupActionsRenderProps;
+      renderer: unknown;
+    }
   > = new Map();
 
   public get customEmptyContentsSlots(): ReadonlyMap<string, HTMLElement> {
@@ -79,7 +83,11 @@ export class GridGroupDom {
 
   public get customGroupActionsSlots(): ReadonlyMap<
     string,
-    { hostEl: HTMLElement; props: RedDokiaGroupActionsRenderProps }
+    {
+      hostEl: HTMLElement;
+      props: RedDokiaGroupActionsRenderProps;
+      renderer: unknown;
+    }
   > {
     return this.#customGroupActionsSlots;
   }
@@ -115,7 +123,7 @@ export class GridGroupDom {
     geometry: RedDokiaSolvedGeometry,
     options: {
       hasCustomRenderEmptyContents: boolean;
-      hasCustomRenderGroupActions?: boolean;
+      hasCustomGroupActions?: (renderer?: unknown) => boolean;
     }
   ): void {
     this.#clearTransientCleanups();
@@ -154,7 +162,7 @@ export class GridGroupDom {
     gRect: RedDokiaGroupGeometry,
     options: {
       hasCustomRenderEmptyContents: boolean;
-      hasCustomRenderGroupActions?: boolean;
+      hasCustomGroupActions?: (renderer?: unknown) => boolean;
     }
   ): void {
     let entry = this.#groupEntries.get(groupId);
@@ -268,7 +276,7 @@ export class GridGroupDom {
       !isEdgeBarGroup && Boolean(isContentsRootGroup || role === 'document');
     const {
       hasCustomRenderEmptyContents,
-      hasCustomRenderGroupActions,
+      hasCustomGroupActions,
     } = options;
 
     entry.sectionEl.setAttribute('aria-label', `Panel group ${groupId}`);
@@ -550,7 +558,7 @@ export class GridGroupDom {
       gRect,
       isMaximized,
       isLocked,
-      Boolean(hasCustomRenderGroupActions)
+      hasCustomGroupActions
     );
 
     // Body content: either empty contents or active view hostEl
@@ -756,7 +764,7 @@ export class GridGroupDom {
     gRect: RedDokiaGroupGeometry,
     isMaximized: boolean,
     isLocked: boolean,
-    hasCustomRenderGroupActions: boolean
+    hasCustomGroupActions?: (renderer?: unknown) => boolean
   ): void {
     const { groupId, actionsWrapEl } = entry;
     const { node } = gRect;
@@ -777,14 +785,23 @@ export class GridGroupDom {
     }
     actionsWrapEl.innerHTML = '';
 
-    const directGroupActions = !hasCustomRenderGroupActions
-      ? this.#store.options.renderGroupActions
+    const resolvedActiveViewId = activeViewId || views[0] || null;
+    const activeGroupActions =
+      this.#store.resolveGroupActions(resolvedActiveViewId);
+    const useFrameworkPortal = Boolean(
+      hasCustomGroupActions?.(activeGroupActions)
+    );
+    const directGroupActions = !useFrameworkPortal
+      ? activeGroupActions
       : undefined;
 
-    if (hasCustomRenderGroupActions || directGroupActions) {
+    if (useFrameworkPortal || directGroupActions) {
       const actionProps: RedDokiaGroupActionsRenderProps = {
         groupId,
-        activeViewId: activeViewId || views[0] || null,
+        activeViewId: resolvedActiveViewId,
+        viewSchema: resolvedActiveViewId
+          ? viewsMap.get(resolvedActiveViewId)
+          : undefined,
         views: [...views],
         controller: this.#store.controller,
         layoutState: this.#store.layoutState,
@@ -799,10 +816,18 @@ export class GridGroupDom {
       }
       actionsWrapEl.appendChild(entry.customActionsEl);
 
-      if (hasCustomRenderGroupActions) {
+      if (useFrameworkPortal) {
+        if (entry.customActionsCleanup) {
+          entry.customActionsCleanup();
+          entry.customActionsCleanup = null;
+          entry.customActionsUpdate = null;
+          entry.mountedGroupActionsRef = undefined;
+          entry.customActionsEl.innerHTML = '';
+        }
         this.#customGroupActionsSlots.set(groupId, {
           hostEl: entry.customActionsEl,
           props: actionProps,
+          renderer: activeGroupActions,
         });
       } else if (directGroupActions) {
         if (entry.mountedGroupActionsRef !== directGroupActions) {
