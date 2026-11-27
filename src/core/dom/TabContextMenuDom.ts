@@ -81,9 +81,10 @@ export function buildTabContextMenuItems(
     : gridGroup
       ? gridGroup.views.length
       : 1;
+  const isEdgeOriginFloating = Boolean(floatingHost?.originEdgeSlot);
   const isClosable =
     !targetViewSchema?.pinned &&
-    (isEdgeBarManaged
+    (isEdgeBarManaged || isEdgeOriginFloating
       ? targetViewSchema?.closable === true
       : targetViewSchema?.closable !== false);
 

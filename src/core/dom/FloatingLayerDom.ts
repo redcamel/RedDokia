@@ -253,7 +253,8 @@ export class FloatingLayerDom {
         dirty,
       } = spec;
       const isTabActive = activeVid === vid;
-      const isClosable = closable !== false && !pinned;
+      const isClosable =
+        !pinned && (isEdgeOrigin ? closable === true : closable !== false);
       if (isClosable) hasClosableTab = true;
 
       let tabDiv = tabElements.get(vid);
