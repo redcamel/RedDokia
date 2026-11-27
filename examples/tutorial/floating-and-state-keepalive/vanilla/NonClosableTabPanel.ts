@@ -4,8 +4,8 @@ import type {
 } from 'reddokia';
 
 /**
- * [EN] Left panel: tests floating a non-closable tab (`closable: false`) while preserving live input state (Zero-Unmount).
- * [KO] 좌측 패널: 닫기 불가 탭(`closable: false`)의 플로팅(× 버튼 숨김)과 입력 상태 보존(Zero-Unmount)을 테스트합니다.
+ * [EN] Left panel: tests floating a non-closable tab (`closable: false`) where close (×) buttons stay hidden.
+ * [KO] 좌측 패널: 닫기 불가 탭(`closable: false`)의 플로팅 시 닫기(×) 버튼이 숨겨지는 동작을 테스트합니다.
  */
 const NonClosableTabPanel: RedDokiaViewMountHandler = (
   container,
@@ -18,12 +18,9 @@ const NonClosableTabPanel: RedDokiaViewMountHandler = (
       <h3>1. Non-Closable Tab</h3>
       <ul>
         <li><code>closable: false</code> — close (×) button stays hidden even when floated</li>
-        <li>Edit the text below and float/redock to verify state keep-alive</li>
+        <li>Drag the tab back into the grid or click Re-Dock below</li>
       </ul>
-      <div style="display: flex; gap: 8px; flex-wrap: wrap">
-        <input type="text" data-note value="State survives floating..." placeholder="Type before floating..." />
-        <button type="button" data-float></button>
-      </div>
+      <button type="button" data-float></button>
     </div>
   `;
 

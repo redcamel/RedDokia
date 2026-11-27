@@ -360,8 +360,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Size Constraints — Fixed Width, Min/Max Bounds & Snap Collapse',
     },
     summary: {
-      ko: '창 크기가 변해도 폭을 유지하는 fixed, 드래그 범위를 제한하는 minSize/maxSize, 끝까지 밀면 자동으로 접히는 snap 옵션을 비교합니다.\n직접 해보기: 상단 뷰포트 폭 버튼을 눌러 고정 폭을 확인하고, 우측 경계선을 90px 이하로 끝까지 밀어 접어 보세요.',
-      en: 'Compare fixed pixel width on viewport resize, minSize/maxSize drag bounds, and snap-to-collapse when dragged past half of minSize.\nTry it: Switch viewport widths above, then drag the right divider past 90px to snap it shut.',
+      ko: '창 크기가 변해도 폭을 유지하는 fixed, 드래그 범위를 제한하는 minSize/maxSize, 끝까지 밀면 자동으로 접히는 snap 옵션을 비교합니다.\n직접 해보기: 상단 Viewport Simulator(100% · 840px · 620px)로 고정 폭을 확인하고, 우측 경계선을 끝까지 밀어 접어 보세요.',
+      en: 'Compare fixed pixel width on resize, minSize/maxSize drag bounds, and snap-to-collapse when dragged past half of minSize.\nTry it: Switch presets in the Viewport Simulator (100% · 840px · 620px) above, then drag the right divider shut.',
     },
     apiTags: ['size', 'minSize / maxSize', 'fixed: true', 'snap: true'],
     keywords: [
@@ -405,8 +405,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Locked & Headerless Groups — Protecting Fixed Preview Zones',
     },
     summary: {
-      ko: 'showHeader: false로 탭 바를 숨기고, locked: true로 외부 탭 드롭·분할·닫기를 차단해 고정 프리뷰 영역을 보호합니다.\n직접 해보기: 좌측 탭을 우측 패널 위로 끌어 드롭이 차단되는지 확인하고, 토글 버튼으로 헤더와 잠금을 바꿔 보세요.',
-      en: 'Hide tab bars with showHeader: false and block incoming drops or accidental closes with locked: true.\nTry it: Drag the left tab over the right preview to see drops blocked, then toggle header and lock at runtime.',
+      ko: 'showHeader: false로 탭 바를 숨기고, locked: true로 외부 탭 드롭·분할·닫기를 차단해 고정 프리뷰 영역을 보호합니다.\n직접 해보기: 좌측 탭을 우측 프리뷰 위로 끌어 드롭이 차단되는지 확인하고, 토글 버튼으로 showHeader·locked 상태 변화를 실시간으로 확인해 보세요.',
+      en: 'Hide tab bars with showHeader: false and block incoming drops or accidental closes with locked: true.\nTry it: Drag the left tab over the right preview to see drops blocked, then toggle showHeader and locked to watch the live status update.',
     },
     apiTags: [
       'showHeader: false',
@@ -579,8 +579,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Async Tab Close Confirmation Guard',
     },
     summary: {
-      ko: 'onBeforeCloseView에서 Promise<boolean>을 반환해, 저장되지 않은 탭을 닫기 직전에 커스텀 확인 모달로 가로챌 수 있습니다.\n직접 해보기: 미저장(●) 표시가 있는 탭의 닫기 버튼(×)을 눌러 확인 모달에서 취소 또는 닫기를 테스트해 보세요.',
-      en: 'Return a Promise<boolean> from onBeforeCloseView to intercept tab closes with a custom confirmation modal before removal.\nTry it: Click the close button (×) on a dirty (●) tab and test canceling or discarding changes.',
+      ko: 'onBeforeCloseView에서 Promise<boolean>을 반환해, 저장되지 않은 탭을 닫기 직전에 커스텀 확인 모달로 가로챌 수 있습니다.\n직접 해보기: 좌측 미저장(●) 탭과 우측 일반 탭의 닫기 버튼(×)을 각각 눌러 모달 차단 여부를 비교해 보세요.',
+      en: 'Return a Promise<boolean> from onBeforeCloseView to intercept unsaved tab closes with a custom confirmation modal.\nTry it: Click close (×) on the left dirty (●) tab vs. the right clean tab to compare.',
     },
     apiTags: ['onBeforeCloseView', 'Promise<boolean>'],
     keywords: [
@@ -645,8 +645,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'External Widget Palette Drag & OS File Drop',
     },
     summary: {
-      ko: '바깥 툴바의 위젯 카드를 포인터로 끌어 도킹(startExternalDrag)하거나, HTML5 에셋·OS 로컬 파일을 끌어다 놓아(onExternalNativeDrop) 새 탭을 만듭니다.\n직접 해보기: 상단 ⋮⋮ 위젯 버튼이나 📄 파일 칩(또는 PC 탐색기의 실제 파일)을 중앙 영역으로 끌어다 놓아 보세요.',
-      en: 'Drag external palette cards into any dock zone (startExternalDrag), or drop HTML5 chips and real OS files (onExternalNativeDrop) to open tabs.\nTry it: Drag a ⋮⋮ widget button, the 📄 asset chip, or a real file from your OS explorer onto the grid.',
+      ko: '바깥 툴바의 위젯 칩을 포인터로 끌어 도킹(startExternalDrag)하거나, HTML5 에셋·OS 로컬 파일을 드롭(onExternalNativeDrop)해 새 탭을 엽니다.\n직접 해보기: 상단 startExternalDrag(Chart Widget)와 onExternalNativeDrop(Asset_Scene.glb 또는 PC 파일)을 각각 아래로 끌어다 놓아 보세요.',
+      en: 'Dock external widgets via pointer drag (startExternalDrag) or open tabs from HTML5 chips and real OS files (onExternalNativeDrop).\nTry it: Drag the Chart Widget (startExternalDrag) and Asset_Scene.glb or a local OS file (onExternalNativeDrop) onto the workspace.',
     },
     apiTags: [
       'startExternalDrag()',
@@ -679,21 +679,21 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     folderPath: 'examples/tutorial/floating-and-state-keepalive',
     trackId: 'track5',
     stepBadge: 'STEP 15',
-    shortTitle: 'Floating Windows & State Keep-Alive',
+    shortTitle: 'Floating Windows (3 Modes)',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '플로팅 윈도우 분리 & 이동 시 컴포넌트 상태 100% 보존',
-      en: 'Floating Windows & Zero-Unmount State Keep-Alive',
+      ko: '플로팅 윈도우 — 닫기 불가 · 닫기 가능 · 에지바 3종 비교',
+      en: 'Floating Windows — Non-Closable, Closable & EdgeBar Modes',
     },
     summary: {
-      ko: '좌(닫기 불가 탭 · 상태 보존) · 중(닫기 가능 일반 탭) · 우(에지바 패널) 3가지 플로팅 동작을 한 화면에서 비교하며, 분리·재도킹 시 컴포넌트 상태가 100% 유지됩니다.\n직접 해보기: 세 패널의 Float 버튼을 각각 눌러 닫기(×) 버튼 유무, 플랫 헤더, 에지바 복귀 동작의 차이를 확인해 보세요.',
-      en: 'Compare three floating modes side by side — Left (non-closable stateful tab), Center (closable tab), and Right (EdgeBar tool panel) — all with zero-unmount state preservation.\nTry it: Float each of the three panels to compare close (×) visibility, flat EdgeBar headers, and Dock Back to EdgeBar.',
+      ko: '좌(닫기 불가 탭) · 중(닫기 가능 탭) · 우(에지바 패널) 3가지 플로팅 동작을 한 화면에서 비교합니다.\n직접 해보기: 각 패널의 Float 버튼을 눌러 닫기(×) 버튼 유무, 플랫 헤더, 에지바로 다시 도킹 버튼의 차이를 확인해 보세요.',
+      en: 'Compare three floating behaviors side by side: Left (non-closable tab), Center (closable tab), and Right (EdgeBar panel).\nTry it: Click Float in each panel to compare close (×) visibility, flat EdgeBar headers, and Dock Back to EdgeBar.',
     },
     apiTags: [
       'floatView()',
-      'floatGroup()',
       'redockFloatingGroup()',
-      'Zero-Unmount',
+      'closable: false',
+      'originEdgeSlot',
     ],
     keywords: [
       'floating',
@@ -843,8 +843,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Runtime Locale Switching & Custom UI Strings',
     },
     summary: {
-      ko: 'setLocale로 탭 메뉴와 툴팁 언어를 런타임에 즉시 전환하고, localeStrings로 원하는 문구만 부분 커스터마이징합니다.\n직접 해보기: 한국어(ko)와 English(en)를 전환한 뒤 탭 헤더를 우클릭하거나 닫기 버튼(×)에 마우스를 올려 툴팁을 비교해 보세요.',
-      en: 'Switch tab context menus and tooltips between Korean and English at runtime with setLocale, and customize specific labels via localeStrings.\nTry it: Switch between ko and en, then right-click a tab header or hover the close button (×) to compare labels.',
+      ko: 'setLocale로 탭 메뉴와 툴팁 언어를 런타임에 즉시 전환하고, localeStrings로 원하는 문구만 부분 커스터마이징합니다.\n직접 해보기: 좌측에서 한국어(ko)와 English(en)를 전환한 뒤 우측 탭 헤더를 우클릭하거나 닫기 버튼(×)에 마우스를 올려 비교해 보세요.',
+      en: 'Switch tab menus and tooltips between Korean and English at runtime with setLocale, and override specific labels via localeStrings.\nTry it: Switch between ko and en on the left, then right-click the right tab header or hover its close button (×).',
     },
     apiTags: ['locale', 'setLocale()', 'getLocale()', 'localeStrings'],
     keywords: [
