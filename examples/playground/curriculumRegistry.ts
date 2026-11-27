@@ -868,11 +868,11 @@ const RAW_SHOWCASE_STEPS: CurriculumStepDefinition[] = [
     folderPath: 'examples/showcase/canvas-transform-studio',
     trackId: 'showcase',
     stepBadge: 'SHOWCASE 01',
-    shortTitle: 'Canvas Transform Studio',
+    shortTitle: 'Mini Canvas Editor',
     supportedFrameworks: ['react'],
     title: {
-      ko: '캔버스 에디터 & 데이터 세이브·로드 라운드트립',
-      en: 'Canvas Editor & Save/Load Data Round-Trip',
+      ko: '미니 캔버스 에디터 (편집 · 저장 · 불러오기)',
+      en: 'Mini Canvas Editor (Edit · Save · Load)',
     },
     summary: {
       ko: 'HiDPI 캔버스·트랜스폼 인스펙터·JSON 세이브 모니터를 공유 문서 스토어로 연결해 편집 → dirty 표시 → 저장 → 재로드 복원 흐름을 검증합니다.\n직접 해보기: 슬라이더로 값을 바꾼 뒤 Save를 누르고, Reset Transform이나 새로고침 후 Restore·Import .json으로 정확히 복원되는지 확인해 보세요.',

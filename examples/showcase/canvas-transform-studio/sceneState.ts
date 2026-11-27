@@ -1,17 +1,8 @@
 /**
- * [EN] Lightweight shared transform document state with `localStorage` save/load, `.json` file import/export, and dirty tracking.
- * [KO] `localStorage` 저장·불러오기, `.json` 파일 입출력, 수정(dirty) 상태 추적을 지원하는 경량 공유 트랜스폼 문서 상태입니다.
+ * [EN] Lightweight shared transform document state with `localStorage` save/restore, `.json` file import/export, and dirty tracking.
+ * [KO] `localStorage` 저장·복원, `.json` 파일 입출력, 수정(dirty) 상태 추적을 지원하는 경량 공유 트랜스폼 문서 상태입니다.
  */
-export interface RectTransformState {
-  color: string;
-  rectWidth: number;
-  rectHeight: number;
-  offsetX: number;
-  offsetY: number;
-  rotationDeg: number;
-}
-
-export interface SerializedSceneDocument {
+export interface SceneTransformData {
   color: string;
   width: number;
   height: number;
@@ -29,12 +20,12 @@ export interface ScenePersistenceMeta {
 const STORAGE_KEY = 'reddokia:showcase:canvas-transform-studio:save-v1';
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 
-export const INITIAL_TRANSFORM_STATE: RectTransformState = {
+export const INITIAL_TRANSFORM_STATE: SceneTransformData = {
   color: '#3b82f6',
-  rectWidth: 140,
-  rectHeight: 140,
-  offsetX: 0,
-  offsetY: 0,
+  width: 140,
+  height: 140,
+  x: 0,
+  y: 0,
   rotationDeg: 0,
 };
 
@@ -42,97 +33,74 @@ function clampInt(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, Math.round(value)));
 }
 
-function toSerializedDocument(state: RectTransformState): SerializedSceneDocument {
+function normalizeSceneData(raw: unknown): SceneTransformData | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const record = raw as Record<string, unknown>;
+  const color = typeof record.color === 'string' ? record.color.trim() : '';
+  if (!HEX_COLOR_RE.test(color)) return null;
+
+  const width = Number(record.width);
+  const height = Number(record.height);
+  const x = Number(record.x);
+  const y = Number(record.y);
+  const rotationDeg = Number(record.rotationDeg);
+
+  if (
+    !Number.isFinite(width) ||
+    !Number.isFinite(height) ||
+    !Number.isFinite(x) ||
+    !Number.isFinite(y) ||
+    !Number.isFinite(rotationDeg)
+  ) {
+    return null;
+  }
+
   return {
-    color: state.color.toUpperCase(),
-    width: state.rectWidth,
-    height: state.rectHeight,
-    x: state.offsetX,
-    y: state.offsetY,
-    rotationDeg: state.rotationDeg,
+    color: color.toLowerCase(),
+    width: clampInt(width, 40, 320),
+    height: clampInt(height, 40, 320),
+    x: clampInt(x, -240, 240),
+    y: clampInt(y, -180, 180),
+    rotationDeg: ((Math.round(rotationDeg) % 360) + 360) % 360,
   };
 }
 
-export function parseSceneJson(rawText: string): RectTransformState | null {
-  try {
-    const parsed = JSON.parse(rawText) as Record<string, unknown>;
-    if (!parsed || typeof parsed !== 'object') return null;
-
-    const colorRaw = typeof parsed.color === 'string' ? parsed.color.trim() : '';
-    if (!HEX_COLOR_RE.test(colorRaw)) return null;
-
-    const widthRaw = Number(parsed.width ?? parsed.rectWidth);
-    const heightRaw = Number(parsed.height ?? parsed.rectHeight);
-    const xRaw = Number(parsed.x ?? parsed.offsetX);
-    const yRaw = Number(parsed.y ?? parsed.offsetY);
-    const rotRaw = Number(parsed.rotationDeg);
-
-    if (
-      !Number.isFinite(widthRaw) ||
-      !Number.isFinite(heightRaw) ||
-      !Number.isFinite(xRaw) ||
-      !Number.isFinite(yRaw) ||
-      !Number.isFinite(rotRaw)
-    ) {
-      return null;
-    }
-
-    return {
-      color: colorRaw.toLowerCase(),
-      rectWidth: clampInt(widthRaw, 40, 320),
-      rectHeight: clampInt(heightRaw, 40, 320),
-      offsetX: clampInt(xRaw, -240, 240),
-      offsetY: clampInt(yRaw, -180, 180),
-      rotationDeg: ((Math.round(rotRaw) % 360) + 360) % 360,
-    };
-  } catch {
-    return null;
-  }
-}
-
-function readSavedFromStorage(): { state: RectTransformState; savedAt: string | null } | null {
+function readSavedFromStorage(): { data: SceneTransformData; savedAt: string | null } | null {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
-    const envelope = JSON.parse(raw) as {
-      data?: unknown;
-      savedAt?: unknown;
-    };
-    const state = parseSceneJson(JSON.stringify(envelope?.data ?? envelope));
-    if (!state) return null;
+    const parsed = JSON.parse(raw) as { data?: unknown; savedAt?: unknown };
+    const data = normalizeSceneData(parsed?.data ?? parsed);
+    if (!data) return null;
     return {
-      state,
-      savedAt: typeof envelope?.savedAt === 'string' ? envelope.savedAt : null,
+      data,
+      savedAt: typeof parsed?.savedAt === 'string' ? parsed.savedAt : null,
     };
   } catch {
     return null;
   }
 }
 
-function statesEqual(a: RectTransformState, b: RectTransformState): boolean {
+function isSameScene(a: SceneTransformData, b: SceneTransformData): boolean {
   return (
-    a.color.toLowerCase() === b.color.toLowerCase() &&
-    a.rectWidth === b.rectWidth &&
-    a.rectHeight === b.rectHeight &&
-    a.offsetX === b.offsetX &&
-    a.offsetY === b.offsetY &&
+    a.color === b.color &&
+    a.width === b.width &&
+    a.height === b.height &&
+    a.x === b.x &&
+    a.y === b.y &&
     a.rotationDeg === b.rotationDeg
   );
 }
 
 type Listener = () => void;
-
 const listeners = new Set<Listener>();
-
 const initialSaved = typeof window !== 'undefined' ? readSavedFromStorage() : null;
 
-const savedBaseline: RectTransformState = {
-  ...(initialSaved ? initialSaved.state : INITIAL_TRANSFORM_STATE),
+const savedBaseline: SceneTransformData = {
+  ...(initialSaved ? initialSaved.data : INITIAL_TRANSFORM_STATE),
 };
 
-export const sceneTransformState: RectTransformState = {
-  ...savedBaseline,
-};
+export const sceneTransformState: SceneTransformData = { ...savedBaseline };
 
 export const scenePersistenceMeta: ScenePersistenceMeta = {
   hasSavedData: Boolean(initialSaved),
@@ -141,15 +109,19 @@ export const scenePersistenceMeta: ScenePersistenceMeta = {
 };
 
 function notifyListeners(): void {
-  scenePersistenceMeta.isDirty = !statesEqual(sceneTransformState, savedBaseline);
+  scenePersistenceMeta.isDirty = !isSameScene(sceneTransformState, savedBaseline);
   listeners.forEach((listener) => listener());
 }
 
 export function formatSceneJson(): string {
-  return JSON.stringify(toSerializedDocument(sceneTransformState), null, 2);
+  return JSON.stringify(
+    { ...sceneTransformState, color: sceneTransformState.color.toUpperCase() },
+    null,
+    2
+  );
 }
 
-export function patchSceneTransform(patch: Partial<RectTransformState>): void {
+export function patchSceneTransform(patch: Partial<SceneTransformData>): void {
   Object.assign(sceneTransformState, patch);
   notifyListeners();
 }
@@ -166,11 +138,10 @@ export function saveSceneData(): boolean {
       minute: '2-digit',
       second: '2-digit',
     });
-    const payload = {
-      data: toSerializedDocument(sceneTransformState),
-      savedAt,
-    };
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ data: sceneTransformState, savedAt })
+    );
     Object.assign(savedBaseline, sceneTransformState);
     scenePersistenceMeta.hasSavedData = true;
     scenePersistenceMeta.lastSavedAt = savedAt;
@@ -184,8 +155,8 @@ export function saveSceneData(): boolean {
 export function loadSceneData(): boolean {
   const loaded = readSavedFromStorage();
   if (!loaded) return false;
-  Object.assign(sceneTransformState, loaded.state);
-  Object.assign(savedBaseline, loaded.state);
+  Object.assign(sceneTransformState, loaded.data);
+  Object.assign(savedBaseline, loaded.data);
   scenePersistenceMeta.hasSavedData = true;
   scenePersistenceMeta.lastSavedAt = loaded.savedAt;
   notifyListeners();
@@ -205,17 +176,21 @@ export function exportSceneJsonFile(): void {
 export function importSceneJsonText(
   rawText: string
 ): { ok: true } | { ok: false; error: string } {
-  const parsed = parseSceneJson(rawText);
-  if (!parsed) {
-    return {
-      ok: false,
-      error: 'Invalid JSON format. Expected color (#RRGGBB), width, height, x, y, rotationDeg.',
-    };
+  try {
+    const data = normalizeSceneData(JSON.parse(rawText));
+    if (!data) {
+      return {
+        ok: false,
+        error: 'Invalid JSON. Expected color (#RRGGBB), width, height, x, y, rotationDeg.',
+      };
+    }
+    Object.assign(sceneTransformState, data);
+    Object.assign(savedBaseline, data);
+    notifyListeners();
+    return { ok: true };
+  } catch {
+    return { ok: false, error: 'Failed to parse JSON file.' };
   }
-  Object.assign(sceneTransformState, parsed);
-  Object.assign(savedBaseline, parsed);
-  notifyListeners();
-  return { ok: true };
 }
 
 export function subscribeSceneTransform(listener: Listener): () => void {

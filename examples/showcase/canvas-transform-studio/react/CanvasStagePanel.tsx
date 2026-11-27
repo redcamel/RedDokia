@@ -19,7 +19,6 @@ export default function CanvasStagePanel({
   height,
 }: RedDokiaViewRenderProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-
   const canvasWidth = Math.max(120, Math.floor(width));
   const canvasHeight = Math.max(120, Math.floor(height));
 
@@ -44,12 +43,8 @@ export default function CanvasStagePanel({
     const drawFrame = () => {
       const centerX = canvasWidth * 0.5;
       const centerY = canvasHeight * 0.5;
-      const rectX = centerX + sceneTransformState.offsetX;
-      const rectY = centerY + sceneTransformState.offsetY;
-      const rectW = sceneTransformState.rectWidth;
-      const rectH = sceneTransformState.rectHeight;
-      const fillColor = sceneTransformState.color;
-      const angleRad = sceneTransformState.rotationDeg * DEG_TO_RAD;
+      const { color, width: rectW, height: rectH, x, y, rotationDeg } =
+        sceneTransformState;
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.fillStyle = '#0e1117';
@@ -58,18 +53,16 @@ export default function CanvasStagePanel({
       // Subtle background grid
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.045)';
       ctx.lineWidth = 1;
+      ctx.beginPath();
       for (let gx = centerX % 32; gx < canvasWidth; gx += 32) {
-        ctx.beginPath();
         ctx.moveTo(gx, 0);
         ctx.lineTo(gx, canvasHeight);
-        ctx.stroke();
       }
       for (let gy = centerY % 32; gy < canvasHeight; gy += 32) {
-        ctx.beginPath();
         ctx.moveTo(0, gy);
         ctx.lineTo(canvasWidth, gy);
-        ctx.stroke();
       }
+      ctx.stroke();
 
       // Origin crosshair
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
@@ -80,14 +73,14 @@ export default function CanvasStagePanel({
       ctx.lineTo(centerX, centerY + 10);
       ctx.stroke();
 
-      // Rotating rectangle
+      // Transformed rectangle
       ctx.save();
-      ctx.translate(rectX, rectY);
-      ctx.rotate(angleRad);
+      ctx.translate(centerX + x, centerY + y);
+      ctx.rotate(rotationDeg * DEG_TO_RAD);
 
-      ctx.shadowColor = fillColor;
+      ctx.shadowColor = color;
       ctx.shadowBlur = 22;
-      ctx.fillStyle = fillColor;
+      ctx.fillStyle = color;
       ctx.fillRect(-rectW * 0.5, -rectH * 0.5, rectW, rectH);
 
       ctx.shadowBlur = 0;
@@ -105,11 +98,7 @@ export default function CanvasStagePanel({
     <div style={{ width: '100%', height: '100%', overflow: 'hidden' }}>
       <canvas
         ref={canvasRef}
-        style={{
-          width: canvasWidth,
-          height: canvasHeight,
-          display: 'block',
-        }}
+        style={{ width: canvasWidth, height: canvasHeight, display: 'block' }}
       />
     </div>
   );
