@@ -1,6 +1,6 @@
 # Multi-Window & Persistence
 
-> Live Examples: <a href="../../../examples/#floating-and-state-keepalive" target="_self">STEP 15 · Floating &amp; Keep-Alive</a> · <a href="../../../examples/#popout-window" target="_self">STEP 16 · OS Pop-out Window</a> · <a href="../../../examples/#persistence" target="_self">STEP 18 · Persistence &amp; JSON Snapshots</a>
+> Live Examples: <a href="../../../examples/#floating-and-state-keepalive" target="_self">STEP 09 · Floating, OS Pop-out &amp; Keep-Alive</a> · <a href="../../../examples/#persistence" target="_self">STEP 17 · Persistence &amp; JSON Snapshots</a>
 
 ---
 

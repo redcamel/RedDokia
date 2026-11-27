@@ -20,7 +20,7 @@
 
 - <a href="../../examples/#quickstart" target="_self">STEP 01 · Hello World</a>
 - <a href="../../examples/#controller-and-dynamic-views" target="_self">STEP 12 · 외부 컨트롤러 · 외부 드래그(<code>startExternalDrag</code>) · OS 파일 드롭(<code>onExternalNativeDrop</code>)</a>
-- <a href="../../examples/#persistence" target="_self">STEP 15 · 자동 저장(<code>storageKey</code>) &amp; JSON 스냅샷</a>
+- <a href="../../examples/#persistence" target="_self">STEP 17 · 자동 저장(<code>storageKey</code>) &amp; JSON 스냅샷</a>
 
 ---
 

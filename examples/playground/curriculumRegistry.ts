@@ -31,7 +31,6 @@ export type TrackId =
   | 'track3'
   | 'track4'
   | 'track5'
-  | 'track6'
   | 'showcase';
 
 export interface CurriculumStepItem {
@@ -222,8 +221,8 @@ export const CURRICULUM_TRACKS: CurriculumTrackMeta[] = [
   {
     id: 'track2',
     title: {
-      ko: '🛠️ Track 2 · 워크벤치 쉘',
-      en: '🛠️ Track 2 · Workbench Shell',
+      ko: '🛠️ Track 2 · 워크벤치 쉘 & 플로팅·팝아웃',
+      en: '🛠️ Track 2 · Workbench Shell, Floating & Pop-out',
     },
   },
   {
@@ -236,22 +235,15 @@ export const CURRICULUM_TRACKS: CurriculumTrackMeta[] = [
   {
     id: 'track4',
     title: {
-      ko: '🎛️ Track 4 · 컨트롤러 & 외부 드래그',
-      en: '🎛️ Track 4 · Controller & External Drag',
+      ko: '🎛️ Track 4 · 컨트롤러 · 외부 드래그 & 라이프사이클',
+      en: '🎛️ Track 4 · Controller, External Drag & Lifecycle',
     },
   },
   {
     id: 'track5',
     title: {
-      ko: '🚀 Track 5 · 멀티 윈도우 & 라이프사이클',
-      en: '🚀 Track 5 · Multi-Window & View Lifecycle',
-    },
-  },
-  {
-    id: 'track6',
-    title: {
-      ko: '🎨 Track 6 · 영속성 · 테마 & 다국어',
-      en: '🎨 Track 6 · Persistence, Themes & i18n',
+      ko: '🎨 Track 5 · 영속성 · 테마 & 다국어',
+      en: '🎨 Track 5 · Persistence, Themes & i18n',
     },
   },
 ];
@@ -485,15 +477,54 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     ],
     keywords: ['topbar', 'statusbar', 'shell', 'chrome', '상단바', '상태바'],
   },
+  {
+    id: 'floating-and-state-keepalive',
+    folderPath: 'examples/tutorial/floating-and-state-keepalive',
+    trackId: 'track2',
+    stepBadge: 'STEP 09',
+    shortTitle: 'Floating, OS Pop-out & Keep-Alive',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
+    title: {
+      ko: '플로팅 & OS 팝아웃 — 상태 보존 · 커스텀 파비콘 · 3종 모드 비교',
+      en: 'Floating & OS Pop-out — Keep-Alive, Custom Favicon & 3 Modes',
+    },
+    summary: {
+      ko: '좌(닫기 불가 탭) · 중(닫기 가능 미저장 탭) · 우(에지바 패널) 3가지 창 분리 동작과 OS 팝아웃(popoutFavicon · isPopout) 및 Zero-Unmount 상태 보존을 한 화면에서 비교합니다.\n직접 해보기: 각 패널의 Float 버튼 또는 탭 우클릭 → Pop-out으로 분리한 뒤 카운터 상태 보존, 닫기(×) 정책, 커스텀 팝업 파비콘, 에지바 복귀를 확인해 보세요.',
+      en: 'Compare three detach behaviors (Non-Closable, Closable Dirty, EdgeBar) across in-app floating windows and native OS pop-outs (popoutFavicon · isPopout) with Zero-Unmount keep-alive.\nTry it: Click Float or right-click a tab → Pop-out to verify counter preservation, close (×) rules, custom pop-out favicon, and EdgeBar dock-back.',
+    },
+    apiTags: [
+      'floatView()',
+      'popoutView()',
+      'popoutFavicon',
+      'isFloating / isPopout',
+      'redockFloatingGroup()',
+    ],
+    keywords: [
+      'floating',
+      'floatview',
+      'popout',
+      'popoutview',
+      'popoutfavicon',
+      'window.open',
+      'multi-monitor',
+      'tear-off',
+      'zero-unmount',
+      'keep-alive',
+      '플로팅',
+      '팝아웃',
+      '멀티모니터',
+      '상태보존',
+    ],
+  },
 
   // ============================================================================
-  // Track 3 · Tab & Group Interactions (Steps 09–12)
+  // Track 3 · Tab & Group Interactions (Steps 10–13)
   // ============================================================================
   {
     id: 'group-header-actions',
     folderPath: 'examples/tutorial/group-header-actions',
     trackId: 'track3',
-    stepBadge: 'STEP 09',
+    stepBadge: 'STEP 10',
     shortTitle: 'Group Header Custom Actions',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -518,7 +549,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     id: 'tab-context-menus',
     folderPath: 'examples/tutorial/tab-context-menus',
     trackId: 'track3',
-    stepBadge: 'STEP 10',
+    stepBadge: 'STEP 11',
     shortTitle: 'Tab Right-Click Context Menus',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -542,7 +573,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     id: 'tab-states-and-bulk-close',
     folderPath: 'examples/tutorial/tab-states-and-bulk-close',
     trackId: 'track3',
-    stepBadge: 'STEP 11',
+    stepBadge: 'STEP 12',
     shortTitle: 'Pinned, Dirty (●), Badges & Bulk Close',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -571,7 +602,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     id: 'close-guard',
     folderPath: 'examples/tutorial/close-guard',
     trackId: 'track3',
-    stepBadge: 'STEP 12',
+    stepBadge: 'STEP 13',
     shortTitle: 'Async Close Guard (Promise Modal)',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -595,13 +626,13 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
   },
 
   // ============================================================================
-  // Track 4 · Controller & External Drag (Steps 13–14)
+  // Track 4 · Controller, External Drag & Lifecycle (Steps 14–16)
   // ============================================================================
   {
     id: 'controller-and-dynamic-views',
     folderPath: 'examples/tutorial/controller-and-dynamic-views',
     trackId: 'track4',
-    stepBadge: 'STEP 13',
+    stepBadge: 'STEP 14',
     shortTitle: 'External Controller & Dynamic Views',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -637,7 +668,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     id: 'external-drag-and-drop',
     folderPath: 'examples/tutorial/external-drag-and-drop',
     trackId: 'track4',
-    stepBadge: 'STEP 14',
+    stepBadge: 'STEP 15',
     shortTitle: 'External Palette Drag & OS File Drop',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -671,70 +702,11 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     ],
   },
 
-  // ============================================================================
-  // Track 5 · Multi-Window & View Lifecycle (Steps 15–17)
-  // ============================================================================
-  {
-    id: 'floating-and-state-keepalive',
-    folderPath: 'examples/tutorial/floating-and-state-keepalive',
-    trackId: 'track5',
-    stepBadge: 'STEP 15',
-    shortTitle: 'Floating Windows (3 Modes)',
-    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
-    title: {
-      ko: '플로팅 윈도우 — 닫기 불가 · 닫기 가능 · 에지바 3종 비교',
-      en: 'Floating Windows — Non-Closable, Closable & EdgeBar Modes',
-    },
-    summary: {
-      ko: '좌(닫기 불가 탭) · 중(닫기 가능 탭) · 우(에지바 패널) 3가지 플로팅 동작을 한 화면에서 비교합니다.\n직접 해보기: 각 패널의 Float 버튼을 눌러 닫기(×) 버튼 유무, 플랫 헤더, 에지바로 다시 도킹 버튼의 차이를 확인해 보세요.',
-      en: 'Compare three floating behaviors side by side: Left (non-closable tab), Center (closable tab), and Right (EdgeBar panel).\nTry it: Click Float in each panel to compare close (×) visibility, flat EdgeBar headers, and Dock Back to EdgeBar.',
-    },
-    apiTags: [
-      'floatView()',
-      'redockFloatingGroup()',
-      'closable: false',
-      'originEdgeSlot',
-    ],
-    keywords: [
-      'floating',
-      'floatview',
-      'tear-off',
-      'zero-unmount',
-      'keep-alive',
-      '플로팅',
-      '상태보존',
-    ],
-  },
-  {
-    id: 'popout-window',
-    folderPath: 'examples/tutorial/popout-window',
-    trackId: 'track5',
-    stepBadge: 'STEP 16',
-    shortTitle: 'Multi-Monitor OS Pop-out Window',
-    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
-    title: {
-      ko: '멀티 모니터 OS 창 팝아웃 & 본체 복귀',
-      en: 'Multi-Monitor OS Browser Pop-out & Dock Back',
-    },
-    summary: {
-      ko: '단일 탭이나 그룹 전체를 별도 OS 브라우저 창(window.open)으로 분리해 서브 모니터에 배치하고, 스타일과 상태를 동기화합니다.\n직접 해보기: Popout 버튼으로 새 브라우저 창을 띄운 뒤, 창을 닫거나 Dock Back 버튼을 눌러 본체로 복귀시켜 보세요.',
-      en: 'Detach a tab or entire group into a native OS browser window (window.open) for multi-monitor setups with live theme and state sync.\nTry it: Click Popout to open a child window, then close it or click Dock Back to return it to the grid.',
-    },
-    apiTags: ['popoutView()', 'popoutGroup()', 'redockPopoutView()'],
-    keywords: [
-      'popout',
-      'window.open',
-      'multi-monitor',
-      'portal',
-      '팝아웃',
-      '멀티모니터',
-    ],
-  },
   {
     id: 'view-resize-and-visibility',
     folderPath: 'examples/tutorial/view-resize-and-visibility',
-    trackId: 'track5',
-    stepBadge: 'STEP 17',
+    trackId: 'track4',
+    stepBadge: 'STEP 16',
     shortTitle: 'View Resize & Visibility Lifecycle',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -770,13 +742,13 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
   },
 
   // ============================================================================
-  // Track 6 · Persistence, Themes & i18n (Steps 18–20)
+  // Track 5 · Persistence, Themes & i18n (Steps 17–19)
   // ============================================================================
   {
     id: 'persistence',
     folderPath: 'examples/tutorial/persistence',
-    trackId: 'track6',
-    stepBadge: 'STEP 18',
+    trackId: 'track5',
+    stepBadge: 'STEP 17',
     shortTitle: 'Auto-Save & JSON Snapshot Persistence',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -808,8 +780,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
   {
     id: 'themes-and-tokens',
     folderPath: 'examples/tutorial/themes-and-tokens',
-    trackId: 'track6',
-    stepBadge: 'STEP 19',
+    trackId: 'track5',
+    stepBadge: 'STEP 18',
     shortTitle: 'Themes & Brand Design Tokens',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -834,8 +806,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
   {
     id: 'i18n-and-locale',
     folderPath: 'examples/tutorial/i18n-and-locale',
-    trackId: 'track6',
-    stepBadge: 'STEP 20',
+    trackId: 'track5',
+    stepBadge: 'STEP 19',
     shortTitle: 'Runtime i18n & Locale Strings',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {

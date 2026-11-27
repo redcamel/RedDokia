@@ -5,12 +5,13 @@ test.describe('05 · OS Pop-out Window & Child Window Event Delegation', () => {
     page,
     context,
   }) => {
-    await page.goto('#popout-window');
+    await page.goto('#floating-and-state-keepalive');
     const root = page.locator('.reddokia-root');
     await expect(root).toBeVisible();
 
     const popupPromise = context.waitForEvent('page');
-    await root.getByRole('button', { name: /popoutView/i }).first().click();
+    await root.locator('.rd-tab').first().click({ button: 'right' });
+    await root.locator('.rd-context-item', { hasText: /Pop-out/i }).first().click();
     const popup = await popupPromise;
     await popup.waitForLoadState('domcontentloaded');
 

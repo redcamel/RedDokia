@@ -1,6 +1,6 @@
 # 워크벤치 쉘 · 테마 · 다국어
 
-> 라이브 예제: <a href="../../../examples/#edgebar-sidebars" target="_self">STEP 07 · EdgeBar</a> · <a href="../../../examples/#shell-bars" target="_self">STEP 08 · TopBar &amp; StatusBar</a> · <a href="../../../examples/#group-header-actions" target="_self">STEP 09 · 그룹 헤더 액션</a> · <a href="../../../examples/#tab-context-menus" target="_self">STEP 10 · 탭 컨텍스트 메뉴</a> · <a href="../../../examples/#themes-and-tokens" target="_self">STEP 19 · 테마 &amp; 디자인 토큰</a> · <a href="../../../examples/#i18n-and-locale" target="_self">STEP 20 · 다국어 &amp; 로케일</a>
+> 라이브 예제: <a href="../../../examples/#edgebar-sidebars" target="_self">STEP 07 · EdgeBar</a> · <a href="../../../examples/#shell-bars" target="_self">STEP 08 · TopBar &amp; StatusBar</a> · <a href="../../../examples/#floating-and-state-keepalive" target="_self">STEP 09 · 플로팅 &amp; 팝아웃</a> · <a href="../../../examples/#group-header-actions" target="_self">STEP 10 · 그룹 헤더 액션</a> · <a href="../../../examples/#tab-context-menus" target="_self">STEP 11 · 탭 컨텍스트 메뉴</a> · <a href="../../../examples/#themes-and-tokens" target="_self">STEP 18 · 테마 &amp; 디자인 토큰</a> · <a href="../../../examples/#i18n-and-locale" target="_self">STEP 19 · 다국어 &amp; 로케일</a>
 
 ---
 
