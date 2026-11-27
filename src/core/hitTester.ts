@@ -353,7 +353,7 @@ export function hitTestDockTarget(
       }
     }
 
-    if (bestFg) {
+    if (bestFg && !bestFg.originEdgeSlot) {
       const { id: bestFgId, views: bestFgViews } = bestFg;
       if (localY <= bestEffTop + TAB_HEADER_HEIGHT) {
         const viewCount = bestFgViews.length;

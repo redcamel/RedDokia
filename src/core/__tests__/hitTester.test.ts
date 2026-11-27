@@ -241,4 +241,52 @@ describe('hitTester (5-Zone, Root-Zone, Floating-Group, and Tab-Bar Hit Testing)
     expect(scannedAfterSplit.leftBottomEdgeBar?.views).toEqual(['git']);
     expect(scannedAfterSplit.leftBottomEdgeBar?.edgeBar).toBe(true);
   });
+
+  it('prevents normal document tabs from dropping into EdgeBar-origin floating windows', () => {
+    const out = createDockHitTargetBuffer();
+    const edgeFloating: RedDokiaFloatingGroup[] = [
+      {
+        id: 'float-edge-1',
+        left: 200,
+        top: 100,
+        width: 320,
+        height: 400,
+        views: ['inspector'],
+        activeViewId: 'inspector',
+        zOrder: 10,
+        originEdgeSlot: 'right-top',
+      },
+    ];
+
+    // Dragging a normal tab over the EdgeBar-origin floating window header & body must not target it
+    const headerHit = hitTestDockTarget(
+      260,
+      115,
+      1000,
+      600,
+      solved.groupRects,
+      null,
+      out,
+      edgeFloating,
+      'g-left',
+      false,
+      false
+    );
+    expect(headerHit.groupId).not.toBe('float-edge-1');
+
+    const bodyHit = hitTestDockTarget(
+      320,
+      260,
+      1000,
+      600,
+      solved.groupRects,
+      null,
+      out,
+      edgeFloating,
+      'g-left',
+      false,
+      false
+    );
+    expect(bodyHit.groupId).not.toBe('float-edge-1');
+  });
 });
