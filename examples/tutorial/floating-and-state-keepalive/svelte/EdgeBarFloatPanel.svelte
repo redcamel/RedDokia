@@ -5,10 +5,8 @@
 <script lang="ts">
   import type { RedDokiaViewRenderProps } from 'reddokia';
 
-  let { viewId, layoutState, controller }: RedDokiaViewRenderProps = $props();
-  let selfFloating = $derived(
-    (layoutState.floatingGroups ?? []).find((fg) => fg.views.includes(viewId))
-  );
+  let { viewId, groupId, isFloating, isPopout, controller }: RedDokiaViewRenderProps =
+    $props();
 </script>
 
 <div style="padding: 20px">
@@ -17,16 +15,18 @@
     <li>Floats with a flat tool-window header and no close (×) button</li>
     <li>Cannot be dropped into main content panels — returns to its EdgeBar</li>
   </ul>
-  {#if selfFloating}
-    <button
-      type="button"
-      onclick={() => controller.redockFloatingGroup(selfFloating.id)}
-    >
-      Dock Back to EdgeBar
-    </button>
-  {:else}
-    <button type="button" onclick={() => controller.floatView(viewId)}>
-      Float EdgeBar Panel
-    </button>
+  {#if !isPopout}
+    {#if isFloating && groupId}
+      <button
+        type="button"
+        onclick={() => controller.redockFloatingGroup(groupId)}
+      >
+        Dock Back to EdgeBar
+      </button>
+    {:else}
+      <button type="button" onclick={() => controller.floatView(viewId)}>
+        Float EdgeBar Panel
+      </button>
+    {/if}
   {/if}
 </div>

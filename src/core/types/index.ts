@@ -2123,6 +2123,18 @@ export interface RedDokiaViewRenderProps<TParams = Record<string, any>> {
   visible?: boolean;
 
   /**
+   * Whether this view is currently detached into an in-viewport floating window.
+   * @ko 현재 이 뷰가 워크벤치 내부 플로팅 창으로 분리되어 있는지 여부.
+   */
+  isFloating?: boolean;
+
+  /**
+   * Whether this view is currently detached into a separate OS browser pop-out window.
+   * @ko 현재 이 뷰가 별도 OS 브라우저 팝아웃 창으로 분리되어 있는지 여부.
+   */
+  isPopout?: boolean;
+
+  /**
    * Current content viewport width in pixels.
    * @ko 현재 뷰 컨텐츠 영역의 가로 너비 (px).
    */

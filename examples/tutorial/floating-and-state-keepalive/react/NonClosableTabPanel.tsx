@@ -6,13 +6,11 @@ import type { RedDokiaViewRenderProps } from 'reddokia';
  */
 export default function NonClosableTabPanel({
   viewId,
-  layoutState,
+  groupId,
+  isFloating,
+  isPopout,
   controller,
 }: RedDokiaViewRenderProps) {
-  const floatingGroup = (layoutState.floatingGroups ?? []).find((group) =>
-    group.views.includes(viewId)
-  );
-
   return (
     <div style={{ padding: 20 }}>
       <h3>1. Non-Closable Tab</h3>
@@ -22,18 +20,19 @@ export default function NonClosableTabPanel({
         </li>
         <li>Drag the tab back into the grid or click Re-Dock below</li>
       </ul>
-      {floatingGroup ? (
-        <button
-          type="button"
-          onClick={() => controller.redockFloatingGroup(floatingGroup.id)}
-        >
-          Re-Dock to Grid
-        </button>
-      ) : (
-        <button type="button" onClick={() => controller.floatView(viewId)}>
-          Float Non-Closable Tab
-        </button>
-      )}
+      {!isPopout &&
+        (isFloating && groupId ? (
+          <button
+            type="button"
+            onClick={() => controller.redockFloatingGroup(groupId)}
+          >
+            Re-Dock to Grid
+          </button>
+        ) : (
+          <button type="button" onClick={() => controller.floatView(viewId)}>
+            Float Non-Closable Tab
+          </button>
+        ))}
     </div>
   );
 }

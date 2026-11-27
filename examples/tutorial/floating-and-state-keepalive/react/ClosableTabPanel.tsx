@@ -6,13 +6,11 @@ import type { RedDokiaViewRenderProps } from 'reddokia';
  */
 export default function ClosableTabPanel({
   viewId,
+  groupId,
+  isFloating,
+  isPopout,
   controller,
-  layoutState,
 }: RedDokiaViewRenderProps) {
-  const selfFloating = (layoutState.floatingGroups ?? []).find((fg) =>
-    fg.views.includes(viewId)
-  );
-
   return (
     <div style={{ padding: 20 }}>
       <h3>2. Closable Tab</h3>
@@ -24,18 +22,19 @@ export default function ClosableTabPanel({
           Hold <code>Alt + Drag</code> on any tab or click below to float
         </li>
       </ul>
-      {selfFloating ? (
-        <button
-          type="button"
-          onClick={() => controller.redockFloatingGroup(selfFloating.id)}
-        >
-          Re-Dock to Grid
-        </button>
-      ) : (
-        <button type="button" onClick={() => controller.floatView(viewId)}>
-          Float Closable Tab
-        </button>
-      )}
+      {!isPopout &&
+        (isFloating && groupId ? (
+          <button
+            type="button"
+            onClick={() => controller.redockFloatingGroup(groupId)}
+          >
+            Re-Dock to Grid
+          </button>
+        ) : (
+          <button type="button" onClick={() => controller.floatView(viewId)}>
+            Float Closable Tab
+          </button>
+        ))}
     </div>
   );
 }

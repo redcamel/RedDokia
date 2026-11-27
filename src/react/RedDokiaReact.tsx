@@ -436,6 +436,8 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
             groupId: grp.id,
             active,
             visible: active && !grp.collapsed,
+            isFloating: false,
+            isPopout: false,
             width: vRect?.width || 0,
             height: vRect?.height || 0,
             layoutState: ssrStore.layoutState,

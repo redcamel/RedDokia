@@ -28,10 +28,8 @@ const NonClosableTabPanel: RedDokiaViewMountHandler = (
 
   const syncDom = (props: RedDokiaViewRenderProps) => {
     currentProps = props;
-    const floatingGroup = (props.layoutState.floatingGroups ?? []).find(
-      (group) => group.views.includes(props.viewId)
-    );
-    floatBtn.textContent = floatingGroup
+    floatBtn.style.display = props.isPopout ? 'none' : '';
+    floatBtn.textContent = props.isFloating
       ? 'Re-Dock to Grid'
       : 'Float Non-Closable Tab';
   };
@@ -39,11 +37,8 @@ const NonClosableTabPanel: RedDokiaViewMountHandler = (
   syncDom(initialProps);
 
   floatBtn.addEventListener('click', () => {
-    const floatingGroup = (currentProps.layoutState.floatingGroups ?? []).find(
-      (group) => group.views.includes(currentProps.viewId)
-    );
-    if (floatingGroup) {
-      currentProps.controller.redockFloatingGroup(floatingGroup.id);
+    if (currentProps.isFloating && currentProps.groupId) {
+      currentProps.controller.redockFloatingGroup(currentProps.groupId);
     } else {
       currentProps.controller.floatView(currentProps.viewId);
     }

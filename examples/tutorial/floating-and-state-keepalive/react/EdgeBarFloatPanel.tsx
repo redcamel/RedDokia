@@ -6,13 +6,11 @@ import type { RedDokiaViewRenderProps } from 'reddokia';
  */
 export default function EdgeBarFloatPanel({
   viewId,
-  layoutState,
+  groupId,
+  isFloating,
+  isPopout,
   controller,
 }: RedDokiaViewRenderProps) {
-  const selfFloating = (layoutState.floatingGroups ?? []).find((fg) =>
-    fg.views.includes(viewId)
-  );
-
   return (
     <div style={{ padding: 20 }}>
       <h3>3. EdgeBar Panel</h3>
@@ -20,18 +18,19 @@ export default function EdgeBarFloatPanel({
         <li>Floats with a flat tool-window header and no close (×) button</li>
         <li>Cannot be dropped into main content panels — returns to its EdgeBar</li>
       </ul>
-      {selfFloating ? (
-        <button
-          type="button"
-          onClick={() => controller.redockFloatingGroup(selfFloating.id)}
-        >
-          Dock Back to EdgeBar
-        </button>
-      ) : (
-        <button type="button" onClick={() => controller.floatView(viewId)}>
-          Float EdgeBar Panel
-        </button>
-      )}
+      {!isPopout &&
+        (isFloating && groupId ? (
+          <button
+            type="button"
+            onClick={() => controller.redockFloatingGroup(groupId)}
+          >
+            Dock Back to EdgeBar
+          </button>
+        ) : (
+          <button type="button" onClick={() => controller.floatView(viewId)}>
+            Float EdgeBar Panel
+          </button>
+        ))}
     </div>
   );
 }

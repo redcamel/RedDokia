@@ -3,15 +3,9 @@
   [KO] 중앙 패널: 닫기 가능한 일반 탭의 플로팅(탭·창 × 버튼 표시)을 테스트합니다.
 -->
 <script setup lang="ts">
-import { computed } from 'vue';
 import type { RedDokiaViewRenderProps } from 'reddokia';
 
-const props = defineProps<RedDokiaViewRenderProps>();
-const selfFloating = computed(() =>
-  (props.layoutState.floatingGroups ?? []).find((fg) =>
-    fg.views.includes(props.viewId)
-  )
-);
+defineProps<RedDokiaViewRenderProps>();
 </script>
 
 <template>
@@ -25,15 +19,17 @@ const selfFloating = computed(() =>
         Hold <code>Alt + Drag</code> on any tab or click below to float
       </li>
     </ul>
-    <button
-      v-if="selfFloating"
-      type="button"
-      @click="controller.redockFloatingGroup(selfFloating.id)"
-    >
-      Re-Dock to Grid
-    </button>
-    <button v-else type="button" @click="controller.floatView(viewId)">
-      Float Closable Tab
-    </button>
+    <template v-if="!isPopout">
+      <button
+        v-if="isFloating && groupId"
+        type="button"
+        @click="controller.redockFloatingGroup(groupId)"
+      >
+        Re-Dock to Grid
+      </button>
+      <button v-else type="button" @click="controller.floatView(viewId)">
+        Float Closable Tab
+      </button>
+    </template>
   </div>
 </template>

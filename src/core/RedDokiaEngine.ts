@@ -121,6 +121,7 @@ export class RedDokia implements RedDokiaInstance {
   #mountedVanillaViews: Map<string, MountedVanillaViewEntry> = new Map();
   #prevViewSizes: Map<string, string> = new Map();
   #activePlacedIds: Set<string> = new Set();
+  #floatingViewIds: Set<string> = new Set();
   #popoutViewLookup: Map<string, RedDokiaPopoutWindow> = new Map();
   #lastAppliedTheme: RedDokiaTheme | null = null;
   #lastAppliedStyle: unknown = undefined;
@@ -587,6 +588,17 @@ export class RedDokia implements RedDokiaInstance {
       }
     }
 
+    const floatingViewIds = this.#floatingViewIds;
+    floatingViewIds.clear();
+    if (floatingGroups && floatingGroups.length > 0) {
+      for (let i = 0; i < floatingGroups.length; i++) {
+        const fgViews = floatingGroups[i].views;
+        for (let j = 0; j < fgViews.length; j++) {
+          floatingViewIds.add(fgViews[j]);
+        }
+      }
+    }
+
     const viewsMap = this.#store.getViewsMap();
     for (const vid of this.#store.everMountedViewIds) {
       const hostEl = this.#getOrCreateViewHostElement(vid);
@@ -602,6 +614,8 @@ export class RedDokia implements RedDokiaInstance {
       const isVisible = Boolean(
         (popWin && popWin.viewId === vid) || vRect?.visible
       );
+      const isPopout = Boolean(popWin);
+      const isFloating = !isPopout && floatingViewIds.has(vid);
       const renderProps: RedDokiaViewRenderProps = {
         viewId: vid,
         viewSchema: spec,
@@ -609,6 +623,8 @@ export class RedDokia implements RedDokiaInstance {
         groupId: popWin ? 'popout' : vRect?.groupId || null,
         active: isVisible,
         visible: isVisible,
+        isFloating,
+        isPopout,
         width: popWin ? popWin.width : vRect?.width || 0,
         height: popWin ? popWin.height : vRect?.height || 0,
         layoutState: this.#store.layoutState,

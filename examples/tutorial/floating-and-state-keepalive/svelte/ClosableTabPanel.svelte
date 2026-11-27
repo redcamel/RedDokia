@@ -5,10 +5,8 @@
 <script lang="ts">
   import type { RedDokiaViewRenderProps } from 'reddokia';
 
-  let { viewId, controller, layoutState }: RedDokiaViewRenderProps = $props();
-  let selfFloating = $derived(
-    (layoutState.floatingGroups ?? []).find((fg) => fg.views.includes(viewId))
-  );
+  let { viewId, groupId, isFloating, isPopout, controller }: RedDokiaViewRenderProps =
+    $props();
 </script>
 
 <div style="padding: 20px">
@@ -21,16 +19,18 @@
       Hold <code>Alt + Drag</code> on any tab or click below to float
     </li>
   </ul>
-  {#if selfFloating}
-    <button
-      type="button"
-      onclick={() => controller.redockFloatingGroup(selfFloating.id)}
-    >
-      Re-Dock to Grid
-    </button>
-  {:else}
-    <button type="button" onclick={() => controller.floatView(viewId)}>
-      Float Closable Tab
-    </button>
+  {#if !isPopout}
+    {#if isFloating && groupId}
+      <button
+        type="button"
+        onclick={() => controller.redockFloatingGroup(groupId)}
+      >
+        Re-Dock to Grid
+      </button>
+    {:else}
+      <button type="button" onclick={() => controller.floatView(viewId)}>
+        Float Closable Tab
+      </button>
+    {/if}
   {/if}
 </div>

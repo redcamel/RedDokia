@@ -25,10 +25,8 @@ const EdgeBarFloatPanel: RedDokiaViewMountHandler = (container, initialProps) =>
 
   const syncDom = (props: RedDokiaViewRenderProps) => {
     currentProps = props;
-    const selfFloating = (props.layoutState.floatingGroups ?? []).find((fg) =>
-      fg.views.includes(props.viewId)
-    );
-    btn.textContent = selfFloating
+    btn.style.display = props.isPopout ? 'none' : '';
+    btn.textContent = props.isFloating
       ? 'Dock Back to EdgeBar'
       : 'Float EdgeBar Panel';
   };
@@ -36,11 +34,8 @@ const EdgeBarFloatPanel: RedDokiaViewMountHandler = (container, initialProps) =>
   syncDom(initialProps);
 
   btn.addEventListener('click', () => {
-    const selfFloating = (currentProps.layoutState.floatingGroups ?? []).find(
-      (fg) => fg.views.includes(currentProps.viewId)
-    );
-    if (selfFloating) {
-      currentProps.controller.redockFloatingGroup(selfFloating.id);
+    if (currentProps.isFloating && currentProps.groupId) {
+      currentProps.controller.redockFloatingGroup(currentProps.groupId);
     } else {
       currentProps.controller.floatView(currentProps.viewId);
     }
