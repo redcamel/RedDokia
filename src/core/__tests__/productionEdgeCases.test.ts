@@ -165,4 +165,38 @@ describe('Production edge-case hardening (SPEC_175)', () => {
     expect(restoredHost?.edgeSlot).toBe('right-top');
     expect(restoredHost?.collapsed).toBeFalsy();
   });
+
+  it('inherits docked group dimensions clamped to viewport bounds when floating without explicit rect', () => {
+    const store = new RedDokiaStore({
+      views: [
+        { id: 'editor', title: 'Editor', component: () => null },
+        { id: 'inspector', title: 'Inspector', component: () => null },
+      ],
+      layout: {
+        contents: ['editor'],
+        rightTopEdgeBar: { children: ['inspector'], size: 280 },
+      },
+    });
+    store.setContainerSize(1200, 700);
+    const dockedEdgeRect = store.solveGeometry().groupRects['group-right-top'];
+    expect(dockedEdgeRect).toBeTruthy();
+
+    // Floating an EdgeBar inherits its docked width and clamps height <= 80% of viewport
+    store.floatView('inspector');
+    const edgeFloat = store.layoutState.floatingGroups?.find((fg) =>
+      fg.views.includes('inspector')
+    );
+    expect(edgeFloat).toBeTruthy();
+    expect(edgeFloat!.width).toBe(Math.round(dockedEdgeRect.width));
+    expect(edgeFloat!.height).toBeLessThanOrEqual(Math.round(700 * 0.8));
+
+    // Floating a wide contents group clamps width <= 75% of viewport so background stays visible
+    store.floatView('editor');
+    const mainFloat = store.layoutState.floatingGroups?.find((fg) =>
+      fg.views.includes('editor')
+    );
+    expect(mainFloat).toBeTruthy();
+    expect(mainFloat!.width).toBeLessThanOrEqual(Math.round(1200 * 0.75));
+    expect(mainFloat!.height).toBeLessThanOrEqual(Math.round(700 * 0.8));
+  });
 });

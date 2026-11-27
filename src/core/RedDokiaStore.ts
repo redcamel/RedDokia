@@ -1434,6 +1434,83 @@ export class RedDokiaStore {
     });
   }
 
+  #resolveInitialFloatingRect(
+    sourceGroupId: string | undefined,
+    originEdgeSlot: RedDokiaEdgeSlot | undefined,
+    minWidth: number,
+    minHeight: number,
+    existingCount: number,
+    explicitRect?: Partial<RedDokiaRect>
+  ): RedDokiaRect {
+    const cw = this.containerSize.width;
+    const ch = this.containerSize.height;
+    const hasViewport = cw > 0 && ch > 0;
+    const maxW = hasViewport
+      ? Math.max(minWidth, Math.round(cw * 0.75))
+      : Infinity;
+    const maxH = hasViewport
+      ? Math.max(minHeight, Math.round(ch * 0.8))
+      : Infinity;
+
+    let inheritedW: number | undefined;
+    let inheritedH: number | undefined;
+    if (
+      sourceGroupId &&
+      hasViewport &&
+      (explicitRect?.width === undefined || explicitRect?.height === undefined)
+    ) {
+      const solved = this.solveGeometry();
+      const srcEntry = solved.groupRects[sourceGroupId];
+      if (srcEntry && srcEntry.width >= 60 && srcEntry.height >= 60) {
+        inheritedW = Math.round(srcEntry.width);
+        inheritedH = Math.round(srcEntry.height);
+      }
+    }
+
+    const isVerticalEdge =
+      originEdgeSlot === 'left-top' ||
+      originEdgeSlot === 'left-bottom' ||
+      originEdgeSlot === 'right-top' ||
+      originEdgeSlot === 'right-bottom';
+    const isHorizontalEdge =
+      originEdgeSlot === 'bottom-left' || originEdgeSlot === 'bottom-right';
+
+    const fallbackW = isVerticalEdge ? 320 : isHorizontalEdge ? 520 : 440;
+    const fallbackH = isVerticalEdge ? 440 : isHorizontalEdge ? 260 : 320;
+
+    const rawW = explicitRect?.width ?? inheritedW ?? fallbackW;
+    const rawH = explicitRect?.height ?? inheritedH ?? fallbackH;
+    const width =
+      explicitRect?.width !== undefined
+        ? Math.max(minWidth, Math.round(rawW))
+        : Math.max(minWidth, Math.min(maxW, Math.round(rawW)));
+    const height =
+      explicitRect?.height !== undefined
+        ? Math.max(minHeight, Math.round(rawH))
+        : Math.max(minHeight, Math.min(maxH, Math.round(rawH)));
+
+    const offsetIdx = existingCount % 5;
+    const defaultLeft = Math.max(
+      16,
+      Math.round((cw - width) / 2) + offsetIdx * 24
+    );
+    const defaultTop = Math.max(
+      16,
+      Math.round((ch - height) / 2) + offsetIdx * 24
+    );
+
+    let left = explicitRect?.left ?? defaultLeft;
+    let top = explicitRect?.top ?? defaultTop;
+    if (explicitRect?.left === undefined && hasViewport) {
+      left = Math.max(8, Math.min(left, Math.max(8, cw - width - 8)));
+    }
+    if (explicitRect?.top === undefined && hasViewport) {
+      top = Math.max(8, Math.min(top, Math.max(8, ch - height - 8)));
+    }
+
+    return { left, top, width, height };
+  }
+
   public floatView(
     viewId: string,
     rect?: Partial<RedDokiaRect>
@@ -1475,6 +1552,14 @@ export class RedDokiaStore {
 
       const sourceGroup = findGroupContainingViewInTree(prev.rootGrid, viewId);
       const originEdgeSlot = sourceGroup?.edgeSlot;
+      const resolvedRect = this.#resolveInitialFloatingRect(
+        sourceGroup?.id,
+        originEdgeSlot,
+        spec.minWidth || 260,
+        spec.minHeight || 180,
+        existingFloats.length,
+        rect
+      );
       const nextTree = closeViewByIdInTree(
         prev.rootGrid,
         viewId,
@@ -1486,24 +1571,13 @@ export class RedDokiaStore {
         (m, f) => Math.max(m, f.zOrder || 0),
         0
       );
-      const offsetIdx = existingFloats.length % 5;
-      const w = Math.max(spec.minWidth || 260, rect?.width ?? 420);
-      const h = Math.max(spec.minHeight || 180, rect?.height ?? 300);
-      const defaultLeft = Math.max(
-        24,
-        Math.round((this.containerSize.width - w) / 2) + offsetIdx * 24
-      );
-      const defaultTop = Math.max(
-        24,
-        Math.round((this.containerSize.height - h) / 2) + offsetIdx * 24
-      );
 
       const newFloat: RedDokiaFloatingGroup = {
         id: `float_${viewId}_${Date.now().toString(36)}`,
-        left: rect?.left ?? defaultLeft,
-        top: rect?.top ?? defaultTop,
-        width: w,
-        height: h,
+        left: resolvedRect.left,
+        top: resolvedRect.top,
+        width: resolvedRect.width,
+        height: resolvedRect.height,
         views: [viewId],
         activeViewId: viewId,
         zOrder: maxZ + 1,
@@ -1549,28 +1623,25 @@ export class RedDokiaStore {
       if (extracted.extractedViews.length === 0) return prev;
 
       const existingFloats = prev.floatingGroups || [];
+      const resolvedRect = this.#resolveInitialFloatingRect(
+        groupId,
+        originEdgeSlot,
+        260,
+        180,
+        existingFloats.length,
+        rect
+      );
       const maxZ = existingFloats.reduce(
         (m, f) => Math.max(m, f.zOrder || 0),
         0
       );
-      const offsetIdx = existingFloats.length % 5;
-      const w = rect?.width ?? 460;
-      const h = rect?.height ?? 320;
-      const defaultLeft = Math.max(
-        24,
-        Math.round((this.containerSize.width - w) / 2) + offsetIdx * 24
-      );
-      const defaultTop = Math.max(
-        24,
-        Math.round((this.containerSize.height - h) / 2) + offsetIdx * 24
-      );
 
       const newFloat: RedDokiaFloatingGroup = {
         id: `float_grp_${groupId}_${Date.now().toString(36)}`,
-        left: rect?.left ?? defaultLeft,
-        top: rect?.top ?? defaultTop,
-        width: w,
-        height: h,
+        left: resolvedRect.left,
+        top: resolvedRect.top,
+        width: resolvedRect.width,
+        height: resolvedRect.height,
         views: extracted.extractedViews,
         activeViewId: extracted.extractedActiveViewId,
         zOrder: maxZ + 1,
