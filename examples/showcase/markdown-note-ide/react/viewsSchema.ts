@@ -1,5 +1,24 @@
-import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
+import {
+  RedDokiaIcons,
+  type RedDokiaTabContextMenuProps,
+  type RedDokiaViewSchema,
+} from 'reddokia';
+import { saveNoteAsMd } from '../notesStore';
 import MarkdownEditorPanel from './MarkdownEditorPanel';
+
+const noteContextMenuItems = ({ viewId, viewSpec }: RedDokiaTabContextMenuProps) => {
+  const noteId = String(viewSpec?.params?.noteId ?? viewId);
+  return [
+    {
+      id: 'save-note-md',
+      label: 'Save Note (.md)',
+      icon: RedDokiaIcons.FileCode,
+      action: () => {
+        void saveNoteAsMd(noteId);
+      },
+    },
+  ];
+};
 
 export const viewsSchema: RedDokiaViewSchema[] = [
   {
@@ -7,6 +26,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
     title: 'welcome.md',
     icon: RedDokiaIcons.FileText,
     params: { noteId: 'note-welcome' },
+    contextMenuItems: noteContextMenuItems,
     component: MarkdownEditorPanel,
   },
   {
@@ -14,6 +34,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
     title: 'architecture.md',
     icon: RedDokiaIcons.FileText,
     params: { noteId: 'note-architecture' },
+    contextMenuItems: noteContextMenuItems,
     component: MarkdownEditorPanel,
   },
   {
@@ -21,6 +42,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
     templateId: 'markdown-editor',
     title: 'Markdown Editor',
     icon: RedDokiaIcons.FileText,
+    contextMenuItems: noteContextMenuItems,
     component: MarkdownEditorPanel,
   },
 ];

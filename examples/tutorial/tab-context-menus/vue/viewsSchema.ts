@@ -1,9 +1,9 @@
 import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
-import ServiceTabPanel from './ServiceTabPanel.vue';
+import ContextMenuTabPanel from './ContextMenuTabPanel.vue';
 
 export const viewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'api-gateway',
+    id: 'global-menu-tab',
     title: 'Global Menu',
     icon: RedDokiaIcons.Activity,
     params: {
@@ -12,10 +12,10 @@ export const viewsSchema: RedDokiaViewSchema[] = [
       baseIcon: RedDokiaIcons.Activity,
       lastAction: 'Right-click this tab to see Global (append) menu',
     },
-    component: ServiceTabPanel,
+    component: ContextMenuTabPanel,
   },
   {
-    id: 'auth-worker',
+    id: 'per-view-menu-tab',
     title: 'Per-View Menu',
     icon: RedDokiaIcons.Shield,
     contextMenuMode: 'replace',
@@ -23,20 +23,20 @@ export const viewsSchema: RedDokiaViewSchema[] = [
       const isHighlighted = viewSpec?.icon === RedDokiaIcons.Sparkles;
       return [
         {
-          id: 'rotate-token',
-          label: 'Rotate Auth Token',
+          id: 'run-per-view-action',
+          label: 'Run Per-View Action',
           icon: RedDokiaIcons.Shield,
           action: () =>
             controller.updateView(viewId, {
               params: {
                 ...viewSpec?.params,
-                lastAction: 'Rotated Auth Token (per-view replace menu)',
+                lastAction: 'Ran Per-View Action (replace mode)',
               },
             }),
         },
         {
-          id: 'highlight-auth-icon',
-          label: isHighlighted ? 'Restore Shield Icon' : 'Highlight Tab Icon',
+          id: 'toggle-tab-icon',
+          label: isHighlighted ? 'Restore Default Icon' : 'Highlight Tab Icon',
           icon: RedDokiaIcons.Sparkles,
           action: () =>
             controller.updateView(viewId, {
@@ -44,13 +44,13 @@ export const viewsSchema: RedDokiaViewSchema[] = [
               params: {
                 ...viewSpec?.params,
                 lastAction: isHighlighted
-                  ? 'Restored default Shield icon'
-                  : 'Highlighted icon (Sparkles)',
+                  ? 'Restored default tab icon'
+                  : 'Highlighted tab icon (Sparkles)',
               },
             }),
         },
         {
-          id: 'reset-auth',
+          id: 'reset-tab-icon',
           label: 'Reset Icon',
           icon: RedDokiaIcons.RotateCcw,
           dividerBefore: true,
@@ -72,6 +72,6 @@ export const viewsSchema: RedDokiaViewSchema[] = [
       baseIcon: RedDokiaIcons.Shield,
       lastAction: 'Right-click this tab to see Custom-Only (replace) menu',
     },
-    component: ServiceTabPanel,
+    component: ContextMenuTabPanel,
   },
 ];

@@ -1,4 +1,5 @@
 import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
+import { resetSceneTransform, saveSceneData } from '../sceneState';
 import CanvasStagePanel from './CanvasStagePanel';
 import DataMonitorPanel from './DataMonitorPanel';
 import HistoryPanel from './HistoryPanel';
@@ -17,6 +18,24 @@ export const viewsSchema: RedDokiaViewSchema[] = [
     title: 'Canvas Stage',
     icon: RedDokiaIcons.Sparkles,
     closable: false,
+    contextMenuItems: [
+      {
+        id: 'save-scene',
+        label: 'Save Scene',
+        icon: RedDokiaIcons.CheckCircle2,
+        action: () => {
+          saveSceneData();
+        },
+      },
+      {
+        id: 'reset-transform',
+        label: 'Reset Transform',
+        icon: RedDokiaIcons.RotateCcw,
+        action: () => {
+          resetSceneTransform();
+        },
+      },
+    ],
     component: CanvasStagePanel,
   },
   {

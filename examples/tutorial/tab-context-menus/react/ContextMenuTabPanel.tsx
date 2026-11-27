@@ -4,7 +4,7 @@ import type { RedDokiaViewRenderProps } from 'reddokia';
  * [EN] Minimal tab body showing which context menu pattern this tab uses and the last right-click action executed.
  * [KO] 이 탭에 적용된 컨텍스트 메뉴 패턴(전역/개별, append/replace)과 최근 우클릭 실행 결과를 표시하는 패널입니다.
  */
-export default function ServiceTabPanel({
+export default function ContextMenuTabPanel({
   viewId,
   viewSpec,
 }: RedDokiaViewRenderProps) {

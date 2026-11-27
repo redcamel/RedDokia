@@ -7,7 +7,7 @@ import type {
  * [EN] Pure DOM panel showing which context menu pattern this tab uses and the last right-click action executed.
  * [KO] 이 탭에 적용된 컨텍스트 메뉴 패턴(전역/개별, append/replace)과 최근 우클릭 실행 결과를 표시하는 순수 DOM 패널입니다.
  */
-const ServiceTabPanel: RedDokiaViewMountHandler = (container, initialProps) => {
+const ContextMenuTabPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   container.innerHTML = `
     <div style="padding: 20px">
       <h3 data-title></h3>
@@ -48,4 +48,4 @@ const ServiceTabPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   };
 };
 
-export default ServiceTabPanel;
+export default ContextMenuTabPanel;

@@ -33,11 +33,34 @@
 
 ---
 
-## 3. 탭 우클릭 컨텍스트 메뉴 확장 (`getTabContextMenuItems`)
+## 3. 탭 우클릭 컨텍스트 메뉴 (`viewSchema.contextMenuItems` & `getTabContextMenuItems`)
 
-기본 메뉴(고정, 닫기, 분할, 플로팅, 팝아웃)에 앱 전용 커스텀 항목을 추가합니다.
+기본 메뉴(고정, 닫기, 분할, 플로팅, 팝아웃)에 커스텀 항목을 **추가(`'append'`, 기본값)**하거나, 기본 메뉴를 숨기고 **완전 교체(`'replace'`)**할 수 있습니다.
+
+- **뷰별 개별 정의 (권장)**: `viewSchema.contextMenuItems` / `contextMenuMode`에 직접 선언 (`templateId`로 복제된 동적 탭에도 자동 상속)
+- **전역 정책 / 교체**: `<RedDokia getTabContextMenuItems={...} tabContextMenuMode="append" | "replace" />`
 
 ```ts
+// 1) viewSchema에 뷰 전용 우클릭 메뉴 정의 (전역보다 우선 적용)
+const views = [
+  {
+    id: 'per-view-menu-tab',
+    title: 'Per-View Menu',
+    contextMenuMode: 'replace',
+    contextMenuItems: ({ defaultItems, viewId, controller }) => [
+      {
+        id: 'mark-verified',
+        label: 'Mark Verified',
+        icon: RedDokiaIcons.CheckCircle2,
+        action: () => controller.updateView(viewId, { badge: 'OK' }),
+      },
+      // 필요하면 defaultItems에서 원하는 기본 항목만 선별해 조합 가능
+      ...defaultItems.filter((item) => item.id === 'close-tab'),
+    ],
+  },
+];
+
+// 2) 전역 기본 정책 (개별 정의가 없는 탭에 적용)
 getTabContextMenuItems={({ viewId, controller }) => [
   {
     id: 'mark-verified',
