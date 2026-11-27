@@ -23,7 +23,7 @@ import {
   type RedDokiaViewRenderProps,
   type RedDokiaViewSchema
 } from 'reddokia/react';
-import { RedDokiaLogo } from '../common/RedDokiaLogo';
+import { RedDokiaLogo, RedDokiaMark } from '../common/RedDokiaLogo';
 import pkg from '../../package.json';
 import {
   getCachedHighlightedLines,
@@ -98,6 +98,18 @@ const VanillaBrandIcon: React.FC<{ size?: number }> = ({ size = 16 }) => (
       d="M12.6 17.2c0 1.4-.8 2.1-2.1 2.1-.9 0-1.6-.4-2-.9l1.1-.7c.2.4.5.6.9.6.5 0 .8-.2.8-.9v-4.9h1.3v4.7zm4.7 2.1c-1.3 0-2.1-.6-2.5-1.5l1.1-.6c.3.5.7.9 1.4.9.6 0 1-.3 1-.7 0-.5-.4-.7-1.1-1l-.4-.2c-1.1-.5-1.8-1.1-1.8-2.3 0-1.1.9-2 2.2-2 1 0 1.7.3 2.2 1.2l-1.1.7c-.2-.4-.6-.7-1.1-.7-.5 0-.8.3-.8.7 0 .5.3.7 1 .9l.4.2c1.3.6 2 1.1 2 2.4 0 1.3-1 2-2.5 2z"
       fill="#111318"
     />
+  </svg>
+);
+
+const GitHubBrandIcon: React.FC<{ size?: number }> = ({ size = 18 }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    aria-hidden="true"
+  >
+    <path d="M12 .5C5.649.5.5 5.649.5 12c0 5.084 3.297 9.395 7.868 10.916.575.107.786-.25.786-.554 0-.274-.01-1.182-.016-2.144-3.2.695-3.876-1.36-3.876-1.36-.523-1.329-1.278-1.682-1.278-1.682-1.044-.714.079-.7.079-.7 1.155.082 1.763 1.186 1.763 1.186 1.026 1.759 2.692 1.251 3.349.956.104-.743.401-1.251.73-1.538-2.555-.291-5.242-1.278-5.242-5.686 0-1.256.449-2.283 1.185-3.088-.119-.29-.513-1.461.112-3.046 0 0 .966-.309 3.166 1.18a10.99 10.99 0 0 1 2.884-.388c.978.005 1.964.132 2.884.388 2.198-1.489 3.163-1.18 3.163-1.18.627 1.585.233 2.756.114 3.046.738.805 1.184 1.832 1.184 3.088 0 4.419-2.691 5.392-5.254 5.677.413.356.781 1.057.781 2.131 0 1.539-.014 2.778-.014 3.157 0 .307.207.666.792.553C20.207 21.391 23.5 17.081 23.5 12 23.5 5.649 18.351.5 12 .5z" />
   </svg>
 );
 
@@ -641,6 +653,7 @@ export function LandingApp() {
         <div className="ld-container ld-header-inner">
           <div className="ld-brand-group">
             <a href={baseUrl} className="ld-brand" aria-label="RedDokia">
+              <RedDokiaMark size={24} />
               <RedDokiaLogo height={24} />
             </a>
             <span className="ld-version-pill">v{pkg.version}</span>
@@ -686,9 +699,10 @@ export function LandingApp() {
               target="_blank"
               rel="noopener noreferrer"
               className="ld-github-btn"
+              aria-label="GitHub Repository"
+              title="GitHub"
             >
-              <span>GitHub</span>
-              <ExternalLink size={13} />
+              <GitHubBrandIcon size={17} />
             </a>
           </nav>
         </div>
@@ -1345,7 +1359,14 @@ export function LandingApp() {
 
       <footer className="ld-footer">
         <div className="ld-container ld-footer-inner">
-          <span>RedDokia — Modern Docking Layout Engine for Web Workspaces</span>
+          <div className="ld-footer-brand">
+            <a href={baseUrl} className="ld-brand" aria-label="RedDokia">
+              <RedDokiaMark size={20} />
+              <RedDokiaLogo height={20} />
+            </a>
+            <span className="ld-footer-sep" aria-hidden="true">·</span>
+            <span>Modern Docking Layout Engine for Web Workspaces</span>
+          </div>
           <div className="ld-footer-links">
             <a href={examplesUrl}>Examples</a>
             <a href={docsUrl}>Documentation</a>
@@ -1354,8 +1375,11 @@ export function LandingApp() {
               href="https://github.com/redcamel/RedDokia"
               target="_blank"
               rel="noopener noreferrer"
+              className="ld-footer-github"
+              aria-label="GitHub Repository"
+              title="GitHub"
             >
-              GitHub
+              <GitHubBrandIcon size={16} />
             </a>
           </div>
         </div>

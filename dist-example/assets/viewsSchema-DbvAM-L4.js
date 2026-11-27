@@ -1,0 +1,1 @@
+import{l as e}from"./examples-BDUCQebj.js";import{n as t,r as n,t as r}from"./ResizeLogPanel-CTQAtf_Q.js";var i=[{id:`live-canvas`,title:`Live Canvas`,icon:e.Sparkles,component:n},{id:`notes`,title:`Notes (Pause Test)`,icon:e.FileText,component:t},{id:`resize-log`,title:`Geometry Monitor`,icon:e.Sliders,component:r}];export{i as viewsSchema};

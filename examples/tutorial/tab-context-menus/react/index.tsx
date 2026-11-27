@@ -11,7 +11,6 @@ export default function App() {
     <RedDokia
       views={viewsSchema}
       layout={layoutSchema}
-      tabContextMenuMode="replace"
       getTabContextMenuItems={({ viewId, viewSpec, controller }) => {
         const currentTitle = viewSpec?.title || viewId;
         const baseTitle = (viewSpec?.params?.baseTitle as string) || currentTitle;

@@ -1,0 +1,1 @@
+import{l as e}from"./examples-BDUCQebj.js";import{n as t,t as n}from"./TokenPreviewPanel-CtMkkFjW.js";var r=[{id:`theme-studio`,title:`Theme Studio`,icon:e.Palette,closable:!1,component:t},{id:`token-preview`,title:`Design Tokens`,icon:e.Sparkles,component:n}];export{r as viewsSchema};

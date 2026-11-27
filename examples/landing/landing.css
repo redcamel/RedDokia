@@ -274,21 +274,20 @@ kbd {
 }
 
 .ld-github-btn {
+  width: 34px;
   height: 34px;
-  padding: 0 13px;
   border-radius: 8px;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  font-size: 13.5px;
-  font-weight: 600;
+  justify-content: center;
   color: #F4F7FC;
   background-color: #191E2B;
   border: 1px solid #2C3448;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .ld-github-btn:hover {
+  color: #FFFFFF;
   background-color: #232A3C;
   border-color: #3E4863;
 }
@@ -1114,6 +1113,17 @@ kbd {
   gap: 14px;
 }
 
+.ld-footer-brand {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.ld-footer-sep {
+  opacity: 0.45;
+}
+
 .ld-footer-links {
   display: flex;
   flex-wrap: wrap;
@@ -1123,4 +1133,10 @@ kbd {
 
 .ld-footer-links a:hover {
   color: #FFFFFF;
+}
+
+.ld-footer-github {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }

@@ -82,7 +82,6 @@ function getTabContextMenuItems({
   <RedDokia
     :views="viewsSchema"
     :layout="layoutSchema"
-    tabContextMenuMode="replace"
     :getTabContextMenuItems="getTabContextMenuItems"
   />
 </template>

@@ -1,0 +1,1 @@
+import{l as e}from"./examples-BDUCQebj.js";import{t}from"./DocumentPanel-BhedGrHc.js";var n=[{id:`main-doc`,title:`Document A`,icon:e.FileCode,component:t},{id:`readme-doc`,title:`README.md`,icon:e.FileText,component:t}];export{n as viewsSchema};

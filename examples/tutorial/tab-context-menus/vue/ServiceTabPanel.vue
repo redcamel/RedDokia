@@ -5,7 +5,11 @@ import type { RedDokiaViewRenderProps } from 'reddokia';
 const props = defineProps<RedDokiaViewRenderProps>();
 
 const title = computed(() => props.viewSpec?.title ?? props.viewId);
-const isVerified = computed(() => title.value.startsWith('[VERIFIED] '));
+const menuPattern = computed(
+  () =>
+    (props.viewSpec?.params?.menuPattern as string) ||
+    'Global getTabContextMenuItems'
+);
 const lastAction = computed(
   () =>
     (props.viewSpec?.params?.lastAction as string) ||
@@ -17,25 +21,19 @@ const lastAction = computed(
   <div style="padding: 20px">
     <h3>{{ title }}</h3>
     <p>
-      Right-click any tab header above to open the extended context menu built
-      with <code>getTabContextMenuItems</code>.
+      Right-click each tab header above to compare
+      <strong>global</strong> vs <strong>per-view</strong> context menus.
     </p>
     <ul>
       <li>
         <strong>Tab ID:</strong> <code>{{ viewId }}</code>
       </li>
       <li>
-        <strong>Verified Tag:</strong> <code>{{ isVerified ? 'ON' : 'OFF' }}</code>
+        <strong>Menu Pattern:</strong> <code>{{ menuPattern }}</code>
       </li>
       <li>
         <strong>Last Context Menu Action:</strong> <code>{{ lastAction }}</code>
       </li>
     </ul>
-    <p style="margin-top: 12px; opacity: 0.8">
-      Custom items at the bottom of the right-click menu:
-      <strong>Toggle [VERIFIED] Tag</strong> ·
-      <strong>Highlight Tab Icon</strong> ·
-      <strong>Reset Tab Metadata</strong> (disabled when unmodified).
-    </p>
   </div>
 </template>

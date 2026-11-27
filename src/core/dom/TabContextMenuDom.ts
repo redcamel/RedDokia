@@ -358,17 +358,28 @@ export function buildTabContextMenuItems(
     action: item.onClick,
   }));
 
-  const isReplaceMode = options.tabContextMenuMode === 'replace';
-  const extraItems =
-    (targetViewSpec &&
-      options.getTabContextMenuItems?.({
-        viewId,
-        viewSpec: targetViewSpec,
-        groupId,
-        controller,
-        defaultItems,
-      })) ||
-    [];
+  const ctxProps = {
+    viewId,
+    viewSpec: targetViewSpec,
+    groupId,
+    controller,
+    defaultItems,
+  };
+
+  const hasPerViewMenu = targetViewSpec?.contextMenuItems !== undefined;
+  const effectiveMode =
+    targetViewSpec?.contextMenuMode ?? options.tabContextMenuMode ?? 'append';
+  const isReplaceMode = effectiveMode === 'replace';
+
+  let extraItems: RedDokiaTabContextMenuItem[] = [];
+  if (targetViewSpec) {
+    if (hasPerViewMenu) {
+      const perView = targetViewSpec.contextMenuItems;
+      extraItems = typeof perView === 'function' ? perView(ctxProps) : (perView ?? []);
+    } else if (options.getTabContextMenuItems) {
+      extraItems = options.getTabContextMenuItems(ctxProps) || [];
+    }
+  }
 
   if (isReplaceMode) {
     const replaced: ContextMenuActionItem[] = [];

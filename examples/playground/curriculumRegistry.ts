@@ -527,10 +527,10 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Custom Tab Right-Click Context Menus',
     },
     summary: {
-      ko: 'tabContextMenuMode="replace"와 getTabContextMenuItems로 기본 우클릭 메뉴를 숨기고 커스텀 항목만 표시하거나 defaultItems와 조합할 수 있습니다.\n직접 해보기: 아무 탭 헤더나 우클릭해 커스텀 메뉴 3종([VERIFIED] 태그·아이콘 강조·동적 disabled 리셋)만 깔끔하게 뜨는지 확인해 보세요.',
-      en: 'Use tabContextMenuMode="replace" with getTabContextMenuItems to show only custom items (or selectively reuse defaultItems).\nTry it: Right-click any tab header to test the 3 custom items (verified tag, icon highlight, and dynamic disabled reset).',
+      ko: '전역 getTabContextMenuItems와 개별 viewSchema.contextMenuItems / contextMenuMode("replace")를 2개 탭으로 나란히 비교합니다.\n직접 해보기: Global Menu 탭(전역 append)과 Per-View Menu 탭(뷰 스키마 전용 replace)을 각각 우클릭해 차이를 확인해 보세요.',
+      en: 'Compare global getTabContextMenuItems (Tab 1) against per-view viewSchema.contextMenuItems with contextMenuMode: "replace" (Tab 2).\nTry it: Right-click Global Menu (global append) and Per-View Menu (custom-only replace) to compare.',
     },
-    apiTags: ['getTabContextMenuItems', "tabContextMenuMode: 'replace'", 'defaultItems', 'disabled'],
+    apiTags: ['viewSchema.contextMenuItems', "contextMenuMode: 'replace'", 'getTabContextMenuItems', 'defaultItems'],
     keywords: [
       'custom',
       'contextmenu',

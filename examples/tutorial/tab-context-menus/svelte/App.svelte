@@ -84,6 +84,5 @@
 <RedDokia
   views={viewsSchema}
   layout={layoutSchema}
-  tabContextMenuMode="replace"
   {getTabContextMenuItems}
 />

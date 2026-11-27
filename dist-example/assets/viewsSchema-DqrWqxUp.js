@@ -1,0 +1,1 @@
+import{l as e}from"./examples-BDUCQebj.js";import{n as t,t as n}from"./WorkspacePanel-eXY17Eaz.js";var r=[{id:`workspace`,title:`Workspace`,icon:e.Layers,component:n},{id:`editor`,title:`Editor`,icon:e.Code2,component:t}];export{r as viewsSchema};

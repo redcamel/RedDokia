@@ -1396,6 +1396,21 @@ export interface RedDokiaViewSchema<TParams = Record<string, any>> {
   params?: TParams;
 
   /**
+   * Per-view custom right-click tab context menu items (static array or callback).
+   * Takes precedence over the global `getTabContextMenuItems` prop for this view (and any dynamic views cloned from it via `templateId`).
+   * @ko 이 뷰(및 `templateId`로 복제된 동적 탭) 전용 탭 우클릭 컨텍스트 메뉴 항목(정적 배열 또는 콜백 함수). 정의되어 있으면 전역 `getTabContextMenuItems`보다 우선 적용됩니다.
+   */
+  contextMenuItems?:
+    | RedDokiaTabContextMenuItem[]
+    | ((props: RedDokiaTabContextMenuProps) => RedDokiaTabContextMenuItem[]);
+
+  /**
+   * Per-view context menu merge mode (`'append'` or `'replace'`). Falls back to the global `tabContextMenuMode` when omitted.
+   * @ko 이 뷰 전용 탭 컨텍스트 메뉴 결합 모드(`'append'` 또는 `'replace'`). 미지정 시 전역 `tabContextMenuMode`를 따릅니다.
+   */
+  contextMenuMode?: RedDokiaTabContextMenuMode;
+
+  /**
    * Component or mount handler used to render this view's content body across React, Vue, Svelte, or Vanilla environments.
    * @ko 이 뷰의 본문 컨텐츠를 렌더링할 컴포넌트 또는 DOM 마운트 핸들러 (React, Vue, Svelte, Vanilla 전 환경 단일 인터페이스).
    */

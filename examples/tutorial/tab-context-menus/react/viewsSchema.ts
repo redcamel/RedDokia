@@ -1,42 +1,86 @@
 import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
-import ServiceTabPanel from './ServiceTabPanel';
+import ContextMenuTabPanel from './ContextMenuTabPanel';
 
 /**
- * [EN] View registry mapping 3 tabs with baseline metadata (`baseTitle`, `baseIcon`) to demonstrate right-click custom context menu actions.
- * [KO] 우클릭 커스텀 컨텍스트 메뉴 액션을 시연하기 위해 기본 메타데이터(`baseTitle`, `baseIcon`)를 가진 3개 탭을 등록하는 뷰 레지스트리입니다.
+ * [EN] Two-tab view registry contrasting global vs per-view tab context menus:
+ * - `global-menu-tab`: inherits global `getTabContextMenuItems` (`append`)
+ * - `per-view-menu-tab`: overrides via per-view `contextMenuItems` + `contextMenuMode: 'replace'`
+ *
+ * [KO] 전역 vs 개별 탭 우클릭 컨텍스트 메뉴를 2개 탭으로 비교하는 뷰 레지스트리입니다:
+ * - `global-menu-tab`: 전역 `getTabContextMenuItems` 적용 (`append`)
+ * - `per-view-menu-tab`: 개별 `viewSchema.contextMenuItems` + `contextMenuMode: 'replace'` 적용
  */
 export const viewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'api-gateway',
-    title: 'API Gateway',
+    id: 'global-menu-tab',
+    title: 'Global Menu',
     icon: RedDokiaIcons.Activity,
     params: {
-      baseTitle: 'API Gateway',
+      menuPattern: 'Global getTabContextMenuItems (append)',
+      baseTitle: 'Global Menu',
       baseIcon: RedDokiaIcons.Activity,
-      lastAction: 'Right-click a tab header above to run a custom action',
+      lastAction: 'Right-click this tab to see Global (append) menu',
     },
-    component: ServiceTabPanel,
+    component: ContextMenuTabPanel,
   },
   {
-    id: 'auth-worker',
-    title: 'Auth Worker',
+    id: 'per-view-menu-tab',
+    title: 'Per-View Menu',
     icon: RedDokiaIcons.Shield,
+    contextMenuMode: 'replace',
+    contextMenuItems: ({ viewId, viewSpec, controller }) => {
+      const isHighlighted = viewSpec?.icon === RedDokiaIcons.Sparkles;
+      return [
+        {
+          id: 'run-per-view-action',
+          label: 'Run Per-View Action',
+          icon: RedDokiaIcons.Shield,
+          action: () =>
+            controller.updateView(viewId, {
+              params: {
+                ...viewSpec?.params,
+                lastAction: 'Ran Per-View Action (replace mode)',
+              },
+            }),
+        },
+        {
+          id: 'toggle-tab-icon',
+          label: isHighlighted ? 'Restore Default Icon' : 'Highlight Tab Icon',
+          icon: RedDokiaIcons.Sparkles,
+          action: () =>
+            controller.updateView(viewId, {
+              icon: isHighlighted ? RedDokiaIcons.Shield : RedDokiaIcons.Sparkles,
+              params: {
+                ...viewSpec?.params,
+                lastAction: isHighlighted
+                  ? 'Restored default tab icon'
+                  : 'Highlighted tab icon (Sparkles)',
+              },
+            }),
+        },
+        {
+          id: 'reset-tab-icon',
+          label: 'Reset Icon',
+          icon: RedDokiaIcons.RotateCcw,
+          dividerBefore: true,
+          disabled: !isHighlighted,
+          action: () =>
+            controller.updateView(viewId, {
+              icon: RedDokiaIcons.Shield,
+              params: {
+                ...viewSpec?.params,
+                lastAction: 'Reset Per-View Menu icon',
+              },
+            }),
+        },
+      ];
+    },
     params: {
-      baseTitle: 'Auth Worker',
+      menuPattern: "Per-View contextMenuItems + contextMenuMode: 'replace'",
+      baseTitle: 'Per-View Menu',
       baseIcon: RedDokiaIcons.Shield,
-      lastAction: 'Right-click a tab header above to run a custom action',
+      lastAction: 'Right-click this tab to see Custom-Only (replace) menu',
     },
-    component: ServiceTabPanel,
-  },
-  {
-    id: 'runtime-logs',
-    title: 'Runtime Logs',
-    icon: RedDokiaIcons.Terminal,
-    params: {
-      baseTitle: 'Runtime Logs',
-      baseIcon: RedDokiaIcons.Terminal,
-      lastAction: 'Right-click a tab header above to run a custom action',
-    },
-    component: ServiceTabPanel,
+    component: ContextMenuTabPanel,
   },
 ];

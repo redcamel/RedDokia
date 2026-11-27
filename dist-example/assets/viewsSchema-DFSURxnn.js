@@ -1,0 +1,1 @@
+import{n as e,t}from"./PreviewPanel-lh18bGJv.js";var n=[{id:`explorer`,component:e},{id:`preview`,title:`Preview`,component:t}];export{n as viewsSchema};

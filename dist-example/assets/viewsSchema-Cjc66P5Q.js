@@ -1,0 +1,1 @@
+import{l as e}from"./examples-BDUCQebj.js";import{t}from"./CloseGuardPanel-Drf-XFNe.js";var n=[{id:`unsaved-doc`,title:`Close Guard (Unsaved)`,icon:e.FileCode,dirty:!0,component:t},{id:`clean-doc`,title:`Close Guard (Saved)`,icon:e.FileText,dirty:!1,component:t}];export{n as viewsSchema};

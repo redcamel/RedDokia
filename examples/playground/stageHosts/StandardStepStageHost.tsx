@@ -166,7 +166,6 @@ export function createStandardStepStageHost(
       }
       if (stepDirName === 'tab-context-menus') {
         return {
-          tabContextMenuMode: 'replace',
           getTabContextMenuItems: ({
             viewId,
             viewSpec,
@@ -412,7 +411,6 @@ export function createStandardStepStageHost(
       } else if (stepDirName === 'group-header-actions') {
         extraReactProps.renderGroupActions = ReactGroupActions;
       } else if (stepDirName === 'tab-context-menus') {
-        extraReactProps.tabContextMenuMode = 'replace';
         extraReactProps.getTabContextMenuItems = ({
           viewId,
           viewSpec,
