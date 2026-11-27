@@ -32,6 +32,12 @@ export const RedDokiaIcons = {
   Columns: 'Columns',
   Compass: 'Compass',
   Database: 'Database',
+  EdgeSlotBottomLeft: 'EdgeSlotBottomLeft',
+  EdgeSlotBottomRight: 'EdgeSlotBottomRight',
+  EdgeSlotLeftBottom: 'EdgeSlotLeftBottom',
+  EdgeSlotLeftTop: 'EdgeSlotLeftTop',
+  EdgeSlotRightBottom: 'EdgeSlotRightBottom',
+  EdgeSlotRightTop: 'EdgeSlotRightTop',
   ExternalLink: 'ExternalLink',
   FileCode: 'FileCode',
   FileText: 'FileText',
@@ -307,6 +313,30 @@ export const REDDOKIA_SVG_ICONS: Readonly<Record<string, readonly RedDokiaSvgChi
         "d": "M3 12A9 3 0 0 0 21 12"
       }
     ]
+  ],
+  "EdgeSlotLeftTop": [
+    ["rect", { "x": "3", "y": "3", "width": "18", "height": "18", "rx": "3" }],
+    ["rect", { "x": "5.5", "y": "5.5", "width": "5", "height": "7.5", "rx": "1", "fill": "currentColor", "stroke": "none" }]
+  ],
+  "EdgeSlotLeftBottom": [
+    ["rect", { "x": "3", "y": "3", "width": "18", "height": "18", "rx": "3" }],
+    ["rect", { "x": "5.5", "y": "11", "width": "5", "height": "7.5", "rx": "1", "fill": "currentColor", "stroke": "none" }]
+  ],
+  "EdgeSlotBottomLeft": [
+    ["rect", { "x": "3", "y": "3", "width": "18", "height": "18", "rx": "3" }],
+    ["rect", { "x": "5.5", "y": "13.5", "width": "7.5", "height": "5", "rx": "1", "fill": "currentColor", "stroke": "none" }]
+  ],
+  "EdgeSlotBottomRight": [
+    ["rect", { "x": "3", "y": "3", "width": "18", "height": "18", "rx": "3" }],
+    ["rect", { "x": "11", "y": "13.5", "width": "7.5", "height": "5", "rx": "1", "fill": "currentColor", "stroke": "none" }]
+  ],
+  "EdgeSlotRightBottom": [
+    ["rect", { "x": "3", "y": "3", "width": "18", "height": "18", "rx": "3" }],
+    ["rect", { "x": "13.5", "y": "11", "width": "5", "height": "7.5", "rx": "1", "fill": "currentColor", "stroke": "none" }]
+  ],
+  "EdgeSlotRightTop": [
+    ["rect", { "x": "3", "y": "3", "width": "18", "height": "18", "rx": "3" }],
+    ["rect", { "x": "13.5", "y": "5.5", "width": "5", "height": "7.5", "rx": "1", "fill": "currentColor", "stroke": "none" }]
   ],
   "ExternalLink": [
     [

@@ -44,7 +44,18 @@ const REDDOKIA_LOCALE_KO: RedDokiaLocaleStrings = {
   // Floating & Pop-out
   redockToMainWindow: '메인 창으로 복귀 (Re-dock)',
   redockToEdgeBar: '에지바로 다시 도킹',
-  floatingResizeTooltip: '드래그하여 플로팅 창 크기 조절 (8방향 지원)'
+  floatingResizeTooltip: '드래그하여 플로팅 창 크기 조절 (8방향 지원)',
+
+  // EdgeBar Icon Context Menu
+  edgeHide: '숨기기',
+  edgeMoveTo: '다음으로 이동',
+  edgeShowToolWindowNames: '도구 창 이름 표시',
+  edgeSlotLeftTop: '왼쪽 맨 위',
+  edgeSlotLeftBottom: '왼쪽 맨 아래',
+  edgeSlotBottomLeft: '맨 아래 왼쪽',
+  edgeSlotBottomRight: '맨 아래 오른쪽',
+  edgeSlotRightBottom: '오른쪽 맨 아래',
+  edgeSlotRightTop: '오른쪽 맨 위'
 };
 
 /**
@@ -91,7 +102,18 @@ const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
   // Floating & Pop-out
   redockToMainWindow: 'Re-dock to Main Window',
   redockToEdgeBar: 'Dock Back to EdgeBar',
-  floatingResizeTooltip: 'Drag to resize Floating Window (8-way)'
+  floatingResizeTooltip: 'Drag to resize Floating Window (8-way)',
+
+  // EdgeBar Icon Context Menu
+  edgeHide: 'Hide',
+  edgeMoveTo: 'Move to',
+  edgeShowToolWindowNames: 'Show Tool Window Names',
+  edgeSlotLeftTop: 'Left Top',
+  edgeSlotLeftBottom: 'Left Bottom',
+  edgeSlotBottomLeft: 'Bottom Left',
+  edgeSlotBottomRight: 'Bottom Right',
+  edgeSlotRightBottom: 'Right Bottom',
+  edgeSlotRightTop: 'Right Top'
 };
 
 /**

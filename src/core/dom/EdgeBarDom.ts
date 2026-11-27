@@ -84,8 +84,10 @@ export class EdgeBarDom {
     }
 
     const viewsMap = this.#store.getViewsMap();
+    const showLabels = Boolean(edgeBars.showLabels);
     const sig = this.#buildSignature(
       showSide,
+      showLabels,
       topGroup,
       bottomGroup,
       cornerGroup,
@@ -99,34 +101,37 @@ export class EdgeBarDom {
 
     if (!this.#asideEl) {
       this.#asideEl = document.createElement('aside');
-      this.#asideEl.className = `rd-edgebar ${
-        isLeft ? 'rd-edgebar--left' : 'rd-edgebar--right'
-      }`;
       if (anchorBefore) {
         this.#parentEl.insertBefore(this.#asideEl, anchorBefore);
       } else {
         this.#parentEl.appendChild(this.#asideEl);
       }
     }
+    this.#asideEl.className = `rd-edgebar ${
+      isLeft ? 'rd-edgebar--left' : 'rd-edgebar--right'
+    }${showLabels ? ' rd-edgebar--labeled' : ''}`;
 
     this.#asideEl.innerHTML = '';
 
-    this.#asideEl.appendChild(this.#renderSlotBucket(topSlot, topGroup, 'top'));
+    this.#asideEl.appendChild(
+      this.#renderSlotBucket(topSlot, topGroup, 'top', showLabels)
+    );
     if (hasTopViews && hasBottomViews) {
       const sep = document.createElement('div');
       sep.className = 'rd-edgebar__sep';
       this.#asideEl.appendChild(sep);
     }
     this.#asideEl.appendChild(
-      this.#renderSlotBucket(bottomSlot, bottomGroup, 'bottom')
+      this.#renderSlotBucket(bottomSlot, bottomGroup, 'bottom', showLabels)
     );
     this.#asideEl.appendChild(
-      this.#renderSlotBucket(cornerSlot, cornerGroup, 'corner')
+      this.#renderSlotBucket(cornerSlot, cornerGroup, 'corner', showLabels)
     );
   }
 
   #buildSignature(
     showSide: boolean,
+    showLabels: boolean,
     topGroup: RedDokiaGroupNode | null,
     bottomGroup: RedDokiaGroupNode | null,
     cornerGroup: RedDokiaGroupNode | null,
@@ -144,13 +149,14 @@ export class EdgeBarDom {
       }
       return s;
     };
-    return `${showSide ? 1 : 0}|${part(topGroup)}|${part(bottomGroup)}|${part(cornerGroup)}`;
+    return `${showSide ? 1 : 0}:${showLabels ? 1 : 0}|${part(topGroup)}|${part(bottomGroup)}|${part(cornerGroup)}`;
   }
 
   #renderSlotBucket(
     slot: RedDokiaEdgeSlot,
     groupNode: RedDokiaGroupNode | null,
-    bucketKind: 'top' | 'bottom' | 'corner'
+    bucketKind: 'top' | 'bottom' | 'corner',
+    showLabels: boolean
   ): HTMLDivElement {
     const isLeft = this.#side === 'left';
     const bucket = document.createElement('div');
@@ -203,6 +209,13 @@ export class EdgeBarDom {
         );
         if (iconCleanup) this.#iconCleanups.push(iconCleanup);
 
+        if (showLabels) {
+          const labelSpan = document.createElement('span');
+          labelSpan.className = 'rd-edgebar__label';
+          labelSpan.textContent = title || vid;
+          btn.appendChild(labelSpan);
+        }
+
         if (dirty) {
           const dirtyDot = document.createElement('span');
           dirtyDot.className = 'rd-edgebar__dirty-dot';
@@ -224,6 +237,19 @@ export class EdgeBarDom {
         btn.addEventListener('click', () => {
           if (this.#dragManager?.consumeClickSuppression()) return;
           this.#store.activateTabInEdgeSlot(slot, vid);
+        });
+        btn.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          this.#store.contextMenu = {
+            x: e.clientX,
+            y: e.clientY,
+            viewId: vid,
+            groupId,
+            source: 'edgebar',
+            edgeSlot: slot,
+          };
+          this.#store.notify();
         });
         bucket.appendChild(btn);
       }

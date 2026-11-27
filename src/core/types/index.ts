@@ -1584,6 +1584,11 @@ export interface RedDokiaLayoutState {
   edgeBars: {
     left: boolean;
     right: boolean;
+    /**
+     * Whether EdgeBar rail buttons display tool window title labels underneath their icons.
+     * @ko EdgeBar 아이콘 아래에 도구 창 이름 라벨을 함께 표시할지 여부.
+     */
+    showLabels?: boolean;
   };
 
   /**
@@ -1647,6 +1652,7 @@ export interface RedDokiaSerializedSnapshot {
   edgeBars: {
     left: boolean;
     right: boolean;
+    showLabels?: boolean;
   };
 
   /**
@@ -1780,6 +1786,17 @@ export interface RedDokiaLocaleStrings {
    */
   redockToEdgeBar: string;
   floatingResizeTooltip: string;
+
+  // EdgeBar Icon Context Menu
+  edgeHide: string;
+  edgeMoveTo: string;
+  edgeShowToolWindowNames: string;
+  edgeSlotLeftTop: string;
+  edgeSlotLeftBottom: string;
+  edgeSlotBottomLeft: string;
+  edgeSlotBottomRight: string;
+  edgeSlotRightBottom: string;
+  edgeSlotRightTop: string;
 }
 
 /**
@@ -1981,6 +1998,18 @@ export interface RedDokiaController {
    * @ko 지정한 외곽 엣지 바(`'left'`, `'right'`, `'bottom'`)의 접힘/펼침 상태를 토글합니다.
    */
   toggleEdgeBar: (edge: 'left' | 'right' | 'bottom') => void;
+
+  /**
+   * Moves a tool window view to one of the 6 peripheral EdgeBar slots (`'left-top'`, `'left-bottom'`, `'bottom-left'`, `'bottom-right'`, `'right-bottom'`, `'right-top'`).
+   * @ko 도구 창 뷰를 6개 외곽 EdgeBar 슬롯 중 지정한 슬롯으로 이동합니다.
+   */
+  moveViewToEdgeSlot: (viewId: string, slot: RedDokiaEdgeSlot) => void;
+
+  /**
+   * Shows or hides tool window name labels on the peripheral EdgeBar icon rails.
+   * @ko 외곽 EdgeBar 아이콘 레일에 도구 창 이름 라벨을 표시하거나 숨깁니다.
+   */
+  setEdgeBarLabelsVisible: (visible: boolean) => void;
 
   /**
    * Toggles Zen Mode maximization on `groupId` (defaults to the currently active group).

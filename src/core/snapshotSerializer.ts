@@ -334,7 +334,17 @@ export function parseAndReconcileSnapshot(
           ),
           right: Boolean(
             parsedEdgeBars?.right ?? existingState?.edgeBars?.right ?? true
-          )
+          ),
+          ...(parsedEdgeBars?.showLabels !== undefined ||
+          existingState?.edgeBars?.showLabels !== undefined
+            ? {
+                showLabels: Boolean(
+                  parsedEdgeBars?.showLabels ??
+                    existingState?.edgeBars?.showLabels ??
+                    false
+                ),
+              }
+            : {}),
         },
         activeGroupId:
           parsedActiveGroupId ||

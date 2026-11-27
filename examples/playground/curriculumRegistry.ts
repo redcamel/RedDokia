@@ -440,8 +440,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'EdgeBar Tool Sidebars — Collapsible Left, Right & Bottom Rails',
     },
     summary: {
-      ko: 'IDE처럼 좌·우·하단 외곽 아이콘 레일에 도구 패널을 배치하고, collapsed: true로 접힌 상태로 시작할 수 있습니다.\n직접 해보기: 우측 레일의 Inspector 아이콘을 눌러 패널을 펼치거나, 레일 아이콘을 다른 슬롯으로 드래그해 보세요.',
-      en: 'Pin collapsible tool panels to IDE-style left, right, and bottom icon rails, optionally starting folded with collapsed: true.\nTry it: Click the Inspector icon on the right rail to expand it, or drag rail icons between slots.',
+      ko: 'IDE처럼 좌·우·하단 외곽 아이콘 레일에 도구 패널을 배치하고, collapsed: true로 접힌 상태로 시작할 수 있습니다.\n직접 해보기: 우측 레일의 Inspector 아이콘을 클릭해 펼치거나, 레일 아이콘을 우클릭해 숨기기 · 6슬롯 이동 · 도구 창 이름 표시를 체험해 보세요.',
+      en: 'Pin collapsible tool panels to IDE-style left, right, and bottom icon rails, optionally starting folded with collapsed: true.\nTry it: Click the Inspector icon on the right rail to expand it, or right-click any rail icon to Hide, Move to any of the 6 slots, or toggle Show Tool Window Names.',
     },
     apiTags: [
       'leftTopEdgeBar',

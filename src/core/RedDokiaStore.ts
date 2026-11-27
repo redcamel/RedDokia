@@ -319,6 +319,8 @@ export class RedDokiaStore {
     y: number;
     viewId: string;
     groupId: string;
+    source?: 'tab' | 'edgebar';
+    edgeSlot?: RedDokiaEdgeSlot;
   } | null = null;
 
   readonly #controller: RedDokiaController;
@@ -386,6 +388,8 @@ export class RedDokiaStore {
     y: number;
     viewId: string;
     groupId: string;
+    source?: 'tab' | 'edgebar';
+    edgeSlot?: RedDokiaEdgeSlot;
   } | null {
     return this.#contextMenu;
   }
@@ -396,6 +400,8 @@ export class RedDokiaStore {
       y: number;
       viewId: string;
       groupId: string;
+      source?: 'tab' | 'edgebar';
+      edgeSlot?: RedDokiaEdgeSlot;
     } | null
   ) {
     this.#contextMenu = next;
@@ -2092,6 +2098,58 @@ export class RedDokiaStore {
     );
   }
 
+  public moveViewToEdgeSlot(
+    viewId: string,
+    targetSlot: RedDokiaEdgeSlot
+  ): void {
+    this.setLayoutState((prev) => {
+      const sourceGroup = findGroupContainingViewInTree(prev.rootGrid, viewId);
+      if (sourceGroup?.edgeSlot === targetSlot) {
+        return prev;
+      }
+
+      const shouldCollapseSource = Boolean(
+        sourceGroup &&
+          (sourceGroup.edgeBar || sourceGroup.edgeSlot) &&
+          !sourceGroup.collapsed &&
+          sourceGroup.activeViewId === viewId
+      );
+
+      const docked = dockViewToEdgeSlotInTree(
+        prev.rootGrid,
+        viewId,
+        targetSlot,
+        createFallbackContentsTree
+      );
+      let nextTree = docked.rootGrid;
+      if (
+        shouldCollapseSource &&
+        sourceGroup &&
+        sourceGroup.id !== docked.activeGroupId
+      ) {
+        nextTree = setGroupCollapsedInTree(nextTree, sourceGroup.id, true);
+      }
+
+      return {
+        ...prev,
+        activeGroupId: docked.activeGroupId || prev.activeGroupId,
+        rootGrid: nextTree,
+      };
+    });
+  }
+
+  public setEdgeBarLabelsVisible(visible: boolean): void {
+    const nextVal = Boolean(visible);
+    if (Boolean(this.layoutState.edgeBars.showLabels) === nextVal) return;
+    this.setLayoutState((prev) => ({
+      ...prev,
+      edgeBars: {
+        ...prev.edgeBars,
+        showLabels: nextVal,
+      },
+    }));
+  }
+
   #buildController(): RedDokiaController {
     return {
       openView: (
@@ -2542,6 +2600,14 @@ export class RedDokiaStore {
 
       toggleEdgeBar: (edge: 'left' | 'right' | 'bottom') => {
         this.toggleEdgeBar(edge);
+      },
+
+      moveViewToEdgeSlot: (viewId: string, slot: RedDokiaEdgeSlot) => {
+        this.moveViewToEdgeSlot(viewId, slot);
+      },
+
+      setEdgeBarLabelsVisible: (visible: boolean) => {
+        this.setEdgeBarLabelsVisible(visible);
       },
 
       toggleMaximizeGroup: (groupId?: string) => {

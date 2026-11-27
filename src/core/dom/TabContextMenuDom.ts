@@ -1,9 +1,11 @@
 import type { RedDokiaStore } from '../RedDokiaStore';
 import type {
+  RedDokiaEdgeSlot,
   RedDokiaTabContextMenuItem,
   RedDokiaTabContextMenuOption,
   RedDokiaTabContextMenuProps,
 } from '../types';
+import { createSvgIconElement } from '../icons/svgRegistry';
 import { type CustomIconBridge, renderIconIntoDom } from './domUtils';
 
 /**
@@ -40,15 +42,152 @@ export function clampContextMenuPosition(
   return { x: clampedX, y: clampedY };
 }
 
-interface ContextMenuActionItem {
+export interface ContextMenuActionItem {
   id: string;
   label: string;
   shortcut?: string;
   icon?: unknown;
   danger?: boolean;
   disabled?: boolean;
+  checked?: boolean;
   dividerBefore?: boolean;
+  children?: ContextMenuActionItem[];
   onClick: () => void;
+}
+
+const EDGE_SLOT_MENU_ORDER: ReadonlyArray<{
+  slot: RedDokiaEdgeSlot;
+  icon: string;
+  localeKey:
+    | 'edgeSlotLeftTop'
+    | 'edgeSlotLeftBottom'
+    | 'edgeSlotBottomLeft'
+    | 'edgeSlotBottomRight'
+    | 'edgeSlotRightBottom'
+    | 'edgeSlotRightTop';
+}> = [
+  { slot: 'left-top', icon: 'EdgeSlotLeftTop', localeKey: 'edgeSlotLeftTop' },
+  {
+    slot: 'left-bottom',
+    icon: 'EdgeSlotLeftBottom',
+    localeKey: 'edgeSlotLeftBottom',
+  },
+  {
+    slot: 'bottom-left',
+    icon: 'EdgeSlotBottomLeft',
+    localeKey: 'edgeSlotBottomLeft',
+  },
+  {
+    slot: 'bottom-right',
+    icon: 'EdgeSlotBottomRight',
+    localeKey: 'edgeSlotBottomRight',
+  },
+  {
+    slot: 'right-bottom',
+    icon: 'EdgeSlotRightBottom',
+    localeKey: 'edgeSlotRightBottom',
+  },
+  {
+    slot: 'right-top',
+    icon: 'EdgeSlotRightTop',
+    localeKey: 'edgeSlotRightTop',
+  },
+];
+
+/**
+ * Builds the JetBrains-style right-click context menu items for a peripheral EdgeBar rail icon.
+ *
+ * @ko 외곽 EdgeBar 레일 아이콘 우클릭 시 표시할 컨텍스트 메뉴 항목 배열을 생성합니다.
+ */
+export function buildEdgeBarContextMenuItems(
+  store: RedDokiaStore,
+  viewId: string,
+  groupId: string,
+  edgeSlot?: RedDokiaEdgeSlot
+): ContextMenuActionItem[] {
+  const localeStrings = store.getLocaleStrings();
+  const gridGroup = store.getAllGroups().find((g) => g.id === groupId) || null;
+  const currentSlot = edgeSlot ?? gridGroup?.edgeSlot;
+  const isExpanded = Boolean(
+    gridGroup && !gridGroup.collapsed && gridGroup.activeViewId === viewId
+  );
+  const showLabels = Boolean(store.layoutState.edgeBars.showLabels);
+
+  const closeMenu = () => {
+    store.contextMenu = null;
+    store.notify();
+  };
+
+  const moveSubItems: ContextMenuActionItem[] = EDGE_SLOT_MENU_ORDER.map(
+    ({ slot, icon, localeKey }) => {
+      const isCurrent = currentSlot === slot;
+      return {
+        id: `edge-move-to:${slot}`,
+        label: localeStrings[localeKey],
+        icon,
+        disabled: isCurrent,
+        onClick: () => {
+          if (isCurrent) return;
+          store.contextMenu = null;
+          store.moveViewToEdgeSlot(viewId, slot);
+          closeMenu();
+        },
+      };
+    }
+  );
+
+  return [
+    {
+      id: 'edge-hide',
+      label: localeStrings.edgeHide,
+      disabled: !isExpanded,
+      onClick: () => {
+        if (!isExpanded) return;
+        store.contextMenu = null;
+        store.controller.toggleCollapseGroup(groupId);
+        closeMenu();
+      },
+    },
+    {
+      id: 'edge-move-to',
+      label: localeStrings.edgeMoveTo,
+      dividerBefore: true,
+      children: moveSubItems,
+      onClick: () => {},
+    },
+    {
+      id: 'edge-float',
+      label: localeStrings.floatWindow,
+      icon: 'AppWindow',
+      dividerBefore: true,
+      onClick: () => {
+        store.contextMenu = null;
+        store.floatView(viewId);
+        closeMenu();
+      },
+    },
+    {
+      id: 'edge-popout',
+      label: localeStrings.popoutWindow,
+      icon: 'ExternalLink',
+      onClick: () => {
+        store.contextMenu = null;
+        store.popoutView(viewId);
+        closeMenu();
+      },
+    },
+    {
+      id: 'edge-show-names',
+      label: localeStrings.edgeShowToolWindowNames,
+      checked: showLabels,
+      dividerBefore: true,
+      onClick: () => {
+        store.contextMenu = null;
+        store.setEdgeBarLabelsVisible(!showLabels);
+        closeMenu();
+      },
+    },
+  ];
 }
 
 /**
@@ -451,6 +590,8 @@ export class TabContextMenuDom {
   #rootEl: HTMLElement;
   #customIconBridge?: CustomIconBridge;
   #menuEl: HTMLDivElement | null = null;
+  #submenuEl: HTMLDivElement | null = null;
+  #activeSubmenuTriggerEl: HTMLButtonElement | null = null;
   #iconCleanups: Array<() => void> = [];
   #boundOnKeyDown: (e: KeyboardEvent) => void;
 
@@ -464,6 +605,7 @@ export class TabContextMenuDom {
     this.#customIconBridge = customIconBridge;
     this.#boundOnKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && this.#store.contextMenu) {
+        this.#closeSubmenu();
         this.#store.contextMenu = null;
         this.#store.notify();
       }
@@ -472,6 +614,7 @@ export class TabContextMenuDom {
 
   public sync(): void {
     this.#clearIconCleanups();
+    this.#closeSubmenu();
     const ctx = this.#store.contextMenu;
     if (!ctx) {
       if (this.#menuEl) {
@@ -495,8 +638,11 @@ export class TabContextMenuDom {
       }
     }
 
-    const { x, y, viewId, groupId } = ctx;
-    const items = buildTabContextMenuItems(this.#store, viewId, groupId);
+    const { x, y, viewId, groupId, source, edgeSlot } = ctx;
+    const items =
+      source === 'edgebar'
+        ? buildEdgeBarContextMenuItems(this.#store, viewId, groupId, edgeSlot)
+        : buildTabContextMenuItems(this.#store, viewId, groupId);
     if (items.length === 0) {
       this.#menuEl.remove();
       this.#menuEl = null;
@@ -509,49 +655,7 @@ export class TabContextMenuDom {
     this.#menuEl.innerHTML = '';
 
     for (let i = 0; i < items.length; i++) {
-      const { dividerBefore, danger, disabled, icon, label, shortcut, onClick } =
-        items[i];
-      if (dividerBefore && i > 0) {
-        const div = document.createElement('div');
-        div.className = 'rd-context-divider';
-        this.#menuEl.appendChild(div);
-      }
-
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = `rd-context-item${danger ? ' danger' : ''}`;
-      if (disabled) {
-        btn.disabled = true;
-      }
-
-      const labelWrap = document.createElement('span');
-      labelWrap.className = 'rd-context-item-label';
-      if (icon) {
-        const cleanup = renderIconIntoDom(
-          labelWrap,
-          icon,
-          'rd-context-svg-icon',
-          this.#customIconBridge
-        );
-        if (cleanup) this.#iconCleanups.push(cleanup);
-      }
-      const textNode = document.createElement('span');
-      textNode.textContent = label;
-      labelWrap.appendChild(textNode);
-      btn.appendChild(labelWrap);
-
-      if (shortcut) {
-        const kbd = document.createElement('span');
-        kbd.className = 'rd-kbd';
-        kbd.textContent = shortcut;
-        btn.appendChild(kbd);
-      }
-
-      btn.addEventListener('click', () => {
-        onClick();
-      });
-
-      this.#menuEl.appendChild(btn);
+      this.#appendMenuItem(this.#menuEl, items[i], i, false);
     }
 
     const actualW = this.#menuEl.offsetWidth || 256;
@@ -559,6 +663,174 @@ export class TabContextMenuDom {
     const pos = clampContextMenuPosition(x, y, actualW, actualH);
     this.#menuEl.style.left = `${pos.x}px`;
     this.#menuEl.style.top = `${pos.y}px`;
+  }
+
+  #appendMenuItem(
+    container: HTMLElement,
+    item: ContextMenuActionItem,
+    index: number,
+    isSubmenuItem: boolean
+  ): void {
+    const {
+      dividerBefore,
+      danger,
+      disabled,
+      checked,
+      icon,
+      label,
+      shortcut,
+      children,
+      onClick,
+    } = item;
+    if (dividerBefore && index > 0) {
+      const div = document.createElement('div');
+      div.className = 'rd-context-divider';
+      container.appendChild(div);
+    }
+
+    const hasSubmenu = Boolean(children && children.length > 0);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.setAttribute('role', checked !== undefined ? 'menuitemcheckbox' : 'menuitem');
+    if (checked !== undefined) {
+      btn.setAttribute('aria-checked', String(checked));
+    }
+    if (hasSubmenu) {
+      btn.setAttribute('aria-haspopup', 'menu');
+      btn.setAttribute('aria-expanded', 'false');
+    }
+    btn.className = `rd-context-item${danger ? ' danger' : ''}`;
+    if (disabled) {
+      btn.disabled = true;
+    }
+
+    const labelWrap = document.createElement('span');
+    labelWrap.className = 'rd-context-item-label';
+    if (icon) {
+      const cleanup = renderIconIntoDom(
+        labelWrap,
+        icon,
+        'rd-context-svg-icon',
+        this.#customIconBridge
+      );
+      if (cleanup) this.#iconCleanups.push(cleanup);
+    }
+    const textNode = document.createElement('span');
+    textNode.textContent = label;
+    labelWrap.appendChild(textNode);
+    btn.appendChild(labelWrap);
+
+    if (hasSubmenu) {
+      const chev = createSvgIconElement(
+        'ChevronRight',
+        'rd-context-submenu-arrow'
+      );
+      if (chev) btn.appendChild(chev);
+    } else if (checked) {
+      const chk = createSvgIconElement('Check', 'rd-context-check-icon');
+      if (chk) btn.appendChild(chk);
+    } else if (shortcut) {
+      const kbd = document.createElement('span');
+      kbd.className = 'rd-kbd';
+      kbd.textContent = shortcut;
+      btn.appendChild(kbd);
+    }
+
+    if (hasSubmenu && children) {
+      const openSub = () => this.#openSubmenu(btn, children);
+      btn.addEventListener('mouseenter', openSub);
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openSub();
+      });
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openSub();
+        }
+      });
+    } else {
+      if (!isSubmenuItem) {
+        btn.addEventListener('mouseenter', () => this.#closeSubmenu());
+      }
+      btn.addEventListener('click', () => {
+        onClick?.();
+      });
+    }
+
+    container.appendChild(btn);
+  }
+
+  #openSubmenu(
+    triggerBtn: HTMLButtonElement,
+    children: ContextMenuActionItem[]
+  ): void {
+    if (this.#activeSubmenuTriggerEl === triggerBtn && this.#submenuEl) {
+      return;
+    }
+    this.#closeSubmenu();
+
+    const sub = document.createElement('div');
+    sub.className = 'rd-context-submenu';
+    sub.setAttribute('role', 'menu');
+    sub.addEventListener('pointerdown', (e) => e.stopPropagation());
+    sub.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        this.#closeSubmenu();
+        triggerBtn.focus();
+      }
+    });
+
+    for (let i = 0; i < children.length; i++) {
+      this.#appendMenuItem(sub, children[i], i, true);
+    }
+
+    this.#rootEl.appendChild(sub);
+    this.#submenuEl = sub;
+    this.#activeSubmenuTriggerEl = triggerBtn;
+    triggerBtn.classList.add('rd-context-item--submenu-open');
+    triggerBtn.setAttribute('aria-expanded', 'true');
+
+    const triggerRect = triggerBtn.getBoundingClientRect();
+    const menuRect = this.#menuEl?.getBoundingClientRect() ?? triggerRect;
+    const subW = sub.offsetWidth || 200;
+    const subH = sub.offsetHeight || 220;
+    const vw =
+      typeof window !== 'undefined' && window.innerWidth > 0
+        ? window.innerWidth
+        : 1280;
+    const vh =
+      typeof window !== 'undefined' && window.innerHeight > 0
+        ? window.innerHeight
+        : 800;
+    const margin = 8;
+
+    // Open to the right by default; flip to the left if overflowing the right viewport edge
+    let left = menuRect.right + 4;
+    if (left + subW + margin > vw) {
+      left = Math.max(margin, menuRect.left - subW - 4);
+    }
+    const top = Math.max(
+      margin,
+      Math.min(triggerRect.top - 6, vh - subH - margin)
+    );
+    sub.style.left = `${left}px`;
+    sub.style.top = `${top}px`;
+  }
+
+  #closeSubmenu(): void {
+    if (this.#activeSubmenuTriggerEl) {
+      this.#activeSubmenuTriggerEl.classList.remove(
+        'rd-context-item--submenu-open'
+      );
+      this.#activeSubmenuTriggerEl.setAttribute('aria-expanded', 'false');
+      this.#activeSubmenuTriggerEl = null;
+    }
+    if (this.#submenuEl) {
+      this.#submenuEl.remove();
+      this.#submenuEl = null;
+    }
   }
 
   #clearIconCleanups(): void {
@@ -570,6 +842,7 @@ export class TabContextMenuDom {
 
   public destroy(): void {
     this.#clearIconCleanups();
+    this.#closeSubmenu();
     if (typeof window !== 'undefined') {
       window.removeEventListener('keydown', this.#boundOnKeyDown);
     }
