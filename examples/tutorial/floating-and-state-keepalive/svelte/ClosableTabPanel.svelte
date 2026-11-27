@@ -16,6 +16,10 @@
       Default <code>closable: true</code> — shows tab &amp; window close (×) buttons when floated
     </li>
     <li>
+      <code>isFloating</code>: <strong>{Boolean(isFloating)}</strong> ·
+      <code>isPopout</code>: <strong>{Boolean(isPopout)}</strong>
+    </li>
+    <li>
       Hold <code>Alt + Drag</code> on any tab or click below to float
     </li>
   </ul>
