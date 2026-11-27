@@ -12,7 +12,7 @@ export default function GroupActionsTabPanel({
   const isPerView = viewId === 'per-view-actions-tab';
 
   return (
-    <div style={{ padding: 18, fontSize: 13, lineHeight: 1.65 }}>
+    <div style={{ padding: 18, lineHeight: 1.65 }}>
       <h3 style={{ margin: '0 0 8px' }}>{viewSchema?.title || viewId}</h3>
       <p style={{ margin: '0 0 10px', opacity: 0.85 }}>
         {isPerView ? (

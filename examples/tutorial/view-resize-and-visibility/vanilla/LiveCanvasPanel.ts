@@ -11,7 +11,7 @@ const LiveCanvasPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   container.innerHTML = `
     <div style="padding: 20px">
       <h3 style="margin-top: 0">Live HiDPI Canvas — <span data-state></span></h3>
-      <p style="font-size: 13px; opacity: 0.85; margin: 0 0 12px">
+      <p style="opacity: 0.85; margin: 0 0 12px">
         Viewport: <strong data-vp></strong> ·
         Canvas: <strong data-cs></strong> ·
         Frames: <strong data-frames>0</strong>

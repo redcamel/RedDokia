@@ -14,7 +14,7 @@ export default function ResizeLogPanel({
   return (
     <div style={{ padding: 20 }}>
       <h3>Geometry Monitor</h3>
-      <p style={{ fontSize: 13, opacity: 0.85 }}>
+      <p style={{ opacity: 0.85 }}>
         Drag the divider between groups to inspect real-time{' '}
         <code>width</code> / <code>height</code> updates and{' '}
         <code>onViewResize</code> callbacks.

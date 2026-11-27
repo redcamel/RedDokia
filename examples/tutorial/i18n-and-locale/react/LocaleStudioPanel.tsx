@@ -12,7 +12,7 @@ export default function LocaleStudioPanel({
   return (
     <div style={{ padding: 20 }}>
       <h3>Runtime Locale &amp; String Overrides</h3>
-      <p style={{ fontSize: 13, opacity: 0.85 }}>
+      <p style={{ opacity: 0.85 }}>
         Active locale: <code>{activeLocale}</code>
       </p>
       <div style={{ display: 'flex', gap: 8, marginBottom: 14 }}>

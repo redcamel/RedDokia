@@ -11,7 +11,7 @@
 
 <div style="padding: 20px">
   <h3>Geometry Monitor</h3>
-  <p style="font-size: 13px; opacity: 0.85">
+  <p style="opacity: 0.85">
     Drag the divider between groups to inspect real-time
     <code>width</code> / <code>height</code> updates and
     <code>onViewResize</code> callbacks.

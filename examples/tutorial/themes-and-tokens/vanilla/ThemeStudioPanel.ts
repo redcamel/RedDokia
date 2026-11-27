@@ -16,7 +16,7 @@ const ThemeStudioPanel: RedDokiaViewMountHandler = (
   container.innerHTML = `
     <div style="padding: 20px">
       <h3>Built-in Theme &amp; Brand Tokens</h3>
-      <p style="font-size: 13px; opacity: 0.85">Active theme: <code data-theme></code></p>
+      <p style="opacity: 0.85">Active theme: <code data-theme></code></p>
       <div style="display: flex; gap: 8px; margin-bottom: 14px">
         <button type="button" data-dark>Dark Theme</button>
         <button type="button" data-light>Light Theme</button>

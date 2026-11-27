@@ -10,7 +10,6 @@ export default function GroupActionsTabPanel(
 ) {
   const wrap = document.createElement('div');
   wrap.style.padding = '18px';
-  wrap.style.fontSize = '13px';
   wrap.style.lineHeight = '1.65';
 
   const titleEl = document.createElement('h3');

@@ -13,7 +13,7 @@ export default function ThemeStudioPanel({
   return (
     <div style={{ padding: 20 }}>
       <h3>Built-in Theme &amp; Brand Tokens</h3>
-      <p style={{ fontSize: 13, opacity: 0.85 }}>
+      <p style={{ opacity: 0.85 }}>
         Active theme: <code>{activeTheme}</code>
       </p>
       <div style={{ display: 'flex', gap: 8, marginBottom: 14 }}>

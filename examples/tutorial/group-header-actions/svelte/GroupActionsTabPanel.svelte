@@ -9,7 +9,7 @@
   const isPerView = $derived(viewId === 'per-view-actions-tab');
 </script>
 
-<div style="padding: 18px; font-size: 13px; line-height: 1.65">
+<div style="padding: 18px; line-height: 1.65">
   <h3 style="margin: 0 0 8px">{viewSchema?.title || viewId}</h3>
   {#if isPerView}
     <p style="margin: 0 0 10px; opacity: 0.85">

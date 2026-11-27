@@ -10,7 +10,7 @@
 
 <div style="padding: 20px">
   <h3>Runtime Locale &amp; String Overrides</h3>
-  <p style="font-size: 13px; opacity: 0.85">
+  <p style="opacity: 0.85">
     Active locale: <code>{controller.getLocale()}</code>
   </p>
   <div style="display: flex; gap: 8px; margin-bottom: 14px">

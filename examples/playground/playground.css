@@ -1497,12 +1497,12 @@ button:disabled,
  * Tutorial Panel Semantic Visual Polish (SPEC_187)
  * Scoped strictly to playground view hosts & empty contents so core chrome
  * (.rd-group-header, .rd-tab, .rd-context-menu, etc.) stays untouched.
- * Uses only RedDokia --rd-* tokens so Dark/Light & customTheme adapt live.
+ * Uses only RedDokia --rd-* tokens so Dark/Light & themeTokens adapt live.
  * ========================================================================== */
 .pg-stage .rd-view-host,
 .pg-stage .rd-empty-contents {
   font-family: var(--pg-font-sans);
-  font-size: 13px;
+  font-size: var(--rd-font-size-content, 14px);
   line-height: 1.65;
   color: var(--rd-text-main);
 }
@@ -1510,7 +1510,7 @@ button:disabled,
 .pg-stage .rd-view-host h3,
 .pg-stage .rd-empty-contents h3 {
   margin: 0 0 10px;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 650;
   letter-spacing: -0.015em;
   line-height: 1.35;
@@ -1520,7 +1520,7 @@ button:disabled,
 .pg-stage .rd-view-host h4,
 .pg-stage .rd-empty-contents h4 {
   margin: 0 0 8px;
-  font-size: 13.5px;
+  font-size: 14.5px;
   font-weight: 600;
   color: var(--rd-text-main);
 }
@@ -1528,7 +1528,7 @@ button:disabled,
 .pg-stage .rd-view-host p,
 .pg-stage .rd-empty-contents p {
   margin: 0 0 12px;
-  font-size: 13px;
+  font-size: var(--rd-font-size-content, 14px);
   line-height: 1.65;
   color: var(--rd-text-muted);
 }
@@ -1544,8 +1544,8 @@ button:disabled,
 
 .pg-stage .rd-view-host li,
 .pg-stage .rd-empty-contents li {
-  font-size: 13px;
-  line-height: 1.6;
+  font-size: var(--rd-font-size-content, 14px);
+  line-height: 1.65;
   color: var(--rd-text-muted);
 }
 
@@ -1563,7 +1563,7 @@ button:disabled,
 .pg-stage .rd-view-host code,
 .pg-stage .rd-empty-contents code {
   font-family: var(--pg-font-mono);
-  font-size: 11.75px;
+  font-size: 12.5px;
   font-weight: 500;
   padding: 1.5px 5.5px;
   border-radius: 4px;
@@ -1582,7 +1582,7 @@ button:disabled,
   background-color: var(--rd-shell-bg);
   color: var(--rd-text-main);
   font-family: var(--pg-font-mono);
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.55;
   overflow-x: auto;
   max-width: 100%;
@@ -1610,7 +1610,7 @@ button:disabled,
   background-color: color-mix(in srgb, var(--rd-text-main) 11%, var(--rd-group-header-bg));
   color: var(--rd-text-main);
   font-family: var(--pg-font-sans);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   line-height: 1.25;
   cursor: pointer;

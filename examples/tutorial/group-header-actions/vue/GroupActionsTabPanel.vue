@@ -10,7 +10,7 @@ const isPerView = props.viewId === 'per-view-actions-tab';
 </script>
 
 <template>
-  <div style="padding: 18px; font-size: 13px; line-height: 1.65">
+  <div style="padding: 18px; line-height: 1.65">
     <h3 style="margin: 0 0 8px">{{ props.viewSchema?.title || props.viewId }}</h3>
     <p v-if="isPerView" style="margin: 0 0 10px; opacity: 0.85">
       This tab declares its own <code>viewSchema.groupActions</code>. When

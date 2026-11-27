@@ -97,7 +97,7 @@ onUnmounted(() => cancelAnimationFrame(rafId));
         {{ isRunning ? 'RUNNING' : 'PAUSED' }}
       </span>
     </h3>
-    <p style="font-size: 13px; opacity: 0.85; margin: 0 0 12px">
+    <p style="opacity: 0.85; margin: 0 0 12px">
       Viewport: <strong>{{ Math.round(width) }} × {{ Math.round(height) }}px</strong> ·
       Canvas: <strong>{{ canvasWidth }} × {{ canvasHeight }}px</strong> ·
       Frames: <strong>{{ frames }}</strong>

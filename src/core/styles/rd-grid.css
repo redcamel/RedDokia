@@ -566,6 +566,8 @@ body[data-reddokia-dragging='true'] canvas {
   flex-direction: column;
   overflow: auto;
   box-sizing: border-box;
+  font-size: var(--rd-font-size-content);
+  line-height: 1.6;
   user-select: text;
   -webkit-user-select: text;
   scrollbar-width: thin;
