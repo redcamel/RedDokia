@@ -16,6 +16,10 @@ export default function EdgeBarFloatPanel({
       <h3>3. EdgeBar Panel</h3>
       <ul>
         <li>Floats with a flat tool-window header and no close (×) button</li>
+        <li>
+          <code>isFloating</code>: <strong>{String(Boolean(isFloating))}</strong> ·{' '}
+          <code>isPopout</code>: <strong>{String(Boolean(isPopout))}</strong>
+        </li>
         <li>Cannot be dropped into main content panels — returns to its EdgeBar</li>
       </ul>
       {!isPopout &&

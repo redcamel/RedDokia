@@ -15,6 +15,10 @@ defineProps<RedDokiaViewRenderProps>();
       <li>
         <code>closable: false</code> — close (×) button stays hidden even when floated
       </li>
+      <li>
+        <code>isFloating</code>: <strong>{{ Boolean(isFloating) }}</strong> ·
+        <code>isPopout</code>: <strong>{{ Boolean(isPopout) }}</strong>
+      </li>
       <li>Drag the tab back into the grid or click Re-Dock below</li>
     </ul>
     <template v-if="!isPopout">

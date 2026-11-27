@@ -18,6 +18,10 @@ export default function NonClosableTabPanel({
         <li>
           <code>closable: false</code> — close (×) button stays hidden even when floated
         </li>
+        <li>
+          <code>isFloating</code>: <strong>{String(Boolean(isFloating))}</strong> ·{' '}
+          <code>isPopout</code>: <strong>{String(Boolean(isPopout))}</strong>
+        </li>
         <li>Drag the tab back into the grid or click Re-Dock below</li>
       </ul>
       {!isPopout &&

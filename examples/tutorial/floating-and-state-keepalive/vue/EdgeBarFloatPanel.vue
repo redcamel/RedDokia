@@ -13,6 +13,10 @@ defineProps<RedDokiaViewRenderProps>();
     <h3>3. EdgeBar Panel</h3>
     <ul>
       <li>Floats with a flat tool-window header and no close (×) button</li>
+      <li>
+        <code>isFloating</code>: <strong>{{ Boolean(isFloating) }}</strong> ·
+        <code>isPopout</code>: <strong>{{ Boolean(isPopout) }}</strong>
+      </li>
       <li>Cannot be dropped into main content panels — returns to its EdgeBar</li>
     </ul>
     <template v-if="!isPopout">
