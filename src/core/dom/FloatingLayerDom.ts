@@ -268,8 +268,10 @@ export class FloatingLayerDom {
       tabDiv.id = `rd-tab-${winId}-${vid}`;
       tabDiv.tabIndex = isTabActive ? 0 : -1;
       tabDiv.setAttribute('data-tab-view-id', vid);
+      const isEdgeSingle = isEdgeOrigin && views.length === 1;
       tabDiv.className = [
         'rd-tab',
+        isEdgeSingle ? 'edgebar-single' : '',
         isTabActive ? 'active' : '',
         pinned ? 'pinned' : '',
       ]
@@ -297,11 +299,22 @@ export class FloatingLayerDom {
         if ((e.target as HTMLElement).closest('.rd-tab__btn')) {
           return;
         }
+        if (isEdgeSingle) {
+          if (!isTabActive || !isFocused) {
+            activateFloatingTab();
+          }
+          return;
+        }
         e.stopPropagation();
         if (!isTabActive || !isFocused) {
           activateFloatingTab();
         }
-        this.#dragManager.startDockDragSession(e, 'tab', vid, winId);
+        this.#dragManager.startDockDragSession(
+          e,
+          isEdgeOrigin ? 'edge-item' : 'tab',
+          vid,
+          winId
+        );
       };
 
       tabDiv.onauxclick = (e) => {

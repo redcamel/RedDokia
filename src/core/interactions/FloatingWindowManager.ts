@@ -226,7 +226,7 @@ export class FloatingWindowManager {
   ): void {
     if (e.button !== 0) return;
     const target = e.target as HTMLElement | null;
-    if (target?.closest('button, input, .rd-tab')) return;
+    if (target?.closest('button, input, .rd-tab:not(.edgebar-single)')) return;
 
     e.preventDefault();
     const { id, left, top } = win;

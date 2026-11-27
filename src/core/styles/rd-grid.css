@@ -393,18 +393,21 @@ body[data-reddokia-dragging='true'] canvas {
   height: 0 !important;
 }
 
-/* JetBrains-Style Tool Window Header for EdgeBar Groups */
-.rd-group.edgebar-group .rd-group-header {
+/* JetBrains-Style Tool Window Header for EdgeBar Groups & EdgeBar-Origin Floating Windows */
+.rd-group.edgebar-group .rd-group-header,
+.rd-floating-window--edge .rd-floating-header {
   padding: 0 10px;
 }
 
-.rd-group.edgebar-group .rd-tab-list {
+.rd-group.edgebar-group .rd-tab-list,
+.rd-floating-window--edge .rd-tab-list {
   align-items: center !important;
   padding-top: 0;
   gap: 4px;
 }
 
-.rd-group.edgebar-group .rd-tab.edgebar-single {
+.rd-group.edgebar-group .rd-tab.edgebar-single,
+.rd-floating-window--edge .rd-tab.edgebar-single {
   flex: 1 1 0%;
   min-width: 0;
   height: 100%;
@@ -420,8 +423,14 @@ body[data-reddokia-dragging='true'] canvas {
   cursor: default;
 }
 
+.rd-floating-window--edge .rd-tab.edgebar-single {
+  cursor: move;
+}
+
 .rd-group.edgebar-group .rd-tab.edgebar-single .rd-tab__icon,
-.rd-group.edgebar-group .rd-tab.edgebar-single .rd-view-svg-icon {
+.rd-group.edgebar-group .rd-tab.edgebar-single .rd-view-svg-icon,
+.rd-floating-window--edge .rd-tab.edgebar-single .rd-tab__icon,
+.rd-floating-window--edge .rd-tab.edgebar-single .rd-view-svg-icon {
   opacity: 1;
   color: var(--rd-accent);
 }
@@ -598,20 +607,11 @@ body[data-reddokia-dragging='true'] canvas {
 }
 
 .rd-floating-window--edge {
-  border-color: color-mix(in srgb, var(--rd-accent) 48%, var(--rd-border));
-  border-top: 2px solid var(--rd-accent);
+  border-color: color-mix(in srgb, var(--rd-accent) 42%, var(--rd-border));
 }
 
 .rd-floating-window--edge.focused {
-  border-color: var(--rd-accent);
-}
-
-.rd-floating-window--edge .rd-floating-header {
-  background-color: color-mix(
-    in srgb,
-    var(--rd-accent) 7%,
-    var(--rd-edgebar-bg, var(--rd-group-header-bg))
-  );
+  border-color: color-mix(in srgb, var(--rd-accent) 72%, var(--rd-border));
 }
 
 .rd-floating-window--edge.focused .rd-floating__se-corner {
