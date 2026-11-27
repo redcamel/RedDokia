@@ -123,7 +123,7 @@ export class PopoutWindowDom {
           .querySelectorAll('[data-rd-synced-style]')
           .forEach((n) => n.remove());
         const headNodes = document.head.querySelectorAll(
-          'style, link[rel="stylesheet"]'
+          'style, link[rel="stylesheet"], link[rel*="icon"]'
         );
         headNodes.forEach((node) => {
           if (node.id === REDDOKIA_STYLE_ELEMENT_ID) return;
@@ -281,10 +281,27 @@ export class PopoutWindowDom {
         .filter(Boolean)
         .join(' ');
 
-      const iconName =
-        typeof spec?.icon === 'string' && spec.icon ? spec.icon : 'AppWindow';
-      const svg = createSvgIconElement(iconName, 'rd-tab__icon', doc);
-      if (svg) tabDiv.appendChild(svg);
+      const rawIcon = spec?.icon;
+      if (
+        typeof rawIcon === 'string' &&
+        /^(https?:\/\/|\/|\.\/|\.\.\/|data:)/i.test(rawIcon)
+      ) {
+        const img = doc.createElement('img');
+        try {
+          img.src = new URL(rawIcon, window.location.href).href;
+        } catch {
+          img.src = rawIcon;
+        }
+        img.alt = '';
+        img.className = 'rd-tab__icon rd-icon-img';
+        img.draggable = false;
+        tabDiv.appendChild(img);
+      } else {
+        const iconName =
+          typeof rawIcon === 'string' && rawIcon ? rawIcon : 'AppWindow';
+        const svg = createSvgIconElement(iconName, 'rd-tab__icon', doc);
+        if (svg) tabDiv.appendChild(svg);
+      }
 
       const titleSpan = doc.createElement('span');
       titleSpan.className = 'rd-tab__title';
@@ -298,23 +315,36 @@ export class PopoutWindowDom {
         tabDiv.appendChild(badgeSpan);
       }
 
-      if (spec?.dirty) {
-        const dirtyDot = doc.createElement('span');
-        dirtyDot.className = 'rd-tab__dirty-dot';
-        dirtyDot.title = localeStrings.dirtyTooltip;
-        tabDiv.appendChild(dirtyDot);
-      }
-
-      if (spec?.pinned) {
-        const pinSvg = createSvgIconElement('Pin', 'rd-tab-pin-svg', doc);
-        if (pinSvg) tabDiv.appendChild(pinSvg);
-      }
-
       const isClosable =
         !spec?.pinned &&
         (isEdgeOrigin ? spec?.closable === true : spec?.closable !== false);
 
-      if (isClosable) {
+      if (spec?.pinned) {
+        const pinSvg = createSvgIconElement('Pin', 'rd-tab-pin-svg', doc);
+        if (pinSvg) tabDiv.appendChild(pinSvg);
+      } else if (spec?.dirty) {
+        if (isClosable) {
+          const dirtyBtn = doc.createElement('button');
+          dirtyBtn.type = 'button';
+          dirtyBtn.className = 'rd-tab__btn rd-tab__btn--dirty';
+          dirtyBtn.title = localeStrings.dirtyClosableTooltip;
+          const dot = doc.createElement('span');
+          dot.className = 'rd-tab__dirty-dot';
+          dirtyBtn.appendChild(dot);
+          const xSvg = createSvgIconElement('X', 'rd-tab__dirty-close-icon', doc);
+          if (xSvg) dirtyBtn.appendChild(xSvg);
+          dirtyBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.#store.requestCloseView(vid);
+          });
+          tabDiv.appendChild(dirtyBtn);
+        } else {
+          const dirtyDot = doc.createElement('span');
+          dirtyDot.className = 'rd-tab__dirty-dot';
+          dirtyDot.title = localeStrings.dirtyTooltip;
+          tabDiv.appendChild(dirtyDot);
+        }
+      } else if (isClosable) {
         const closeTabBtn = doc.createElement('button');
         closeTabBtn.type = 'button';
         closeTabBtn.className = 'rd-tab__btn rd-tab__btn--close';
