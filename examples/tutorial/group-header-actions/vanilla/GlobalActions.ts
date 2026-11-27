@@ -1,4 +1,4 @@
-import type { RedDokiaGlobalActionsRenderProps } from 'reddokia';
+import type { RedDokiaGroupActionsRenderProps } from 'reddokia';
 
 let nextNoteIndex = 1;
 
@@ -8,7 +8,7 @@ let nextNoteIndex = 1;
  */
 export default function GlobalActions(
   container: HTMLElement,
-  initialProps: RedDokiaGlobalActionsRenderProps
+  initialProps: RedDokiaGroupActionsRenderProps
 ) {
   let current = initialProps;
 
@@ -43,7 +43,7 @@ export default function GlobalActions(
   container.appendChild(splitBtn);
 
   return {
-    update: (next: RedDokiaGlobalActionsRenderProps) => {
+    update: (next: RedDokiaGroupActionsRenderProps) => {
       current = next;
     },
   };
