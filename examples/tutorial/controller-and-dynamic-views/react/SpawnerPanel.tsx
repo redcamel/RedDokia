@@ -2,8 +2,8 @@ import { useState } from 'react';
 import type { RedDokiaViewRenderProps } from 'reddokia';
 
 /**
- * [EN] Spawner sidebar panel demonstrating fixed-ID open/focus and parameterized dynamic tabs via `controller.openView()`.
- * [KO] 고정 ID 탭 재포커스/열기와 파라미터화된 동적 탭 생성(`controller.openView()`)을 시연하는 스포너 패널입니다.
+ * [EN] Spawner sidebar comparing fixed-ID focus (`entity-dragon`) vs. unique dynamic tab cloning (`openView` + `templateId`).
+ * [KO] 고정 ID 재포커스(`entity-dragon`)와 고유 ID 동적 탭 복제(`openView` + `templateId`)를 비교하는 스포너 패널입니다.
  */
 export default function SpawnerPanel({
   controller,
@@ -12,6 +12,8 @@ export default function SpawnerPanel({
   const [nextEntityIndex, setNextEntityIndex] = useState(2);
   const runtimeCount = Object.keys(layoutState.runtimeViews ?? {}).length;
 
+  // [EN] Same `viewId` focuses the existing tab instead of duplicating it
+  // [KO] 동일한 `viewId`를 전달하면 중복 생성 대신 기존 탭으로 포커스합니다.
   const openOrFocusDragon = () => {
     controller.openView('entity-dragon', {
       templateId: 'entity-template',
@@ -22,6 +24,8 @@ export default function SpawnerPanel({
     });
   };
 
+  // [EN] Unique `viewId` clones `entity-template` with fresh `params`
+  // [KO] 고유한 `viewId`로 `entity-template`을 매번 새 `params`와 함께 복제합니다.
   const spawnCustomEntity = () => {
     const entityIndex = nextEntityIndex;
     setNextEntityIndex(entityIndex + 1);
@@ -42,34 +46,20 @@ export default function SpawnerPanel({
       <ul>
         <li>
           Fixed ID: click <code>Dragon Boss</code> again to focus the existing tab
-          instead of duplicating it
         </li>
         <li>
-          Dynamic clone: spawn unique views from <code>entity-template</code> with
-          custom <code>params</code>
+          Dynamic clone: spawn unique views from <code>entity-template</code> with custom <code>params</code>
         </li>
         <li>
           Active runtime views: <strong>{runtimeCount}</strong>
         </li>
       </ul>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <button
-          type="button"
-          onClick={() => controller.openView('entity-template', { targetGroupId: 'contents' })}
-        >
-          Open / Focus PlayerRig
-        </button>
         <button type="button" onClick={openOrFocusDragon}>
           Open / Focus Dragon Boss
         </button>
         <button type="button" onClick={spawnCustomEntity}>
           + Spawn Entity Tab
-        </button>
-        <button
-          type="button"
-          onClick={() => controller.toggleMaximizeGroup('contents')}
-        >
-          Maximize Contents
         </button>
       </div>
     </div>

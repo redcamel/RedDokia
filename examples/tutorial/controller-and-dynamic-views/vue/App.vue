@@ -1,22 +1,24 @@
 <script setup lang="ts">
 /**
- * [EN] Combines an external `<header>` toolbar (`ref`) with runtime parameterized tab spawning (`openView` + `templateId`) in Vue 3.
- * [KO] Vue 3에서 외부 `<header>` 툴바(`ref`) 제어와 런타임 동적 파라미터 탭 생성(`openView` + `templateId`)을 함께 시연합니다.
+ * [EN] Controls RedDokia from an external `<header>` toolbar (`ref`) and spawns parameterized dynamic tabs (`openView` + `templateId`) in Vue 3.
+ * [KO] Vue 3에서 외부 `<header>` 툴바(`ref`)로 RedDokia를 제어하고 런타임 동적 파라미터 탭(`openView` + `templateId`)을 생성합니다.
  */
 import { ref } from 'vue';
 import { RedDokia, type RedDokiaVueExpose } from 'reddokia/vue';
-import { focusLayoutSchema, layoutSchema } from '../layoutSchema';
+import { layoutSchema } from '../layoutSchema';
 import { viewsSchema } from './viewsSchema';
 
 const dockRef = ref<RedDokiaVueExpose | null>(null);
 const nextTabIndex = ref(2);
 
+// [EN] Spawn a new tab from outside RedDokia using the shared `entity-template`
+// [KO] RedDokia 바깥 툴바에서 공용 `entity-template`으로 새 파라미터 탭을 생성합니다.
 function spawnFromToolbar() {
   const tabIndex = nextTabIndex.value++;
   dockRef.value?.openView(`entity-ext-${tabIndex}`, {
     templateId: 'entity-template',
     targetGroupId: 'contents',
-    title: `Entity Detail #${tabIndex} (Toolbar)`,
+    title: `Entity Detail #${tabIndex}`,
     params: { entityName: `TurretUnit_${tabIndex}`, hp: 100 + tabIndex * 50 },
   });
 }
@@ -35,20 +37,11 @@ function spawnFromToolbar() {
         background: var(--rd-group-header-bg);
       "
     >
-      <button type="button" @click="dockRef?.splitGroup(undefined, 'horizontal')">
-        Split Right
-      </button>
-      <button type="button" @click="dockRef?.toggleMaximizeGroup()">
-        Zen Maximize
-      </button>
       <button type="button" @click="spawnFromToolbar">
-        + Spawn Tab from Toolbar
+        + Spawn Tab
       </button>
       <button type="button" @click="dockRef?.toggleEdgeBar('left')">
-        Toggle Left
-      </button>
-      <button type="button" @click="dockRef?.setLayout(focusLayoutSchema)">
-        Focus Layout
+        Toggle Sidebar
       </button>
       <button type="button" @click="dockRef?.resetLayout()">
         Reset

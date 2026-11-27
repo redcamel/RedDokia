@@ -1,11 +1,10 @@
 import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
 import EntityDetailPanel from './EntityDetailPanel.svelte';
-import InspectorPanel from './InspectorPanel.svelte';
 import SpawnerPanel from './SpawnerPanel.svelte';
 
 /**
- * [EN] View registry with the spawner sidebar, parameterized `entity-template` view, and inspector panel in Svelte 5.
- * [KO] Svelte 5 환경에서 스포너 사이드바, `entity-template` 복제 원본 뷰, 인스펙터 패널을 매핑하는 뷰 레지스트리입니다.
+ * [EN] View registry mapping the spawner sidebar and parameterized `entity-template` view in Svelte 5.
+ * [KO] Svelte 5 환경에서 스포너 사이드바와 `entity-template` 복제 원본 뷰를 매핑하는 뷰 레지스트리입니다.
  */
 export const viewsSchema: RedDokiaViewSchema[] = [
   {
@@ -27,11 +26,5 @@ export const viewsSchema: RedDokiaViewSchema[] = [
       hp: 100,
     },
     component: EntityDetailPanel,
-  },
-  {
-    id: 'inspector',
-    title: 'Inspector',
-    icon: RedDokiaIcons.Sliders,
-    component: InspectorPanel,
   },
 ];

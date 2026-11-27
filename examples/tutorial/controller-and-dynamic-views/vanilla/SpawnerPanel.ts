@@ -4,8 +4,8 @@ import type {
 } from 'reddokia';
 
 /**
- * [EN] Pure DOM spawner panel demonstrating fixed-ID open/focus and parameterized dynamic tabs via `controller.openView()`.
- * [KO] 고정 ID 탭 재포커스/열기와 파라미터화된 동적 탭 생성(`controller.openView()`)을 시연하는 순수 DOM 스포너 패널입니다.
+ * [EN] Pure DOM spawner sidebar comparing fixed-ID focus (`entity-dragon`) vs. unique dynamic tab cloning (`openView` + `templateId`).
+ * [KO] 고정 ID 재포커스(`entity-dragon`)와 고유 ID 동적 탭 복제(`openView` + `templateId`)를 비교하는 순수 DOM 스포너 패널입니다.
  */
 const SpawnerPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   let currentProps = initialProps;
@@ -15,39 +15,30 @@ const SpawnerPanel: RedDokiaViewMountHandler = (container, initialProps) => {
     <div style="padding: 20px">
       <h3>Spawner</h3>
       <ul>
-        <li>Fixed ID: click <code>Dragon Boss</code> again to focus the existing tab instead of duplicating it</li>
+        <li>Fixed ID: click <code>Dragon Boss</code> again to focus the existing tab</li>
         <li>Dynamic clone: spawn unique views from <code>entity-template</code> with custom <code>params</code></li>
         <li>Active runtime views: <strong data-count>0</strong></li>
       </ul>
       <div style="display: flex; gap: 8px; flex-wrap: wrap">
-        <button type="button" data-player>Open / Focus PlayerRig</button>
         <button type="button" data-dragon>Open / Focus Dragon Boss</button>
-        <button type="button" data-spawn></button>
-        <button type="button" data-max-center>Maximize Contents</button>
+        <button type="button" data-spawn>+ Spawn Entity Tab</button>
       </div>
     </div>
   `;
 
-  const playerBtn = container.querySelector<HTMLButtonElement>('[data-player]')!;
   const dragonBtn = container.querySelector<HTMLButtonElement>('[data-dragon]')!;
   const spawnBtn = container.querySelector<HTMLButtonElement>('[data-spawn]')!;
-  const maxCenterBtn = container.querySelector<HTMLButtonElement>('[data-max-center]')!;
   const countEl = container.querySelector<HTMLElement>('[data-count]')!;
 
   const syncDom = (props: RedDokiaViewRenderProps) => {
     currentProps = props;
-    spawnBtn.textContent = `+ Spawn Entity Detail #${nextEntityIndex}`;
     countEl.textContent = String(Object.keys(props.layoutState.runtimeViews ?? {}).length);
   };
 
   syncDom(initialProps);
 
-  playerBtn.addEventListener('click', () => {
-    currentProps.controller.openView('entity-template', {
-      targetGroupId: 'contents',
-    });
-  });
-
+  // [EN] Same `viewId` focuses the existing tab instead of duplicating it
+  // [KO] 동일한 `viewId`를 전달하면 중복 생성 대신 기존 탭으로 포커스합니다.
   dragonBtn.addEventListener('click', () => {
     currentProps.controller.openView('entity-dragon', {
       templateId: 'entity-template',
@@ -58,6 +49,8 @@ const SpawnerPanel: RedDokiaViewMountHandler = (container, initialProps) => {
     });
   });
 
+  // [EN] Unique `viewId` clones `entity-template` with fresh `params`
+  // [KO] 고유한 `viewId`로 `entity-template`을 매번 새 `params`와 함께 복제합니다.
   spawnBtn.addEventListener('click', () => {
     const entityIndex = nextEntityIndex++;
     currentProps.controller.openView(`entity-custom-${entityIndex}`, {
@@ -70,10 +63,6 @@ const SpawnerPanel: RedDokiaViewMountHandler = (container, initialProps) => {
       },
     });
     syncDom(currentProps);
-  });
-
-  maxCenterBtn.addEventListener('click', () => {
-    currentProps.controller.toggleMaximizeGroup('contents');
   });
 
   return {

@@ -1,5 +1,5 @@
 import { RedDokia } from 'reddokia';
-import { focusLayoutSchema, layoutSchema } from '../layoutSchema';
+import { layoutSchema } from '../layoutSchema';
 import { viewsSchema } from './viewsSchema';
 
 const container = document.getElementById('app')!;
@@ -16,15 +16,13 @@ dockHost.style.cssText = 'flex:1;min-height:0;';
 container.append(toolbar, dockHost);
 
 /**
- * [EN] Controls splitting, Zen maximize, layout presets (`setLayout`), and parameterized dynamic tabs (`openView`) directly on the `dock` controller instance.
- * [KO] 반환된 `dock` 인스턴스에서 분할, Zen 최대화, 레이아웃 전환(`setLayout`), 동적 파라미터 탭 생성(`openView`)을 직접 처리합니다.
+ * [EN] Controls RedDokia from an external `<header>` toolbar and spawns parameterized dynamic tabs (`openView` + `templateId`).
+ * [KO] 외부 `<header>` 툴바에서 `dock` 컨트롤러를 제어하고 런타임 동적 파라미터 탭(`openView` + `templateId`)을 생성합니다.
  */
 export const dock = new RedDokia(dockHost, {
   views: viewsSchema,
   layout: layoutSchema,
 });
-
-export const applyFocusLayout = () => dock.setLayout(focusLayoutSchema);
 
 let nextTabIndex = 2;
 
@@ -38,17 +36,14 @@ const addToolbarButton = (label: string, onClick: () => void) => {
 
 // [EN] Wire external toolbar buttons directly to the RedDokia controller methods.
 // [KO] 외부 툴바 버튼을 RedDokia 컨트롤러 메서드에 직접 연결합니다.
-addToolbarButton('Split Right', () => dock.splitGroup(undefined, 'horizontal'));
-addToolbarButton('Zen Maximize', () => dock.toggleMaximizeGroup());
-addToolbarButton('+ Spawn Tab from Toolbar', () => {
+addToolbarButton('+ Spawn Tab', () => {
   const tabIndex = nextTabIndex++;
   dock.openView(`entity-ext-${tabIndex}`, {
     templateId: 'entity-template',
     targetGroupId: 'contents',
-    title: `Entity Detail #${tabIndex} (Toolbar)`,
+    title: `Entity Detail #${tabIndex}`,
     params: { entityName: `TurretUnit_${tabIndex}`, hp: 100 + tabIndex * 50 },
   });
 });
-addToolbarButton('Toggle Left', () => dock.toggleEdgeBar('left'));
-addToolbarButton('Focus Layout', applyFocusLayout);
+addToolbarButton('Toggle Sidebar', () => dock.toggleEdgeBar('left'));
 addToolbarButton('Reset', () => dock.resetLayout());

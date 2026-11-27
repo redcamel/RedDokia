@@ -1,22 +1,24 @@
 <script lang="ts">
   /**
-   * [EN] Combines an external `<header>` toolbar (`bind:this`) with runtime parameterized tab spawning (`openView` + `templateId`) in Svelte 5.
-   * [KO] Svelte 5에서 외부 `<header>` 툴바(`bind:this`) 제어와 런타임 동적 파라미터 탭 생성(`openView` + `templateId`)을 함께 시연합니다.
+   * [EN] Controls RedDokia from an external `<header>` toolbar (`bind:this`) and spawns parameterized dynamic tabs (`openView` + `templateId`) in Svelte 5.
+   * [KO] Svelte 5에서 외부 `<header>` 툴바(`bind:this`)로 RedDokia를 제어하고 런타임 동적 파라미터 탭(`openView` + `templateId`)을 생성합니다.
    */
   import { RedDokia, type RedDokiaSvelteComponentInstance } from 'reddokia/svelte';
-  import { focusLayoutSchema, layoutSchema } from '../layoutSchema';
+  import { layoutSchema } from '../layoutSchema';
   import { viewsSchema } from './viewsSchema';
 
   let dock: RedDokiaSvelteComponentInstance | undefined = $state();
   let nextTabIndex = $state(2);
 
+  // [EN] Spawn a new tab from outside RedDokia using the shared `entity-template`
+  // [KO] RedDokia 바깥 툴바에서 공용 `entity-template`으로 새 파라미터 탭을 생성합니다.
   function spawnFromToolbar() {
     const tabIndex = nextTabIndex;
     nextTabIndex = tabIndex + 1;
     dock?.openView(`entity-ext-${tabIndex}`, {
       templateId: 'entity-template',
       targetGroupId: 'contents',
-      title: `Entity Detail #${tabIndex} (Toolbar)`,
+      title: `Entity Detail #${tabIndex}`,
       params: { entityName: `TurretUnit_${tabIndex}`, hp: 100 + tabIndex * 50 },
     });
   }
@@ -34,20 +36,11 @@
       background: var(--rd-group-header-bg);
     "
   >
-    <button type="button" onclick={() => dock?.splitGroup(undefined, 'horizontal')}>
-      Split Right
-    </button>
-    <button type="button" onclick={() => dock?.toggleMaximizeGroup()}>
-      Zen Maximize
-    </button>
     <button type="button" onclick={spawnFromToolbar}>
-      + Spawn Tab from Toolbar
+      + Spawn Tab
     </button>
     <button type="button" onclick={() => dock?.toggleEdgeBar('left')}>
-      Toggle Left
-    </button>
-    <button type="button" onclick={() => dock?.setLayout(focusLayoutSchema)}>
-      Focus Layout
+      Toggle Sidebar
     </button>
     <button type="button" onclick={() => dock?.resetLayout()}>
       Reset

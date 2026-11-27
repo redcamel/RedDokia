@@ -8,7 +8,6 @@ export default function EntityDetailPanel({
   viewId,
   viewSchema,
   params,
-  controller,
 }: RedDokiaViewRenderProps) {
   const entityName = String(params?.entityName ?? 'UnknownEntity');
   const hp = Number(params?.hp ?? 100);
@@ -27,12 +26,6 @@ export default function EntityDetailPanel({
         </li>
       </ul>
       <pre>{JSON.stringify(params ?? {}, null, 2)}</pre>
-      <button
-        type="button"
-        onClick={() => controller.setViewDirty(viewId, !viewSchema?.dirty)}
-      >
-        Dirty: {viewSchema?.dirty ? 'ON' : 'OFF'}
-      </button>
     </div>
   );
 }

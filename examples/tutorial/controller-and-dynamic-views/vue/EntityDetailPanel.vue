@@ -1,6 +1,6 @@
 <!--
-  [EN] Uses `onReady(controller)` to spawn dynamic tabs (`openView` + `templateId`), update metadata, and switch layouts.
-  [KO] `onReady(controller)`로 동적 탭 생성(`openView` + `templateId`), 메타데이터 갱신, 레이아웃 전환을 제어합니다.
+  [EN] Parameterized entity detail panel reading `params.entityName` and `params.hp` injected via `openView()`.
+  [KO] `openView()` 호출 시 주입된 `params.entityName`과 `params.hp`를 읽어 표시하는 엔티티 상세 패널입니다.
 -->
 <script setup lang="ts">
 import type { RedDokiaViewRenderProps } from 'reddokia';
@@ -21,11 +21,5 @@ defineProps<RedDokiaViewRenderProps>();
       </li>
     </ul>
     <pre>{{ JSON.stringify(params ?? {}, null, 2) }}</pre>
-    <button
-      type="button"
-      @click="controller.setViewDirty(viewId, !viewSchema?.dirty)"
-    >
-      Dirty: {{ viewSchema?.dirty ? 'ON' : 'OFF' }}
-    </button>
   </div>
 </template>

@@ -609,16 +609,14 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'External Controller & Dynamic Parameterized Tabs',
     },
     summary: {
-      ko: '도킹 영역 바깥의 툴바(ref / onReady)에서 분할·사이드바·레이아웃 전환을 제어하고, 하나의 템플릿으로 파라미터가 다른 탭을 동적 생성합니다.\n직접 해보기: 상단 툴바 버튼과 좌측 Spawner의 고정 ID 재포커스(Dragon Boss) 및 동적 복제(+ Spawn)를 비교해 보세요.',
-      en: 'Control splits, sidebars, and layout presets from an external toolbar (ref / onReady), and spawn parameterized tabs from a shared template.\nTry it: Use the top toolbar and compare fixed-ID focus (Dragon Boss) vs. dynamic cloning (+ Spawn) in the Spawner.',
+      ko: '도킹 영역 바깥의 툴바(ref / onReady)에서 동적 탭 생성·사이드바 토글·초기화를 제어하고, 하나의 템플릿으로 파라미터가 다른 탭을 복제합니다.\n직접 해보기: 상단 외부 툴바와 좌측 Spawner의 고정 ID 재포커스(Dragon Boss) 및 동적 복제(+ Spawn)를 비교해 보세요.',
+      en: 'Control dynamic tab spawning, sidebar toggles, and resets from an external toolbar (ref / onReady), and clone parameterized tabs from a shared template.\nTry it: Use the external toolbar above and compare fixed-ID focus (Dragon Boss) vs. dynamic cloning (+ Spawn) in the Spawner.',
     },
     apiTags: [
       'ref / onReady',
       'openView(id, { templateId, params })',
-      'splitGroup()',
       'toggleEdgeBar()',
-      'setLayout() / resetLayout()',
-      'toggleMaximizeGroup()',
+      'resetLayout()',
     ],
     keywords: [
       'controller',

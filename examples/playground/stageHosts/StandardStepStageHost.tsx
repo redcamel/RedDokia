@@ -7,7 +7,6 @@ import {
   type RedDokiaProps,
   type RedDokiaViewSchema,
 } from 'reddokia/react';
-import { focusLayoutSchema as controllerFocusLayoutSchema } from '../../tutorial/controller-and-dynamic-views/layoutSchema';
 import ReactGlobalActions from '../../tutorial/group-header-actions/react/GlobalActions';
 import VanillaGlobalActions from '../../tutorial/group-header-actions/vanilla/GlobalActions';
 import type { PlaygroundFramework } from '../components/CodeInspectorDrawer';
@@ -621,20 +620,6 @@ export function createStandardStepStageHost(
             <span className="pg-stage-host-divider" aria-hidden="true" />
             <button
               type="button"
-              onClick={() =>
-                controllerRef.current?.splitGroup(undefined, 'horizontal')
-              }
-            >
-              Split Right
-            </button>
-            <button
-              type="button"
-              onClick={() => controllerRef.current?.toggleMaximizeGroup()}
-            >
-              Zen Maximize
-            </button>
-            <button
-              type="button"
               className="pg-btn-primary"
               onClick={() => {
                 const itemIndex = nextItemIndex;
@@ -642,7 +627,7 @@ export function createStandardStepStageHost(
                 controllerRef.current?.openView(`entity-ext-${itemIndex}`, {
                   templateId: 'entity-template',
                   targetGroupId: 'contents',
-                  title: `Entity Detail #${itemIndex} (Toolbar)`,
+                  title: `Entity Detail #${itemIndex}`,
                   params: {
                     entityName: `TurretUnit_${itemIndex}`,
                     hp: 100 + itemIndex * 50,
@@ -650,21 +635,13 @@ export function createStandardStepStageHost(
                 });
               }}
             >
-              + Spawn Tab from Toolbar
+              + Spawn Tab
             </button>
             <button
               type="button"
               onClick={() => controllerRef.current?.toggleEdgeBar('left')}
             >
-              Toggle Left
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                controllerRef.current?.setLayout(controllerFocusLayoutSchema)
-              }
-            >
-              Focus Layout
+              Toggle Sidebar
             </button>
             <button
               type="button"
