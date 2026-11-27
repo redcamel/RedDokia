@@ -15,7 +15,8 @@ export const dock = new RedDokia(container, {
 
 export const applyFocusLayout = () => dock.setLayout(focusLayoutSchema);
 
-// Example external controller calls:
+// [EN] Example external controller calls:
+// [KO] 외부 컨트롤러 호출 예시:
 // dock.splitGroup(undefined, 'horizontal');
 // dock.toggleMaximizeGroup('contents');
 // dock.toggleEdgeBar('left');

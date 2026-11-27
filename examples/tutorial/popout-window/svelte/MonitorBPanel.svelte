@@ -1,3 +1,7 @@
+<!--
+  [EN] Detaches tabs/groups into native OS browser windows (`popoutView`, `popoutGroup`) and re-docks via `redockPopoutView`.
+  [KO] `popoutView` / `popoutGroup`으로 별도 브라우저 창에 분리하고 `redockPopoutView`로 메인 그리드에 복귀시킵니다.
+-->
 <script lang="ts">
   import type { RedDokiaViewRenderProps } from 'reddokia';
 

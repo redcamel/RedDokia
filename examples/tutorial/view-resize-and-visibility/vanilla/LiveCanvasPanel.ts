@@ -1,3 +1,7 @@
+/**
+ * [EN] Tracks live pixel dimensions (`width`, `height`) and tab visibility (`active`, `visible`) via props and `onViewResize`.
+ * [KO] 뷰 props(`width`, `height`, `active`, `visible`)와 `onViewResize`로 리사이즈·가시성 라이프사이클을 추적합니다.
+ */
 import type {
   RedDokiaViewMountHandler,
   RedDokiaViewRenderProps,

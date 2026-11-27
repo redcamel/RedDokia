@@ -526,8 +526,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Custom Tab Right-Click Context Menus',
     },
     summary: {
-      ko: '전역 tabContextMenu와 뷰별 viewSchema.tabContextMenu({ mode: "replace", items })를 2개 탭으로 나란히 비교합니다.\n직접 해보기: Global Menu 탭(전역 append)과 Per-View Menu 탭(개별 replace 전용 메뉴)을 각각 우클릭해 차이를 확인해 보세요.',
-      en: 'Compare global tabContextMenu (Tab 1) against per-view viewSchema.tabContextMenu ({ mode: "replace", items }) (Tab 2).\nTry it: Right-click Global Menu (global append) and Per-View Menu (custom-only replace) to compare.',
+      ko: '전역 tabContextMenu(좌측 패널, append)와 개별 뷰 전용 viewSchema.tabContextMenu(우측 패널, replace)를 좌·우 2개 패널로 나란히 비교합니다.\n직접 해보기: 좌측 Global Menu 탭과 우측 Per-View Menu 탭을 각각 우클릭해 메뉴 차이를 바로 확인해 보세요.',
+      en: 'Compare global tabContextMenu (left panel, append) against per-view viewSchema.tabContextMenu (right panel, replace) side by side.\nTry it: Right-click the left Global Menu tab and the right Per-View Menu tab to compare.',
     },
     apiTags: ['tabContextMenu', 'viewSchema.tabContextMenu', "mode: 'replace'", 'defaultItems'],
     keywords: [

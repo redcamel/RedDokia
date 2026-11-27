@@ -1,3 +1,7 @@
+<!--
+  [EN] Persists layouts automatically via `storageKey` and exports/restores snapshots via `exportLayoutJson()` / `importLayoutJson()`.
+  [KO] `storageKey` 자동 저장과 `exportLayoutJson()` / `importLayoutJson()` 스냅샷 직렬화·복원을 시연합니다.
+-->
 <script setup lang="ts">
 import type { RedDokiaViewRenderProps } from 'reddokia';
 

@@ -171,7 +171,8 @@ export async function saveNoteAsMd(noteId: string): Promise<boolean> {
     notify();
     return true;
   } catch (err) {
-    // User cancelled the native save dialog
+    // [EN] User cancelled the native save dialog
+    // [KO] 사용자가 네이티브 저장 다이얼로그를 취소함
     if (err instanceof DOMException && err.name === 'AbortError') {
       return false;
     }

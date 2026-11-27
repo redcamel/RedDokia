@@ -2,13 +2,12 @@ import type { RedDokiaLayoutSchema } from 'reddokia';
 
 /**
  * [EN] Multi-tab groups inside `contents` (`type` defaults to `'row'`):
- * - Single-tab shorthand: `['explorer']`
- * - Multi-tab array shorthand: `['editor-a', 'editor-b']` (activates the first tab by default)
- * - Group object config: `{ children: ['console', 'problems'], activeViewId: 'problems' }`
- *
+ * [EN] - Single-tab shorthand: `['explorer']`
+ * [EN] - Multi-tab array shorthand: `['editor-a', 'editor-b']` (activates the first tab by default)
+ * [EN] - Group object config: `{ children: ['console', 'problems'], activeViewId: 'problems' }`
  * [KO] `contents` 영역 안에서 멀티 탭 그룹을 구성하는 방법 (`type` 생략 시 기본값 `'row'`):
- * - 배열 축약형: `['editor-a', 'editor-b']`로 여러 탭을 한 그룹에 묶고 첫 번째 탭을 기본 활성화합니다.
- * - 그룹 객체형: `{ children: ['console', 'problems'], activeViewId: 'problems' }`로 초기 활성 탭을 직접 지정합니다.
+ * [KO] - 배열 축약형: `['editor-a', 'editor-b']`로 여러 탭을 한 그룹에 묶고 첫 번째 탭을 기본 활성화합니다.
+ * [KO] - 그룹 객체형: `{ children: ['console', 'problems'], activeViewId: 'problems' }`로 초기 활성 탭을 직접 지정합니다.
  */
 export const layoutSchema: RedDokiaLayoutSchema = {
   contents: {

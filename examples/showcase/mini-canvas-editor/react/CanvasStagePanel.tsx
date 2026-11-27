@@ -50,7 +50,8 @@ export default function CanvasStagePanel({
       ctx.fillStyle = '#0e1117';
       ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
-      // Subtle background grid
+      // [EN] Subtle background grid
+    // [KO] 배경 격자 렌더링
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.045)';
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -64,7 +65,8 @@ export default function CanvasStagePanel({
       }
       ctx.stroke();
 
-      // Origin crosshair
+      // [EN] Origin crosshair
+    // [KO] 원점 십자선 렌더링
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
       ctx.beginPath();
       ctx.moveTo(centerX - 10, centerY);
@@ -73,7 +75,8 @@ export default function CanvasStagePanel({
       ctx.lineTo(centerX, centerY + 10);
       ctx.stroke();
 
-      // Transformed rectangle
+      // [EN] Transformed rectangle
+    // [KO] 변환된 사각형 렌더링
       ctx.save();
       ctx.translate(centerX + x, centerY + y);
       ctx.rotate(rotationDeg * DEG_TO_RAD);

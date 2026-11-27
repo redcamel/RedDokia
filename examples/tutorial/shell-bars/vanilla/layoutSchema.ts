@@ -1,3 +1,7 @@
+/**
+ * [EN] Configures `layout.topBar` (menus + `left`/`right` slots) and `layout.statusBar` (`left`/`right` slots).
+ * [KO] `layout.topBar`(메뉴 + `left`/`right` 슬롯)와 `layout.statusBar`(`left`/`right` 슬롯)를 선언적으로 구성합니다.
+ */
 import {
   RedDokiaIcons,
   type RedDokiaLayoutSchema,

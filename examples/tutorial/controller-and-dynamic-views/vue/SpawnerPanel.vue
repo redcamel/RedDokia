@@ -1,3 +1,7 @@
+<!--
+  [EN] Uses `onReady(controller)` to spawn dynamic tabs (`openView` + `templateId`), update metadata, and switch layouts.
+  [KO] `onReady(controller)`로 동적 탭 생성(`openView` + `templateId`), 메타데이터 갱신, 레이아웃 전환을 제어합니다.
+-->
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import type { RedDokiaViewRenderProps } from 'reddokia';

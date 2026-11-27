@@ -42,7 +42,8 @@ export const dock = new RedDokia(container, {
   },
 });
 
-// Example external palette drag binding:
+// [EN] Example external palette drag binding:
+// [KO] 외부 팔레트 드래그 바인딩 예시:
 // chartChip.addEventListener('pointerdown', (e) => {
 //   const widgetIndex = nextWidgetIndex++;
 //   dock.startExternalDrag(e, {

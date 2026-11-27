@@ -1,3 +1,7 @@
+<!--
+  [EN] Compares global `tabContextMenu` (append) against per-view `viewSchema.tabContextMenu` (`mode: "replace"`).
+  [KO] 전역 `tabContextMenu`(append)와 개별 뷰 `viewSchema.tabContextMenu`(`mode: "replace"`)를 비교합니다.
+-->
 <script lang="ts">
   import type { RedDokiaViewRenderProps } from 'reddokia';
 

@@ -1,3 +1,7 @@
+<!--
+  [EN] Guards tab closing with `onBeforeCloseView`: return `false` or `Promise<boolean>` to intercept dirty tabs.
+  [KO] `onBeforeCloseView` 가드로 미저장(`dirty`) 탭 닫기를 가로채고 사용자 확인 후 닫기를 허용/취소합니다.
+-->
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { RedDokiaViewRenderProps } from 'reddokia';

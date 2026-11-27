@@ -1,3 +1,7 @@
+<!--
+  [EN] Controls `pinned`, `dirty`, `badge` at runtime via `controller` and safely closes clean tabs with `closeSavedViews()`.
+  [KO] `pinned`, `dirty`, `badge` 상태를 런타임 제어하고 `closeSavedViews()`로 저장된 탭만 안전하게 닫습니다.
+-->
 <script lang="ts">
   import type { RedDokiaViewRenderProps } from 'reddokia';
 

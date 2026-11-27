@@ -1,3 +1,7 @@
+<!--
+  [EN] Connects external DOM items via `controller.startExternalDrag()` and OS/HTML5 drops via `onExternalNativeDrop`.
+  [KO] 외부 DOM 요소는 `controller.startExternalDrag()`, OS/HTML5 파일 드롭은 `onExternalNativeDrop`으로 도킹합니다.
+-->
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { RedDokiaViewRenderProps } from 'reddokia';

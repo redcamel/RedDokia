@@ -3,12 +3,11 @@ import ContextMenuTabPanel from './ContextMenuTabPanel';
 
 /**
  * [EN] Two-tab view registry contrasting global vs per-view `tabContextMenu`:
- * - `global-menu-tab`: inherits global `tabContextMenu` (`append`)
- * - `per-view-menu-tab`: overrides via per-view `tabContextMenu: { mode: 'replace', items }`
- *
+ * [EN] - `global-menu-tab`: inherits global `tabContextMenu` (`append`)
+ * [EN] - `per-view-menu-tab`: overrides via per-view `tabContextMenu: { mode: 'replace', items }`
  * [KO] 전역 vs 개별 `tabContextMenu`를 2개 탭으로 비교하는 뷰 레지스트리입니다:
- * - `global-menu-tab`: 전역 `tabContextMenu` 적용 (`append`)
- * - `per-view-menu-tab`: 개별 `viewSchema.tabContextMenu: { mode: 'replace', items }` 적용
+ * [KO] - `global-menu-tab`: 전역 `tabContextMenu` 적용 (`append`)
+ * [KO] - `per-view-menu-tab`: 개별 `viewSchema.tabContextMenu: { mode: 'replace', items }` 적용
  */
 export const viewsSchema: RedDokiaViewSchema[] = [
   {
