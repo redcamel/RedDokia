@@ -9,22 +9,11 @@ export default function EntityDetailPanel({
   viewSchema,
   params,
 }: RedDokiaViewRenderProps) {
-  const entityName = String(params?.entityName ?? 'UnknownEntity');
-  const hp = Number(params?.hp ?? 100);
-
   return (
     <div style={{ padding: 20 }}>
       <h3>
         {viewSchema?.title ?? viewId} (<code>{viewId}</code>)
       </h3>
-      <ul>
-        <li>
-          <code>params.entityName</code>: <strong>{entityName}</strong>
-        </li>
-        <li>
-          <code>params.hp</code>: <strong>{hp}</strong>
-        </li>
-      </ul>
       <pre>{JSON.stringify(params ?? {}, null, 2)}</pre>
     </div>
   );

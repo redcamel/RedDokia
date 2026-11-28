@@ -11,25 +11,17 @@ const EntityDetailPanel: RedDokiaViewMountHandler = (container, initialProps) =>
   container.innerHTML = `
     <div style="padding: 20px">
       <h3><span data-title></span> (<code data-id></code>)</h3>
-      <ul>
-        <li><code>params.entityName</code>: <strong data-name></strong></li>
-        <li><code>params.hp</code>: <strong data-hp></strong></li>
-      </ul>
       <pre data-params></pre>
     </div>
   `;
 
   const titleEl = container.querySelector<HTMLElement>('[data-title]')!;
   const idEl = container.querySelector<HTMLElement>('[data-id]')!;
-  const nameEl = container.querySelector<HTMLElement>('[data-name]')!;
-  const hpEl = container.querySelector<HTMLElement>('[data-hp]')!;
   const paramsEl = container.querySelector<HTMLElement>('[data-params]')!;
 
   const syncDom = (props: RedDokiaViewRenderProps) => {
     titleEl.textContent = props.viewSchema?.title ?? props.viewId;
     idEl.textContent = props.viewId;
-    nameEl.textContent = String(props.params?.entityName ?? 'UnknownEntity');
-    hpEl.textContent = String(props.params?.hp ?? 100);
     paramsEl.textContent = JSON.stringify(props.params ?? {}, null, 2);
   };
 

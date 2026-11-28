@@ -807,32 +807,10 @@ button:disabled,
   padding: 0 3px;
 }
 
-.pg-code-copy-btn {
-  height: 30px;
-  padding: 0 10px;
-  border-radius: 7px;
-  font-size: 12.5px;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  background-color: #181C26;
-  border: 1px solid #2B3142;
-  color: #E2E7F0;
-  transition: all 0.14s ease;
-  flex-shrink: 0;
-}
-
-.pg-code-copy-btn:hover {
-  background-color: #242A3A;
-  border-color: #3B445B;
-  color: #FFFFFF;
-}
-
-.pg-code-copy-btn-copied {
-  background-color: rgba(16, 185, 129, 0.2) !important;
-  border-color: rgba(16, 185, 129, 0.55) !important;
+.pg-icon-btn-copied {
   color: #6EE7B7 !important;
+  background-color: rgba(16, 185, 129, 0.16) !important;
+  border-color: rgba(16, 185, 129, 0.45) !important;
 }
 
 .pg-code-title {

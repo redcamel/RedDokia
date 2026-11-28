@@ -2,7 +2,7 @@
 
 ::: tip Live Examples
 - <a href="../../../examples/#floating-and-state-keepalive" target="_self">STEP 09 · Floating, OS Pop-out &amp; Keep-Alive</a>
-- <a href="../../../examples/#controller-and-dynamic-views" target="_self">STEP 17 · Dynamic Parameterized Views</a>
+- <a href="../../../examples/#controller-and-dynamic-views" target="_self">STEP 17 · External Control Commands</a>
 - <a href="../../../examples/#view-resize-and-geometry" target="_self">STEP 19 · External Resize (onViewResize)</a>
 :::
 

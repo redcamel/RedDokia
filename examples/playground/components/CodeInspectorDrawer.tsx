@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Code2, Copy, FileCode2, X } from 'lucide-react';
 import {
   getCachedHighlightedLines,
@@ -129,6 +129,15 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<FileTabKey>('index');
   const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   const coreTabs = useMemo<FileTabKey[]>(
     () => ['index', 'layoutSchema.ts', 'viewsSchema.ts'],
@@ -248,7 +257,13 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
     try {
       await navigator.clipboard.writeText(currentCode);
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => {
+        copyTimerRef.current = null;
+        setCopied(false);
+      }, 1500);
     } catch {
       // ignore clipboard errors
     }
@@ -282,27 +297,23 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
             disabled={!currentCode}
             onClick={handleCopyCurrent}
             title={
+              copied
+                ? lang === 'ko'
+                  ? '복사됨'
+                  : 'Copied'
+                : lang === 'ko'
+                  ? `현재 파일(${activeFileLabel}) 코드 복사`
+                  : `Copy active file (${activeFileLabel})`
+            }
+            aria-label={
               lang === 'ko'
                 ? `현재 파일(${activeFileLabel}) 코드 복사`
                 : `Copy active file (${activeFileLabel})`
             }
-            className={`pg-code-copy-btn ${
-              copied ? 'pg-code-copy-btn-copied' : ''
-            }`}
+            className={`pg-icon-btn ${copied ? 'pg-icon-btn-copied' : ''}`}
           >
-            {copied ? (
-              <>
-                <Check size={14} className="pg-shrink-0" />
-                <span>Copied</span>
-              </>
-            ) : (
-              <>
-                <Copy size={14} className="pg-shrink-0" />
-                <span>Copy</span>
-              </>
-            )}
+            {copied ? <Check size={15} /> : <Copy size={15} />}
           </button>
-
           <button
             type="button"
             onClick={onClose}

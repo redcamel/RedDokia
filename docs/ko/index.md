@@ -25,14 +25,44 @@
 
 모든 튜토리얼 스텝은 **React · Vue 3 · Svelte 5 · Vanilla TS** 4종으로 즉시 전환하며 코드를 확인할 수 있습니다.
 
-| 트랙 | 스텝 | 라이브 플레이그라운드 바로가기 |
-| :--- | :--- | :--- |
-| **Track 1 · 코어 레이아웃 & 크기 제약** | `STEP 01–06` | <a href="../../examples/#quickstart" target="_self">01 빠른 시작</a> · <a href="../../examples/#multi-tab-groups" target="_self">02 멀티 탭 그룹</a> · <a href="../../examples/#row-and-col-splits" target="_self">03 행·열 중첩 분할</a> · <a href="../../examples/#size-constraints" target="_self">04 크기 제약</a> · <a href="../../examples/#empty-contents" target="_self">05 빈 영역 커스텀</a> · <a href="../../examples/#locked-and-headerless" target="_self">06 잠금 &amp; 헤더리스</a> |
-| **Track 2 · 워크벤치 쉘 & 플로팅·팝아웃** | `STEP 07–09` | <a href="../../examples/#edgebar-sidebars" target="_self">07 외곽 EdgeBar</a> · <a href="../../examples/#shell-bars" target="_self">08 TopBar &amp; StatusBar</a> · <a href="../../examples/#floating-and-state-keepalive" target="_self">09 플로팅 · 팝아웃 &amp; Keep-Alive</a> |
-| **Track 3 · 탭 & 그룹 인터랙션** | `STEP 10–13` | <a href="../../examples/#group-header-actions" target="_self">10 그룹 헤더 액션</a> · <a href="../../examples/#tab-context-menus" target="_self">11 탭 컨텍스트 메뉴</a> · <a href="../../examples/#tab-states-and-bulk-close" target="_self">12 탭 상태 &amp; 일괄 닫기</a> · <a href="../../examples/#close-guard" target="_self">13 비동기 닫기 가드</a> |
-| **Track 4 · 테마 · 다국어 & 영속성** | `STEP 14–16` | <a href="../../examples/#themes-and-tokens" target="_self">14 테마 &amp; 디자인 토큰</a> · <a href="../../examples/#i18n-and-locale" target="_self">15 다국어 &amp; 로케일</a> · <a href="../../examples/#persistence" target="_self">16 자동 저장 &amp; JSON 스냅샷</a> |
-| **Track 5 · 외부 컨트롤러 · DnD & 리사이즈** | `STEP 17–19` | <a href="../../examples/#controller-and-dynamic-views" target="_self">17 외부 컨트롤러 &amp; 동적 탭</a> · <a href="../../examples/#external-drag-and-drop" target="_self">18 외부 드래그 &amp; OS 파일 드롭</a> · <a href="../../examples/#view-resize-and-geometry" target="_self">19 외부 리사이즈 (onViewResize)</a> |
-| **실전 쇼케이스** | `SHOWCASE 01–02` | <a href="../../examples/#mini-canvas-editor" target="_self">01 미니 캔버스 에디터</a> · <a href="../../examples/#markdown-note-ide" target="_self">02 마크다운 노트 IDE</a> |
+### Track 1 · 코어 레이아웃 & 크기 제약 (`STEP 01–06`)
+
+- <a href="../../examples/#quickstart" target="_self">STEP 01 · 빠른 시작</a>
+- <a href="../../examples/#multi-tab-groups" target="_self">STEP 02 · 멀티 탭 그룹</a>
+- <a href="../../examples/#row-and-col-splits" target="_self">STEP 03 · 행·열 중첩 분할</a>
+- <a href="../../examples/#size-constraints" target="_self">STEP 04 · 크기 제약</a>
+- <a href="../../examples/#empty-contents" target="_self">STEP 05 · 빈 영역 커스텀</a>
+- <a href="../../examples/#locked-and-headerless" target="_self">STEP 06 · 잠금 &amp; 헤더리스</a>
+
+### Track 2 · 워크벤치 쉘 & 플로팅·팝아웃 (`STEP 07–09`)
+
+- <a href="../../examples/#edgebar-sidebars" target="_self">STEP 07 · 외곽 EdgeBar</a>
+- <a href="../../examples/#shell-bars" target="_self">STEP 08 · TopBar &amp; StatusBar</a>
+- <a href="../../examples/#floating-and-state-keepalive" target="_self">STEP 09 · 플로팅 · 팝아웃 &amp; Keep-Alive</a>
+
+### Track 3 · 탭 & 그룹 인터랙션 (`STEP 10–13`)
+
+- <a href="../../examples/#group-header-actions" target="_self">STEP 10 · 그룹 헤더 액션</a>
+- <a href="../../examples/#tab-context-menus" target="_self">STEP 11 · 탭 컨텍스트 메뉴</a>
+- <a href="../../examples/#tab-states-and-bulk-close" target="_self">STEP 12 · 탭 상태 &amp; 일괄 닫기</a>
+- <a href="../../examples/#close-guard" target="_self">STEP 13 · 비동기 닫기 가드</a>
+
+### Track 4 · 테마 · 다국어 & 영속성 (`STEP 14–16`)
+
+- <a href="../../examples/#themes-and-tokens" target="_self">STEP 14 · 테마 &amp; 디자인 토큰</a>
+- <a href="../../examples/#i18n-and-locale" target="_self">STEP 15 · 다국어 &amp; 로케일</a>
+- <a href="../../examples/#persistence" target="_self">STEP 16 · 자동 저장 &amp; JSON 스냅샷</a>
+
+### Track 5 · 외부 컨트롤러 · DnD & 리사이즈 (`STEP 17–19`)
+
+- <a href="../../examples/#controller-and-dynamic-views" target="_self">STEP 17 · 외부에서 RedDokia 제어</a>
+- <a href="../../examples/#external-drag-and-drop" target="_self">STEP 18 · 외부 드래그 &amp; OS 파일 드롭</a>
+- <a href="../../examples/#view-resize-and-geometry" target="_self">STEP 19 · 외부 리사이즈 (onViewResize)</a>
+
+### 실전 쇼케이스 (`SHOWCASE 01–02`)
+
+- <a href="../../examples/#mini-canvas-editor" target="_self">SHOWCASE 01 · 미니 캔버스 에디터</a>
+- <a href="../../examples/#markdown-note-ide" target="_self">SHOWCASE 02 · 마크다운 노트 IDE</a>
 
 ---
 

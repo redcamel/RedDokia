@@ -25,14 +25,44 @@ Write your `layoutSchema` and `viewsSchema` once and run them identically across
 
 Every tutorial step runs live across **React, Vue 3, Svelte 5, and Vanilla TS** side-by-side with inspectable source code.
 
-| Track | Steps | Live Playground Links |
-| :--- | :--- | :--- |
-| **Track 1 · Core Layout & Constraints** | `STEP 01–06` | <a href="../../examples/#quickstart" target="_self">01 Quickstart</a> · <a href="../../examples/#multi-tab-groups" target="_self">02 Multi-Tab Groups</a> · <a href="../../examples/#row-and-col-splits" target="_self">03 Row &amp; Col Splits</a> · <a href="../../examples/#size-constraints" target="_self">04 Size Constraints</a> · <a href="../../examples/#empty-contents" target="_self">05 Empty Contents</a> · <a href="../../examples/#locked-and-headerless" target="_self">06 Locked &amp; Headerless</a> |
-| **Track 2 · Workbench Shell & Multi-Window** | `STEP 07–09` | <a href="../../examples/#edgebar-sidebars" target="_self">07 EdgeBar Sidebars</a> · <a href="../../examples/#shell-bars" target="_self">08 TopBar &amp; StatusBar</a> · <a href="../../examples/#floating-and-state-keepalive" target="_self">09 Floating, Pop-out &amp; Keep-Alive</a> |
-| **Track 3 · Tab & Group Interactions** | `STEP 10–13` | <a href="../../examples/#group-header-actions" target="_self">10 Group Header Actions</a> · <a href="../../examples/#tab-context-menus" target="_self">11 Tab Context Menus</a> · <a href="../../examples/#tab-states-and-bulk-close" target="_self">12 Tab States &amp; Bulk Close</a> · <a href="../../examples/#close-guard" target="_self">13 Async Close Guard</a> |
-| **Track 4 · Themes, i18n & Persistence** | `STEP 14–16` | <a href="../../examples/#themes-and-tokens" target="_self">14 Themes &amp; Tokens</a> · <a href="../../examples/#i18n-and-locale" target="_self">15 i18n &amp; Locale</a> · <a href="../../examples/#persistence" target="_self">16 Persistence &amp; Snapshots</a> |
-| **Track 5 · External Host Integration** | `STEP 17–19` | <a href="../../examples/#controller-and-dynamic-views" target="_self">17 External Controller &amp; Dynamic Views</a> · <a href="../../examples/#external-drag-and-drop" target="_self">18 External Drag &amp; OS File Drop</a> · <a href="../../examples/#view-resize-and-geometry" target="_self">19 External Resize (onViewResize)</a> |
-| **Interactive Showcases** | `SHOWCASE 01–02` | <a href="../../examples/#mini-canvas-editor" target="_self">01 Mini Canvas Editor</a> · <a href="../../examples/#markdown-note-ide" target="_self">02 Markdown Note IDE</a> |
+### Track 1 · Core Layout & Constraints (`STEP 01–06`)
+
+- <a href="../../examples/#quickstart" target="_self">STEP 01 · Quickstart</a>
+- <a href="../../examples/#multi-tab-groups" target="_self">STEP 02 · Multi-Tab Groups</a>
+- <a href="../../examples/#row-and-col-splits" target="_self">STEP 03 · Row &amp; Col Splits</a>
+- <a href="../../examples/#size-constraints" target="_self">STEP 04 · Size Constraints</a>
+- <a href="../../examples/#empty-contents" target="_self">STEP 05 · Empty Contents</a>
+- <a href="../../examples/#locked-and-headerless" target="_self">STEP 06 · Locked &amp; Headerless</a>
+
+### Track 2 · Workbench Shell & Multi-Window (`STEP 07–09`)
+
+- <a href="../../examples/#edgebar-sidebars" target="_self">STEP 07 · EdgeBar Sidebars</a>
+- <a href="../../examples/#shell-bars" target="_self">STEP 08 · TopBar &amp; StatusBar</a>
+- <a href="../../examples/#floating-and-state-keepalive" target="_self">STEP 09 · Floating, Pop-out &amp; Keep-Alive</a>
+
+### Track 3 · Tab & Group Interactions (`STEP 10–13`)
+
+- <a href="../../examples/#group-header-actions" target="_self">STEP 10 · Group Header Actions</a>
+- <a href="../../examples/#tab-context-menus" target="_self">STEP 11 · Tab Context Menus</a>
+- <a href="../../examples/#tab-states-and-bulk-close" target="_self">STEP 12 · Tab States &amp; Bulk Close</a>
+- <a href="../../examples/#close-guard" target="_self">STEP 13 · Async Close Guard</a>
+
+### Track 4 · Themes, i18n & Persistence (`STEP 14–16`)
+
+- <a href="../../examples/#themes-and-tokens" target="_self">STEP 14 · Themes &amp; Tokens</a>
+- <a href="../../examples/#i18n-and-locale" target="_self">STEP 15 · i18n &amp; Locale</a>
+- <a href="../../examples/#persistence" target="_self">STEP 16 · Persistence &amp; Snapshots</a>
+
+### Track 5 · External Host Integration (`STEP 17–19`)
+
+- <a href="../../examples/#controller-and-dynamic-views" target="_self">STEP 17 · External Control Commands</a>
+- <a href="../../examples/#external-drag-and-drop" target="_self">STEP 18 · External Drag &amp; OS File Drop</a>
+- <a href="../../examples/#view-resize-and-geometry" target="_self">STEP 19 · External Resize (onViewResize)</a>
+
+### Interactive Showcases (`SHOWCASE 01–02`)
+
+- <a href="../../examples/#mini-canvas-editor" target="_self">SHOWCASE 01 · Mini Canvas Editor</a>
+- <a href="../../examples/#markdown-note-ide" target="_self">SHOWCASE 02 · Markdown Note IDE</a>
 
 ---
 

@@ -9,7 +9,7 @@ import SpawnerPanel from './SpawnerPanel.svelte';
 export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'spawner',
-    title: 'Spawner',
+    title: 'Sidebar',
     icon: RedDokiaIcons.Sparkles,
     closable: false,
     component: SpawnerPanel,
