@@ -23,6 +23,8 @@ export class FloatingWindowManager {
   #dragCurY = 0;
   #dragOrigLeft = 0;
   #dragOrigTop = 0;
+  #dragWinWidth = 0;
+  #dragWinHeight = 0;
 
   #resizeActive = false;
   #resizeWinId = '';
@@ -59,14 +61,10 @@ export class FloatingWindowManager {
       const dy = this.#dragCurY - this.#dragStartY;
       const { width: containerWidth, height: containerHeight } =
         this.#store.containerSize;
-      const rawLeft = Math.max(
-        0,
-        Math.min(Math.max(0, containerWidth - 80), this.#dragOrigLeft + dx)
-      );
-      const rawTop = Math.max(
-        0,
-        Math.min(Math.max(0, containerHeight - 40), this.#dragOrigTop + dy)
-      );
+      const maxLeft = Math.max(0, containerWidth - this.#dragWinWidth);
+      const maxTop = Math.max(0, containerHeight - this.#dragWinHeight);
+      const rawLeft = Math.max(0, Math.min(maxLeft, this.#dragOrigLeft + dx));
+      const rawTop = Math.max(0, Math.min(maxTop, this.#dragOrigTop + dy));
 
       const prev = this.#store.layoutState;
       this.#store.layoutState = {
@@ -230,7 +228,7 @@ export class FloatingWindowManager {
     if (target?.closest('button, input, .rd-tab:not(.edgebar-single)')) return;
 
     e.preventDefault();
-    const { id, left, top } = win;
+    const { id, left, top, width, height } = win;
     const { clientX, clientY } = e;
     this.bringFloatingWindowToFront(id);
 
@@ -242,6 +240,8 @@ export class FloatingWindowManager {
     this.#dragCurY = clientY;
     this.#dragOrigLeft = left;
     this.#dragOrigTop = top;
+    this.#dragWinWidth = width;
+    this.#dragWinHeight = height;
 
     document.body.style.cursor = 'grabbing';
     document.body.style.userSelect = 'none';

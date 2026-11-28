@@ -194,7 +194,7 @@ export class RedDokia implements RedDokiaInstance {
     this.#gridElement.style.minWidth = '0';
     this.#gridElement.style.minHeight = '0';
     this.#gridElement.style.position = 'relative';
-    this.#gridElement.style.overflow = 'hidden';
+    this.#gridElement.style.overflow = 'visible';
     this.#gridElement.setAttribute('aria-label', 'Workspace docking grid');
 
     this.#parkingFrameElement = document.createElement('div');
