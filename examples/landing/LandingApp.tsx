@@ -1026,12 +1026,27 @@ export function LandingApp() {
     useState<QuickStartTabId>('index');
   const [studioState, setStudioState] = useState<DemoStudioState>(DEFAULT_STUDIO_STATE);
   const [previewTall, setPreviewTall] = useState(false);
+  const [isMobileViewport, setIsMobileViewport] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(max-width: 767px)').matches
+      : false
+  );
   const [reparentMode, setReparentMode] = useState<ReparentStageMode>('docked');
   const [edgeSlots, setEdgeSlots] =
     useState<Record<EdgeSlotKey, boolean>>(DEFAULT_EDGE_SLOTS);
   const [copied, setCopied] = useState(false);
   const [copiedInstall, setCopiedInstall] = useState(false);
   const demoCtrlRef = useRef<RedDokiaController | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(max-width: 767px)');
+    const onChange = (event: MediaQueryListEvent) =>
+      setIsMobileViewport(event.matches);
+    setIsMobileViewport(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   const toggleEdgeSlot = (slot: EdgeSlotKey) =>
     setEdgeSlots(prev => ({ ...prev, [slot]: !prev[slot] }));
@@ -1261,7 +1276,7 @@ export function LandingApp() {
 
             <div className="ld-trust-strip" aria-label="Key technical specifications">
               <span className="ld-trust-item">
-                <strong>0</strong> {lang === 'ko' ? '외부 의존성' : 'Dependencies'}
+                <strong>0</strong> Dependencies
               </span>
               <span className="ld-trust-sep" aria-hidden="true">·</span>
               <span className="ld-trust-item">
@@ -1269,11 +1284,7 @@ export function LandingApp() {
               </span>
               <span className="ld-trust-sep" aria-hidden="true">·</span>
               <span className="ld-trust-item">
-                <strong>4</strong> {lang === 'ko' ? '공식 프레임워크' : 'Frameworks'}
-              </span>
-              <span className="ld-trust-sep" aria-hidden="true">·</span>
-              <span className="ld-trust-item">
-                <strong>20 × 4</strong> {lang === 'ko' ? '라이브 튜토리얼' : 'Live Tutorials'}
+                <strong>4</strong> Frameworks
               </span>
             </div>
           </div>
@@ -1281,49 +1292,102 @@ export function LandingApp() {
 
         <section className="ld-preview-section">
           <div className="ld-container">
-            <div className="ld-preview-stage">
-              <div className="ld-preview-shell" data-theme={demoTheme}>
-                <div className={`ld-preview-canvas ${previewTall ? 'ld-preview-canvas-tall' : ''}`}>
-                  <LandingLangContext.Provider value={lang}>
-                    <DemoStudioContext.Provider
-                      value={{
-                        state: studioState,
-                        patch: patchStudio,
-                        reset: resetStudio,
-                        toggleTheme: toggleDemoTheme,
-                      }}
-                    >
-                      <RedDokia
-                        ref={demoCtrlRef}
-                        locale={lang}
-                        theme={demoTheme}
-                        views={LANDING_DEMO_VIEWS}
-                        layout={LANDING_DEMO_LAYOUT}
-                      />
-                    </DemoStudioContext.Provider>
-                  </LandingLangContext.Provider>
+            {isMobileViewport ? (
+              <div className="ld-mobile-preview-card">
+                <div className="ld-mobile-ide-mock" aria-hidden="true">
+                  <div className="ld-mobile-ide-top">
+                    <span className="ld-mobile-ide-logo">RD</span>
+                    <span>RedDokia Studio</span>
+                    <span className="ld-mobile-ide-pill">0 Unmounts</span>
+                  </div>
+                  <div className="ld-mobile-ide-body">
+                    <div className="ld-mobile-ide-side">Scene</div>
+                    <div className="ld-mobile-ide-stage">
+                      <span className="ld-mobile-ide-orb" />
+                      <span>Live Stage</span>
+                    </div>
+                    <div className="ld-mobile-ide-side">Props</div>
+                  </div>
+                  <div className="ld-mobile-ide-status">
+                    <span>Orb Core · 100%</span>
+                    <span>Dark / Light</span>
+                  </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => setPreviewTall(v => !v)}
-                  className={`ld-preview-expand-bar ${previewTall ? 'ld-preview-expand-bar-active' : ''}`}
-                  aria-expanded={previewTall}
-                >
-                  {previewTall ? (
-                    <>
-                      <ChevronUp size={15} />
-                      <span>{lang === 'ko' ? '프리뷰 기본 높이로 접기' : 'Collapse Preview Height'}</span>
-                    </>
-                  ) : (
-                    <>
-                      <ChevronDown size={15} />
-                      <span>{lang === 'ko' ? '프리뷰 세로로 크게 보기' : 'Expand Preview Taller'}</span>
-                    </>
-                  )}
-                </button>
+                <div className="ld-mobile-preview-copy">
+                  <span className="ld-sub-eyebrow">DESKTOP INTERACTIVE DEMO</span>
+                  <h2 className="ld-mobile-preview-title">
+                    {lang === 'ko'
+                      ? '데스크톱에서 직접 조작해 보세요'
+                      : 'Try the Live Workbench on Desktop'}
+                  </h2>
+                  <p className="ld-mobile-preview-desc">
+                    {lang === 'ko'
+                      ? '드래그 탭 분할, 플로팅 창 분리, 멀티 모니터 OS 팝아웃과 6슬롯 EdgeBar는 데스크톱 브라우저에서 바로 체험할 수 있습니다.'
+                      : 'Drag-to-split tabs, floating windows, multi-monitor OS pop-outs, and 6-slot EdgeBars are best experienced on a desktop browser.'}
+                  </p>
+                  <div className="ld-mobile-preview-actions">
+                    <a href={docsUrl} className="ld-btn-secondary">
+                      <BookOpen size={15} />
+                      <span>{lang === 'ko' ? '문서 먼저 보기' : 'Read Docs'}</span>
+                    </a>
+                    <a
+                      href="https://github.com/redcamel/RedDokia"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ld-btn-secondary"
+                    >
+                      <GitHubBrandIcon size={15} />
+                      <span>GitHub</span>
+                    </a>
+                  </div>
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className="ld-preview-stage">
+                <div className="ld-preview-shell" data-theme={demoTheme}>
+                  <div className={`ld-preview-canvas ${previewTall ? 'ld-preview-canvas-tall' : ''}`}>
+                    <LandingLangContext.Provider value={lang}>
+                      <DemoStudioContext.Provider
+                        value={{
+                          state: studioState,
+                          patch: patchStudio,
+                          reset: resetStudio,
+                          toggleTheme: toggleDemoTheme,
+                        }}
+                      >
+                        <RedDokia
+                          ref={demoCtrlRef}
+                          locale={lang}
+                          theme={demoTheme}
+                          views={LANDING_DEMO_VIEWS}
+                          layout={LANDING_DEMO_LAYOUT}
+                        />
+                      </DemoStudioContext.Provider>
+                    </LandingLangContext.Provider>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setPreviewTall(v => !v)}
+                    className={`ld-preview-expand-bar ${previewTall ? 'ld-preview-expand-bar-active' : ''}`}
+                    aria-expanded={previewTall}
+                  >
+                    {previewTall ? (
+                      <>
+                        <ChevronUp size={15} />
+                        <span>{lang === 'ko' ? '프리뷰 기본 높이로 접기' : 'Collapse Preview Height'}</span>
+                      </>
+                    ) : (
+                      <>
+                        <ChevronDown size={15} />
+                        <span>{lang === 'ko' ? '프리뷰 세로로 크게 보기' : 'Expand Preview Taller'}</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </section>
 
