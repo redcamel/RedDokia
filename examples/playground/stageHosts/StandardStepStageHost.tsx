@@ -297,14 +297,6 @@ export function createStandardStepStageHost(
 
     useEffect(() => {
       if (framework === 'react') return;
-      if (stepDirName === 'i18n-and-locale') return;
-      if (props.locale && controllerRef.current) {
-        controllerRef.current.setLocale(props.locale);
-      }
-    }, [framework, props.locale]);
-
-    useEffect(() => {
-      if (framework === 'react') return;
       const el = hostRef.current;
       if (!el) return;
 

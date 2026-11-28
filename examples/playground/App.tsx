@@ -375,9 +375,6 @@ export function App() {
   const ActiveComponent = currentStep.Component;
   const activeStepDisplayTitle = getStepNavTitle(currentStep, pgLang);
 
-  const bridgedLocale =
-    currentStep.id === 'i18n-and-locale' ? undefined : pgLang;
-
   return (
     <div
       ref={shellRef}
@@ -690,7 +687,6 @@ export function App() {
               <ActiveComponent
                 key={`${currentStep.id}-${effectiveFramework}-${resetNonce}`}
                 framework={effectiveFramework}
-                locale={bridgedLocale}
                 onReady={handleBridgeReady}
                 onLayoutChange={handleBridgeLayoutChange}
                 onViewResize={handleBridgeViewResize}
