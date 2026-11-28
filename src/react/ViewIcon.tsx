@@ -11,7 +11,7 @@ import type { RedDokiaIconValue } from '../core/types';
  * @ko {@link ViewIcon} 컴포넌트의 속성 인터페이스입니다.
  */
 interface ViewIconProps {
-  name?: RedDokiaIconValue | string | null;
+  name?: RedDokiaIconValue | React.ReactNode | string | null;
   className?: string;
 }
 

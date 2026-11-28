@@ -84,9 +84,9 @@ const views: RedDokiaViewSchema[] = [
   import { layoutSchema } from './layoutSchema';
 
   const views: RedDokiaViewSchema[] = [
-    { id: 'explorer', title: 'Explorer', icon: RedDokiaIcons.FolderTree, component: (el) => { el.textContent = 'Explorer'; } },
-    { id: 'editor', title: 'App.tsx', icon: RedDokiaIcons.FileCode, component: (el) => { el.textContent = 'Editor'; } },
-    { id: 'preview', title: 'Preview', icon: RedDokiaIcons.Sparkles, component: (el) => { el.textContent = 'Preview'; } },
+    { id: 'explorer', title: 'Explorer', icon: RedDokiaIcons.Layout, component: (el) => { el.textContent = 'Explorer'; } },
+    { id: 'editor', title: 'App.tsx', icon: RedDokiaIcons.Layers, component: (el) => { el.textContent = 'Editor'; } },
+    { id: 'preview', title: 'Preview', icon: RedDokiaIcons.Terminal, component: (el) => { el.textContent = 'Preview'; } },
   ];
 </script>
 

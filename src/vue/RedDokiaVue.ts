@@ -17,7 +17,6 @@ import type {
   RedDokiaResizeEvent,
   RedDokiaViewMountHandler,
   RedDokiaViewRenderProps,
-  RedDokiaViewSchema,
 } from '../core/types';
 import { RedDokia as RedDokiaCore } from '../core/RedDokiaEngine';
 

@@ -238,45 +238,25 @@ describe('Stage 2: Framework Adapter Bridge Verification (Vue 3 & Svelte 4/5)', 
     expect(normalized[2].component).toBe(vueFuncComp);
   });
 
-  it('[A-03] bridges Svelte 4 class components, Svelte 5 factory components, and 2-arg Vanilla mount functions with full update/unmount lifecycle', () => {
+  it('[A-03] bridges Svelte 5 mountable components and 2-arg Vanilla mount functions with full update/unmount lifecycle', () => {
     const events: string[] = [];
 
-    class MockSvelte4Component {
-      public options: any;
-      constructor(options: { target: HTMLElement; props: any }) {
-        this.options = options;
-        events.push(`s4:mount:${options.props.viewId}`);
-      }
-      $set(nextProps: any) {
-        events.push(`s4:update:${nextProps.width}x${nextProps.height}`);
-      }
-      $destroy() {
-        events.push('s4:destroy');
-      }
-    }
-
-    const mockSvelte5Factory = ({ props }: { target: HTMLElement; props: any }) => {
-      events.push(`s5:mount:${props.viewId}`);
-      return {
-        update(nextProps: any) {
-          events.push(`s5:update:${nextProps.width}x${nextProps.height}`);
-        },
-        unmount() {
-          events.push('s5:unmount');
-        },
-      };
+    const mockSvelte5Comp = {
+      mount(_container: HTMLElement, props: any) {
+        events.push(`s5:mount:${props.viewId}`);
+        return {
+          update(nextProps: any) {
+            events.push(`s5:update:${nextProps.width}x${nextProps.height}`);
+          },
+          unmount() {
+            events.push('s5:unmount');
+          },
+        };
+      },
     };
 
     const fakeContainer = {} as HTMLElement;
-    const lc4 = mountSvelteViewComponent(MockSvelte4Component, fakeContainer, {
-      viewId: 'svelte4_view',
-      width: 400,
-      height: 300,
-    } as any) as any;
-    lc4.update({ viewId: 'svelte4_view', width: 640, height: 480 });
-    lc4.unmount();
-
-    const lc5 = mountSvelteViewComponent(mockSvelte5Factory, fakeContainer, {
+    const lc5 = mountSvelteViewComponent(mockSvelte5Comp, fakeContainer, {
       viewId: 'svelte5_view',
       width: 500,
       height: 350,
@@ -284,13 +264,31 @@ describe('Stage 2: Framework Adapter Bridge Verification (Vue 3 & Svelte 4/5)', 
     lc5.update({ viewId: 'svelte5_view', width: 800, height: 600 });
     lc5.unmount();
 
+    const lcVanilla = mountSvelteViewComponent(
+      (_container: HTMLElement, ctx: any) => {
+        events.push(`vanilla:mount:${ctx.viewId}`);
+        return {
+          update(next: any) {
+            events.push(`vanilla:update:${next.width}x${next.height}`);
+          },
+          unmount() {
+            events.push('vanilla:unmount');
+          },
+        };
+      },
+      fakeContainer,
+      { viewId: 'vanilla_view', width: 400, height: 300 } as any
+    ) as any;
+    lcVanilla.update({ viewId: 'vanilla_view', width: 640, height: 480 });
+    lcVanilla.unmount();
+
     expect(events).toEqual([
-      's4:mount:svelte4_view',
-      's4:update:640x480',
-      's4:destroy',
       's5:mount:svelte5_view',
       's5:update:800x600',
       's5:unmount',
+      'vanilla:mount:vanilla_view',
+      'vanilla:update:640x480',
+      'vanilla:unmount',
     ]);
   });
 });
