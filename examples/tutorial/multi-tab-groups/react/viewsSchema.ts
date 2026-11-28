@@ -6,8 +6,6 @@ import ConsolePanel from './ConsolePanel';
 import ProblemsPanel from './ProblemsPanel';
 
 /**
- // [EN] Prevent users from closing this tab (hides the × button)
- // [KO] 사용자가 탭을 닫지 못하도록 잠금 (× 닫기 버튼 숨김)
  * [EN] Register views with built-in `RedDokiaIcons`, custom SVG paths (`'/favicon.svg'`), and `closable: false`.
  * [KO] 내장 아이콘(`RedDokiaIcons`), 외부 SVG 경로(`'/favicon.svg'`), 닫기 방지(`closable: false`) 옵션을 등록합니다.
  */

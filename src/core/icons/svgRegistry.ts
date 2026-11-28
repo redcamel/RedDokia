@@ -78,9 +78,9 @@ export type RedDokiaIconName =
   (typeof RedDokiaIcons)[keyof typeof RedDokiaIcons];
 
 /**
- * Complete built-in SVG icon geometry dictionary (43 curated workbench & chrome icons).
+ * Complete built-in SVG icon geometry dictionary (49 curated workbench & chrome icons).
  *
- * @ko 43종 내장 SVG 아이콘(워크벤치 크롬 및 기본 뷰 아이콘)의 벡터 지오메트리 사전입니다.
+ * @ko 49종 내장 SVG 아이콘(워크벤치 크롬 및 기본 뷰 아이콘)의 벡터 지오메트리 사전입니다.
  */
 export const REDDOKIA_SVG_ICONS: Readonly<Record<string, readonly RedDokiaSvgChildNode[]>> = {
   "Activity": [

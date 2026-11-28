@@ -418,7 +418,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
   },
 
   // ============================================================================
-  // Track 2 · Workbench Shell (Steps 07–08)
+  // Track 2 · Workbench Shell (Steps 07–09)
   // ============================================================================
   {
     id: 'edgebar-sidebars',

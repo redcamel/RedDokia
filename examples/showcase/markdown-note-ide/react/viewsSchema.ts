@@ -20,6 +20,10 @@ const noteContextMenuItems = ({ viewId, viewSchema }: RedDokiaTabContextMenuProp
   ];
 };
 
+/**
+ * [EN] Showcase 02 view registry — registers initial Markdown note tabs and a dynamic note template with per-tab Save context menus.
+ * [KO] 쇼케이스 02 뷰 레지스트리 — 초기 마크다운 노트 탭과 동적 노트 템플릿, 개별 탭 Save 컨텍스트 메뉴를 등록합니다.
+ */
 export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'note-welcome',

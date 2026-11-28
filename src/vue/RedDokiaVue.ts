@@ -75,6 +75,8 @@ const VUE_VIEW_RENDER_PROP_KEYS = [
   'groupId',
   'active',
   'visible',
+  'isFloating',
+  'isPopout',
   'width',
   'height',
   'layoutState',
@@ -285,7 +287,9 @@ function createRedDokiaVueComponent(
           props.className,
           props.style,
           props.groupActions,
+          props.tabContextMenu,
           props.popoutFavicon,
+          props.onExternalNativeDrop,
         ],
         () => {
           if (engineRef.value) {

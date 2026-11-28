@@ -107,9 +107,9 @@ export function renderIconIntoDom(
 }
 
 /**
- * Applies `--rd-*` theme custom properties and inline style overrides to the `.reddokia-root` element.
+ * Creates a standardized icon action button for group headers.
  *
- * @ko `.reddokia-root` 엘리먼트에 `--rd-*` 테마 CSS 변수와 인라인 스타일을 적용합니다.
+ * @ko 그룹 헤더 우측에 배치되는 표준 아이콘 액션 버튼을 생성합니다.
  */
 export function createGroupActionButton(
   iconName: string,

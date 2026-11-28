@@ -4,7 +4,7 @@
 패널을 분할하거나 플로팅·외부 창으로 분리해도 화면 상태를 그대로 유지하며, 별도 스타일 설정 없이 바로 사용할 수 있습니다.
 
 - **Official Home**: https://redcamel.github.io/RedDokia/
-- **Live Examples (32 Demos)**: https://redcamel.github.io/RedDokia/examples/
+- **Live Examples (19-Step Curriculum + 2 Showcases)**: https://redcamel.github.io/RedDokia/examples/
 - **Documentation & API (EN)**: https://redcamel.github.io/RedDokia/docs/en/
 - **Documentation & API (KO)**: https://redcamel.github.io/RedDokia/docs/ko/
 
@@ -27,12 +27,9 @@ npm run preview:pages  # 로컬 GitHub Pages 서브패스(/RedDokia/) 프리뷰 
 import type { RedDokiaLayoutSchema } from 'reddokia';
 
 export const layoutSchema: RedDokiaLayoutSchema = {
-  type: 'row',
-  children: [
-    { edgeSlot: 'left-top', size: 260, views: ['hierarchy'] },
-    { centerStage: true, size: 700, views: ['viewport'] },
-    { edgeSlot: 'right-top', size: 300, views: ['inspector'] }
-  ]
+  leftTopEdgeBar: { size: 260, children: ['hierarchy'] },
+  contents: ['viewport'],
+  rightTopEdgeBar: { size: 300, children: ['inspector'] },
 };
 ```
 
@@ -59,7 +56,7 @@ export const InspectorPanel: React.FC<RedDokiaViewRenderProps> = () => <div>Insp
 ```
 
 ```tsx
-// 4. index.tsx (React 어댑터 — 바닐라는 import { createRedDokia } from 'reddokia' 사용)
+// 4. index.tsx (React 어댑터 — 바닐라는 new RedDokia(container, { views, layout }) 사용)
 import { RedDokia } from 'reddokia/react';
 import { layoutSchema } from './layoutSchema';
 import { viewsSchema } from './viewsSchema';
@@ -67,7 +64,6 @@ import { viewsSchema } from './viewsSchema';
 export function App() {
   return (
     <RedDokia
-      title="RedDokia"
       views={viewsSchema}
       layout={layoutSchema}
     />

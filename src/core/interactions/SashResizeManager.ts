@@ -143,6 +143,22 @@ export class SashResizeManager {
   }
 
   public destroy(): void {
-    this.#boundOnUp();
+    const wasActive = Boolean(this.#session);
+    this.#session = null;
+    this.#workingTree = null;
+    this.#didMove = false;
+    if (this.#rafId) {
+      cancelAnimationFrame(this.#rafId);
+      this.#rafId = 0;
+    }
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('pointermove', this.#boundOnMove);
+      window.removeEventListener('pointerup', this.#boundOnUp);
+    }
+    if (wasActive && typeof document !== 'undefined') {
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+      document.body.removeAttribute('data-reddokia-dragging');
+    }
   }
 }

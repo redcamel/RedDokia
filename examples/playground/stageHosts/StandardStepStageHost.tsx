@@ -246,6 +246,7 @@ export function createStandardStepStageHost(
       }
       if (stepDirName === 'i18n-and-locale') {
         return {
+          locale: 'ko' as const,
           localeStrings: {
             closeTabTooltip: '탭 닫기 (Custom)',
           },
@@ -488,6 +489,7 @@ export function createStandardStepStageHost(
       } else if (stepDirName === 'floating-and-state-keepalive') {
         extraReactProps.popoutFavicon = floatingStepPopoutFavicon;
       } else if (stepDirName === 'i18n-and-locale') {
+        extraReactProps.locale = 'ko';
         extraReactProps.localeStrings = {
           closeTabTooltip: '탭 닫기 (Custom)',
         };

@@ -129,7 +129,10 @@ function createSvelteAction() {
     node: HTMLElement,
     props: RedDokiaProps
   ): RedDokiaSvelteActionReturn {
-    ensureRedDokiaStyles();
+    ensureRedDokiaStyles(undefined, {
+      disabled: props.injectStyles === false,
+      nonce: props.styleNonce,
+    });
 
     const engine = new RedDokiaCore(node, props, {
       mountDynamicComponent: (comp, container, ctx) =>

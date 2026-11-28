@@ -290,7 +290,23 @@ export class FloatingWindowManager {
   }
 
   public destroy(): void {
-    this.#boundOnDragUp();
-    this.#boundOnResizeUp();
+    const wasActive = this.#dragActive || this.#resizeActive;
+    this.#dragActive = false;
+    this.#resizeActive = false;
+    if (this.#rafId) {
+      cancelAnimationFrame(this.#rafId);
+      this.#rafId = 0;
+    }
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('pointermove', this.#boundOnDragMove);
+      window.removeEventListener('pointerup', this.#boundOnDragUp);
+      window.removeEventListener('pointermove', this.#boundOnResizeMove);
+      window.removeEventListener('pointerup', this.#boundOnResizeUp);
+    }
+    if (wasActive && typeof document !== 'undefined') {
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+      document.body.removeAttribute('data-reddokia-dragging');
+    }
   }
 }

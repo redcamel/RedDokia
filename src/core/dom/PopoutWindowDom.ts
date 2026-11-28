@@ -1,4 +1,7 @@
-import { createSvgIconElement } from '../icons/svgRegistry';
+import {
+  createSvgIconElement,
+  REDDOKIA_FAVICON_SVG,
+} from '../icons/svgRegistry';
 import {
   REDDOKIA_STYLE_ELEMENT_ID,
   ensureRedDokiaStyles,
@@ -9,21 +12,7 @@ import { applyThemeCssVars, safeMoveElement } from './domUtils';
 
 /** Built-in RedDokia SVG favicon used as fallback when neither `popoutFavicon` nor a host `<link rel*="icon">` is present. */
 export const DEFAULT_REDDOKIA_POPOUT_FAVICON =
-  'data:image/svg+xml;charset=utf-8,' +
-  encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">' +
-      '<defs>' +
-      '<linearGradient id="d" x1="2" y1="8" x2="60" y2="62" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#4A608A"/><stop offset="100%" stop-color="#2D3C59"/></linearGradient>' +
-      '<linearGradient id="p" x1="26" y1="2" x2="62" y2="38" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FF4747"/><stop offset="100%" stop-color="#FD9466"/></linearGradient>' +
-      '</defs>' +
-      '<path d="M2 17C2 12.0294 6.02944 8 11 8H32V30C32 32.7614 34.2386 35 37 35H60V53C60 57.9706 55.9706 62 51 62H11C6.02944 62 2 57.9706 2 53V17Z" fill="url(#d)" stroke="#647EB0" stroke-width="3"/>' +
-      '<path d="M13 42V51H22" stroke="#CBD5E1" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>' +
-      '<rect x="23" y="5" width="38" height="38" rx="10.5" fill="#090C14" fill-opacity="0.5"/>' +
-      '<rect x="26" y="2" width="36" height="36" rx="9.5" fill="url(#p)"/>' +
-      '<rect x="27" y="3" width="34" height="34" rx="8.5" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/>' +
-      '<rect x="33.5" y="9.5" width="15.5" height="5" rx="2.5" fill="#FFFFFF" fill-opacity="0.95"/>' +
-      '</svg>'
-  );
+  'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(REDDOKIA_FAVICON_SVG);
 
 /**
  * Resolves the pop-out window favicon strategy (Option A):
@@ -358,7 +347,7 @@ export class PopoutWindowDom {
           img.src = rawIcon;
         }
         img.alt = '';
-        img.className = 'rd-tab__icon rd-icon-img';
+        img.className = 'rd-tab__icon';
         img.draggable = false;
         tabDiv.appendChild(img);
       } else {

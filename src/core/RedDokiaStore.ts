@@ -210,20 +210,6 @@ export function findGroupByIdInTree(
   return null;
 }
 
-function findGroupOfViewInTree(
-  node: RedDokiaLayoutNode,
-  viewId: string
-): RedDokiaGroupNode | null {
-  if (node.type === 'group') {
-    return node.views.includes(viewId) ? node : null;
-  }
-  for (let i = 0; i < node.children.length; i++) {
-    const found = findGroupOfViewInTree(node.children[i], viewId);
-    if (found) return found;
-  }
-  return null;
-}
-
 export function activateViewInGroupInTree(
   root: RedDokiaSplitNode,
   viewId: string,
@@ -685,6 +671,7 @@ export class RedDokiaStore {
       this.#layoutState = {
         ...this.#layoutState,
         edgeBars: {
+          ...this.#layoutState.edgeBars,
           left: nextLeft,
           right: nextRight,
         },
@@ -699,6 +686,7 @@ export class RedDokiaStore {
       nextOptions.locale !== prev.locale ||
       nextOptions.groupActions !== prev.groupActions ||
       nextOptions.localeStrings !== prev.localeStrings ||
+      nextOptions.popoutFavicon !== prev.popoutFavicon ||
       nextOptions.className !== prev.className ||
       nextOptions.style !== prev.style
     ) {
@@ -1204,7 +1192,7 @@ export class RedDokiaStore {
                     : fg
                 );
         } else {
-          const hostGrp = findGroupOfViewInTree(prev.rootGrid, viewId);
+          const hostGrp = findGroupContainingViewInTree(prev.rootGrid, viewId);
           const isLeftEdgeSlot =
             hostGrp?.edgeSlot === 'left-top' ||
             hostGrp?.edgeSlot === 'left-bottom' ||
@@ -1383,6 +1371,7 @@ export class RedDokiaStore {
       return {
         ...prev,
         edgeBars: {
+          ...prev.edgeBars,
           left: showLeftEdgeBar,
           right: showRightEdgeBar,
         },
@@ -1409,6 +1398,7 @@ export class RedDokiaStore {
       return {
         ...prev,
         edgeBars: {
+          ...prev.edgeBars,
           left: showLeftEdgeBar,
           right: showRightEdgeBar,
         },
@@ -2186,6 +2176,7 @@ export class RedDokiaStore {
             id: viewId,
             title: title || existing?.title || viewId,
           });
+          this.#dynamicSchemasVersion += 1;
         }
 
         const hasMetadataPatch =
@@ -2289,7 +2280,7 @@ export class RedDokiaStore {
             };
             let nextTree = prev.rootGrid;
             if (patch.pinned !== undefined) {
-              const hostGrp = findGroupOfViewInTree(prev.rootGrid, viewId);
+              const hostGrp = findGroupContainingViewInTree(prev.rootGrid, viewId);
               if (hostGrp) {
                 const pinnedSet = this.getPinnedViewIdsSet();
                 if (patch.pinned) pinnedSet.add(viewId);
@@ -2370,7 +2361,7 @@ export class RedDokiaStore {
         const protectedSet = this.#getProtectedViewIdsSet();
         const targetGroupId =
           groupId ||
-          findGroupOfViewInTree(this.layoutState.rootGrid, keepViewId)?.id ||
+          findGroupContainingViewInTree(this.layoutState.rootGrid, keepViewId)?.id ||
           this.layoutState.activeGroupId;
 
         this.setLayoutState((prev) => {
@@ -2398,7 +2389,7 @@ export class RedDokiaStore {
         const protectedSet = this.#getProtectedViewIdsSet();
         const targetGroupId =
           groupId ||
-          findGroupOfViewInTree(this.layoutState.rootGrid, pivotViewId)?.id ||
+          findGroupContainingViewInTree(this.layoutState.rootGrid, pivotViewId)?.id ||
           this.layoutState.activeGroupId;
 
         this.setLayoutState((prev) => {

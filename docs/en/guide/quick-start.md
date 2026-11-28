@@ -23,10 +23,10 @@ import type { RedDokiaLayoutSchema } from 'reddokia';
 
 export const layoutSchema: RedDokiaLayoutSchema = {
   contents: {
-    orientation: 'horizontal',
+    type: 'row',
     children: [
-      { id: 'left-group', size: 35, views: ['explorer'] },
-      { id: 'main-group', size: 65, views: ['editor', 'preview'] },
+      { id: 'left-group', size: 35, children: ['explorer'] },
+      { id: 'main-group', size: 65, children: ['editor', 'preview'] },
     ],
   },
 };

@@ -55,8 +55,10 @@ Synchronize WebGPU canvases or charts cleanly via `onViewResize`:
 <RedDokia
   views={views}
   layout={layout}
-  onViewResize={({ viewId, width, height }) => {
-    // Resize canvas/chart viewport
+  onViewResize={(events) => {
+    const evt = events['live-canvas'];
+    if (!evt) return;
+    // Resize canvas/chart viewport using evt.width, evt.height, or evt.element
   }}
 />
 ```

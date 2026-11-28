@@ -4,8 +4,6 @@ import ContextMenuTabPanel from './ContextMenuTabPanel';
 /**
  * [EN] Two-tab view registry contrasting global vs per-view `tabContextMenu`:
  * [EN] - `global-menu-tab`: inherits global `tabContextMenu` (`append`)
- // [EN] Per-view override: `mode: "replace"` hides built-in items and composes custom items with `defaultItems`
- // [KO] 개별 뷰 오버라이드: `mode: "replace"`로 기본 메뉴를 숨기고 `defaultItems`와 조합합니다
  * [EN] - `per-view-menu-tab`: overrides via per-view `tabContextMenu: { mode: 'replace', items }`
  * [KO] 전역 vs 개별 `tabContextMenu`를 2개 탭으로 비교하는 뷰 레지스트리입니다:
  * [KO] - `global-menu-tab`: 전역 `tabContextMenu` 적용 (`append`)

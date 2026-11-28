@@ -51,12 +51,14 @@ controller.openView('entity-boss-1', {
 
 WebGPU 캔버스나 차트 라이브러리의 뷰포트 크기를 정확히 맞추려면 `onViewResize` 콜백을 사용하세요.
 
-```ts
+```tsx
 <RedDokia
   views={views}
   layout={layout}
-  onViewResize={({ viewId, width, height }) => {
-    // 캔버스/차트 리사이즈 동기화
+  onViewResize={(events) => {
+    const evt = events['live-canvas'];
+    if (!evt) return;
+    // evt.width, evt.height, evt.element로 캔버스/차트 리사이즈 동기화
   }}
 />
 ```
