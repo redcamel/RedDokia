@@ -7,6 +7,7 @@ import {
   ref,
   shallowRef,
   watch,
+  type DefineComponent,
 } from 'vue';
 import { ensureRedDokiaStyles } from '../core/styles/ensureRedDokiaStyles';
 import type {
@@ -31,23 +32,31 @@ export interface RedDokiaVueExpose extends RedDokiaController {
 }
 
 /**
- * Type definition for the Vue 3 `<RedDokia />` component.
+ * Emits signature for the Vue 3 `<RedDokia />` component.
  *
- * @ko Vue 3 `<RedDokia />` 컴포넌트 타입 정의입니다.
+ * @ko Vue 3 `<RedDokia />` 컴포넌트의 이벤트(`emit`) 타입 정의입니다.
  */
-export interface RedDokiaVueComponent {
-  name: string;
-  props: string[];
-  emits: string[];
-  setup(
-    props: Record<string, any>,
-    ctx: {
-      slots: Record<string, ((...args: any[]) => any) | undefined>;
-      expose: (exposed: RedDokiaVueExpose) => void;
-      emit: (event: string, ...args: any[]) => void;
-    }
-  ): () => any;
+export interface RedDokiaVueEmits {
+  ready: (controller: RedDokiaController) => void;
+  layoutChange: (state: RedDokiaLayoutState) => void;
+  viewResize: (events: Readonly<Record<string, RedDokiaResizeEvent>>) => void;
 }
+
+/**
+ * Type definition for the Vue 3 `<RedDokia />` component with full Volar prop, emit, and `ref` expose inference.
+ *
+ * @ko Vue 3 `<RedDokia />` 컴포넌트 타입 정의입니다. Volar IDE에서 모든 props, 이벤트(`@ready`, `@layout-change`, `@view-resize`) 및 `ref` 컨트롤러 메서드 자동완성과 타입 검사를 지원합니다.
+ */
+export type RedDokiaVueComponent = DefineComponent<
+  RedDokiaProps,
+  RedDokiaVueExpose,
+  any,
+  any,
+  any,
+  any,
+  any,
+  RedDokiaVueEmits
+>;
 
 /**
  * Checks whether a `viewSchema.component` value is a Vue component definition
@@ -560,7 +569,7 @@ function createRedDokiaVueComponent(
         );
       };
     },
-  });
+  }) as unknown as RedDokiaVueComponent;
 }
 
 /**

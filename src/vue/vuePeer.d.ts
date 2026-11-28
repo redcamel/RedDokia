@@ -14,6 +14,24 @@ declare module 'vue' {
   ): () => void;
   export function h(type: any, propsOrChildren?: any, children?: any): any;
   export const Teleport: any;
+  export type DefineComponent<
+    PropsOrPropOptions = {},
+    RawBindings = {},
+    D = {},
+    C = {},
+    M = {},
+    Mixin = {},
+    Extends = {},
+    E = {},
+  > = {
+    new (...args: any[]): {
+      $props: PropsOrPropOptions;
+      $emit: E;
+    } & RawBindings;
+    name?: string;
+    props?: any;
+    emits?: any;
+  };
   export function defineComponent(options: any): any;
   export function createApp(
     rootComponent: any,

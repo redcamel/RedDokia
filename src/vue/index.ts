@@ -15,6 +15,7 @@ ensureRedDokiaStyles();
 export {
   RedDokia,
   type RedDokiaVueExpose,
+  type RedDokiaVueEmits,
   type RedDokiaVueComponent,
 } from './RedDokiaVue';
 
