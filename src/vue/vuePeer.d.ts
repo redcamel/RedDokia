@@ -31,6 +31,7 @@ declare module 'vue' {
     name?: string;
     props?: any;
     emits?: any;
+    setup?: (...args: any[]) => any;
   };
   export function defineComponent(options: any): any;
   export function createApp(
