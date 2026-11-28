@@ -192,8 +192,8 @@ export default defineConfig({
           { text: 'Guide', link: '/en/', activeMatch: '^/en/(index|guide/)' },
           { text: 'Quick Start', link: '/en/guide/quick-start' },
           { text: 'API Reference', link: '/en/api/', activeMatch: '^/en/api/' },
-          { text: 'Examples', link: `${rootBase}examples/`, target: '_self' },
-          { text: 'Home', link: rootBase, target: '_self' },
+          { text: 'Examples', link: '/../examples/', target: '_self' },
+          { text: 'Home', link: '/../', target: '_self' },
         ],
         sidebar: buildSidebar('/en', false),
         outline: {
@@ -222,10 +222,10 @@ export default defineConfig({
           },
           {
             text: '라이브 예제',
-            link: `${rootBase}examples/`,
+            link: '/../examples/',
             target: '_self',
           },
-          { text: '홈', link: rootBase, target: '_self' },
+          { text: '홈', link: '/../', target: '_self' },
         ],
         sidebar: buildSidebar('/ko', true),
         outline: {
