@@ -14,7 +14,7 @@ const badge = computed(() => props.viewSchema?.badge);
 const targetGroupId = computed(() => props.groupId ?? 'contents');
 
 function toggleDirty() {
-  props.controller.setViewDirty(props.viewId, !isDirty.value);
+  props.controller.updateView(props.viewId, { dirty: !isDirty.value });
 }
 
 function incrementBadge() {

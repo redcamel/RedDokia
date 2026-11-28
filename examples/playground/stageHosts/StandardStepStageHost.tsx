@@ -363,14 +363,11 @@ export function createStandardStepStageHost(
             ([{ RedDokia: RedDokiaSvelte }, viewsMod]) => {
               if (cancelled) return;
               const views = extractExport(viewsMod, 'ViewsSchema') ?? [];
-              const inst = new RedDokiaSvelte({
-                target: el,
-                props: {
-                  views,
-                  ...getBridgedOptions(),
-                },
+              const inst = RedDokiaSvelte(el, {
+                views,
+                ...getBridgedOptions(),
               });
-              cleanup = () => inst.$destroy();
+              cleanup = () => inst.destroy();
             }
           );
         }

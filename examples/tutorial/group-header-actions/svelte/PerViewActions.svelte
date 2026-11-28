@@ -12,7 +12,7 @@
 
   function handleToggleDirty() {
     if (!activeViewId) return;
-    controller.setViewDirty(activeViewId, !viewSchema?.dirty);
+    controller.updateView(activeViewId, { dirty: !viewSchema?.dirty });
   }
 
   function handleToggleHighlight() {

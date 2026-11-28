@@ -42,7 +42,7 @@
     </button>
     <button
       type="button"
-      onclick={() => controller.setViewDirty(viewId, !isDirty)}
+      onclick={() => controller.updateView(viewId, { dirty: !isDirty })}
     >
       Toggle Dirty ({viewId})
     </button>

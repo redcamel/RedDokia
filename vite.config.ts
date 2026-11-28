@@ -216,7 +216,6 @@ export default defineComponent({
         lifecycle();
       } else if (lifecycle && typeof lifecycle === 'object') {
         lifecycle.unmount?.();
-        lifecycle.destroy?.();
       }
       lifecycle = null;
     });

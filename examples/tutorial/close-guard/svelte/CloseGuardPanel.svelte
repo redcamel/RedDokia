@@ -23,7 +23,7 @@
   <div style="display: flex; gap: 8px; flex-wrap: wrap">
     <button
       type="button"
-      onclick={() => controller.setViewDirty(viewId, !isDirty)}
+      onclick={() => controller.updateView(viewId, { dirty: !isDirty })}
     >
       Toggle Dirty ({isDirty ? 'Mark Saved' : 'Mark Unsaved'})
     </button>

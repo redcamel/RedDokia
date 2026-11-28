@@ -24,7 +24,7 @@ export default function CanvasStagePanel({
 
   useEffect(() => {
     const syncDirtyTab = () => {
-      controller.setViewDirty(viewId, scenePersistenceMeta.isDirty);
+      controller.updateView(viewId, { dirty: scenePersistenceMeta.isDirty });
     };
     syncDirtyTab();
     return subscribeSceneTransform(syncDirtyTab);

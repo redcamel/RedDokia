@@ -11,7 +11,7 @@ const props = defineProps<RedDokiaGroupActionsRenderProps>();
 
 function handleToggleDirty() {
   if (!props.activeViewId) return;
-  props.controller.setViewDirty(props.activeViewId, !props.viewSchema?.dirty);
+  props.controller.updateView(props.activeViewId, { dirty: !props.viewSchema?.dirty });
 }
 
 function handleToggleHighlight() {

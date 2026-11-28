@@ -190,23 +190,20 @@ export class PopoutWindowDom {
       };
       syncStyles();
 
-      let observer: MutationObserver | null = null;
-      if (typeof MutationObserver !== 'undefined') {
-        observer = new MutationObserver(() => {
-          syncStyles();
-          const currentEntry = this.#entries.get(popId);
-          if (currentEntry) {
-            this.#syncPopoutFavicon(currentEntry);
-          }
-        });
-        observer.observe(document.head, {
-          childList: true,
-          subtree: true,
-          characterData: true,
-          attributes: true,
-          attributeFilter: ['href', 'rel'],
-        });
-      }
+      const observer = new MutationObserver(() => {
+        syncStyles();
+        const currentEntry = this.#entries.get(popId);
+        if (currentEntry) {
+          this.#syncPopoutFavicon(currentEntry);
+        }
+      });
+      observer.observe(document.head, {
+        childList: true,
+        subtree: true,
+        characterData: true,
+        attributes: true,
+        attributeFilter: ['href', 'rel'],
+      });
 
       const rootEl = doc.createElement('div');
       rootEl.className = 'reddokia-root rd-popout';

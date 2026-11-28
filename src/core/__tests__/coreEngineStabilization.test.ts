@@ -85,7 +85,7 @@ describe('Stage 1: Single Core Engine Stabilization (C-01 ~ C-05)', () => {
     expect(store.everMountedViewIds.has('dyn_dirty')).toBe(true);
 
     // 5. closeAllViews dynamic eviction
-    ctrl.setViewDirty('dyn_dirty', false);
+    ctrl.updateView('dyn_dirty', { dirty: false });
     ctrl.closeAllViews('grp_main');
     expect(store.everMountedViewIds.has('dyn_dirty')).toBe(false);
     expect(store.dynamicRegisteredSchemas.has('dyn_dirty')).toBe(false);

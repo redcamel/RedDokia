@@ -5,8 +5,34 @@
  * @packageDocumentation
  */
 
-import type React from 'react';
 import type { RedDokiaIconName } from '../icons/svgRegistry';
+
+/**
+ * Framework-neutral inline CSS style object applied to the root `.reddokia-root` container.
+ * Compatible with standard CSS properties, numeric pixel values, CSS custom properties (`--*`), and `React.CSSProperties`.
+ * @ko 루트 `.reddokia-root` 컨테이너에 적용하는 프레임워크 중립 인라인 CSS 스타일 객체 타입입니다. 표준 CSS 속성, 숫자 값, CSS 변수(`--*`), `React.CSSProperties`와 호환됩니다.
+ */
+export type RedDokiaStyle = Partial<
+  Record<
+    Exclude<
+      keyof CSSStyleDeclaration,
+      'length' | 'parentRule' | 'getPropertyValue' | 'item' | 'removeProperty' | 'setProperty'
+    >,
+    string | number
+  >
+> &
+  Record<`--${string}`, string | number | undefined>;
+
+/**
+ * Framework-neutral view component or DOM mount handler accepted by `views[].component` and `openView(..., { component })`.
+ * Supports React function/class/exotic components, Vue 3 components, Svelte 5 components, and Vanilla DOM mount handlers.
+ * @ko `views[].component` 및 `openView(..., { component })`에 전달하는 프레임워크 중립 뷰 컴포넌트 또는 DOM 마운트 핸들러 타입입니다.
+ */
+export type RedDokiaViewComponent<TParams = Record<string, any>> =
+  | ((props: RedDokiaViewRenderProps<TParams>) => unknown)
+  | (new (props: RedDokiaViewRenderProps<TParams>, context?: any) => unknown)
+  | RedDokiaViewMountHandler<TParams>
+  | Record<string, any>;
 
 /**
  * Axis direction along which a split container arranges its children.
@@ -1439,16 +1465,7 @@ export interface RedDokiaViewSchema<TParams = Record<string, any>> {
    * Component or mount handler used to render this view's content body across React, Vue, Svelte, or Vanilla environments.
    * @ko 이 뷰의 본문 컨텐츠를 렌더링할 컴포넌트 또는 DOM 마운트 핸들러 (React, Vue, Svelte, Vanilla 전 환경 단일 인터페이스).
    */
-  component?:
-    | React.ComponentType<RedDokiaViewRenderProps<TParams>>
-    | ((props: RedDokiaViewRenderProps<TParams>) => React.ReactNode)
-    | RedDokiaViewMountHandler<TParams>
-    | (new (options: {
-        target: HTMLElement;
-        anchor?: Node | null;
-        props: RedDokiaViewRenderProps<TParams>;
-      }) => any)
-    | Record<string, any>;
+  component?: RedDokiaViewComponent<TParams>;
 }
 
 /**
@@ -1538,16 +1555,7 @@ export interface RedDokiaOpenViewOptions<TParams = Record<string, any>> {
    * Runtime component or mount handler for dynamically registered views.
    * @ko 동적으로 열리는 뷰에 연결할 런타임 컴포넌트 또는 마운트 핸들러.
    */
-  component?:
-    | React.ComponentType<RedDokiaViewRenderProps<TParams>>
-    | ((props: RedDokiaViewRenderProps<TParams>) => React.ReactNode)
-    | RedDokiaViewMountHandler<TParams>
-    | (new (options: {
-        target: HTMLElement;
-        anchor?: Node | null;
-        props: RedDokiaViewRenderProps<TParams>;
-      }) => any)
-    | Record<string, any>;
+  component?: RedDokiaViewComponent<TParams>;
 }
 
 /**
@@ -1884,12 +1892,6 @@ export interface RedDokiaController {
    * @ko 호스트 그룹 내에서 지정한 탭의 고정(Pin) 상태를 토글합니다.
    */
   togglePinView: (viewId: string) => void;
-
-  /**
-   * Sets or clears the unsaved-changes (`dirty`) indicator on a view tab.
-   * @ko 특정 뷰 탭의 미저장 변경사항(`dirty`) 표시 상태를 설정하거나 해제합니다.
-   */
-  setViewDirty: (viewId: string, dirty: boolean) => void;
 
   /**
    * Closes a view tab (respecting `onBeforeCloseView` guards if configured).
@@ -2424,10 +2426,10 @@ export type RedDokiaThemeId = 'dark' | 'light' | (string & {});
  */
 export interface RedDokiaProps {
   /**
-   * Collection of view specifications available in the workbench (array or ID-keyed record).
-   * @ko 워크벤치에 등록할 뷰 명세 목록 (배열 또는 뷰 ID를 키로 하는 레코드 객체).
+   * Collection of view specifications available in the workbench.
+   * @ko 워크벤치에 등록할 뷰 명세 목록 배열.
    */
-  views: RedDokiaViewSchema[] | Record<string, RedDokiaViewSchema>;
+  views: RedDokiaViewSchema[];
 
   /**
    * Declarative layout schema used on initial mount and when `resetLayout()` is invoked.
@@ -2445,7 +2447,7 @@ export interface RedDokiaProps {
    * Optional inline style object applied to `.reddokia-root`.
    * @ko 루트 `.reddokia-root` 컨테이너에 적용할 선택적 인라인 스타일 객체.
    */
-  style?: React.CSSProperties;
+  style?: RedDokiaStyle;
 
   /**
    * Invoked once the workbench mounts with the imperative {@link RedDokiaController} handle.
@@ -2620,16 +2622,17 @@ export interface RedDokiaExternalNativeDropEvent {
 }
 
 /**
- * Union of supported icon inputs across React and Vanilla RedDokia engines (`RedDokiaIcons.*` constant, built-in icon name string, DOM `Node`, or React node/component).
- * @ko React 및 Vanilla RedDokia 엔진에서 지원하는 아이콘 입력 값 유니온 타입입니다 (`RedDokiaIcons.*` 상수, 내장 아이콘 이름 문자열, DOM 노드 또는 React 노드/컴포넌트).
+ * Union of supported icon inputs across framework and Vanilla RedDokia engines (`RedDokiaIcons.*` constant, inline SVG / image URL string, DOM `Node`, or framework icon component/element).
+ * @ko 프레임워크 및 Vanilla RedDokia 엔진에서 지원하는 아이콘 입력 값 유니온 타입입니다 (`RedDokiaIcons.*` 상수, 인라인 SVG·이미지 URL 문자열, DOM 노드 또는 프레임워크 아이콘 컴포넌트/엘리먼트).
  */
 export type RedDokiaIconValue =
   | RedDokiaIconName
   | (string & {})
   | Node
   | ((className: string) => Node | null)
-  | React.ReactNode
-  | React.ComponentType<{ className?: string }>;
+  | ((props: { className?: string }) => unknown)
+  | (new (props: { className?: string }) => unknown)
+  | { readonly $$typeof?: symbol; readonly type?: unknown; readonly props?: unknown };
 
 /**
  * Lifecycle object optionally returned by a framework-agnostic view `(container, ctx) => ...` callback.

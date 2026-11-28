@@ -208,55 +208,17 @@ export function applyThemeCssVars(
 }
 
 /**
- * Invokes a unified custom slot callback (`groupActions`, `emptyContents`, `topBar.left`/`right`, `statusBar.left`/`right`) into a DOM `container`.
- * Supports:
- * 1. Standard 2-argument DOM mount callbacks `(container, domArg) => cleanup | lifecycle`
- * 2. Svelte 5 compiled `{#snippet ...}` functions `($$anchor, () => svelteArg)`
- * 3. 1-argument callbacks `(singleArg) => Node | string | cleanup`
+ * Invokes a standard DOM slot callback `(container, domArg) => cleanup | lifecycle | Node | string` into `container`.
  *
- * @ko 통합 커스텀 슬롯 콜백(`groupActions`, `emptyContents`, `topBar.left`/`right`, `statusBar.left`/`right`)을 대상 `container`에 실행합니다. 2-인자 DOM 마운트 함수, Svelte 5 `{#snippet}`, 1-인자 렌더 함수를 모두 지원합니다.
+ * @ko 표준 DOM 슬롯 콜백(`(container, domArg) => cleanup | lifecycle | Node | string`)을 대상 `container`에 실행합니다.
  */
-function invokeDomSlotHandler<TDomArg, TSingleArg = TDomArg>(
+function invokeDomSlotHandler<TDomArg>(
   fn: ((...args: any[]) => any) | undefined,
   container: HTMLElement,
-  domArg: TDomArg,
-  singleArg?: TSingleArg
+  domArg: TDomArg
 ): void | (() => void) | RedDokiaSlotLifecycle<TDomArg> {
   if (typeof fn !== 'function') return undefined;
 
-  const fnSrc = Function.prototype.toString.call(fn);
-  // [EN] Detect Svelte 5 compiled snippet function signature (`function name($$anchor, ...)`).
-  // [KO] Svelte 5 컴파일러가 생성한 `{#snippet}` 함수 시그니처(`$$anchor`)인지 감지합니다.
-  if (fnSrc.includes('$$anchor')) {
-    const anchor = container.ownerDocument.createComment('');
-    container.appendChild(anchor);
-    const svelteProps = singleArg !== undefined ? singleArg : domArg;
-    fn(anchor, () => svelteProps);
-    return undefined;
-  }
-
-  // [EN] If the callback destructures an object as its 1st parameter (e.g. `({ controller }) => ...`) and has 1 param, pass `singleArg`.
-  // [KO] 콜백의 첫 번째 매개변수가 객체 구조 분해(`({ controller }) => ...`) 형태인 1-인자 함수인 경우 `singleArg`를 전달합니다.
-  const isDestructuredSingleArg =
-    fn.length === 1 &&
-    singleArg !== undefined &&
-    /^(?:function\s*\w*\s*\(\s*\{|\(\s*\{)/.test(fnSrc.trim());
-
-  if (isDestructuredSingleArg) {
-    const res = fn(singleArg);
-    if (typeof Node !== 'undefined' && res instanceof Node) {
-      container.appendChild(res);
-      return undefined;
-    }
-    if (typeof res === 'string') {
-      container.innerHTML = res;
-      return undefined;
-    }
-    return res;
-  }
-
-  // [EN] Standard DOM slot handler `(container, arg) => ...` (also works when 2nd arg is omitted `(container) => ...`).
-  // [KO] 표준 DOM 슬롯 핸들러 `(container, arg) => ...` (두 번째 인자를 생략한 `(container) => ...`도 정상 지원).
   const res = fn(container, domArg);
   if (typeof Node !== 'undefined' && res instanceof Node && res !== container) {
     container.appendChild(res);
@@ -319,8 +281,7 @@ export class DomSlotController {
         res = invokeDomSlotHandler(
           renderer as any,
           container,
-          domArg,
-          slotProps
+          domArg
         );
       }
 
@@ -330,11 +291,7 @@ export class DomSlotController {
         this.#update =
           typeof res.update === 'function' ? res.update.bind(res) : null;
         this.#cleanup =
-          typeof res.unmount === 'function'
-            ? res.unmount.bind(res)
-            : typeof res.destroy === 'function'
-              ? res.destroy.bind(res)
-              : null;
+          typeof res.unmount === 'function' ? res.unmount.bind(res) : null;
       }
     } else if (this.#update) {
       this.#update(this.#usesDynamicMount ? slotProps : domArg);

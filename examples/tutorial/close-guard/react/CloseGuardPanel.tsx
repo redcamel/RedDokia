@@ -26,7 +26,7 @@ export default function CloseGuardPanel({
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <button
           type="button"
-          onClick={() => controller.setViewDirty(viewId, !isDirty)}
+          onClick={() => controller.updateView(viewId, { dirty: !isDirty })}
         >
           Toggle Dirty ({isDirty ? 'Mark Saved' : 'Mark Unsaved'})
         </button>

@@ -106,23 +106,13 @@ function ensureVueViewComponentProps<T>(comp: T): T {
 export function normalizeVueViews(
   views: RedDokiaProps['views'] | undefined
 ): RedDokiaProps['views'] {
-  if (!views) return [];
-  if (Array.isArray(views)) {
-    return views.map((spec) => {
-      if (spec.component && isVueComponentDefinition(spec.component)) {
-        ensureVueViewComponentProps(spec.component);
-      }
-      return spec;
-    });
-  }
-  const out: Record<string, RedDokiaViewSchema> = {};
-  for (const [key, spec] of Object.entries(views)) {
+  if (!views || !Array.isArray(views)) return [];
+  return views.map((spec) => {
     if (spec.component && isVueComponentDefinition(spec.component)) {
       ensureVueViewComponentProps(spec.component);
     }
-    out[key] = spec;
-  }
-  return out;
+    return spec;
+  });
 }
 
 const VUE_PROP_KEYS = [

@@ -878,7 +878,7 @@ const RAW_SHOWCASE_STEPS: CurriculumStepDefinition[] = [
     },
     apiTags: [
       'HiDPI <canvas>',
-      'setViewDirty()',
+      'updateView(id, { dirty })',
       'Undo / Redo History',
       'Save / Load JSON',
     ],
@@ -916,7 +916,7 @@ const RAW_SHOWCASE_STEPS: CurriculumStepDefinition[] = [
     },
     apiTags: [
       'openView() Template',
-      'setViewDirty()',
+      'updateView(id, { dirty })',
       'topBar.menus',
       'Split Editor | Preview',
     ],

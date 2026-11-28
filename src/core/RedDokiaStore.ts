@@ -103,16 +103,15 @@ export function createDefaultWorkbenchTree(views: RedDokiaViewSchema[]): RedDoki
 }
 
 /**
- * Normalizes the `views` option (array or record) into a `RedDokiaViewSchema[]` array with resolved fallback titles.
+ * Normalizes the `views` array into a `RedDokiaViewSchema[]` array with resolved fallback titles.
  *
- * @ko `views` 옵션(배열 또는 레코드 맵)을 `title`이 보장된 `RedDokiaViewSchema[]` 배열로 정규화합니다.
+ * @ko `views` 배열을 `title`이 보장된 `RedDokiaViewSchema[]` 배열로 정규화합니다.
  */
 export function normalizeViewsInput(
-  views: RedDokiaViewSchema[] | Record<string, RedDokiaViewSchema> | undefined
+  views: RedDokiaViewSchema[] | undefined
 ): RedDokiaViewSchema[] {
-  if (!views) return [];
-  const rawList = Array.isArray(views) ? views : Object.values(views);
-  return rawList.map((v) => {
+  if (!views || !Array.isArray(views)) return [];
+  return views.map((v) => {
     const { id, title } = v;
     if (title) return v;
     return {
@@ -129,7 +128,7 @@ export function normalizeViewsInput(
  */
 function resolveInitialLayoutTree(
   layout: RedDokiaLayoutSchema | undefined,
-  views: RedDokiaViewSchema[] | Record<string, RedDokiaViewSchema>
+  views: RedDokiaViewSchema[]
 ): RedDokiaSplitNode {
   if (layout) {
     return compileLayoutSchema(layout);
@@ -2353,12 +2352,6 @@ export class RedDokiaStore {
         const nextPinned = !currentSchema?.pinned;
         this.controller.updateView(viewId, {
           pinned: nextPinned,
-        });
-      },
-
-      setViewDirty: (viewId: string, dirty: boolean) => {
-        this.controller.updateView(viewId, {
-          dirty,
         });
       },
 

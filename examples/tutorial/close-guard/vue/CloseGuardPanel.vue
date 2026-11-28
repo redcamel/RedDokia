@@ -23,7 +23,7 @@ const isDirty = computed(() => Boolean(props.viewSchema?.dirty));
       </li>
     </ul>
     <div style="display: flex; gap: 8px; flex-wrap: wrap">
-      <button type="button" @click="controller.setViewDirty(viewId, !isDirty)">
+      <button type="button" @click="controller.updateView(viewId, { dirty: !isDirty })">
         Toggle Dirty ({{ isDirty ? 'Mark Saved' : 'Mark Unsaved' }})
       </button>
       <button type="button" @click="controller.closeView(viewId)">

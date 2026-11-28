@@ -91,7 +91,7 @@ export default function MarkdownEditorPanel({
         controller.closeView(viewId);
         return;
       }
-      controller.setViewDirty(viewId, isNoteDirty(noteId));
+      controller.updateView(viewId, { dirty: isNoteDirty(noteId) });
       if (viewSchema?.title !== current.title) {
         controller.updateView(viewId, { title: current.title });
       }

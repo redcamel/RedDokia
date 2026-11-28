@@ -22,7 +22,7 @@ export default function PerViewActions({
         className="rd-group-action-btn"
         title={isDirty ? 'Mark tab saved' : 'Mark tab dirty'}
         data-testid="per-view-dirty-btn"
-        onClick={() => controller.setViewDirty(activeViewId, !isDirty)}
+        onClick={() => controller.updateView(activeViewId, { dirty: !isDirty })}
       >
         ●
       </button>

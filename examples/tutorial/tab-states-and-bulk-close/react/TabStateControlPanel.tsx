@@ -47,7 +47,7 @@ export default function TabStateControlPanel({
         </button>
         <button
           type="button"
-          onClick={() => controller.setViewDirty(viewId, !isDirty)}
+          onClick={() => controller.updateView(viewId, { dirty: !isDirty })}
         >
           Toggle Dirty ({viewId})
         </button>

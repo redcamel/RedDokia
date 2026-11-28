@@ -35,7 +35,7 @@ export default function PerViewActions(
 
   const onToggleDirty = () => {
     if (!ctx.activeViewId) return;
-    ctx.controller.setViewDirty(ctx.activeViewId, !ctx.viewSchema?.dirty);
+    ctx.controller.updateView(ctx.activeViewId, { dirty: !ctx.viewSchema?.dirty });
   };
 
   const onToggleHighlight = () => {

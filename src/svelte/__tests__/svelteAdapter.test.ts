@@ -10,34 +10,29 @@ import {
 } from '../RedDokiaSvelte';
 import { RedDokiaStore } from '../../core/RedDokiaStore';
 
-class MockSvelte4ViewComponent {
-  public target: any;
-  public props: RedDokiaViewRenderProps;
-  public static mountCount = 0;
-  public static updateCount = 0;
-  public static destroyCount = 0;
-
-  constructor(options: { target: any; props: RedDokiaViewRenderProps }) {
-    MockSvelte4ViewComponent.mountCount++;
-    this.target = options.target;
-    this.props = options.props;
-  }
-
-  public $set(nextProps: RedDokiaViewRenderProps): void {
-    MockSvelte4ViewComponent.updateCount++;
-    this.props = { ...this.props, ...nextProps };
-  }
-
-  public $destroy(): void {
-    MockSvelte4ViewComponent.destroyCount++;
-  }
+function createMockSvelte5Mountable() {
+  const stats = { mountCount: 0, updateCount: 0, unmountCount: 0, lastWidth: 0 };
+  const component = {
+    mount(_container: HTMLElement, props: RedDokiaViewRenderProps) {
+      stats.mountCount++;
+      stats.lastWidth = props.width;
+      return {
+        update(nextProps: RedDokiaViewRenderProps) {
+          stats.updateCount++;
+          stats.lastWidth = nextProps.width;
+        },
+        unmount() {
+          stats.unmountCount++;
+        },
+      };
+    },
+  };
+  return { component, stats };
 }
 
 describe('reddokia/svelte official adapter', () => {
-  it('mounts Svelte 4 class components and wires reactive update ($set) and unmount ($destroy) lifecycle', () => {
-    MockSvelte4ViewComponent.mountCount = 0;
-    MockSvelte4ViewComponent.updateCount = 0;
-    MockSvelte4ViewComponent.destroyCount = 0;
+  it('mounts Svelte 5 mountable components and wires reactive update and unmount lifecycle', () => {
+    const { component, stats } = createMockSvelte5Mountable();
 
     const fakeHost = {} as HTMLElement;
     const fakeProps = {
@@ -50,20 +45,22 @@ describe('reddokia/svelte official adapter', () => {
     } as RedDokiaViewRenderProps;
 
     const lifecycle = mountSvelteViewComponent(
-      MockSvelte4ViewComponent,
+      component,
       fakeHost,
       fakeProps
     );
 
-    expect(MockSvelte4ViewComponent.mountCount).toBe(1);
+    expect(stats.mountCount).toBe(1);
+    expect(stats.lastWidth).toBe(800);
     expect(lifecycle && typeof lifecycle === 'object').toBe(true);
 
     if (lifecycle && typeof lifecycle === 'object') {
       lifecycle.update?.({ ...fakeProps, width: 1024 });
-      expect(MockSvelte4ViewComponent.updateCount).toBe(1);
+      expect(stats.updateCount).toBe(1);
+      expect(stats.lastWidth).toBe(1024);
 
       lifecycle.unmount?.();
-      expect(MockSvelte4ViewComponent.destroyCount).toBe(1);
+      expect(stats.unmountCount).toBe(1);
     }
   });
 
@@ -96,16 +93,17 @@ describe('reddokia/svelte official adapter', () => {
   });
 
   it('accepts viewsSchema with Svelte components and integrates with RedDokiaStore', () => {
+    const { component: mockComp } = createMockSvelte5Mountable();
     const views: RedDokiaViewSchema[] = [
       {
         id: 'hierarchy',
         title: 'Hierarchy',
-        component: MockSvelte4ViewComponent as any,
+        component: mockComp,
       },
       {
         id: 'viewport',
         title: '3D Viewport',
-        component: MockSvelte4ViewComponent as any,
+        component: mockComp,
       },
     ];
 

@@ -37,7 +37,7 @@ const CloseGuardPanel: RedDokiaViewMountHandler = (container, initialProps) => {
 
   toggleBtn.addEventListener('click', () => {
     const isDirty = Boolean(currentProps.viewSchema?.dirty);
-    currentProps.controller.setViewDirty(currentProps.viewId, !isDirty);
+    currentProps.controller.updateView(currentProps.viewId, { dirty: !isDirty });
   });
 
   closeBtn.addEventListener('click', () => {

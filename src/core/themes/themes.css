@@ -192,17 +192,14 @@
 
 /* Horizontal Tab List Scroll Fade Masks */
 .rd-tab-list[data-can-scroll-left="true"]:not([data-can-scroll-right="true"]) {
-  -webkit-mask-image: linear-gradient(to right, transparent 0px, #000 20px, #000 100%);
   mask-image: linear-gradient(to right, transparent 0px, #000 20px, #000 100%);
 }
 
 .rd-tab-list[data-can-scroll-right="true"]:not([data-can-scroll-left="true"]) {
-  -webkit-mask-image: linear-gradient(to right, #000 0px, #000 calc(100% - 20px), transparent 100%);
   mask-image: linear-gradient(to right, #000 0px, #000 calc(100% - 20px), transparent 100%);
 }
 
 .rd-tab-list[data-can-scroll-left="true"][data-can-scroll-right="true"] {
-  -webkit-mask-image: linear-gradient(to right, transparent 0px, #000 20px, #000 calc(100% - 20px), transparent 100%);
   mask-image: linear-gradient(to right, transparent 0px, #000 20px, #000 calc(100% - 20px), transparent 100%);
 }
 
