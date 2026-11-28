@@ -1217,19 +1217,9 @@ export function LandingApp() {
         <section className="ld-hero">
           <div className="ld-container" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
             <h1 className="ld-hero-title">
-              {lang === 'ko' ? (
-                <>
-                  웹 IDE급 도킹 워크벤치,
-                  <br />
-                  <span className="ld-hero-accent">모든 프레임워크에서</span>
-                </>
-              ) : (
-                <>
-                  IDE-Grade Docking Workspaces
-                  <br />
-                  <span className="ld-hero-accent">for Every Framework.</span>
-                </>
-              )}
+              The Docking Engine
+              <br />
+              for Modern Web Apps.
             </h1>
 
             <p className="ld-hero-lead">
