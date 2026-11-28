@@ -3,6 +3,7 @@ import type {
   RedDokiaInstance,
   RedDokiaPopoutWindow,
   RedDokiaProps,
+  RedDokiaResizeEvent,
   RedDokiaStatusBarSchema,
   RedDokiaTheme,
   RedDokiaTopBarSchema,
@@ -673,10 +674,11 @@ export class RedDokia implements RedDokiaInstance {
     this.#dockOverlaysDom.sync(geometry, this.#dragManager.dragSession);
     this.#contextMenuDom.sync();
 
-    // 8. Emit onViewResize for visible views whose solved dimensions changed
+    // 8. Emit batched onViewResize once per frame as a viewId-keyed map for all visible views whose solved dimensions changed
     const onResizeCb = this.#store.options.onViewResize;
     if (onResizeCb) {
       const viewRects = geometry.viewRects;
+      let batch: Record<string, RedDokiaResizeEvent> | null = null;
       for (const vid in viewRects) {
         const vRect = viewRects[vid];
         const { visible, groupId, top, left, width, height } = vRect;
@@ -684,15 +686,19 @@ export class RedDokia implements RedDokiaInstance {
         const key = `${groupId}:${width}x${height}`;
         if (this.#prevViewSizes.get(vid) !== key) {
           this.#prevViewSizes.set(vid, key);
-          onResizeCb({
+          if (!batch) batch = {};
+          batch[vid] = {
             viewId: vid,
             groupId,
             top,
             left,
             width,
             height,
-          });
+          };
         }
+      }
+      if (batch) {
+        onResizeCb(batch);
       }
     }
 

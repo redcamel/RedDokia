@@ -279,12 +279,14 @@ export class PopoutWindowDom {
           if (!vid) return;
           const { clientWidth, clientHeight } = currentEntry.bodyEl;
           this.#store.options.onViewResize?.({
-            viewId: vid,
-            groupId: popId,
-            top: 0,
-            left: 0,
-            width: clientWidth,
-            height: clientHeight,
+            [vid]: {
+              viewId: vid,
+              groupId: popId,
+              top: 0,
+              left: 0,
+              width: clientWidth,
+              height: clientHeight,
+            },
           });
         });
       };

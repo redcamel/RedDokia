@@ -322,12 +322,17 @@ export function createStandardStepStageHost(
           propsRef.current.onLayoutChange?.(state);
         },
         onViewResize: (
-          evt: Parameters<NonNullable<RedDokiaProps['onViewResize']>>[0]
+          events: Parameters<NonNullable<RedDokiaProps['onViewResize']>>[0]
         ) => {
           if (lastResizeElRef.current) {
-            lastResizeElRef.current.textContent = `${evt.viewId} → ${Math.round(evt.width)} × ${Math.round(evt.height)}px`;
+            lastResizeElRef.current.textContent = `{\n${Object.entries(events)
+              .map(
+                ([vid, evt]) =>
+                  `  "${vid}": { viewId: "${evt.viewId}", groupId: "${evt.groupId}", left: ${Math.round(evt.left)}, top: ${Math.round(evt.top)}, width: ${Math.round(evt.width)}, height: ${Math.round(evt.height)} }`
+              )
+              .join(',\n')}\n}`;
           }
-          propsRef.current.onViewResize?.(evt);
+          propsRef.current.onViewResize?.(events);
         },
       });
 
@@ -528,11 +533,16 @@ export function createStandardStepStageHost(
             controllerRef.current = ctrl;
             props.onReady?.(ctrl);
           }}
-          onViewResize={(evt) => {
+          onViewResize={(events) => {
             if (lastResizeElRef.current) {
-              lastResizeElRef.current.textContent = `${evt.viewId} → ${Math.round(evt.width)} × ${Math.round(evt.height)}px`;
+              lastResizeElRef.current.textContent = `{\n${Object.entries(events)
+                .map(
+                  ([vid, evt]) =>
+                    `  "${vid}": { viewId: "${evt.viewId}", groupId: "${evt.groupId}", left: ${Math.round(evt.left)}, top: ${Math.round(evt.top)}, width: ${Math.round(evt.width)}, height: ${Math.round(evt.height)} }`
+                )
+                .join(',\n')}\n}`;
             }
-            props.onViewResize?.(evt);
+            props.onViewResize?.(events);
           }}
         />
       );
@@ -735,18 +745,43 @@ export function createStandardStepStageHost(
     if (stepDirName === 'view-resize-and-visibility') {
       return (
         <div className="pg-stage-host-shell">
-          <header className="pg-stage-host-bar">
-            <span className="pg-stage-host-label">
-              <span className="pg-stage-host-dot" aria-hidden="true" />
-              Resize Observer
-            </span>
-            <span className="pg-stage-host-divider" aria-hidden="true" />
-            <span>
-              Last <code>onViewResize</code>:
-            </span>
-            <strong ref={lastResizeElRef} style={{ color: '#f1f5f9' }}>
-              Drag the center sash to observe resize events
-            </strong>
+          <header
+            className="pg-stage-host-bar"
+            style={{
+              flexDirection: 'column',
+              alignItems: 'stretch',
+              gap: 8,
+              padding: '10px 14px',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span className="pg-stage-host-label">
+                <span className="pg-stage-host-dot" aria-hidden="true" />
+                Resize Observer
+              </span>
+              <span className="pg-stage-host-divider" aria-hidden="true" />
+              <span style={{ color: '#94a3b8', fontSize: 12 }}>
+                <code>onViewResize(events)</code> — 1-frame batched payload
+              </span>
+            </div>
+            <pre
+              ref={lastResizeElRef as React.RefObject<HTMLPreElement>}
+              style={{
+                margin: 0,
+                padding: '8px 12px',
+                borderRadius: 6,
+                background: 'rgba(9, 12, 18, 0.78)',
+                border: '1px solid rgba(148, 163, 184, 0.16)',
+                color: '#e2e8f0',
+                fontFamily: 'var(--rd-font-mono, monospace)',
+                fontSize: 11.5,
+                lineHeight: 1.5,
+                whiteSpace: 'pre',
+                overflowX: 'auto',
+              }}
+            >
+              Drag the center sash to inspect the batched onViewResize payload
+            </pre>
           </header>
           <div className="pg-stage-host-canvas">{coreStage}</div>
         </div>

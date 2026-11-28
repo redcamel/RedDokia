@@ -140,8 +140,8 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         onLayoutChange: (nextState) => {
           latestPropsRef.current.onLayoutChange?.(nextState);
         },
-        onViewResize: (evt) => {
-          latestPropsRef.current.onViewResize?.(evt);
+        onViewResize: (events) => {
+          latestPropsRef.current.onViewResize?.(events);
         },
         onBeforeCloseView: (viewId, spec) => {
           const guard = latestPropsRef.current.onBeforeCloseView;

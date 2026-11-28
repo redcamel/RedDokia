@@ -220,9 +220,11 @@ function createRedDokiaVueComponent(
             props.onLayoutChange?.(nextState);
             emit('layoutChange', nextState);
           },
-          onViewResize: (evt: RedDokiaResizeEvent) => {
-            props.onViewResize?.(evt);
-            emit('viewResize', evt);
+          onViewResize: (
+            events: Readonly<Record<string, RedDokiaResizeEvent>>
+          ) => {
+            props.onViewResize?.(events);
+            emit('viewResize', events);
           },
         };
       };

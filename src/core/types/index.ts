@@ -2486,10 +2486,10 @@ export interface RedDokiaProps {
   onLayoutChange?: (state: RedDokiaLayoutState) => void;
 
   /**
-   * Fired whenever any visible view's solved pixel dimensions change.
-   * @ko 화면에 표시 중인 뷰의 픽셀 크기가 변경될 때 호출되는 리사이즈 콜백.
+   * Fired once per layout frame with a `viewId`-keyed map of all visible views whose solved pixel dimensions changed.
+   * @ko 표시 중인 뷰들의 픽셀 크기가 변경될 때 1프레임 단위로 변경된 모든 뷰 이벤트를 `viewId` 키 객체(`Record<string, RedDokiaResizeEvent>`)로 모아 호출하는 리사이즈 콜백.
    */
-  onViewResize?: (event: RedDokiaResizeEvent) => void;
+  onViewResize?: (events: Readonly<Record<string, RedDokiaResizeEvent>>) => void;
 
   /**
    * Active UI language locale (`'en'` or `'ko'`, `'en'` by default).

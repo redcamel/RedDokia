@@ -304,13 +304,20 @@ export function App() {
     setLiveLayoutState(state);
   }, []);
 
-  const handleBridgeViewResize = useCallback((event: RedDokiaResizeEvent) => {
-    resizeCountRef.current += 1;
-    const span = resizeDomRef.current;
-    if (span) {
-      span.textContent = `${event.viewId} → ${Math.round(event.width)}×${Math.round(event.height)}px (#${resizeCountRef.current})`;
-    }
-  }, []);
+  const handleBridgeViewResize = useCallback(
+    (events: Readonly<Record<string, RedDokiaResizeEvent>>) => {
+      resizeCountRef.current += 1;
+      const span = resizeDomRef.current;
+      if (span) {
+        span.textContent = `${Object.values(events)
+          .map(
+            (e) => `${e.viewId} ${Math.round(e.width)}×${Math.round(e.height)}px`
+          )
+          .join(' · ')} (#${resizeCountRef.current})`;
+      }
+    },
+    []
+  );
 
   const filteredSteps = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();

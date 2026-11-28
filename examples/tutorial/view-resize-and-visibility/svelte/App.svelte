@@ -7,34 +7,51 @@
   import { layoutSchema } from '../layoutSchema';
   import { viewsSchema } from './viewsSchema';
 
-  let lastResize = $state<RedDokiaResizeEvent | null>(null);
+  let lastResizeMap = $state<Readonly<Record<string, RedDokiaResizeEvent>>>({});
 </script>
 
 <div style="width: 100%; height: 100%; display: flex; flex-direction: column">
   <header
     style="
       display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 6px 12px;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 14px;
       border-bottom: 1px solid var(--rd-border);
       background: var(--rd-group-header-bg);
-      font-size: 12.5px;
+      font-size: 12px;
     "
   >
-    <span>Last <code>onViewResize</code>:</span>
-    <strong>
-      {lastResize
-        ? `${lastResize.viewId} → ${Math.round(lastResize.width)} × ${Math.round(lastResize.height)}px`
-        : 'Drag the center sash to observe resize events'}
-    </strong>
+    <span>
+      <code>onViewResize(events)</code> — 1-frame batched payload
+    </span>
+    <pre
+      style="
+        margin: 0;
+        padding: 8px 12px;
+        border-radius: 6px;
+        background: rgba(9, 12, 18, 0.78);
+        border: 1px solid var(--rd-border);
+        font-size: 11.5px;
+        line-height: 1.5;
+        white-space: pre;
+        overflow-x: auto;
+      "
+    >{Object.keys(lastResizeMap).length > 0
+      ? `{\n${Object.entries(lastResizeMap)
+          .map(
+            ([vid, evt]) =>
+              `  "${vid}": { viewId: "${evt.viewId}", groupId: "${evt.groupId}", left: ${Math.round(evt.left)}, top: ${Math.round(evt.top)}, width: ${Math.round(evt.width)}, height: ${Math.round(evt.height)} }`
+          )
+          .join(',\n')}\n}`
+      : 'Drag the center sash to inspect the batched onViewResize payload'}</pre>
   </header>
   <div style="flex: 1; min-height: 0">
     <RedDokia
       views={viewsSchema}
       layout={layoutSchema}
-      onViewResize={(evt) => {
-        lastResize = evt;
+      onViewResize={(events) => {
+        lastResizeMap = events;
       }}
     />
   </div>

@@ -11,9 +11,7 @@ const container = document.getElementById('app')!;
 export const dock = new RedDokia(container, {
   views: viewsSchema,
   layout: layoutSchema,
-  onViewResize(evt) {
-    console.log(
-      `[onViewResize] ${evt.viewId} → ${Math.round(evt.width)}×${Math.round(evt.height)}px`
-    );
+  onViewResize(events) {
+    console.log('[onViewResize]', events);
   },
 });
