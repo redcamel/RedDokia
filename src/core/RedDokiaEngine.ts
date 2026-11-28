@@ -311,15 +311,17 @@ export class RedDokia implements RedDokiaInstance {
     applyThemeCssVars(this.#rootElement, initTheme, initStyle);
     this.#lastAppliedTheme = initTheme;
     this.#lastAppliedStyle = initStyle;
+    const initTopBar = this.#store.getActiveTopBarSchema();
     this.#topBarDom.sync(
-      Boolean(this.#bridge?.hasTopBarRight?.()),
-      Boolean(this.#bridge?.hasTopBarLeft?.())
+      Boolean(this.#bridge?.hasTopBarRight?.(initTopBar?.right)),
+      Boolean(this.#bridge?.hasTopBarLeft?.(initTopBar?.left))
     );
     this.#leftEdgeBarDom.sync(this.#gridElement);
     this.#rightEdgeBarDom.sync(null);
+    const initStatusBar = this.#store.getActiveStatusBarSchema();
     this.#statusBarDom.sync(
-      Boolean(this.#bridge?.hasStatusBarRight?.()),
-      Boolean(this.#bridge?.hasStatusBarLeft?.())
+      Boolean(this.#bridge?.hasStatusBarRight?.(initStatusBar?.right)),
+      Boolean(this.#bridge?.hasStatusBarLeft?.(initStatusBar?.left))
     );
 
     // Measure initial grid size & observe resizes
