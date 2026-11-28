@@ -6,6 +6,27 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 
+const sharedOutputMinify = {
+  minify: {
+    compress: true,
+    mangle: true,
+    codegen: {
+      removeWhitespace: true,
+    },
+  },
+  comments: {
+    legal: false,
+    annotation: true,
+    jsdoc: false,
+  },
+  assetFileNames: (assetInfo) => {
+    if (assetInfo.name && assetInfo.name.endsWith('.css')) {
+      return 'style.css';
+    }
+    return assetInfo.name || 'assets/[name]-[hash][extname]';
+  },
+};
+
 async function buildAllEntries() {
   // 1. Main entry (`reddokia` — Unified root entry + style.css, Pure ESM)
   await build({
@@ -20,26 +41,20 @@ async function buildAllEntries() {
     build: {
       outDir: 'dist',
       emptyOutDir: false,
+      minify: 'oxc',
       lib: {
         entry: path.resolve(rootDir, 'src/react/index.ts'),
         formats: ['es'],
         fileName: () => 'react.js',
       },
-      rollupOptions: {
+      rolldownOptions: {
         external: [
           'react',
           'react-dom',
           'react/jsx-runtime',
           'react/jsx-dev-runtime',
         ],
-        output: {
-          assetFileNames: (assetInfo) => {
-            if (assetInfo.name && assetInfo.name.endsWith('.css')) {
-              return 'style.css';
-            }
-            return assetInfo.name || 'assets/[name]-[hash][extname]';
-          },
-        },
+        output: sharedOutputMinify,
       },
     },
   });
@@ -51,47 +66,35 @@ async function buildAllEntries() {
     build: {
       outDir: 'dist',
       emptyOutDir: false,
+      minify: 'oxc',
       lib: {
         entry: path.resolve(rootDir, 'src/vue/index.ts'),
         formats: ['es'],
         fileName: () => 'vue.js',
       },
-      rollupOptions: {
+      rolldownOptions: {
         external: ['vue'],
-        output: {
-          assetFileNames: (assetInfo) => {
-            if (assetInfo.name && assetInfo.name.endsWith('.css')) {
-              return 'style.css';
-            }
-            return assetInfo.name || 'assets/[name]-[hash][extname]';
-          },
-        },
+        output: sharedOutputMinify,
       },
     },
   });
 
-  // 4. Svelte 4/5 entry (`reddokia/svelte` — Zero external runtime dependencies, Pure ESM)
+  // 4. Svelte 5 entry (`reddokia/svelte` — Zero external runtime dependencies, Pure ESM)
   await build({
     configFile: false,
     root: rootDir,
     build: {
       outDir: 'dist',
       emptyOutDir: false,
+      minify: 'oxc',
       lib: {
         entry: path.resolve(rootDir, 'src/svelte/index.ts'),
         formats: ['es'],
         fileName: () => 'svelte.js',
       },
-      rollupOptions: {
+      rolldownOptions: {
         external: [],
-        output: {
-          assetFileNames: (assetInfo) => {
-            if (assetInfo.name && assetInfo.name.endsWith('.css')) {
-              return 'style.css';
-            }
-            return assetInfo.name || 'assets/[name]-[hash][extname]';
-          },
-        },
+        output: sharedOutputMinify,
       },
     },
   });
