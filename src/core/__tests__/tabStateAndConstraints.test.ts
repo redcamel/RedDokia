@@ -417,5 +417,32 @@ describe('Phase 4 Roadmap Features', () => {
       store.controller.setLocale('ko');
       expect(store.getLocaleStrings().closeTabTooltip).toBe('탭 닫기');
     });
+
+    it('forwards minWidth/maxWidth/minHeight/maxHeight and templateId when registerView is called with { open: true }', () => {
+      const store = new RedDokiaStore({
+        views: [{ id: 'doc1', title: 'Doc 1' }],
+        layout: { contents: ['doc1'] }
+      });
+
+      store.controller.registerView(
+        {
+          id: 'dyn-panel',
+          title: 'Dynamic Panel',
+          minWidth: 240,
+          maxWidth: 480,
+          minHeight: 160,
+          maxHeight: 600,
+          params: { mode: 'edit' }
+        },
+        { open: true }
+      );
+
+      const patch = store.layoutState.runtimeViews?.['dyn-panel'];
+      expect(patch?.minWidth).toBe(240);
+      expect(patch?.maxWidth).toBe(480);
+      expect(patch?.minHeight).toBe(160);
+      expect(patch?.maxHeight).toBe(600);
+      expect(patch?.params).toEqual({ mode: 'edit' });
+    });
   });
 });

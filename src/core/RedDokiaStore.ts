@@ -2340,6 +2340,7 @@ export class RedDokiaStore {
       registerView: (spec, options) => {
         const {
           id,
+          templateId,
           title,
           icon,
           badge,
@@ -2347,6 +2348,10 @@ export class RedDokiaStore {
           closable,
           dirty,
           pinned,
+          minWidth,
+          maxWidth,
+          minHeight,
+          maxHeight,
           params,
         } = spec;
         this.#dynamicRegisteredSchemas.set(id, spec);
@@ -2354,6 +2359,7 @@ export class RedDokiaStore {
         if (options?.open) {
           this.controller.openView(id, {
             targetGroupId: options.targetGroupId,
+            templateId,
             title,
             icon,
             badge,
@@ -2361,6 +2367,10 @@ export class RedDokiaStore {
             closable,
             dirty,
             pinned,
+            minWidth,
+            maxWidth,
+            minHeight,
+            maxHeight,
             params,
           });
         } else {
