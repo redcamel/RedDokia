@@ -29,8 +29,16 @@ function handleImport() {
 </script>
 
 <template>
-  <div style="padding: 20px">
-    <h3>Persistence Studio</h3>
+  <div
+    style="
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+      box-sizing: border-box;
+    "
+  >
+    <h3 style="margin-top: 0">Persistence Studio</h3>
     <ul>
       <li>
         <code>storageKey="reddokia-tutorial-persistence-v1"</code> auto-saves to
@@ -47,9 +55,18 @@ function handleImport() {
     </div>
     <textarea
       v-model="jsonText"
-      rows="6"
       placeholder='Click "Export JSON" to inspect serialized layout state...'
-      style="width: 100%; box-sizing: border-box; margin-top: 10px"
+      style="
+        flex: 1;
+        min-height: 160px;
+        width: 100%;
+        box-sizing: border-box;
+        margin-top: 12px;
+        resize: none;
+        font-family: var(--rd-font-mono, monospace);
+        font-size: 13px;
+        line-height: 1.5;
+      "
     />
   </div>
 </template>

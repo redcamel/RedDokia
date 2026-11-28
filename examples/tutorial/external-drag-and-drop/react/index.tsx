@@ -51,7 +51,7 @@ export default function App() {
             padding: '4px 10px',
             borderRadius: 6,
             border: '1px dashed var(--rd-accent)',
-            fontSize: 12,
+            fontSize: 14,
             userSelect: 'none',
           }}
           onDragStart={(e) => {

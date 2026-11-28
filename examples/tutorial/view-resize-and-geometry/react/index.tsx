@@ -23,7 +23,7 @@ export default function App() {
           padding: '10px 14px',
           borderBottom: '1px solid var(--rd-border)',
           background: 'var(--rd-group-header-bg)',
-          fontSize: 12,
+          fontSize: 14,
         }}
       >
         <span>
@@ -36,7 +36,7 @@ export default function App() {
             borderRadius: 6,
             background: 'rgba(9, 12, 18, 0.78)',
             border: '1px solid var(--rd-border)',
-            fontSize: 11.5,
+            fontSize: 13,
             lineHeight: 1.5,
             whiteSpace: 'pre',
             overflowX: 'auto',

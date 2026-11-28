@@ -30,7 +30,7 @@ export default function GroupActionsTabPanel({
           </>
         )}
       </p>
-      <p style={{ margin: 0, fontSize: 12, opacity: 0.65 }}>
+      <p style={{ margin: 0, fontSize: 14, opacity: 0.65 }}>
         Compare the header buttons on the left and right panels (
         <code>{groupId}</code>), or drag both tabs into one group to watch them
         swap automatically.

@@ -54,25 +54,25 @@ const ThemeInspectorPanel: RedDokiaViewMountHandler = (
     <div style="padding: 20px; display: grid; gap: 16px">
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px">
         <section style="padding: 12px 14px; border-radius: var(--rd-island-radius); border: 1px solid var(--rd-border); background: var(--rd-panel-bg)">
-          <div style="font-size: 12.5px; font-weight: 700; margin-bottom: 4px">1. Shared <code>themeTokens</code></div>
-          <div style="font-size: 11.5px; opacity: 0.75; margin-bottom: 10px">Common defaults applied across every theme</div>
-          <div data-shared style="display: grid; gap: 6px; font-size: 12px"></div>
+          <div style="font-size: 14px; font-weight: 700; margin-bottom: 4px">1. Shared <code>themeTokens</code></div>
+          <div style="font-size: 13px; opacity: 0.75; margin-bottom: 10px">Common defaults applied across every theme</div>
+          <div data-shared style="display: grid; gap: 6px; font-size: 14px"></div>
         </section>
         <section style="padding: 12px 14px; border-radius: var(--rd-island-radius); border: 1px solid var(--rd-border); background: var(--rd-panel-bg)">
-          <div style="font-size: 12.5px; font-weight: 700; margin-bottom: 4px">2. Active <code data-theme-key></code></div>
-          <div style="font-size: 11.5px; opacity: 0.75; margin-bottom: 10px">Theme-specific tokens (overrides <code>themeTokens</code>)</div>
-          <div data-active style="display: grid; gap: 5px; font-size: 12px"></div>
+          <div style="font-size: 14px; font-weight: 700; margin-bottom: 4px">2. Active <code data-theme-key></code></div>
+          <div style="font-size: 13px; opacity: 0.75; margin-bottom: 10px">Theme-specific tokens (overrides <code>themeTokens</code>)</div>
+          <div data-active style="display: grid; gap: 5px; font-size: 14px"></div>
         </section>
       </div>
       <section>
-        <div style="font-size: 12.5px; font-weight: 700; margin-bottom: 8px">3. Resolved CSS Swatches</div>
+        <div style="font-size: 14px; font-weight: 700; margin-bottom: 8px">3. Resolved CSS Swatches</div>
         <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 10px">
           ${CSS_SWATCHES.map(
             (token) => `
               <div style="padding: 10px; border-radius: var(--rd-island-radius); border: 1px solid var(--rd-border); background: var(--rd-panel-bg)">
                 <div style="height: 24px; border-radius: 5px; margin-bottom: 8px; background: var(${token.name}); border: 1px solid var(--rd-border)"></div>
-                <div style="font-size: 12px; font-weight: 600">${token.label}</div>
-                <code style="font-size: 11px; opacity: 0.8">${token.name}</code>
+                <div style="font-size: 14px; font-weight: 600">${token.label}</div>
+                <code style="font-size: 13px; opacity: 0.8">${token.name}</code>
               </div>
             `
           ).join('')}
@@ -122,7 +122,7 @@ const ThemeInspectorPanel: RedDokiaViewMountHandler = (
 
         if (isOverridden) {
           const badge = document.createElement('span');
-          badge.style.fontSize = '10.5px';
+          badge.style.fontSize = '12px';
           badge.style.color = 'var(--rd-accent)';
           badge.textContent = 'overridden';
           right.appendChild(badge);

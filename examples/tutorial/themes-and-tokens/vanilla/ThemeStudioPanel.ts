@@ -27,7 +27,7 @@ const ThemeStudioPanel: RedDokiaViewMountHandler = (
         Active theme: <code data-theme></code>
       </p>
       <div data-buttons style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px"></div>
-      <div style="padding: 10px 12px; border-radius: var(--rd-island-radius); border: 1px solid var(--rd-border); background: var(--rd-group-header-bg); font-size: 12px; line-height: 1.6">
+      <div style="padding: 10px 12px; border-radius: var(--rd-island-radius); border: 1px solid var(--rd-border); background: var(--rd-group-header-bg); font-size: 14px; line-height: 1.6">
         <div style="font-weight: 600; margin-bottom: 4px">
           Cascade: <code>base</code> → <code>themeTokens</code> → <code>themes[id]</code>
         </div>

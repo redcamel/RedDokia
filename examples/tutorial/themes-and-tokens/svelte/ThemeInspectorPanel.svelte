@@ -69,13 +69,13 @@
         background: var(--rd-panel-bg);
       "
     >
-      <div style="font-size: 12.5px; font-weight: 700; margin-bottom: 4px">
+      <div style="font-size: 14px; font-weight: 700; margin-bottom: 4px">
         1. Shared <code>themeTokens</code>
       </div>
-      <div style="font-size: 11.5px; opacity: 0.75; margin-bottom: 10px">
+      <div style="font-size: 13px; opacity: 0.75; margin-bottom: 10px">
         Common defaults applied across every theme
       </div>
-      <div style="display: grid; gap: 6px; font-size: 12px">
+      <div style="display: grid; gap: 6px; font-size: 14px">
         {#each SHARED_THEME_TOKENS as item (item.key)}
           {@const isOverridden = overriddenKeys.has(item.key)}
           <div
@@ -88,7 +88,7 @@
                 {item.value}
               </code>
               {#if isOverridden}
-                <span style="font-size: 10.5px; color: var(--rd-accent)">
+                <span style="font-size: 14px; color: var(--rd-accent)">
                   overridden
                 </span>
               {/if}
@@ -106,13 +106,13 @@
         background: var(--rd-panel-bg);
       "
     >
-      <div style="font-size: 12.5px; font-weight: 700; margin-bottom: 4px">
+      <div style="font-size: 14px; font-weight: 700; margin-bottom: 4px">
         2. Active <code>themes.{activeTheme}</code>
       </div>
-      <div style="font-size: 11.5px; opacity: 0.75; margin-bottom: 10px">
+      <div style="font-size: 13px; opacity: 0.75; margin-bottom: 10px">
         Theme-specific tokens (overrides <code>themeTokens</code>)
       </div>
-      <div style="display: grid; gap: 5px; font-size: 12px">
+      <div style="display: grid; gap: 5px; font-size: 14px">
         {#each activeEntries as item (item.key)}
           <div
             style="display: flex; justify-content: space-between; align-items: center; gap: 8px"
@@ -134,7 +134,7 @@
   </div>
 
   <section>
-    <div style="font-size: 12.5px; font-weight: 700; margin-bottom: 8px">
+    <div style="font-size: 14px; font-weight: 700; margin-bottom: 8px">
       3. Resolved CSS Swatches
     </div>
     <div
@@ -157,8 +157,8 @@
             style="height: 24px; border-radius: 5px; margin-bottom: 8px; border: 1px solid var(--rd-border)"
             style:background={`var(${token.name})`}
           ></div>
-          <div style="font-size: 12px; font-weight: 600">{token.label}</div>
-          <code style="font-size: 11px; opacity: 0.8">{token.name}</code>
+          <div style="font-size: 14px; font-weight: 600">{token.label}</div>
+          <code style="font-size: 13px; opacity: 0.8">{token.name}</code>
         </div>
       {/each}
     </div>

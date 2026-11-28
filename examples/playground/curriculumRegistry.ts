@@ -242,8 +242,8 @@ export const CURRICULUM_TRACKS: CurriculumTrackMeta[] = [
   {
     id: 'track5',
     title: {
-      ko: '🎨 Track 5 · 영속성 · 테마 & 다국어',
-      en: '🎨 Track 5 · Persistence, Themes & i18n',
+      ko: '🎨 Track 5 · 테마 · 다국어 & 영속성',
+      en: '🎨 Track 5 · Themes, i18n & Persistence',
     },
   },
 ];
@@ -739,13 +739,68 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
   },
 
   // ============================================================================
-  // Track 5 · Persistence, Themes & i18n (Steps 17–19)
+  // Track 5 · Themes, i18n & Persistence (Steps 17–19)
   // ============================================================================
+  {
+    id: 'themes-and-tokens',
+    folderPath: 'examples/tutorial/themes-and-tokens',
+    trackId: 'track5',
+    stepBadge: 'STEP 17',
+    shortTitle: 'Built-in & Custom Themes + Tokens',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
+    title: {
+      ko: '내장·커스텀 테마 등록 (themes) & 디자인 토큰 우선순위',
+      en: 'Built-in & Custom Themes (themes) & Design Token Cascade',
+    },
+    summary: {
+      ko: 'themes로 dark·light 베이스를 상속하는 커스텀 테마(ocean, warmPaper)와 내장 테마별 브랜드 컬러를 등록하고, 공통 themeTokens보다 특정 테마 설정이 우선 적용되는 계층 구조를 체험합니다.\n직접 해보기: 좌측에서 Dark · Light · Ocean · Warm Paper를 번갈아 눌러 전체 색상 팔레트와 패널 곡률(--rd-island-radius) 변화를 확인해 보세요.',
+      en: 'Register custom themes inheriting dark/light bases (ocean, warmPaper) and per-theme overrides via themes, where theme-specific tokens take precedence over shared themeTokens.\nTry it: Switch between Dark, Light, Ocean, and Warm Paper on the left to watch palette swatches and island corner radius update live.',
+    },
+    apiTags: ['themes', 'themeTokens', 'base: dark | light', 'setTheme()'],
+    keywords: [
+      'theme',
+      'dark',
+      'light',
+      'customtheme',
+      'token',
+      '테마',
+      '디자인토큰',
+    ],
+  },
+  {
+    id: 'i18n-and-locale',
+    folderPath: 'examples/tutorial/i18n-and-locale',
+    trackId: 'track5',
+    stepBadge: 'STEP 18',
+    shortTitle: 'Runtime i18n & Locale Strings',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
+    title: {
+      ko: '다국어 로케일 전환 & 개별 UI 문구 커스터마이징',
+      en: 'Runtime Locale Switching & Custom UI Strings',
+    },
+    summary: {
+      ko: '우측 언어 선택 패널에서 setLocale로 한국어(ko)·English(en)·日本語(ja)를 전환하면 좌측 콘텐츠·탭 제목·내장 우클릭 메뉴·언어별 localeStrings 툴팁이 즉시 동기화됩니다.\n직접 해보기: 우측 패널에서 언어를 전환해 좌측 콘텐츠와 탭 제목 변화를 확인한 뒤, 탭 헤더를 우클릭하거나 닫기 버튼(×)에 마우스를 올려 보세요.',
+      en: 'Switch between Korean (ko), English (en), and Japanese (ja) from the right selector panel via setLocale to update the left content, tab titles, built-in context menus, and per-locale localeStrings tooltips immediately.\nTry it: Switch languages on the right, then right-click a tab header or hover the close button (×).',
+    },
+    apiTags: ['locale', 'setLocale()', 'getLocale()', 'localeStrings'],
+    keywords: [
+      'locale',
+      'i18n',
+      'localestrings',
+      'korean',
+      'english',
+      'japanese',
+      'ja',
+      '다국어',
+      '일본어',
+      '로케일',
+    ],
+  },
   {
     id: 'persistence',
     folderPath: 'examples/tutorial/persistence',
     trackId: 'track5',
-    stepBadge: 'STEP 17',
+    stepBadge: 'STEP 19',
     shortTitle: 'Auto-Save & JSON Snapshot Persistence',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -772,61 +827,6 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       '저장',
       '스냅샷',
       '영속화',
-    ],
-  },
-  {
-    id: 'themes-and-tokens',
-    folderPath: 'examples/tutorial/themes-and-tokens',
-    trackId: 'track5',
-    stepBadge: 'STEP 18',
-    shortTitle: 'Built-in & Custom Themes + Tokens',
-    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
-    title: {
-      ko: '내장·커스텀 테마 등록 (themes) & 디자인 토큰 우선순위',
-      en: 'Built-in & Custom Themes (themes) & Design Token Cascade',
-    },
-    summary: {
-      ko: 'themes로 dark·light 베이스를 상속하는 커스텀 테마(ocean, warmPaper)와 내장 테마별 브랜드 컬러를 등록하고, 공통 themeTokens보다 특정 테마 설정이 우선 적용되는 계층 구조를 체험합니다.\n직접 해보기: 좌측에서 Dark · Light · Ocean · Warm Paper를 번갈아 눌러 전체 색상 팔레트와 패널 곡률(--rd-island-radius) 변화를 확인해 보세요.',
-      en: 'Register custom themes inheriting dark/light bases (ocean, warmPaper) and per-theme overrides via themes, where theme-specific tokens take precedence over shared themeTokens.\nTry it: Switch between Dark, Light, Ocean, and Warm Paper on the left to watch palette swatches and island corner radius update live.',
-    },
-    apiTags: ['themes', 'themeTokens', 'base: dark | light', 'setTheme()'],
-    keywords: [
-      'theme',
-      'dark',
-      'light',
-      'customtheme',
-      'token',
-      '테마',
-      '디자인토큰',
-    ],
-  },
-  {
-    id: 'i18n-and-locale',
-    folderPath: 'examples/tutorial/i18n-and-locale',
-    trackId: 'track5',
-    stepBadge: 'STEP 19',
-    shortTitle: 'Runtime i18n & Locale Strings',
-    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
-    title: {
-      ko: '다국어 로케일 전환 & 개별 UI 문구 커스터마이징',
-      en: 'Runtime Locale Switching & Custom UI Strings',
-    },
-    summary: {
-      ko: '우측 언어 선택 패널에서 setLocale로 한국어(ko)·English(en)·日本語(ja)를 전환하면 좌측 콘텐츠·탭 제목·내장 우클릭 메뉴·언어별 localeStrings 툴팁이 즉시 동기화됩니다.\n직접 해보기: 우측 패널에서 언어를 전환해 좌측 콘텐츠와 탭 제목 변화를 확인한 뒤, 탭 헤더를 우클릭하거나 닫기 버튼(×)에 마우스를 올려 보세요.',
-      en: 'Switch between Korean (ko), English (en), and Japanese (ja) from the right selector panel via setLocale to update the left content, tab titles, built-in context menus, and per-locale localeStrings tooltips immediately.\nTry it: Switch languages on the right, then right-click a tab header or hover the close button (×).',
-    },
-    apiTags: ['locale', 'setLocale()', 'getLocale()', 'localeStrings'],
-    keywords: [
-      'locale',
-      'i18n',
-      'localestrings',
-      'korean',
-      'english',
-      'japanese',
-      'ja',
-      '다국어',
-      '일본어',
-      '로케일',
     ],
   },
 ];

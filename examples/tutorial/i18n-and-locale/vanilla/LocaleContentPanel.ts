@@ -69,7 +69,7 @@ const LocaleContentPanel: RedDokiaViewMountHandler = (
       <p data-desc style="margin-top: 0; margin-bottom: 16px; opacity: 0.85; line-height: 1.55"></p>
       <div style="padding: 12px 14px; border-radius: 8px; border: 1px solid var(--rd-border); background: var(--rd-group-header-bg); margin-bottom: 14px">
         <div data-card-title style="font-weight: 600; font-size: 13px; margin-bottom: 8px"></div>
-        <div data-rows style="display: grid; gap: 6px; font-size: 12.5px"></div>
+        <div data-rows style="display: grid; gap: 6px; font-size: 14px"></div>
       </div>
       <ul data-tips style="margin: 0; padding-left: 18px; line-height: 1.65; font-size: 13px"></ul>
     </div>

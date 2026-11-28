@@ -84,7 +84,7 @@ const copy = computed(() => {
       <div style="font-weight: 600; font-size: 13px; margin-bottom: 8px">
         {{ copy.cardTitle }}
       </div>
-      <div style="display: grid; gap: 6px; font-size: 12.5px">
+      <div style="display: grid; gap: 6px; font-size: 14px">
         <div
           v-for="row in copy.rows"
           :key="row.label"

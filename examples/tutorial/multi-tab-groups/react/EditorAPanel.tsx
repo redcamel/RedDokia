@@ -49,7 +49,7 @@ export default function EditorAPanel({ viewId, viewSchema }: RedDokiaViewRenderP
               padding: '6px 10px',
               border: '1px solid var(--rd-border)',
               borderRadius: 6,
-              fontSize: 12,
+              fontSize: 14,
             }}
           >
             <span

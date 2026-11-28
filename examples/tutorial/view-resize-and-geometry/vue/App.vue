@@ -21,7 +21,7 @@ const resizeEvents = ref<Readonly<Record<string, RedDokiaResizeEvent>>>({});
         padding: 10px 14px;
         border-bottom: 1px solid var(--rd-border);
         background: var(--rd-group-header-bg);
-        font-size: 12px;
+        font-size: 14px;
       "
     >
       <span>
@@ -34,7 +34,7 @@ const resizeEvents = ref<Readonly<Record<string, RedDokiaResizeEvent>>>({});
           border-radius: 6px;
           background: rgba(9, 12, 18, 0.78);
           border: 1px solid var(--rd-border);
-          font-size: 11.5px;
+          font-size: 13px;
           line-height: 1.5;
           white-space: pre;
           overflow-x: auto;

@@ -805,7 +805,7 @@ export function createStandardStepStageHost(
                 External Host
               </span>
               <span className="pg-stage-host-divider" aria-hidden="true" />
-              <span style={{ color: '#94a3b8', fontSize: 12 }}>
+              <span style={{ color: '#94a3b8', fontSize: 14 }}>
                 <code>onViewResize(events)</code> — 1-frame batched payload delivered outside RedDokia
               </span>
             </div>
@@ -819,7 +819,7 @@ export function createStandardStepStageHost(
                 border: '1px solid rgba(148, 163, 184, 0.16)',
                 color: '#e2e8f0',
                 fontFamily: 'var(--rd-font-mono, monospace)',
-                fontSize: 11.5,
+                fontSize: 13,
                 lineHeight: 1.5,
                 whiteSpace: 'pre',
                 overflowX: 'auto',

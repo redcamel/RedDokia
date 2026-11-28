@@ -81,7 +81,7 @@ const nativeChip = document.createElement('div');
 nativeChip.draggable = true;
 nativeChip.textContent = '📄 Asset_Scene.glb (onExternalNativeDrop)';
 nativeChip.style.cssText =
-  'cursor:grab;padding:4px 10px;border-radius:6px;border:1px dashed var(--rd-accent);font-size:12px;user-select:none;';
+  'cursor:grab;padding:4px 10px;border-radius:6px;border:1px dashed var(--rd-accent);font-size:14px;user-select:none;';
 nativeChip.addEventListener('dragstart', (e) => {
   e.dataTransfer?.setData('text/plain', 'Asset_Scene.glb');
 });

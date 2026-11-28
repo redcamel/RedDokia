@@ -14,7 +14,7 @@ export default function EditorAPanel(container: HTMLElement, ctx: RedDokiaViewRe
       (name) => `
       <div
         title="RedDokiaIcons.${name}"
-        style="display: flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--rd-border); border-radius: 6px; font-size: 12px;"
+        style="display: flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--rd-border); border-radius: 6px; font-size: 14px;"
       >
         <span style="display: inline-flex; color: var(--rd-accent); flex-shrink: 0;">
           ${getRedDokiaIconSvg(name, 16)}

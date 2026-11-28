@@ -80,7 +80,7 @@ export default function LocaleContentPanel({
         <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 8 }}>
           {copy.cardTitle}
         </div>
-        <div style={{ display: 'grid', gap: 6, fontSize: 12.5 }}>
+        <div style={{ display: 'grid', gap: 6, fontSize: 14 }}>
           {copy.rows.map((row) => (
             <div
               key={row.label}

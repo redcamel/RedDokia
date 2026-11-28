@@ -21,7 +21,7 @@ export default function GroupActionsTabPanel(
 
   const hintEl = document.createElement('p');
   hintEl.style.margin = '0';
-  hintEl.style.fontSize = '12px';
+  hintEl.style.fontSize = '14px';
   hintEl.style.opacity = '0.65';
 
   wrap.append(titleEl, descEl, hintEl);

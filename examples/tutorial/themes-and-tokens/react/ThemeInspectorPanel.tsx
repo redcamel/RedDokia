@@ -69,13 +69,13 @@ export default function ThemeInspectorPanel({
             background: 'var(--rd-panel-bg)',
           }}
         >
-          <div style={{ fontSize: 12.5, fontWeight: 700, marginBottom: 4 }}>
+          <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4 }}>
             1. Shared <code>themeTokens</code>
           </div>
-          <div style={{ fontSize: 11.5, opacity: 0.75, marginBottom: 10 }}>
+          <div style={{ fontSize: 13, opacity: 0.75, marginBottom: 10 }}>
             Common defaults applied across every theme
           </div>
-          <div style={{ display: 'grid', gap: 6, fontSize: 12 }}>
+          <div style={{ display: 'grid', gap: 6, fontSize: 14 }}>
             {SHARED_THEME_TOKENS.map((item) => {
               const isOverridden = overriddenKeys.has(item.key);
               return (
@@ -99,7 +99,7 @@ export default function ThemeInspectorPanel({
                       {item.value}
                     </code>
                     {isOverridden && (
-                      <span style={{ fontSize: 10.5, color: 'var(--rd-accent)' }}>
+                      <span style={{ fontSize: 14, color: 'var(--rd-accent)' }}>
                         overridden
                       </span>
                     )}
@@ -118,13 +118,13 @@ export default function ThemeInspectorPanel({
             background: 'var(--rd-panel-bg)',
           }}
         >
-          <div style={{ fontSize: 12.5, fontWeight: 700, marginBottom: 4 }}>
+          <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 4 }}>
             2. Active <code>themes.{activeTheme}</code>
           </div>
-          <div style={{ fontSize: 11.5, opacity: 0.75, marginBottom: 10 }}>
+          <div style={{ fontSize: 13, opacity: 0.75, marginBottom: 10 }}>
             Theme-specific tokens (overrides <code>themeTokens</code>)
           </div>
-          <div style={{ display: 'grid', gap: 5, fontSize: 12 }}>
+          <div style={{ display: 'grid', gap: 5, fontSize: 14 }}>
             {activeEntries.map((item) => (
               <div
                 key={item.key}
@@ -158,7 +158,7 @@ export default function ThemeInspectorPanel({
       </div>
 
       <section>
-        <div style={{ fontSize: 12.5, fontWeight: 700, marginBottom: 8 }}>
+        <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 8 }}>
           3. Resolved CSS Swatches
         </div>
         <div
@@ -187,8 +187,8 @@ export default function ThemeInspectorPanel({
                   border: '1px solid var(--rd-border)',
                 }}
               />
-              <div style={{ fontSize: 12, fontWeight: 600 }}>{token.label}</div>
-              <code style={{ fontSize: 11, opacity: 0.8 }}>{token.name}</code>
+              <div style={{ fontSize: 14, fontWeight: 600 }}>{token.label}</div>
+              <code style={{ fontSize: 13, opacity: 0.8 }}>{token.name}</code>
             </div>
           ))}
         </div>

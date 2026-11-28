@@ -82,7 +82,7 @@
     <div style="font-weight: 600; font-size: 13px; margin-bottom: 8px">
       {copy.cardTitle}
     </div>
-    <div style="display: grid; gap: 6px; font-size: 12.5px">
+    <div style="display: grid; gap: 6px; font-size: 14px">
       {#each copy.rows as row (row.label)}
         <div style="display: flex; justify-content: space-between; gap: 12px">
           <span style="opacity: 0.75">{row.label}</span>

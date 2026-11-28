@@ -52,7 +52,7 @@ export default function ThemeStudioPanel({
           borderRadius: 'var(--rd-island-radius)',
           border: '1px solid var(--rd-border)',
           background: 'var(--rd-group-header-bg)',
-          fontSize: 12,
+          fontSize: 14,
           lineHeight: 1.6,
         }}
       >

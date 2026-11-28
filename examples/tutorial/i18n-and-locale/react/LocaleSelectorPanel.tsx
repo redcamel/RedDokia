@@ -47,7 +47,7 @@ export default function LocaleSelectorPanel({
   return (
     <div style={{ padding: 16 }}>
       <h4 style={{ marginTop: 0, marginBottom: 6 }}>{copy.heading}</h4>
-      <p style={{ marginTop: 0, marginBottom: 14, fontSize: 12, opacity: 0.8 }}>
+      <p style={{ marginTop: 0, marginBottom: 14, fontSize: 14, opacity: 0.8 }}>
         {copy.activeLabel}: <code>{activeLocale}</code>
       </p>
 

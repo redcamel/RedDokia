@@ -25,7 +25,7 @@
       <strong>+ (Add Tab)</strong> and <strong>◫ (Split Right)</strong>.
     </p>
   {/if}
-  <p style="margin: 0; font-size: 12px; opacity: 0.65">
+  <p style="margin: 0; font-size: 14px; opacity: 0.65">
     Compare the header buttons on the left and right panels (
     <code>{groupId}</code>), or drag both tabs into one group to watch them swap
     automatically.

@@ -41,7 +41,7 @@ function incrementBadge() {
       </li>
     </ul>
 
-    <div style="font-size: 12px; font-weight: 600; opacity: 0.75; margin-bottom: 6px">
+    <div style="font-size: 14px; font-weight: 600; opacity: 0.75; margin-bottom: 6px">
       1. Tab Metadata State
     </div>
     <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px">
@@ -56,7 +56,7 @@ function incrementBadge() {
       </button>
     </div>
 
-    <div style="font-size: 12px; font-weight: 600; opacity: 0.75; margin-bottom: 6px">
+    <div style="font-size: 14px; font-weight: 600; opacity: 0.75; margin-bottom: 6px">
       2. Bulk Close Actions
     </div>
     <div style="display: flex; gap: 8px; flex-wrap: wrap">

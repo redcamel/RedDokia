@@ -53,7 +53,7 @@ const nextWidgetIndex = ref(2);
           padding: 4px 10px;
           border-radius: 6px;
           border: 1px dashed var(--rd-accent);
-          font-size: 12px;
+          font-size: 14px;
           user-select: none;
         "
         @dragstart="(e) => e.dataTransfer?.setData('text/plain', 'Asset_Scene.glb')"

@@ -45,7 +45,7 @@
       border-radius: var(--rd-island-radius);
       border: 1px solid var(--rd-border);
       background: var(--rd-group-header-bg);
-      font-size: 12px;
+      font-size: 14px;
       line-height: 1.6;
     "
   >

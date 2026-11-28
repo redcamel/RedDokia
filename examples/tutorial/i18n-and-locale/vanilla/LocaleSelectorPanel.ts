@@ -38,7 +38,7 @@ const LocaleSelectorPanel: RedDokiaViewMountHandler = (
   container.innerHTML = `
     <div style="padding: 16px">
       <h4 data-heading style="margin-top: 0; margin-bottom: 6px"></h4>
-      <p style="margin-top: 0; margin-bottom: 14px; font-size: 12px; opacity: 0.8">
+      <p style="margin-top: 0; margin-bottom: 14px; font-size: 14px; opacity: 0.8">
         <span data-active-label></span>: <code data-locale></code>
       </p>
       <div style="display: flex; flex-wrap: wrap; gap: 8px">

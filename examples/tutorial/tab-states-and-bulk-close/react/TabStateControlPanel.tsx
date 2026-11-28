@@ -35,7 +35,7 @@ export default function TabStateControlPanel({
         </li>
       </ul>
 
-      <div style={{ fontSize: 12, fontWeight: 600, opacity: 0.75, marginBottom: 6 }}>
+      <div style={{ fontSize: 14, fontWeight: 600, opacity: 0.75, marginBottom: 6 }}>
         1. Tab Metadata State
       </div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
@@ -61,7 +61,7 @@ export default function TabStateControlPanel({
         </button>
       </div>
 
-      <div style={{ fontSize: 12, fontWeight: 600, opacity: 0.75, marginBottom: 6 }}>
+      <div style={{ fontSize: 14, fontWeight: 600, opacity: 0.75, marginBottom: 6 }}>
         2. Bulk Close Actions
       </div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

@@ -21,7 +21,7 @@
 - <a href="../../examples/#quickstart" target="_self">STEP 01 · Hello World</a>
 - <a href="../../examples/#controller-and-dynamic-views" target="_self">STEP 14 · External Controller &amp; Dynamic Views</a>
 - <a href="../../examples/#external-drag-and-drop" target="_self">STEP 15 · External Drag (<code>startExternalDrag</code>) &amp; OS File Drop (<code>onExternalNativeDrop</code>)</a>
-- <a href="../../examples/#persistence" target="_self">STEP 17 · Auto-Save (<code>storageKey</code>) &amp; JSON Snapshots</a>
+- <a href="../../examples/#persistence" target="_self">STEP 19 · Auto-Save (<code>storageKey</code>) &amp; JSON Snapshots</a>
 
 ---
 

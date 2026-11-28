@@ -48,7 +48,7 @@
           padding: 6px 10px;
           border: 1px solid var(--rd-border);
           border-radius: 6px;
-          font-size: 12px;
+          font-size: 14px;
         "
       >
         <span
