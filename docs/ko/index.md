@@ -19,9 +19,9 @@
 ## 인터랙티브 플레이그라운드 바로가기
 
 - <a href="../../examples/#quickstart" target="_self">STEP 01 · Hello World</a>
-- <a href="../../examples/#controller-and-dynamic-views" target="_self">STEP 14 · 외부 컨트롤러 &amp; 동적 파라미터 탭</a>
-- <a href="../../examples/#external-drag-and-drop" target="_self">STEP 15 · 외부 드래그(<code>startExternalDrag</code>) &amp; OS 파일 드롭(<code>onExternalNativeDrop</code>)</a>
-- <a href="../../examples/#persistence" target="_self">STEP 19 · 자동 저장(<code>storageKey</code>) &amp; JSON 스냅샷</a>
+- <a href="../../examples/#persistence" target="_self">STEP 16 · 자동 저장(<code>storageKey</code>) &amp; JSON 스냅샷</a>
+- <a href="../../examples/#controller-and-dynamic-views" target="_self">STEP 17 · 외부 컨트롤러 &amp; 동적 파라미터 탭</a>
+- <a href="../../examples/#external-drag-and-drop" target="_self">STEP 18 · 외부 드래그(<code>startExternalDrag</code>) &amp; OS 파일 드롭(<code>onExternalNativeDrop</code>)</a>
 
 ---
 

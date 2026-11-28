@@ -235,15 +235,15 @@ export const CURRICULUM_TRACKS: CurriculumTrackMeta[] = [
   {
     id: 'track4',
     title: {
-      ko: '🎛️ Track 4 · 컨트롤러 · 외부 드래그 & 라이프사이클',
-      en: '🎛️ Track 4 · Controller, External Drag & Lifecycle',
+      ko: '🎨 Track 4 · 테마 · 다국어 & 영속성',
+      en: '🎨 Track 4 · Themes, i18n & Persistence',
     },
   },
   {
     id: 'track5',
     title: {
-      ko: '🎨 Track 5 · 테마 · 다국어 & 영속성',
-      en: '🎨 Track 5 · Themes, i18n & Persistence',
+      ko: '🎛️ Track 5 · 외부 컨트롤러 · 외부 드래그 & 리사이즈 연동',
+      en: '🎛️ Track 5 · External Controller, External Drag & Resize',
     },
   },
 ];
@@ -626,13 +626,105 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
   },
 
   // ============================================================================
-  // Track 4 · Controller, External Drag & Lifecycle (Steps 14–16)
+  // Track 4 · Themes, i18n & Persistence (Steps 14–16)
+  // ============================================================================
+  {
+    id: 'themes-and-tokens',
+    folderPath: 'examples/tutorial/themes-and-tokens',
+    trackId: 'track4',
+    stepBadge: 'STEP 14',
+    shortTitle: 'Built-in & Custom Themes + Tokens',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
+    title: {
+      ko: '내장·커스텀 테마 등록 (themes) & 디자인 토큰 우선순위',
+      en: 'Built-in & Custom Themes (themes) & Design Token Cascade',
+    },
+    summary: {
+      ko: 'themes로 dark·light 베이스를 상속하는 커스텀 테마(ocean, warmPaper)와 내장 테마별 브랜드 컬러를 등록하고, 공통 themeTokens보다 특정 테마 설정이 우선 적용되는 계층 구조를 체험합니다.\n직접 해보기: 좌측에서 Dark · Light · Ocean · Warm Paper를 번갈아 눌러 전체 색상 팔레트와 패널 곡률(--rd-island-radius) 변화를 확인해 보세요.',
+      en: 'Register custom themes inheriting dark/light bases (ocean, warmPaper) and per-theme overrides via themes, where theme-specific tokens take precedence over shared themeTokens.\nTry it: Switch between Dark, Light, Ocean, and Warm Paper on the left to watch palette swatches and island corner radius update live.',
+    },
+    apiTags: ['themes', 'themeTokens', 'base: dark | light', 'setTheme()'],
+    keywords: [
+      'theme',
+      'dark',
+      'light',
+      'customtheme',
+      'token',
+      '테마',
+      '디자인토큰',
+    ],
+  },
+  {
+    id: 'i18n-and-locale',
+    folderPath: 'examples/tutorial/i18n-and-locale',
+    trackId: 'track4',
+    stepBadge: 'STEP 15',
+    shortTitle: 'Runtime i18n & Locale Strings',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
+    title: {
+      ko: '다국어 로케일 전환 & 개별 UI 문구 커스터마이징',
+      en: 'Runtime Locale Switching & Custom UI Strings',
+    },
+    summary: {
+      ko: '우측 언어 선택 패널에서 setLocale로 한국어(ko)·English(en)·日本語(ja)를 전환하면 좌측 콘텐츠·탭 제목·내장 우클릭 메뉴·언어별 localeStrings 툴팁이 즉시 동기화됩니다.\n직접 해보기: 우측 패널에서 언어를 전환해 좌측 콘텐츠와 탭 제목 변화를 확인한 뒤, 탭 헤더를 우클릭하거나 닫기 버튼(×)에 마우스를 올려 보세요.',
+      en: 'Switch between Korean (ko), English (en), and Japanese (ja) from the right selector panel via setLocale to update the left content, tab titles, built-in context menus, and per-locale localeStrings tooltips immediately.\nTry it: Switch languages on the right, then right-click a tab header or hover the close button (×).',
+    },
+    apiTags: ['locale', 'setLocale()', 'getLocale()', 'localeStrings'],
+    keywords: [
+      'locale',
+      'i18n',
+      'localestrings',
+      'korean',
+      'english',
+      'japanese',
+      'ja',
+      '다국어',
+      '일본어',
+      '로케일',
+    ],
+  },
+  {
+    id: 'persistence',
+    folderPath: 'examples/tutorial/persistence',
+    trackId: 'track4',
+    stepBadge: 'STEP 16',
+    shortTitle: 'Auto-Save & JSON Snapshot Persistence',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
+    title: {
+      ko: '레이아웃 자동 저장 & JSON 스냅샷 백업·복원',
+      en: 'Auto-Save Persistence & JSON Snapshot Export/Import',
+    },
+    summary: {
+      ko: 'storageKey로 localStorage에 레이아웃을 자동 저장하고, exportLayoutJson / importLayoutJson으로 전체 배치를 JSON 문자열로 백업·복원합니다.\n직접 해보기: 탭을 옮긴 뒤 Export JSON → Reset Layout → Import JSON 순서로 눌러 배치가 정확히 복원되는지 확인해 보세요.',
+      en: 'Auto-save layouts to localStorage via storageKey, and serialize or restore full workspace snapshots via exportLayoutJson / importLayoutJson.\nTry it: Rearrange tabs, then click Export JSON → Reset Layout → Import JSON to restore your exact layout.',
+    },
+    apiTags: [
+      'storageKey',
+      'exportLayoutJson()',
+      'importLayoutJson()',
+      'resetLayout()',
+    ],
+    keywords: [
+      'storagekey',
+      'json',
+      'snapshot',
+      'export',
+      'import',
+      'persistence',
+      '저장',
+      '스냅샷',
+      '영속화',
+    ],
+  },
+
+  // ============================================================================
+  // Track 5 · External Controller, External Drag & Resize (Steps 17–19)
   // ============================================================================
   {
     id: 'controller-and-dynamic-views',
     folderPath: 'examples/tutorial/controller-and-dynamic-views',
-    trackId: 'track4',
-    stepBadge: 'STEP 14',
+    trackId: 'track5',
+    stepBadge: 'STEP 17',
     shortTitle: 'External Controller & Dynamic Views',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -667,8 +759,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
   {
     id: 'external-drag-and-drop',
     folderPath: 'examples/tutorial/external-drag-and-drop',
-    trackId: 'track4',
-    stepBadge: 'STEP 15',
+    trackId: 'track5',
+    stepBadge: 'STEP 18',
     shortTitle: 'External Palette Drag & OS File Drop',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -701,12 +793,11 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       '팔레트',
     ],
   },
-
   {
     id: 'view-resize-and-geometry',
     folderPath: 'examples/tutorial/view-resize-and-geometry',
-    trackId: 'track4',
-    stepBadge: 'STEP 16',
+    trackId: 'track5',
+    stepBadge: 'STEP 19',
     shortTitle: 'External Resize Events (onViewResize)',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -735,98 +826,6 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       '리사이즈',
       '캔버스',
       '가시성',
-    ],
-  },
-
-  // ============================================================================
-  // Track 5 · Themes, i18n & Persistence (Steps 17–19)
-  // ============================================================================
-  {
-    id: 'themes-and-tokens',
-    folderPath: 'examples/tutorial/themes-and-tokens',
-    trackId: 'track5',
-    stepBadge: 'STEP 17',
-    shortTitle: 'Built-in & Custom Themes + Tokens',
-    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
-    title: {
-      ko: '내장·커스텀 테마 등록 (themes) & 디자인 토큰 우선순위',
-      en: 'Built-in & Custom Themes (themes) & Design Token Cascade',
-    },
-    summary: {
-      ko: 'themes로 dark·light 베이스를 상속하는 커스텀 테마(ocean, warmPaper)와 내장 테마별 브랜드 컬러를 등록하고, 공통 themeTokens보다 특정 테마 설정이 우선 적용되는 계층 구조를 체험합니다.\n직접 해보기: 좌측에서 Dark · Light · Ocean · Warm Paper를 번갈아 눌러 전체 색상 팔레트와 패널 곡률(--rd-island-radius) 변화를 확인해 보세요.',
-      en: 'Register custom themes inheriting dark/light bases (ocean, warmPaper) and per-theme overrides via themes, where theme-specific tokens take precedence over shared themeTokens.\nTry it: Switch between Dark, Light, Ocean, and Warm Paper on the left to watch palette swatches and island corner radius update live.',
-    },
-    apiTags: ['themes', 'themeTokens', 'base: dark | light', 'setTheme()'],
-    keywords: [
-      'theme',
-      'dark',
-      'light',
-      'customtheme',
-      'token',
-      '테마',
-      '디자인토큰',
-    ],
-  },
-  {
-    id: 'i18n-and-locale',
-    folderPath: 'examples/tutorial/i18n-and-locale',
-    trackId: 'track5',
-    stepBadge: 'STEP 18',
-    shortTitle: 'Runtime i18n & Locale Strings',
-    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
-    title: {
-      ko: '다국어 로케일 전환 & 개별 UI 문구 커스터마이징',
-      en: 'Runtime Locale Switching & Custom UI Strings',
-    },
-    summary: {
-      ko: '우측 언어 선택 패널에서 setLocale로 한국어(ko)·English(en)·日本語(ja)를 전환하면 좌측 콘텐츠·탭 제목·내장 우클릭 메뉴·언어별 localeStrings 툴팁이 즉시 동기화됩니다.\n직접 해보기: 우측 패널에서 언어를 전환해 좌측 콘텐츠와 탭 제목 변화를 확인한 뒤, 탭 헤더를 우클릭하거나 닫기 버튼(×)에 마우스를 올려 보세요.',
-      en: 'Switch between Korean (ko), English (en), and Japanese (ja) from the right selector panel via setLocale to update the left content, tab titles, built-in context menus, and per-locale localeStrings tooltips immediately.\nTry it: Switch languages on the right, then right-click a tab header or hover the close button (×).',
-    },
-    apiTags: ['locale', 'setLocale()', 'getLocale()', 'localeStrings'],
-    keywords: [
-      'locale',
-      'i18n',
-      'localestrings',
-      'korean',
-      'english',
-      'japanese',
-      'ja',
-      '다국어',
-      '일본어',
-      '로케일',
-    ],
-  },
-  {
-    id: 'persistence',
-    folderPath: 'examples/tutorial/persistence',
-    trackId: 'track5',
-    stepBadge: 'STEP 19',
-    shortTitle: 'Auto-Save & JSON Snapshot Persistence',
-    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
-    title: {
-      ko: '레이아웃 자동 저장 & JSON 스냅샷 백업·복원',
-      en: 'Auto-Save Persistence & JSON Snapshot Export/Import',
-    },
-    summary: {
-      ko: 'storageKey로 localStorage에 레이아웃을 자동 저장하고, exportLayoutJson / importLayoutJson으로 전체 배치를 JSON 문자열로 백업·복원합니다.\n직접 해보기: 탭을 옮긴 뒤 Export JSON → Reset Layout → Import JSON 순서로 눌러 배치가 정확히 복원되는지 확인해 보세요.',
-      en: 'Auto-save layouts to localStorage via storageKey, and serialize or restore full workspace snapshots via exportLayoutJson / importLayoutJson.\nTry it: Rearrange tabs, then click Export JSON → Reset Layout → Import JSON to restore your exact layout.',
-    },
-    apiTags: [
-      'storageKey',
-      'exportLayoutJson()',
-      'importLayoutJson()',
-      'resetLayout()',
-    ],
-    keywords: [
-      'storagekey',
-      'json',
-      'snapshot',
-      'export',
-      'import',
-      'persistence',
-      '저장',
-      '스냅샷',
-      '영속화',
     ],
   },
 ];
