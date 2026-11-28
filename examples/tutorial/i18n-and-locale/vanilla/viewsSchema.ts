@@ -1,15 +1,23 @@
 /**
- * [EN] Switches built-in UI locales (`en` / `ko`) via `controller.setLocale()` and overrides strings via `localeStrings`.
- * [KO] `controller.setLocale()`로 내장 언어(`en`/`ko`)를 전환하고 `localeStrings`로 개별 UI 문구를 덮어씁니다.
+ * [EN] Registers the localized content panel ('locale-content') and the language selector panel ('locale-controls').
+ * [KO] 좌측 다국어 콘텐츠 패널('locale-content')과 우측 언어 선택 패널('locale-controls')을 등록합니다.
  */
 import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
-import LocaleStudioPanel from './LocaleStudioPanel';
+import LocaleContentPanel from './LocaleContentPanel';
+import LocaleSelectorPanel from './LocaleSelectorPanel';
 
 export const viewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'locale-studio',
+    id: 'locale-content',
     title: '로케일 & 다국어',
+    icon: RedDokiaIcons.FileText,
+    component: LocaleContentPanel,
+  },
+  {
+    id: 'locale-controls',
+    title: '언어 선택',
     icon: RedDokiaIcons.Sliders,
-    component: LocaleStudioPanel,
+    closable: false,
+    component: LocaleSelectorPanel,
   },
 ];

@@ -1,9 +1,17 @@
 import type { RedDokiaLayoutSchema } from 'reddokia';
 
 /**
- * [EN] Single-panel workspace ('locale-studio') where switching between 'ko', 'en', and 'ja' immediately updates panel copy, tab title, and RedDokia built-in menus/tooltips.
- * [KO] 단일 패널('locale-studio')에서 'ko'/'en'/'ja' 전환 시 패널 본문, 탭 제목, RedDokia 내장 우클릭 메뉴·툴팁이 함께 바뀌는 구성을 보여줍니다.
+ * [EN] Two-panel layout pairing localized content ('locale-content', left) with the language selector ('locale-controls', right).
+ * [KO] 좌측 다국어 콘텐츠('locale-content')와 우측 언어 선택 패널('locale-controls')을 나란히 배치한 2분할 레이아웃입니다.
  */
 export const layoutSchema: RedDokiaLayoutSchema = {
-  contents: ['locale-studio'],
+  contents: {
+    children: [
+      ['locale-content'],
+      {
+        size: 340,
+        children: ['locale-controls'],
+      },
+    ],
+  },
 };

@@ -39,6 +39,7 @@ export type {
   RedDokiaLayoutSchema,
   RedDokiaLayoutState,
   RedDokiaLocale,
+  RedDokiaLocaleOverrides,
   RedDokiaLocaleStrings,
   RedDokiaOpenViewOptions,
   RedDokiaProps,

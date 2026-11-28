@@ -1745,6 +1745,14 @@ export interface EdgeGroupsScanResult {
 export type RedDokiaLocale = 'ko' | 'en' | 'ja';
 
 /**
+ * Custom UI string overrides passed to `localeStrings`: either a flat partial dictionary applied to every locale, or a per-locale map (`{ ko, en, ja }`) applied only when that locale is active.
+ * @ko `localeStrings`에 전달하는 UI 문자열 오버라이드 타입입니다. 모든 언어에 공통 적용되는 단일 부분 객체 또는 언어별 맵(`{ ko, en, ja }`) 모두 지원합니다.
+ */
+export type RedDokiaLocaleOverrides =
+  | Partial<RedDokiaLocaleStrings>
+  | Partial<Record<RedDokiaLocale, Partial<RedDokiaLocaleStrings>>>;
+
+/**
  * Complete dictionary of localizable UI labels, tooltips, and context menu items used across RedDokia.
  * Pass a `Partial<RedDokiaLocaleStrings>` via `localeStrings` on `RedDokia` to customize individual strings.
  * @ko RedDokia 전반의 툴팁 및 컨텍스트 메뉴에 사용되는 다국어 UI 문자열 사전 인터페이스입니다. `RedDokia`의 `localeStrings` prop에 부분 객체를 전달하여 원하는 문구만 개별 커스터마이징할 수 있습니다.
@@ -2498,16 +2506,16 @@ export interface RedDokiaProps {
   onViewResize?: (events: Readonly<Record<string, RedDokiaResizeEvent>>) => void;
 
   /**
-   * Active UI language locale (`'en'` or `'ko'`, `'en'` by default).
-   * @ko 워크벤치 UI 언어 로케일 설정 (`'en'` 또는 `'ko'`, 기본값 `'en'`).
+   * Active UI language locale (`'en'`, `'ko'`, or `'ja'`, `'en'` by default).
+   * @ko 워크벤치 UI 언어 로케일 설정 (`'en'`, `'ko'`, `'ja'`, 기본값 `'en'`).
    */
   locale?: RedDokiaLocale;
 
   /**
-   * Partial dictionary overriding specific UI strings in the active locale.
-   * @ko 현재 선택된 로케일의 특정 UI 문구만 부분적으로 덮어쓰는 커스텀 문자열 객체.
+   * Partial UI string overrides — accepts either a flat `Partial<RedDokiaLocaleStrings>` or a per-locale map (`{ ko?: ..., en?: ..., ja?: ... }`).
+   * @ko UI 문구를 부분적으로 덮어쓰는 커스텀 문자열 객체입니다. 단일 부분 객체 또는 로케일별 맵(`{ ko, en, ja }`)을 모두 지원합니다.
    */
-  localeStrings?: Partial<RedDokiaLocaleStrings>;
+  localeStrings?: RedDokiaLocaleOverrides;
 
   /**
    * Whether RedDokia automatically injects its scoped `.rd-*` `<style>` tag into `<head>` (`true` by default).

@@ -299,5 +299,22 @@ describe('Phase 4 Roadmap Features', () => {
       expect(ja.edgeHide).toBe('非表示');
       expect(ja.closeTabTooltip).toBe('カスタム閉じる');
     });
+
+    it('resolves per-locale override maps and falls back to base strings for omitted locales', () => {
+      const overrides = {
+        ko: { closeTabTooltip: '탭 닫기 (Custom)' },
+        en: { closeTabTooltip: 'Close Tab (Custom)' }
+      };
+
+      expect(resolveRedDokiaLocale('ko', overrides).closeTabTooltip).toBe(
+        '탭 닫기 (Custom)'
+      );
+      expect(resolveRedDokiaLocale('en', overrides).closeTabTooltip).toBe(
+        'Close Tab (Custom)'
+      );
+      expect(resolveRedDokiaLocale('ja', overrides).closeTabTooltip).toBe(
+        'タブを閉じる'
+      );
+    });
   });
 });

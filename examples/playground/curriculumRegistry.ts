@@ -812,8 +812,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Runtime Locale Switching & Custom UI Strings',
     },
     summary: {
-      ko: 'setLocale로 한국어(ko)·English(en)·日本語(ja)를 전환하면 패널 내부 콘텐츠와 탭 제목, RedDokia 내장 우클릭 메뉴·툴팁이 즉시 바뀌며, localeStrings로 원하는 문구만 부분 커스터마이징할 수 있습니다.\n직접 해보기: 한국어(ko)·English(en)·日本語(ja)를 전환해 본문·탭 제목 변화를 확인한 뒤, 상단 탭 헤더를 우클릭하거나 닫기 버튼(×)에 마우스를 올려 보세요.',
-      en: 'Switch between Korean (ko), English (en), and Japanese (ja) via setLocale to update panel copy, tab title, and RedDokia built-in menus/tooltips immediately, while overriding specific labels with localeStrings.\nTry it: Toggle ko, en, and ja to watch the content and tab title switch, then right-click the tab header or hover its close button (×).',
+      ko: '우측 언어 선택 패널에서 setLocale로 한국어(ko)·English(en)·日本語(ja)를 전환하면 좌측 콘텐츠·탭 제목·내장 우클릭 메뉴·언어별 localeStrings 툴팁이 즉시 동기화됩니다.\n직접 해보기: 우측 패널에서 언어를 전환해 좌측 콘텐츠와 탭 제목 변화를 확인한 뒤, 탭 헤더를 우클릭하거나 닫기 버튼(×)에 마우스를 올려 보세요.',
+      en: 'Switch between Korean (ko), English (en), and Japanese (ja) from the right selector panel via setLocale to update the left content, tab titles, built-in context menus, and per-locale localeStrings tooltips immediately.\nTry it: Switch languages on the right, then right-click a tab header or hover the close button (×).',
     },
     apiTags: ['locale', 'setLocale()', 'getLocale()', 'localeStrings'],
     keywords: [

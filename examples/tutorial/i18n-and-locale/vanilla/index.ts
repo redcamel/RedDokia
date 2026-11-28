@@ -1,6 +1,6 @@
 /**
- * [EN] Switches built-in UI locales (`en` / `ko`) via `controller.setLocale()` and overrides strings via `localeStrings`.
- * [KO] `controller.setLocale()`로 내장 언어(`en`/`ko`)를 전환하고 `localeStrings`로 개별 UI 문구를 덮어씁니다.
+ * [EN] Switches built-in UI locales (`ko` / `en` / `ja`) via `controller.setLocale()` and applies per-locale string overrides via `localeStrings`.
+ * [KO] `controller.setLocale()`로 내장 언어(`ko`/`en`/`ja`)를 전환하고 `localeStrings`로 언어별 UI 문구를 개별 오버라이드합니다.
  */
 import { RedDokia } from 'reddokia';
 import { layoutSchema } from '../layoutSchema';
@@ -10,9 +10,11 @@ export const dock = new RedDokia(document.getElementById('app')!, {
   views: viewsSchema,
   layout: layoutSchema,
   locale: 'ko',
-  // [EN] Overrides individual UI labels/tooltips on top of the active built-in locale
-  // [KO] 현재 활성 내장 언어 사전 위에 특정 UI 문구만 개별 오버라이드합니다
+  // [EN] Per-locale UI string overrides applied automatically when switching languages
+  // [KO] 언어 전환 시 각 로케일에 맞게 자동 적용되는 언어별 UI 문구 오버라이드
   localeStrings: {
-    closeTabTooltip: '탭 닫기 (Custom)',
+    ko: { closeTabTooltip: '탭 닫기 (Custom)' },
+    en: { closeTabTooltip: 'Close Tab (Custom)' },
+    ja: { closeTabTooltip: 'タブを閉じる (Custom)' },
   },
 });

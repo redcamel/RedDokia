@@ -248,7 +248,9 @@ export function createStandardStepStageHost(
         return {
           locale: 'ko' as const,
           localeStrings: {
-            closeTabTooltip: '탭 닫기 (Custom)',
+            ko: { closeTabTooltip: '탭 닫기 (Custom)' },
+            en: { closeTabTooltip: 'Close Tab (Custom)' },
+            ja: { closeTabTooltip: 'タブを閉じる (Custom)' },
           },
         };
       }
@@ -491,7 +493,9 @@ export function createStandardStepStageHost(
       } else if (stepDirName === 'i18n-and-locale') {
         extraReactProps.locale = 'ko';
         extraReactProps.localeStrings = {
-          closeTabTooltip: '탭 닫기 (Custom)',
+          ko: { closeTabTooltip: '탭 닫기 (Custom)' },
+          en: { closeTabTooltip: 'Close Tab (Custom)' },
+          ja: { closeTabTooltip: 'タブを閉じる (Custom)' },
         };
       } else if (stepDirName === 'external-drag-and-drop') {
         extraReactProps.onExternalNativeDrop = ({ files, dataTransfer }) => {

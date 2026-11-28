@@ -43,6 +43,7 @@ import type {
   RedDokiaLayoutSchema,
   RedDokiaLayoutState,
   RedDokiaLocale,
+  RedDokiaLocaleOverrides,
   RedDokiaLocaleStrings,
   RedDokiaOpenViewOptions,
   RedDokiaPopoutWindow,
@@ -291,8 +292,7 @@ export class RedDokiaStore {
   #cachedThemeKeyCustom: Partial<RedDokiaTheme> | undefined = undefined;
   #cachedActiveTheme: RedDokiaTheme | null = null;
   #cachedLocaleKeyCode: RedDokiaLocale | null = null;
-  #cachedLocaleKeyOverrides: Partial<RedDokiaLocaleStrings> | undefined =
-    undefined;
+  #cachedLocaleKeyOverrides: RedDokiaLocaleOverrides | undefined = undefined;
   #cachedLocaleStrings: RedDokiaLocaleStrings | null = null;
   #localeOverride: RedDokiaLocale | null = null;
   #activeLayoutSchema: RedDokiaLayoutSchema | null = null;

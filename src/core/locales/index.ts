@@ -1,4 +1,8 @@
-import type { RedDokiaLocale, RedDokiaLocaleStrings } from '../types';
+import type {
+  RedDokiaLocale,
+  RedDokiaLocaleOverrides,
+  RedDokiaLocaleStrings
+} from '../types';
 
 /**
  * Built-in Korean (`ko`) UI string dictionary for RedDokia.
@@ -184,23 +188,45 @@ const REDDOKIA_LOCALES: Record<RedDokiaLocale, RedDokiaLocaleStrings> = {
   ja: REDDOKIA_LOCALE_JA
 };
 
+function isPerLocaleOverrideMap(
+  overrides: RedDokiaLocaleOverrides
+): overrides is Partial<Record<RedDokiaLocale, Partial<RedDokiaLocaleStrings>>> {
+  for (const key in overrides) {
+    if (key in REDDOKIA_LOCALES) {
+      const value = (overrides as Record<string, unknown>)[key];
+      if (value !== null && typeof value === 'object') {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 /**
  * Resolves a complete {@link RedDokiaLocaleStrings} dictionary for the given locale with optional string overrides.
  * @ko 지정된 로케일의 기본 문자열 사전에 선택적 사용자 정의 문자열 오버라이드를 병합하여 반환합니다.
  *
  * @param locale - Target locale code (`'en'`, `'ko'`, or `'ja'`). Defaults to `'en'`.
  * @ko @param locale - 대상 로케일 코드 (`'en'`, `'ko'`, `'ja'`). 기본값은 `'en'`.
- * @param overrides - Partial dictionary of custom UI strings to override the base locale.
- * @ko @param overrides - 기본 로케일 문자열 위에 덮어쓸 부분 문자열 객체.
+ * @param overrides - Flat partial dictionary or per-locale map (`{ ko, en, ja }`) of custom UI strings.
+ * @ko @param overrides - 기본 로케일 문자열 위에 덮어쓸 단일 부분 객체 또는 언어별 맵(`{ ko, en, ja }`).
  * @returns Merged locale string dictionary.
  * @ko @returns 병합이 완료된 전체 로케일 문자열 사전.
  */
 export function resolveRedDokiaLocale(
   locale: RedDokiaLocale = 'en',
-  overrides?: Partial<RedDokiaLocaleStrings>
+  overrides?: RedDokiaLocaleOverrides
 ): RedDokiaLocaleStrings {
   const base = REDDOKIA_LOCALES[locale] || REDDOKIA_LOCALE_EN;
   if (!overrides) return base;
+  if (isPerLocaleOverrideMap(overrides)) {
+    const perLocale = overrides[locale];
+    if (!perLocale) return base;
+    return {
+      ...base,
+      ...perLocale
+    };
+  }
   return {
     ...base,
     ...overrides
