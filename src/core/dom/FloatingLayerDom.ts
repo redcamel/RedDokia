@@ -1,4 +1,3 @@
-import { createSvgIconElement } from '../icons/svgRegistry';
 import { syncTabListScrollIndicators } from '../tabScrollErgonomics';
 import type {
   FloatingResizeDirection,
@@ -10,7 +9,7 @@ import type { FloatingWindowManager } from '../interactions/FloatingWindowManage
 import {
   type CustomIconBridge,
   createGroupActionButton,
-  renderIconIntoDom,
+  populateTabContent,
   safeMoveElement,
   scrollActiveTabIntoView,
 } from './domUtils';
@@ -364,77 +363,19 @@ export class FloatingLayerDom {
 
       tabDiv.innerHTML = '';
 
-      const iconCleanup = renderIconIntoDom(
-        tabDiv,
+      const iconCleanup = populateTabContent(tabDiv, {
+        title,
         icon,
-        'rd-tab__icon',
-        this.#customIconBridge
-      );
+        badge,
+        pinned,
+        dirty,
+        isClosable,
+        localeStrings,
+        customIconBridge: this.#customIconBridge,
+        onClose: closeFloatingTab,
+        onTogglePin: () => this.#store.controller.togglePinView(vid),
+      });
       if (iconCleanup) this.#iconCleanups.push(iconCleanup);
-
-      const titleSpan = document.createElement('span');
-      titleSpan.className = 'rd-tab__title';
-      titleSpan.textContent = title;
-      tabDiv.appendChild(titleSpan);
-
-      if (badge !== undefined && badge !== '') {
-        const badgeEl = document.createElement('span');
-        badgeEl.className = 'rd-tab-badge';
-        badgeEl.textContent = String(badge);
-        tabDiv.appendChild(badgeEl);
-      }
-
-      if (pinned) {
-        const pinBtn = document.createElement('button');
-        pinBtn.type = 'button';
-        pinBtn.className = 'rd-tab__btn rd-tab__btn--pin';
-        pinBtn.title =
-          localeStrings.pinnedTooltip;
-        const pinSvg = createSvgIconElement(
-          'Pin',
-          'rd-icon-xs rd-tab-pin-svg'
-        );
-        if (pinSvg) pinBtn.appendChild(pinSvg);
-        pinBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          this.#store.controller.togglePinView(vid);
-        });
-        tabDiv.appendChild(pinBtn);
-      } else if (dirty) {
-        if (isClosable) {
-          const dirtyBtn = document.createElement('button');
-          dirtyBtn.type = 'button';
-          dirtyBtn.className = 'rd-tab__btn rd-tab__btn--dirty';
-          dirtyBtn.title =
-            localeStrings.dirtyClosableTooltip;
-          const dot = document.createElement('span');
-          dot.className = 'rd-tab__dirty-dot';
-          dirtyBtn.appendChild(dot);
-          const xSvg = createSvgIconElement('X', 'rd-tab__dirty-close-icon');
-          if (xSvg) dirtyBtn.appendChild(xSvg);
-          dirtyBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            closeFloatingTab();
-          });
-          tabDiv.appendChild(dirtyBtn);
-        } else {
-          const dot = document.createElement('span');
-          dot.className = 'rd-tab__dirty-dot';
-          tabDiv.appendChild(dot);
-        }
-      } else if (isClosable) {
-        const closeBtn = document.createElement('button');
-        closeBtn.type = 'button';
-        closeBtn.className = 'rd-tab__btn rd-tab__btn--close';
-        closeBtn.title = localeStrings.closeTabTooltip;
-        const xSvg = createSvgIconElement('X', 'rd-icon-sm');
-        if (xSvg) closeBtn.appendChild(xSvg);
-        closeBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          closeFloatingTab();
-        });
-        tabDiv.appendChild(closeBtn);
-      }
 
       const currentChildAtIdx = tabListEl.children[idx];
       if (currentChildAtIdx !== tabDiv) {

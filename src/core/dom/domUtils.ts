@@ -1,8 +1,13 @@
 import {
   createSvgIconElement,
+  isImageUrlIconString,
   isValidViewIconValue,
 } from '../icons/svgRegistry';
-import type { RedDokiaSlotLifecycle, RedDokiaTheme } from '../types';
+import type {
+  RedDokiaLocaleStrings,
+  RedDokiaSlotLifecycle,
+  RedDokiaTheme,
+} from '../types';
 
 /**
  * Optional adapter callback allowing host frameworks (e.g. React) to render custom framework icon nodes into a DOM slot.
@@ -345,4 +350,159 @@ export class DomSlotController {
     this.#mountedRef = undefined;
     this.#usesDynamicMount = false;
   }
+}
+
+/**
+ * Options for populating standard tab header inner content (icon, title, badge, pin, dirty dot, close button).
+ * @ko 표준 탭 헤더 내부 콘텐츠(아이콘·제목·배지·핀·더티닷·닫기 버튼)를 렌더링할 때 전달하는 옵션 인터페이스입니다.
+ */
+export interface PopulateTabContentOptions {
+  title: string;
+  icon?: unknown;
+  badge?: string | number;
+  pinned?: boolean;
+  dirty?: boolean;
+  isClosable: boolean;
+  localeStrings: RedDokiaLocaleStrings;
+  customIconBridge?: CustomIconBridge;
+  doc?: Document;
+  fallbackIconName?: string;
+  resolveRelativeImageUrl?: boolean;
+  closeIconClass?: string;
+  onClose: () => void;
+  onTogglePin?: () => void;
+}
+
+/**
+ * Populates a tab header element with standard icon, title, optional badge, and pin / dirty / close controls.
+ * Shared across `GridGroupDom`, `FloatingLayerDom`, and `PopoutWindowDom`.
+ *
+ * @returns Optional cleanup function if a custom framework icon portal was mounted.
+ * @ko 탭 헤더 요소에 표준 아이콘·제목·배지 및 핀/더티닷/닫기 버튼을 렌더링합니다. `GridGroupDom`, `FloatingLayerDom`, `PopoutWindowDom` 3곳에서 공통 사용합니다.
+ */
+export function populateTabContent(
+  tabDiv: HTMLElement,
+  options: PopulateTabContentOptions
+): (() => void) | undefined {
+  const {
+    title,
+    icon,
+    badge,
+    pinned,
+    dirty,
+    isClosable,
+    localeStrings,
+    customIconBridge,
+    doc = document,
+    fallbackIconName,
+    resolveRelativeImageUrl = false,
+    closeIconClass = 'rd-icon-sm',
+    onClose,
+    onTogglePin,
+  } = options;
+
+  let iconCleanup: (() => void) | undefined;
+  if (resolveRelativeImageUrl) {
+    if (typeof icon === 'string' && isImageUrlIconString(icon.trim())) {
+      const img = doc.createElement('img');
+      try {
+        img.src = new URL(icon.trim(), window.location.href).href;
+      } catch {
+        img.src = icon.trim();
+      }
+      img.alt = '';
+      img.className = 'rd-tab__icon';
+      img.draggable = false;
+      tabDiv.appendChild(img);
+    } else {
+      const iconName =
+        typeof icon === 'string' && icon ? icon : fallbackIconName;
+      if (iconName) {
+        const svg = createSvgIconElement(iconName, 'rd-tab__icon', doc);
+        if (svg) tabDiv.appendChild(svg);
+      }
+    }
+  } else {
+    iconCleanup = renderIconIntoDom(
+      tabDiv,
+      icon ?? fallbackIconName,
+      'rd-tab__icon',
+      customIconBridge,
+      doc
+    );
+  }
+
+  const titleSpan = doc.createElement('span');
+  titleSpan.className = 'rd-tab__title';
+  titleSpan.textContent = title;
+  tabDiv.appendChild(titleSpan);
+
+  if (badge !== undefined && badge !== '') {
+    const badgeEl = doc.createElement('span');
+    badgeEl.className = 'rd-tab-badge';
+    badgeEl.textContent = String(badge);
+    tabDiv.appendChild(badgeEl);
+  }
+
+  if (pinned) {
+    if (onTogglePin) {
+      const pinBtn = doc.createElement('button');
+      pinBtn.type = 'button';
+      pinBtn.className = 'rd-tab__btn rd-tab__btn--pin';
+      pinBtn.title = localeStrings.pinnedTooltip;
+      const pinSvg = createSvgIconElement(
+        'Pin',
+        'rd-icon-xs rd-tab-pin-svg',
+        doc
+      );
+      if (pinSvg) pinBtn.appendChild(pinSvg);
+      pinBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        onTogglePin();
+      });
+      tabDiv.appendChild(pinBtn);
+    } else {
+      const pinSvg = createSvgIconElement('Pin', 'rd-tab-pin-svg', doc);
+      if (pinSvg) tabDiv.appendChild(pinSvg);
+    }
+  } else if (dirty) {
+    if (isClosable) {
+      const dirtyBtn = doc.createElement('button');
+      dirtyBtn.type = 'button';
+      dirtyBtn.className = 'rd-tab__btn rd-tab__btn--dirty';
+      dirtyBtn.title = localeStrings.dirtyClosableTooltip;
+      const dot = doc.createElement('span');
+      dot.className = 'rd-tab__dirty-dot';
+      dirtyBtn.appendChild(dot);
+      const xSvg = createSvgIconElement('X', 'rd-tab__dirty-close-icon', doc);
+      if (xSvg) dirtyBtn.appendChild(xSvg);
+      dirtyBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        onClose();
+      });
+      tabDiv.appendChild(dirtyBtn);
+    } else {
+      const dotWrap = doc.createElement('span');
+      dotWrap.className = 'rd-tab__btn';
+      dotWrap.title = localeStrings.dirtyTooltip;
+      const dot = doc.createElement('span');
+      dot.className = 'rd-tab__dirty-dot';
+      dotWrap.appendChild(dot);
+      tabDiv.appendChild(dotWrap);
+    }
+  } else if (isClosable) {
+    const closeBtn = doc.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'rd-tab__btn rd-tab__btn--close';
+    closeBtn.title = localeStrings.closeTabTooltip;
+    const xSvg = createSvgIconElement('X', closeIconClass, doc);
+    if (xSvg) closeBtn.appendChild(xSvg);
+    closeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      onClose();
+    });
+    tabDiv.appendChild(closeBtn);
+  }
+
+  return iconCleanup;
 }

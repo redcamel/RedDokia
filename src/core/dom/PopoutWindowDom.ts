@@ -8,7 +8,11 @@ import {
 } from '../styles/ensureRedDokiaStyles';
 import type { RedDokiaPopoutWindow } from '../types';
 import type { RedDokiaStore } from '../RedDokiaStore';
-import { applyThemeCssVars, safeMoveElement } from './domUtils';
+import {
+  applyThemeCssVars,
+  populateTabContent,
+  safeMoveElement,
+} from './domUtils';
 
 /** Built-in RedDokia SVG favicon used as fallback when neither `popoutFavicon` nor a host `<link rel*="icon">` is present. */
 export const DEFAULT_REDDOKIA_POPOUT_FAVICON =
@@ -341,82 +345,24 @@ export class PopoutWindowDom {
         .filter(Boolean)
         .join(' ');
 
-      const rawIcon = spec?.icon;
-      if (
-        typeof rawIcon === 'string' &&
-        /^(https?:\/\/|\/|\.\/|\.\.\/|data:)/i.test(rawIcon)
-      ) {
-        const img = doc.createElement('img');
-        try {
-          img.src = new URL(rawIcon, window.location.href).href;
-        } catch {
-          img.src = rawIcon;
-        }
-        img.alt = '';
-        img.className = 'rd-tab__icon';
-        img.draggable = false;
-        tabDiv.appendChild(img);
-      } else {
-        const iconName =
-          typeof rawIcon === 'string' && rawIcon ? rawIcon : 'AppWindow';
-        const svg = createSvgIconElement(iconName, 'rd-tab__icon', doc);
-        if (svg) tabDiv.appendChild(svg);
-      }
-
-      const titleSpan = doc.createElement('span');
-      titleSpan.className = 'rd-tab__title';
-      titleSpan.textContent = spec?.title || vid;
-      tabDiv.appendChild(titleSpan);
-
-      if (spec?.badge !== undefined && spec.badge !== '') {
-        const badgeSpan = doc.createElement('span');
-        badgeSpan.className = 'rd-tab-badge';
-        badgeSpan.textContent = String(spec.badge);
-        tabDiv.appendChild(badgeSpan);
-      }
-
       const isClosable =
         !spec?.pinned &&
         (isEdgeOrigin ? spec?.closable === true : spec?.closable !== false);
 
-      if (spec?.pinned) {
-        const pinSvg = createSvgIconElement('Pin', 'rd-tab-pin-svg', doc);
-        if (pinSvg) tabDiv.appendChild(pinSvg);
-      } else if (spec?.dirty) {
-        if (isClosable) {
-          const dirtyBtn = doc.createElement('button');
-          dirtyBtn.type = 'button';
-          dirtyBtn.className = 'rd-tab__btn rd-tab__btn--dirty';
-          dirtyBtn.title = localeStrings.dirtyClosableTooltip;
-          const dot = doc.createElement('span');
-          dot.className = 'rd-tab__dirty-dot';
-          dirtyBtn.appendChild(dot);
-          const xSvg = createSvgIconElement('X', 'rd-tab__dirty-close-icon', doc);
-          if (xSvg) dirtyBtn.appendChild(xSvg);
-          dirtyBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            this.#store.requestCloseView(vid);
-          });
-          tabDiv.appendChild(dirtyBtn);
-        } else {
-          const dirtyDot = doc.createElement('span');
-          dirtyDot.className = 'rd-tab__dirty-dot';
-          dirtyDot.title = localeStrings.dirtyTooltip;
-          tabDiv.appendChild(dirtyDot);
-        }
-      } else if (isClosable) {
-        const closeTabBtn = doc.createElement('button');
-        closeTabBtn.type = 'button';
-        closeTabBtn.className = 'rd-tab__btn rd-tab__btn--close';
-        closeTabBtn.title = localeStrings.closeTabTooltip;
-        const xSvg = createSvgIconElement('X', 'rd-icon-xs', doc);
-        if (xSvg) closeTabBtn.appendChild(xSvg);
-        closeTabBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          this.#store.requestCloseView(vid);
-        });
-        tabDiv.appendChild(closeTabBtn);
-      }
+      populateTabContent(tabDiv, {
+        title: spec?.title || vid,
+        icon: spec?.icon,
+        badge: spec?.badge,
+        pinned: spec?.pinned,
+        dirty: spec?.dirty,
+        isClosable,
+        localeStrings,
+        doc,
+        fallbackIconName: 'AppWindow',
+        resolveRelativeImageUrl: true,
+        closeIconClass: 'rd-icon-xs',
+        onClose: () => this.#store.requestCloseView(vid),
+      });
 
       tabDiv.addEventListener('click', () => {
         this.#store.activatePopoutTab(popId, vid);

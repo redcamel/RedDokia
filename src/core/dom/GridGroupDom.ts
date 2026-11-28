@@ -19,6 +19,7 @@ import {
   DomSlotController,
   type DynamicComponentMounter,
   createGroupActionButton,
+  populateTabContent,
   renderIconIntoDom,
   safeMoveElement,
   scrollActiveTabIntoView,
@@ -628,81 +629,19 @@ export class GridGroupDom {
     closeThisTab: () => void,
     togglePinThisTab: () => void
   ): void {
-    const localeStrings = this.#store.getLocaleStrings();
-    const { icon, title, badge, pinned, dirty } = viewSchema;
-
-    const iconCleanup = renderIconIntoDom(
-      tabDiv,
-      icon,
-      'rd-tab__icon',
-      this.#customIconBridge
-    );
+    const iconCleanup = populateTabContent(tabDiv, {
+      title: viewSchema.title,
+      icon: viewSchema.icon,
+      badge: viewSchema.badge,
+      pinned: viewSchema.pinned,
+      dirty: viewSchema.dirty,
+      isClosable,
+      localeStrings: this.#store.getLocaleStrings(),
+      customIconBridge: this.#customIconBridge,
+      onClose: closeThisTab,
+      onTogglePin: togglePinThisTab,
+    });
     if (iconCleanup) this.#iconCleanups.push(iconCleanup);
-
-    const titleSpan = document.createElement('span');
-    titleSpan.className = 'rd-tab__title';
-    titleSpan.textContent = title;
-    tabDiv.appendChild(titleSpan);
-
-    if (badge !== undefined && badge !== '') {
-      const badgeEl = document.createElement('span');
-      badgeEl.className = 'rd-tab-badge';
-      badgeEl.textContent = String(badge);
-      tabDiv.appendChild(badgeEl);
-    }
-
-    if (pinned) {
-      const pinBtn = document.createElement('button');
-      pinBtn.type = 'button';
-      pinBtn.className = 'rd-tab__btn rd-tab__btn--pin';
-      pinBtn.title =
-        localeStrings.pinnedTooltip;
-      const pinSvg = createSvgIconElement('Pin', 'rd-icon-xs rd-tab-pin-svg');
-      if (pinSvg) pinBtn.appendChild(pinSvg);
-      pinBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        togglePinThisTab();
-      });
-      tabDiv.appendChild(pinBtn);
-    } else if (dirty) {
-      if (isClosable) {
-        const dirtyBtn = document.createElement('button');
-        dirtyBtn.type = 'button';
-        dirtyBtn.className = 'rd-tab__btn rd-tab__btn--dirty';
-        dirtyBtn.title =
-          localeStrings.dirtyClosableTooltip;
-        const dot = document.createElement('span');
-        dot.className = 'rd-tab__dirty-dot';
-        dirtyBtn.appendChild(dot);
-        const xSvg = createSvgIconElement('X', 'rd-tab__dirty-close-icon');
-        if (xSvg) dirtyBtn.appendChild(xSvg);
-        dirtyBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          closeThisTab();
-        });
-        tabDiv.appendChild(dirtyBtn);
-      } else {
-        const dotWrap = document.createElement('span');
-        dotWrap.className = 'rd-tab__btn';
-        dotWrap.title = localeStrings.dirtyTooltip;
-        const dot = document.createElement('span');
-        dot.className = 'rd-tab__dirty-dot';
-        dotWrap.appendChild(dot);
-        tabDiv.appendChild(dotWrap);
-      }
-    } else if (isClosable) {
-      const closeBtn = document.createElement('button');
-      closeBtn.type = 'button';
-      closeBtn.className = 'rd-tab__btn rd-tab__btn--close';
-      closeBtn.title = localeStrings.closeTabTooltip;
-      const xSvg = createSvgIconElement('X', 'rd-icon-sm');
-      if (xSvg) closeBtn.appendChild(xSvg);
-      closeBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        closeThisTab();
-      });
-      tabDiv.appendChild(closeBtn);
-    }
   }
 
   #syncGroupHeaderActions(
