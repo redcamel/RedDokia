@@ -117,7 +117,6 @@ export function createStandardStepStageHost(
     const controllerRef = useRef<RedDokiaController | null>(null);
     const [, setTick] = useState(0);
 
-    // Step-specific interactive states
     const [pendingClose, setPendingClose] = useState<{
       viewId: string;
       title: string;

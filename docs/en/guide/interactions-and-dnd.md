@@ -7,8 +7,6 @@
 - <a href="../../../examples/#external-drag-and-drop" target="_self">STEP 20 · External Palette Drag (startExternalDrag)</a>
 :::
 
----
-
 ## 1. Tab States & Bulk Close
 
 Update live tab metadata anytime with `controller.updateView(viewId, patch)`:
@@ -18,11 +16,9 @@ Update live tab metadata anytime with `controller.updateView(viewId, patch)`:
 - **`badge: '3'`**: Displays a live counter/status pill
 - **4 Bulk Close Actions**: `closeOtherViews()`, `closeViewsToRight()`, `closeSavedViews()`, `closeAllViews()`
 
----
-
 ## 2. Async Close Guard (`onBeforeCloseView`)
 
-Intercept closing unsaved (`dirty: true`) tabs with a Promise-returning confirmation modal:
+Return a Promise boolean to confirm or cancel closing unsaved (`dirty: true`) tabs:
 
 ```ts
 onBeforeCloseView: async (viewId, viewSchema) => {
@@ -31,11 +27,9 @@ onBeforeCloseView: async (viewId, viewSchema) => {
 }
 ```
 
----
-
 ## 3. External DOM → Grid 5-Zone Drag (`controller.startExternalDrag`)
 
-Start a native 5-direction docking session directly from any external host DOM element (widget palette, file tree, toolbar chip) on `pointerdown`. Views are only materialized on a valid drop — zero state garbage if cancelled via `Escape`.
+Start a 5-zone docking drag from any external DOM element on `pointerdown`. Views are created only on valid drop, leaving no state behind on `Escape`.
 
 ```ts
 chip.addEventListener('pointerdown', (e) => {
@@ -48,11 +42,9 @@ chip.addEventListener('pointerdown', (e) => {
 });
 ```
 
----
-
 ## 4. OS File Explorer / HTML5 Native Drop (`onExternalNativeDrop`)
 
-Drop files from Windows Explorer / macOS Finder or HTML5 `draggable="true"` elements directly onto the grid with live 5-zone preview overlays and automatic docking:
+Drop OS files or HTML5 `draggable="true"` elements onto the grid with a 5-zone preview to dock new views automatically:
 
 ```tsx
 <RedDokia

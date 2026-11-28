@@ -22,6 +22,10 @@ function buildSidebar(
           text: isKo ? '3분 빠른 시작' : '3-Minute Quick Start',
           link: `${p}/guide/quick-start`,
         },
+        {
+          text: isKo ? '프레임워크별 실전 가이드' : 'Framework Guides',
+          link: `${p}/guide/frameworks`,
+        },
       ],
     },
     {
@@ -59,6 +63,10 @@ function buildSidebar(
         {
           text: isKo ? 'Strict CSP & 프로덕션 가이드' : 'Strict CSP & Production',
           link: `${p}/guide/security-and-csp`,
+        },
+        {
+          text: isKo ? '트러블슈팅 & FAQ' : 'Troubleshooting & FAQ',
+          link: `${p}/guide/troubleshooting`,
         },
       ],
     },

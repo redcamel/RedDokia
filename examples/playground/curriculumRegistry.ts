@@ -249,9 +249,7 @@ export const CURRICULUM_TRACKS: CurriculumTrackMeta[] = [
 ];
 
 const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
-  // ============================================================================
   // Track 1 · Core Layout & Size Constraints (Steps 01–06)
-  // ============================================================================
   {
     id: 'quickstart',
     folderPath: 'examples/tutorial/quickstart',
@@ -417,9 +415,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     ],
   },
 
-  // ============================================================================
   // Track 2 · Workbench Shell (Steps 07–09)
-  // ============================================================================
   {
     id: 'edgebar-sidebars',
     folderPath: 'examples/tutorial/edgebar-sidebars',
@@ -517,9 +513,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     ],
   },
 
-  // ============================================================================
   // Track 3 · Tab & Group Interactions (Steps 10–13)
-  // ============================================================================
   {
     id: 'group-header-actions',
     folderPath: 'examples/tutorial/group-header-actions',
@@ -625,9 +619,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     ],
   },
 
-  // ============================================================================
   // Track 4 · Themes, i18n & Persistence (Steps 14–16)
-  // ============================================================================
   {
     id: 'themes-and-tokens',
     folderPath: 'examples/tutorial/themes-and-tokens',
@@ -717,9 +709,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     ],
   },
 
-  // ============================================================================
   // Track 5 · External Resize, Controller & Drag-and-Drop (Steps 17–20)
-  // ============================================================================
   {
     id: 'view-resize-and-geometry',
     folderPath: 'examples/tutorial/view-resize-and-geometry',

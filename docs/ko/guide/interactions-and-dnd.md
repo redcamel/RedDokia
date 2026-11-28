@@ -7,8 +7,6 @@
 - <a href="../../../examples/#external-drag-and-drop" target="_self">STEP 20 · 외부 위젯 팔레트 드래그 (startExternalDrag)</a>
 :::
 
----
-
 ## 1. 탭 상태 & 일괄 닫기
 
 `controller.updateView(viewId, patch)`로 탭의 실시간 메타데이터를 제어합니다.
@@ -18,11 +16,9 @@
 - **`badge: '3'`**: 실시간 카운터/상태 배지 표시
 - **일괄 닫기 4종**: `closeOtherViews()`, `closeViewsToRight()`, `closeSavedViews()`, `closeAllViews()`
 
----
-
 ## 2. 비동기 탭 닫기 보호 (`onBeforeCloseView`)
 
-미저장 문서(`dirty: true`)를 닫을 때 Promise 기반 커스텀 모달로 닫기를 가로채고 승인/취소할 수 있습니다.
+미저장(`dirty: true`) 탭을 닫을 때 Promise로 닫기를 승인하거나 취소합니다.
 
 ```ts
 onBeforeCloseView: async (viewId, viewSchema) => {
@@ -31,11 +27,9 @@ onBeforeCloseView: async (viewId, viewSchema) => {
 }
 ```
 
----
-
 ## 3. 외부 DOM → 그리드 5방향 드래그 (`controller.startExternalDrag`)
 
-위젯 팔레트, 파일 탐색기, 툴바 버튼 등 **그리드 바깥의 호스트 DOM 요소**에서 `pointerdown`으로 RedDokia 네이티브 5방향 도킹 세션을 직접 시작합니다. 드롭이 확정될 때만 뷰를 생성하므로 취소(`ESC`) 시 가비지가 남지 않습니다.
+그리드 외부 DOM 요소의 `pointerdown`에서 5방향 도킹 드래그를 시작합니다. 드롭 확정 시에만 뷰가 생성되므로 `Escape` 취소 시 잔여 상태가 남지 않습니다.
 
 ```ts
 chip.addEventListener('pointerdown', (e) => {
@@ -48,11 +42,9 @@ chip.addEventListener('pointerdown', (e) => {
 });
 ```
 
----
-
 ## 4. OS 파일 탐색기 / HTML5 Native 드롭 (`onExternalNativeDrop`)
 
-Windows 탐색기 · macOS Finder에서 로컬 파일을 끌어오거나 HTML5 `draggable="true"` 요소를 그리드에 드롭할 때, RedDokia가 5방향 도킹 프리뷰를 표시하고 드롭된 위치에 뷰를 자동 도킹합니다.
+OS 파일 탐색기 파일이나 HTML5 `draggable="true"` 요소를 그리드에 드롭하면 5방향 프리뷰와 함께 뷰를 자동 도킹합니다.
 
 ```tsx
 <RedDokia

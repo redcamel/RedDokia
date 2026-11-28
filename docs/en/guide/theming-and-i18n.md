@@ -5,15 +5,13 @@
 - <a href="../../../examples/#i18n-and-locale" target="_self">STEP 15 · i18n &amp; Locale</a>
 :::
 
----
-
 ## 1. Built-in & Custom Themes (`themes` + `themeTokens`)
 
-RedDokia ships with built-in `'dark'` and `'light'` themes and supports registering unlimited named custom themes via `themes` with `base: 'dark' | 'light'` palette inheritance.
+Alongside built-in `'dark'` and `'light'` themes, register custom themes in `themes` inheriting from `base: 'dark' | 'light'`.
 
 ### Token Cascade Priority
 
-Tokens are resolved from most general to most specific:
+Tokens resolve from general to specific:
 
 ```text
 1. Built-in base palette ('dark' or 'light')
@@ -112,15 +110,13 @@ dock.setTheme('ocean'); // switches main window + all open OS pop-out windows
 | `islandRadius` | `--rd-island-radius` | Corner radius for island panel groups |
 | `fontSans` / `fontMono` | `--rd-font-sans`, `--rd-font-mono` | UI and monospace font stacks |
 
----
-
 ## 2. Localization (`locale` · `localeStrings`)
 
-RedDokia ships with built-in UI dictionaries for **English (`'en'`, default)**, **Korean (`'ko'`)**, and **Japanese (`'ja'`)**, and accepts **any custom locale code** (such as `'fr'`, `'zh-CN'`, `'de'`) alongside `localeStrings`. Unspecified keys in custom locales safely fall back to `'en'`.
+Built-in dictionaries cover `'en'` (default), `'ko'`, and `'ja'`; register any custom locale code (e.g., `'fr'`, `'zh-CN'`) via `localeStrings` with automatic `'en'` fallback.
 
 ### Flat vs. Per-Locale `localeStrings`
 
-`localeStrings` accepts either a flat `Partial<RedDokiaLocaleStrings>` or a **per-locale map** (`{ ko, en, ja, fr, 'zh-CN', ... }`) that updates automatically whenever `controller.setLocale(...)` changes the active locale:
+Pass either a flat partial object or a per-locale map (`{ ko, en, ja, ... }`) to `localeStrings` so `controller.setLocale()` switches custom strings automatically:
 
 ```tsx
 <RedDokia

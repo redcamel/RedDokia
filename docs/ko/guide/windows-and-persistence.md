@@ -5,23 +5,19 @@
 - <a href="../../../examples/#persistence" target="_self">STEP 16 · 자동 저장 &amp; JSON 스냅샷</a>
 :::
 
----
-
 ## 1. 플로팅 분리 창 (Floating Windows)
 
-- 탭을 컨테이너 바깥으로 끌어내거나 `Alt`를 누른 채 드래그하면 Zero-Unmount 플로팅 창으로 즉시 분리됩니다 (`controller.floatView(viewId)` / `controller.floatGroup(groupId)`).
-- 8방향 리사이즈, 클릭 시 최상단 z-order 정렬, 뷰포트 클램핑, 원클릭 그리드 재도킹을 기본 지원합니다.
-- 분리된 뷰에는 `RedDokiaViewRenderProps`로 `isFloating: true`가 자동 전달됩니다.
-
----
+- 탭을 컨테이너 밖으로 드래그하거나 `Alt`+드래그로 플로팅 창으로 분리합니다(`controller.floatView()` / `controller.floatGroup()`).
+- 8방향 리사이즈, 클릭 z-order 정렬, 뷰포트 클램핑, 원클릭 재도킹을 지원합니다.
+- 분리된 뷰는 `RedDokiaViewRenderProps`로 `isFloating: true`를 받습니다.
 
 ## 2. 멀티 모니터 OS 팝아웃 (`popoutView` · `popoutFavicon`)
 
-단일 탭(`controller.popoutView(viewId)`) 또는 그룹 전체(`controller.popoutGroup(groupId)`)를 실제 OS 브라우저 창(`window.open`)으로 분리하면서도 컴포넌트 상태를 100% 유지합니다 (`isPopout: true`).
+단일 탭(`controller.popoutView(viewId)`) 또는 그룹(`controller.popoutGroup(groupId)`)을 OS 브라우저 창(`window.open`)으로 분리하며 상태를 유지합니다(`isPopout: true`).
 
 ### 팝아웃 창 파비콘 커스터마이징 (`popoutFavicon`)
 
-팝아웃 창의 브라우저 탭 파비콘은 아래 3단계 우선순위로 자동 결정됩니다.
+파비콘은 아래 우선순위로 결정됩니다.
 
 1. 명시적 `popoutFavicon` prop (URL 또는 `data:image/svg+xml` URI)
 2. 호스트 문서 `<link rel*="icon">` 상속 (`MutationObserver` 실시간 동기화)
@@ -39,11 +35,7 @@
 브라우저가 `window.open`을 차단하면 안전하게 롤백되어 메인 창에 뷰가 유지되며, 팝아웃 OS 창을 닫으면 언마운트 없이 메인 워크벤치로 자동 복귀합니다.
 :::
 
----
-
 ## 3. 영속성 (`storageKey` · JSON 스냅샷)
-
-RedDokia는 앱 성격에 맞춰 선택할 수 있는 두 가지 영속화 방식을 제공합니다.
 
 | 방식 | 적합한 용도 | API |
 | :--- | :--- | :--- |

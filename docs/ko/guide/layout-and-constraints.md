@@ -8,11 +8,9 @@
 - <a href="../../../examples/#locked-and-headerless" target="_self">STEP 06 · 그룹 잠금 &amp; 헤더 숨김</a>
 :::
 
----
-
 ## 1. 선언형 Zone 레이아웃 스키마
 
-`RedDokiaZoneLayoutSchema`를 사용하면 IDE 스타일의 **좌(`left`) · 중앙(`contents`) · 우(`right`) · 하단(`bottom`) · 상단바(`topBar`) · 상태바(`statusBar`)** 구조를 직관적으로 선언할 수 있습니다.
+`RedDokiaZoneLayoutSchema`로 좌(`left`) · 중앙(`contents`) · 우(`right`) · 하단(`bottom`) · 상단바(`topBar`) · 상태바(`statusBar`) 영역을 선언합니다.
 
 ```ts
 import type { RedDokiaLayoutSchema } from 'reddokia';
@@ -40,11 +38,9 @@ export const layoutSchema: RedDokiaLayoutSchema = {
 };
 ```
 
----
-
 ## 2. 크기 제약 (`RedDokiaNodeConstraints`)
 
-분할 노드와 그룹 노드에 `constraints`를 지정하면 120fps TypedArray 지오메트리 솔버가 리사이즈·뷰포트 축소 시에도 제약을 엄격히 보장합니다.
+분할·그룹 노드에 `constraints`를 지정해 최소/최대·고정 크기를 제한합니다.
 
 | 속성 | 타입 | 설명 |
 | :--- | :--- | :--- |
@@ -58,10 +54,8 @@ export const layoutSchema: RedDokiaLayoutSchema = {
 분할 경계선(Sash)을 더블클릭하면 인접한 두 패널이 즉시 `50:50`으로 균등 정렬됩니다.
 :::
 
----
-
 ## 3. 그룹 보호 옵션 (`emptyContents` · `showHeader` · `locked`)
 
-- **`emptyContents`**: `contents` 영역의 모든 탭이 닫혀도 그룹이 사라지지 않고 커스텀 시작 화면(Watermark)을 표시합니다.
-- **`showHeader: false`**: 탭 헤더 바를 숨겨 크롬리스(Chromeless) 뷰포트/프리뷰 영역을 구성합니다.
-- **`locked: true`**: 외부 탭 드롭 병합·분할 및 탭 닫기를 차단하여 핵심 캔버스/키오스크 영역을 보호합니다.
+- **`emptyContents`**: `contents` 탭이 모두 닫혀도 그룹을 유지하고 커스텀 시작 화면을 표시합니다.
+- **`showHeader: false`**: 탭 헤더를 숨겨 크롬리스 뷰포트를 구성합니다.
+- **`locked: true`**: 외부 탭 드롭·분할 및 탭 닫기를 차단합니다.

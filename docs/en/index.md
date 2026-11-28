@@ -1,29 +1,40 @@
 # RedDokia Documentation
 
-**RedDokia** is a **Zero-Dependency, universal docking layout engine** built for professional web workbenches — including Web IDEs, 3D/WebGPU editors, financial trading terminals, and BI dashboards.
+**RedDokia** is a zero-dependency docking layout engine that shares one schema across React, Vue, Svelte, and Vanilla TypeScript.
 
-::: tip 4 Frameworks · 1 Identical Schema
-Write your `layoutSchema` and `viewsSchema` once and run them identically across **Vanilla TypeScript, React 18/19, Vue 3, and Svelte 5**.
-:::
+<div class="rd-doc-hub-grid">
+  <a class="rd-doc-hub-card" href="./guide/quick-start">
+    <span class="rd-doc-hub-badge">START</span>
+    <span class="rd-doc-hub-title">3-Minute Quick Start</span>
+    <span class="rd-doc-hub-desc">Install and mount your first docking workbench.</span>
+  </a>
+  <a class="rd-doc-hub-card" href="../../examples/" target="_self">
+    <span class="rd-doc-hub-badge">PLAYGROUND</span>
+    <span class="rd-doc-hub-title">20-Step Live Playground</span>
+    <span class="rd-doc-hub-desc">Try features live and inspect framework source code.</span>
+  </a>
+  <a class="rd-doc-hub-card" href="./api/">
+    <span class="rd-doc-hub-badge">API</span>
+    <span class="rd-doc-hub-title">API Reference</span>
+    <span class="rd-doc-hub-desc">Controller methods, schemas, events, and theme tokens.</span>
+  </a>
+</div>
 
 ---
 
-## Core Capabilities
+## Key Features
 
-| Capability | Highlights |
+| Feature | Summary |
 | :--- | :--- |
-| **Zero-Unmount Keep-Alive** | Reparents persistent host DOM elements (`Element.moveBefore` when available) across splits, floating tear-offs, and OS multi-monitor pop-outs — keeping **WebGPU canvases, media streams, and form state 100% intact**. |
-| **All-in-One Workbench Shell** | Built-in 6-slot `EdgeBar` (with icon right-click Move-to & label toggle), `TopBar`, `StatusBar`, global/per-view `groupActions`, customizable `tabContextMenu`, and **28 chrome SVG icons** (plus inline SVG, URLs, and framework icon components). |
-| **Custom Themes & Token Cascade** | Register named themes (`themes`) inheriting `dark`/`light` via `base`, with predictable specificity: `base` → `themeTokens` → `themes[id]` (automatically synced to OS pop-out windows). |
-| **Open i18n (`en` · `ko` · `ja` + Custom)** | Built-in English, Korean, and Japanese dictionaries plus arbitrary custom locale codes (`fr`, `zh-CN`, etc.) via `setLocale()` and per-locale `localeStrings` maps. |
-| **120fps Zero-Allocation Core** | TypedArray geometry solver, memoized store, 1-frame batched `onViewResize(events)` with host DOM `element`, and buffer-reusing drag/resize managers. |
-| **Enterprise Strict CSP** | Static `reddokia/style.css` (`injectStyles: false`) and automatic `styleNonce` propagation (including pop-out windows). |
+| **State-Preserving Docking** | Reparents host DOM nodes across splits, floating windows, and OS pop-outs without unmounting canvases or inputs. |
+| **Workbench Shell** | Built-in 6-slot `EdgeBar`, `TopBar`, `StatusBar`, group actions, and tab context menus. |
+| **Themes & Open i18n** | Custom themes inheriting `dark`/`light`, CSS tokens, and `en` · `ko` · `ja` + custom locales. |
+| **Resize & Persistence** | 1-frame batched `onViewResize(events)`, `storageKey` auto-save, and JSON snapshots. |
+| **Strict CSP** | Static `reddokia/style.css` (`injectStyles: false`) and `styleNonce` propagation. |
 
 ---
 
-## Interactive Playground Curriculum (20 Steps + 2 Showcases)
-
-Every tutorial step runs live across **React, Vue 3, Svelte 5, and Vanilla TS** side-by-side with inspectable source code.
+## Live Curriculum (20 Steps + 2 Showcases)
 
 ### Track 1 · Core Layout & Constraints (`STEP 01–06`)
 

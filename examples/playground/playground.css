@@ -1663,12 +1663,7 @@ button:disabled,
   user-select: none;
 }
 
-/* ============================================================================
- * Tutorial Panel Semantic Visual Polish (SPEC_187)
- * Scoped strictly to playground view hosts & empty contents so core chrome
- * (.rd-group-header, .rd-tab, .rd-context-menu, etc.) stays untouched.
- * Uses only RedDokia --rd-* tokens so Dark/Light & themeTokens adapt live.
- * ========================================================================== */
+/* Tutorial panel visual styles scoped to playground view hosts & empty contents using --rd-* tokens */
 .pg-stage .rd-view-host,
 .pg-stage .rd-empty-contents {
   font-family: var(--pg-font-sans);

@@ -6,21 +6,17 @@
 - <a href="../../../examples/#controller-and-dynamic-views" target="_self">STEP 18 · External Control Commands</a>
 :::
 
----
+## 1. Keep-Alive (DOM Reparenting)
 
-## 1. Zero-Unmount Keep-Alive Architecture
-
-RedDokia creates one persistent host DOM element (`div.rd-view-host`) per mounted view and **reparents** it (using `Element.moveBefore()` when supported by the browser) whenever the view moves across split groups, floating windows, or native OS pop-out windows.
+Each view keeps a persistent host DOM (`div.rd-view-host`) that is reparented without unmounting across splits, floating windows, and pop-outs (using `Element.moveBefore()` when supported).
 
 ::: tip Zero State Loss
 React/Vue/Svelte component state, WebGPU/WebGL canvases, video playback, and form inputs survive splits, floating tear-offs, and multi-monitor pop-out roundtrips without unmounting.
 :::
 
----
-
 ## 2. View Render Props (`RedDokiaViewRenderProps`)
 
-Every view component receives these live props:
+Every view component receives these props:
 
 | Prop | Type | Description |
 | :--- | :--- | :--- |
@@ -37,11 +33,9 @@ Every view component receives these live props:
 | `geometry` | `RedDokiaSolvedGeometry` | Full solved layout geometry (`viewRects`, `groupRects`, `sashes`) |
 | `controller` | `RedDokiaController` | Imperative workbench controller |
 
----
-
 ## 3. Dynamic Parameterized Views (`templateId` + `params`)
 
-Register one reusable template view and spawn unlimited parameterized instances at runtime:
+Register a template view once and spawn parameterized instances at runtime:
 
 ```ts
 controller.openView('entity-dragon', {
@@ -51,11 +45,9 @@ controller.openView('entity-dragon', {
 });
 ```
 
----
-
 ## 4. External Resize Events (`onViewResize`)
 
-When any visible view changes size, RedDokia delivers a **1-frame batched, `viewId`-keyed map** (`Readonly<Record<string, RedDokiaResizeEvent>>`) to the host outside RedDokia — including the persistent host DOM `element` so external engines (WebGPU, Three.js, ECharts) can query `evt.element?.querySelector('canvas')` directly.
+Fires once per frame with a `viewId`-keyed map (`Readonly<Record<string, RedDokiaResizeEvent>>`) for resized visible views, including each view's host DOM `element`.
 
 | Field | Type | Description |
 | :--- | :--- | :--- |

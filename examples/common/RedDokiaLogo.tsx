@@ -112,7 +112,7 @@ export interface RedDokiaLogoProps {
 }
 
 /**
- * Official RedDokia wordmark logo (W6-A: Magnetic Snap-Corner frame +
+ * Official RedDokia wordmark logo (Magnetic Snap-Corner frame +
  * two-tone `RedDokia` neo-grotesque wordmark).
  */
 export const RedDokiaLogo: React.FC<RedDokiaLogoProps> = ({

@@ -14,11 +14,9 @@ npm install reddokia
 기본 설정에서는 `RedDokia`가 마운트 시 필요한 CSS를 자동으로 `<head>`에 주입합니다. Strict CSP 환경에서 정적 CSS로 번들링하려면 [Strict CSP & 프로덕션 가이드](./security-and-csp)를 참고하세요.
 :::
 
----
-
 ## 2. 공용 레이아웃 스키마 정의 (`layoutSchema.ts`)
 
-`layoutSchema`는 **React · Vue · Svelte · Vanilla 4개 프레임워크에서 100% 동일하게 사용**됩니다.
+`layoutSchema`는 React · Vue · Svelte · Vanilla에서 동일하게 사용합니다.
 
 ```ts
 import type { RedDokiaLayoutSchema } from 'reddokia';
@@ -33,8 +31,6 @@ export const layoutSchema: RedDokiaLayoutSchema = {
   },
 };
 ```
-
----
 
 ## 3. 프레임워크별 마운트
 

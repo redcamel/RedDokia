@@ -8,11 +8,9 @@
 - <a href="../../../examples/#locked-and-headerless" target="_self">STEP 06 · Locked &amp; Headerless</a>
 :::
 
----
-
 ## 1. Declarative Zone Layout Shorthand
 
-Use `RedDokiaZoneLayoutSchema` to declare IDE-style **left, contents, right, bottom, topBar, and statusBar** regions concisely.
+Declare `left`, `contents`, `right`, `bottom`, `topBar`, and `statusBar` regions with `RedDokiaZoneLayoutSchema`.
 
 ```ts
 import type { RedDokiaLayoutSchema } from 'reddokia';
@@ -40,11 +38,9 @@ export const layoutSchema: RedDokiaLayoutSchema = {
 };
 ```
 
----
-
 ## 2. Size Constraints (`RedDokiaNodeConstraints`)
 
-Attach `constraints` to any group or split node so the 120fps TypedArray geometry solver enforces min/max/fixed bounds automatically.
+Attach `constraints` to any group or split node to enforce min, max, or fixed bounds.
 
 | Property | Type | Description |
 | :--- | :--- | :--- |
@@ -58,10 +54,8 @@ Attach `constraints` to any group or split node so the 120fps TypedArray geometr
 Double-clicking any split sash immediately equalizes its two adjacent panes to `50:50`.
 :::
 
----
-
 ## 3. Protected Groups (`emptyContents` · `showHeader` · `locked`)
 
-- **`emptyContents`**: Keeps the primary `contents` workspace alive and renders a custom watermark/welcome screen when all tabs are closed.
-- **`showHeader: false`**: Hides the tab bar for chromeless canvas/preview surfaces.
-- **`locked: true`**: Blocks external tab drops, splits, and tab closing on protected kiosk/viewport groups.
+- **`emptyContents`**: Keeps the `contents` group mounted and shows a custom welcome view when all tabs close.
+- **`showHeader: false`**: Hides the tab bar for chromeless viewports.
+- **`locked: true`**: Blocks external tab drops, splits, and tab closing on the group.

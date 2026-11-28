@@ -1,4 +1,4 @@
-# 패널 · Zero-Unmount Keep-Alive · 리사이즈 이벤트
+# 패널 · Keep-Alive · 리사이즈 이벤트
 
 ::: tip 라이브 예제
 - <a href="../../../examples/#floating-and-state-keepalive" target="_self">STEP 09 · 플로팅 · OS 팝아웃 &amp; Keep-Alive</a>
@@ -6,21 +6,17 @@
 - <a href="../../../examples/#controller-and-dynamic-views" target="_self">STEP 18 · 외부에서 RedDokia 제어</a>
 :::
 
----
+## 1. Keep-Alive (DOM 리페어런팅)
 
-## 1. Zero-Unmount Keep-Alive 아키텍처
-
-RedDokia는 마운트된 각 뷰마다 영구 호스트 DOM(`div.rd-view-host`)을 1개 생성하고, 분할 이동·플로팅 분리·OS 팝아웃 전환 시 컴포넌트를 파괴하지 않고 DOM 노드만 **리페어런팅**(지원 브라우저에서는 `Element.moveBefore()` 사용)합니다.
+각 뷰는 영구 호스트 DOM(`div.rd-view-host`)을 유지하며, 분할·플로팅·팝아웃 이동 시 언마운트 없이 DOM만 이동(`Element.moveBefore()` 우선)합니다.
 
 ::: tip 상태 손실 0
 React/Vue/Svelte 내부 상태, WebGPU/WebGL 캔버스, 비디오 재생, 폼 입력값이 분할·플로팅·멀티 모니터 팝아웃 왕복 중에도 그대로 유지됩니다.
 :::
 
----
-
 ## 2. 뷰 렌더 Props (`RedDokiaViewRenderProps`)
 
-모든 뷰 컴포넌트는 아래 실시간 props를 전달받습니다.
+모든 뷰 컴포넌트는 아래 props를 받습니다.
 
 | Prop | 타입 | 설명 |
 | :--- | :--- | :--- |
@@ -37,11 +33,9 @@ React/Vue/Svelte 내부 상태, WebGPU/WebGL 캔버스, 비디오 재생, 폼 �
 | `geometry` | `RedDokiaSolvedGeometry` | 전체 지오메트리 맵 (`viewRects`, `groupRects`, `sashes`) |
 | `controller` | `RedDokiaController` | 명령형 워크벤치 컨트롤러 |
 
----
-
 ## 3. 동적 파라미터 탭 (`templateId` + `params`)
 
-공용 템플릿 뷰를 1개 등록하고 런타임에 파라미터가 다른 인스턴스를 무제한 생성할 수 있습니다.
+공용 템플릿 뷰를 등록해 런타임에 파라미터가 다른 인스턴스를 생성합니다.
 
 ```ts
 controller.openView('entity-dragon', {
@@ -51,11 +45,9 @@ controller.openView('entity-dragon', {
 });
 ```
 
----
-
 ## 4. 외부 리사이즈 이벤트 (`onViewResize`)
 
-표시 중인 뷰의 크기가 바뀌면 RedDokia 외부 호스트로 **프레임당 1회 `viewId` 키 객체**(`Readonly<Record<string, RedDokiaResizeEvent>>`)가 전달됩니다. 각 이벤트에 영구 호스트 DOM(`element`)이 포함되므로 WebGPU·Three.js·차트 등 외부 엔진에서 `evt.element?.querySelector('canvas')`로 즉시 접근할 수 있습니다.
+표시 중인 뷰의 크기가 바뀌면 프레임당 1회 `viewId` 키 맵(`Readonly<Record<string, RedDokiaResizeEvent>>`)을 전달하며, 각 이벤트의 `element`로 호스트 DOM 내 `canvas` 등에 바로 접근할 수 있습니다.
 
 | 필드 | 타입 | 설명 |
 | :--- | :--- | :--- |

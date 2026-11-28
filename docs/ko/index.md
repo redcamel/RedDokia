@@ -1,29 +1,40 @@
 # RedDokia 매뉴얼
 
-**RedDokia**는 웹 IDE, 3D/WebGPU 에디터, 금융 트레이딩 터미널, BI 대시보드 등 **전문가용 풀스펙 워크벤치**를 위해 설계된 **Zero-Dependency 범용 도킹 레이아웃 엔진**입니다.
+**RedDokia**는 React · Vue · Svelte · Vanilla에서 동일한 스키마로 사용하는 Zero-Dependency 도킹 레이아웃 엔진입니다.
 
-::: tip 4대 프레임워크 · 100% 동일 스키마
-`layoutSchema`와 `viewsSchema`를 한 번 선언하면 **Vanilla TypeScript · React 18/19 · Vue 3 · Svelte 5**에서 수정 없이 그대로 동작합니다.
-:::
+<div class="rd-doc-hub-grid">
+  <a class="rd-doc-hub-card" href="./guide/quick-start">
+    <span class="rd-doc-hub-badge">START</span>
+    <span class="rd-doc-hub-title">3분 빠른 시작</span>
+    <span class="rd-doc-hub-desc">설치부터 첫 도킹 워크벤치 구성까지 바로 시작합니다.</span>
+  </a>
+  <a class="rd-doc-hub-card" href="../../examples/" target="_self">
+    <span class="rd-doc-hub-badge">PLAYGROUND</span>
+    <span class="rd-doc-hub-title">20단계 라이브 예제</span>
+    <span class="rd-doc-hub-desc">브라우저에서 기능을 직접 조작하고 소스를 확인합니다.</span>
+  </a>
+  <a class="rd-doc-hub-card" href="./api/">
+    <span class="rd-doc-hub-badge">API</span>
+    <span class="rd-doc-hub-title">API 레퍼런스</span>
+    <span class="rd-doc-hub-desc">컨트롤러, 스키마, 이벤트, 테마 토큰 명세를 확인합니다.</span>
+  </a>
+</div>
 
 ---
 
-## 핵심 아키텍처 & 기능
+## 주요 기능
 
-| 핵심 역량 | 주요 특징 |
+| 기능 | 요약 |
 | :--- | :--- |
-| **Zero-Unmount 상태 보존 (Keep-Alive)** | 탭 이동·분할·플로팅 분리·OS 멀티 모니터 팝아웃 시 영구 호스트 DOM을 파괴하지 않고 리페어런팅(`Element.moveBefore` 지원)해 **WebGPU 캔버스·비디오·입력 상태를 100% 유지**합니다. |
-| **올인원 워크벤치 쉘 내장** | 6-슬롯 `EdgeBar`(아이콘 우클릭 6슬롯 이동·라벨 토글 포함), `TopBar`, `StatusBar`, 전역/개별 `groupActions`, `tabContextMenu`, **28종 크롬 SVG 아이콘**(인라인 SVG·URL·컴포넌트 자유 지원)을 기본 제공합니다. |
-| **선언형 커스텀 테마 & 토큰 우선순위** | `base: 'dark' \| 'light'` 상속 기반 커스텀 테마(`themes`) 등록과 `base → themeTokens → themes[id]` 우선순위를 지원하며 OS 팝아웃 창에도 자동 동기화됩니다. |
-| **오픈 다국어 i18n (`en` · `ko` · `ja` + 커스텀)** | 3개국어를 기본 내장하고 `fr`, `zh-CN` 등 임의의 커스텀 언어 코드도 `setLocale()` 및 언어별 맵 `localeStrings`로 무제한 확장할 수 있습니다. |
-| **120fps Zero-Allocation 코어** | TypedArray 지오메트리 솔버, 메모이제이션 스토어, 호스트 DOM(`element`)을 포함한 1프레임 배치 `onViewResize(events)` 콜백으로 고빈도 리사이즈 중 GC 부하를 최소화합니다. |
-| **엔터프라이즈 Strict CSP** | `injectStyles: false` + 정적 `reddokia/style.css` 번들 및 팝아웃 창까지 전파되는 `styleNonce`를 공식 지원합니다. |
+| **상태 보존 도킹** | 분할·플로팅·OS 팝아웃 시 DOM을 언마운트하지 않고 이동해 캔버스·비디오·입력 상태를 유지합니다. |
+| **워크벤치 쉘** | 6-슬롯 `EdgeBar`, `TopBar`, `StatusBar`, 그룹 액션, 탭 컨텍스트 메뉴를 기본 제공합니다. |
+| **테마 & 다국어** | `dark`/`light` 상속 기반 커스텀 테마(`themes`), CSS 토큰, `en`·`ko`·`ja` + 커스텀 로케일을 지원합니다. |
+| **리사이즈 & 영속성** | 1프레임 배치 `onViewResize(events)`, `storageKey` 자동 저장, JSON 스냅샷 직렬화를 제공합니다. |
+| **Strict CSP** | `injectStyles: false` 정적 CSS 번들과 `styleNonce` 전파를 지원합니다. |
 
 ---
 
-## 인터랙티브 플레이그라운드 커리큘럼 (20단계 + 쇼케이스 2종)
-
-모든 튜토리얼 스텝은 **React · Vue 3 · Svelte 5 · Vanilla TS** 4종으로 즉시 전환하며 코드를 확인할 수 있습니다.
+## 라이브 커리큘럼 (20단계 + 쇼케이스 2종)
 
 ### Track 1 · 코어 레이아웃 & 크기 제약 (`STEP 01–06`)
 

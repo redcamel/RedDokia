@@ -14,11 +14,9 @@ npm install reddokia
 By default, `RedDokia` injects its required CSS into `<head>` automatically. For Strict CSP environments using static CSS bundling, see [Strict CSP & Production](./security-and-csp).
 :::
 
----
-
 ## 2. Define a Shared Layout Schema (`layoutSchema.ts`)
 
-The exact same `layoutSchema` works identically in **React, Vue 3, Svelte 5, and Vanilla TS**.
+The same `layoutSchema` works across React, Vue 3, Svelte 5, and Vanilla TS.
 
 ```ts
 import type { RedDokiaLayoutSchema } from 'reddokia';
@@ -33,8 +31,6 @@ export const layoutSchema: RedDokiaLayoutSchema = {
   },
 };
 ```
-
----
 
 ## 3. Mount in Your Framework
 
