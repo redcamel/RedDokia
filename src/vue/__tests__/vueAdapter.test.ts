@@ -88,12 +88,12 @@ describe('reddokia/vue official adapter', () => {
     const distVue = 'dist/vue.js';
     if (fs.existsSync(distVue)) {
       const code = fs.readFileSync(distVue, 'utf8');
-      expect(code).not.toMatch(/from\s+['"]react['"]/);
+      expect(code).not.toMatch(/from\s*['"]react['"]/);
       expect(code).not.toMatch(/lucide-react/);
-      expect(code).toMatch(/from\s+['"]vue['"]/);
+      expect(code).toMatch(/from\s*['"]vue['"]/);
       // Verify no TDZ reference inside `onSync` callback
       expect(code).toMatch(
-        /onSync:\s*\(\)\s*=>\s*\{\s*[A-Za-z_$][\w$]*\.value\s*&&/
+        /onSync(?::\s*\(\)\s*=>|\(\))\s*\{\s*[A-Za-z_$][\w$]*\.value\s*&&/
       );
     }
   });

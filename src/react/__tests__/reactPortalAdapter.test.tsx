@@ -85,7 +85,7 @@ describe('RedDokia React Portal Adapter (Unified Core Engine)', () => {
     if (fs.existsSync(distReact)) {
       const code = fs.readFileSync(distReact, 'utf8');
       expect(code).toContain('reddokia-react-host');
-      expect(code).toMatch(/from\s+['"]react-dom['"]/);
+      expect(code).toMatch(/from\s*['"]react-dom['"]/);
     }
   });
 });
