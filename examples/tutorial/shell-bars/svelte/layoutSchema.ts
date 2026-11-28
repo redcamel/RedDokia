@@ -60,7 +60,6 @@ const topBarMenus: RedDokiaTopBarMenu[] = [
     items: [
       {
         label: 'Toggle Left Sidebar',
-        shortcut: 'Ctrl+B',
         action: (ctrl) => ctrl.toggleEdgeBar('left'),
       },
       {
