@@ -1,7 +1,6 @@
-import {
-  RedDokiaIcons,
-  type RedDokiaGroupActionsRenderProps,
-} from 'reddokia';
+import { type RedDokiaGroupActionsRenderProps, } from 'reddokia';
+import slidersIcon from '../../../common/icons/sliders.svg?raw';
+import sparklesIcon from '../../../common/icons/sparkles.svg?raw';
 
 /**
  * [EN] Per-view custom header actions declared directly on `viewSchema.groupActions` (Vanilla DOM).
@@ -28,7 +27,7 @@ export default function PerViewActions(
   const syncTitles = () => {
     dirtyBtn.title = ctx.viewSchema?.dirty ? 'Mark tab saved' : 'Mark tab dirty';
     highlightBtn.title =
-      ctx.viewSchema?.icon === RedDokiaIcons.Sparkles
+      ctx.viewSchema?.icon === sparklesIcon
         ? 'Restore default icon'
         : 'Highlight tab icon';
   };
@@ -41,9 +40,9 @@ export default function PerViewActions(
 
   const onToggleHighlight = () => {
     if (!ctx.activeViewId) return;
-    const isHighlighted = ctx.viewSchema?.icon === RedDokiaIcons.Sparkles;
+    const isHighlighted = ctx.viewSchema?.icon === sparklesIcon;
     ctx.controller.updateView(ctx.activeViewId, {
-      icon: isHighlighted ? RedDokiaIcons.Sliders : RedDokiaIcons.Sparkles,
+      icon: isHighlighted ? slidersIcon : sparklesIcon,
     });
   };
 

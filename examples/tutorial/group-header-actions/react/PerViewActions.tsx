@@ -1,5 +1,6 @@
 import type { RedDokiaGroupActionsRenderProps } from 'reddokia';
-import { RedDokiaIcons } from 'reddokia';
+import slidersIcon from '../../../common/icons/sliders.svg?raw';
+import sparklesIcon from '../../../common/icons/sparkles.svg?raw';
 
 /**
  * [EN] Per-view custom header actions declared directly on `viewSchema.groupActions` for the `per-view-actions-tab` view.
@@ -12,7 +13,7 @@ export default function PerViewActions({
 }: RedDokiaGroupActionsRenderProps) {
   if (!activeViewId) return null;
   const isDirty = Boolean(viewSchema?.dirty);
-  const isHighlighted = viewSchema?.icon === RedDokiaIcons.Sparkles;
+  const isHighlighted = viewSchema?.icon === sparklesIcon;
 
   return (
     <>
@@ -32,7 +33,7 @@ export default function PerViewActions({
         data-testid="per-view-highlight-btn"
         onClick={() =>
           controller.updateView(activeViewId, {
-            icon: isHighlighted ? RedDokiaIcons.Sliders : RedDokiaIcons.Sparkles,
+            icon: isHighlighted ? slidersIcon : sparklesIcon,
           })
         }
       >

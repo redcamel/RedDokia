@@ -45,9 +45,9 @@ import { RedDokia, RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia/react
 import { layoutSchema } from './layoutSchema';
 
 const views: RedDokiaViewSchema[] = [
-  { id: 'explorer', title: 'Explorer', icon: RedDokiaIcons.FolderTree, component: () => <div>Explorer</div> },
-  { id: 'editor', title: 'App.tsx', icon: RedDokiaIcons.FileCode, component: () => <div>Editor</div> },
-  { id: 'preview', title: 'Preview', icon: RedDokiaIcons.Sparkles, component: () => <div>Preview</div> },
+  { id: 'explorer', title: 'Explorer', icon: RedDokiaIcons.Layout, component: () => <div>Explorer</div> },
+  { id: 'editor', title: 'App.tsx', icon: RedDokiaIcons.Layers, component: () => <div>Editor</div> },
+  { id: 'preview', title: 'Preview', icon: RedDokiaIcons.Terminal, component: () => <div>Preview</div> },
 ];
 
 export default function App() {
@@ -65,9 +65,9 @@ import { RedDokia, RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia/vue';
 import { layoutSchema } from './layoutSchema';
 
 const views: RedDokiaViewSchema[] = [
-  { id: 'explorer', title: 'Explorer', icon: RedDokiaIcons.FolderTree, component: (el) => { el.textContent = 'Explorer'; } },
-  { id: 'editor', title: 'App.tsx', icon: RedDokiaIcons.FileCode, component: (el) => { el.textContent = 'Editor'; } },
-  { id: 'preview', title: 'Preview', icon: RedDokiaIcons.Sparkles, component: (el) => { el.textContent = 'Preview'; } },
+  { id: 'explorer', title: 'Explorer', icon: RedDokiaIcons.Layout, component: (el) => { el.textContent = 'Explorer'; } },
+  { id: 'editor', title: 'App.tsx', icon: RedDokiaIcons.Layers, component: (el) => { el.textContent = 'Editor'; } },
+  { id: 'preview', title: 'Preview', icon: RedDokiaIcons.Terminal, component: (el) => { el.textContent = 'Preview'; } },
 ];
 </script>
 
@@ -100,9 +100,9 @@ import { RedDokia, RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
 import { layoutSchema } from './layoutSchema';
 
 const views: RedDokiaViewSchema[] = [
-  { id: 'explorer', title: 'Explorer', icon: RedDokiaIcons.FolderTree, component: (el) => { el.textContent = 'Explorer'; } },
-  { id: 'editor', title: 'App.tsx', icon: RedDokiaIcons.FileCode, component: (el) => { el.textContent = 'Editor'; } },
-  { id: 'preview', title: 'Preview', icon: RedDokiaIcons.Sparkles, component: (el) => { el.textContent = 'Preview'; } },
+  { id: 'explorer', title: 'Explorer', icon: RedDokiaIcons.Layout, component: (el) => { el.textContent = 'Explorer'; } },
+  { id: 'editor', title: 'App.tsx', icon: RedDokiaIcons.Layers, component: (el) => { el.textContent = 'Editor'; } },
+  { id: 'preview', title: 'Preview', icon: RedDokiaIcons.Terminal, component: (el) => { el.textContent = 'Preview'; } },
 ];
 
 const dock = new RedDokia(document.getElementById('app')!, {

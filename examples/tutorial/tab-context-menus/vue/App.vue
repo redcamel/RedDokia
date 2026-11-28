@@ -4,6 +4,9 @@
  * [KO] Vue 3 환경에서 탭 우클릭 커스텀 컨텍스트 메뉴(`tabContextMenu`) 워크스페이스를 렌더링합니다.
  */
 import { RedDokiaIcons, type RedDokiaTabContextMenuProps } from 'reddokia';
+import activityIcon from '../../../common/icons/activity.svg?raw';
+import rotateCcwIcon from '../../../common/icons/rotate-ccw.svg?raw';
+import sparklesIcon from '../../../common/icons/sparkles.svg?raw';
 import { RedDokia } from 'reddokia/vue';
 import { layoutSchema } from '../layoutSchema';
 import { viewsSchema } from './viewsSchema';
@@ -18,9 +21,9 @@ function globalTabContextMenu({
   const currentTitle = viewSchema?.title || viewId;
   const baseTitle = (viewSchema?.params?.baseTitle as string) || currentTitle;
   const baseIcon =
-    (viewSchema?.params?.baseIcon as string) || RedDokiaIcons.Activity;
+    (viewSchema?.params?.baseIcon as string) || activityIcon;
   const isVerified = currentTitle.startsWith('[VERIFIED] ');
-  const isHighlighted = viewSchema?.icon === RedDokiaIcons.Sparkles;
+  const isHighlighted = viewSchema?.icon === sparklesIcon;
   const isModified = isVerified || isHighlighted;
 
   return [
@@ -47,10 +50,10 @@ function globalTabContextMenu({
     {
       id: 'highlight-tab-icon',
       label: isHighlighted ? 'Restore Default Icon' : 'Highlight Tab Icon',
-      icon: RedDokiaIcons.Sparkles,
+      icon: sparklesIcon,
       action: () => {
         controller.updateView(viewId, {
-          icon: isHighlighted ? baseIcon : RedDokiaIcons.Sparkles,
+          icon: isHighlighted ? baseIcon : sparklesIcon,
           params: {
             ...viewSchema?.params,
             lastAction: isHighlighted
@@ -63,7 +66,7 @@ function globalTabContextMenu({
     {
       id: 'reset-tab-metadata',
       label: 'Reset Tab Metadata',
-      icon: RedDokiaIcons.RotateCcw,
+      icon: rotateCcwIcon,
       disabled: !isModified,
       action: () => {
         controller.updateView(viewId, {

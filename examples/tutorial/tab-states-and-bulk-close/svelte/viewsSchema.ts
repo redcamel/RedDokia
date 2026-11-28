@@ -1,4 +1,7 @@
 import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
+import fileCodeIcon from '../../../common/icons/file-code.svg?raw';
+import fileTextIcon from '../../../common/icons/file-text.svg?raw';
+import flameIcon from '../../../common/icons/flame.svg?raw';
 import TabStateControlPanel from './TabStateControlPanel.svelte';
 
 /**
@@ -19,7 +22,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'dirty-tab',
     title: 'Tab State (Dirty)',
-    icon: RedDokiaIcons.Flame,
+    icon: flameIcon,
     // [EN] Dirty indicator (●) marks unsaved changes and is skipped by `closeSavedViews()`
     // [KO] 미저장 점(●)을 표시하며 `closeSavedViews()` 호출 시 닫히지 않고 보호됩니다
     dirty: true,
@@ -31,13 +34,13 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'saved-tab-a',
     title: 'Tab State A (Saved)',
-    icon: RedDokiaIcons.FileCode,
+    icon: fileCodeIcon,
     component: TabStateControlPanel,
   },
   {
     id: 'saved-tab-b',
     title: 'Tab State B (Saved)',
-    icon: RedDokiaIcons.FileText,
+    icon: fileTextIcon,
     component: TabStateControlPanel,
   },
 ];

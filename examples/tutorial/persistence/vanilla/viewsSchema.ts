@@ -1,4 +1,6 @@
-import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
+import { type RedDokiaViewSchema } from 'reddokia';
+import boxIcon from '../../../common/icons/box.svg?raw';
+import databaseIcon from '../../../common/icons/database.svg?raw';
 import PersistenceStudioPanel from './PersistenceStudioPanel';
 import SandboxPanel from './SandboxPanel';
 
@@ -10,14 +12,14 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'persistence-studio',
     title: 'Persistence Studio',
-    icon: RedDokiaIcons.Database,
+    icon: databaseIcon,
     closable: false,
     component: PersistenceStudioPanel,
   },
   {
     id: 'sandbox',
     title: 'Sandbox',
-    icon: RedDokiaIcons.Box,
+    icon: boxIcon,
     component: SandboxPanel,
   },
 ];

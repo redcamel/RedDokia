@@ -1,4 +1,6 @@
-import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
+import { type RedDokiaViewSchema } from 'reddokia';
+import fileCodeIcon from '../../../common/icons/file-code.svg?raw';
+import fileTextIcon from '../../../common/icons/file-text.svg?raw';
 import CloseGuardPanel from './CloseGuardPanel.vue';
 
 /**
@@ -9,7 +11,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'unsaved-doc',
     title: 'Close Guard (Unsaved)',
-    icon: RedDokiaIcons.FileCode,
+    icon: fileCodeIcon,
     // [EN] Intercepted by `onBeforeCloseView` before closing
     // [KO] 닫기 시도 시 `onBeforeCloseView` 가드에 의해 가로채집니다
     dirty: true,
@@ -18,7 +20,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'clean-doc',
     title: 'Close Guard (Saved)',
-    icon: RedDokiaIcons.FileText,
+    icon: fileTextIcon,
     dirty: false,
     component: CloseGuardPanel,
   },

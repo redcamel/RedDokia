@@ -1,4 +1,6 @@
-import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
+import { type RedDokiaViewSchema } from 'reddokia';
+import boxIcon from '../../../common/icons/box.svg?raw';
+import sparklesIcon from '../../../common/icons/sparkles.svg?raw';
 import EntityDetailPanel from './EntityDetailPanel.vue';
 import SpawnerPanel from './SpawnerPanel.vue';
 
@@ -10,7 +12,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'spawner',
     title: 'Sidebar',
-    icon: RedDokiaIcons.Sparkles,
+    icon: sparklesIcon,
     closable: false,
     component: SpawnerPanel,
   },
@@ -20,7 +22,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
     id: 'entity-template',
     templateId: 'entity-template',
     title: 'Entity Detail #1',
-    icon: RedDokiaIcons.Box,
+    icon: boxIcon,
     params: {
       entityName: 'PlayerRig',
       hp: 100,

@@ -18,7 +18,7 @@ export default function EditorBPanel({ viewId, viewSchema }: RedDokiaViewRenderP
         </li>
         <li>
           Uses a built-in icon constant (
-          <code>icon: RedDokiaIcons.Sparkles</code>)
+          <code>icon: sparklesIcon</code>)
         </li>
         <li>
           Drag this tab header onto another panel or edge to split into a new

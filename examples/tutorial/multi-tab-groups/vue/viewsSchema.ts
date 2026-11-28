@@ -1,4 +1,7 @@
 import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
+import alertCircleIcon from '../../../common/icons/alert-circle.svg?raw';
+import folderTreeIcon from '../../../common/icons/folder-tree.svg?raw';
+import sparklesIcon from '../../../common/icons/sparkles.svg?raw';
 import ExplorerPanel from './ExplorerPanel.vue';
 import EditorAPanel from './EditorAPanel.vue';
 import EditorBPanel from './EditorBPanel.vue';
@@ -15,7 +18,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
     title: 'Explorer',
     // [EN] Built-in SVG icon via `RedDokiaIcons` constant
     // [KO] `RedDokiaIcons` 상수로 내장 SVG 아이콘 지정
-    icon: RedDokiaIcons.FolderTree,
+    icon: folderTreeIcon,
     closable: false,
     component: ExplorerPanel,
   },
@@ -30,7 +33,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'editor-b',
     title: 'Editor B',
-    icon: RedDokiaIcons.Sparkles,
+    icon: sparklesIcon,
     component: EditorBPanel,
   },
   {
@@ -42,7 +45,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'problems',
     title: 'Problems',
-    icon: RedDokiaIcons.AlertCircle,
+    icon: alertCircleIcon,
     component: ProblemsPanel,
   },
 ];

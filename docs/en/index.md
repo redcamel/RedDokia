@@ -13,9 +13,9 @@ Write your `layoutSchema` and `viewsSchema` once and run them identically across
 | Capability | Highlights |
 | :--- | :--- |
 | **Zero-Unmount Keep-Alive** | Reparents persistent host DOM elements (`Element.moveBefore` when available) across splits, floating tear-offs, and OS multi-monitor pop-outs — keeping **WebGPU canvases, media streams, and form state 100% intact**. |
-| **All-in-One Workbench Shell** | Built-in 6-slot `EdgeBar` (with icon right-click Move-to & label toggle), `TopBar`, `StatusBar`, global/per-view `groupActions`, customizable `tabContextMenu`, and **49 curated SVG icons**. |
+| **All-in-One Workbench Shell** | Built-in 6-slot `EdgeBar` (with icon right-click Move-to & label toggle), `TopBar`, `StatusBar`, global/per-view `groupActions`, customizable `tabContextMenu`, and **28 chrome SVG icons** (plus inline SVG, URLs, and framework icon components). |
 | **Custom Themes & Token Cascade** | Register named themes (`themes`) inheriting `dark`/`light` via `base`, with predictable specificity: `base` → `themeTokens` → `themes[id]` (automatically synced to OS pop-out windows). |
-| **Built-in i18n (`en` · `ko` · `ja`)** | Runtime `setLocale()` switching across English, Korean, and Japanese, plus flat or per-locale `localeStrings` overrides (`{ ko, en, ja }`). |
+| **Open i18n (`en` · `ko` · `ja` + Custom)** | Built-in English, Korean, and Japanese dictionaries plus arbitrary custom locale codes (`fr`, `zh-CN`, etc.) via `setLocale()` and per-locale `localeStrings` maps. |
 | **120fps Zero-Allocation Core** | TypedArray geometry solver, memoized store, 1-frame batched `onViewResize(events)` with host DOM `element`, and buffer-reusing drag/resize managers. |
 | **Enterprise Strict CSP** | Static `reddokia/style.css` (`injectStyles: false`) and automatic `styleNonce` propagation (including pop-out windows). |
 

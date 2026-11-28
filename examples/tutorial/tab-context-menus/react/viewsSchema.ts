@@ -1,4 +1,8 @@
-import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
+import { type RedDokiaViewSchema } from 'reddokia';
+import activityIcon from '../../../common/icons/activity.svg?raw';
+import rotateCcwIcon from '../../../common/icons/rotate-ccw.svg?raw';
+import shieldIcon from '../../../common/icons/shield.svg?raw';
+import sparklesIcon from '../../../common/icons/sparkles.svg?raw';
 import ContextMenuTabPanel from './ContextMenuTabPanel';
 
 /**
@@ -13,11 +17,11 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'global-menu-tab',
     title: 'Global Menu',
-    icon: RedDokiaIcons.Activity,
+    icon: activityIcon,
     params: {
       menuPattern: 'Global tabContextMenu (append)',
       baseTitle: 'Global Menu',
-      baseIcon: RedDokiaIcons.Activity,
+      baseIcon: activityIcon,
       lastAction: 'Right-click this tab to see Global (append) menu',
     },
     component: ContextMenuTabPanel,
@@ -25,16 +29,16 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'per-view-menu-tab',
     title: 'Per-View Menu',
-    icon: RedDokiaIcons.Shield,
+    icon: shieldIcon,
     tabContextMenu: {
       mode: 'replace',
       items: ({ viewId, viewSchema, controller }) => {
-        const isHighlighted = viewSchema?.icon === RedDokiaIcons.Sparkles;
+        const isHighlighted = viewSchema?.icon === sparklesIcon;
         return [
           {
             id: 'run-per-view-action',
             label: 'Run Per-View Action',
-            icon: RedDokiaIcons.Shield,
+            icon: shieldIcon,
             action: () =>
               controller.updateView(viewId, {
                 params: {
@@ -46,10 +50,10 @@ export const viewsSchema: RedDokiaViewSchema[] = [
           {
             id: 'toggle-tab-icon',
             label: isHighlighted ? 'Restore Default Icon' : 'Highlight Tab Icon',
-            icon: RedDokiaIcons.Sparkles,
+            icon: sparklesIcon,
             action: () =>
               controller.updateView(viewId, {
-                icon: isHighlighted ? RedDokiaIcons.Shield : RedDokiaIcons.Sparkles,
+                icon: isHighlighted ? shieldIcon : sparklesIcon,
                 params: {
                   ...viewSchema?.params,
                   lastAction: isHighlighted
@@ -61,12 +65,12 @@ export const viewsSchema: RedDokiaViewSchema[] = [
           {
             id: 'reset-tab-icon',
             label: 'Reset Icon',
-            icon: RedDokiaIcons.RotateCcw,
+            icon: rotateCcwIcon,
             dividerBefore: true,
             disabled: !isHighlighted,
             action: () =>
               controller.updateView(viewId, {
-                icon: RedDokiaIcons.Shield,
+                icon: shieldIcon,
                 params: {
                   ...viewSchema?.params,
                   lastAction: 'Reset Per-View Menu icon',
@@ -79,7 +83,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
     params: {
       menuPattern: "Per-View tabContextMenu ({ mode: 'replace' })",
       baseTitle: 'Per-View Menu',
-      baseIcon: RedDokiaIcons.Shield,
+      baseIcon: shieldIcon,
       lastAction: 'Right-click this tab to see Custom-Only (replace) menu',
     },
     component: ContextMenuTabPanel,

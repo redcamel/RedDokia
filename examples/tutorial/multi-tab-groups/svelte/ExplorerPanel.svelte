@@ -4,6 +4,7 @@
 -->
 <script lang="ts">
   import type { RedDokiaViewRenderProps } from 'reddokia/svelte';
+  import folderTreeIcon from '../../../common/icons/folder-tree.svg?raw';
 
   let { viewId, viewSchema }: RedDokiaViewRenderProps = $props();
 </script>
@@ -18,7 +19,7 @@
     <li>
       <code>closable: false</code> hides the tab close (<code>×</code>) button
     </li>
-    <li><code>icon: RedDokiaIcons.FolderTree</code> renders a built-in tab icon</li>
+    <li><code>icon: folderTreeIcon</code> renders a built-in tab icon</li>
     <li>
       <code>icon: '/favicon.svg'</code> (on <code>Editor A</code>) loads an
       external SVG path directly

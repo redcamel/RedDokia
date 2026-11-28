@@ -1,4 +1,6 @@
-import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
+import { type RedDokiaViewSchema } from 'reddokia';
+import fileTextIcon from '../../../common/icons/file-text.svg?raw';
+import sparklesIcon from '../../../common/icons/sparkles.svg?raw';
 import DropGuidePanel from './DropGuidePanel';
 import DroppedFilePanel from './DroppedFilePanel';
 
@@ -11,7 +13,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
     id: 'dropped-file',
     templateId: 'dropped-file',
     title: 'Welcome Drop Zone',
-    icon: RedDokiaIcons.FileText,
+    icon: fileTextIcon,
     params: {
       source: 'Initial Workspace',
       fileName: 'README.md',
@@ -23,7 +25,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'drop-guide',
     title: 'Drop Guide',
-    icon: RedDokiaIcons.Sparkles,
+    icon: sparklesIcon,
     closable: false,
     component: DropGuidePanel,
   },

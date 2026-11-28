@@ -1,4 +1,9 @@
 import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
+import fileCodeIcon from '../../../common/icons/file-code.svg?raw';
+import folderTreeIcon from '../../../common/icons/folder-tree.svg?raw';
+import gitBranchIcon from '../../../common/icons/git-branch.svg?raw';
+import searchIcon from '../../../common/icons/search.svg?raw';
+import slidersIcon from '../../../common/icons/sliders.svg?raw';
 import EditorPanel from './EditorPanel.vue';
 import ExplorerPanel from './ExplorerPanel.vue';
 import GitPanel from './GitPanel.vue';
@@ -14,32 +19,32 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'explorer',
     title: 'Explorer',
-    icon: RedDokiaIcons.FolderTree,
+    icon: folderTreeIcon,
     component: ExplorerPanel,
   },
   {
     id: 'search',
     title: 'Search',
-    icon: RedDokiaIcons.Search,
+    icon: searchIcon,
     component: SearchPanel,
   },
   {
     id: 'git',
     title: 'Source Control',
-    icon: RedDokiaIcons.GitBranch,
+    icon: gitBranchIcon,
     badge: 3,
     component: GitPanel,
   },
   {
     id: 'editor',
     title: 'Editor',
-    icon: RedDokiaIcons.FileCode,
+    icon: fileCodeIcon,
     component: EditorPanel,
   },
   {
     id: 'inspector',
     title: 'Inspector',
-    icon: RedDokiaIcons.Sliders,
+    icon: slidersIcon,
     component: InspectorPanel,
   },
   {

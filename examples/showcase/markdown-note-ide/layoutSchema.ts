@@ -1,11 +1,13 @@
-import {
-  RedDokiaIcons,
+import { RedDokiaIcons,
   type RedDokiaController,
   type RedDokiaLayoutSchema,
   type RedDokiaTopBarMenu,
 } from 'reddokia';
-import {
-  createNote,
+import fileCodeIcon from '../../common/icons/file-code.svg?raw';
+import fileTextIcon from '../../common/icons/file-text.svg?raw';
+import folderTreeIcon from '../../common/icons/folder-tree.svg?raw';
+import paletteIcon from '../../common/icons/palette.svg?raw';
+import { createNote,
   getNoteById,
   openImportMdDialog,
   saveActiveNoteAsMd,
@@ -19,7 +21,7 @@ function openNoteTab(ctrl: RedDokiaController, noteId: string, fallbackTitle: st
     templateId: 'markdown-editor',
     targetGroupId: 'contents',
     title,
-    icon: RedDokiaIcons.FileText,
+    icon: fileTextIcon,
     params: { noteId },
   });
 }
@@ -30,7 +32,7 @@ const topBarMenus: RedDokiaTopBarMenu[] = [
     items: [
       {
         label: 'New Note',
-        icon: RedDokiaIcons.FileText,
+        icon: fileTextIcon,
         action: (ctrl) => {
           const note = createNote();
           openNoteTab(ctrl, note.id, note.title);
@@ -38,14 +40,14 @@ const topBarMenus: RedDokiaTopBarMenu[] = [
       },
       {
         label: 'Open Note (.md)...',
-        icon: RedDokiaIcons.FolderTree,
+        icon: folderTreeIcon,
         action: (ctrl) => {
           openImportMdDialog((note) => openNoteTab(ctrl, note.id, note.title));
         },
       },
       {
         label: 'Save Note (.md)',
-        icon: RedDokiaIcons.FileCode,
+        icon: fileCodeIcon,
         dividerBefore: true,
         action: () => {
           void saveActiveNoteAsMd();
@@ -58,17 +60,17 @@ const topBarMenus: RedDokiaTopBarMenu[] = [
         items: [
           {
             label: 'welcome.md',
-            icon: RedDokiaIcons.FileText,
+            icon: fileTextIcon,
             action: (ctrl) => openNoteTab(ctrl, 'note-welcome', 'welcome.md'),
           },
           {
             label: 'architecture.md',
-            icon: RedDokiaIcons.FileText,
+            icon: fileTextIcon,
             action: (ctrl) => openNoteTab(ctrl, 'note-architecture', 'architecture.md'),
           },
           {
             label: 'checklist.md',
-            icon: RedDokiaIcons.FileText,
+            icon: fileTextIcon,
             action: (ctrl) => openNoteTab(ctrl, 'note-checklist', 'checklist.md'),
           },
         ],
@@ -85,7 +87,7 @@ const topBarMenus: RedDokiaTopBarMenu[] = [
       },
       {
         label: 'Switch Theme (Dark / Light)',
-        icon: RedDokiaIcons.Palette,
+        icon: paletteIcon,
         dividerBefore: true,
         action: (ctrl) =>
           ctrl.setTheme(

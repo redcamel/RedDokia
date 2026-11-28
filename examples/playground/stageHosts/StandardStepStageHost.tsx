@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import {
-  RedDokiaIcons,
+import activityIcon from '../../common/icons/activity.svg?raw';
+import rotateCcwIcon from '../../common/icons/rotate-ccw.svg?raw';
+import sparklesIcon from '../../common/icons/sparkles.svg?raw';
+import { RedDokiaIcons,
   RedDokia,
   type RedDokiaController,
   type RedDokiaLayoutSchema,
@@ -170,9 +172,9 @@ export function createStandardStepStageHost(
             const baseTitle =
               (viewSchema?.params?.baseTitle as string) || currentTitle;
             const baseIcon =
-              (viewSchema?.params?.baseIcon as string) || RedDokiaIcons.Activity;
+              (viewSchema?.params?.baseIcon as string) || activityIcon;
             const isVerified = currentTitle.startsWith('[VERIFIED] ');
-            const isHighlighted = viewSchema?.icon === RedDokiaIcons.Sparkles;
+            const isHighlighted = viewSchema?.icon === sparklesIcon;
             const isModified = isVerified || isHighlighted;
 
             return [
@@ -203,10 +205,10 @@ export function createStandardStepStageHost(
                 label: isHighlighted
                   ? 'Restore Default Icon'
                   : 'Highlight Tab Icon',
-                icon: RedDokiaIcons.Sparkles,
+                icon: sparklesIcon,
                 action: () => {
                   controller.updateView(viewId, {
-                    icon: isHighlighted ? baseIcon : RedDokiaIcons.Sparkles,
+                    icon: isHighlighted ? baseIcon : sparklesIcon,
                     params: {
                       ...viewSchema?.params,
                       lastAction: isHighlighted
@@ -219,7 +221,7 @@ export function createStandardStepStageHost(
               {
                 id: 'reset-tab-metadata',
                 label: 'Reset Tab Metadata',
-                icon: RedDokiaIcons.RotateCcw,
+                icon: rotateCcwIcon,
                 disabled: !isModified,
                 action: () => {
                   controller.updateView(viewId, {
@@ -416,9 +418,9 @@ export function createStandardStepStageHost(
           const baseTitle =
             (viewSchema?.params?.baseTitle as string) || currentTitle;
           const baseIcon =
-            (viewSchema?.params?.baseIcon as string) || RedDokiaIcons.Activity;
+            (viewSchema?.params?.baseIcon as string) || activityIcon;
           const isVerified = currentTitle.startsWith('[VERIFIED] ');
-          const isHighlighted = viewSchema?.icon === RedDokiaIcons.Sparkles;
+          const isHighlighted = viewSchema?.icon === sparklesIcon;
           const isModified = isVerified || isHighlighted;
 
           return [
@@ -449,10 +451,10 @@ export function createStandardStepStageHost(
               label: isHighlighted
                 ? 'Restore Default Icon'
                 : 'Highlight Tab Icon',
-              icon: RedDokiaIcons.Sparkles,
+              icon: sparklesIcon,
               action: () => {
                 controller.updateView(viewId, {
-                  icon: isHighlighted ? baseIcon : RedDokiaIcons.Sparkles,
+                  icon: isHighlighted ? baseIcon : sparklesIcon,
                   params: {
                     ...viewSchema?.params,
                     lastAction: isHighlighted
@@ -465,7 +467,7 @@ export function createStandardStepStageHost(
             {
               id: 'reset-tab-metadata',
               label: 'Reset Tab Metadata',
-              icon: RedDokiaIcons.RotateCcw,
+              icon: rotateCcwIcon,
               disabled: !isModified,
               action: () => {
                 controller.updateView(viewId, {

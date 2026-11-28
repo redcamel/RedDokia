@@ -1,8 +1,11 @@
-import {
-  RedDokiaIcons,
+import { RedDokiaIcons,
   type RedDokiaLayoutSchema,
   type RedDokiaTopBarMenu,
 } from 'reddokia';
+import code2Icon from '../../../common/icons/code-2.svg?raw';
+import folderTreeIcon from '../../../common/icons/folder-tree.svg?raw';
+import paletteIcon from '../../../common/icons/palette.svg?raw';
+import rotateCcwIcon from '../../../common/icons/rotate-ccw.svg?raw';
 import StatusBarRight from './StatusBarRight';
 import TopBarRight from './TopBarRight';
 
@@ -19,19 +22,19 @@ const topBarMenus: RedDokiaTopBarMenu[] = [
         items: [
           {
             label: 'Editor',
-            icon: RedDokiaIcons.Code2,
+            icon: code2Icon,
             action: (ctrl) => ctrl.openView('editor'),
           },
           {
             label: 'Workspace',
-            icon: RedDokiaIcons.FolderTree,
+            icon: folderTreeIcon,
             action: (ctrl) => ctrl.openView('workspace'),
           },
         ],
       },
       {
         label: 'Reset Layout',
-        icon: RedDokiaIcons.RotateCcw,
+        icon: rotateCcwIcon,
         dividerBefore: true,
         action: (ctrl) => ctrl.resetLayout(),
       },
@@ -62,7 +65,7 @@ const topBarMenus: RedDokiaTopBarMenu[] = [
       },
       {
         label: 'Switch Theme (Dark / Light)',
-        icon: RedDokiaIcons.Palette,
+        icon: paletteIcon,
         dividerBefore: true,
         action: (ctrl) =>
           ctrl.setTheme(

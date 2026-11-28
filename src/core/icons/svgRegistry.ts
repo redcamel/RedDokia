@@ -13,25 +13,18 @@ type RedDokiaSvgChildNode = readonly [tag: string, attrs: Readonly<Record<string
 
 /**
  * Strongly-typed constant map of all built-in RedDokia SVG icon names.
- * Use `RedDokiaIcons.FolderTree`, `RedDokiaIcons.Terminal`, etc. in `views` and context menus for full IDE autocomplete and type safety.
+ * Use `RedDokiaIcons.Layout`, `RedDokiaIcons.Terminal`, etc. in `views` and context menus for full IDE autocomplete and type safety.
  *
- * @ko RedDokia에 내장된 전체 SVG 아이콘 이름 상수 객체입니다. `views` 및 컨텍스트 메뉴 등에서 `RedDokiaIcons.FolderTree`, `RedDokiaIcons.Terminal` 형태로 사용하면 IDE 자동완성과 타입 안전성을 보장받을 수 있습니다.
+ * @ko RedDokia에 내장된 전체 SVG 아이콘 이름 상수 객체입니다. `views` 및 컨텍스트 메뉴 등에서 `RedDokiaIcons.Layout`, `RedDokiaIcons.Terminal` 형태로 사용하면 IDE 자동완성과 타입 안전성을 보장받을 수 있습니다.
  */
 export const RedDokiaIcons = {
-  Activity: 'Activity',
-  AlertCircle: 'AlertCircle',
   AppWindow: 'AppWindow',
   ArrowRightToLine: 'ArrowRightToLine',
-  Box: 'Box',
   Check: 'Check',
   CheckCircle2: 'CheckCircle2',
   ChevronDown: 'ChevronDown',
   ChevronRight: 'ChevronRight',
-  ChevronUp: 'ChevronUp',
-  Code2: 'Code2',
   Columns: 'Columns',
-  Compass: 'Compass',
-  Database: 'Database',
   EdgeSlotBottomLeft: 'EdgeSlotBottomLeft',
   EdgeSlotBottomRight: 'EdgeSlotBottomRight',
   EdgeSlotLeftBottom: 'EdgeSlotLeftBottom',
@@ -39,29 +32,15 @@ export const RedDokiaIcons = {
   EdgeSlotRightBottom: 'EdgeSlotRightBottom',
   EdgeSlotRightTop: 'EdgeSlotRightTop',
   ExternalLink: 'ExternalLink',
-  FileCode: 'FileCode',
-  FileText: 'FileText',
-  Flame: 'Flame',
-  FolderTree: 'FolderTree',
-  Frame: 'Frame',
-  GitBranch: 'GitBranch',
   Layers: 'Layers',
   Layout: 'Layout',
-  ListTree: 'ListTree',
   Lock: 'Lock',
   Maximize2: 'Maximize2',
   Minimize2: 'Minimize2',
   Minus: 'Minus',
-  Monitor: 'Monitor',
-  Palette: 'Palette',
   Pin: 'Pin',
   PinOff: 'PinOff',
-  RotateCcw: 'RotateCcw',
   Rows: 'Rows',
-  Search: 'Search',
-  Shield: 'Shield',
-  Sliders: 'Sliders',
-  Sparkles: 'Sparkles',
   Terminal: 'Terminal',
   Trash2: 'Trash2',
   Unlock: 'Unlock',
@@ -78,47 +57,11 @@ export type RedDokiaIconName =
   (typeof RedDokiaIcons)[keyof typeof RedDokiaIcons];
 
 /**
- * Complete built-in SVG icon geometry dictionary (49 curated workbench & chrome icons).
+ * Complete built-in SVG icon geometry dictionary (28 curated workbench chrome icons).
  *
- * @ko 49종 내장 SVG 아이콘(워크벤치 크롬 및 기본 뷰 아이콘)의 벡터 지오메트리 사전입니다.
+ * @ko 28종 내장 SVG 아이콘(워크벤치 크롬 전용)의 벡터 지오메트리 사전입니다.
  */
 export const REDDOKIA_SVG_ICONS: Readonly<Record<string, readonly RedDokiaSvgChildNode[]>> = {
-  "Activity": [
-    [
-      "path",
-      {
-        "d": "M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"
-      }
-    ]
-  ],
-  "AlertCircle": [
-    [
-      "circle",
-      {
-        "cx": "12",
-        "cy": "12",
-        "r": "10"
-      }
-    ],
-    [
-      "line",
-      {
-        "x1": "12",
-        "x2": "12",
-        "y1": "8",
-        "y2": "12"
-      }
-    ],
-    [
-      "line",
-      {
-        "x1": "12",
-        "x2": "12.01",
-        "y1": "16",
-        "y2": "16"
-      }
-    ]
-  ],
   "AppWindow": [
     [
       "rect",
@@ -169,26 +112,6 @@ export const REDDOKIA_SVG_ICONS: Readonly<Record<string, readonly RedDokiaSvgChi
       }
     ]
   ],
-  "Box": [
-    [
-      "path",
-      {
-        "d": "M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"
-      }
-    ],
-    [
-      "path",
-      {
-        "d": "m3.3 7 8.7 5 8.7-5"
-      }
-    ],
-    [
-      "path",
-      {
-        "d": "M12 22V12"
-      }
-    ]
-  ],
   "Check": [
     [
       "path",
@@ -229,34 +152,6 @@ export const REDDOKIA_SVG_ICONS: Readonly<Record<string, readonly RedDokiaSvgChi
       }
     ]
   ],
-  "ChevronUp": [
-    [
-      "path",
-      {
-        "d": "m18 15-6-6-6 6"
-      }
-    ]
-  ],
-  "Code2": [
-    [
-      "path",
-      {
-        "d": "m18 16 4-4-4-4"
-      }
-    ],
-    [
-      "path",
-      {
-        "d": "m6 8-4 4 4 4"
-      }
-    ],
-    [
-      "path",
-      {
-        "d": "m14.5 4-5 16"
-      }
-    ]
-  ],
   "Columns": [
     [
       "rect",
@@ -275,68 +170,149 @@ export const REDDOKIA_SVG_ICONS: Readonly<Record<string, readonly RedDokiaSvgChi
       }
     ]
   ],
-  "Compass": [
-    [
-      "circle",
-      {
-        "cx": "12",
-        "cy": "12",
-        "r": "10"
-      }
-    ],
-    [
-      "path",
-      {
-        "d": "m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"
-      }
-    ]
-  ],
-  "Database": [
-    [
-      "ellipse",
-      {
-        "cx": "12",
-        "cy": "5",
-        "rx": "9",
-        "ry": "3"
-      }
-    ],
-    [
-      "path",
-      {
-        "d": "M3 5V19A9 3 0 0 0 21 19V5"
-      }
-    ],
-    [
-      "path",
-      {
-        "d": "M3 12A9 3 0 0 0 21 12"
-      }
-    ]
-  ],
   "EdgeSlotLeftTop": [
-    ["rect", { "x": "3", "y": "3", "width": "18", "height": "18", "rx": "3" }],
-    ["rect", { "x": "5.5", "y": "5.5", "width": "5", "height": "7.5", "rx": "1", "fill": "currentColor", "stroke": "none" }]
+    [
+      "rect",
+      {
+        "x": "3",
+        "y": "3",
+        "width": "18",
+        "height": "18",
+        "rx": "3"
+      }
+    ],
+    [
+      "rect",
+      {
+        "x": "5.5",
+        "y": "5.5",
+        "width": "5",
+        "height": "7.5",
+        "rx": "1",
+        "fill": "currentColor",
+        "stroke": "none"
+      }
+    ]
   ],
   "EdgeSlotLeftBottom": [
-    ["rect", { "x": "3", "y": "3", "width": "18", "height": "18", "rx": "3" }],
-    ["rect", { "x": "5.5", "y": "11", "width": "5", "height": "7.5", "rx": "1", "fill": "currentColor", "stroke": "none" }]
+    [
+      "rect",
+      {
+        "x": "3",
+        "y": "3",
+        "width": "18",
+        "height": "18",
+        "rx": "3"
+      }
+    ],
+    [
+      "rect",
+      {
+        "x": "5.5",
+        "y": "11",
+        "width": "5",
+        "height": "7.5",
+        "rx": "1",
+        "fill": "currentColor",
+        "stroke": "none"
+      }
+    ]
   ],
   "EdgeSlotBottomLeft": [
-    ["rect", { "x": "3", "y": "3", "width": "18", "height": "18", "rx": "3" }],
-    ["rect", { "x": "5.5", "y": "13.5", "width": "7.5", "height": "5", "rx": "1", "fill": "currentColor", "stroke": "none" }]
+    [
+      "rect",
+      {
+        "x": "3",
+        "y": "3",
+        "width": "18",
+        "height": "18",
+        "rx": "3"
+      }
+    ],
+    [
+      "rect",
+      {
+        "x": "5.5",
+        "y": "13.5",
+        "width": "7.5",
+        "height": "5",
+        "rx": "1",
+        "fill": "currentColor",
+        "stroke": "none"
+      }
+    ]
   ],
   "EdgeSlotBottomRight": [
-    ["rect", { "x": "3", "y": "3", "width": "18", "height": "18", "rx": "3" }],
-    ["rect", { "x": "11", "y": "13.5", "width": "7.5", "height": "5", "rx": "1", "fill": "currentColor", "stroke": "none" }]
+    [
+      "rect",
+      {
+        "x": "3",
+        "y": "3",
+        "width": "18",
+        "height": "18",
+        "rx": "3"
+      }
+    ],
+    [
+      "rect",
+      {
+        "x": "11",
+        "y": "13.5",
+        "width": "7.5",
+        "height": "5",
+        "rx": "1",
+        "fill": "currentColor",
+        "stroke": "none"
+      }
+    ]
   ],
   "EdgeSlotRightBottom": [
-    ["rect", { "x": "3", "y": "3", "width": "18", "height": "18", "rx": "3" }],
-    ["rect", { "x": "13.5", "y": "11", "width": "5", "height": "7.5", "rx": "1", "fill": "currentColor", "stroke": "none" }]
+    [
+      "rect",
+      {
+        "x": "3",
+        "y": "3",
+        "width": "18",
+        "height": "18",
+        "rx": "3"
+      }
+    ],
+    [
+      "rect",
+      {
+        "x": "13.5",
+        "y": "11",
+        "width": "5",
+        "height": "7.5",
+        "rx": "1",
+        "fill": "currentColor",
+        "stroke": "none"
+      }
+    ]
   ],
   "EdgeSlotRightTop": [
-    ["rect", { "x": "3", "y": "3", "width": "18", "height": "18", "rx": "3" }],
-    ["rect", { "x": "13.5", "y": "5.5", "width": "5", "height": "7.5", "rx": "1", "fill": "currentColor", "stroke": "none" }]
+    [
+      "rect",
+      {
+        "x": "3",
+        "y": "3",
+        "width": "18",
+        "height": "18",
+        "rx": "3"
+      }
+    ],
+    [
+      "rect",
+      {
+        "x": "13.5",
+        "y": "5.5",
+        "width": "5",
+        "height": "7.5",
+        "rx": "1",
+        "fill": "currentColor",
+        "stroke": "none"
+      }
+    ]
   ],
   "ExternalLink": [
     [
@@ -355,160 +331,6 @@ export const REDDOKIA_SVG_ICONS: Readonly<Record<string, readonly RedDokiaSvgChi
       "path",
       {
         "d": "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
-      }
-    ]
-  ],
-  "FileCode": [
-    [
-      "path",
-      {
-        "d": "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"
-      }
-    ],
-    [
-      "path",
-      {
-        "d": "M14 2v5a1 1 0 0 0 1 1h5"
-      }
-    ],
-    [
-      "path",
-      {
-        "d": "M10 12.5 8 15l2 2.5"
-      }
-    ],
-    [
-      "path",
-      {
-        "d": "m14 12.5 2 2.5-2 2.5"
-      }
-    ]
-  ],
-  "FileText": [
-    [
-      "path",
-      {
-        "d": "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"
-      }
-    ],
-    [
-      "path",
-      {
-        "d": "M14 2v5a1 1 0 0 0 1 1h5"
-      }
-    ],
-    [
-      "path",
-      {
-        "d": "M10 9H8"
-      }
-    ],
-    [
-      "path",
-      {
-        "d": "M16 13H8"
-      }
-    ],
-    [
-      "path",
-      {
-        "d": "M16 17H8"
-      }
-    ]
-  ],
-  "Flame": [
-    [
-      "path",
-      {
-        "d": "M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"
-      }
-    ]
-  ],
-  "FolderTree": [
-    [
-      "path",
-      {
-        "d": "M20 10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2.5a1 1 0 0 1-.8-.4l-.9-1.2A1 1 0 0 0 15 3h-2a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1Z"
-      }
-    ],
-    [
-      "path",
-      {
-        "d": "M20 21a1 1 0 0 0 1-1v-3a1 1 0 0 0-1-1h-2.9a1 1 0 0 1-.88-.55l-.42-.85a1 1 0 0 0-.92-.6H13a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1Z"
-      }
-    ],
-    [
-      "path",
-      {
-        "d": "M3 5a2 2 0 0 0 2 2h3"
-      }
-    ],
-    [
-      "path",
-      {
-        "d": "M3 3v13a2 2 0 0 0 2 2h3"
-      }
-    ]
-  ],
-  "Frame": [
-    [
-      "line",
-      {
-        "x1": "22",
-        "x2": "2",
-        "y1": "6",
-        "y2": "6"
-      }
-    ],
-    [
-      "line",
-      {
-        "x1": "22",
-        "x2": "2",
-        "y1": "18",
-        "y2": "18"
-      }
-    ],
-    [
-      "line",
-      {
-        "x1": "6",
-        "x2": "6",
-        "y1": "2",
-        "y2": "22"
-      }
-    ],
-    [
-      "line",
-      {
-        "x1": "18",
-        "x2": "18",
-        "y1": "2",
-        "y2": "22"
-      }
-    ]
-  ],
-  "GitBranch": [
-    [
-      "path",
-      {
-        "d": "M15 6a9 9 0 0 0-9 9V3"
-      }
-    ],
-    [
-      "circle",
-      {
-        "cx": "18",
-        "cy": "6",
-        "r": "3"
-      }
-    ],
-    [
-      "circle",
-      {
-        "cx": "6",
-        "cy": "18",
-        "r": "3"
       }
     ]
   ],
@@ -553,38 +375,6 @@ export const REDDOKIA_SVG_ICONS: Readonly<Record<string, readonly RedDokiaSvgChi
       "path",
       {
         "d": "M9 21V9"
-      }
-    ]
-  ],
-  "ListTree": [
-    [
-      "path",
-      {
-        "d": "M8 5h13"
-      }
-    ],
-    [
-      "path",
-      {
-        "d": "M13 12h8"
-      }
-    ],
-    [
-      "path",
-      {
-        "d": "M13 19h8"
-      }
-    ],
-    [
-      "path",
-      {
-        "d": "M3 10a2 2 0 0 0 2 2h3"
-      }
-    ],
-    [
-      "path",
-      {
-        "d": "M3 5v12a2 2 0 0 0 2 2h3"
       }
     ]
   ],
@@ -667,80 +457,6 @@ export const REDDOKIA_SVG_ICONS: Readonly<Record<string, readonly RedDokiaSvgChi
       }
     ]
   ],
-  "Monitor": [
-    [
-      "rect",
-      {
-        "width": "20",
-        "height": "14",
-        "x": "2",
-        "y": "3",
-        "rx": "2"
-      }
-    ],
-    [
-      "line",
-      {
-        "x1": "8",
-        "x2": "16",
-        "y1": "21",
-        "y2": "21"
-      }
-    ],
-    [
-      "line",
-      {
-        "x1": "12",
-        "x2": "12",
-        "y1": "17",
-        "y2": "21"
-      }
-    ]
-  ],
-  "Palette": [
-    [
-      "path",
-      {
-        "d": "M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"
-      }
-    ],
-    [
-      "circle",
-      {
-        "cx": "13.5",
-        "cy": "6.5",
-        "r": ".5",
-        "fill": "currentColor"
-      }
-    ],
-    [
-      "circle",
-      {
-        "cx": "17.5",
-        "cy": "10.5",
-        "r": ".5",
-        "fill": "currentColor"
-      }
-    ],
-    [
-      "circle",
-      {
-        "cx": "6.5",
-        "cy": "12.5",
-        "r": ".5",
-        "fill": "currentColor"
-      }
-    ],
-    [
-      "circle",
-      {
-        "cx": "8.5",
-        "cy": "7.5",
-        "r": ".5",
-        "fill": "currentColor"
-      }
-    ]
-  ],
   "Pin": [
     [
       "path",
@@ -781,20 +497,6 @@ export const REDDOKIA_SVG_ICONS: Readonly<Record<string, readonly RedDokiaSvgChi
       }
     ]
   ],
-  "RotateCcw": [
-    [
-      "path",
-      {
-        "d": "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"
-      }
-    ],
-    [
-      "path",
-      {
-        "d": "M3 3v5h5"
-      }
-    ]
-  ],
   "Rows": [
     [
       "rect",
@@ -810,114 +512,6 @@ export const REDDOKIA_SVG_ICONS: Readonly<Record<string, readonly RedDokiaSvgChi
       "path",
       {
         "d": "M3 12h18"
-      }
-    ]
-  ],
-  "Search": [
-    [
-      "path",
-      {
-        "d": "m21 21-4.34-4.34"
-      }
-    ],
-    [
-      "circle",
-      {
-        "cx": "11",
-        "cy": "11",
-        "r": "8"
-      }
-    ]
-  ],
-  "Shield": [
-    [
-      "path",
-      {
-        "d": "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
-      }
-    ]
-  ],
-  "Sliders": [
-    [
-      "path",
-      {
-        "d": "M10 8h4"
-      }
-    ],
-    [
-      "path",
-      {
-        "d": "M12 21v-9"
-      }
-    ],
-    [
-      "path",
-      {
-        "d": "M12 8V3"
-      }
-    ],
-    [
-      "path",
-      {
-        "d": "M17 16h4"
-      }
-    ],
-    [
-      "path",
-      {
-        "d": "M19 12V3"
-      }
-    ],
-    [
-      "path",
-      {
-        "d": "M19 21v-5"
-      }
-    ],
-    [
-      "path",
-      {
-        "d": "M3 14h4"
-      }
-    ],
-    [
-      "path",
-      {
-        "d": "M5 10V3"
-      }
-    ],
-    [
-      "path",
-      {
-        "d": "M5 21v-7"
-      }
-    ]
-  ],
-  "Sparkles": [
-    [
-      "path",
-      {
-        "d": "M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"
-      }
-    ],
-    [
-      "path",
-      {
-        "d": "M20 2v4"
-      }
-    ],
-    [
-      "path",
-      {
-        "d": "M22 4h-4"
-      }
-    ],
-    [
-      "circle",
-      {
-        "cx": "4",
-        "cy": "20",
-        "r": "2"
       }
     ]
   ],
@@ -1021,7 +615,7 @@ export const REDDOKIA_SVG_ICONS: Readonly<Record<string, readonly RedDokiaSvgChi
         "d": "m9 9 6 6"
       }
     ]
-  ],
+  ]
 };
 
 const SVG_NS = 'http://www.w3.org/2000/svg';

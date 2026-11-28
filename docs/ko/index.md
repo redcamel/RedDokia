@@ -13,9 +13,9 @@
 | 핵심 역량 | 주요 특징 |
 | :--- | :--- |
 | **Zero-Unmount 상태 보존 (Keep-Alive)** | 탭 이동·분할·플로팅 분리·OS 멀티 모니터 팝아웃 시 영구 호스트 DOM을 파괴하지 않고 리페어런팅(`Element.moveBefore` 지원)해 **WebGPU 캔버스·비디오·입력 상태를 100% 유지**합니다. |
-| **올인원 워크벤치 쉘 내장** | 6-슬롯 `EdgeBar`(아이콘 우클릭 6슬롯 이동·라벨 토글 포함), `TopBar`, `StatusBar`, 전역/개별 `groupActions`, `tabContextMenu`, **49종 내장 SVG 아이콘**을 기본 제공합니다. |
+| **올인원 워크벤치 쉘 내장** | 6-슬롯 `EdgeBar`(아이콘 우클릭 6슬롯 이동·라벨 토글 포함), `TopBar`, `StatusBar`, 전역/개별 `groupActions`, `tabContextMenu`, **28종 크롬 SVG 아이콘**(인라인 SVG·URL·컴포넌트 자유 지원)을 기본 제공합니다. |
 | **선언형 커스텀 테마 & 토큰 우선순위** | `base: 'dark' \| 'light'` 상속 기반 커스텀 테마(`themes`) 등록과 `base → themeTokens → themes[id]` 우선순위를 지원하며 OS 팝아웃 창에도 자동 동기화됩니다. |
-| **3개국어 내장 i18n (`en` · `ko` · `ja`)** | `setLocale()` 실시간 언어 전환과 단일 객체 또는 언어별 맵(`{ ko, en, ja }`) `localeStrings` 오버라이드를 공식 지원합니다. |
+| **오픈 다국어 i18n (`en` · `ko` · `ja` + 커스텀)** | 3개국어를 기본 내장하고 `fr`, `zh-CN` 등 임의의 커스텀 언어 코드도 `setLocale()` 및 언어별 맵 `localeStrings`로 무제한 확장할 수 있습니다. |
 | **120fps Zero-Allocation 코어** | TypedArray 지오메트리 솔버, 메모이제이션 스토어, 호스트 DOM(`element`)을 포함한 1프레임 배치 `onViewResize(events)` 콜백으로 고빈도 리사이즈 중 GC 부하를 최소화합니다. |
 | **엔터프라이즈 Strict CSP** | `injectStyles: false` + 정적 `reddokia/style.css` 번들 및 팝아웃 창까지 전파되는 `styleNonce`를 공식 지원합니다. |
 

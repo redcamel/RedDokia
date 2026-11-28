@@ -12,7 +12,7 @@ import { RedDokiaStore } from '../RedDokiaStore';
 describe('Universal Vanilla Engine & Headless Store (reddokia)', () => {
   it('provides built-in vector icons in RedDokiaIcons and REDDOKIA_SVG_ICONS with zero external icon dependency', () => {
     const iconNames = Object.values(RedDokiaIcons);
-    expect(iconNames.length).toBeGreaterThanOrEqual(40);
+    expect(iconNames.length).toBe(28);
     expect(Object.keys(REDDOKIA_SVG_ICONS).length).toBe(iconNames.length);
     for (const name of iconNames) {
       const def = REDDOKIA_SVG_ICONS[name];
@@ -28,7 +28,7 @@ describe('Universal Vanilla Engine & Headless Store (reddokia)', () => {
     expect(isValidViewIconValue('NonExistentIconName')).toBe(false);
     expect(isValidViewIconValue({})).toBe(false);
     expect(isValidViewIconValue(null)).toBe(false);
-    expect(getRedDokiaIconSvg(RedDokiaIcons.Sparkles, 16)).toContain('<svg');
+    expect(getRedDokiaIconSvg(RedDokiaIcons.Terminal, 16)).toContain('<svg');
     expect(getRedDokiaIconSvg('NonExistentIconName')).toBe('');
     void createSvgIconElement;
   });

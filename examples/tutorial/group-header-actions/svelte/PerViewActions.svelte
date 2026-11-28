@@ -3,7 +3,9 @@
   [KO] 전역 `groupActions`(좌측)와 개별 뷰 전용 `viewSchema.groupActions`(우측) 헤더 액션을 비교합니다.
 -->
 <script lang="ts">
-  import { RedDokiaIcons, type RedDokiaGroupActionsRenderProps } from 'reddokia/svelte';
+  import { type RedDokiaGroupActionsRenderProps } from 'reddokia/svelte';
+  import slidersIcon from '../../../common/icons/sliders.svg?raw';
+  import sparklesIcon from '../../../common/icons/sparkles.svg?raw';
 
   let { activeViewId, viewSchema, controller }: RedDokiaGroupActionsRenderProps =
     $props();
@@ -15,9 +17,9 @@
 
   function handleToggleHighlight() {
     if (!activeViewId) return;
-    const isHighlighted = viewSchema?.icon === RedDokiaIcons.Sparkles;
+    const isHighlighted = viewSchema?.icon === sparklesIcon;
     controller.updateView(activeViewId, {
-      icon: isHighlighted ? RedDokiaIcons.Sliders : RedDokiaIcons.Sparkles,
+      icon: isHighlighted ? slidersIcon : sparklesIcon,
     });
   }
 </script>
@@ -34,7 +36,7 @@
 <button
   type="button"
   class="rd-group-action-btn"
-  title={viewSchema?.icon === RedDokiaIcons.Sparkles
+  title={viewSchema?.icon === sparklesIcon
     ? 'Restore default icon'
     : 'Highlight tab icon'}
   data-testid="per-view-highlight-btn"

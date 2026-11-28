@@ -4,6 +4,7 @@
 -->
 <script setup lang="ts">
 import type { RedDokiaViewRenderProps } from 'reddokia/vue';
+import sparklesIcon from '../../../common/icons/sparkles.svg?raw';
 
 const props = defineProps<RedDokiaViewRenderProps>();
 </script>
@@ -20,7 +21,7 @@ const props = defineProps<RedDokiaViewRenderProps>();
         <code>['editor-a', 'editor-b']</code>
       </li>
       <li>
-        Uses a built-in icon constant (<code>icon: RedDokiaIcons.Sparkles</code>)
+        Uses a built-in icon constant (<code>icon: sparklesIcon</code>)
       </li>
       <li>
         Drag this tab header onto another panel or edge to split into a new

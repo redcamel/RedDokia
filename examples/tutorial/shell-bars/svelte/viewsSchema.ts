@@ -1,4 +1,5 @@
 import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
+import code2Icon from '../../../common/icons/code-2.svg?raw';
 import EditorPanel from './EditorPanel.svelte';
 import WorkspacePanel from './WorkspacePanel.svelte';
 
@@ -16,7 +17,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'editor',
     title: 'Editor',
-    icon: RedDokiaIcons.Code2,
+    icon: code2Icon,
     component: EditorPanel,
   },
 ];

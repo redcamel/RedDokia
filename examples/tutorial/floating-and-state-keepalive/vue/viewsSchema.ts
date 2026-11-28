@@ -1,4 +1,6 @@
 import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
+import compassIcon from '../../../common/icons/compass.svg?raw';
+import slidersIcon from '../../../common/icons/sliders.svg?raw';
 import EdgeBarFloatPanel from './EdgeBarFloatPanel.vue';
 import ClosableTabPanel from './ClosableTabPanel.vue';
 import NonClosableTabPanel from './NonClosableTabPanel.vue';
@@ -33,7 +35,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
     // [KO] 에지바 도구 패널 #1: 단일 플로팅 시 플랫 헤더 · 닫기 불가 · 에지바로 다시 도킹으로 동작합니다.
     id: 'edgebar-panel',
     title: 'EdgeBar Panel',
-    icon: RedDokiaIcons.Compass,
+    icon: compassIcon,
     component: EdgeBarFloatPanel,
   },
   {
@@ -41,7 +43,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
     // [KO] 에지바 도구 패널 #2: 멀티 탭 에지바 플로팅 및 개별/전체 복귀를 테스트합니다.
     id: 'edgebar-panel-2',
     title: 'EdgeBar Panel 2',
-    icon: RedDokiaIcons.Sliders,
+    icon: slidersIcon,
     component: EdgeBarFloatPanel,
   },
 ];

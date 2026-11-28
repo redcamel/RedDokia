@@ -20,7 +20,7 @@ export default function ExplorerPanel({ viewId, viewSchema }: RedDokiaViewRender
           button
         </li>
         <li>
-          <code>icon: RedDokiaIcons.FolderTree</code> renders a built-in tab icon
+          <code>icon: folderTreeIcon</code> renders a built-in tab icon
         </li>
         <li>
           <code>icon: &apos;/favicon.svg&apos;</code> (on <code>Editor A</code>)

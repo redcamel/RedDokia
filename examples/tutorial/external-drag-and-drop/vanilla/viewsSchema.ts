@@ -2,7 +2,9 @@
  * [EN] Connects external DOM items via `controller.startExternalDrag()` and OS/HTML5 drops via `onExternalNativeDrop`.
  * [KO] 외부 DOM 요소는 `controller.startExternalDrag()`, OS/HTML5 파일 드롭은 `onExternalNativeDrop`으로 도킹합니다.
  */
-import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
+import { type RedDokiaViewSchema } from 'reddokia';
+import boxIcon from '../../../common/icons/box.svg?raw';
+import sparklesIcon from '../../../common/icons/sparkles.svg?raw';
 import DropGuidePanel from './DropGuidePanel';
 import DroppedWidgetPanel from './DroppedWidgetPanel';
 
@@ -11,7 +13,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
     id: 'dropped-widget',
     templateId: 'dropped-widget',
     title: 'Canvas Widget #1',
-    icon: RedDokiaIcons.Box,
+    icon: boxIcon,
     params: {
       source: 'Initial Workspace',
       kind: 'Chart',
@@ -23,7 +25,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'drop-guide',
     title: 'Drop Guide',
-    icon: RedDokiaIcons.Sparkles,
+    icon: sparklesIcon,
     closable: false,
     component: DropGuidePanel,
   },

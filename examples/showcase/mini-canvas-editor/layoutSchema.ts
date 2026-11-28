@@ -1,10 +1,13 @@
-import {
-  RedDokiaIcons,
+import { RedDokiaIcons,
   type RedDokiaLayoutSchema,
   type RedDokiaTopBarMenu,
 } from 'reddokia';
-import {
-  exportSceneJsonFile,
+import fileCodeIcon from '../../common/icons/file-code.svg?raw';
+import folderTreeIcon from '../../common/icons/folder-tree.svg?raw';
+import paletteIcon from '../../common/icons/palette.svg?raw';
+import rotateCcwIcon from '../../common/icons/rotate-ccw.svg?raw';
+import slidersIcon from '../../common/icons/sliders.svg?raw';
+import { exportSceneJsonFile,
   loadSceneData,
   openImportSceneJsonDialog,
   redoScene,
@@ -26,14 +29,14 @@ const topBarMenus: RedDokiaTopBarMenu[] = [
       },
       {
         label: 'Restore Saved',
-        icon: RedDokiaIcons.RotateCcw,
+        icon: rotateCcwIcon,
         action: () => {
           loadSceneData();
         },
       },
       {
         label: 'Export .json',
-        icon: RedDokiaIcons.FileCode,
+        icon: fileCodeIcon,
         dividerBefore: true,
         action: () => {
           exportSceneJsonFile();
@@ -41,7 +44,7 @@ const topBarMenus: RedDokiaTopBarMenu[] = [
       },
       {
         label: 'Import .json',
-        icon: RedDokiaIcons.FolderTree,
+        icon: folderTreeIcon,
         action: () => {
           openImportSceneJsonDialog();
         },
@@ -53,7 +56,7 @@ const topBarMenus: RedDokiaTopBarMenu[] = [
     items: [
       {
         label: 'Undo',
-        icon: RedDokiaIcons.RotateCcw,
+        icon: rotateCcwIcon,
         action: () => {
           undoScene();
         },
@@ -85,7 +88,7 @@ const topBarMenus: RedDokiaTopBarMenu[] = [
       },
       {
         label: 'Toggle Right Panels',
-        icon: RedDokiaIcons.Sliders,
+        icon: slidersIcon,
         action: (ctrl) => ctrl.toggleEdgeBar('right'),
       },
       {
@@ -96,7 +99,7 @@ const topBarMenus: RedDokiaTopBarMenu[] = [
       },
       {
         label: 'Switch Theme (Dark / Light)',
-        icon: RedDokiaIcons.Palette,
+        icon: paletteIcon,
         action: (ctrl) =>
           ctrl.setTheme(
             ctrl.getLayoutState().themeId === 'dark' ? 'light' : 'dark'

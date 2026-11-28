@@ -1,4 +1,6 @@
-import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
+import { type RedDokiaViewSchema } from 'reddokia';
+import slidersIcon from '../../../common/icons/sliders.svg?raw';
+import sparklesIcon from '../../../common/icons/sparkles.svg?raw';
 import GeometryMonitorPanel from './GeometryMonitorPanel';
 import LiveCanvasPanel from './LiveCanvasPanel';
 
@@ -10,13 +12,13 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'live-canvas',
     title: 'Live Canvas',
-    icon: RedDokiaIcons.Sparkles,
+    icon: sparklesIcon,
     component: LiveCanvasPanel,
   },
   {
     id: 'geometry-monitor',
     title: 'Geometry Monitor',
-    icon: RedDokiaIcons.Sliders,
+    icon: slidersIcon,
     component: GeometryMonitorPanel,
   },
 ];

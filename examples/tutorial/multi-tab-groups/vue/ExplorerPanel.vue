@@ -4,6 +4,7 @@
 -->
 <script setup lang="ts">
 import type { RedDokiaViewRenderProps } from 'reddokia/vue';
+import folderTreeIcon from '../../../common/icons/folder-tree.svg?raw';
 
 const props = defineProps<RedDokiaViewRenderProps>();
 </script>
@@ -20,7 +21,7 @@ const props = defineProps<RedDokiaViewRenderProps>();
         <code>closable: false</code> hides the tab close (<code>×</code>) button
       </li>
       <li>
-        <code>icon: RedDokiaIcons.FolderTree</code> renders a built-in tab icon
+        <code>icon: folderTreeIcon</code> renders a built-in tab icon
       </li>
       <li>
         <code>icon: '/favicon.svg'</code> (on <code>Editor A</code>) loads an

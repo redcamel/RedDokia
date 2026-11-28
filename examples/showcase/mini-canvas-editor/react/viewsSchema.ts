@@ -1,4 +1,8 @@
 import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
+import fileCodeIcon from '../../../common/icons/file-code.svg?raw';
+import rotateCcwIcon from '../../../common/icons/rotate-ccw.svg?raw';
+import slidersIcon from '../../../common/icons/sliders.svg?raw';
+import sparklesIcon from '../../../common/icons/sparkles.svg?raw';
 import { resetSceneTransform, saveSceneData } from '../sceneState';
 import CanvasStagePanel from './CanvasStagePanel';
 import DataMonitorPanel from './DataMonitorPanel';
@@ -13,14 +17,14 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'history-panel',
     title: 'History',
-    icon: RedDokiaIcons.RotateCcw,
+    icon: rotateCcwIcon,
     closable: false,
     component: HistoryPanel,
   },
   {
     id: 'canvas-stage',
     title: 'Canvas Stage',
-    icon: RedDokiaIcons.Sparkles,
+    icon: sparklesIcon,
     closable: false,
     tabContextMenu: [
       {
@@ -34,7 +38,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
       {
         id: 'reset-transform',
         label: 'Reset Transform',
-        icon: RedDokiaIcons.RotateCcw,
+        icon: rotateCcwIcon,
         action: () => {
           resetSceneTransform();
         },
@@ -45,14 +49,14 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'transform-inspector',
     title: 'Transform Inspector',
-    icon: RedDokiaIcons.Sliders,
+    icon: slidersIcon,
     closable: false,
     component: TransformInspectorPanel,
   },
   {
     id: 'data-monitor',
     title: 'Data Monitor',
-    icon: RedDokiaIcons.FileCode,
+    icon: fileCodeIcon,
     closable: false,
     component: DataMonitorPanel,
   },

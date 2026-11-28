@@ -2,18 +2,22 @@
  * [EN] Compares global `tabContextMenu` (append) against per-view `viewSchema.tabContextMenu` (`mode: "replace"`).
  * [KO] 전역 `tabContextMenu`(append)와 개별 뷰 `viewSchema.tabContextMenu`(`mode: "replace"`)를 비교합니다.
  */
-import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
+import { type RedDokiaViewSchema } from 'reddokia';
+import activityIcon from '../../../common/icons/activity.svg?raw';
+import rotateCcwIcon from '../../../common/icons/rotate-ccw.svg?raw';
+import shieldIcon from '../../../common/icons/shield.svg?raw';
+import sparklesIcon from '../../../common/icons/sparkles.svg?raw';
 import ContextMenuTabPanel from './ContextMenuTabPanel.vue';
 
 export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'global-menu-tab',
     title: 'Global Menu',
-    icon: RedDokiaIcons.Activity,
+    icon: activityIcon,
     params: {
       menuPattern: 'Global tabContextMenu (append)',
       baseTitle: 'Global Menu',
-      baseIcon: RedDokiaIcons.Activity,
+      baseIcon: activityIcon,
       lastAction: 'Right-click this tab to see Global (append) menu',
     },
     component: ContextMenuTabPanel,
@@ -21,18 +25,18 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'per-view-menu-tab',
     title: 'Per-View Menu',
-    icon: RedDokiaIcons.Shield,
+    icon: shieldIcon,
     // [EN] Per-view override: `mode: "replace"` hides built-in items and composes custom items with `defaultItems`
     // [KO] 개별 뷰 오버라이드: `mode: "replace"`로 기본 메뉴를 숨기고 `defaultItems`와 조합합니다
     tabContextMenu: {
       mode: 'replace',
       items: ({ viewId, viewSchema, controller }) => {
-        const isHighlighted = viewSchema?.icon === RedDokiaIcons.Sparkles;
+        const isHighlighted = viewSchema?.icon === sparklesIcon;
         return [
           {
             id: 'run-per-view-action',
             label: 'Run Per-View Action',
-            icon: RedDokiaIcons.Shield,
+            icon: shieldIcon,
             action: () =>
               controller.updateView(viewId, {
                 params: {
@@ -44,10 +48,10 @@ export const viewsSchema: RedDokiaViewSchema[] = [
           {
             id: 'toggle-tab-icon',
             label: isHighlighted ? 'Restore Default Icon' : 'Highlight Tab Icon',
-            icon: RedDokiaIcons.Sparkles,
+            icon: sparklesIcon,
             action: () =>
               controller.updateView(viewId, {
-                icon: isHighlighted ? RedDokiaIcons.Shield : RedDokiaIcons.Sparkles,
+                icon: isHighlighted ? shieldIcon : sparklesIcon,
                 params: {
                   ...viewSchema?.params,
                   lastAction: isHighlighted
@@ -59,12 +63,12 @@ export const viewsSchema: RedDokiaViewSchema[] = [
           {
             id: 'reset-tab-icon',
             label: 'Reset Icon',
-            icon: RedDokiaIcons.RotateCcw,
+            icon: rotateCcwIcon,
             dividerBefore: true,
             disabled: !isHighlighted,
             action: () =>
               controller.updateView(viewId, {
-                icon: RedDokiaIcons.Shield,
+                icon: shieldIcon,
                 params: {
                   ...viewSchema?.params,
                   lastAction: 'Reset Per-View Menu icon',
@@ -77,7 +81,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
     params: {
       menuPattern: "Per-View tabContextMenu ({ mode: 'replace' })",
       baseTitle: 'Per-View Menu',
-      baseIcon: RedDokiaIcons.Shield,
+      baseIcon: shieldIcon,
       lastAction: 'Right-click this tab to see Custom-Only (replace) menu',
     },
     component: ContextMenuTabPanel,
