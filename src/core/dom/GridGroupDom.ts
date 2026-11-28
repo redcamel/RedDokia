@@ -249,8 +249,7 @@ export class GridGroupDom {
       locked,
       showHeader: rawShowHeader,
       edgeBar,
-      role,
-      isContentsRootGroup,
+      edgeSlot,
       views,
       activeViewId: activeVid,
     } = node;
@@ -263,8 +262,7 @@ export class GridGroupDom {
     const localeStrings = this.#store.getLocaleStrings();
     const viewsMap = this.#store.getViewsMap();
     const isEdgeBarGroup = Boolean(edgeBar);
-    const isContentsGroup =
-      !isEdgeBarGroup && Boolean(isContentsRootGroup || role === 'document');
+    const isContentsGroup = !isEdgeBarGroup && !edgeSlot;
     const {
       hasCustomEmptyContents,
       hasCustomGroupActions,

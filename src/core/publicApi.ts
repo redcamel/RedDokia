@@ -13,7 +13,6 @@ export type {
   RedDokiaEmptyBehavior,
   RedDokiaGroupGeometry,
   RedDokiaGroupNode,
-  RedDokiaGroupRole,
   RedDokiaLayoutNode,
   RedDokiaLayoutOrientation,
   RedDokiaNodeConstraints,

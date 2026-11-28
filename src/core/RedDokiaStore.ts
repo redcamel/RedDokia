@@ -82,36 +82,13 @@ export function humanizeViewId(id: string): string {
 }
 
 /**
- * Builds a default IDE layout when `layout` is omitted.
- * Automatically arranges views into `leftTopEdgeBar` and `contents` when mixed `defaultRole` metadata is present.
+ * Builds a default single-stage workbench layout when `layout` is omitted.
  *
- * @ko `layout`이 생략되었을 때 기본 워크벤치 레이아웃 트리를 생성합니다. 뷰에 `defaultRole`이 혼재된 경우 좌측과 본문 영역으로 자동 배치합니다.
+ * @ko `layout`이 생략되었을 때 모든 뷰를 중앙 본문(`contents`) 그룹에 배치하는 기본 워크벤치 레이아웃 트리를 생성합니다.
  */
 export function createDefaultWorkbenchTree(views: RedDokiaViewSchema[]): RedDokiaSplitNode {
   if (views.length === 0) {
     return createFallbackContentsTree();
-  }
-
-  const hasToolRole = views.some((v) => v.defaultRole === 'tool');
-  const hasNonToolRole = views.some((v) => v.defaultRole !== 'tool');
-
-  if (hasToolRole && hasNonToolRole) {
-    const leftTopEdgeBar: string[] = [];
-    const contents: string[] = [];
-
-    for (let i = 0; i < views.length; i++) {
-      const { id, defaultRole } = views[i];
-      if (defaultRole === 'tool') {
-        leftTopEdgeBar.push(id);
-      } else {
-        contents.push(id);
-      }
-    }
-
-    return compileLayoutSchema({
-      leftTopEdgeBar,
-      contents,
-    });
   }
 
   const viewIds = views.map((v) => v.id);
@@ -594,7 +571,7 @@ export class RedDokiaStore {
     const showRightEdgeBar = this.#isRightEdgeBarEnabled(rootGrid);
     const allGroups = listAllGroupsInTree(rootGrid);
     const contentsGrp =
-      allGroups.find((g) => g.isContentsRootGroup || g.role === 'document') ||
+      allGroups.find((g) => g.isContentsRootGroup || (!g.edgeBar && !g.edgeSlot)) ||
       allGroups[0];
     const defaultActiveGroupId = contentsGrp?.id || 'group-contents-1';
 
@@ -1390,7 +1367,7 @@ export class RedDokiaStore {
       const showRightEdgeBar = this.#isRightEdgeBarEnabled(rootGrid);
       const all = listAllGroupsInTree(rootGrid);
       const contents =
-        all.find((g) => g.isContentsRootGroup || g.role === 'document') || all[0];
+        all.find((g) => g.isContentsRootGroup || (!g.edgeBar && !g.edgeSlot)) || all[0];
       this.#pruneEvictedDynamicViews(rootGrid, prev.runtimeViews, []);
       return {
         ...prev,
@@ -1418,7 +1395,7 @@ export class RedDokiaStore {
       const showRightEdgeBar = this.#isRightEdgeBarEnabled(rootGrid);
       const all = listAllGroupsInTree(rootGrid);
       const contents =
-        all.find((g) => g.isContentsRootGroup || g.role === 'document') || all[0];
+        all.find((g) => g.isContentsRootGroup || (!g.edgeBar && !g.edgeSlot)) || all[0];
       return {
         ...prev,
         edgeBars: {
@@ -1446,14 +1423,12 @@ export class RedDokiaStore {
       return;
     }
 
-    const spec = this.getViewsMap().get(viewId);
     this.setLayoutState((prev) => {
       const docked = dockViewToTargetInTree(
         prev.rootGrid,
         viewId,
         sourceGroupId,
         zone,
-        spec?.defaultRole || grp.role || 'document',
         this.getFallbackTreeFactory()
       );
       return {
@@ -1726,7 +1701,7 @@ export class RedDokiaStore {
           !group.edgeBar &&
           !group.edgeSlot &&
           !group.locked &&
-          (group.isContentsRootGroup || group.role === 'document')
+          group.isContentsRootGroup
       ) ||
       allGroups.find(
         (group) => !group.edgeBar && !group.edgeSlot && !group.locked
@@ -2187,7 +2162,6 @@ export class RedDokiaStore {
           title,
           icon,
           badge,
-          defaultRole,
           closable,
           dirty,
           pinned,
@@ -2214,7 +2188,6 @@ export class RedDokiaStore {
           title !== undefined ||
           icon !== undefined ||
           badge !== undefined ||
-          defaultRole !== undefined ||
           closable !== undefined ||
           dirty !== undefined ||
           pinned !== undefined ||
@@ -2237,8 +2210,6 @@ export class RedDokiaStore {
             if (title !== undefined) patchToMerge.title = title;
             if (icon !== undefined) patchToMerge.icon = icon;
             if (badge !== undefined) patchToMerge.badge = badge;
-            if (defaultRole !== undefined)
-              patchToMerge.defaultRole = defaultRole;
             if (closable !== undefined) patchToMerge.closable = closable;
             if (dirty !== undefined) patchToMerge.dirty = dirty;
             if (pinned !== undefined) patchToMerge.pinned = pinned;
@@ -2344,7 +2315,6 @@ export class RedDokiaStore {
           title,
           icon,
           badge,
-          defaultRole,
           closable,
           dirty,
           pinned,
@@ -2363,7 +2333,6 @@ export class RedDokiaStore {
             title,
             icon,
             badge,
-            defaultRole,
             closable,
             dirty,
             pinned,
@@ -2531,14 +2500,12 @@ export class RedDokiaStore {
         targetGroupId: string,
         zone: RedDokiaDockZone
       ) => {
-        const spec = this.getViewsMap().get(viewId);
         this.setLayoutState((prev) => {
           const docked = dockViewToTargetInTree(
             prev.rootGrid,
             viewId,
             targetGroupId,
             zone,
-            spec?.defaultRole || 'document',
             this.getFallbackTreeFactory()
           );
           return {

@@ -650,7 +650,6 @@ export class DockDragManager {
       });
     } else if (kind === 'root-zone' && hitZone && hitZone !== 'center') {
       const rootZone = hitZone as 'left' | 'right' | 'top' | 'bottom';
-      const spec = this.#store.getViewsMap().get(viewId);
       this.#store.setLayoutState((prev) => {
         const nextFloats = removeViewFromFloatingGroups(
           prev.floatingGroups,
@@ -660,7 +659,6 @@ export class DockDragManager {
           prev.rootGrid,
           viewId,
           rootZone,
-          spec?.defaultRole || 'document',
           this.#store.getFallbackTreeFactory()
         );
         return {
@@ -743,7 +741,6 @@ export class DockDragManager {
         ) {
           // Single-tab group dropped onto itself is a no-op
         } else {
-          const spec = this.#store.getViewsMap().get(viewId);
           this.#store.setLayoutState((prev) => {
             const nextFloats = removeViewFromFloatingGroups(
               prev.floatingGroups,
@@ -772,7 +769,6 @@ export class DockDragManager {
               viewId,
               hitGroupId,
               zone,
-              spec?.defaultRole || 'document',
               this.#store.getFallbackTreeFactory()
             );
             return {

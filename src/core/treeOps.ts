@@ -3,7 +3,6 @@ import type {
   EdgeGroupsScanResult,
   RedDokiaEdgeSlot,
   RedDokiaGroupNode,
-  RedDokiaGroupRole,
   RedDokiaLayoutNode,
   RedDokiaLayoutOrientation,
   RedDokiaContentsZoneValue,
@@ -25,7 +24,6 @@ function createUniqueTreeId(prefix: string): string {
 }
 
 interface InternalGroupSchema extends RedDokiaGroupSchema {
-  role?: RedDokiaGroupRole;
   edgeSlot?: RedDokiaEdgeSlot;
   edgeBar?: boolean;
   collapsed?: boolean;
@@ -124,13 +122,11 @@ function buildSideColumnNode(
       children: [
         buildZoneNodeSchema(topSchema, {
           id: topId,
-          role: 'tool',
           edgeSlot: topSlot,
           size: 500,
         }),
         buildZoneNodeSchema(bottomSchema, {
           id: bottomId,
-          role: 'tool',
           edgeSlot: bottomSlot,
           size: 500,
         }),
@@ -141,7 +137,6 @@ function buildSideColumnNode(
   if (hasTop) {
     return buildZoneNodeSchema(topSchema, {
       id: topId,
-      role: 'tool',
       edgeSlot: topSlot,
       size: colSize,
       minSize: 120,
@@ -150,7 +145,6 @@ function buildSideColumnNode(
 
   return buildZoneNodeSchema(bottomSchema, {
     id: bottomId,
-    role: 'tool',
     edgeSlot: bottomSlot,
     size: colSize,
     minSize: 120,
@@ -161,7 +155,6 @@ function buildZoneNodeSchema(
   spec: RedDokiaContentsZoneValue | InternalGroupSchema | undefined,
   defaults: {
     id: string;
-    role: RedDokiaGroupRole;
     edgeSlot?: RedDokiaEdgeSlot;
     contentsStage?: boolean;
     size: number;
@@ -170,7 +163,6 @@ function buildZoneNodeSchema(
 ): InternalNodeSchema {
   const {
     id: defId,
-    role: defRole,
     edgeSlot: defEdgeSlot,
     contentsStage: defContentsStage,
     size: defSize,
@@ -181,7 +173,6 @@ function buildZoneNodeSchema(
     const children = Array.isArray(spec) ? spec.slice() : [];
     return {
       id: defId,
-      role: defRole,
       edgeSlot: defEdgeSlot,
       contentsStage: defContentsStage,
       size: defSize,
@@ -206,7 +197,6 @@ function buildZoneNodeSchema(
   const groupSchema = spec as InternalGroupSchema;
   const {
     id,
-    role,
     edgeSlot,
     contentsStage,
     size,
@@ -218,7 +208,6 @@ function buildZoneNodeSchema(
   return {
     ...groupSchema,
     id: id ?? defId,
-    role: role ?? defRole,
     edgeSlot: edgeSlot !== undefined ? edgeSlot : defEdgeSlot,
     contentsStage:
       contentsStage !== undefined ? contentsStage : defContentsStage,
@@ -248,14 +237,12 @@ function buildBottomRowNode(
       children: [
         buildZoneNodeSchema(leftSchema, {
           id: 'group-bottom-left',
-          role: 'tool',
           edgeSlot: 'bottom-left',
           size: 500,
           minSize: 120,
         }),
         buildZoneNodeSchema(rightSchema, {
           id: 'group-bottom-right',
-          role: 'tool',
           edgeSlot: 'bottom-right',
           size: 500,
           minSize: 120,
@@ -267,7 +254,6 @@ function buildBottomRowNode(
   if (hasLeft) {
     return buildZoneNodeSchema(leftSchema, {
       id: 'group-bottom-left',
-      role: 'tool',
       edgeSlot: 'bottom-left',
       size: rowSize,
       minSize: 120,
@@ -276,7 +262,6 @@ function buildBottomRowNode(
 
   return buildZoneNodeSchema(rightSchema, {
     id: 'group-bottom-right',
-    role: 'tool',
     edgeSlot: 'bottom-right',
     size: rowSize,
     minSize: 120,
@@ -350,7 +335,6 @@ export function expandZoneLayoutShorthand(
     rootChildren.push(
       buildZoneNodeSchema(contents, {
         id: 'group-contents-1',
-        role: 'document',
         contentsStage: true,
         size: contentsSize,
       })
@@ -574,7 +558,6 @@ export function compileLayoutSchema(schema: RedDokiaLayoutSchema): RedDokiaSplit
       size,
       cachedSize: size,
       collapsed: g.collapsed ?? false,
-      role: g.role ?? (isEdge ? 'tool' : 'document'),
       isContentsRootGroup: isContentsRoot || undefined,
       emptyBehavior: isContentsRoot ? 'keep' : 'prune',
       edgeSlot: g.edgeSlot,
@@ -893,7 +876,6 @@ export function createFallbackContentsTree(): RedDokiaSplitNode {
                 size: 1000,
                 cachedSize: 1000,
                 collapsed: false,
-                role: 'document',
                 isContentsRootGroup: true,
                 emptyBehavior: 'keep',
                 constraints: { minSize: 180, snap: false },
@@ -1125,7 +1107,6 @@ export function normalizeTree(
         size: 500,
         cachedSize: 500,
         collapsed: false,
-        role: 'document',
         isContentsRootGroup: true,
         emptyBehavior: 'keep',
         constraints: { minSize: 150, snap: false },
@@ -1365,7 +1346,7 @@ export function openViewInContentsGroupInTree(
         preferredGroup = node;
         preferredParent = parent;
       }
-      if ((node.isContentsRootGroup || node.role === 'document') && !targetDocGroup) {
+      if ((node.isContentsRootGroup || (!node.edgeBar && !node.edgeSlot)) && !targetDocGroup) {
         targetDocGroup = node;
       }
     } else {
@@ -1851,8 +1832,6 @@ function insertRootEdgeGroupInTree(
  * @ko @param targetGroupId - 도킹 대상 그룹 ID.
  * @param zone - Drop zone relative to `targetGroupId` (`center`, `left`, `right`, `top`, `bottom`).
  * @ko @param zone - 대상 그룹 기준 드롭 영역 (`center`, `left`, `right`, `top`, `bottom`).
- * @param defaultRole - Role assigned when creating a new split group.
- * @ko @param defaultRole - 분할로 새 그룹 생성 시 부여할 기본 역할.
  * @param fallbackFactory - Optional fallback root tree factory.
  * @ko @param fallbackFactory - 선택적 폴백 루트 트리 팩토리.
  * @returns Normalized root grid and the resulting active group ID.
@@ -1863,7 +1842,6 @@ export function dockViewToTargetInTree(
   viewId: string,
   targetGroupId: string,
   zone: RedDokiaDockZone,
-  defaultRole: RedDokiaGroupRole = 'any',
   fallbackFactory?: () => RedDokiaSplitNode
 ): { rootGrid: RedDokiaSplitNode; activeGroupId: string } {
   targetGroupId = resolveGroupIdInTree(root, targetGroupId);
@@ -1940,7 +1918,6 @@ export function dockViewToTargetInTree(
             size: childSplitSize,
             cachedSize: childSplitSize,
             collapsed: false,
-            role: defaultRole,
             emptyBehavior: 'prune',
             constraints: { minSize: 120, snap: false },
             views: [viewId],
@@ -2075,7 +2052,6 @@ export function dockViewToEdgeSlotInTree(
       size: isBottomSlot ? 210 : 250,
       cachedSize: isBottomSlot ? 210 : 250,
       collapsed: false,
-      role: 'tool',
       emptyBehavior: 'keep',
       edgeSlot: slot,
       edgeBar: true,
@@ -2262,8 +2238,6 @@ export function dockViewToEdgeSlotInTree(
  * @ko @param viewId - 루트 외곽에 도킹할 뷰 ID.
  * @param zone - Outer root perimeter zone (`left`, `right`, `top`, `bottom`).
  * @ko @param zone - 루트 외곽 드롭 방향 (`left`, `right`, `top`, `bottom`).
- * @param defaultRole - Role assigned to the newly created outer group.
- * @ko @param defaultRole - 새로 생성되는 외곽 그룹의 기본 역할.
  * @param fallbackFactory - Optional fallback root tree factory.
  * @ko @param fallbackFactory - 선택적 폴백 루트 트리 팩토리.
  * @returns Normalized root grid and the active outer group ID.
@@ -2273,7 +2247,6 @@ export function dockViewToRootEdgeInTree(
   root: RedDokiaSplitNode,
   viewId: string,
   zone: Exclude<RedDokiaDockZone, 'center'>,
-  defaultRole: RedDokiaGroupRole = 'any',
   fallbackFactory?: () => RedDokiaSplitNode
 ): { rootGrid: RedDokiaSplitNode; activeGroupId: string } {
 
@@ -2324,7 +2297,6 @@ export function dockViewToRootEdgeInTree(
     size: 240,
     cachedSize: 240,
     collapsed: false,
-    role: defaultRole,
     emptyBehavior: 'prune',
     constraints: { minSize: 120, snap: false },
     views: [viewId],

@@ -27,12 +27,6 @@ export type RedDokiaEdgeSlot =
   | 'bottom-right';
 
 /**
- * Semantic role of a tab group used to route newly opened views and govern empty-group retention.
- * @ko 새로 열리는 뷰의 기본 배치 경로와 빈 그룹 유지 정책을 결정하는 그룹 역할입니다.
- */
-export type RedDokiaGroupRole = 'tool' | 'document' | 'any';
-
-/**
  * Policy determining whether a group remains in the tree or is pruned once its last view closes.
  * @ko 그룹 내 모든 탭이 닫혔을 때 빈 영역을 유지할지(`'keep'`) 트리에서 제거할지(`'prune'`) 결정하는 정책입니다.
  */
@@ -162,12 +156,6 @@ export interface RedDokiaGroupNode {
    * @ko 그룹이 현재 그리드 내에서 접혀 숨겨진 상태인지 여부.
    */
   collapsed?: boolean;
-
-  /**
-   * Semantic role governing view placement and empty-state behavior.
-   * @ko 뷰 배치 대상 탐색 및 빈 상태 동작을 결정하는 그룹 역할.
-   */
-  role?: RedDokiaGroupRole;
 
   /**
    * Marks the primary contents document root group that persists even when all tabs are closed.
@@ -1374,12 +1362,6 @@ export interface RedDokiaViewSchema<TParams = Record<string, any>> {
   icon?: RedDokiaIconValue;
 
   /**
-   * Preferred group role (`'tool'`, `'document'`, or `'any'`) when opening this view without an explicit target group.
-   * @ko 대상 그룹 지정 없이 뷰를 열 때 우선 배치될 기본 그룹 역할 (`'tool'`, `'document'`, `'any'`).
-   */
-  defaultRole?: RedDokiaGroupRole;
-
-  /**
    * Optional counter or status badge displayed on the tab and edge-bar button.
    * @ko 탭 헤더 및 엣지 바 버튼에 표시할 선택적 카운터 또는 상태 배지.
    */
@@ -1505,12 +1487,6 @@ export interface RedDokiaOpenViewOptions<TParams = Record<string, any>> {
   badge?: string | number;
 
   /**
-   * Preferred group role used when `targetGroupId` is omitted.
-   * @ko `targetGroupId` 생략 시 배치 대상 그룹 탐색에 사용할 기본 역할.
-   */
-  defaultRole?: RedDokiaGroupRole;
-
-  /**
    * Whether the opened tab can be closed by the user.
    * @ko 사용자가 이 탭을 닫을 수 있는지 여부.
    */
@@ -1584,7 +1560,6 @@ export type RedDokiaViewMetadataPatch<TParams = Record<string, any>> = Partial<
     | 'templateId'
     | 'title'
     | 'icon'
-    | 'defaultRole'
     | 'badge'
     | 'closable'
     | 'dirty'

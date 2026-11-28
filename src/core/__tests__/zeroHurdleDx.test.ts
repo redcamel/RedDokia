@@ -20,12 +20,11 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
 
     const normalized = normalizeViewsInput([
       { id: 'scene-explorer' },
-      { id: 'inspectorPanel', defaultRole: 'tool' },
+      { id: 'inspectorPanel' },
     ]);
 
     expect(normalized[0].title).toBe('Scene Explorer');
     expect(normalized[1].title).toBe('Inspector Panel');
-    expect(normalized[1].defaultRole).toBe('tool');
 
     const store = new RedDokiaStore({
       views: [{ id: 'scene-explorer' }],
@@ -73,14 +72,13 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     expect(edgeScan.bottomLeftEdgeBar?.views).toEqual(['terminal']);
   });
 
-  it('automatically arranges views by defaultRole when layout is omitted', () => {
-    const roleTree = createDefaultWorkbenchTree([
-      { id: 'tool-sidebar', defaultRole: 'tool' },
-      { id: 'main-doc', defaultRole: 'document' },
+  it('builds a default contents group when layout is omitted', () => {
+    const defaultTree = createDefaultWorkbenchTree([
+      { id: 'tool-sidebar' },
+      { id: 'main-doc' },
     ]);
-    expect(roleTree.children.length).toBe(2);
-    expect(roleTree.children[0].id).toBe('group-left-top');
-    expect(roleTree.children[1].id).toBe('group-contents-1');
+    expect(defaultTree.children.length).toBe(1);
+    expect(defaultTree.children[0].id).toBe('group-contents-1');
 
     // Compile direct zone layout via compileLayoutSchema
     const compiled = compileLayoutSchema({
@@ -211,7 +209,7 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     store.controller.openView('doc-3', 'contents');
     const centerGrp = store
       .getAllGroups()
-      .find((g) => g.isContentsRootGroup || g.role === 'document');
+      .find((g) => g.isContentsRootGroup || (!g.edgeBar && !g.edgeSlot));
     expect(centerGrp?.views).toContain('doc-3');
 
     store.controller.setGroupOptions('leftTopEdgeBar', { locked: true });

@@ -131,7 +131,6 @@ describe('stressAndInvariants', () => {
           randomView,
           randomGroup.id,
           zone,
-          'any',
           createDefault
         ).rootGrid;
       } else if (actionRoll < 0.6) {
@@ -140,7 +139,6 @@ describe('stressAndInvariants', () => {
           tree,
           randomView,
           zone,
-          'any',
           createDefault
         ).rootGrid;
       } else if (actionRoll < 0.8) {
