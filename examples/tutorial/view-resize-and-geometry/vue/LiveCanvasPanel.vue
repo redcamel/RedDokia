@@ -13,16 +13,22 @@ let phase = 0;
 let frameCount = 0;
 
 const isRunning = computed(() => props.active && props.visible !== false);
-const canvasWidth = computed(() => Math.max(120, Math.floor(props.width - 40)));
-const canvasHeight = computed(() => Math.max(120, Math.floor(props.height - 130)));
+const canvasWidth = ref(0);
+const canvasHeight = ref(0);
 
 let rafId = 0;
 
 watchEffect((onCleanup) => {
+  // [EN] Depend on props.width / props.height and read the actual DOM canvas size
+  // [KO] props.width / props.height 변경에 반응해 실제 DOM 캔버스 크기를 직접 측정
+  void props.width;
+  void props.height;
   const canvas = canvasRef.value;
   if (!canvas) return;
-  const widthPx = canvasWidth.value;
-  const heightPx = canvasHeight.value;
+  const widthPx = Math.max(1, canvas.clientWidth);
+  const heightPx = Math.max(1, canvas.clientHeight);
+  canvasWidth.value = widthPx;
+  canvasHeight.value = heightPx;
   const running = isRunning.value;
   const dpr = window.devicePixelRatio || 1;
   canvas.width = Math.floor(widthPx * dpr);
@@ -90,7 +96,7 @@ onUnmounted(() => cancelAnimationFrame(rafId));
 </script>
 
 <template>
-  <div style="padding: 20px">
+  <div style="width: 100%; height: 100%; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column">
     <h3 style="margin-top: 0">
       Live HiDPI Canvas —
       <span :style="{ color: isRunning ? '#10b981' : '#f59e0b' }">
@@ -102,15 +108,17 @@ onUnmounted(() => cancelAnimationFrame(rafId));
       Canvas: <strong>{{ canvasWidth }} × {{ canvasHeight }}px</strong> ·
       Frames: <strong>{{ frames }}</strong>
     </p>
-    <canvas
-      ref="canvasRef"
-      :style="{
-        width: `${canvasWidth}px`,
-        height: `${canvasHeight}px`,
-        display: 'block',
-        borderRadius: '6px',
-        border: '1px solid var(--rd-border)',
-      }"
-    />
+    <div style="flex: 1; min-height: 0">
+      <canvas
+        ref="canvasRef"
+        style="
+          width: 100%;
+          height: 100%;
+          display: block;
+          border-radius: 6px;
+          border: 1px solid var(--rd-border);
+        "
+      />
+    </div>
   </div>
 </template>

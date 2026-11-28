@@ -694,6 +694,7 @@ export class RedDokia implements RedDokiaInstance {
             left,
             width,
             height,
+            element: this.#viewHostElements.get(vid) ?? null,
           };
         }
       }

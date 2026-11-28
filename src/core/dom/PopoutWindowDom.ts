@@ -286,6 +286,7 @@ export class PopoutWindowDom {
               left: 0,
               width: clientWidth,
               height: clientHeight,
+              element: this.#getOrCreateViewHost(vid),
             },
           });
         });

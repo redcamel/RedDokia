@@ -9,14 +9,16 @@ import type {
 
 const LiveCanvasPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   container.innerHTML = `
-    <div style="padding: 20px">
+    <div style="width: 100%; height: 100%; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column">
       <h3 style="margin-top: 0">Live HiDPI Canvas — <span data-state></span></h3>
       <p style="opacity: 0.85; margin: 0 0 12px">
         Viewport: <strong data-vp></strong> ·
         Canvas: <strong data-cs></strong> ·
         Frames: <strong data-frames>0</strong>
       </p>
-      <canvas data-canvas style="display: block; border-radius: 6px; border: 1px solid var(--rd-border)"></canvas>
+      <div style="flex: 1; min-height: 0">
+        <canvas data-canvas style="width: 100%; height: 100%; display: block; border-radius: 6px; border: 1px solid var(--rd-border)"></canvas>
+      </div>
     </div>
   `;
 
@@ -90,8 +92,10 @@ const LiveCanvasPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   };
 
   const syncDom = (props: RedDokiaViewRenderProps) => {
-    const nextWidth = Math.max(120, Math.floor(props.width - 40));
-    const nextHeight = Math.max(120, Math.floor(props.height - 130));
+    // [EN] Read actual laid-out canvas dimensions directly from DOM
+    // [KO] 매직 넘버 계산 대신 실제 DOM에 배치된 캔버스 크기를 직접 측정
+    const nextWidth = Math.max(1, canvas.clientWidth);
+    const nextHeight = Math.max(1, canvas.clientHeight);
     const nextRunning = props.active && props.visible !== false;
 
     viewportSizeEl.textContent = `${Math.round(props.width)} × ${Math.round(props.height)}px`;
@@ -105,8 +109,6 @@ const LiveCanvasPanel: RedDokiaViewMountHandler = (container, initialProps) => {
       dpr = window.devicePixelRatio || 1;
       canvas.width = Math.floor(canvasWidth * dpr);
       canvas.height = Math.floor(canvasHeight * dpr);
-      canvas.style.width = `${canvasWidth}px`;
-      canvas.style.height = `${canvasHeight}px`;
       drawFrame();
     }
 

@@ -12,14 +12,20 @@
   let frameCount = 0;
 
   let isRunning = $derived(active && visible !== false);
-  let canvasWidth = $derived(Math.max(120, Math.floor(width - 40)));
-  let canvasHeight = $derived(Math.max(120, Math.floor(height - 130)));
+  let canvasWidth = $state(0);
+  let canvasHeight = $state(0);
 
   $effect(() => {
+    // [EN] Depend on width / height props and measure actual DOM canvas dimensions
+    // [KO] width / height 변경 시 실제 DOM에 배치된 캔버스 크기를 직접 측정
+    void width;
+    void height;
     const canvas = canvasEl;
     if (!canvas) return;
-    const widthPx = canvasWidth;
-    const heightPx = canvasHeight;
+    const widthPx = Math.max(1, canvas.clientWidth);
+    const heightPx = Math.max(1, canvas.clientHeight);
+    canvasWidth = widthPx;
+    canvasHeight = heightPx;
     const running = isRunning;
     const dpr = window.devicePixelRatio || 1;
     canvas.width = Math.floor(widthPx * dpr);
@@ -85,7 +91,7 @@
   });
 </script>
 
-<div style="padding: 20px">
+<div style="width: 100%; height: 100%; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column">
   <h3 style="margin-top: 0">
     Live HiDPI Canvas —
     <span style="color: {isRunning ? '#10b981' : '#f59e0b'}">
@@ -97,14 +103,16 @@
     Canvas: <strong>{canvasWidth} × {canvasHeight}px</strong> ·
     Frames: <strong>{frames}</strong>
   </p>
-  <canvas
-    bind:this={canvasEl}
-    style="
-      width: {canvasWidth}px;
-      height: {canvasHeight}px;
-      display: block;
-      border-radius: 6px;
-      border: 1px solid var(--rd-border);
-    "
-  ></canvas>
+  <div style="flex: 1; min-height: 0">
+    <canvas
+      bind:this={canvasEl}
+      style="
+        width: 100%;
+        height: 100%;
+        display: block;
+        border-radius: 6px;
+        border: 1px solid var(--rd-border);
+      "
+    ></canvas>
+  </div>
 </div>

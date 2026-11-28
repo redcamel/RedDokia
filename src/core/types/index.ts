@@ -1191,6 +1191,12 @@ export interface RedDokiaResizeEvent {
    * @ko 변경된 컨텐츠 세로 높이 (px).
    */
   height: number;
+
+  /**
+   * Persistent host DOM element (`div.rd-view-host`) containing this view's mounted content (works across docked, floating, and pop-out windows).
+   * @ko 이 뷰가 마운트된 영구 호스트 DOM 엘리먼트(`div.rd-view-host`). 도킹·플로팅·OS 팝아웃 창 어디서든 `element?.querySelector(...)`로 내부 DOM에 직접 접근할 수 있습니다.
+   */
+  element: HTMLElement | null;
 }
 
 /**

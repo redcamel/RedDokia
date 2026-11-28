@@ -17,12 +17,20 @@ export default function LiveCanvasPanel({
   const [frames, setFrames] = useState(0);
 
   const isRunning = active && visible !== false;
-  const canvasWidth = Math.max(120, Math.floor(width - 40));
-  const canvasHeight = Math.max(120, Math.floor(height - 130));
+  const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 });
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    // [EN] Measure actual laid-out canvas dimensions from DOM instead of magic offsets
+    // [KO] 매직 넘버 계산 대신 실제 DOM에 배치된 캔버스 크기를 직접 측정
+    const canvasWidth = Math.max(1, canvas.clientWidth);
+    const canvasHeight = Math.max(1, canvas.clientHeight);
+    setCanvasSize((prev) =>
+      prev.width === canvasWidth && prev.height === canvasHeight
+        ? prev
+        : { width: canvasWidth, height: canvasHeight }
+    );
     const dpr = window.devicePixelRatio || 1;
     canvas.width = Math.floor(canvasWidth * dpr);
     canvas.height = Math.floor(canvasHeight * dpr);
@@ -87,10 +95,19 @@ export default function LiveCanvasPanel({
     };
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [canvasWidth, canvasHeight, isRunning]);
+  }, [width, height, isRunning]);
 
   return (
-    <div style={{ padding: 20 }}>
+    <div
+      style={{
+        width: '100%',
+        height: '100%',
+        padding: 20,
+        boxSizing: 'border-box',
+        display: 'flex',
+        flexDirection: 'column',
+      }}
+    >
       <h3 style={{ marginTop: 0 }}>
         Live HiDPI Canvas —{' '}
         <span style={{ color: isRunning ? '#10b981' : '#f59e0b' }}>
@@ -99,19 +116,21 @@ export default function LiveCanvasPanel({
       </h3>
       <p style={{ opacity: 0.85, margin: '0 0 12px' }}>
         Viewport: <strong>{Math.round(width)} × {Math.round(height)}px</strong> ·
-        Canvas: <strong>{canvasWidth} × {canvasHeight}px</strong> ·
+        Canvas: <strong>{canvasSize.width} × {canvasSize.height}px</strong> ·
         Frames: <strong>{frames}</strong>
       </p>
-      <canvas
-        ref={canvasRef}
-        style={{
-          width: canvasWidth,
-          height: canvasHeight,
-          display: 'block',
-          borderRadius: 6,
-          border: '1px solid var(--rd-border)',
-        }}
-      />
+      <div style={{ flex: 1, minHeight: 0 }}>
+        <canvas
+          ref={canvasRef}
+          style={{
+            width: '100%',
+            height: '100%',
+            display: 'block',
+            borderRadius: 6,
+            border: '1px solid var(--rd-border)',
+          }}
+        />
+      </div>
     </div>
   );
 }

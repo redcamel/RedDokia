@@ -44,7 +44,7 @@ const resizeEvents = ref<Readonly<Record<string, RedDokiaResizeEvent>>>({});
           ? `{\n${Object.entries(resizeEvents)
               .map(
                 ([vid, evt]) =>
-                  `  "${vid}": { viewId: "${evt.viewId}", groupId: "${evt.groupId}", left: ${Math.round(evt.left)}, top: ${Math.round(evt.top)}, width: ${Math.round(evt.width)}, height: ${Math.round(evt.height)} }`
+                  `  "${vid}": { viewId: "${evt.viewId}", groupId: "${evt.groupId}", left: ${Math.round(evt.left)}, top: ${Math.round(evt.top)}, width: ${Math.round(evt.width)}, height: ${Math.round(evt.height)}, element: ${evt.element ? `<${evt.element.tagName.toLowerCase()}.${evt.element.className}>` : 'null'} }`
               )
               .join(',\n')}\n}`
           : 'Drag the center sash to inspect the batched onViewResize payload'
