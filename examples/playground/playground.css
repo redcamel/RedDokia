@@ -547,6 +547,30 @@ button:disabled,
   gap: 14px;
 }
 
+.pg-sidebar-footer {
+  flex-shrink: 0;
+  padding: 10px 14px;
+  border-top: 1px solid #202534;
+  background-color: #10131B;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--pg-font-mono);
+  font-size: 11px;
+  color: #7D859B;
+}
+
+.pg-sidebar-footer-link {
+  color: #9AA3BA;
+  text-decoration: none;
+  transition: color 0.14s ease;
+}
+
+.pg-sidebar-footer-link:hover {
+  color: #FFFFFF;
+}
+
 .pg-nav-section {
   display: flex;
   flex-direction: column;

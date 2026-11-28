@@ -587,6 +587,17 @@ export function App() {
                 </section>
               )}
             </div>
+            <footer className="pg-sidebar-footer">
+              <span>© 2026-present RedDokia · MIT</span>
+              <a
+                href="https://github.com/redcamel/RedDokia"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="pg-sidebar-footer-link"
+              >
+                GitHub
+              </a>
+            </footer>
           </aside>
 
         <main className="pg-stage">

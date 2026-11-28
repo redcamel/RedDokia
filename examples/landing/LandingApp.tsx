@@ -1365,7 +1365,7 @@ export function LandingApp() {
               <RedDokiaLogo height={20} />
             </a>
             <span className="ld-footer-sep" aria-hidden="true">·</span>
-            <span>Modern Docking Layout Engine for Web Workspaces</span>
+            <span>© 2026-present RedDokia · MIT License</span>
           </div>
           <div className="ld-footer-links">
             <a href={examplesUrl}>Examples</a>
