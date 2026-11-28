@@ -7,7 +7,7 @@ import { solveLayoutGeometry } from '../geometrySolver';
 import { compileLayoutSchema } from '../treeOps';
 import type { RedDokiaLayoutSchema } from '../types';
 
-describe('sashResizeSolver (1D & 2D Cascade Push Sash Resize)', () => {
+describe('sashResizeSolver (1D Cascade Push Sash Resize)', () => {
   it('propagates delta across multiple siblings via Cascade Push when a sibling hits minSize', () => {
     const schema: RedDokiaLayoutSchema = {
       type: 'row',
@@ -30,16 +30,10 @@ describe('sashResizeSolver (1D & 2D Cascade Push Sash Resize)', () => {
     const firstSash = solved.sashes[0];
     expect(firstSash).toBeDefined();
 
-    const session = prepareSashAxisSession(
-      tree,
-      firstSash,
-      solved.nodeRects,
-      0
-    );
+    const session = prepareSashAxisSession(tree, firstSash, solved.nodeRects);
     expect(session).not.toBeNull();
 
     if (session) {
-
       applySashAxisDelta(session, 200);
       const after = solveLayoutGeometry(
         tree,
@@ -58,7 +52,7 @@ describe('sashResizeSolver (1D & 2D Cascade Push Sash Resize)', () => {
     }
   });
 
-  it('supports independent horizontal and vertical sash sessions using axisSlot 0 and 1 without buffer collision', () => {
+  it('supports sequential horizontal and vertical 1D sash sessions cleanly', () => {
     const schema: RedDokiaLayoutSchema = {
       type: 'row',
       children: [
@@ -88,38 +82,32 @@ describe('sashResizeSolver (1D & 2D Cascade Push Sash Resize)', () => {
     expect(horizSash).toBeDefined();
     expect(vertSash).toBeDefined();
 
-    const sessionX = prepareSashAxisSession(
+    const sessionX = prepareSashAxisSession(tree, horizSash, solved.nodeRects);
+    expect(sessionX).not.toBeNull();
+    applySashAxisDelta(sessionX!, 100);
+
+    const midSolved = solveLayoutGeometry(
       tree,
-      horizSash,
-      solved.nodeRects,
+      { top: 0, left: 0, width: 1000, height: 800 },
+      undefined,
+      null,
       0
     );
-    const sessionY = prepareSashAxisSession(
+    const sessionY = prepareSashAxisSession(tree, vertSash, midSolved.nodeRects);
+    expect(sessionY).not.toBeNull();
+    applySashAxisDelta(sessionY!, -100);
+
+    const after = solveLayoutGeometry(
       tree,
-      vertSash,
-      solved.nodeRects,
-      1
+      { top: 0, left: 0, width: 1000, height: 800 },
+      undefined,
+      null,
+      0
     );
 
-    expect(sessionX).not.toBeNull();
-    expect(sessionY).not.toBeNull();
-
-    if (sessionX && sessionY) {
-      applySashAxisDelta(sessionX, 100);
-      applySashAxisDelta(sessionY, -100);
-
-      const after = solveLayoutGeometry(
-        tree,
-        { top: 0, left: 0, width: 1000, height: 800 },
-        undefined,
-        null,
-        0
-      );
-
-      expect(after.groupRects['g-left'].width).toBe(500);
-      expect(after.groupRects['g-top'].width).toBe(500);
-      expect(after.groupRects['g-top'].height).toBe(300);
-      expect(after.groupRects['g-bottom'].height).toBe(500);
-    }
+    expect(after.groupRects['g-left'].width).toBe(500);
+    expect(after.groupRects['g-top'].width).toBe(500);
+    expect(after.groupRects['g-top'].height).toBe(300);
+    expect(after.groupRects['g-bottom'].height).toBe(500);
   });
 });

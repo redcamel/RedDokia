@@ -124,11 +124,6 @@
   background-color: color-mix(in srgb, var(--rd-text-main) 14%, transparent);
 }
 
-.rd-mnemonic {
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
 .rd-topbar__dropdown {
   position: absolute !important;
   top: calc(100% + 4px);

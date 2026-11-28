@@ -463,7 +463,6 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
       },
     });
     expect(storeDefault.isTopBarEnabled()).toBe(false);
-    expect(storeDefault.isStatusBarEnabled()).toBe(false);
     expect(storeDefault.getActiveTopBarSchema()).toBeNull();
     expect(storeDefault.getActiveStatusBarSchema()).toBeNull();
 
@@ -489,7 +488,6 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     });
 
     expect(storeWithBars.isTopBarEnabled()).toBe(true);
-    expect(storeWithBars.isStatusBarEnabled()).toBe(true);
     expect(storeWithBars.getActiveTopBarSchema()).toEqual({
       title: 'My IDE',
       logoText: 'ID',

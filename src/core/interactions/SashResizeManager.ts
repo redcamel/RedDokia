@@ -110,7 +110,6 @@ export class SashResizeManager {
       cloned,
       sash,
       geometry.nodeRects,
-      0,
       this.#store.getViewsRecord()
     );
     if (!session) return;

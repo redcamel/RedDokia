@@ -9,42 +9,6 @@ import {
 } from './domUtils';
 
 /**
- * Formats a menu label into DOM nodes, automatically underlining parenthesized mnemonics such as `'파일(F)'`, `'새로 만들기(N)'`, `'열기(O)...'`, or `'&File'`.
- *
- * @ko 메뉴 라벨에 `'파일(F)'`, `'새로 만들기(N)'`, `'열기(O)...'`와 같은 니모닉 단축 표기가 있을 때 괄호 안 영문자에 밑줄(`<u class="rd-mnemonic">`)을 자동 적용합니다.
- */
-function appendFormattedMenuLabel(
-  target: HTMLElement,
-  label: string
-): void {
-  const parenMatch = /^(.*?)\(&?([A-Za-z])\)(.*)$/.exec(label);
-  if (parenMatch) {
-    const [, prefix, mnemonicChar, suffix] = parenMatch;
-    target.appendChild(document.createTextNode(`${prefix}(`));
-    const u = document.createElement('u');
-    u.className = 'rd-mnemonic';
-    u.textContent = mnemonicChar;
-    target.appendChild(u);
-    target.appendChild(document.createTextNode(`)${suffix}`));
-    return;
-  }
-
-  const ampMatch = /^(.*?)&([A-Za-z])(.*)$/.exec(label);
-  if (ampMatch) {
-    const [, prefix, mnemonicChar, suffix] = ampMatch;
-    if (prefix) target.appendChild(document.createTextNode(prefix));
-    const u = document.createElement('u');
-    u.className = 'rd-mnemonic';
-    u.textContent = mnemonicChar;
-    target.appendChild(u);
-    if (suffix) target.appendChild(document.createTextNode(suffix));
-    return;
-  }
-
-  target.textContent = label;
-}
-
-/**
  * Vanilla DOM renderer for the top workbench bar (`.rd-topbar`).
  * Renders `topBar.logoText`, `topBar.title`, declarative `topBar.menus` (with cascading submenus), `topBar.left`, and `topBar.right` slot content.
  *
@@ -221,7 +185,7 @@ export class TopBarDom {
       btn.setAttribute('aria-haspopup', 'true');
       btn.setAttribute('aria-expanded', String(isOpen));
       btn.className = `rd-topbar__menu-btn${isOpen ? ' active' : ''}`;
-      appendFormattedMenuLabel(btn, menu.label);
+      btn.textContent = menu.label;
 
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -311,7 +275,7 @@ export class TopBarDom {
       labelWrap.appendChild(iconSlot);
 
       const textSpan = document.createElement('span');
-      appendFormattedMenuLabel(textSpan, label);
+      textSpan.textContent = label;
       labelWrap.appendChild(textSpan);
       itemBtn.appendChild(labelWrap);
 

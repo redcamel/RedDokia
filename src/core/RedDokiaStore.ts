@@ -521,10 +521,6 @@ export class RedDokiaStore {
     return this.getActiveTopBarSchema(opts) !== null;
   }
 
-  public isStatusBarEnabled(opts: RedDokiaProps = this.#options): boolean {
-    return this.getActiveStatusBarSchema(opts) !== null;
-  }
-
   public getActiveEmptyContentsRenderer(
     opts: RedDokiaProps = this.#options
   ): unknown {

@@ -31,23 +31,21 @@ const TEST_SCHEMA: RedDokiaLayoutSchema = {
 };
 
 describe('& Phase-2 Features', () => {
-  it('replaces an existing preview tab in-place when opening another preview view', () => {
+  it('appends and activates a new view in the target contents group', () => {
     const root = compileLayoutSchema(TEST_SCHEMA);
-    const previewSet = new Set<string>(['preview-1.ts']);
 
     const res = openViewInContentsGroupInTree(
       root,
       'preview-2.ts',
       undefined,
-      'group-contents-1',
-      previewSet
+      'group-contents-1'
     );
 
-    expect(res.replacedViewId).toBe('preview-1.ts');
+    expect(res.activeGroupId).toBe('group-contents-1');
     const editorGroup = res.rootGrid.children[1];
     expect(editorGroup.type).toBe('group');
     if (editorGroup.type === 'group') {
-      expect(editorGroup.views).toEqual(['main.ts', 'preview-2.ts']);
+      expect(editorGroup.views).toEqual(['main.ts', 'preview-1.ts', 'preview-2.ts']);
       expect(editorGroup.activeViewId).toBe('preview-2.ts');
     }
   });

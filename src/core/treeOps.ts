@@ -1333,21 +1333,17 @@ export function activateOrToggleEdgeViewInTree(
  * @ko @param fallbackFactory - 정규화 시 사용할 선택적 폴백 루트 트리 팩토리.
  * @param preferredGroupId - Optional preferred destination group ID.
  * @ko @param preferredGroupId - 우선 배치할 대상 그룹 ID.
- * @param replacePreviewViewIds - Optional set of transient preview view IDs eligible for in-place replacement.
- * @ko @param replacePreviewViewIds - 제자리 교체 대상인 임시 프리뷰 뷰 ID 집합.
- * @returns Updated root grid, resolved active group ID, and any replaced preview view ID.
- * @ko @returns 갱신된 루트 그리드, 활성화된 그룹 ID 및 교체된 프리뷰 뷰 ID 결과 객체.
+ * @returns Updated root grid and resolved active group ID.
+ * @ko @returns 갱신된 루트 그리드 및 활성화된 그룹 ID 결과 객체.
  */
 export function openViewInContentsGroupInTree(
   root: RedDokiaSplitNode,
   viewId: string,
   fallbackFactory?: () => RedDokiaSplitNode,
-  preferredGroupId?: string,
-  replacePreviewViewIds?: ReadonlySet<string>
+  preferredGroupId?: string
 ): {
   rootGrid: RedDokiaSplitNode;
   activeGroupId: string | null;
-  replacedViewId?: string | null;
 } {
   const resolvedPreferredGroupId = preferredGroupId
     ? resolveGroupIdInTree(root, preferredGroupId)
@@ -1387,8 +1383,7 @@ export function openViewInContentsGroupInTree(
     if (existingParent) (existingParent as RedDokiaSplitNode).collapsed = false;
     return {
       rootGrid: clone,
-      activeGroupId: (existingGroup as RedDokiaGroupNode).id,
-      replacedViewId: null
+      activeGroupId: (existingGroup as RedDokiaGroupNode).id
     };
   }
 
@@ -1396,33 +1391,16 @@ export function openViewInContentsGroupInTree(
   if (destGroup) {
     const grp = destGroup as RedDokiaGroupNode;
     grp.collapsed = false;
-    let replacedViewId: string | null = null;
-
-    if (replacePreviewViewIds && replacePreviewViewIds.size > 0) {
-      for (let i = 0; i < grp.views.length; i++) {
-        const candidateId = grp.views[i];
-        if (replacePreviewViewIds.has(candidateId)) {
-          replacedViewId = candidateId;
-          grp.views[i] = viewId;
-          break;
-        }
-      }
-    }
-
-    if (!replacedViewId) {
-      grp.views.push(viewId);
-    }
-
+    grp.views.push(viewId);
     grp.activeViewId = viewId;
     if (preferredParent) (preferredParent as RedDokiaSplitNode).collapsed = false;
     return {
       rootGrid: (normalizeTree(clone, true, fallbackFactory) as RedDokiaSplitNode) || clone,
-      activeGroupId: grp.id,
-      replacedViewId
+      activeGroupId: grp.id
     };
   }
 
-  return { rootGrid: clone, activeGroupId: null, replacedViewId: null };
+  return { rootGrid: clone, activeGroupId: null };
 }
 
 /**

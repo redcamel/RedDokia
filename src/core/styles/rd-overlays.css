@@ -49,7 +49,6 @@
   box-shadow: var(--rd-shadow-popover);
   align-items: center;
   gap: 7px;
-  will-change: transform;
 }
 
 .rd-tab-insert-pin {

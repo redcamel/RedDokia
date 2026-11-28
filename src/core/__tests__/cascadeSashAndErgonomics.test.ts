@@ -111,12 +111,7 @@ describe('Phase 6 Ultra-Deep Ergonomics & Precision', () => {
       const firstSash = solved.sashes[0];
       expect(firstSash).toBeDefined();
 
-      const session = prepareSashAxisSession(
-        tree,
-        firstSash,
-        solved.nodeRects,
-        0
-      );
+      const session = prepareSashAxisSession(tree, firstSash, solved.nodeRects);
       expect(session).not.toBeNull();
 
       applySashAxisDelta(session!, 50);

@@ -205,7 +205,6 @@ describe('Phase 4 Roadmap Features', () => {
         root,
         sash,
         solved.nodeRects,
-        0,
         viewsMap
       );
       expect(session).not.toBeNull();

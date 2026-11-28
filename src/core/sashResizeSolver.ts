@@ -12,14 +12,13 @@ import {
 } from './treeOps';
 
 const MAX_CASCADE_CHILDREN = 32;
-const TOTAL_SLOTS = 2 * MAX_CASCADE_CHILDREN;
 
-// Static TypedArray scratch slots (2 axes x 32 children) for zero-allocation 120fps sash dragging
-const _sashActiveMask = new Uint8Array(TOTAL_SLOTS);
-const _sashInitialPx = new Float64Array(TOTAL_SLOTS);
-const _sashNextPx = new Float64Array(TOTAL_SLOTS);
-const _sashMinPx = new Float64Array(TOTAL_SLOTS);
-const _sashMaxPx = new Float64Array(TOTAL_SLOTS);
+// Static TypedArray scratch slots (32 children) for zero-allocation 120fps sash dragging
+const _sashActiveMask = new Uint8Array(MAX_CASCADE_CHILDREN);
+const _sashInitialPx = new Float64Array(MAX_CASCADE_CHILDREN);
+const _sashNextPx = new Float64Array(MAX_CASCADE_CHILDREN);
+const _sashMinPx = new Float64Array(MAX_CASCADE_CHILDREN);
+const _sashMaxPx = new Float64Array(MAX_CASCADE_CHILDREN);
 
 /**
  * Precomputed per-axis sash drag session state backed by static TypedArray scratch slots.
@@ -31,11 +30,6 @@ export interface PreparedSashAxisSession {
    * @ko 작업 트리 내에서 크기가 조정되는 대상 분할 노드.
    */
   targetSplit: RedDokiaSplitNode;
-  /**
-   * Base index offset into the module's static TypedArray scratch buffers (`0` or `32`).
-   * @ko 정적 TypedArray 스크래치 버퍼 내 기준 인덱스 오프셋 (`0` 또는 `32`).
-   */
-  slotOffset: number;
   /**
    * Clamped number of child nodes participating in cascading resize.
    * @ko 연쇄 리사이즈에 참여하는 자식 노드의 개수.
@@ -98,19 +92,12 @@ function findSplitById(node: RedDokiaLayoutNode, splitId: string): RedDokiaSplit
  * Captures initial pixel sizes and min/max constraints into static TypedArray slots at sash drag start.
  * @ko 새시 드래그 시작 시 초기 픽셀 크기와 최소/최대 제약 조건을 정적 TypedArray 슬롯에 기록합니다.
  *
- * @remarks
- * Supports dual-axis corner intersection drags without heap churn by partitioning scratch storage via `axisSlot` (`0` for horizontal, `1` for vertical).
- * @ko @remarks
- * `axisSlot`(`0` 수평, `1` 수직)으로 정적 스크래치 영역을 분리하여 교차점(Corner) 2축 동시 드래그 시에도 힙 할당 없이 동작합니다.
- *
  * @param workingTree - Cloned mutable root split tree for the active drag session.
  * @ko @param workingTree - 활성 드래그 세션 동안 변이할 복제된 루트 분할 트리.
  * @param sash - Geometry descriptor of the sash being dragged.
  * @ko @param sash - 드래그 대상 새시의 기하 메타데이터.
  * @param nodeRects - Current solved pixel rectangles keyed by node ID.
  * @ko @param nodeRects - 노드 ID를 키로 하는 현재 계산된 픽셀 사각형 맵.
- * @param axisSlot - Static scratch buffer partition index (`0` or `1`).
- * @ko @param axisSlot - 정적 스크래치 버퍼 파티션 인덱스 (`0` 또는 `1`).
  * @param viewsMap - Optional view specification map for active view min/max constraints.
  * @ko @param viewsMap - 활성 뷰의 최소/최대 제약 조건을 조회할 뷰 명세 맵.
  * @returns Prepared axis session handle, or `null` if the split or sash neighbors cannot be resolved.
@@ -120,7 +107,6 @@ export function prepareSashAxisSession(
   workingTree: RedDokiaSplitNode,
   sash: RedDokiaSashGeometry,
   nodeRects: Record<string, RedDokiaRect>,
-  axisSlot: 0 | 1 = 0,
   viewsMap?: Record<string, RedDokiaViewSchema>
 ): PreparedSashAxisSession | null {
   const { splitId, orientation: sashOrientation, beforeId, afterId } = sash;
@@ -128,7 +114,6 @@ export function prepareSashAxisSession(
   if (!targetSplit) return null;
 
   const isHoriz = sashOrientation === 'horizontal';
-  const slotOffset = axisSlot * MAX_CASCADE_CHILDREN;
   const { children, orientation: splitOrientation } = targetSplit;
   const childCount = Math.min(children.length, MAX_CASCADE_CHILDREN);
 
@@ -144,18 +129,17 @@ export function prepareSashAxisSession(
     else if (childId === afterId) afterIdx = i;
 
     const collapsed = isSubtreeCollapsed(c);
-    const idx = slotOffset + i;
-    _sashActiveMask[idx] = collapsed ? 0 : 1;
+    _sashActiveMask[i] = collapsed ? 0 : 1;
     const rect = nodeRects[childId];
     const px = (rect ? (isHoriz ? rect.width : rect.height) : 0) || childSize || 220;
-    _sashInitialPx[idx] = collapsed ? 0 : px;
-    _sashNextPx[idx] = _sashInitialPx[idx];
-    _sashMinPx[idx] = getEffectiveMinSize(
+    _sashInitialPx[i] = collapsed ? 0 : px;
+    _sashNextPx[i] = _sashInitialPx[i];
+    _sashMinPx[i] = getEffectiveMinSize(
       c,
       splitOrientation,
       viewsMap
     );
-    _sashMaxPx[idx] = getEffectiveMaxSize(
+    _sashMaxPx[i] = getEffectiveMaxSize(
       c,
       splitOrientation,
       viewsMap
@@ -175,12 +159,11 @@ export function prepareSashAxisSession(
   for (let i = 0; i < childCount; i++) {
     const c = children[i];
     const { cachedSize, size, constraints } = c;
-    const idx = slotOffset + i;
-    if (_sashActiveMask[idx] === 1) {
-      c.size = _sashInitialPx[idx];
+    if (_sashActiveMask[i] === 1) {
+      c.size = _sashInitialPx[i];
     } else if (!constraints?.fixed && scaleFactor > 1.2) {
-      const minPx = _sashMinPx[idx];
-      const maxPx = _sashMaxPx[idx];
+      const minPx = _sashMinPx[i];
+      const maxPx = _sashMaxPx[i];
       const rawCollapsed = cachedSize || size || 20;
       const scaledPx = Math.max(
         minPx,
@@ -195,10 +178,10 @@ export function prepareSashAxisSession(
 
   const beforeNode = children[beforeIdx];
   const afterNode = children[afterIdx];
-  const initialBeforePx = _sashInitialPx[slotOffset + beforeIdx];
-  const initialAfterPx = _sashInitialPx[slotOffset + afterIdx];
-  const minBefore = _sashMinPx[slotOffset + beforeIdx];
-  const minAfter = _sashMinPx[slotOffset + afterIdx];
+  const initialBeforePx = _sashInitialPx[beforeIdx];
+  const initialAfterPx = _sashInitialPx[afterIdx];
+  const minBefore = _sashMinPx[beforeIdx];
+  const minAfter = _sashMinPx[afterIdx];
 
   // Protect ContentsStage and ContentsRootGroup from magnetic snap-to-collapse
   const canSnapBefore = Boolean(
@@ -214,7 +197,6 @@ export function prepareSashAxisSession(
 
   return {
     targetSplit,
-    slotOffset,
     childCount,
     beforeIdx,
     afterIdx,
@@ -247,7 +229,6 @@ export function applySashAxisDelta(
 ): void {
   const {
     targetSplit,
-    slotOffset,
     childCount,
     beforeIdx,
     afterIdx,
@@ -261,9 +242,8 @@ export function applySashAxisDelta(
 
   const children = targetSplit.children;
   for (let i = 0; i < childCount; i++) {
-    const idx = slotOffset + i;
-    _sashNextPx[idx] = _sashInitialPx[idx];
-    if (_sashActiveMask[idx] === 1) {
+    _sashNextPx[i] = _sashInitialPx[i];
+    if (_sashActiveMask[i] === 1) {
       children[i].collapsed = false;
     }
   }
@@ -274,17 +254,15 @@ export function applySashAxisDelta(
 
   let totalShrinkRoomBefore = 0;
   for (let i = beforeIdx; i >= 0; i--) {
-    const idx = slotOffset + i;
-    if (_sashActiveMask[idx] === 0) continue;
-    const room = _sashInitialPx[idx] - _sashMinPx[idx];
+    if (_sashActiveMask[i] === 0) continue;
+    const room = _sashInitialPx[i] - _sashMinPx[i];
     if (room > 0) totalShrinkRoomBefore += room;
   }
 
   let totalShrinkRoomAfter = 0;
   for (let i = afterIdx; i < childCount; i++) {
-    const idx = slotOffset + i;
-    if (_sashActiveMask[idx] === 0) continue;
-    const room = _sashInitialPx[idx] - _sashMinPx[idx];
+    if (_sashActiveMask[i] === 0) continue;
+    const room = _sashInitialPx[i] - _sashMinPx[i];
     if (room > 0) totalShrinkRoomAfter += room;
   }
 
@@ -306,76 +284,68 @@ export function applySashAxisDelta(
     // Cascade shrink across downstream siblings, bounded by upstream grow capacity
     let maxGrowBefore = 0;
     for (let i = beforeIdx; i >= 0; i--) {
-      const idx = slotOffset + i;
-      if (_sashActiveMask[idx] === 0) continue;
-      const growRoom = _sashMaxPx[idx] - _sashInitialPx[idx];
+      if (_sashActiveMask[i] === 0) continue;
+      const growRoom = _sashMaxPx[i] - _sashInitialPx[i];
       if (growRoom > 0) maxGrowBefore += growRoom;
     }
     let remainingShrink = delta < maxGrowBefore ? delta : maxGrowBefore;
     let totalShrunk = 0;
 
     for (let i = afterIdx; i < childCount && remainingShrink > 0; i++) {
-      const idx = slotOffset + i;
-      if (_sashActiveMask[idx] === 0) continue;
-      const shrinkRoom = Math.max(0, _sashInitialPx[idx] - _sashMinPx[idx]);
+      if (_sashActiveMask[i] === 0) continue;
+      const shrinkRoom = Math.max(0, _sashInitialPx[i] - _sashMinPx[i]);
       const take = remainingShrink < shrinkRoom ? remainingShrink : shrinkRoom;
-      _sashNextPx[idx] = _sashInitialPx[idx] - take;
+      _sashNextPx[i] = _sashInitialPx[i] - take;
       remainingShrink -= take;
       totalShrunk += take;
     }
 
     let remainingGrow = totalShrunk;
     for (let i = beforeIdx; i >= 0 && remainingGrow > 0; i--) {
-      const idx = slotOffset + i;
-      if (_sashActiveMask[idx] === 0) continue;
-      const growRoom = Math.max(0, _sashMaxPx[idx] - _sashInitialPx[idx]);
+      if (_sashActiveMask[i] === 0) continue;
+      const growRoom = Math.max(0, _sashMaxPx[i] - _sashInitialPx[i]);
       const give = remainingGrow < growRoom ? remainingGrow : growRoom;
-      _sashNextPx[idx] = _sashInitialPx[idx] + give;
+      _sashNextPx[i] = _sashInitialPx[i] + give;
       remainingGrow -= give;
     }
 
     for (let i = 0; i < childCount; i++) {
-      const idx = slotOffset + i;
-      if (_sashActiveMask[idx] === 1) {
-        children[i].size = _sashNextPx[idx];
+      if (_sashActiveMask[i] === 1) {
+        children[i].size = _sashNextPx[i];
       }
     }
   } else if (delta < 0) {
     const absDelta = -delta;
     let maxGrowAfter = 0;
     for (let i = afterIdx; i < childCount; i++) {
-      const idx = slotOffset + i;
-      if (_sashActiveMask[idx] === 0) continue;
-      const growRoom = _sashMaxPx[idx] - _sashInitialPx[idx];
+      if (_sashActiveMask[i] === 0) continue;
+      const growRoom = _sashMaxPx[i] - _sashInitialPx[i];
       if (growRoom > 0) maxGrowAfter += growRoom;
     }
     let remainingShrink = absDelta < maxGrowAfter ? absDelta : maxGrowAfter;
     let totalShrunk = 0;
 
     for (let i = beforeIdx; i >= 0 && remainingShrink > 0; i--) {
-      const idx = slotOffset + i;
-      if (_sashActiveMask[idx] === 0) continue;
-      const shrinkRoom = Math.max(0, _sashInitialPx[idx] - _sashMinPx[idx]);
+      if (_sashActiveMask[i] === 0) continue;
+      const shrinkRoom = Math.max(0, _sashInitialPx[i] - _sashMinPx[i]);
       const take = remainingShrink < shrinkRoom ? remainingShrink : shrinkRoom;
-      _sashNextPx[idx] = _sashInitialPx[idx] - take;
+      _sashNextPx[i] = _sashInitialPx[i] - take;
       remainingShrink -= take;
       totalShrunk += take;
     }
 
     let remainingGrow = totalShrunk;
     for (let i = afterIdx; i < childCount && remainingGrow > 0; i++) {
-      const idx = slotOffset + i;
-      if (_sashActiveMask[idx] === 0) continue;
-      const growRoom = Math.max(0, _sashMaxPx[idx] - _sashInitialPx[idx]);
+      if (_sashActiveMask[i] === 0) continue;
+      const growRoom = Math.max(0, _sashMaxPx[i] - _sashInitialPx[i]);
       const give = remainingGrow < growRoom ? remainingGrow : growRoom;
-      _sashNextPx[idx] = _sashInitialPx[idx] + give;
+      _sashNextPx[i] = _sashInitialPx[i] + give;
       remainingGrow -= give;
     }
 
     for (let i = 0; i < childCount; i++) {
-      const idx = slotOffset + i;
-      if (_sashActiveMask[idx] === 1) {
-        children[i].size = _sashNextPx[idx];
+      if (_sashActiveMask[i] === 1) {
+        children[i].size = _sashNextPx[i];
       }
     }
   }

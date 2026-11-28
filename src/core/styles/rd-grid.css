@@ -384,7 +384,6 @@ body[data-reddokia-dragging='true'] canvas {
   min-width: 0;
   flex: 1 1 0%;
   scrollbar-width: none !important;
-  -ms-overflow-style: none !important;
 }
 
 .rd-tab-list::-webkit-scrollbar {
