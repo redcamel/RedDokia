@@ -107,6 +107,7 @@ export class FloatingWindowManager {
       document.body.removeAttribute('data-reddokia-dragging');
       window.removeEventListener('pointermove', this.#boundOnDragMove);
       window.removeEventListener('pointerup', this.#boundOnDragUp);
+      window.removeEventListener('pointercancel', this.#boundOnDragUp);
       this.#store.setLayoutState((prev) => ({ ...prev }));
     };
 
@@ -194,6 +195,7 @@ export class FloatingWindowManager {
       document.body.removeAttribute('data-reddokia-dragging');
       window.removeEventListener('pointermove', this.#boundOnResizeMove);
       window.removeEventListener('pointerup', this.#boundOnResizeUp);
+      window.removeEventListener('pointercancel', this.#boundOnResizeUp);
       this.#store.setLayoutState((prev) => ({ ...prev }));
     };
   }
@@ -248,6 +250,7 @@ export class FloatingWindowManager {
 
     window.addEventListener('pointermove', this.#boundOnDragMove);
     window.addEventListener('pointerup', this.#boundOnDragUp);
+    window.addEventListener('pointercancel', this.#boundOnDragUp);
   }
 
   public handleFloatingResizePointerDown(
@@ -287,6 +290,7 @@ export class FloatingWindowManager {
 
     window.addEventListener('pointermove', this.#boundOnResizeMove);
     window.addEventListener('pointerup', this.#boundOnResizeUp);
+    window.addEventListener('pointercancel', this.#boundOnResizeUp);
   }
 
   public destroy(): void {
@@ -300,8 +304,10 @@ export class FloatingWindowManager {
     if (typeof window !== 'undefined') {
       window.removeEventListener('pointermove', this.#boundOnDragMove);
       window.removeEventListener('pointerup', this.#boundOnDragUp);
+      window.removeEventListener('pointercancel', this.#boundOnDragUp);
       window.removeEventListener('pointermove', this.#boundOnResizeMove);
       window.removeEventListener('pointerup', this.#boundOnResizeUp);
+      window.removeEventListener('pointercancel', this.#boundOnResizeUp);
     }
     if (wasActive && typeof document !== 'undefined') {
       document.body.style.cursor = '';

@@ -8,7 +8,7 @@
 
 ### 방법 A · 정적 CSS 번들링 (`injectStyles: false`) — 가장 권장
 
-```ts
+```tsx
 import 'reddokia/style.css';
 import { RedDokia } from 'reddokia/react';
 

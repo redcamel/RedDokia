@@ -1,12 +1,13 @@
-# Shell, Theming & i18n
+# Workbench Shell & Context Menus
 
-> Live Examples: <a href="../../../examples/#edgebar-sidebars" target="_self">STEP 07 · EdgeBar</a> · <a href="../../../examples/#shell-bars" target="_self">STEP 08 · TopBar &amp; StatusBar</a> · <a href="../../../examples/#floating-and-state-keepalive" target="_self">STEP 09 · Floating &amp; Pop-out</a> · <a href="../../../examples/#group-header-actions" target="_self">STEP 10 · Group Header Actions</a> · <a href="../../../examples/#tab-context-menus" target="_self">STEP 11 · Tab Context Menus</a> · <a href="../../../examples/#themes-and-tokens" target="_self">STEP 14 · Themes &amp; Tokens</a> · <a href="../../../examples/#i18n-and-locale" target="_self">STEP 15 · i18n &amp; Locale</a>
+> Live Examples: <a href="../../../examples/#edgebar-sidebars" target="_self">STEP 07 · EdgeBar</a> · <a href="../../../examples/#shell-bars" target="_self">STEP 08 · TopBar &amp; StatusBar</a> · <a href="../../../examples/#group-header-actions" target="_self">STEP 10 · Group Header Actions</a> · <a href="../../../examples/#tab-context-menus" target="_self">STEP 11 · Tab Context Menus</a>
 
 ---
 
 ## 1. 6-Slot `EdgeBar`, `TopBar`, and `StatusBar`
 
-- **6-Slot `EdgeBar`**: Enable JetBrains/VS Code-style outer tool rails (`left-top`, `left-bottom`, `right-top`, `right-bottom`, `bottom-left`, `bottom-right`) with `edgeBar: true`. Click icons to expand/collapse drawers or drag icons directly across slots and into the grid.
+- **6-Slot `EdgeBar`**: Pin collapsible tool panels to IDE-style outer rails (`leftTopEdgeBar`, `leftBottomEdgeBar`, `rightTopEdgeBar`, `rightBottomEdgeBar`, `bottomLeftEdgeBar`, `bottomRightEdgeBar`). Click icons to fold/unfold drawers or drag them directly across slots and into the grid.
+- **EdgeBar Icon Right-Click Menu**: Right-click any rail icon to **Hide**, **Move to ›** any of the 6 slots (`controller.moveViewToEdgeSlot()`), **Float / Pop-out**, or toggle **Show Tool Window Names** (`controller.setEdgeBarLabelsVisible()`, persisted in layout snapshots).
 - **`TopBar` & `StatusBar`**: Declarative `menus`, `logoText`, `title`, and custom `left` / `right` slots built right in.
 
 ---
@@ -79,10 +80,6 @@ const views = [
 
 ---
 
-## 4. Theming (`theme` · `themeTokens` · `themes`) & i18n (`locale` · `localeStrings`)
+## 4. Next: Theming & i18n
 
-- **Built-in & Custom Themes**: Switch `'dark'`, `'light'`, or any custom theme registered in `themes` live via `controller.setTheme('ocean')`.
-- **Token Cascade (`base` → `themeTokens` → `themes[id]`)**:
-  - `themeTokens`: shared brand defaults applied across all themes (e.g. `{ islandRadius: '10px' }`).
-  - `themes`: named custom theme presets with `base?: 'dark' | 'light'` palette inheritance (also supports per-theme overrides for `'dark'` and `'light'`). Theme-specific tokens override shared `themeTokens`.
-- **Localization**: Built-in `'en'`, `'ko'`, and `'ja'` dictionaries (`controller.setLocale('ja')`), plus flat or per-locale `localeStrings` (`{ ko: {...}, en: {...}, ja: {...} }`) overrides.
+For custom `themes` (`base: 'dark' | 'light'` inheritance), `themeTokens` cascade, and `en` / `ko` / `ja` localization, see [Theming, Design Tokens & i18n](/en/guide/theming-and-i18n).

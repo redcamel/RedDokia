@@ -20,9 +20,9 @@ Update live tab metadata anytime with `controller.updateView(viewId, patch)`:
 Intercept closing unsaved (`dirty: true`) tabs with a Promise-returning confirmation modal:
 
 ```ts
-onBeforeCloseView: async (viewId, spec) => {
-  if (!spec?.dirty) return true;
-  return await openConfirmModal(`Discard unsaved changes in "${spec.title}"?`);
+onBeforeCloseView: async (viewId, viewSchema) => {
+  if (!viewSchema?.dirty) return true;
+  return await openConfirmModal(`Discard unsaved changes in "${viewSchema.title}"?`);
 }
 ```
 

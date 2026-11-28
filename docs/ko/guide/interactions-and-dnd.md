@@ -20,9 +20,9 @@
 미저장 문서(`dirty: true`)를 닫을 때 Promise 기반 커스텀 모달로 닫기를 가로채고 승인/취소할 수 있습니다.
 
 ```ts
-onBeforeCloseView: async (viewId, spec) => {
-  if (!spec?.dirty) return true;
-  return await openConfirmModal(`"${spec.title}"의 변경 사항을 버릴까요?`);
+onBeforeCloseView: async (viewId, viewSchema) => {
+  if (!viewSchema?.dirty) return true;
+  return await openConfirmModal(`"${viewSchema.title}"의 변경 사항을 버릴까요?`);
 }
 ```
 
@@ -49,11 +49,11 @@ chip.addEventListener('pointerdown', (e) => {
 
 Windows 탐색기 · macOS Finder에서 로컬 파일을 끌어오거나 HTML5 `draggable="true"` 요소를 그리드에 드롭할 때, RedDokia가 5방향 도킹 프리뷰를 표시하고 드롭된 위치에 뷰를 자동 도킹합니다.
 
-```ts
+```tsx
 <RedDokia
   views={views}
   layout={layout}
-  onExternalNativeDrop={({ files, targetGroupId, zone }) =>
+  onExternalNativeDrop={({ files }) =>
     files.map((file, idx) => ({
       viewId: `file-${Date.now()}-${idx}`,
       templateId: 'editor-template',

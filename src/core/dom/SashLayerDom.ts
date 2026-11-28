@@ -30,13 +30,20 @@ export class SashLayerDom {
     this.#sashManager = sashManager;
   }
 
+  #activeHighlightCleanup: (() => void) | null = null;
+
   #bindDragHighlight(el: HTMLElement): void {
+    this.#activeHighlightCleanup?.();
     el.setAttribute('data-dragging', 'true');
     const clear = () => {
       el.removeAttribute('data-dragging');
       window.removeEventListener('pointerup', clear);
       window.removeEventListener('pointercancel', clear);
+      if (this.#activeHighlightCleanup === clear) {
+        this.#activeHighlightCleanup = null;
+      }
     };
+    this.#activeHighlightCleanup = clear;
     window.addEventListener('pointerup', clear);
     window.addEventListener('pointercancel', clear);
   }
@@ -123,6 +130,7 @@ export class SashLayerDom {
   }
 
   public destroy(): void {
+    this.#activeHighlightCleanup?.();
     for (const el of this.#sashElements.values()) {
       el.remove();
     }

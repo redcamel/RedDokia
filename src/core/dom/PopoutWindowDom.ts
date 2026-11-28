@@ -151,8 +151,12 @@ export class PopoutWindowDom {
       doc.body.style.margin = '0';
       doc.body.style.padding = '0';
       doc.body.style.overflow = 'hidden';
-      doc.body.style.background = theme.shellBg || '#090b10';
-      doc.body.style.color = theme.textMain || '#e2e8f0';
+      const isLightBase =
+        (theme.base ?? (theme.id === 'light' ? 'light' : 'dark')) === 'light';
+      doc.body.style.background =
+        theme.shellBg || (isLightBase ? '#ebecf0' : '#090b10');
+      doc.body.style.color =
+        theme.textMain || (isLightBase ? '#1e1f22' : '#e2e8f0');
       doc.body.style.fontFamily =
         theme.fontSans || 'Inter, system-ui, sans-serif';
 
@@ -195,6 +199,8 @@ export class PopoutWindowDom {
           childList: true,
           subtree: true,
           characterData: true,
+          attributes: true,
+          attributeFilter: ['href', 'rel'],
         });
       }
 

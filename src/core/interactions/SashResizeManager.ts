@@ -86,6 +86,7 @@ export class SashResizeManager {
       document.body.removeAttribute('data-reddokia-dragging');
       window.removeEventListener('pointermove', this.#boundOnMove);
       window.removeEventListener('pointerup', this.#boundOnUp);
+      window.removeEventListener('pointercancel', this.#boundOnUp);
       if (finalTree && didMove) {
         this.#store.setLayoutState((prev) => ({
           ...prev,
@@ -132,6 +133,7 @@ export class SashResizeManager {
 
     window.addEventListener('pointermove', this.#boundOnMove);
     window.addEventListener('pointerup', this.#boundOnUp);
+    window.addEventListener('pointercancel', this.#boundOnUp);
   }
 
   public handleSashDoubleClick(sash: RedDokiaSashGeometry): void {
@@ -143,7 +145,8 @@ export class SashResizeManager {
   }
 
   public destroy(): void {
-    const wasActive = Boolean(this.#session);
+    const wasActive = this.#active || Boolean(this.#session);
+    this.#active = false;
     this.#session = null;
     this.#workingTree = null;
     this.#didMove = false;
@@ -154,6 +157,7 @@ export class SashResizeManager {
     if (typeof window !== 'undefined') {
       window.removeEventListener('pointermove', this.#boundOnMove);
       window.removeEventListener('pointerup', this.#boundOnUp);
+      window.removeEventListener('pointercancel', this.#boundOnUp);
     }
     if (wasActive && typeof document !== 'undefined') {
       document.body.style.cursor = '';

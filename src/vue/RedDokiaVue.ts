@@ -290,6 +290,7 @@ function createRedDokiaVueComponent(
           props.style,
           props.groupActions,
           props.tabContextMenu,
+          props.onBeforeCloseView,
           props.popoutFavicon,
           props.onExternalNativeDrop,
         ],

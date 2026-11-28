@@ -13,7 +13,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
     // [KO] URL 아이콘이 적용된 닫기 불가 탭: 플로팅·팝아웃 시에도 닫기(×) 버튼이 숨겨집니다.
     id: 'non-closable-tab',
     title: 'Non-Closable Tab',
-    icon: '/favicon.svg',
+    icon: '../favicon.svg',
     closable: false,
     eagerMount: true,
     component: NonClosableTabPanel,

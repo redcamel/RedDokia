@@ -63,6 +63,7 @@ import type {
 import {
   normalizeFloatingZOrders,
   reconcilePopoutWindowsWithLayout,
+  removeViewFromFloatingGroups,
   removeViewFromPopoutWindows,
 } from './interactions/floatingUtils';
 
@@ -685,12 +686,21 @@ export class RedDokiaStore {
     }
 
     if (
+      nextOptions.locale !== undefined &&
+      nextOptions.locale !== prev.locale
+    ) {
+      this.#localeOverride = null;
+      shouldNotify = true;
+    }
+
+    if (
       nextOptions.views !== prev.views ||
       nextOptions.layout !== prev.layout ||
       nextOptions.themeTokens !== prev.themeTokens ||
       nextOptions.themes !== prev.themes ||
       nextOptions.locale !== prev.locale ||
       nextOptions.groupActions !== prev.groupActions ||
+      nextOptions.tabContextMenu !== prev.tabContextMenu ||
       nextOptions.localeStrings !== prev.localeStrings ||
       nextOptions.popoutFavicon !== prev.popoutFavicon ||
       nextOptions.className !== prev.className ||
@@ -2138,10 +2148,16 @@ export class RedDokiaStore {
         nextTree = setGroupCollapsedInTree(nextTree, sourceGroup.id, true);
       }
 
+      const nextFloatingGroups = removeViewFromFloatingGroups(
+        prev.floatingGroups,
+        viewId
+      );
+
       return {
         ...prev,
         activeGroupId: docked.activeGroupId || prev.activeGroupId,
         rootGrid: nextTree,
+        floatingGroups: nextFloatingGroups,
       };
     });
   }

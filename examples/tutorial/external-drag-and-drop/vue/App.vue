@@ -36,7 +36,7 @@ const nextWidgetIndex = ref(2);
             dockRef?.startExternalDrag(e, {
               viewId: `widget-drag-${widgetIndex}`,
               templateId: 'dropped-widget',
-              title: `Dragged Widget #${widgetIndex}`,
+              title: `Chart Widget #${widgetIndex}`,
               params: {
                 source: 'startExternalDrag',
                 kind: 'Chart',

@@ -820,7 +820,6 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       'canvas',
       'hidpi',
       'visibility',
-      'isactive',
       'webgl',
       'chart',
       '리사이즈',

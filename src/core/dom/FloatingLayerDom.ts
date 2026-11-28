@@ -491,7 +491,7 @@ export class FloatingLayerDom {
       )
     );
 
-    // 2. Close floating window (only when at least one tab is closable & unpinned)
+    // 3. Close floating window (only when at least one tab is closable & unpinned)
     if (hasClosableTab) {
       actionsEl.appendChild(
         createGroupActionButton(

@@ -1,12 +1,13 @@
-# 워크벤치 쉘 · 테마 · 다국어
+# 워크벤치 쉘 & 컨텍스트 메뉴
 
-> 라이브 예제: <a href="../../../examples/#edgebar-sidebars" target="_self">STEP 07 · EdgeBar</a> · <a href="../../../examples/#shell-bars" target="_self">STEP 08 · TopBar &amp; StatusBar</a> · <a href="../../../examples/#floating-and-state-keepalive" target="_self">STEP 09 · 플로팅 &amp; 팝아웃</a> · <a href="../../../examples/#group-header-actions" target="_self">STEP 10 · 그룹 헤더 액션</a> · <a href="../../../examples/#tab-context-menus" target="_self">STEP 11 · 탭 컨텍스트 메뉴</a> · <a href="../../../examples/#themes-and-tokens" target="_self">STEP 14 · 테마 &amp; 디자인 토큰</a> · <a href="../../../examples/#i18n-and-locale" target="_self">STEP 15 · 다국어 &amp; 로케일</a>
+> 라이브 예제: <a href="../../../examples/#edgebar-sidebars" target="_self">STEP 07 · EdgeBar</a> · <a href="../../../examples/#shell-bars" target="_self">STEP 08 · TopBar &amp; StatusBar</a> · <a href="../../../examples/#group-header-actions" target="_self">STEP 10 · 그룹 헤더 액션</a> · <a href="../../../examples/#tab-context-menus" target="_self">STEP 11 · 탭 컨텍스트 메뉴</a>
 
 ---
 
 ## 1. 6-슬롯 `EdgeBar` · `TopBar` · `StatusBar`
 
-- **6-슬롯 `EdgeBar`**: 좌/우 외곽 레일(`left-top`, `left-bottom`, `right-top`, `right-bottom`, `bottom-left`, `bottom-right`)을 `edgeBar: true` 옵션만으로 활성화합니다. 아이콘 클릭으로 패널을 접고 펼칠 수 있으며, 아이콘을 드래그해 다른 슬롯이나 그리드로 직접 도킹할 수 있습니다.
+- **6-슬롯 `EdgeBar`**: IDE 스타일 외곽 레일(`leftTopEdgeBar`, `leftBottomEdgeBar`, `rightTopEdgeBar`, `rightBottomEdgeBar`, `bottomLeftEdgeBar`, `bottomRightEdgeBar`)에 접이식 도구 패널을 배치합니다. 아이콘 클릭으로 패널을 접고 펼치거나 드래그해 다른 슬롯·그리드로 이동할 수 있습니다.
+- **EdgeBar 아이콘 우클릭 메뉴**: 레일 아이콘을 우클릭해 **숨기기**, **다음으로 이동 › (6슬롯 서브메뉴, `controller.moveViewToEdgeSlot()`)**, **플로팅/팝아웃**, **도구 창 이름 표시(`controller.setEdgeBarLabelsVisible()`, 스냅샷 자동 저장)**를 실행할 수 있습니다.
 - **`TopBar` & `StatusBar`**: 선언형 `menus`, `logoText`, `title`과 좌/우 커스텀 슬롯(`left`, `right`)을 내장합니다.
 
 ---
@@ -79,10 +80,6 @@ const views = [
 
 ---
 
-## 4. 테마(`theme` · `themeTokens` · `themes`) & 다국어(`locale` · `localeStrings`)
+## 4. 다음 단계: 테마 & 다국어
 
-- **내장 & 커스텀 테마**: `'dark'` / `'light'`뿐 아니라 `themes`에 등록한 커스텀 테마도 `controller.setTheme('ocean')`으로 즉시 전환합니다.
-- **토큰 우선순위 (`base` → `themeTokens` → `themes[id]`)**:
-  - `themeTokens`: 모든 테마에 공통으로 깔리는 기본 브랜드 토큰 (예: `{ islandRadius: '10px' }`).
-  - `themes`: `base?: 'dark' | 'light'` 팔레트를 상속하는 커스텀 테마 레지스트리(내장 `'dark'`·`'light'` 개별 오버라이드 포함). 특정 테마 전용 설정이 공통 `themeTokens`보다 우선합니다.
-- **다국어**: `'en'` / `'ko'` / `'ja'` 내장 지원 (`controller.setLocale('ja')`) 및 단일 객체 또는 언어별 맵(`{ ko, en, ja }`) `localeStrings` 오버라이드 지원.
+커스텀 `themes`(`base: 'dark' | 'light'` 상속), `themeTokens` 우선순위, 그리고 `en` / `ko` / `ja` 다국어 설정은 [테마 · 디자인 토큰 & 다국어](/ko/guide/theming-and-i18n) 가이드를 참고하세요.

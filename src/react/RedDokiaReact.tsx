@@ -360,7 +360,7 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         }
       }
 
-      // 6. Custom Empty Contents (`emptyContents` in `layout`)
+      // 4. Custom Empty Contents (`emptyContents` in `layout`)
       const emptyContentsRender =
         engine.getActiveEmptyContentsRenderer();
       if (isReactSlotCallback(emptyContentsRender)) {
@@ -380,7 +380,7 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         }
       }
 
-      // 6b. Custom Group Header Actions (`groupActions` global or `viewSchema.groupActions` per-view)
+      // 5. Custom Group Header Actions (`groupActions` global or `viewSchema.groupActions` per-view)
       for (const [
         groupId,
         { hostEl, props: actionProps, renderer },
@@ -397,7 +397,7 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         }
       }
 
-      // 7. Custom Framework Icons (`customIconBridge`)
+      // 6. Custom Framework Icons (`customIconBridge`)
       for (const [
         id,
         { iconValue, className, hostEl },

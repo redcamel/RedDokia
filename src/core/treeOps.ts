@@ -908,19 +908,6 @@ export function createFallbackContentsTree(): RedDokiaSplitNode {
   };
 }
 
-/**
- * Normalizes a layout tree by pruning empty disposable groups, flattening collinear nested splits, and preserving the contents stage.
- * @ko 빈 임시 그룹을 제거하고 동일 축 중첩 분할을 평탄화하며 보호된 본문(contents) 스테이지 불변식을 유지하도록 트리를 정규화합니다.
- *
- * @param node - Candidate layout node to normalize.
- * @ko @param node - 정규화할 대상 레이아웃 노드.
- * @param isRoot - Whether `node` is the top-level root split.
- * @ko @param isRoot - `node`가 최상위 루트 분할 노드인지 여부.
- * @param fallbackFactory - Factory invoked when all root children are pruned.
- * @ko @param fallbackFactory - 루트의 모든 자식이 제거되었을 때 호출할 폴백 트리 생성 함수.
- * @returns Normalized layout node, or `null` when a non-root branch is pruned.
- * @ko @returns 정규화된 레이아웃 노드, 또는 비루트 브랜치가 제거된 경우 `null`.
- */
 function hasNonEdgeViewsInTree(
   node: RedDokiaLayoutNode,
   excludeGroupId?: string,
@@ -1024,6 +1011,19 @@ function deduplicateContentsRootGroups(node: RedDokiaLayoutNode): void {
   }
 }
 
+/**
+ * Normalizes a layout tree by pruning empty disposable groups, flattening collinear nested splits, and preserving the contents stage.
+ * @ko 빈 임시 그룹을 제거하고 동일 축 중첩 분할을 평탄화하며 보호된 본문(contents) 스테이지 불변식을 유지하도록 트리를 정규화합니다.
+ *
+ * @param node - Candidate layout node to normalize.
+ * @ko @param node - 정규화할 대상 레이아웃 노드.
+ * @param isRoot - Whether `node` is the top-level root split.
+ * @ko @param isRoot - `node`가 최상위 루트 분할 노드인지 여부.
+ * @param fallbackFactory - Factory invoked when all root children are pruned.
+ * @ko @param fallbackFactory - 루트의 모든 자식이 제거되었을 때 호출할 폴백 트리 생성 함수.
+ * @returns Normalized layout node, or `null` when a non-root branch is pruned.
+ * @ko @returns 정규화된 레이아웃 노드, 또는 비루트 브랜치가 제거된 경우 `null`.
+ */
 export function normalizeTree(
   node: RedDokiaLayoutNode | null | undefined,
   isRoot = true,
@@ -1748,25 +1748,6 @@ export function closeAllViewsInGroupInTree(
   );
 }
 
-/**
- * Docks a view into `targetGroupId` either as a center tab or by splitting the target group along `zone`.
- * @ko 뷰를 대상 그룹(`targetGroupId`)의 중앙 탭으로 병합하거나 지정된 `zone` 방향으로 그룹을 분할하여 도킹합니다.
- *
- * @param root - Current root split node.
- * @ko @param root - 현재 루트 분할 노드.
- * @param viewId - View identifier being docked.
- * @ko @param viewId - 도킹할 뷰 ID.
- * @param targetGroupId - Destination group identifier.
- * @ko @param targetGroupId - 도킹 대상 그룹 ID.
- * @param zone - Drop zone relative to `targetGroupId` (`center`, `left`, `right`, `top`, `bottom`).
- * @ko @param zone - 대상 그룹 기준 드롭 영역 (`center`, `left`, `right`, `top`, `bottom`).
- * @param defaultRole - Role assigned when creating a new split group.
- * @ko @param defaultRole - 분할로 새 그룹 생성 시 부여할 기본 역할.
- * @param fallbackFactory - Optional fallback root tree factory.
- * @ko @param fallbackFactory - 선택적 폴백 루트 트리 팩토리.
- * @returns Normalized root grid and the resulting active group ID.
- * @ko @returns 정규화된 루트 그리드와 도킹 결과 활성 그룹 ID.
- */
 function removeViewFromTreeInPlace(node: RedDokiaLayoutNode, viewId: string): void {
   if (node.type === 'group') {
     const idx = node.views.indexOf(viewId);
@@ -1880,6 +1861,25 @@ function insertRootEdgeGroupInTree(
   };
 }
 
+/**
+ * Docks a view into `targetGroupId` either as a center tab or by splitting the target group along `zone`.
+ * @ko 뷰를 대상 그룹(`targetGroupId`)의 중앙 탭으로 병합하거나 지정된 `zone` 방향으로 그룹을 분할하여 도킹합니다.
+ *
+ * @param root - Current root split node.
+ * @ko @param root - 현재 루트 분할 노드.
+ * @param viewId - View identifier being docked.
+ * @ko @param viewId - 도킹할 뷰 ID.
+ * @param targetGroupId - Destination group identifier.
+ * @ko @param targetGroupId - 도킹 대상 그룹 ID.
+ * @param zone - Drop zone relative to `targetGroupId` (`center`, `left`, `right`, `top`, `bottom`).
+ * @ko @param zone - 대상 그룹 기준 드롭 영역 (`center`, `left`, `right`, `top`, `bottom`).
+ * @param defaultRole - Role assigned when creating a new split group.
+ * @ko @param defaultRole - 분할로 새 그룹 생성 시 부여할 기본 역할.
+ * @param fallbackFactory - Optional fallback root tree factory.
+ * @ko @param fallbackFactory - 선택적 폴백 루트 트리 팩토리.
+ * @returns Normalized root grid and the resulting active group ID.
+ * @ko @returns 정규화된 루트 그리드와 도킹 결과 활성 그룹 ID.
+ */
 export function dockViewToTargetInTree(
   root: RedDokiaSplitNode,
   viewId: string,

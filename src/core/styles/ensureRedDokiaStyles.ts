@@ -31,18 +31,8 @@ function hasExternalRedDokiaStylesheet(doc: Document): boolean {
 }
 
 /**
- * Injects RedDokia's core scoped `.rd-*` stylesheet into `document.head` once per document.
- * @ko 문서당 1회 `document.head` 최상단에 RedDokia 코어 `.rd-*` 스타일시트를 자동 주입합니다.
- *
- * @remarks
- * Safe to call in SSR environments (no-op when `document` is undefined) and prepends to `head` so host overrides win naturally. Can be disabled globally by setting `globalThis.__REDDOKIA_DISABLE_STYLE_INJECTION__ = true`.
- * @ko @remarks
- * SSR 환경에서 안전하게 무시되며, 호스트 앱의 커스텀 CSS 오버라이드가 우선 적용되도록 `head` 최상단에 삽입합니다. `globalThis.__REDDOKIA_DISABLE_STYLE_INJECTION__ = true` 설정으로 자동 주입을 비활성화할 수 있습니다.
- *
- * @param targetDoc - Optional target `Document` (e.g. pop-out window). Defaults to global `document`.
- * @ko @param targetDoc - 스타일을 주입할 대상 `Document` (예: 팝아웃 윈도우). 기본값은 전역 `document`.
- * @returns The injected or existing `<style>` element, or `null` when skipped or in SSR.
- * @ko @returns 주입되었거나 이미 존재하는 `<style>` 엘리먼트 (생략되었거나 SSR 환경인 경우 `null`).
+ * Configuration options for {@link ensureRedDokiaStyles} supporting Strict CSP nonces and opt-out static CSS bundling.
+ * @ko {@link ensureRedDokiaStyles}의 Strict CSP `nonce` 주입 및 정적 CSS 수동 로드를 위한 옵션 인터페이스입니다.
  */
 export interface EnsureRedDokiaStylesOptions {
   /**
@@ -57,6 +47,22 @@ export interface EnsureRedDokiaStylesOptions {
   disabled?: boolean;
 }
 
+/**
+ * Injects RedDokia's core scoped `.rd-*` stylesheet into `document.head` once per document.
+ * @ko 문서당 1회 `document.head` 최상단에 RedDokia 코어 `.rd-*` 스타일시트를 자동 주입합니다.
+ *
+ * @remarks
+ * Safe to call in SSR environments (no-op when `document` is undefined) and prepends to `head` so host overrides win naturally. Can be disabled globally by setting `globalThis.__REDDOKIA_DISABLE_STYLE_INJECTION__ = true`.
+ * @ko @remarks
+ * SSR 환경에서 안전하게 무시되며, 호스트 앱의 커스텀 CSS 오버라이드가 우선 적용되도록 `head` 최상단에 삽입합니다. `globalThis.__REDDOKIA_DISABLE_STYLE_INJECTION__ = true` 설정으로 자동 주입을 비활성화할 수 있습니다.
+ *
+ * @param targetDoc - Optional target `Document` (e.g. pop-out window). Defaults to global `document`.
+ * @ko @param targetDoc - 스타일을 주입할 대상 `Document` (예: 팝아웃 윈도우). 기본값은 전역 `document`.
+ * @param options - Optional CSP `nonce` and injection disable flags.
+ * @ko @param options - 선택적 CSP `nonce` 및 자동 주입 비활성화 옵션.
+ * @returns The injected or existing `<style>` element, or `null` when skipped or in SSR.
+ * @ko @returns 주입되었거나 이미 존재하는 `<style>` 엘리먼트 (생략되었거나 SSR 환경인 경우 `null`).
+ */
 export function ensureRedDokiaStyles(
   targetDoc?: Document,
   options?: EnsureRedDokiaStylesOptions

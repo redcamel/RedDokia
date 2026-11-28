@@ -1103,15 +1103,6 @@ export function isValidViewIconValue(value: unknown): boolean {
   return false;
 }
 
-/**
- * Creates a `<svg>` or `<img>` DOM element from a built-in `RedDokiaIcons` name, an SVG/image URL path (`'/path/to/icon.svg'`), or raw inline `<svg>...</svg>` markup.
- *
- * @param name - Built-in icon key in `REDDOKIA_SVG_ICONS`, file URL/path, or inline `<svg>` string
- * @param className - Optional CSS class name for the element
- * @param doc - Optional owner Document (defaults to global `document`, or pop-out window document)
- * @returns Constructed `SVGSVGElement` / `HTMLImageElement`, or `null` if not renderable
- * @ko 내장 `RedDokiaIcons` 이름, SVG/이미지 파일 경로(`'/path/to/icon.svg'`), 또는 인라인 `<svg>...</svg>` 문자열로부터 표준 DOM 엘리먼트를 생성하여 반환합니다.
- */
 const _svgTemplateCache = new WeakMap<Document, Map<string, SVGSVGElement>>();
 
 function getDocSvgCache(doc: Document): Map<string, SVGSVGElement> {
@@ -1123,6 +1114,19 @@ function getDocSvgCache(doc: Document): Map<string, SVGSVGElement> {
   return cache;
 }
 
+/**
+ * Creates an `<svg>` or `<img>` DOM element from a built-in `RedDokiaIcons` name, an SVG/image URL path (`'/path/to/icon.svg'`), or raw inline `<svg>...</svg>` markup.
+ * @ko 내장 `RedDokiaIcons` 이름, SVG/이미지 파일 경로(`'/path/to/icon.svg'`), 또는 인라인 `<svg>...</svg>` 문자열로부터 표준 DOM 엘리먼트를 생성하여 반환합니다.
+ *
+ * @param name - Built-in icon key in `REDDOKIA_SVG_ICONS`, file URL/path, or inline `<svg>` string.
+ * @ko @param name - `REDDOKIA_SVG_ICONS` 내장 아이콘 키, 이미지/SVG 경로, 또는 인라인 `<svg>` 문자열.
+ * @param className - Optional CSS class name for the element.
+ * @ko @param className - 생성될 엘리먼트에 적용할 CSS 클래스명.
+ * @param doc - Optional owner Document (defaults to global `document`, or pop-out window document).
+ * @ko @param doc - 엘리먼트를 생성할 대상 Document (기본값 전역 `document`, 팝아웃 창 지원).
+ * @returns Constructed `SVGSVGElement` / `HTMLImageElement`, or `null` if not renderable.
+ * @ko @returns 생성된 `SVGSVGElement` 또는 `HTMLImageElement` (렌더링 불가 시 `null`).
+ */
 export function createSvgIconElement(
   name: string,
   className = 'rd-view-svg-icon',

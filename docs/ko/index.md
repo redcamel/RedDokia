@@ -1,31 +1,43 @@
-# RedDokia 개요
+# RedDokia 매뉴얼
 
 **RedDokia**는 웹 IDE, 3D/WebGPU 에디터, 금융 트레이딩 터미널, BI 대시보드 등 **전문가용 풀스펙 워크벤치**를 위해 설계된 **Zero-Dependency 범용 도킹 레이아웃 엔진**입니다.
 
+::: tip 4대 프레임워크 · 100% 동일 스키마
+`layoutSchema`와 `viewsSchema`를 한 번 선언하면 **Vanilla TypeScript · React 18/19 · Vue 3 · Svelte 4/5**에서 수정 없이 그대로 동작합니다.
+:::
+
 ---
 
-## 왜 RedDokia인가?
+## 핵심 아키텍처 & 기능
 
-| 핵심 특성 | 설명 |
+| 핵심 역량 | 주요 특징 |
 | :--- | :--- |
-| **4대 프레임워크 100% 동일 스키마** | **Vanilla TypeScript · React 18/19 · Vue 3 · Svelte 4/5** 공식 어댑터 제공. `layoutSchema`와 `viewsSchema`를 프레임워크 간 수정 없이 그대로 재사용합니다. |
-| **Zero-Unmount 상태 보존 (Keep-Alive)** | 탭 이동·분할·플로팅 분리·OS 멀티 모니터 팝아웃 시 DOM 노드를 파괴하지 않고 리페어런팅(Reparenting)하여 **WebGPU 캔버스·비디오·입력 폼 상태를 100% 유지**합니다. |
-| **120fps Zero-Allocation 코어** | TypedArray 기반 지오메트리 솔버, 메모이제이션 스토어, 버퍼 재사용 드래그 엔진으로 고빈도 리사이즈·드래그 중 GC 부하를 최소화합니다. |
-| **올인원 워크벤치 쉘 내장** | 6-슬롯 `EdgeBar`, `TopBar`, `StatusBar`, `groupActions`, 탭 우클릭 컨텍스트 메뉴, `49종` 내장 SVG 아이콘, 다크/라이트 테마 및 한/영 i18n을 별도 의존성 없이 제공합니다. |
-| **엔터프라이즈 보안 (Strict CSP)** | `injectStyles: false` + `reddokia/style.css` 정적 번들 또는 `styleNonce` 주입을 공식 지원합니다. |
+| **Zero-Unmount 상태 보존 (Keep-Alive)** | 탭 이동·분할·플로팅 분리·OS 멀티 모니터 팝아웃 시 영구 호스트 DOM을 파괴하지 않고 리페어런팅(`Element.moveBefore` 지원)해 **WebGPU 캔버스·비디오·입력 상태를 100% 유지**합니다. |
+| **올인원 워크벤치 쉘 내장** | 6-슬롯 `EdgeBar`(아이콘 우클릭 6슬롯 이동·라벨 토글 포함), `TopBar`, `StatusBar`, 전역/개별 `groupActions`, `tabContextMenu`, **49종 내장 SVG 아이콘**을 기본 제공합니다. |
+| **선언형 커스텀 테마 & 토큰 우선순위** | `base: 'dark' \| 'light'` 상속 기반 커스텀 테마(`themes`) 등록과 `base → themeTokens → themes[id]` 우선순위를 지원하며 OS 팝아웃 창에도 자동 동기화됩니다. |
+| **3개국어 내장 i18n (`en` · `ko` · `ja`)** | `setLocale()` 실시간 언어 전환과 단일 객체 또는 언어별 맵(`{ ko, en, ja }`) `localeStrings` 오버라이드를 공식 지원합니다. |
+| **120fps Zero-Allocation 코어** | TypedArray 지오메트리 솔버, 메모이제이션 스토어, 호스트 DOM(`element`)을 포함한 1프레임 배치 `onViewResize(events)` 콜백으로 고빈도 리사이즈 중 GC 부하를 최소화합니다. |
+| **엔터프라이즈 Strict CSP** | `injectStyles: false` + 정적 `reddokia/style.css` 번들 및 팝아웃 창까지 전파되는 `styleNonce`를 공식 지원합니다. |
 
 ---
 
-## 인터랙티브 플레이그라운드 바로가기
+## 인터랙티브 플레이그라운드 커리큘럼 (19단계 + 쇼케이스 2종)
 
-- <a href="../../examples/#quickstart" target="_self">STEP 01 · Hello World</a>
-- <a href="../../examples/#persistence" target="_self">STEP 16 · 자동 저장(<code>storageKey</code>) &amp; JSON 스냅샷</a>
-- <a href="../../examples/#controller-and-dynamic-views" target="_self">STEP 17 · 외부 컨트롤러 &amp; 동적 파라미터 탭</a>
-- <a href="../../examples/#external-drag-and-drop" target="_self">STEP 18 · 외부 드래그(<code>startExternalDrag</code>) &amp; OS 파일 드롭(<code>onExternalNativeDrop</code>)</a>
+모든 튜토리얼 스텝은 **React · Vue 3 · Svelte 5 · Vanilla TS** 4종으로 즉시 전환하며 코드를 확인할 수 있습니다.
+
+| 트랙 | 스텝 | 라이브 플레이그라운드 바로가기 |
+| :--- | :--- | :--- |
+| **Track 1 · 코어 레이아웃 & 크기 제약** | `STEP 01–06` | <a href="../../examples/#quickstart" target="_self">01 빠른 시작</a> · <a href="../../examples/#multi-tab-groups" target="_self">02 멀티 탭 그룹</a> · <a href="../../examples/#row-and-col-splits" target="_self">03 행·열 중첩 분할</a> · <a href="../../examples/#size-constraints" target="_self">04 크기 제약</a> · <a href="../../examples/#empty-contents" target="_self">05 빈 영역 커스텀</a> · <a href="../../examples/#locked-and-headerless" target="_self">06 잠금 &amp; 헤더리스</a> |
+| **Track 2 · 워크벤치 쉘 & 플로팅·팝아웃** | `STEP 07–09` | <a href="../../examples/#edgebar-sidebars" target="_self">07 외곽 EdgeBar</a> · <a href="../../examples/#shell-bars" target="_self">08 TopBar &amp; StatusBar</a> · <a href="../../examples/#floating-and-state-keepalive" target="_self">09 플로팅 · 팝아웃 &amp; Keep-Alive</a> |
+| **Track 3 · 탭 & 그룹 인터랙션** | `STEP 10–13` | <a href="../../examples/#group-header-actions" target="_self">10 그룹 헤더 액션</a> · <a href="../../examples/#tab-context-menus" target="_self">11 탭 컨텍스트 메뉴</a> · <a href="../../examples/#tab-states-and-bulk-close" target="_self">12 탭 상태 &amp; 일괄 닫기</a> · <a href="../../examples/#close-guard" target="_self">13 비동기 닫기 가드</a> |
+| **Track 4 · 테마 · 다국어 & 영속성** | `STEP 14–16` | <a href="../../examples/#themes-and-tokens" target="_self">14 테마 &amp; 디자인 토큰</a> · <a href="../../examples/#i18n-and-locale" target="_self">15 다국어 &amp; 로케일</a> · <a href="../../examples/#persistence" target="_self">16 자동 저장 &amp; JSON 스냅샷</a> |
+| **Track 5 · 외부 컨트롤러 · DnD & 리사이즈** | `STEP 17–19` | <a href="../../examples/#controller-and-dynamic-views" target="_self">17 외부 컨트롤러 &amp; 동적 탭</a> · <a href="../../examples/#external-drag-and-drop" target="_self">18 외부 드래그 &amp; OS 파일 드롭</a> · <a href="../../examples/#view-resize-and-geometry" target="_self">19 외부 리사이즈 (onViewResize)</a> |
+| **실전 쇼케이스** | `SHOWCASE 01–02` | <a href="../../examples/#mini-canvas-editor" target="_self">01 미니 캔버스 에디터</a> · <a href="../../examples/#markdown-note-ide" target="_self">02 마크다운 노트 IDE</a> |
 
 ---
 
-## 다음 단계
+## 추천 학습 경로
 
-- [3분 빠른 시작](/ko/guide/quick-start) — React, Vue, Svelte, Vanilla 4종 코드로 바로 시작하기
+- [3분 빠른 시작](/ko/guide/quick-start) — React, Vue 3, Svelte 5, Vanilla TS 4종 코드로 바로 시작하기
+- [테마 · 디자인 토큰 & 다국어](/ko/guide/theming-and-i18n) — 커스텀 `themes` 우선순위와 한/영/일 i18n 설정
 - [API 레퍼런스](/ko/api/) — TypeDoc 기반 전체 타입·컨트롤러 명세

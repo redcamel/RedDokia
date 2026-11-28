@@ -33,12 +33,16 @@ function buildSidebar(
           link: `${p}/guide/layout-and-constraints`,
         },
         {
-          text: isKo ? '패널 & Zero-Unmount Keep-Alive' : 'Panels & Keep-Alive',
+          text: isKo ? '패널 · Keep-Alive · 리사이즈' : 'Panels, Keep-Alive & Resize',
           link: `${p}/guide/panels-and-keepalive`,
         },
         {
-          text: isKo ? '워크벤치 쉘 · 테마 · 다국어' : 'Shell, Theming & i18n',
+          text: isKo ? '워크벤치 쉘 & 컨텍스트 메뉴' : 'Workbench Shell & Menus',
           link: `${p}/guide/shell-and-customization`,
+        },
+        {
+          text: isKo ? '테마 · 디자인 토큰 & 다국어' : 'Theming, Tokens & i18n',
+          link: `${p}/guide/theming-and-i18n`,
         },
         {
           text: isKo
@@ -49,7 +53,7 @@ function buildSidebar(
         {
           text: isKo
             ? '플로팅 · OS 팝아웃 · 영속성'
-            : 'Multi-Window & Persistence',
+            : 'Floating, Pop-out & Persistence',
           link: `${p}/guide/windows-and-persistence`,
         },
         {
@@ -101,7 +105,7 @@ function buildSidebar(
       ],
     },
     {
-      text: isKo ? 'API: 레이아웃 스키마 & 테마' : 'API: Layout Schema & Themes',
+      text: isKo ? 'API: 레이아웃 · 쉘 · 테마 · i18n' : 'API: Layout, Shell, Themes & i18n',
       collapsed: true,
       items: [
         {
@@ -109,8 +113,8 @@ function buildSidebar(
           link: `${p}/api/type-aliases/RedDokiaLayoutSchema`,
         },
         {
-          text: 'RedDokiaZoneLayoutShorthand',
-          link: `${p}/api/interfaces/RedDokiaZoneLayoutShorthand`,
+          text: 'RedDokiaZoneLayoutSchema',
+          link: `${p}/api/interfaces/RedDokiaZoneLayoutSchema`,
         },
         {
           text: 'RedDokiaSplitSchema',
@@ -124,13 +128,25 @@ function buildSidebar(
           text: 'RedDokiaLayoutState',
           link: `${p}/api/interfaces/RedDokiaLayoutState`,
         },
-        { text: 'SplitNode', link: `${p}/api/interfaces/SplitNode` },
-        { text: 'GroupNode', link: `${p}/api/interfaces/GroupNode` },
+        { text: 'RedDokiaSplitNode', link: `${p}/api/interfaces/RedDokiaSplitNode` },
+        { text: 'RedDokiaGroupNode', link: `${p}/api/interfaces/RedDokiaGroupNode` },
         {
-          text: 'NodeConstraints',
-          link: `${p}/api/interfaces/NodeConstraints`,
+          text: 'RedDokiaNodeConstraints',
+          link: `${p}/api/interfaces/RedDokiaNodeConstraints`,
+        },
+        {
+          text: 'RedDokiaTabContextMenuConfig',
+          link: `${p}/api/interfaces/RedDokiaTabContextMenuConfig`,
         },
         { text: 'RedDokiaTheme', link: `${p}/api/interfaces/RedDokiaTheme` },
+        {
+          text: 'RedDokiaCustomThemeDefinition',
+          link: `${p}/api/interfaces/RedDokiaCustomThemeDefinition`,
+        },
+        {
+          text: 'RedDokiaLocaleOverrides',
+          link: `${p}/api/type-aliases/RedDokiaLocaleOverrides`,
+        },
         {
           text: 'RedDokiaLocaleStrings',
           link: `${p}/api/interfaces/RedDokiaLocaleStrings`,

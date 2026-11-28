@@ -305,11 +305,12 @@ export class RedDokia implements RedDokiaInstance {
     // Sync TopBar, Left & Right EdgeBars, and StatusBar BEFORE measuring gridElement
     // so that gridElement.getBoundingClientRect() measures the exact remaining flex stage!
     const initTheme = this.#store.getActiveTheme();
-    applyThemeCssVars(
-      this.#rootElement,
-      initTheme,
-      this.#store.options.style as Record<string, unknown> | undefined
-    );
+    const initStyle = this.#store.options.style as
+      | Record<string, unknown>
+      | undefined;
+    applyThemeCssVars(this.#rootElement, initTheme, initStyle);
+    this.#lastAppliedTheme = initTheme;
+    this.#lastAppliedStyle = initStyle;
     this.#topBarDom.sync(
       Boolean(this.#bridge?.hasTopBarRight?.()),
       Boolean(this.#bridge?.hasTopBarLeft?.())

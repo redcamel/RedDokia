@@ -1779,8 +1779,8 @@ export type RedDokiaLocaleOverrides =
 
 /**
  * Complete dictionary of localizable UI labels, tooltips, and context menu items used across RedDokia.
- * Pass a `Partial<RedDokiaLocaleStrings>` via `localeStrings` on `RedDokia` to customize individual strings.
- * @ko RedDokia 전반의 툴팁 및 컨텍스트 메뉴에 사용되는 다국어 UI 문자열 사전 인터페이스입니다. `RedDokia`의 `localeStrings` prop에 부분 객체를 전달하여 원하는 문구만 개별 커스터마이징할 수 있습니다.
+ * Pass a {@link RedDokiaLocaleOverrides} (flat partial object or per-locale `{ ko, en, ja }` map) via `localeStrings` on `RedDokia` to customize individual strings.
+ * @ko RedDokia 전반의 툴팁 및 컨텍스트 메뉴에 사용되는 다국어 UI 문자열 사전 인터페이스입니다. `RedDokia`의 `localeStrings` prop에 단일 부분 객체 또는 언어별 맵({@link RedDokiaLocaleOverrides})을 전달하여 원하는 문구만 개별 커스터마이징할 수 있습니다.
  */
 export interface RedDokiaLocaleStrings {
   // GridGroupDom & Sash
@@ -1935,10 +1935,10 @@ export interface RedDokiaController {
   closeViewsToRight: (groupId: string, pivotViewId: string) => void;
 
   /**
-   * Closes all closable tabs in `groupId` that are not marked `dirty`.
-   * @ko 지정한 그룹에서 미저장(`dirty`) 상태가 아닌 저장 완료된 탭들을 모두 닫습니다.
+   * Closes all closable tabs in `groupId` (defaults to the active group) that are not marked `dirty`.
+   * @ko 지정한 그룹(생략 시 활성 그룹)에서 미저장(`dirty`) 상태가 아닌 저장 완료된 탭들을 모두 닫습니다.
    */
-  closeSavedViews: (groupId: string) => void;
+  closeSavedViews: (groupId?: string) => void;
 
   /**
    * Closes all closable unpinned tabs in `groupId` (defaults to the active group).
@@ -1969,10 +1969,10 @@ export interface RedDokiaController {
   floatView: (viewId: string, rect?: Partial<RedDokiaRect>) => void;
 
   /**
-   * Detaches all tabs of a docked `groupId` together into a multi-tab Zero-Unmount floating window.
-   * @ko 지정한 도킹 그룹의 모든 탭을 하나의 다중 탭 Zero-Unmount 플로팅 창으로 분리합니다.
+   * Detaches all tabs of a docked `groupId` (defaults to the active group) together into a multi-tab Zero-Unmount floating window.
+   * @ko 지정한 도킹 그룹(생략 시 활성 그룹)의 모든 탭을 하나의 다중 탭 Zero-Unmount 플로팅 창으로 분리합니다.
    */
-  floatGroup: (groupId: string, rect?: Partial<RedDokiaRect>) => void;
+  floatGroup: (groupId?: string, rect?: Partial<RedDokiaRect>) => void;
 
   /**
    * Re-docks all views of a floating window back into `targetGroupId` or an appropriate grid group.
@@ -1987,10 +1987,10 @@ export interface RedDokiaController {
   popoutView: (viewId: string, rect?: Partial<RedDokiaRect>) => void;
 
   /**
-   * Detaches an entire group's tabs into a multi-tab native OS browser pop-out window.
-   * @ko 그룹 전체의 모든 탭을 다중 탭 OS 네이티브 브라우저 팝아웃 창으로 분리합니다.
+   * Detaches an entire group's tabs (defaults to the active group) into a multi-tab native OS browser pop-out window.
+   * @ko 그룹(생략 시 활성 그룹) 전체의 모든 탭을 다중 탭 OS 네이티브 브라우저 팝아웃 창으로 분리합니다.
    */
-  popoutGroup: (groupId: string, rect?: Partial<RedDokiaRect>) => void;
+  popoutGroup: (groupId?: string, rect?: Partial<RedDokiaRect>) => void;
 
   /**
    * Returns all view IDs currently hosted inside open native pop-out windows.
@@ -2063,20 +2063,20 @@ export interface RedDokiaController {
   resetLayout: () => void;
 
   /**
-   * Switches the active workbench theme (`'dark'` or `'light'`).
-   * @ko 지정한 테마 ID(`'dark'` 또는 `'light'`)로 워크벤치 활성 테마를 변경합니다.
+   * Switches the active workbench theme (`'dark'`, `'light'`, or any custom theme ID registered in `themes`).
+   * @ko 지정한 테마 ID(`'dark'`, `'light'`, 또는 `themes`에 등록된 커스텀 테마 ID)로 워크벤치 활성 테마를 변경합니다.
    */
   setTheme: (themeId: RedDokiaThemeId) => void;
 
   /**
-   * Returns the currently active workbench theme ID (`'dark'` or `'light'`).
-   * @ko 현재 적용된 워크벤치 활성 테마 ID(`'dark'` 또는 `'light'`)를 반환합니다.
+   * Returns the currently active workbench theme ID (`'dark'`, `'light'`, or a custom theme ID).
+   * @ko 현재 적용된 워크벤치 활성 테마 ID(`'dark'`, `'light'`, 또는 커스텀 테마 ID)를 반환합니다.
    */
   getTheme: () => RedDokiaThemeId;
 
   /**
-   * Changes the active UI locale (`'ko'` or `'en'`) at runtime.
-   * @ko 워크벤치 UI 표시 언어(`'ko'` 또는 `'en'`)를 런타임에 변경합니다.
+   * Changes the active UI locale (`'en'`, `'ko'`, or `'ja'`) at runtime.
+   * @ko 워크벤치 UI 표시 언어(`'en'`, `'ko'`, `'ja'`)를 런타임에 변경합니다.
    */
   setLocale: (locale: RedDokiaLocale) => void;
 
@@ -2438,8 +2438,8 @@ export interface RedDokiaTabContextMenuProps {
 }
 
 /**
- * Built-in theme identifier (`'dark'` or `'light'`).
- * @ko RedDokia가 기본 지원하는 내장 테마 식별자입니다 (`'dark'` 또는 `'light'`).
+ * Built-in (`'dark'`, `'light'`) or custom theme identifier registered via `themes`.
+ * @ko 내장 테마(`'dark'`, `'light'`) 또는 `themes`에 등록된 커스텀 테마 식별자입니다.
  */
 export type RedDokiaThemeId = 'dark' | 'light' | (string & {});
 
@@ -2684,8 +2684,8 @@ export type RedDokiaViewMountHandler<TParams = Record<string, any>> = (
 ) => void | (() => void) | RedDokiaViewLifecycle<TParams>;
 
 /**
- * Lifecycle returned by custom DOM slot callbacks (`topBar.right`, `statusBar.right`, `emptyContents`).
- * @ko 커스텀 DOM 슬롯 콜백(`topBar.right`, `statusBar.right`, `emptyContents`)이 반환할 수 있는 생명주기 핸들입니다.
+ * Lifecycle returned by custom DOM slot callbacks (`topBar.left`/`right`, `statusBar.left`/`right`, `emptyContents`).
+ * @ko 커스텀 DOM 슬롯 콜백(`topBar.left`/`right`, `statusBar.left`/`right`, `emptyContents`)이 반환할 수 있는 생명주기 핸들입니다.
  */
 export interface RedDokiaSlotLifecycle<TContext = RedDokiaController> {
   /**
@@ -2702,8 +2702,8 @@ export interface RedDokiaSlotLifecycle<TContext = RedDokiaController> {
 }
 
 /**
- * Function signature for rendering/mounting custom DOM elements into a shell slot (`topBar.right`, `statusBar.right`, or `emptyContents`).
- * @ko 상단 툴바(`topBar.right`), 하단 상태바(`statusBar.right`), 또는 빈 본문 영역(`emptyContents`)에 커스텀 DOM 요소를 마운트하는 함수 시그니처입니다.
+ * Function signature for rendering/mounting custom DOM elements into a shell slot (`topBar.left`/`right`, `statusBar.left`/`right`, or `emptyContents`).
+ * @ko 상단 툴바(`topBar.left`/`right`), 하단 상태바(`statusBar.left`/`right`), 또는 빈 본문 영역(`emptyContents`)에 커스텀 DOM 요소를 마운트하는 함수 시그니처입니다.
  */
 export type RedDokiaSlotMountHandler = (
   container: HTMLElement,

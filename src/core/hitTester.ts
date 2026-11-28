@@ -83,7 +83,7 @@ function writeTearOffFloatPreview(
  * @remarks
  * Evaluates targets in priority order: forced tear-off float, hovered edge bar slot, out-of-bounds tear-off, root container edges, topmost floating window (`zOrder`), and tiled grid groups. Mutates `targetBuffer` in place.
  * @ko @remarks
- * 강제 플로팅 분리, 가장자리 슬롯 호버, 컨테이너 외부 분리, 루트 외곽 영역, 최상위(`zOrder`) 플로팅 창, , 타일 그리드 그룹 순의 우선순위로 판정하며 `targetBuffer`를 인플레이스로 갱신합니다.
+ * 강제 플로팅 분리, 가장자리 슬롯 호버, 컨테이너 외부 분리, 루트 외곽 영역, 최상위(`zOrder`) 플로팅 창, 타일 그리드 그룹 순의 우선순위로 판정하며 `targetBuffer`를 인플레이스로 갱신합니다.
  *
  * @param localX - Pointer X coordinate relative to the workbench container in pixels.
  * @ko @param localX - 워크벤치 컨테이너 기준 포인터 X 좌표 (px).

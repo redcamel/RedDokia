@@ -91,6 +91,7 @@ export class DockDragManager {
 
   #boundOnMove: (ev: PointerEvent) => void;
   #boundOnUp: () => void;
+  #boundOnCancel: () => void;
   #boundOnKeyDown: (ev: KeyboardEvent) => void;
   #boundApplyFrame: () => void;
 
@@ -139,6 +140,10 @@ export class DockDragManager {
       this.#finishDrag(false);
     };
 
+    this.#boundOnCancel = () => {
+      this.#finishDrag(true);
+    };
+
     this.#boundOnKeyDown = (ev: KeyboardEvent) => {
       if (ev.key === 'Escape') {
         ev.preventDefault();
@@ -179,6 +184,7 @@ export class DockDragManager {
 
     window.addEventListener('pointermove', this.#boundOnMove);
     window.addEventListener('pointerup', this.#boundOnUp);
+    window.addEventListener('pointercancel', this.#boundOnCancel);
     window.addEventListener('keydown', this.#boundOnKeyDown);
   }
 
@@ -575,6 +581,7 @@ export class DockDragManager {
     }
     window.removeEventListener('pointermove', this.#boundOnMove);
     window.removeEventListener('pointerup', this.#boundOnUp);
+    window.removeEventListener('pointercancel', this.#boundOnCancel);
     window.removeEventListener('keydown', this.#boundOnKeyDown);
 
     document.body.style.cursor = '';
