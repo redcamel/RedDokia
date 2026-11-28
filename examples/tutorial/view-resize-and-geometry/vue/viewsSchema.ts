@@ -6,14 +6,14 @@ import { type RedDokiaViewSchema } from 'reddokia';
 import slidersIcon from '../../../common/icons/sliders.svg?raw';
 import sparklesIcon from '../../../common/icons/sparkles.svg?raw';
 import GeometryMonitorPanel from './GeometryMonitorPanel.vue';
-import LiveCanvasPanel from './LiveCanvasPanel.vue';
+import ResponsiveViewPanel from './ResponsiveViewPanel.vue';
 
 export const viewsSchema: RedDokiaViewSchema[] = [
   {
-    id: 'live-canvas',
-    title: 'Live Canvas',
+    id: 'responsive-viewport',
+    title: 'Responsive Viewport',
     icon: sparklesIcon,
-    component: LiveCanvasPanel,
+    component: ResponsiveViewPanel,
   },
   {
     id: 'geometry-monitor',

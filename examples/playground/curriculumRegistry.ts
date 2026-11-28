@@ -732,8 +732,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'External Resize Detection (onViewResize) & View Geometry',
     },
     summary: {
-      ko: 'RedDokia 외부 호스트에서 onViewResize 콜백으로 변경된 뷰의 크기·좌표·DOM(element)을 프레임당 1회 viewId 키 객체로 받아 WebGPU·Canvas·차트 등을 동기화합니다.\n직접 해보기: 가운데 경계선을 드래그해 상단 외부 호스트의 onViewResize 객체와 내부 HiDPI 캔버스·Geometry Monitor가 함께 갱신되는 모습을 확인해 보세요.',
-      en: 'Receive batched view size, coordinates, and host DOM (element) outside RedDokia via onViewResize (once per frame, keyed by viewId) to synchronize WebGPU canvases, charts, or external engines.\nTry it: Drag the center divider to watch the external host onViewResize payload update alongside the HiDPI canvas and Geometry Monitor.',
+      ko: 'RedDokia 외부 호스트에서 onViewResize 콜백으로 변경된 뷰의 크기·좌표·DOM(element)을 프레임당 1회 viewId 키 객체로 받아 외부 UI나 차트·렌더러를 동기화합니다.\n직접 해보기: 가운데 경계선을 드래그해 상단 외부 호스트의 onViewResize 객체와 내부 반응형 뷰포트·Geometry Monitor가 함께 갱신되는 모습을 확인해 보세요.',
+      en: 'Receive batched view size, coordinates, and host DOM (element) outside RedDokia via onViewResize (once per frame, keyed by viewId) to synchronize external UIs, charts, or renderers.\nTry it: Drag the center divider to watch the external host onViewResize payload update alongside the Responsive Viewport and Geometry Monitor.',
     },
     apiTags: [
       'onViewResize',
@@ -744,13 +744,12 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     keywords: [
       'resize',
       'onviewresize',
-      'canvas',
-      'hidpi',
+      'geometry',
+      'viewport',
       'visibility',
-      'webgl',
-      'chart',
+      'breakpoint',
       '리사이즈',
-      '캔버스',
+      '지오메트리',
       '가시성',
     ],
   },
