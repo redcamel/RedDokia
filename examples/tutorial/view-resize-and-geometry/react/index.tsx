@@ -4,8 +4,8 @@ import { layoutSchema } from '../layoutSchema';
 import { viewsSchema } from './viewsSchema';
 
 /**
- * [EN] Demonstrates host-level batched `onViewResize` telemetry combined with panel-level `width`/`height` and `active`/`visible` state props.
- * [KO] 호스트 레벨 `onViewResize` 배치 이벤트 수신과 패널 내부 `width`/`height`·`active`/`visible` 가시성 상태 활용을 시연합니다.
+ * [EN] Demonstrates receiving batched `onViewResize(events)` telemetry (size, coordinates, and host DOM `element`) outside RedDokia alongside panel-level geometry props.
+ * [KO] RedDokia 외부 호스트에서 1프레임 배치 `onViewResize(events)`(크기·좌표·호스트 DOM `element`)를 수신하고 패널 내부 지오메트리와 동기화하는 예제입니다.
  */
 export default function App() {
   const [resizeEvents, setResizeEvents] = useState<
@@ -27,7 +27,7 @@ export default function App() {
         }}
       >
         <span>
-          <code>onViewResize(events)</code> — 1-frame batched payload
+          <strong>External Host</strong> · <code>onViewResize(events)</code> — 1-frame batched payload delivered outside RedDokia
         </span>
         <pre
           style={{

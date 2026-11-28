@@ -707,20 +707,20 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     folderPath: 'examples/tutorial/view-resize-and-geometry',
     trackId: 'track4',
     stepBadge: 'STEP 16',
-    shortTitle: 'View Resize & Geometry',
+    shortTitle: 'External Resize Events (onViewResize)',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '뷰 리사이즈 & 지오메트리 — width/height · onViewResize',
-      en: 'View Resize & Geometry — width/height & onViewResize',
+      ko: '외부 리사이즈 이벤트 감지 (onViewResize) & 뷰 지오메트리',
+      en: 'External Resize Detection (onViewResize) & View Geometry',
     },
     summary: {
-      ko: '패널 크기가 바뀔 때 각 뷰에는 width/height와 geometry가 전달되고, 호스트에는 onViewResize로 변경된 뷰 크기가 viewId 키 객체로 한 번에 전달됩니다.\n직접 해보기: 가운데 경계선을 드래그해 상단 onViewResize 객체, 좌측 HiDPI 캔버스, 우측 Geometry Monitor가 실시간으로 동기화되는 모습을 확인해 보세요.',
-      en: 'Whenever panels resize, RedDokia passes width/height and geometry to each view and delivers a viewId-keyed map to the host via onViewResize.\nTry it: Drag the center divider to watch the top onViewResize map, the HiDPI canvas, and Geometry Monitor update in sync.',
+      ko: 'RedDokia 외부 호스트에서 onViewResize 콜백으로 변경된 뷰의 크기·좌표·DOM(element)을 프레임당 1회 viewId 키 객체로 받아 WebGPU·Canvas·차트 등을 동기화합니다.\n직접 해보기: 가운데 경계선을 드래그해 상단 외부 호스트의 onViewResize 객체와 내부 HiDPI 캔버스·Geometry Monitor가 함께 갱신되는 모습을 확인해 보세요.',
+      en: 'Receive batched view size, coordinates, and host DOM (element) outside RedDokia via onViewResize (once per frame, keyed by viewId) to synchronize WebGPU canvases, charts, or external engines.\nTry it: Drag the center divider to watch the external host onViewResize payload update alongside the HiDPI canvas and Geometry Monitor.',
     },
     apiTags: [
       'onViewResize',
+      'evt.element',
       'width / height',
-      'active / visible',
       'geometry.viewRects',
     ],
     keywords: [

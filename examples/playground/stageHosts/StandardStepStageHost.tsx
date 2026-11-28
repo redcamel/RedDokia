@@ -759,11 +759,11 @@ export function createStandardStepStageHost(
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <span className="pg-stage-host-label">
                 <span className="pg-stage-host-dot" aria-hidden="true" />
-                Resize Observer
+                External Host
               </span>
               <span className="pg-stage-host-divider" aria-hidden="true" />
               <span style={{ color: '#94a3b8', fontSize: 12 }}>
-                <code>onViewResize(events)</code> — 1-frame batched payload
+                <code>onViewResize(events)</code> — 1-frame batched payload delivered outside RedDokia
               </span>
             </div>
             <pre

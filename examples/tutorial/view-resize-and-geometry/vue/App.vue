@@ -1,6 +1,6 @@
 <!--
-  [EN] Tracks live pixel dimensions (`width`, `height`) and tab visibility (`active`, `visible`) via props and `onViewResize`.
-  [KO] 뷰 props(`width`, `height`, `active`, `visible`)와 `onViewResize`로 리사이즈·가시성 라이프사이클을 추적합니다.
+  [EN] Demonstrates receiving batched `onViewResize(events)` telemetry (size, coordinates, and host DOM `element`) outside RedDokia alongside panel-level geometry props.
+  [KO] RedDokia 외부 호스트에서 1프레임 배치 `onViewResize(events)`(크기·좌표·호스트 DOM `element`)를 수신하고 패널 내부 지오메트리와 동기화하는 예제입니다.
 -->
 <script setup lang="ts">
 import { ref } from 'vue';
@@ -25,7 +25,7 @@ const resizeEvents = ref<Readonly<Record<string, RedDokiaResizeEvent>>>({});
       "
     >
       <span>
-        <code>onViewResize(events)</code> — 1-frame batched payload
+        <strong>External Host</strong> · <code>onViewResize(events)</code> — 1-frame batched payload delivered outside RedDokia
       </span>
       <pre
         style="
