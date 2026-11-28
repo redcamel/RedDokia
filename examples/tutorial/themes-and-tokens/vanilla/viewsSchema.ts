@@ -1,10 +1,10 @@
 /**
- * [EN] Switches `dark`/`light` via `controller.setTheme()` and overrides design tokens via `themeTokens`.
- * [KO] `controller.setTheme()`로 다크/라이트 테마를 전환하고 `themeTokens`로 브랜드 디자인 토큰을 덮어씁니다.
+ * [EN] Registers 'theme-studio' (theme switcher) and 'theme-inspector' (shared themeTokens vs active themes[id] inspector).
+ * [KO] 테마 전환 패널('theme-studio')과 공통 themeTokens·활성 테마 정의 인스펙터('theme-inspector')를 등록합니다.
  */
 import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
+import ThemeInspectorPanel from './ThemeInspectorPanel';
 import ThemeStudioPanel from './ThemeStudioPanel';
-import TokenPreviewPanel from './TokenPreviewPanel';
 
 export const viewsSchema: RedDokiaViewSchema[] = [
   {
@@ -15,9 +15,9 @@ export const viewsSchema: RedDokiaViewSchema[] = [
     component: ThemeStudioPanel,
   },
   {
-    id: 'token-preview',
-    title: 'Design Tokens',
+    id: 'theme-inspector',
+    title: 'Theme Inspector',
     icon: RedDokiaIcons.Sparkles,
-    component: TokenPreviewPanel,
+    component: ThemeInspectorPanel,
   },
 ];

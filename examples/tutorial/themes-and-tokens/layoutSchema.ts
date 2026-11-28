@@ -1,14 +1,14 @@
 import type { RedDokiaLayoutSchema } from 'reddokia';
 
 /**
- * [EN] Two-column workspace demonstrating built-in theme switching (`setTheme`) and brand CSS token overrides (`themeTokens`).
- * [KO] 내장 테마 전환(`setTheme`)과 브랜드 CSS 디자인 토큰 오버라이드(`themeTokens`)를 시연하는 워크스페이스입니다.
+ * [EN] Two-column workspace pairing the theme switcher ('theme-studio') with the live token & theme definition inspector ('theme-inspector').
+ * [KO] 좌측 테마 전환 패널('theme-studio')과 우측 공통 themeTokens·활성 테마 정의 인스펙터('theme-inspector')로 구성된 워크스페이스입니다.
  */
 export const layoutSchema: RedDokiaLayoutSchema = {
   contents: {
     children: [
-      { children: ['theme-studio'], size: 340 },
-      { children: ['token-preview'] },
+      { children: ['theme-studio'], size: 360 },
+      { children: ['theme-inspector'] },
     ],
   },
 };

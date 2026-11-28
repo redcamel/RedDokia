@@ -139,6 +139,7 @@ export function applyThemeCssVars(
 ): void {
   const {
     id,
+    base,
     shellBg,
     topBarBg,
     edgeBarBg,
@@ -158,6 +159,10 @@ export function applyThemeCssVars(
     danger,
   } = theme;
   rootEl.setAttribute('data-reddokia-theme', id);
+  rootEl.setAttribute(
+    'data-reddokia-base-theme',
+    base ?? (id === 'light' ? 'light' : 'dark')
+  );
 
   const setOrRemove = (prop: string, val?: string) => {
     if (val) {

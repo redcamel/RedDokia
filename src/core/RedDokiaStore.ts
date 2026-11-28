@@ -49,6 +49,8 @@ import type {
   RedDokiaPopoutWindow,
   RedDokiaProps,
   RedDokiaStatusBarSchema,
+  RedDokiaBaseThemeId,
+  RedDokiaCustomThemeDefinition,
   RedDokiaTheme,
   RedDokiaThemeId,
   RedDokiaTopBarSchema,
@@ -290,6 +292,9 @@ export class RedDokiaStore {
   #cachedViewsRecord: Record<string, RedDokiaViewSchema> | null = null;
   #cachedThemeKeyId: string | null = null;
   #cachedThemeKeyCustom: Partial<RedDokiaTheme> | undefined = undefined;
+  #cachedThemeKeyRegistry:
+    | Record<string, RedDokiaCustomThemeDefinition>
+    | undefined = undefined;
   #cachedActiveTheme: RedDokiaTheme | null = null;
   #cachedLocaleKeyCode: RedDokiaLocale | null = null;
   #cachedLocaleKeyOverrides: RedDokiaLocaleOverrides | undefined = undefined;
@@ -683,6 +688,7 @@ export class RedDokiaStore {
       nextOptions.views !== prev.views ||
       nextOptions.layout !== prev.layout ||
       nextOptions.themeTokens !== prev.themeTokens ||
+      nextOptions.themes !== prev.themes ||
       nextOptions.locale !== prev.locale ||
       nextOptions.groupActions !== prev.groupActions ||
       nextOptions.localeStrings !== prev.localeStrings ||
@@ -730,18 +736,30 @@ export class RedDokiaStore {
 
   public getActiveTheme(): RedDokiaTheme {
     const { themeId } = this.#layoutState;
-    const { themeTokens } = this.#options;
+    const { themeTokens, themes } = this.#options;
     if (
       this.#cachedActiveTheme &&
       this.#cachedThemeKeyId === themeId &&
-      this.#cachedThemeKeyCustom === themeTokens
+      this.#cachedThemeKeyCustom === themeTokens &&
+      this.#cachedThemeKeyRegistry === themes
     ) {
       return this.#cachedActiveTheme;
     }
-    const base = REDDOKIA_THEMES[themeId] || REDDOKIA_THEMES.dark;
-    const resolved = themeTokens ? { ...base, ...themeTokens } : base;
+    const themeSpecific = themes?.[themeId];
+    const resolvedBaseId: RedDokiaBaseThemeId =
+      themeSpecific?.base ?? (themeId === 'light' ? 'light' : 'dark');
+    const baseTheme =
+      REDDOKIA_THEMES[resolvedBaseId] || REDDOKIA_THEMES.dark;
+    const resolved: RedDokiaTheme = {
+      ...baseTheme,
+      ...(themeTokens ?? {}),
+      ...(themeSpecific ?? {}),
+      id: themeId,
+      base: resolvedBaseId,
+    };
     this.#cachedThemeKeyId = themeId;
     this.#cachedThemeKeyCustom = themeTokens;
+    this.#cachedThemeKeyRegistry = themes;
     this.#cachedActiveTheme = resolved;
     return resolved;
   }

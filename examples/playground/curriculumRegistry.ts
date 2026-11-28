@@ -779,17 +779,17 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     folderPath: 'examples/tutorial/themes-and-tokens',
     trackId: 'track5',
     stepBadge: 'STEP 18',
-    shortTitle: 'Themes & Brand Design Tokens',
+    shortTitle: 'Built-in & Custom Themes + Tokens',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '내장 다크/라이트 테마 전환 & 브랜드 디자인 토큰',
-      en: 'Built-in Dark/Light Themes & Brand Design Tokens',
+      ko: '내장·커스텀 테마 등록 (themes) & 디자인 토큰 우선순위',
+      en: 'Built-in & Custom Themes (themes) & Design Token Cascade',
     },
     summary: {
-      ko: 'setTheme으로 다크·라이트 테마를 즉시 전환하고, themeTokens으로 브랜드 액센트 색상·모서리 둥글기 등 개별 CSS 토큰을 덮어씁니다.\n직접 해보기: Dark / Light 버튼을 번갈아 눌러 우측 CSS 토큰 스와치와 전체 워크벤치 색상이 즉시 바뀌는지 확인해 보세요.',
-      en: 'Switch between built-in dark and light themes with setTheme, and override individual brand CSS tokens via themeTokens.\nTry it: Toggle Dark and Light Theme buttons to watch the workbench and live CSS token swatches update immediately.',
+      ko: 'themes로 dark·light 베이스를 상속하는 커스텀 테마(ocean, warmPaper)와 내장 테마별 브랜드 컬러를 등록하고, 공통 themeTokens보다 특정 테마 설정이 우선 적용되는 계층 구조를 체험합니다.\n직접 해보기: 좌측에서 Dark · Light · Ocean · Warm Paper를 번갈아 눌러 전체 색상 팔레트와 패널 곡률(--rd-island-radius) 변화를 확인해 보세요.',
+      en: 'Register custom themes inheriting dark/light bases (ocean, warmPaper) and per-theme overrides via themes, where theme-specific tokens take precedence over shared themeTokens.\nTry it: Switch between Dark, Light, Ocean, and Warm Paper on the left to watch palette swatches and island corner radius update live.',
     },
-    apiTags: ['setTheme()', 'themeTokens', '--rd-* tokens'],
+    apiTags: ['themes', 'themeTokens', 'base: dark | light', 'setTheme()'],
     keywords: [
       'theme',
       'dark',

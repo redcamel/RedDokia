@@ -1,29 +1,58 @@
 <!--
-  [EN] Switches `dark`/`light` via `controller.setTheme()` and overrides design tokens via `themeTokens`.
-  [KO] `controller.setTheme()`로 다크/라이트 테마를 전환하고 `themeTokens`로 브랜드 디자인 토큰을 덮어씁니다.
+  [EN] Switches between built-in (`dark`, `light`) and custom (`ocean`, `warmPaper`) themes via `controller.setTheme()`.
+  [KO] `controller.setTheme()`로 내장(`dark`, `light`) 및 커스텀(`ocean`, `warmPaper`) 테마를 실시간 전환합니다.
 -->
 <script lang="ts">
   import type { RedDokiaViewRenderProps } from 'reddokia';
 
   let { layoutState, controller }: RedDokiaViewRenderProps = $props();
+
+  const THEME_PRESETS = [
+    { id: 'dark', label: 'Dark', meta: 'built-in · accent #818cf8 · radius 10px' },
+    { id: 'light', label: 'Light', meta: 'built-in · accent #4f46e5 · radius 10px' },
+    { id: 'ocean', label: 'Ocean', meta: 'base: dark · accent #38bdf8 · radius 16px' },
+    { id: 'warmPaper', label: 'Warm Paper', meta: 'base: light · accent #b45309 · radius 6px' },
+  ] as const;
+
+  const activeTheme = $derived(layoutState.themeId);
+  const activePreset = $derived(
+    THEME_PRESETS.find((preset) => preset.id === activeTheme) ?? THEME_PRESETS[0]
+  );
 </script>
 
 <div style="padding: 20px">
-  <h3>Built-in Theme &amp; Brand Tokens</h3>
-  <p style="opacity: 0.85">
-    Active theme: <code>{layoutState.themeId}</code>
+  <h3 style="margin-top: 0; margin-bottom: 8px">Themes &amp; Token Cascade</h3>
+  <p style="margin-top: 0; margin-bottom: 14px; font-size: 13px; opacity: 0.85">
+    Active theme: <code>{activeTheme}</code>
   </p>
-  <div style="display: flex; gap: 8px; margin-bottom: 14px">
-    <button type="button" onclick={() => controller.setTheme('dark')}>
-      Dark Theme
-    </button>
-    <button type="button" onclick={() => controller.setTheme('light')}>
-      Light Theme
-    </button>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px">
+    {#each THEME_PRESETS as preset (preset.id)}
+      <button
+        type="button"
+        style:font-weight={activeTheme === preset.id ? 700 : 400}
+        style:border-color={activeTheme === preset.id ? 'var(--rd-accent)' : undefined}
+        onclick={() => controller.setTheme(preset.id)}
+      >
+        {preset.label}
+      </button>
+    {/each}
   </div>
-  <p style="font-size: 12.5px; opacity: 0.8">
-    <code>themeTokens</code> overrides individual CSS variables such as
-    <code>accent: '#6366f1'</code> and <code>islandRadius: '10px'</code> on top
-    of the active theme.
-  </p>
+
+  <div
+    style="
+      padding: 10px 12px;
+      border-radius: var(--rd-island-radius);
+      border: 1px solid var(--rd-border);
+      background: var(--rd-group-header-bg);
+      font-size: 12px;
+      line-height: 1.6;
+    "
+  >
+    <div style="font-weight: 600; margin-bottom: 4px">
+      Cascade: <code>base</code> → <code>themeTokens</code> →
+      <code>themes[id]</code>
+    </div>
+    <div style="opacity: 0.85">{activePreset.meta}</div>
+  </div>
 </div>

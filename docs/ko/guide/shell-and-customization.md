@@ -79,8 +79,10 @@ const views = [
 
 ---
 
-## 4. 테마(`theme` · `themeTokens`) & 다국어(`locale` · `localeStrings`)
+## 4. 테마(`theme` · `themeTokens` · `themes`) & 다국어(`locale` · `localeStrings`)
 
-- **내장 테마**: `'dark'` / `'light'` — 런타임에 `controller.setTheme('light')`로 즉시 전환합니다.
-- **브랜드 토큰 오버라이드**: `themeTokens` 전달 (예: `{ accent: '#6366f1', islandRadius: '10px' }`)
-- **다국어**: `'en'` / `'ko'` 내장 지원 (`controller.setLocale('ko')`) 및 `localeStrings`로 개별 문구 오버라이드 가능.
+- **내장 & 커스텀 테마**: `'dark'` / `'light'`뿐 아니라 `themes`에 등록한 커스텀 테마도 `controller.setTheme('ocean')`으로 즉시 전환합니다.
+- **토큰 우선순위 (`base` → `themeTokens` → `themes[id]`)**:
+  - `themeTokens`: 모든 테마에 공통으로 깔리는 기본 브랜드 토큰 (예: `{ islandRadius: '10px' }`).
+  - `themes`: `base?: 'dark' | 'light'` 팔레트를 상속하는 커스텀 테마 레지스트리(내장 `'dark'`·`'light'` 개별 오버라이드 포함). 특정 테마 전용 설정이 공통 `themeTokens`보다 우선합니다.
+- **다국어**: `'en'` / `'ko'` / `'ja'` 내장 지원 (`controller.setLocale('ja')`) 및 단일 객체 또는 언어별 맵(`{ ko, en, ja }`) `localeStrings` 오버라이드 지원.

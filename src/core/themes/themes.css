@@ -49,7 +49,8 @@
 }
 
 /* Light Theme Tokens */
-[data-reddokia-theme="light"] {
+[data-reddokia-theme="light"],
+[data-reddokia-base-theme="light"] {
   --rd-shell-bg: #ebecf0;
   --rd-topbar-bg: #f7f8fa;
   --rd-edgebar-bg: #f7f8fa;

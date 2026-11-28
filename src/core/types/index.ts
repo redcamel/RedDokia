@@ -1200,6 +1200,25 @@ export interface RedDokiaResizeEvent {
 }
 
 /**
+ * Built-in base theme palette identifier (`'dark'` or `'light'`).
+ * @ko 커스텀 테마가 상속할 수 있는 내장 베이스 테마 팔레트 식별자입니다 (`'dark'` 또는 `'light'`).
+ */
+export type RedDokiaBaseThemeId = 'dark' | 'light';
+
+/**
+ * Custom theme entry registered via `themes` prop — inherits from `base` (`'dark'` or `'light'`) and overrides `themeTokens` when active.
+ * @ko `themes` prop에 등록하는 커스텀 테마 정의 타입입니다. `base`(`'dark'` 또는 `'light'`) 팔레트를 상속하며, 해당 테마가 활성일 때 공통 `themeTokens`보다 우선 적용됩니다.
+ */
+export interface RedDokiaCustomThemeDefinition
+  extends Partial<Omit<RedDokiaTheme, 'id'>> {
+  /**
+   * Built-in base theme palette to inherit (`'dark'` by default; `'light'` when overriding `'light'`).
+   * @ko 상속할 내장 베이스 테마 팔레트입니다 (기본값 `'dark'`, `'light'` 키 오버라이드 시 `'light'`).
+   */
+  base?: RedDokiaBaseThemeId;
+}
+
+/**
  * Design-token theme definition controlling workbench colors, spacing, typography, and island geometry.
  * @ko 워크벤치의 배경색, 강조색, 타이포그래피, 아일랜드 간격 및 곡률 등 디자인 토큰을 정의하는 테마 인터페이스입니다.
  */
@@ -1209,6 +1228,12 @@ export interface RedDokiaTheme {
    * @ko 테마의 고유 식별자 (예: `'dark'`, `'light'` 또는 커스텀 테마 ID).
    */
   id: string;
+
+  /**
+   * Built-in base theme palette inherited by this theme (`'dark'` or `'light'`).
+   * @ko 이 테마가 기본 팔레트·대비를 상속하는 내장 베이스 테마 (`'dark'` 또는 `'light'`).
+   */
+  base?: RedDokiaBaseThemeId;
 
   /**
    * Gap in pixels between island panel groups (`0` for flush borders).
@@ -2416,7 +2441,7 @@ export interface RedDokiaTabContextMenuProps {
  * Built-in theme identifier (`'dark'` or `'light'`).
  * @ko RedDokia가 기본 지원하는 내장 테마 식별자입니다 (`'dark'` 또는 `'light'`).
  */
-export type RedDokiaThemeId = 'dark' | 'light';
+export type RedDokiaThemeId = 'dark' | 'light' | (string & {});
 
 /**
  * Props accepted by the top-level `<RedDokia />` component.
@@ -2476,14 +2501,21 @@ export interface RedDokiaProps {
   ) => boolean | void | Promise<boolean>;
 
   /**
-   * Design-token overrides applied on top of whichever theme is currently active.
-   * @ko 현재 활성 테마 위에 즉석으로 덮어쓸 디자인 토큰 부분 오버라이드 객체.
+   * Common design-token overrides applied across all themes as shared defaults (overridden by per-theme entries in `themes`).
+   * @ko 모든 테마에 공통 기본값으로 적용되는 브랜드 디자인 토큰 오버라이드 객체입니다 (`themes`에 지정된 개별 테마 전용 토큰이 더 우선합니다).
    */
   themeTokens?: Partial<RedDokiaTheme>;
 
   /**
-   * Initial theme ID (`'dark'` or `'light'`, `'dark'` by default).
-   * @ko 초기 적용할 기본 테마 ID (`'dark'` 또는 `'light'`, 기본값 `'dark'`).
+   * Named custom theme registry (`{ ocean: { base: 'dark', ... }, warmPaper: { base: 'light', ... } }`).
+   * Also supports partial per-theme overrides for built-in `'dark'` and `'light'`.
+   * @ko 이름 있는 커스텀 테마 레지스트리입니다 (`themes[themeId]`는 `themeTokens`보다 우선 적용되며, 내장 `'dark'`·`'light'` 키의 개별 부분 오버라이드도 허용합니다).
+   */
+  themes?: Record<string, RedDokiaCustomThemeDefinition>;
+
+  /**
+   * Initial theme ID (`'dark'`, `'light'`, or a custom key registered in `themes`; `'dark'` by default).
+   * @ko 초기 적용할 테마 ID (`'dark'`, `'light'` 또는 `themes`에 등록된 커스텀 키, 기본값 `'dark'`).
    */
   theme?: RedDokiaThemeId;
 

@@ -79,8 +79,10 @@ const views = [
 
 ---
 
-## 4. Theming (`theme` · `themeTokens`) & i18n (`locale` · `localeStrings`)
+## 4. Theming (`theme` · `themeTokens` · `themes`) & i18n (`locale` · `localeStrings`)
 
-- **Built-in Themes**: `'dark'` and `'light'` — switch live via `controller.setTheme('light')`.
-- **Design Token Overrides**: pass `themeTokens` (e.g. `{ accent: '#6366f1', islandRadius: '10px' }`)
-- **Localization**: Built-in `'en'` and `'ko'` dictionaries (`controller.setLocale('ko')`) plus granular `localeStrings` overrides.
+- **Built-in & Custom Themes**: Switch `'dark'`, `'light'`, or any custom theme registered in `themes` live via `controller.setTheme('ocean')`.
+- **Token Cascade (`base` → `themeTokens` → `themes[id]`)**:
+  - `themeTokens`: shared brand defaults applied across all themes (e.g. `{ islandRadius: '10px' }`).
+  - `themes`: named custom theme presets with `base?: 'dark' | 'light'` palette inheritance (also supports per-theme overrides for `'dark'` and `'light'`). Theme-specific tokens override shared `themeTokens`.
+- **Localization**: Built-in `'en'`, `'ko'`, and `'ja'` dictionaries (`controller.setLocale('ja')`), plus flat or per-locale `localeStrings` (`{ ko: {...}, en: {...}, ja: {...} }`) overrides.

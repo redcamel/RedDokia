@@ -16,6 +16,8 @@ import {
 } from '../sashResizeSolver';
 import { hitTestDockTarget } from '../hitTester';
 import { resolveRedDokiaLocale } from '../locales';
+import { RedDokiaStore } from '../RedDokiaStore';
+import { applyThemeCssVars } from '../dom/domUtils';
 import type { RedDokiaViewSchema } from '../types';
 
 describe('Phase 4 Roadmap Features', () => {
@@ -315,6 +317,72 @@ describe('Phase 4 Roadmap Features', () => {
       expect(resolveRedDokiaLocale('ja', overrides).closeTabTooltip).toBe(
         'タブを閉じる'
       );
+    });
+  });
+
+  describe('Custom Themes & Token Cascade (SPEC 204)', () => {
+    it('applies base -> themeTokens -> themes[themeId] cascade and built-in dark/light overrides', () => {
+      const store = new RedDokiaStore({
+        views: [{ id: 'v1', title: 'View 1', component: () => null }],
+        layout: { contents: ['v1'] },
+        themeTokens: {
+          islandRadius: '20px',
+          fontSans: 'Inter, sans-serif'
+        },
+        themes: {
+          dark: { accent: '#818cf8' },
+          light: { accent: '#4f46e5' },
+          ocean: {
+            base: 'dark',
+            islandRadius: '30px',
+            accent: '#38bdf8',
+            shellBg: '#07131f'
+          },
+          warmPaper: {
+            base: 'light',
+            shellBg: '#f5efe6',
+            accent: '#b45309'
+          }
+        }
+      });
+
+      const darkTheme = store.getActiveTheme();
+      expect(darkTheme.id).toBe('dark');
+      expect(darkTheme.base).toBe('dark');
+      expect(darkTheme.islandRadius).toBe('20px');
+      expect(darkTheme.accent).toBe('#818cf8');
+
+      store.controller.setTheme('light');
+      const lightTheme = store.getActiveTheme();
+      expect(lightTheme.id).toBe('light');
+      expect(lightTheme.base).toBe('light');
+      expect(lightTheme.islandRadius).toBe('20px');
+      expect(lightTheme.accent).toBe('#4f46e5');
+
+      store.controller.setTheme('ocean');
+      const oceanTheme = store.getActiveTheme();
+      expect(oceanTheme.id).toBe('ocean');
+      expect(oceanTheme.base).toBe('dark');
+      expect(oceanTheme.islandRadius).toBe('30px');
+      expect(oceanTheme.fontSans).toBe('Inter, sans-serif');
+      expect(oceanTheme.accent).toBe('#38bdf8');
+      expect(oceanTheme.shellBg).toBe('#07131f');
+
+      store.controller.setTheme('warmPaper');
+      const paperTheme = store.getActiveTheme();
+      expect(paperTheme.id).toBe('warmPaper');
+      expect(paperTheme.base).toBe('light');
+      expect(paperTheme.islandRadius).toBe('20px');
+      expect(paperTheme.accent).toBe('#b45309');
+
+      if (typeof document !== 'undefined') {
+        const el = document.createElement('div');
+        applyThemeCssVars(el, paperTheme);
+        expect(el.getAttribute('data-reddokia-theme')).toBe('warmPaper');
+        expect(el.getAttribute('data-reddokia-base-theme')).toBe('light');
+        expect(el.style.getPropertyValue('--rd-accent')).toBe('#b45309');
+        expect(el.style.getPropertyValue('--rd-island-radius')).toBe('20px');
+      }
     });
   });
 });

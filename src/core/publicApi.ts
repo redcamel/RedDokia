@@ -54,6 +54,8 @@ export type {
   RedDokiaTabContextMenuMode,
   RedDokiaTabContextMenuOption,
   RedDokiaTabContextMenuProps,
+  RedDokiaBaseThemeId,
+  RedDokiaCustomThemeDefinition,
   RedDokiaTheme,
   RedDokiaThemeId,
   RedDokiaTopBarMenu,

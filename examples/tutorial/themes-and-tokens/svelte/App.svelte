@@ -1,6 +1,6 @@
 <!--
-  [EN] Switches `dark`/`light` via `controller.setTheme()` and overrides design tokens via `themeTokens`.
-  [KO] `controller.setTheme()`로 다크/라이트 테마를 전환하고 `themeTokens`로 브랜드 디자인 토큰을 덮어씁니다.
+  [EN] Registers named custom themes (`ocean`, `warmPaper`) with `base` inheritance and per-theme overrides for `dark`/`light`, cascading over shared `themeTokens`.
+  [KO] `base` 상속 기반 커스텀 테마(`ocean`, `warmPaper`)와 내장 `dark`/`light` 개별 오버라이드를 `themes`에 등록하고, 공통 `themeTokens`와의 우선순위를 시연합니다.
 -->
 <script lang="ts">
   import { RedDokia } from 'reddokia/svelte';
@@ -11,5 +11,31 @@
 <RedDokia
   views={viewsSchema}
   layout={layoutSchema}
-  themeTokens={{ accent: '#6366f1', islandRadius: '10px' }}
+  themeTokens={{
+    islandRadius: '10px',
+  }}
+  themes={{
+    dark: { accent: '#818cf8' },
+    light: { accent: '#4f46e5' },
+    ocean: {
+      base: 'dark',
+      islandRadius: '16px',
+      shellBg: '#07131f',
+      panelBg: '#0c1f33',
+      contentsBg: '#0a1929',
+      groupHeaderBg: '#102840',
+      accent: '#38bdf8',
+      border: '#1e3a5f',
+    },
+    warmPaper: {
+      base: 'light',
+      islandRadius: '6px',
+      shellBg: '#f5efe6',
+      panelBg: '#fbf8f3',
+      contentsBg: '#fffdf9',
+      groupHeaderBg: '#efe7da',
+      accent: '#b45309',
+      border: '#dfd3c3',
+    },
+  }}
 />
