@@ -116,8 +116,8 @@ kbd {
     ),
     radial-gradient(
       ellipse 48% 450px at 78% 15% var(--in-oklab),
-      rgba(45, 212, 191, 0.13) 0%,
-      rgba(56, 189, 248, 0.04) 50%,
+      rgba(96, 165, 250, 0.14) 0%,
+      rgba(53, 116, 240, 0.04) 50%,
       transparent 76%
     );
 }
@@ -420,7 +420,7 @@ kbd {
     radial-gradient(
       ellipse 60% 72% at 72% 48% var(--in-oklab),
       rgba(56, 118, 246, 0.2) 0%,
-      rgba(45, 212, 191, 0.08) 46%,
+      rgba(96, 165, 250, 0.09) 46%,
       transparent 74%
     );
   filter: blur(36px);
@@ -517,9 +517,9 @@ kbd {
   font-size: 9.5px;
   font-weight: 700;
   letter-spacing: 0.02em;
-  color: #2DD4BF;
-  background-color: rgba(45, 212, 191, 0.12);
-  border: 1px solid rgba(45, 212, 191, 0.28);
+  color: #60A5FA;
+  background-color: rgba(96, 165, 250, 0.14);
+  border: 1px solid rgba(96, 165, 250, 0.3);
 }
 
 /* Section Rhythm & Editorial Typography */
@@ -779,7 +779,7 @@ kbd {
 }
 
 .ld-code-card-shared {
-  border-color: rgba(45, 212, 191, 0.25);
+  border-color: rgba(96, 165, 250, 0.28);
 }
 
 /* Alternating 2-Row Core Architecture Spotlight + Box-Free Spec Strip */
@@ -944,9 +944,9 @@ kbd {
   font-family: var(--ld-font-mono);
   font-size: 10.5px;
   font-weight: 700;
-  color: #2DD4BF;
-  background-color: rgba(45, 212, 191, 0.12);
-  border: 1px solid rgba(45, 212, 191, 0.32);
+  color: #60A5FA;
+  background-color: rgba(96, 165, 250, 0.14);
+  border: 1px solid rgba(96, 165, 250, 0.34);
 }
 
 /* Stage 1: Reparenting Canvas */
@@ -1028,11 +1028,11 @@ kbd {
   height: 226px;
   transform: translate(28px, 34px);
   border-radius: 12px;
-  border-color: rgba(45, 212, 191, 0.72);
+  border-color: rgba(96, 165, 250, 0.72);
   box-shadow:
     0 28px 64px rgba(0, 0, 0, 0.78),
     0 8px 20px rgba(0, 0, 0, 0.55),
-    0 0 0 1px rgba(45, 212, 191, 0.3);
+    0 0 0 1px rgba(96, 165, 250, 0.3);
   z-index: 6;
 }
 
@@ -1131,9 +1131,9 @@ kbd {
   font-family: var(--ld-font-mono);
   font-size: 10.5px;
   font-weight: 600;
-  color: #2DD4BF;
+  color: #60A5FA;
   background-color: rgba(11, 15, 24, 0.96);
-  border: 1px solid rgba(45, 212, 191, 0.45);
+  border: 1px solid rgba(96, 165, 250, 0.45);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
   pointer-events: none;
 }
@@ -1631,9 +1631,9 @@ kbd {
   font-family: var(--ld-font-mono);
   font-size: 9.5px;
   font-weight: 700;
-  color: #2DD4BF;
-  background-color: rgba(45, 212, 191, 0.12);
-  border: 1px solid rgba(45, 212, 191, 0.3);
+  color: #60A5FA;
+  background-color: rgba(96, 165, 250, 0.14);
+  border: 1px solid rgba(96, 165, 250, 0.34);
 }
 
 .ld-mobile-ide-body {
@@ -1724,6 +1724,7 @@ kbd {
 @media (max-width: 767px) {
   .ld-version-pill,
   .ld-nav-link,
+  .ld-install-bar,
   .ld-slot-toggles,
   .ld-footer-links a:not(.ld-footer-github),
   .ld-export-meta,
