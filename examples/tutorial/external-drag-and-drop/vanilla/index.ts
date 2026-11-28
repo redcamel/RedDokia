@@ -18,42 +18,12 @@ container.append(palette, dockHost);
 let nextWidgetIndex = 2;
 
 /**
- * [EN] Wires external palette pointer drags (`startExternalDrag`) and HTML5 / OS native file drops (`onExternalNativeDrop`) in Vanilla JS.
- * [KO] Vanilla JS에서 외부 팔레트 포인터 드래그(`startExternalDrag`)와 HTML5 / OS 로컬 파일 드롭(`onExternalNativeDrop`)을 연결합니다.
+ * [EN] Wires external palette pointer drags (`startExternalDrag`) in Vanilla TS.
+ * [KO] Vanilla TS에서 외부 팔레트 포인터 드래그(`startExternalDrag`)를 연결합니다.
  */
 export const dock = new RedDokia(dockHost, {
   views: viewsSchema,
   layout: layoutSchema,
-  // [EN] Handle native HTML5 drags and OS local file drops into any docking zone
-  // [KO] 네이티브 HTML5 드래그와 OS 로컬 파일 드롭을 새 탭 스펙으로 변환
-  onExternalNativeDrop({ files, dataTransfer }) {
-    const widgetIndex = nextWidgetIndex++;
-    if (files.length > 0) {
-      return files.map((file, fileIdx) => ({
-        viewId: `native-file-${widgetIndex}-${fileIdx}`,
-        templateId: 'dropped-widget',
-        title: file.name,
-        params: {
-          source: 'OS File Drop',
-          kind: file.type || 'application/octet-stream',
-          label: file.name,
-          sizeKb: Math.max(1, Math.round(file.size / 1024)),
-        },
-      }));
-    }
-    const label =
-      dataTransfer?.getData('text/plain') || `NativeAsset_${widgetIndex}`;
-    return {
-      viewId: `native-asset-${widgetIndex}`,
-      templateId: 'dropped-widget',
-      title: `${label} #${widgetIndex}`,
-      params: {
-        source: 'HTML5 Drag & Drop',
-        kind: 'Asset',
-        label,
-      },
-    };
-  },
 });
 
 // [EN] Pointer-drag chip calling `dock.startExternalDrag()` to show RedDokia docking guides.
@@ -76,15 +46,3 @@ chartChip.addEventListener('pointerdown', (e) => {
   });
 });
 palette.appendChild(chartChip);
-
-// [EN] Native HTML5 draggable chip that triggers `onExternalNativeDrop` on drop.
-// [KO] 드롭 시 `onExternalNativeDrop`을 트리거하는 네이티브 HTML5 드래그 칩입니다.
-const nativeChip = document.createElement('div');
-nativeChip.draggable = true;
-nativeChip.textContent = '📄 Asset_Scene.glb (onExternalNativeDrop)';
-nativeChip.style.cssText =
-  'cursor:grab;padding:4px 10px;border-radius:6px;border:1px dashed var(--rd-accent);font-size:14px;user-select:none;';
-nativeChip.addEventListener('dragstart', (e) => {
-  e.dataTransfer?.setData('text/plain', 'Asset_Scene.glb');
-});
-palette.appendChild(nativeChip);

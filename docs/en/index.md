@@ -21,7 +21,7 @@ Write your `layoutSchema` and `viewsSchema` once and run them identically across
 
 ---
 
-## Interactive Playground Curriculum (19 Steps + 2 Showcases)
+## Interactive Playground Curriculum (20 Steps + 2 Showcases)
 
 Every tutorial step runs live across **React, Vue 3, Svelte 5, and Vanilla TS** side-by-side with inspectable source code.
 
@@ -53,11 +53,12 @@ Every tutorial step runs live across **React, Vue 3, Svelte 5, and Vanilla TS** 
 - <a href="../../examples/#i18n-and-locale" target="_self">STEP 15 · i18n &amp; Locale</a>
 - <a href="../../examples/#persistence" target="_self">STEP 16 · Persistence &amp; Snapshots</a>
 
-### Track 5 · External Host Integration (`STEP 17–19`)
+### Track 5 · External Host Integration (`STEP 17–20`)
 
 - <a href="../../examples/#controller-and-dynamic-views" target="_self">STEP 17 · External Control Commands</a>
-- <a href="../../examples/#external-drag-and-drop" target="_self">STEP 18 · External Drag &amp; OS File Drop</a>
-- <a href="../../examples/#view-resize-and-geometry" target="_self">STEP 19 · External Resize (onViewResize)</a>
+- <a href="../../examples/#external-drag-and-drop" target="_self">STEP 18 · External Palette Drag (startExternalDrag)</a>
+- <a href="../../examples/#native-file-drop" target="_self">STEP 19 · OS File &amp; HTML5 Native Drop (onExternalNativeDrop)</a>
+- <a href="../../examples/#view-resize-and-geometry" target="_self">STEP 20 · External Resize (onViewResize)</a>
 
 ### Interactive Showcases (`SHOWCASE 01–02`)
 

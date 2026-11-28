@@ -1,6 +1,6 @@
 /**
- * [EN] Connects external DOM items via `controller.startExternalDrag()` and OS/HTML5 drops via `onExternalNativeDrop`.
- * [KO] 외부 DOM 요소는 `controller.startExternalDrag()`, OS/HTML5 파일 드롭은 `onExternalNativeDrop`으로 도킹합니다.
+ * [EN] Sidebar guide summarizing pointer-based `startExternalDrag()` docking and active dropped tab count.
+ * [KO] 포인터 기반 `startExternalDrag()` 도킹 방법과 생성된 탭 개수를 표시하는 사이드바 패널입니다.
  */
 import type {
   RedDokiaViewMountHandler,
@@ -10,12 +10,9 @@ import type {
 const DropGuidePanel: RedDokiaViewMountHandler = (container, initialProps) => {
   container.innerHTML = `
     <div style="padding: 20px">
-      <h3>External Drag &amp; Drop</h3>
-      <ul>
-        <li><strong>Palette Drag</strong>: Grab either <code>⋮⋮ Drag Widget</code> button in the top bar and drop onto any edge or center zone.</li>
-        <li><strong>Native / OS Drop</strong>: Drag the dashed <code>📄 Drop File / Asset</code> chip or drop a real file from your OS file explorer.</li>
-        <li>Dropped runtime tabs: <strong data-count>0</strong></li>
-      </ul>
+      <h3>Pointer Drag Guide</h3>
+      <p>Grab <strong>Chart Widget</strong> in the top bar and drop onto any docking zone preview (center, left, right, top, or bottom).</p>
+      <p>Dropped tabs: <strong data-count>0</strong></p>
     </div>
   `;
 

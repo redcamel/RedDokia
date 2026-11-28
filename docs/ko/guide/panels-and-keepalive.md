@@ -3,7 +3,7 @@
 ::: tip 라이브 예제
 - <a href="../../../examples/#floating-and-state-keepalive" target="_self">STEP 09 · 플로팅 · OS 팝아웃 &amp; Keep-Alive</a>
 - <a href="../../../examples/#controller-and-dynamic-views" target="_self">STEP 17 · 외부에서 RedDokia 제어</a>
-- <a href="../../../examples/#view-resize-and-geometry" target="_self">STEP 19 · 외부 리사이즈 (onViewResize)</a>
+- <a href="../../../examples/#view-resize-and-geometry" target="_self">STEP 20 · 외부 리사이즈 (onViewResize)</a>
 :::
 
 ---

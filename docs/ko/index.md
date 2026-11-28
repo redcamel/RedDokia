@@ -21,7 +21,7 @@
 
 ---
 
-## 인터랙티브 플레이그라운드 커리큘럼 (19단계 + 쇼케이스 2종)
+## 인터랙티브 플레이그라운드 커리큘럼 (20단계 + 쇼케이스 2종)
 
 모든 튜토리얼 스텝은 **React · Vue 3 · Svelte 5 · Vanilla TS** 4종으로 즉시 전환하며 코드를 확인할 수 있습니다.
 
@@ -53,11 +53,12 @@
 - <a href="../../examples/#i18n-and-locale" target="_self">STEP 15 · 다국어 &amp; 로케일</a>
 - <a href="../../examples/#persistence" target="_self">STEP 16 · 자동 저장 &amp; JSON 스냅샷</a>
 
-### Track 5 · 외부 컨트롤러 · DnD & 리사이즈 (`STEP 17–19`)
+### Track 5 · 외부 컨트롤러 · DnD & 리사이즈 (`STEP 17–20`)
 
 - <a href="../../examples/#controller-and-dynamic-views" target="_self">STEP 17 · 외부에서 RedDokia 제어</a>
-- <a href="../../examples/#external-drag-and-drop" target="_self">STEP 18 · 외부 드래그 &amp; OS 파일 드롭</a>
-- <a href="../../examples/#view-resize-and-geometry" target="_self">STEP 19 · 외부 리사이즈 (onViewResize)</a>
+- <a href="../../examples/#external-drag-and-drop" target="_self">STEP 18 · 외부 위젯 팔레트 드래그 (startExternalDrag)</a>
+- <a href="../../examples/#native-file-drop" target="_self">STEP 19 · OS 파일 &amp; HTML5 네이티브 드롭 (onExternalNativeDrop)</a>
+- <a href="../../examples/#view-resize-and-geometry" target="_self">STEP 20 · 외부 리사이즈 (onViewResize)</a>
 
 ### 실전 쇼케이스 (`SHOWCASE 01–02`)
 
