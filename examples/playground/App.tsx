@@ -8,12 +8,8 @@ import {
 } from 'react';
 import {
   BookOpen,
-  ChevronLeft,
-  ChevronRight,
   Code2,
   GraduationCap,
-  PanelLeftClose,
-  PanelLeftOpen,
   Search,
   Sparkles,
   X
@@ -41,7 +37,7 @@ import {
   type CurriculumCategory,
   type CurriculumStepItem
 } from './curriculumRegistry';
-import { RedDokiaLogo } from '../common/RedDokiaLogo';
+import { RedDokiaLogo, RedDokiaMark } from '../common/RedDokiaLogo';
 import pkg from '../../package.json';
 
 const PG_LANG_STORAGE_KEY = 'reddokia-pg-lang';
@@ -112,7 +108,6 @@ function getStepNavTitle(
 
 export function App() {
   const [activeStepId, setActiveStepId] = useState<string>(getStepIdFromHash);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [codeDrawerOpen, setCodeDrawerOpen] = useState<boolean>(
     getInitialCodeDrawerOpen
   );
@@ -387,33 +382,8 @@ export function App() {
     >
 
       <header className="pg-header">
-        <div
-          className={`pg-header-rail ${
-            sidebarOpen ? '' : 'pg-header-rail-collapsed'
-          }`}
-        >
+        <div className="pg-header-rail">
           <div className="pg-header-brand-wrap">
-            <button
-              type="button"
-              onClick={() => setSidebarOpen(v => !v)}
-              title={
-                pgLang === 'ko'
-                  ? sidebarOpen
-                    ? '커리큘럼 사이드바 접기'
-                    : '커리큘럼 사이드바 펼치기'
-                  : sidebarOpen
-                    ? 'Collapse curriculum sidebar'
-                    : 'Expand curriculum sidebar'
-              }
-              className="pg-icon-btn"
-            >
-              {sidebarOpen ? (
-                <PanelLeftClose size={16} className="pg-key-icon" />
-              ) : (
-                <PanelLeftOpen size={16} className="pg-key-icon" />
-              )}
-            </button>
-
             <a
               href={import.meta.env.BASE_URL}
               aria-label="RedDokia"
@@ -424,40 +394,11 @@ export function App() {
               }
               className="pg-brand"
             >
-              <RedDokiaLogo height={20} />
+              <RedDokiaMark size={24} />
+              <RedDokiaLogo height={24} />
             </a>
 
             <span className="pg-version-pill">v{pkg.version}</span>
-          </div>
-
-          <div className="pg-stepper">
-            <button
-              type="button"
-              onClick={goPrev}
-              title={
-                pgLang === 'ko'
-                  ? '이전 예제 (Alt + [)'
-                  : 'Previous example (Alt + [)'
-              }
-              className="pg-stepper-btn"
-            >
-              <ChevronLeft size={14} />
-            </button>
-            <span className="pg-stepper-count">
-              {currentIdx + 1}/{CURRICULUM_STEPS.length}
-            </span>
-            <button
-              type="button"
-              onClick={goNext}
-              title={
-                pgLang === 'ko'
-                  ? '다음 예제 (Alt + ])'
-                  : 'Next example (Alt + ])'
-              }
-              className="pg-stepper-btn"
-            >
-              <ChevronRight size={14} />
-            </button>
           </div>
         </div>
 
@@ -542,8 +483,7 @@ export function App() {
       </header>
 
       <div className="pg-body">
-        {sidebarOpen && (
-          <aside className="pg-sidebar">
+        <aside className="pg-sidebar">
             <div className="pg-search-box">
               <div className="pg-search-input-wrap">
                 <Search size={16} className="pg-search-icon" />
@@ -648,7 +588,6 @@ export function App() {
               )}
             </div>
           </aside>
-        )}
 
         <main className="pg-stage">
           <TutorialGuideBanner
