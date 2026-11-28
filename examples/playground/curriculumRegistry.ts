@@ -703,19 +703,19 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
   },
 
   {
-    id: 'view-resize-and-visibility',
-    folderPath: 'examples/tutorial/view-resize-and-visibility',
+    id: 'view-resize-and-geometry',
+    folderPath: 'examples/tutorial/view-resize-and-geometry',
     trackId: 'track4',
     stepBadge: 'STEP 16',
-    shortTitle: 'View Resize & Visibility Lifecycle',
+    shortTitle: 'View Resize & Geometry',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '뷰 리사이즈 대응 & 비활성 탭 자동 일시정지',
-      en: 'View Resize & Background Tab Auto-Pause',
+      ko: '뷰 리사이즈 & 지오메트리 — width/height · onViewResize',
+      en: 'View Resize & Geometry — width/height & onViewResize',
     },
     summary: {
-      ko: '패널 크기 변화(width/height · onViewResize)에 맞춰 HiDPI 캔버스를 즉시 리사이즈하고, 다른 탭에 가려지면(active: false) 애니메이션 루프를 자동 정지합니다.\n직접 해보기: 가운데 경계선을 드래그해 캔버스 리사이즈를 확인하고, Notes 탭으로 전환했다 돌아와 프레임이 이어지는지 확인해 보세요.',
-      en: 'Resize HiDPI canvases immediately on width/height and onViewResize updates, and pause animation loops automatically when hidden (active: false).\nTry it: Drag the center divider to watch the canvas resize, then switch to the Notes tab and back to see frames resume.',
+      ko: '패널 크기가 바뀔 때 각 뷰에는 width/height와 geometry가 전달되고, 호스트에는 onViewResize로 변경된 뷰 크기가 viewId 키 객체로 한 번에 전달됩니다.\n직접 해보기: 가운데 경계선을 드래그해 상단 onViewResize 객체, 좌측 HiDPI 캔버스, 우측 Geometry Monitor가 실시간으로 동기화되는 모습을 확인해 보세요.',
+      en: 'Whenever panels resize, RedDokia passes width/height and geometry to each view and delivers a viewId-keyed map to the host via onViewResize.\nTry it: Drag the center divider to watch the top onViewResize map, the HiDPI canvas, and Geometry Monitor update in sync.',
     },
     apiTags: [
       'onViewResize',
@@ -730,14 +730,11 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       'hidpi',
       'visibility',
       'isactive',
-      'pause',
-      'raf',
       'webgl',
       'chart',
       '리사이즈',
       '캔버스',
       '가시성',
-      '일시정지',
     ],
   },
 

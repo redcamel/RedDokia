@@ -7,7 +7,7 @@
   import { layoutSchema } from '../layoutSchema';
   import { viewsSchema } from './viewsSchema';
 
-  let lastResizeMap = $state<Readonly<Record<string, RedDokiaResizeEvent>>>({});
+  let resizeEvents = $state<Readonly<Record<string, RedDokiaResizeEvent>>>({});
 </script>
 
 <div style="width: 100%; height: 100%; display: flex; flex-direction: column">
@@ -37,8 +37,8 @@
         white-space: pre;
         overflow-x: auto;
       "
-    >{Object.keys(lastResizeMap).length > 0
-      ? `{\n${Object.entries(lastResizeMap)
+    >{Object.keys(resizeEvents).length > 0
+      ? `{\n${Object.entries(resizeEvents)
           .map(
             ([vid, evt]) =>
               `  "${vid}": { viewId: "${evt.viewId}", groupId: "${evt.groupId}", left: ${Math.round(evt.left)}, top: ${Math.round(evt.top)}, width: ${Math.round(evt.width)}, height: ${Math.round(evt.height)} }`
@@ -51,7 +51,7 @@
       views={viewsSchema}
       layout={layoutSchema}
       onViewResize={(events) => {
-        lastResizeMap = events;
+        resizeEvents = events;
       }}
     />
   </div>

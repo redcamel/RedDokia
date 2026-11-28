@@ -8,7 +8,7 @@ import { RedDokia, type RedDokiaResizeEvent } from 'reddokia/vue';
 import { layoutSchema } from '../layoutSchema';
 import { viewsSchema } from './viewsSchema';
 
-const lastResizeMap = ref<Readonly<Record<string, RedDokiaResizeEvent>>>({});
+const resizeEvents = ref<Readonly<Record<string, RedDokiaResizeEvent>>>({});
 </script>
 
 <template>
@@ -40,8 +40,8 @@ const lastResizeMap = ref<Readonly<Record<string, RedDokiaResizeEvent>>>({});
           overflow-x: auto;
         "
       >{{
-        Object.keys(lastResizeMap).length > 0
-          ? `{\n${Object.entries(lastResizeMap)
+        Object.keys(resizeEvents).length > 0
+          ? `{\n${Object.entries(resizeEvents)
               .map(
                 ([vid, evt]) =>
                   `  "${vid}": { viewId: "${evt.viewId}", groupId: "${evt.groupId}", left: ${Math.round(evt.left)}, top: ${Math.round(evt.top)}, width: ${Math.round(evt.width)}, height: ${Math.round(evt.height)} }`
@@ -54,7 +54,7 @@ const lastResizeMap = ref<Readonly<Record<string, RedDokiaResizeEvent>>>({});
       <RedDokia
         :views="viewsSchema"
         :layout="layoutSchema"
-        @view-resize="(events) => (lastResizeMap = events)"
+        @view-resize="(events) => (resizeEvents = events)"
       />
     </div>
   </div>

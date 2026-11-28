@@ -4,14 +4,14 @@ import { layoutSchema } from '../layoutSchema';
 import { viewsSchema } from './viewsSchema';
 
 /**
- * [EN] Demonstrates host-level `onViewResize` telemetry combined with panel-level `width`/`height` and `active`/`visible` rAF pause/resume.
- * [KO] 호스트 레벨 `onViewResize` 이벤트 수신과 패널 내부 `width`/`height`·`active`/`visible` 기반 rAF 일시정지/재개를 시연합니다.
+ * [EN] Demonstrates host-level batched `onViewResize` telemetry combined with panel-level `width`/`height` and `active`/`visible` state props.
+ * [KO] 호스트 레벨 `onViewResize` 배치 이벤트 수신과 패널 내부 `width`/`height`·`active`/`visible` 가시성 상태 활용을 시연합니다.
  */
 export default function App() {
-  const [lastResizeMap, setLastResizeMap] = useState<
+  const [resizeEvents, setResizeEvents] = useState<
     Readonly<Record<string, RedDokiaResizeEvent>>
   >({});
-  const entries = Object.entries(lastResizeMap);
+  const entries = Object.entries(resizeEvents);
 
   return (
     <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column' }}>
@@ -56,7 +56,7 @@ export default function App() {
         <RedDokia
           views={viewsSchema}
           layout={layoutSchema}
-          onViewResize={(events) => setLastResizeMap(events)}
+          onViewResize={(events) => setResizeEvents(events)}
         />
       </div>
     </div>

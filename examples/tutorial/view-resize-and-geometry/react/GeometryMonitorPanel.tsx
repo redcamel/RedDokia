@@ -4,7 +4,7 @@ import type { RedDokiaViewRenderProps } from 'reddokia';
  * [EN] Displays live pixel dimensions of all solved views from `geometry.viewRects`.
  * [KO] `geometry.viewRects`에서 계산된 모든 뷰의 실시간 픽셀 크기를 표시하는 모니터 패널입니다.
  */
-export default function ResizeLogPanel({
+export default function GeometryMonitorPanel({
   width,
   height,
   geometry,

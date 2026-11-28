@@ -123,7 +123,7 @@ export function createStandardStepStageHost(
     } | null>(null);
     const [nextItemIndex, setNextItemIndex] = useState(2);
     const [simWidth, setSimWidth] = useState<number | null>(null);
-    const lastResizeElRef = useRef<HTMLElement | null>(null);
+    const resizeEventsElRef = useRef<HTMLPreElement | null>(null);
 
     const handleBeforeCloseView = async (
       viewId: string,
@@ -324,8 +324,8 @@ export function createStandardStepStageHost(
         onViewResize: (
           events: Parameters<NonNullable<RedDokiaProps['onViewResize']>>[0]
         ) => {
-          if (lastResizeElRef.current) {
-            lastResizeElRef.current.textContent = `{\n${Object.entries(events)
+          if (resizeEventsElRef.current) {
+            resizeEventsElRef.current.textContent = `{\n${Object.entries(events)
               .map(
                 ([vid, evt]) =>
                   `  "${vid}": { viewId: "${evt.viewId}", groupId: "${evt.groupId}", left: ${Math.round(evt.left)}, top: ${Math.round(evt.top)}, width: ${Math.round(evt.width)}, height: ${Math.round(evt.height)} }`
@@ -534,8 +534,8 @@ export function createStandardStepStageHost(
             props.onReady?.(ctrl);
           }}
           onViewResize={(events) => {
-            if (lastResizeElRef.current) {
-              lastResizeElRef.current.textContent = `{\n${Object.entries(events)
+            if (resizeEventsElRef.current) {
+              resizeEventsElRef.current.textContent = `{\n${Object.entries(events)
                 .map(
                   ([vid, evt]) =>
                     `  "${vid}": { viewId: "${evt.viewId}", groupId: "${evt.groupId}", left: ${Math.round(evt.left)}, top: ${Math.round(evt.top)}, width: ${Math.round(evt.width)}, height: ${Math.round(evt.height)} }`
@@ -742,7 +742,7 @@ export function createStandardStepStageHost(
       );
     }
 
-    if (stepDirName === 'view-resize-and-visibility') {
+    if (stepDirName === 'view-resize-and-geometry') {
       return (
         <div className="pg-stage-host-shell">
           <header
@@ -765,7 +765,7 @@ export function createStandardStepStageHost(
               </span>
             </div>
             <pre
-              ref={lastResizeElRef as React.RefObject<HTMLPreElement>}
+              ref={resizeEventsElRef}
               style={{
                 margin: 0,
                 padding: '8px 12px',

@@ -7,7 +7,7 @@ import type {
   RedDokiaViewRenderProps,
 } from 'reddokia';
 
-const ResizeLogPanel: RedDokiaViewMountHandler = (container, initialProps) => {
+const GeometryMonitorPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   container.innerHTML = `
     <div style="padding: 20px">
       <h3>Geometry Monitor</h3>
@@ -39,4 +39,4 @@ const ResizeLogPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   };
 };
 
-export default ResizeLogPanel;
+export default GeometryMonitorPanel;
