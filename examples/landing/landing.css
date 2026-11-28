@@ -294,7 +294,7 @@ kbd {
 
 /* Hero */
 .ld-hero {
-  padding: 64px 0 36px;
+  padding: 76px 0 42px;
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -302,22 +302,29 @@ kbd {
 }
 
 .ld-hero-title {
-  max-width: 880px;
-  font-size: clamp(30px, 4.6vw, 48px);
+  max-width: 920px;
+  font-size: clamp(36px, 5.2vw, 60px);
   font-weight: 800;
-  line-height: 1.22;
-  letter-spacing: -0.03em;
+  line-height: 1.14;
+  letter-spacing: -0.038em;
   color: #FFFFFF;
-  margin-bottom: 18px;
+  margin-bottom: 20px;
   word-break: keep-all;
 }
 
+.ld-hero-accent {
+  background: linear-gradient(115deg, #FFFFFF 8%, #FDB48D 58%, #FF8E6E 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 .ld-hero-lead {
-  max-width: 720px;
-  font-size: 16px;
-  line-height: 1.68;
-  color: var(--ld-text-body);
-  margin-bottom: 28px;
+  max-width: 620px;
+  font-size: 16.5px;
+  line-height: 1.66;
+  color: #9DA9BE;
+  margin-bottom: 30px;
   word-break: keep-all;
   text-wrap: pretty;
 }
@@ -373,28 +380,6 @@ kbd {
   transform: translateY(-1px);
 }
 
-.ld-install-pill {
-  height: 42px;
-  padding: 0 15px;
-  border-radius: 9px;
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  font-family: var(--ld-font-mono);
-  font-size: 13px;
-  font-weight: 600;
-  color: #E6ECF7;
-  background-color: rgba(17, 22, 34, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
-}
-
-.ld-install-pill:hover {
-  background-color: #182032;
-  border-color: rgba(253, 180, 141, 0.45);
-  transform: translateY(-1px);
-}
-
 .ld-install-prompt {
   color: var(--ld-key);
   flex-shrink: 0;
@@ -406,7 +391,7 @@ kbd {
   transition: color 0.14s ease;
 }
 
-.ld-install-pill:hover .ld-install-copy {
+.ld-install-cmd:hover .ld-install-copy {
   color: #FFFFFF;
 }
 
@@ -523,7 +508,7 @@ kbd {
 }
 
 .ld-init-head {
-  margin-bottom: 20px;
+  margin-bottom: 32px;
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
@@ -543,10 +528,10 @@ kbd {
   border: 1px solid rgba(45, 212, 191, 0.28);
 }
 
-/* Feature Grid & Cards */
+/* Section Rhythm & Editorial Typography */
 .ld-section {
   position: relative;
-  padding: 46px 0;
+  padding: 84px 0;
   border-top: 1px solid rgba(255, 255, 255, 0.05);
 }
 
@@ -567,32 +552,35 @@ kbd {
 }
 
 .ld-section-title {
-  font-size: 23px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  margin: 0;
+  font-size: clamp(28px, 3.2vw, 38px);
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.032em;
   color: #FFFFFF;
+  word-break: keep-all;
 }
 
 .ld-section-desc {
-  font-size: 14.5px;
-  line-height: 1.65;
+  margin-top: 12px;
+  max-width: 580px;
+  font-size: 15.5px;
+  line-height: 1.68;
   color: var(--ld-text-muted);
+  word-break: keep-all;
 }
 
 .ld-sub-eyebrow {
   display: inline-block;
-  margin-bottom: 6px;
+  margin-bottom: 10px;
   font-family: var(--ld-font-mono);
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.12em;
   color: var(--ld-key);
 }
 
 /* Open 4-Column Package Exports Strip (Interactive Framework Selector) */
-.ld-section-open {
-  padding: 36px 0;
-}
 
 .ld-exports-strip {
   display: grid;
@@ -703,14 +691,16 @@ kbd {
   color: var(--ld-text-muted);
 }
 
-/* 4-Pillar Core Architecture Grid */
+/* Core Architecture Section Header (Centered Rhythm Contrast) */
 .ld-arch-header {
-  margin-bottom: 28px;
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto 56px;
 }
 
 /* Hero Install Command Pill & Trust Strip */
 .ld-install-bar {
-  margin-top: 18px;
+  margin-top: 20px;
   display: inline-flex;
   align-items: center;
   border-radius: 11px;
@@ -750,19 +740,20 @@ kbd {
 }
 
 .ld-trust-strip {
-  margin-top: 22px;
+  margin-top: 26px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 8px 12px;
+  gap: 8px 14px;
   font-size: 12.5px;
-  color: var(--ld-text-muted);
+  color: #8895AC;
 }
 
 .ld-trust-item strong {
   font-family: var(--ld-font-mono);
-  color: #E6ECF5;
+  font-size: 13.5px;
+  color: #F4F7FC;
   font-weight: 700;
 }
 
@@ -799,13 +790,13 @@ kbd {
 
 /* Alternating 2-Row Core Architecture Spotlight + Box-Free Spec Strip */
 .ld-section-spotlight {
-  padding: 64px 0 56px;
+  padding: 92px 0 84px;
 }
 
 .ld-spotlight-stack {
   display: flex;
   flex-direction: column;
-  gap: 64px;
+  gap: 80px;
 }
 
 .ld-spotlight-row {
@@ -818,7 +809,7 @@ kbd {
 @media (min-width: 900px) {
   .ld-spotlight-row {
     grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr);
-    gap: 52px;
+    gap: 56px;
   }
 
   .ld-spotlight-row-reverse {
@@ -848,15 +839,15 @@ kbd {
   font-family: var(--ld-font-mono);
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   color: var(--ld-key);
 }
 
 .ld-spotlight-title {
   margin: 0;
-  font-size: clamp(22px, 2.4vw, 28px);
+  font-size: clamp(21px, 2.1vw, 25px);
   font-weight: 700;
-  line-height: 1.28;
+  line-height: 1.3;
   letter-spacing: -0.025em;
   color: #FFFFFF;
   white-space: pre-line;
@@ -864,8 +855,8 @@ kbd {
 
 .ld-spotlight-desc {
   margin: 0;
-  font-size: 14.5px;
-  line-height: 1.68;
+  font-size: 15px;
+  line-height: 1.7;
   color: var(--ld-text-muted);
 }
 
@@ -1160,7 +1151,7 @@ kbd {
 }
 
 .ld-edge-ide {
-  height: 224px;
+  height: 248px;
   display: flex;
 }
 
@@ -1174,22 +1165,19 @@ kbd {
   background-color: rgba(255, 255, 255, 0.02);
 }
 
+.ld-edge-rail-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
 .ld-edge-rail-left {
   border-right: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .ld-edge-rail-right {
   border-left: 1px solid rgba(255, 255, 255, 0.07);
-}
-
-.ld-edge-bottom-rail {
-  height: 28px;
-  padding: 0 42px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
-  background-color: rgba(255, 255, 255, 0.02);
 }
 
 .ld-edge-rail-btn {

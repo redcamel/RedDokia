@@ -1206,21 +1206,21 @@ export function LandingApp() {
                 <>
                   웹 IDE급 도킹 워크벤치,
                   <br />
-                  모든 프레임워크에서
+                  <span className="ld-hero-accent">모든 프레임워크에서</span>
                 </>
               ) : (
                 <>
                   IDE-Grade Docking Workspaces
                   <br />
-                  for Every Framework.
+                  <span className="ld-hero-accent">for Every Framework.</span>
                 </>
               )}
             </h1>
 
             <p className="ld-hero-lead">
               {lang === 'ko'
-                ? 'React 18/19 · Vue 3 · Svelte 5 · Vanilla TS 어디서든 동일한 스키마로 도킹·플로팅·멀티 모니터 팝아웃·6슬롯 IDE 쉘을 구축하세요. 패널을 분할하고 이동해도 작업 중인 캔버스와 에디터 상태가 그대로 유지됩니다.'
-                : 'Build IDE-grade docking, floating windows, multi-monitor pop-outs, and 6-slot EdgeBars across React 18/19, Vue 3, Svelte 5, and Vanilla TS—from a single schema that preserves panel state across every move.'}
+                ? 'React 18/19 · Vue 3 · Svelte 5 · Vanilla TS 어디서든 단일 스키마로 도킹·플로팅·팝아웃·6슬롯 IDE 쉘을 구축하세요. 패널을 분할하고 옮겨도 캔버스와 에디터 상태가 그대로 유지됩니다.'
+                : 'Build docking, floating windows, OS pop-outs, and 6-slot EdgeBars across React, Vue 3, Svelte 5, and Vanilla TS—from a single schema that never unmounts your panels.'}
             </p>
 
             <div className="ld-cta-row">
@@ -1332,6 +1332,7 @@ export function LandingApp() {
           <div className="ld-container">
             <div className="ld-init-head">
               <div>
+                <span className="ld-sub-eyebrow">MULTI-FRAMEWORK</span>
                 <h2 className="ld-section-title">
                   {lang === 'ko'
                     ? '환경별 초기화 코드 & 단일 스키마'
@@ -1793,25 +1794,37 @@ export function LandingApp() {
 
                   <div className="ld-edge-ide">
                     <div className="ld-edge-rail ld-edge-rail-left">
+                      <div className="ld-edge-rail-group">
+                        <button
+                          type="button"
+                          onClick={() => toggleEdgeSlot('leftTop')}
+                          className={`ld-edge-rail-btn ${
+                            edgeSlots.leftTop ? 'is-on' : ''
+                          }`}
+                          title="Toggle leftTop"
+                        >
+                          LT
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => toggleEdgeSlot('leftBottom')}
+                          className={`ld-edge-rail-btn ${
+                            edgeSlots.leftBottom ? 'is-on' : ''
+                          }`}
+                          title="Toggle leftBottom"
+                        >
+                          LB
+                        </button>
+                      </div>
                       <button
                         type="button"
-                        onClick={() => toggleEdgeSlot('leftTop')}
+                        onClick={() => toggleEdgeSlot('bottomLeft')}
                         className={`ld-edge-rail-btn ${
-                          edgeSlots.leftTop ? 'is-on' : ''
+                          edgeSlots.bottomLeft ? 'is-on' : ''
                         }`}
-                        title="Toggle leftTop"
+                        title="Toggle bottomLeft"
                       >
-                        LT
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => toggleEdgeSlot('leftBottom')}
-                        className={`ld-edge-rail-btn ${
-                          edgeSlots.leftBottom ? 'is-on' : ''
-                        }`}
-                        title="Toggle leftBottom"
-                      >
-                        LB
+                        BL
                       </button>
                     </div>
 
@@ -1860,48 +1873,39 @@ export function LandingApp() {
                     </div>
 
                     <div className="ld-edge-rail ld-edge-rail-right">
+                      <div className="ld-edge-rail-group">
+                        <button
+                          type="button"
+                          onClick={() => toggleEdgeSlot('rightTop')}
+                          className={`ld-edge-rail-btn ${
+                            edgeSlots.rightTop ? 'is-on' : ''
+                          }`}
+                          title="Toggle rightTop"
+                        >
+                          RT
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => toggleEdgeSlot('rightBottom')}
+                          className={`ld-edge-rail-btn ${
+                            edgeSlots.rightBottom ? 'is-on' : ''
+                          }`}
+                          title="Toggle rightBottom"
+                        >
+                          RB
+                        </button>
+                      </div>
                       <button
                         type="button"
-                        onClick={() => toggleEdgeSlot('rightTop')}
+                        onClick={() => toggleEdgeSlot('bottomRight')}
                         className={`ld-edge-rail-btn ${
-                          edgeSlots.rightTop ? 'is-on' : ''
+                          edgeSlots.bottomRight ? 'is-on' : ''
                         }`}
-                        title="Toggle rightTop"
+                        title="Toggle bottomRight"
                       >
-                        RT
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => toggleEdgeSlot('rightBottom')}
-                        className={`ld-edge-rail-btn ${
-                          edgeSlots.rightBottom ? 'is-on' : ''
-                        }`}
-                        title="Toggle rightBottom"
-                      >
-                        RB
+                        BR
                       </button>
                     </div>
-                  </div>
-
-                  <div className="ld-edge-bottom-rail">
-                    <button
-                      type="button"
-                      onClick={() => toggleEdgeSlot('bottomLeft')}
-                      className={`ld-edge-rail-btn ${
-                        edgeSlots.bottomLeft ? 'is-on' : ''
-                      }`}
-                    >
-                      BL
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => toggleEdgeSlot('bottomRight')}
-                      className={`ld-edge-rail-btn ${
-                        edgeSlots.bottomRight ? 'is-on' : ''
-                      }`}
-                    >
-                      BR
-                    </button>
                   </div>
                 </div>
               </div>
