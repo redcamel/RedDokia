@@ -14,7 +14,6 @@ import {
   PanelRight,
   Play,
   RotateCcw,
-  Sparkles,
   SunMoon,
   Terminal
 } from 'lucide-react';
@@ -987,13 +986,6 @@ export function LandingApp() {
 
         <section className="ld-hero">
           <div className="ld-container" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <div className="ld-eyebrow">
-              <Sparkles size={13} />
-              <span>
-                v{pkg.version} · Zero-Dependency · MIT
-              </span>
-            </div>
-
             <h1 className="ld-hero-title">
               {lang === 'ko' ? (
                 <>

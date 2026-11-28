@@ -301,22 +301,6 @@ kbd {
   align-items: center;
 }
 
-.ld-eyebrow {
-  height: 28px;
-  padding: 0 12px;
-  border-radius: 999px;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-family: var(--ld-font-mono);
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--ld-key);
-  background-color: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  margin-bottom: 20px;
-}
-
 .ld-hero-title {
   max-width: 880px;
   font-size: clamp(30px, 4.6vw, 48px);
@@ -577,14 +561,14 @@ kbd {
 }
 
 .ld-preview-canvas {
-  height: 410px;
+  height: 520px;
   width: 100%;
   display: flex;
   transition: height 0.22s ease;
 }
 
 .ld-preview-canvas-tall {
-  height: min(76vh, 760px);
+  height: min(82vh, 840px);
 }
 
 .ld-preview-expand-bar {
