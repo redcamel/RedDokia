@@ -1176,10 +1176,25 @@ export function LandingApp() {
           </div>
         </section>
 
-        {/* Section: Open Package Entrypoints Strip (Interactive Framework Selector) */}
-        <section className="ld-section ld-section-open">
+        {/* Section: Unified Framework Selector & Split Code Showcase */}
+        <section className="ld-section">
           <div className="ld-container">
-            <div className="ld-exports-strip">
+            <div className="ld-init-head">
+              <div>
+                <h2 className="ld-section-title">
+                  {lang === 'ko'
+                    ? '환경별 초기화 코드 & 단일 스키마'
+                    : 'Environment Setup & Unified Schemas'}
+                </h2>
+                <p className="ld-section-desc">
+                  {lang === 'ko'
+                    ? '프레임워크 카드를 선택하면 동일한 layoutSchema.ts에 연결되는 환경별 초기화 코드를 바로 확인할 수 있습니다.'
+                    : 'Select a framework below to inspect how the exact same layoutSchema.ts mounts in each ecosystem.'}
+                </p>
+              </div>
+            </div>
+
+            <div className="ld-exports-strip" style={{ marginBottom: 20 }}>
               <div
                 role="button"
                 tabIndex={0}
@@ -1196,7 +1211,7 @@ export function LandingApp() {
               >
                 <div className="ld-export-head">
                   <span className="ld-export-logo">
-                    <ReactBrandIcon size={38} />
+                    <ReactBrandIcon size={34} />
                   </span>
                   <div className="ld-export-meta">
                     <code className="ld-export-pkg">reddokia/react</code>
@@ -1205,8 +1220,8 @@ export function LandingApp() {
                 </div>
                 <p className="ld-export-desc">
                   {lang === 'ko'
-                    ? '표준 JSX 함수 컴포넌트를 그대로 패널에 연결하며, 탭을 분할하거나 창을 분리해도 내부 State와 Hooks가 초기화되지 않습니다.'
-                    : 'Pass standard JSX components directly as panels—internal state, refs, and hooks stay alive across splits and pop-outs.'}
+                    ? '표준 JSX 함수 컴포넌트를 그대로 패널에 연결하며, 분할·분리 시에도 State와 Hooks가 유지됩니다.'
+                    : 'Pass standard JSX components as panels—internal state and hooks stay alive across splits and pop-outs.'}
                 </p>
               </div>
 
@@ -1226,7 +1241,7 @@ export function LandingApp() {
               >
                 <div className="ld-export-head">
                   <span className="ld-export-logo">
-                    <VueBrandIcon size={38} />
+                    <VueBrandIcon size={34} />
                   </span>
                   <div className="ld-export-meta">
                     <code className="ld-export-pkg">reddokia/vue</code>
@@ -1235,8 +1250,8 @@ export function LandingApp() {
                 </div>
                 <p className="ld-export-desc">
                   {lang === 'ko'
-                    ? '<script setup>과 defineProps만으로 .vue SFC 패널을 작성하며, 레이아웃을 자유롭게 재배치해도 반응형 상태가 그대로 유지됩니다.'
-                    : 'Author .vue SFC panels with <script setup> and defineProps—reactive state persists seamlessly as panels move.'}
+                    ? '<script setup>과 defineProps만으로 .vue SFC 패널을 작성하며 반응형 상태가 유지됩니다.'
+                    : 'Author .vue SFC panels with <script setup> and defineProps—reactive state persists seamlessly.'}
                 </p>
               </div>
 
@@ -1256,7 +1271,7 @@ export function LandingApp() {
               >
                 <div className="ld-export-head">
                   <span className="ld-export-logo">
-                    <SvelteBrandIcon size={38} />
+                    <SvelteBrandIcon size={34} />
                   </span>
                   <div className="ld-export-meta">
                     <code className="ld-export-pkg">reddokia/svelte</code>
@@ -1265,8 +1280,8 @@ export function LandingApp() {
                 </div>
                 <p className="ld-export-desc">
                   {lang === 'ko'
-                    ? '$props() Runes 기반 .svelte 패널과 <RedDokia /> 컴포넌트를 별도의 브릿지 코드 없이 네이티브 문법 그대로 사용합니다.'
-                    : 'Use $props() Runes .svelte panels and <RedDokia /> with native Svelte syntax and zero wrapper boilerplate.'}
+                    ? '$props() Runes 기반 .svelte 패널과 <RedDokia />를 네이티브 문법 그대로 사용합니다.'
+                    : 'Use $props() Runes .svelte panels and <RedDokia /> with native Svelte 5 syntax.'}
                 </p>
               </div>
 
@@ -1286,7 +1301,7 @@ export function LandingApp() {
               >
                 <div className="ld-export-head">
                   <span className="ld-export-logo">
-                    <VanillaBrandIcon size={38} />
+                    <VanillaBrandIcon size={34} />
                   </span>
                   <div className="ld-export-meta">
                     <code className="ld-export-pkg">reddokia</code>
@@ -1295,90 +1310,9 @@ export function LandingApp() {
                 </div>
                 <p className="ld-export-desc">
                   {lang === 'ko'
-                    ? '외부 프레임워크 의존성 없이 동작하는 순수 DOM 코어 엔진으로, new RedDokia() 한 줄로 모든 웹 환경에 즉시 마운트합니다.'
-                    : 'Zero-dependency pure DOM core engine—mount a full workspace into any web environment with a single new RedDokia() call.'}
+                    ? '의존성 없는 순수 DOM 코어 엔진으로 new RedDokia() 한 줄로 즉시 마운트합니다.'
+                    : 'Zero-dependency pure DOM core engine—mount a full workspace with a single new RedDokia() call.'}
                 </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="ld-section">
-          <div className="ld-container">
-            <div className="ld-init-head">
-              <div>
-                <h2 className="ld-section-title">
-                  {lang === 'ko'
-                    ? '환경별 초기화 코드 & 단일 스키마'
-                    : 'Environment Setup & Unified Schemas'}
-                </h2>
-                <p className="ld-section-desc">
-                  {lang === 'ko'
-                    ? 'React, Vue, Svelte, Vanilla 어디서든 동일한 layoutSchema.ts와 viewsSchema.ts를 그대로 사용합니다.'
-                    : 'Use the exact same layoutSchema.ts and viewsSchema.ts across React, Vue, Svelte, and Vanilla TS.'}
-                </p>
-              </div>
-
-              <div
-                className="ld-fw-switcher"
-                role="tablist"
-                aria-label="Select target environment"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeFw === 'react'}
-                  onClick={() => setActiveFw('react')}
-                  className={`ld-fw-btn ${
-                    activeFw === 'react' ? 'ld-fw-btn-active' : ''
-                  }`}
-                >
-                  <ReactBrandIcon size={16} />
-                  <span>React</span>
-                  <span className="ld-fw-pkg">reddokia/react</span>
-                </button>
-
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeFw === 'vue'}
-                  onClick={() => setActiveFw('vue')}
-                  className={`ld-fw-btn ${
-                    activeFw === 'vue' ? 'ld-fw-btn-active' : ''
-                  }`}
-                >
-                  <VueBrandIcon size={16} />
-                  <span>Vue</span>
-                  <span className="ld-fw-pkg">reddokia/vue</span>
-                </button>
-
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeFw === 'svelte'}
-                  onClick={() => setActiveFw('svelte')}
-                  className={`ld-fw-btn ${
-                    activeFw === 'svelte' ? 'ld-fw-btn-active' : ''
-                  }`}
-                >
-                  <SvelteBrandIcon size={16} />
-                  <span>Svelte</span>
-                  <span className="ld-fw-pkg">reddokia/svelte</span>
-                </button>
-
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeFw === 'vanilla'}
-                  onClick={() => setActiveFw('vanilla')}
-                  className={`ld-fw-btn ${
-                    activeFw === 'vanilla' ? 'ld-fw-btn-active' : ''
-                  }`}
-                >
-                  <VanillaBrandIcon size={16} />
-                  <span>Vanilla</span>
-                  <span className="ld-fw-pkg">reddokia</span>
-                </button>
               </div>
             </div>
 

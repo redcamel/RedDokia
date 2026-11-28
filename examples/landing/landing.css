@@ -603,65 +603,6 @@ kbd {
   gap: 16px;
 }
 
-.ld-fw-switcher {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  padding: 4px;
-  border-radius: 11px;
-  background-color: #131722;
-  border: 1px solid var(--ld-border);
-}
-
-.ld-fw-btn {
-  height: 36px;
-  padding: 0 14px;
-  border-radius: 8px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ld-text-body);
-  background-color: transparent;
-  border: 1px solid transparent;
-  transition:
-    background-color 0.14s ease,
-    border-color 0.14s ease,
-    color 0.14s ease,
-    box-shadow 0.14s ease;
-}
-
-.ld-fw-btn:hover {
-  color: #FFFFFF;
-  background-color: #1B2130;
-}
-
-.ld-fw-btn-active {
-  color: #FFFFFF;
-  background-color: #222B42;
-  border-color: rgba(253, 180, 141, 0.55);
-  box-shadow: 0 0 0 1px rgba(253, 180, 141, 0.2);
-}
-
-.ld-fw-pkg {
-  padding: 2px 6px;
-  border-radius: 5px;
-  font-family: var(--ld-font-mono);
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--ld-text-muted);
-  background-color: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.ld-fw-btn-active .ld-fw-pkg {
-  color: var(--ld-key);
-  border-color: rgba(253, 180, 141, 0.28);
-  background-color: rgba(253, 180, 141, 0.1);
-}
-
 .ld-code-tab-badge {
   padding: 1px 5px;
   border-radius: 4px;
