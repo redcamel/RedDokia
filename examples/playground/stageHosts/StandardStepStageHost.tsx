@@ -297,6 +297,7 @@ export function createStandardStepStageHost(
 
     useEffect(() => {
       if (framework === 'react') return;
+      if (stepDirName === 'i18n-and-locale') return;
       if (props.locale && controllerRef.current) {
         controllerRef.current.setLocale(props.locale);
       }
@@ -313,8 +314,8 @@ export function createStandardStepStageHost(
       const getBridgedOptions = () => ({
         layout: resolveLayoutSchema(framework),
         ...staticProps,
-        ...getStepSpecificDomOptions(),
         ...propsRef.current,
+        ...getStepSpecificDomOptions(),
         onReady: (ctrl: RedDokiaController) => {
           controllerRef.current = ctrl;
           propsRef.current.onReady?.(ctrl);
@@ -533,8 +534,8 @@ export function createStandardStepStageHost(
           views={reactViewsSchema}
           layout={resolveLayoutSchema('react')}
           {...staticProps}
-          {...extraReactProps}
           {...props}
+          {...extraReactProps}
           onReady={(ctrl) => {
             controllerRef.current = ctrl;
             props.onReady?.(ctrl);
