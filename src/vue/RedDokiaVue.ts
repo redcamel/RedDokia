@@ -22,19 +22,19 @@ import type {
 import { RedDokia as RedDokiaCore } from '../core/RedDokiaEngine';
 
 /**
- * Exposed public instance methods on `<RedDokia ref="dockRef" />` in Vue 3.
- * Directly exposes all {@link RedDokiaController} methods (`dockRef.value?.openView(...)`) as well as `.controller`.
+ * Public instance interface exposed on `<RedDokia ref="dockRef" />` in Vue 3.
+ * Directly exposes all {@link RedDokiaController} methods (`dockRef.value?.openView(...)`) along with `.controller`.
  *
- * @ko Vue 3에서 `<RedDokia ref="dockRef" />`를 통해 접근할 수 있는 컨트롤러 노출 인터페이스입니다. 모든 {@link RedDokiaController} 메서드를 직접 호출할 수 있으며 `.controller` 참조도 함께 제공합니다.
+ * @ko Vue 3에서 `<RedDokia ref="dockRef" />`를 통해 노출되는 공개 인스턴스 인터페이스입니다. 모든 {@link RedDokiaController} 메서드를 직접 호출할 수 있으며 `.controller` 참조도 함께 제공합니다.
  */
 export interface RedDokiaVueExpose extends RedDokiaController {
   readonly controller: RedDokiaController | null;
 }
 
 /**
- * Emits signature for the Vue 3 `<RedDokia />` component.
+ * Emitted event signatures for the Vue 3 `<RedDokia />` component.
  *
- * @ko Vue 3 `<RedDokia />` 컴포넌트의 이벤트(`emit`) 타입 정의입니다.
+ * @ko Vue 3 `<RedDokia />` 컴포넌트의 이벤트(`emit`) 시그니처 정의입니다.
  */
 export interface RedDokiaVueEmits {
   ready: (controller: RedDokiaController) => void;
@@ -43,9 +43,9 @@ export interface RedDokiaVueEmits {
 }
 
 /**
- * Type definition for the Vue 3 `<RedDokia />` component with full Volar prop, emit, and `ref` expose inference.
+ * Volar-compatible `DefineComponent` type for the Vue 3 `<RedDokia />` component with full prop, emit, and `ref` expose inference.
  *
- * @ko Vue 3 `<RedDokia />` 컴포넌트 타입 정의입니다. Volar IDE에서 모든 props, 이벤트(`@ready`, `@layout-change`, `@view-resize`) 및 `ref` 컨트롤러 메서드 자동완성과 타입 검사를 지원합니다.
+ * @ko Volar IDE에서 모든 props, 이벤트(`@ready`, `@layout-change`, `@view-resize`) 및 `ref` 컨트롤러 메서드 자동완성과 타입 검사를 지원하는 Vue 3 `<RedDokia />` `DefineComponent` 타입입니다.
  */
 export type RedDokiaVueComponent = DefineComponent<
   RedDokiaProps,
@@ -59,13 +59,11 @@ export type RedDokiaVueComponent = DefineComponent<
 >;
 
 /**
- * Checks whether a `viewSchema.component` value is a Vue component definition
- * (an object with `setup` / `render` / `template` / `__name`, or a 0/1-arg functional component)
- * vs. a 2-argument Vanilla DOM mount callback `(container, ctx) => ...`.
+ * Determines whether a `viewSchema.component` value is a Vue component definition rather than a 2-argument Vanilla DOM mount callback `(container, ctx) => ...`.
  *
- * @ko `viewSchema.component`가 Vue 컴포넌트 정의인지 또는 2인자 Vanilla DOM 마운트 함수(`(container, ctx) => ...`)인지 판별합니다.
+ * @ko `viewSchema.component`가 Vue 컴포넌트 정의인지 또는 2인자 Vanilla DOM 마운트 콜백(`(container, ctx) => ...`)인지 판별합니다.
+ * @internal
  */
-/** @internal */
 export function isVueComponentDefinition(comp: unknown): boolean {
   if (!comp) return false;
   if (typeof comp === 'object') {
@@ -105,12 +103,11 @@ function ensureVueViewComponentProps<T>(comp: T): T {
 }
 
 /**
- * Normalizes `RedDokiaViewSchema[]` for the Vue adapter so that Vue component definitions
- * accept standard `RedDokiaViewRenderProps` without triggering extraneous attribute warnings.
+ * Normalizes `RedDokiaViewSchema[]` so Vue component definitions declare standard `RedDokiaViewRenderProps` without extraneous attribute warnings.
  *
- * @ko `views` 배열의 Vue 컴포넌트가 표준 `RedDokiaViewRenderProps`를 수용하도록 정규화합니다.
+ * @ko `views` 배열의 Vue 컴포넌트가 불필요한 속성 경고 없이 표준 `RedDokiaViewRenderProps`를 수용하도록 정규화합니다.
+ * @internal
  */
-/** @internal */
 export function normalizeVueViews(
   views: RedDokiaProps['views'] | undefined
 ): RedDokiaProps['views'] {
@@ -332,7 +329,7 @@ function createRedDokiaVueComponent(
       );
 
       return () => {
-        // Track syncTick so scoped slot teleports re-evaluate when layout changes
+        // Subscribe to syncTick so slot teleports re-evaluate when layout state updates.
         void syncTick.value;
         const teleports: any[] = [];
         const entries = mountedEntries.value;
@@ -573,10 +570,10 @@ function createRedDokiaVueComponent(
 }
 
 /**
- * Primary Vue 3 `<RedDokia />` component.
- * Accepts the exact same `layout` and `views` schemas as React, Svelte, and Vanilla.
+ * Primary Vue 3 `<RedDokia />` docking workbench component with Zero-Unmount `<Teleport>` view hosting and Volar `DefineComponent` typing.
+ * Accepts the same `layout` and `views` schemas as React, Svelte, and Vanilla.
  *
- * @ko Vue 3용 `<RedDokia />` 메인 컴포넌트입니다. React, Svelte, Vanilla와 100% 동일한 `layout` 및 `views` 스키마를 사용합니다.
+ * @ko Zero-Unmount `<Teleport>` 뷰 호스팅과 Volar `DefineComponent` 타입 추론을 제공하는 Vue 3용 `<RedDokia />` 메인 도킹 워크벤치 컴포넌트입니다. React, Svelte, Vanilla와 동일한 `layout` 및 `views` 스키마를 사용합니다.
  */
 export const RedDokia: RedDokiaVueComponent =
   createRedDokiaVueComponent('RedDokia');

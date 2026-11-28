@@ -53,7 +53,6 @@ export class SashLayerDom {
     const { sashResizeTooltip } = this.#store.getLocaleStrings();
     const { sashes } = geometry;
 
-    // 1. Sync 1D Sashes
     const activeSashIds = this.#activeSashIds;
     activeSashIds.clear();
     this.#latestSashes.clear();

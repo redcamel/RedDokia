@@ -143,7 +143,7 @@ export class GridGroupDom {
       }
     }
 
-    // Batch read-phase scroll indicator checks AFTER all style writes to avoid layout thrashing
+    // Batch scroll-indicator reads after all style writes to avoid layout thrashing
     for (let i = 0; i < this.#pendingScrollCheckLists.length; i++) {
       syncTabListScrollIndicators(this.#pendingScrollCheckLists[i]);
     }
@@ -340,7 +340,6 @@ export class GridGroupDom {
         }
       : null;
 
-    // Rebuild tab list
     let newlyActivatedTabEl: HTMLElement | null = null;
     const activeTabIdsInGroup = this.#activeTabIdsBuf;
     activeTabIdsInGroup.clear();
@@ -540,7 +539,6 @@ export class GridGroupDom {
     }
     this.#pendingScrollCheckLists.push(entry.tabListEl);
 
-    // Rebuild group header actions
     this.#syncGroupHeaderActions(
       entry,
       gRect,
@@ -549,7 +547,6 @@ export class GridGroupDom {
       hasCustomGroupActions
     );
 
-    // Body content: either empty contents or active view hostEl
     if (views.length === 0) {
       if (!entry.emptyContentsEl) {
         entry.emptyContentsEl = document.createElement('div');
@@ -662,7 +659,7 @@ export class GridGroupDom {
     const viewsMap = this.#store.getViewsMap();
     const isOverflowOpen = this.#overflowDropdownGroupId === groupId;
 
-    // Preserve persistent customActionsEl across action bar rebuilds to avoid unmounting portals/components
+    // Detach customActionsEl before clearing the action bar so mounted portals/components stay alive
     if (entry.customActionsEl && entry.customActionsEl.parentNode === actionsWrapEl) {
       actionsWrapEl.removeChild(entry.customActionsEl);
     }
@@ -725,7 +722,6 @@ export class GridGroupDom {
 
     const isEdgeBarGroup = Boolean(edgeBar);
 
-    // 1. Overflow dropdown button when tabs >= 2 (non-EdgeBar groups only)
     if (!isEdgeBarGroup && views.length >= 2) {
       const overWrap = document.createElement('div');
       overWrap.className = 'rd-tab-overflow-wrap';

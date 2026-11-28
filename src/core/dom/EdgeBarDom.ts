@@ -55,9 +55,8 @@ export class EdgeBarDom {
     const rawBottomGroup = isLeft ? leftBottomEdgeBar : rightBottomEdgeBar;
     const rawCornerGroup = isLeft ? bottomLeftEdgeBar : bottomRightEdgeBar;
 
-    // When the side EdgeBar is enabled (JetBrains / VS Code style), keep the rail persistently visible
-    // whether expanded or collapsed so clicking icons toggles the tool window without layout shift.
-    // When disabled (pure grid mode), only surface a slot if it is collapsed (e.g. via snap: true).
+    // Keep the rail visible when enabled so toggling panels avoids layout shift;
+    // in grid-only mode, surface a slot only while collapsed (e.g. via snap).
     const topGroup =
       showSide || rawTopGroup?.collapsed ? rawTopGroup : null;
     const bottomGroup =

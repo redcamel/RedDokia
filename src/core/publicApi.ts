@@ -1,8 +1,7 @@
 /**
- * Curated user-facing core API barrel shared across `reddokia`, `reddokia/react`, `reddokia/vue`, and `reddokia/svelte`.
- * Exposes `RedDokiaIcons` and public TypeScript schema/controller/render types without leaking internal style injection helpers, default dictionaries, or low-level solver/hit-test internals.
- *
- * @ko `reddokia`, `reddokia/react`, `reddokia/vue`, `reddokia/svelte` 등 사용자용 엔트리에서 공통으로 재노출하는 핵심 Public API 배럴입니다. 내부 스타일 주입 헬퍼나 저수준 트리/히트테스트 내부 구현을 노출하지 않고 `RedDokiaIcons` 상수 객체와 공개 TypeScript 타입만 깔끔하게 제공합니다.
+ * Curated public core API barrel shared across `reddokia`, `reddokia/react`, `reddokia/vue`, and `reddokia/svelte`.
+ * Re-exports `RedDokiaIcons`, icon helpers, and public TypeScript schema, controller, and render types without exposing internal engine utilities.
+ * @ko `reddokia`, `reddokia/react`, `reddokia/vue`, `reddokia/svelte`에서 공통으로 재노출하는 공개 코어 API 배럴입니다. 내부 엔진 유틸리티를 노출하지 않고 `RedDokiaIcons`, 아이콘 헬퍼, 공개 스키마·컨트롤러·렌더 타입만 제공합니다.
  *
  * @packageDocumentation
  */

@@ -1,8 +1,8 @@
 /**
- * Official Vue 3 Adapter Entrypoint (`reddokia/vue`).
- * Provides `<RedDokia />` with Zero-Unmount `<Teleport>` view hosting along with all public types and built-in SVG icon helpers.
+ * Official Vue 3 adapter entrypoint (`reddokia/vue`).
+ * Exports `<RedDokia />` with Zero-Unmount `<Teleport>` hosting, Volar `DefineComponent` types, public core types, and built-in SVG icon helpers.
  *
- * @ko RedDokia의 Vue 3 공식 어댑터 엔트리(`reddokia/vue`)입니다. Zero-Unmount `<Teleport>` 기반 `<RedDokia />` 컴포넌트와 공개 타입, 내장 SVG 아이콘 유틸리티를 내보냅니다.
+ * @ko RedDokia Vue 3 공식 어댑터 엔트리포인트(`reddokia/vue`)입니다. Zero-Unmount `<Teleport>` 기반 `<RedDokia />` 컴포넌트, Volar `DefineComponent` 타입, 공개 코어 타입 및 내장 SVG 아이콘 유틸리티를 내보냅니다.
  *
  * @packageDocumentation
  */

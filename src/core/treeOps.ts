@@ -1098,7 +1098,7 @@ export function normalizeTree(
     }
   }
 
-  // Preserve Protected ContentsStage even when all document tabs are closed
+  // Preserve protected contents stage even when all document tabs are closed
   if (node.isContentsStage) {
     if (nextChildren.length === 0) {
       nextChildren.push({

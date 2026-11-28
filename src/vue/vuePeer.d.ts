@@ -1,3 +1,4 @@
+// Minimal Vue 3 ambient declarations for type-checking the Vue adapter against optional peer dependencies.
 declare module 'vue' {
   export interface Ref<T = any> {
     value: T;

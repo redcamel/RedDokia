@@ -44,7 +44,7 @@ export function safeMoveElement(
       parentWithMove.moveBefore(nodeToMove, null);
       return;
     } catch {
-      // Fallback to appendChild if moveBefore is rejected
+      // Fall back to appendChild when moveBefore rejects cross-document or detached moves
     }
   }
   targetParent.appendChild(nodeToMove);
@@ -65,7 +65,7 @@ export function scrollActiveTabIntoView(tabEl: HTMLElement | null): void {
       container: 'nearest',
     } as ScrollIntoViewOptions);
   } catch {
-    // Older browsers or test harnesses that do not accept options object
+    // Older browsers and test harnesses may reject ScrollIntoViewOptions
   }
 }
 
@@ -137,6 +137,11 @@ export function createGroupActionButton(
   return btn;
 }
 
+/**
+ * Applies theme CSS custom properties and optional inline style overrides to a workbench or pop-out root element.
+ *
+ * @ko 워크벤치 또는 팝아웃 루트 요소에 테마 CSS 변수와 선택적 인라인 스타일 오버라이드를 적용합니다.
+ */
 export function applyThemeCssVars(
   rootEl: HTMLElement,
   theme: RedDokiaTheme,
@@ -231,6 +236,11 @@ function invokeDomSlotHandler<TDomArg>(
   return res;
 }
 
+/**
+ * Adapter callback used by framework wrappers to mount a dynamic component into a DOM slot container.
+ *
+ * @ko 프레임워크 래퍼가 동적 컴포넌트를 DOM 슬롯 컨테이너에 마운트할 때 사용하는 어댑터 콜백 타입입니다.
+ */
 export type DynamicComponentMounter = (
   comp: unknown,
   container: HTMLElement,
@@ -311,6 +321,7 @@ export class DomSlotController {
 
 /**
  * Options for populating standard tab header inner content (icon, title, badge, pin, dirty dot, close button).
+ *
  * @ko 표준 탭 헤더 내부 콘텐츠(아이콘·제목·배지·핀·더티닷·닫기 버튼)를 렌더링할 때 전달하는 옵션 인터페이스입니다.
  */
 export interface PopulateTabContentOptions {

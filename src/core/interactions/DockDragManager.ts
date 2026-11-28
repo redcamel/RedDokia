@@ -25,6 +25,11 @@ import {
   removeViewFromFloatingGroups,
 } from './floatingUtils';
 
+/**
+ * Live drag-and-dock session snapshot shared between `DockDragManager` and `DockOverlaysDom`.
+ *
+ * @ko `DockDragManager`와 `DockOverlaysDom` 간에 공유되는 활성 드래그 앤 도킹 세션 상태입니다.
+ */
 export interface ActiveDragSessionState {
   mode: 'tab' | 'edge-item';
   viewId: string;
@@ -51,6 +56,7 @@ export class DockDragManager {
   #getGridElement: () => HTMLElement | null;
   #onDragSessionChange: (geometry?: RedDokiaSolvedGeometry) => void;
 
+  // Reusable session and hit-test buffers to avoid per-frame allocations during drag
   #dragSession: ActiveDragSessionState | null = null;
   #pointerSessionBuffer: ActiveDragSessionState = {
     mode: 'tab',
@@ -280,7 +286,7 @@ export class DockDragManager {
       false
     );
 
-    // Snapshot hit values before clearing session & invoking user callback
+    // Snapshot mutable #hitBuffer before clearing session and invoking user callback
     const hitSnapshot: DockHitTarget = {
       kind: hitTarget.kind,
       groupId: hitTarget.groupId,
@@ -627,7 +633,6 @@ export class DockDragManager {
       previewRect,
     } = hit;
 
-    // Tab or EdgeBar item drag commit
     if (kind === 'edge-slot' && edgeSlot) {
       this.#store.setLayoutState((prev) => {
         const nextFloats = removeViewFromFloatingGroups(

@@ -8,6 +8,7 @@ import type { RedDokiaIconValue } from '../core/types';
 
 /**
  * Props for the {@link ViewIcon} component.
+ *
  * @ko {@link ViewIcon} 컴포넌트의 속성 인터페이스입니다.
  */
 interface ViewIconProps {
@@ -15,9 +16,7 @@ interface ViewIconProps {
   className?: string;
 }
 
-/**
- * Checks if a non-primitive object is a React forwardRef / memo component (such as custom icon components).
- */
+// Checks whether a non-primitive value is a React forwardRef or memo component.
 function isReactComponentObject(
   val: unknown
 ): val is React.ComponentType<{ className?: string }> {
@@ -28,10 +27,9 @@ function isReactComponentObject(
 }
 
 /**
- * Renders a view icon from a built-in icon name, React component, or custom ReactNode.
- * Uses the zero-dependency internal `REDDOKIA_SVG_ICONS` registry for built-in string icon names.
+ * Renders a view icon from a built-in `REDDOKIA_SVG_ICONS` name, image URL, inline SVG string, React component, or `ReactNode`.
  *
- * @ko 내장 아이콘 이름(`REDDOKIA_SVG_ICONS`), 커스텀 React 아이콘 컴포넌트, 또는 `ReactNode`를 받아 아이콘을 렌더링합니다.
+ * @ko 내장 아이콘 이름(`REDDOKIA_SVG_ICONS`), 이미지 URL, 인라인 SVG 문자열, React 아이콘 컴포넌트 또는 `ReactNode`를 아이콘으로 렌더링합니다.
  */
 export const ViewIcon: React.FC<ViewIconProps> = ({
   name,

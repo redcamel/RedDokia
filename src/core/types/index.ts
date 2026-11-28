@@ -654,7 +654,7 @@ export interface RedDokiaTopBarMenuItem {
   id?: string;
 
   /**
-   * Display label of the menu action (supports mnemonic notation like `'파일(F)'`, `'새로 만들기(N)'`, `'열기(O)...'`).
+   * Display label of the menu action (supports mnemonic notation such as `'File(F)'`, `'New(N)'`, `'Open(O)...'`).
    * @ko 메뉴에 표시될 항목 텍스트 (`'파일(F)'`, `'새로 만들기(N)'`, `'열기(O)...'` 등 니모닉 밑줄 표기 자동 지원).
    */
   label: string;
@@ -703,7 +703,7 @@ export interface RedDokiaTopBarMenuItem {
 }
 
 /**
- * Top-level menu entry in `topBar.menus` (e.g. `'파일(F)'`, `'편집(E)'`, `'보기(V)'`).
+ * Top-level menu entry in `topBar.menus` (e.g. `'File(F)'`, `'Edit(E)'`, `'View(V)'`).
  * @ko 상단바(`topBar.menus`)에 표시되는 최상위 메뉴 항목(예: `'파일(F)'`, `'편집(E)'`, `'보기(V)'`) 스키마입니다.
  */
 export interface RedDokiaTopBarMenu {
@@ -714,7 +714,7 @@ export interface RedDokiaTopBarMenu {
   id?: string;
 
   /**
-   * Label shown in the top bar menu strip (e.g. `'파일(F)'`, `'편집(E)'`, `'보기(V)'`).
+   * Label shown in the top bar menu strip (e.g. `'File(F)'`, `'Edit(E)'`, `'View(V)'`).
    * @ko 상단 메뉴바 버튼에 표시될 텍스트 (예: `'파일(F)'`, `'편집(E)'`, `'보기(V)'`).
    */
   label: string;
@@ -744,7 +744,7 @@ export interface RedDokiaTopBarSchema {
   logoText?: string;
 
   /**
-   * Declarative desktop-style menu bar items (e.g. `파일(F)`, `편집(E)`, `보기(V)`) with cascading submenu support.
+   * Declarative desktop-style menu bar items (e.g. `'File(F)'`, `'Edit(E)'`, `'View(V)'`) with cascading submenu support.
    * @ko 데이터 배열만으로 다단계 서브메뉴(`>`)와 드롭다운을 자동 생성하는 선언형 상단 메뉴바 목록.
    */
   menus?: RedDokiaTopBarMenu[];
@@ -808,8 +808,8 @@ export interface RedDokiaZoneLayoutSchema {
   topBar?: boolean | RedDokiaTopBarSchema;
 
   /**
-   * Views or group/split configuration placed in the central document/content workspace (central contents stage).
-   * @ko 중앙 메인 콘텐츠/문서 영역(central contents stage)에 배치할 뷰 ID 배열, 그룹 옵션 객체, 또는 `'row' | 'col'` 분할 구조.
+   * Views or group/split configuration placed in the central document/content stage.
+   * @ko 중앙 메인 콘텐츠/문서 영역에 배치할 뷰 ID 배열, 그룹 옵션 객체, 또는 `'row' | 'col'` 분할 구조.
    */
   contents?: RedDokiaContentsZoneValue;
 
@@ -1382,8 +1382,8 @@ export interface RedDokiaViewSchema<TParams = Record<string, any>> {
   title?: string;
 
   /**
-   * Icon rendered alongside the view title (`RedDokiaIcons.*` constant, built-in icon name, React node, or icon component).
-   * @ko 뷰 제목 옆에 표시되는 아이콘 (`RedDokiaIcons.*` 상수, 내장 아이콘 이름 문자열, React 노드 또는 아이콘 컴포넌트).
+   * Icon rendered alongside the view title (`RedDokiaIcons.*` constant, built-in icon name, inline SVG, DOM node, or framework icon component).
+   * @ko 뷰 제목 옆에 표시되는 아이콘 (`RedDokiaIcons.*` 상수, 내장 아이콘 이름, 인라인 SVG, DOM 노드 또는 프레임워크 아이콘 컴포넌트).
    */
   icon?: RedDokiaIconValue;
 
@@ -1492,8 +1492,8 @@ export interface RedDokiaOpenViewOptions<TParams = Record<string, any>> {
   title?: string;
 
   /**
-   * Override icon for the opened view (`RedDokiaIcons.*` constant, built-in icon name, React node, or icon component).
-   * @ko 열리는 뷰에 적용할 아이콘 오버라이드 (`RedDokiaIcons.*` 상수, 내장 아이콘 이름, React 노드 또는 아이콘 컴포넌트).
+   * Override icon for the opened view (`RedDokiaIcons.*` constant, built-in icon name, inline SVG, DOM node, or framework icon component).
+   * @ko 열리는 뷰에 적용할 아이콘 오버라이드 (`RedDokiaIcons.*` 상수, 내장 아이콘 이름, 인라인 SVG, DOM 노드 또는 프레임워크 아이콘 컴포넌트).
    */
   icon?: RedDokiaIconValue;
 
@@ -1596,7 +1596,15 @@ export interface RedDokiaLayoutState {
    * @ko 좌·우 외곽 엣지 바의 표시 상태 플래그.
    */
   edgeBars: {
+    /**
+     * Whether the left peripheral EdgeBar rail is visible.
+     * @ko 좌측 외곽 EdgeBar 레일 표시 여부.
+     */
     left: boolean;
+    /**
+     * Whether the right peripheral EdgeBar rail is visible.
+     * @ko 우측 외곽 EdgeBar 레일 표시 여부.
+     */
     right: boolean;
     /**
      * Whether EdgeBar rail buttons display tool window title labels underneath their icons.
@@ -1664,8 +1672,20 @@ export interface RedDokiaSerializedSnapshot {
    * @ko 저장된 좌·우 엣지 바 표시 여부.
    */
   edgeBars: {
+    /**
+     * Persisted visibility of the left peripheral EdgeBar rail.
+     * @ko 저장된 좌측 외곽 EdgeBar 레일 표시 여부.
+     */
     left: boolean;
+    /**
+     * Persisted visibility of the right peripheral EdgeBar rail.
+     * @ko 저장된 우측 외곽 EdgeBar 레일 표시 여부.
+     */
     right: boolean;
+    /**
+     * Persisted visibility of tool window title labels on EdgeBar rails.
+     * @ko 저장된 EdgeBar 도구 창 이름 라벨 표시 여부.
+     */
     showLabels?: boolean;
   };
 
@@ -1766,58 +1786,256 @@ export type RedDokiaLocaleOverrides =
  * @ko RedDokia 전반의 툴팁 및 컨텍스트 메뉴에 사용되는 다국어 UI 문자열 사전 인터페이스입니다. `RedDokia`의 `localeStrings` prop에 단일 부분 객체 또는 언어별 맵({@link RedDokiaLocaleOverrides})을 전달하여 원하는 문구만 개별 커스터마이징할 수 있습니다.
  */
 export interface RedDokiaLocaleStrings {
-  // GridGroupDom & Sash
+  /**
+   * Tooltip displayed on a pinned tab icon.
+   * @ko 고정된 탭 아이콘에 표시되는 툴팁.
+   */
   pinnedTooltip: string;
+
+  /**
+   * Tooltip displayed on the close indicator of a dirty closable tab.
+   * @ko 저장되지 않은 닫기 가능 탭의 닫기 인디케이터 툴팁.
+   */
   dirtyClosableTooltip: string;
+
+  /**
+   * Tooltip displayed on a non-closable dirty tab indicator.
+   * @ko 닫을 수 없는 미저장 탭 인디케이터 툴팁.
+   */
   dirtyTooltip: string;
+
+  /**
+   * Tooltip displayed on a tab close button.
+   * @ko 탭 닫기 버튼 툴팁.
+   */
   closeTabTooltip: string;
+
+  /**
+   * Tooltip displayed on the tab overflow dropdown button.
+   * @ko 넘치는 탭 목록 드롭다운 버튼 툴팁.
+   */
   overflowTabsTooltip: string;
+
+  /**
+   * Tooltip displayed on the button that restores a maximized group.
+   * @ko 최대화된 그룹을 원래 크기로 복원하는 버튼 툴팁.
+   */
   restoreGroupTooltip: string;
+
+  /**
+   * Tooltip displayed on the button that collapses an EdgeBar tool panel.
+   * @ko 외곽 에지바 도구 패널을 접는 버튼 툴팁.
+   */
   collapsePanelTooltip: string;
+
+  /**
+   * Tooltip displayed on a locked group badge.
+   * @ko 잠긴 그룹 배지에 표시되는 툴팁.
+   */
   lockedGroupTooltip: string;
+
+  /**
+   * Primary heading displayed when the contents stage has no open tabs.
+   * @ko 본문 영역에 열린 탭이 없을 때 표시되는 기본 안내 제목.
+   */
   emptyContentsMessage: string;
+
+  /**
+   * Secondary helper message displayed when the contents stage has no open tabs.
+   * @ko 본문 영역에 열린 탭이 없을 때 표시되는 보조 안내 문구.
+   */
   emptyContentsSubMessage: string;
+
+  /**
+   * Tooltip displayed on resize sash handles.
+   * @ko 분할 크기 조절 새시 핸들 툴팁.
+   */
   sashResizeTooltip: string;
 
-  // TabContextMenu
+  /**
+   * Context menu label for pinning a tab.
+   * @ko 탭 고정 컨텍스트 메뉴 라벨.
+   */
   pinTab: string;
+
+  /**
+   * Context menu label for unpinning a tab.
+   * @ko 탭 고정 해제 컨텍스트 메뉴 라벨.
+   */
   unpinTab: string;
+
+  /**
+   * Context menu label for closing the target tab.
+   * @ko 대상 탭 닫기 컨텍스트 메뉴 라벨.
+   */
   closeTab: string;
+
+  /**
+   * Context menu label for closing all other tabs in the group.
+   * @ko 현재 그룹의 다른 탭 모두 닫기 컨텍스트 메뉴 라벨.
+   */
   closeOtherTabs: string;
+
+  /**
+   * Context menu label for closing all tabs to the right of the target tab.
+   * @ko 대상 탭 우측의 모든 탭 닫기 컨텍스트 메뉴 라벨.
+   */
   closeTabsToRight: string;
+
+  /**
+   * Context menu label for closing all saved (non-dirty) tabs in the group.
+   * @ko 저장된(미수정) 탭 모두 닫기 컨텍스트 메뉴 라벨.
+   */
   closeSavedTabs: string;
+
+  /**
+   * Context menu label for closing all closable tabs in the group.
+   * @ko 그룹 내 닫기 가능한 모든 탭 닫기 컨텍스트 메뉴 라벨.
+   */
   closeAllTabs: string;
+
+  /**
+   * Context menu label for splitting and moving the tab to the right.
+   * @ko 탭을 우측 분할 그룹으로 이동하는 컨텍스트 메뉴 라벨.
+   */
   splitRightMove: string;
+
+  /**
+   * Context menu label for splitting and moving the tab downward.
+   * @ko 탭을 하단 분할 그룹으로 이동하는 컨텍스트 메뉴 라벨.
+   */
   splitDownMove: string;
+
+  /**
+   * Context menu label for re-docking a single floating tab back into the grid.
+   * @ko 단일 플로팅 탭을 그리드로 다시 도킹하는 컨텍스트 메뉴 라벨.
+   */
   redockToGrid: string;
+
+  /**
+   * Context menu label for re-docking an entire floating group back into the grid.
+   * @ko 플로팅 그룹 전체를 그리드로 다시 도킹하는 컨텍스트 메뉴 라벨.
+   */
   redockGroupToGrid: string;
+
+  /**
+   * Context menu label for detaching a tab into a floating window.
+   * @ko 탭을 플로팅 창으로 분리하는 컨텍스트 메뉴 라벨.
+   */
   floatWindow: string;
+
+  /**
+   * Context menu label for detaching an entire group into a floating window.
+   * @ko 그룹 전체를 플로팅 창으로 분리하는 컨텍스트 메뉴 라벨.
+   */
   floatGroupWindow: string;
+
+  /**
+   * Context menu label for opening a tab in a native OS pop-out window.
+   * @ko 탭을 별도 OS 팝아웃 창으로 분리하는 컨텍스트 메뉴 라벨.
+   */
   popoutWindow: string;
+
+  /**
+   * Context menu label for opening an entire group in a native OS pop-out window.
+   * @ko 그룹 전체를 별도 OS 팝아웃 창으로 분리하는 컨텍스트 메뉴 라벨.
+   */
   popoutGroupWindow: string;
+
+  /**
+   * Context menu label for toggling group Zen Mode maximize/restore.
+   * @ko 그룹 최대화/복원 토글 컨텍스트 메뉴 라벨.
+   */
   maximizeRestoreGroup: string;
+
+  /**
+   * Context menu label for collapsing an EdgeBar tool panel.
+   * @ko 에지바 도구 패널 접기 컨텍스트 메뉴 라벨.
+   */
   collapsePanel: string;
+
+  /**
+   * Context menu label for locking a group.
+   * @ko 그룹 잠금 컨텍스트 메뉴 라벨.
+   */
   lockGroup: string;
+
+  /**
+   * Context menu label for unlocking a group.
+   * @ko 그룹 잠금 해제 컨텍스트 메뉴 라벨.
+   */
   unlockGroup: string;
 
-  // Floating & Pop-out
+  /**
+   * Label and tooltip for re-docking a pop-out window back into the main window.
+   * @ko 팝아웃 창을 메인 창으로 다시 도킹하는 버튼의 라벨 및 툴팁.
+   */
   redockToMainWindow: string;
+
   /**
    * Tooltip and label for docking an EdgeBar-origin floating panel back into its EdgeBar slot.
    * @ko 에지바에서 분리된 플로팅 패널을 원래 에지바로 다시 도킹하는 버튼의 툴팁 및 라벨.
    */
   redockToEdgeBar: string;
+
+  /**
+   * Tooltip displayed on floating window resize handles.
+   * @ko 플로팅 창 크기 조절 핸들 툴팁.
+   */
   floatingResizeTooltip: string;
 
-  // EdgeBar Icon Context Menu
+  /**
+   * EdgeBar icon context menu label for hiding the active tool window.
+   * @ko EdgeBar 아이콘 컨텍스트 메뉴의 도구 창 숨기기 라벨.
+   */
   edgeHide: string;
+
+  /**
+   * EdgeBar icon context menu submenu label for moving a tool window to another edge slot.
+   * @ko EdgeBar 아이콘 컨텍스트 메뉴의 슬롯 이동 서브메뉴 라벨.
+   */
   edgeMoveTo: string;
+
+  /**
+   * EdgeBar icon context menu label for toggling tool window name labels on rails.
+   * @ko EdgeBar 아이콘 레일에 도구 창 이름 표시 여부를 토글하는 메뉴 라벨.
+   */
   edgeShowToolWindowNames: string;
+
+  /**
+   * EdgeBar slot label for `'left-top'`.
+   * @ko `'left-top'` 에지바 슬롯 표시 이름.
+   */
   edgeSlotLeftTop: string;
+
+  /**
+   * EdgeBar slot label for `'left-bottom'`.
+   * @ko `'left-bottom'` 에지바 슬롯 표시 이름.
+   */
   edgeSlotLeftBottom: string;
+
+  /**
+   * EdgeBar slot label for `'bottom-left'`.
+   * @ko `'bottom-left'` 에지바 슬롯 표시 이름.
+   */
   edgeSlotBottomLeft: string;
+
+  /**
+   * EdgeBar slot label for `'bottom-right'`.
+   * @ko `'bottom-right'` 에지바 슬롯 표시 이름.
+   */
   edgeSlotBottomRight: string;
+
+  /**
+   * EdgeBar slot label for `'right-bottom'`.
+   * @ko `'right-bottom'` 에지바 슬롯 표시 이름.
+   */
   edgeSlotRightBottom: string;
+
+  /**
+   * EdgeBar slot label for `'right-top'`.
+   * @ko `'right-top'` 에지바 슬롯 표시 이름.
+   */
   edgeSlotRightTop: string;
 }
 
@@ -1880,7 +2098,7 @@ export interface RedDokiaController {
 
   /**
    * Dynamically registers a new `RedDokiaViewSchema` at runtime and optionally opens it immediately.
-   * @ko 런타임에 새로운 `RedDokiaViewSchema`을 동적 등록하고 선택적으로 즉시 탭으로 엽니다.
+   * @ko 런타임에 새로운 `RedDokiaViewSchema`를 동적 등록하고 선택적으로 즉시 탭으로 엽니다.
    */
   registerView: <TParams = Record<string, any>>(
     schema: RedDokiaViewSchema<TParams>,
@@ -2283,7 +2501,6 @@ export type RedDokiaGroupActionsSlot =
  * Controls how custom items combine with RedDokia's built-in tab context menu items.
  * - `'append'` (default): appends custom items below the built-in menu items.
  * - `'replace'`: hides the built-in items and renders only the provided items (which may selectively reuse `defaultItems`).
- *
  * @ko 커스텀 항목을 내장 탭 컨텍스트 메뉴와 결합하는 방식입니다 (`'append'` 기본값: 뒤에 추가 / `'replace'`: 기본 메뉴를 숨기고 지정한 항목만 표시).
  */
 export type RedDokiaTabContextMenuMode = 'append' | 'replace';
@@ -2317,7 +2534,6 @@ export interface RedDokiaTabContextMenuConfig {
 /**
  * Unified option type accepted by both global `<RedDokia tabContextMenu={...} />` and per-view `viewSchema.tabContextMenu`.
  * Accepts a static item array, a resolver callback (shorthand for `mode: 'append'`), or a `{ mode, items }` config object.
- *
  * @ko 전역 `<RedDokia tabContextMenu={...} />`와 개별 `viewSchema.tabContextMenu`에서 동일하게 사용하는 통합 탭 컨텍스트 메뉴 옵션 타입입니다.
  */
 export type RedDokiaTabContextMenuOption =

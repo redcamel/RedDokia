@@ -19,7 +19,7 @@ import type {
 import { RedDokia as RedDokiaCore } from '../core/RedDokiaEngine';
 import { ViewIcon } from './ViewIcon';
 
-// Hosts framework-agnostic DOM mount(container, props) views inside React portals
+// Hosts framework-agnostic DOM mount(container, props) views inside a React portal.
 const ViewMountHost: React.FC<{
   mountFn: RedDokiaViewMountHandler<any>;
   renderProps: any;
@@ -45,7 +45,6 @@ const ViewMountHost: React.FC<{
       try {
         lifecycleRef.current?.unmount?.();
       } catch {
-        // Ignore cleanup errors
       }
       lifecycleRef.current = null;
     };
@@ -55,7 +54,6 @@ const ViewMountHost: React.FC<{
     try {
       lifecycleRef.current?.update?.(renderProps);
     } catch {
-      // Ignore update errors
     }
   }, [renderProps]);
 
@@ -74,15 +72,15 @@ interface CustomIconSlotEntry {
 }
 
 /**
- * Primary docking workbench component orchestrating the grid stage, edge bars, floating windows, and Zero-Unmount view portals.
- * Powered by the universal `RedDokia` core engine and React `createPortal` slots.
+ * Primary React 18/19 `<RedDokia />` docking workbench component.
+ * Orchestrates the grid stage, edge bars, floating windows, and Zero-Unmount `createPortal` view slots on top of the `RedDokia` core engine.
  *
- * @ko 그리드 스테이지, 외곽 EdgeBar, 플로팅 윈도우, Zero-Unmount 뷰 포털 전체를 통합 제어하는 메인 도킹 워크벤치 컴포넌트입니다.
+ * @ko React 18/19용 `<RedDokia />` 메인 도킹 워크벤치 컴포넌트입니다. `RedDokia` 코어 엔진 위에서 그리드 스테이지, 외곽 EdgeBar, 플로팅 윈도우, Zero-Unmount `createPortal` 뷰 슬롯을 통합 제어합니다.
  *
  * @remarks
  * Mounts stateful view instances into persistent host DOM elements managed by the `RedDokia` core so splitting, docking, floating, and browser pop-outs never unmount active views.
  * @ko @remarks
- * `RedDokia` 코어가 관리하는 영구 호스트 DOM 엘리먼트에 상태형 뷰 인스턴스를 포털 마운트하여 분할·도킹·플로팅·팝아웃 전환 시에도 뷰 언마운트가 발생하지 않습니다.
+ * `RedDokia` 코어가 관리하는 영구 호스트 DOM 엘리먼트에 상태형 뷰 인스턴스를 포털 마운트하여 분할·도킹·플로팅·팝아웃 전환 시에도 활성 뷰가 언마운트되지 않습니다.
  */
 export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
   function RedDokia(props, ref) {
@@ -245,7 +243,6 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
     const portals: React.ReactPortal[] = [];
 
     if (engine) {
-      // 1. Mounted Views (Zero-Unmount Portals)
       const mountedViews = engine.getMountedViewEntries();
       for (let i = 0; i < mountedViews.length; i++) {
         const { viewId, hostEl, renderProps } = mountedViews[i];
@@ -278,7 +275,6 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         }
       }
 
-      // 2. Custom TopBar Left & Right (`topBar.left`, `topBar.right`)
       const topLeftRender = engine.getActiveTopBarSchema()?.left;
       if (isReactSlotCallback(topLeftRender)) {
         const TopLeftComp =
@@ -317,7 +313,6 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         }
       }
 
-      // 3. Custom StatusBar Left & Right (`statusBar.left`, `statusBar.right`)
       const statusLeftRender =
         engine.getActiveStatusBarSchema()?.left;
       if (isReactSlotCallback(statusLeftRender)) {
@@ -358,7 +353,6 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         }
       }
 
-      // 4. Custom Empty Contents (`emptyContents` in `layout`)
       const emptyContentsRender =
         engine.getActiveEmptyContentsRenderer();
       if (isReactSlotCallback(emptyContentsRender)) {
@@ -378,7 +372,6 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         }
       }
 
-      // 5. Custom Group Header Actions (`groupActions` global or `viewSchema.groupActions` per-view)
       for (const [
         groupId,
         { hostEl, props: actionProps, renderer },
@@ -395,7 +388,6 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         }
       }
 
-      // 6. Custom Framework Icons (`customIconBridge`)
       for (const [
         id,
         { iconValue, className, hostEl },

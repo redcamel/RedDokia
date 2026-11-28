@@ -14,7 +14,7 @@ export class FloatingWindowManager {
   #store: RedDokiaStore;
   #rafId = 0;
 
-  // Drag state
+  // Reusable scalar drag and resize state (zero per-frame allocations)
   #dragActive = false;
   #dragWinId = '';
   #dragStartX = 0;
@@ -24,7 +24,6 @@ export class FloatingWindowManager {
   #dragOrigLeft = 0;
   #dragOrigTop = 0;
 
-  // Resize state
   #resizeActive = false;
   #resizeWinId = '';
   #resizeDir: FloatingResizeDirection = 'se';

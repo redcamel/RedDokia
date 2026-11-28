@@ -42,6 +42,11 @@ export function clampContextMenuPosition(
   return { x: clampedX, y: clampedY };
 }
 
+/**
+ * Resolved action item rendered inside a tab or EdgeBar context menu.
+ *
+ * @ko 탭 또는 EdgeBar 컨텍스트 메뉴에 렌더링되는 단일 액션 항목 모델입니다.
+ */
 export interface ContextMenuActionItem {
   id: string;
   label: string;
@@ -806,7 +811,7 @@ export class TabContextMenuDom {
         : 800;
     const margin = 8;
 
-    // Open to the right by default; flip to the left if overflowing the right viewport edge
+    // Open to the right by default; flip left when overflowing the viewport
     let left = menuRect.right + 4;
     if (left + subW + margin > vw) {
       left = Math.max(margin, menuRect.left - subW - 4);

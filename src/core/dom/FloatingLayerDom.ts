@@ -399,10 +399,8 @@ export class FloatingLayerDom {
     }
     this.#pendingScrollCheckLists.push(tabListEl);
 
-    // Header actions: Dock Back (EdgeBar origin), Pop-out, Close (when closable)
     actionsEl.innerHTML = '';
 
-    // 1. Dock back to originating EdgeBar slot (only for EdgeBar-origin floating windows)
     if (win.originEdgeSlot) {
       actionsEl.appendChild(
         createGroupActionButton(
@@ -415,7 +413,6 @@ export class FloatingLayerDom {
       );
     }
 
-    // 2. Pop-out button
     actionsEl.appendChild(
       createGroupActionButton(
         'ExternalLink',
@@ -432,7 +429,6 @@ export class FloatingLayerDom {
       )
     );
 
-    // 3. Close floating window (only when at least one tab is closable & unpinned)
     if (hasClosableTab) {
       actionsEl.appendChild(
         createGroupActionButton(
@@ -448,7 +444,6 @@ export class FloatingLayerDom {
       );
     }
 
-    // Body content + resize handles
     bodyEl.style.display = 'flex';
     bodyEl.style.flexDirection = 'column';
     for (const hEl of resizeHandles.values()) {

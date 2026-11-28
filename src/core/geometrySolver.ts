@@ -92,7 +92,7 @@ function setOrMutateRect(
  * @ko @param floatingGroups - `viewRects`에 투영할 플로팅 창 그룹 목록.
  * @param viewsMap - Optional view specification map used to enforce active view min/max constraints.
  * @ko @param viewsMap - 활성 뷰의 최소/최대 크기 제약을 반영하기 위한 뷰 명세 맵.
- * @returns Solved pixel geometry snapshot (`targetBuffer` 제공 시 동일 참조 반환).
+ * @returns Solved pixel geometry snapshot (returns the same reference when `targetBuffer` is provided).
  * @ko @returns 계산된 픽셀 기하 좌표 결과 (`targetBuffer` 제공 시 동일 참조 반환).
  */
 export function solveLayoutGeometry(
@@ -120,8 +120,7 @@ export function solveLayoutGeometry(
     height: cHeight
   } = containerRect;
 
-  // Reset view visibility and group/node rects in place (without deleting or reallocating existing RedDokiaGroupGeometry/RedDokiaRect objects)
-  // so that pruned groups are marked collapsed=true and zero-sized while active groups preserve their object identity for 120fps GC-free reuse.
+  // Reset rects in place to preserve object identities for zero-allocation reuse while zeroing pruned groups
   if (reuseInPlace) {
     for (const viewId in viewRects) {
       viewRects[viewId].visible = false;

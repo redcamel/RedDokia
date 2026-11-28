@@ -42,7 +42,6 @@ export class DockOverlaysDom {
   ): void {
     const hit = dragSession?.hitTarget;
 
-    // 1. Preview box (hidden during tab-bar insertion where pin is shown instead)
     if (
       dragSession &&
       hit &&
@@ -89,7 +88,6 @@ export class DockOverlaysDom {
       this.#previewEl = null;
     }
 
-    // 2. Tab or EdgeBar insert pin
     if (
       dragSession &&
       (hit?.kind === 'tab-bar' ||
@@ -129,7 +127,7 @@ export class DockOverlaysDom {
       this.#pinEl = null;
     }
 
-    // 3. Drag ghost HUD (skipped for OS/HTML5 native drags that provide their own browser ghost)
+    // Native HTML5 drags render their own browser ghost
     if (dragSession && !dragSession.hideGhost) {
       const { cursorX, cursorY, viewId } = dragSession;
       if (!this.#ghostEl) {

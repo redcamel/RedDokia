@@ -153,7 +153,6 @@ export class RedDokia implements RedDokiaInstance {
     this.#controller = this.#store.controller;
     Object.assign(this, this.#controller);
 
-    // Build root DOM skeleton
     this.#rootElement = document.createElement('div');
     this.#rootElement.className = `reddokia-root${
       options.className ? ` ${options.className}` : ''
@@ -207,7 +206,6 @@ export class RedDokia implements RedDokiaInstance {
     this.#rootElement.appendChild(this.#parkingFrameElement);
     this.#hostContainer.appendChild(this.#rootElement);
 
-    // Initialize interaction managers
     this.#sashManager = new SashResizeManager(this.#store);
     this.#floatingManager = new FloatingWindowManager(this.#store);
     this.#dragManager = new DockDragManager(
@@ -237,7 +235,6 @@ export class RedDokia implements RedDokiaInstance {
     const getOrCreateHost = (viewId: string) =>
       this.#getOrCreateViewHostElement(viewId);
 
-    // Initialize DOM controllers
     const customIconBridge = bridge?.customIconBridge;
     const mountDynamicComponent = bridge?.mountDynamicComponent;
     this.#topBarDom = new TopBarDom(
@@ -302,8 +299,7 @@ export class RedDokia implements RedDokiaInstance {
       this.#parkingFrameElement
     );
 
-    // Sync TopBar, Left & Right EdgeBars, and StatusBar BEFORE measuring gridElement
-    // so that gridElement.getBoundingClientRect() measures the exact remaining flex stage!
+    // Sync shell bars before measuring gridElement so getBoundingClientRect reflects the remaining flex stage
     const initTheme = this.#store.getActiveTheme();
     const initStyle = this.#store.options.style as
       | Record<string, unknown>
@@ -324,21 +320,16 @@ export class RedDokia implements RedDokiaInstance {
       Boolean(this.#bridge?.hasStatusBarLeft?.(initStatusBar?.left))
     );
 
-    // Measure initial grid size & observe resizes
     this.#setupResizeObserver();
 
-    // Subscribe to store updates
     this.#unsubscribeStore = this.#store.subscribe(() => {
       this.#syncAll();
     });
 
-    // Initial full render pass
     this.#syncAll();
 
-    // Notify onReady
     this.#store.options.onReady?.(this.#controller);
 
-    // Emit dev diagnostic warning if host container rendered with 0px height in browser layout
     if (typeof requestAnimationFrame === 'function') {
       requestAnimationFrame(() => {
         if (this.#destroyed) return;
@@ -491,14 +482,13 @@ export class RedDokia implements RedDokiaInstance {
       this.#lastAppliedStyle = inlineStyle;
     }
 
-    // 1. Sync TopBar
     const activeTopBar = this.#store.getActiveTopBarSchema();
     this.#topBarDom.sync(
       Boolean(this.#bridge?.hasTopBarRight?.(activeTopBar?.right)),
       Boolean(this.#bridge?.hasTopBarLeft?.(activeTopBar?.left))
     );
 
-    // 2. Sync Left & Right EdgeBars around gridElement before solving geometry
+    // Sync shell bars around gridElement before measuring and solving geometry
     const edgeGroups = this.#store.getEdgeGroups();
     this.#leftEdgeBarDom.sync(this.#gridElement, edgeGroups);
     this.#rightEdgeBarDom.sync(null, edgeGroups);
@@ -521,12 +511,11 @@ export class RedDokia implements RedDokiaInstance {
 
     const geometry = this.#store.solveGeometry();
 
-    // Ensure every ever-mounted view has a persistent hostEl
     for (const vid of this.#store.everMountedViewIds) {
       this.#getOrCreateViewHostElement(vid);
     }
 
-    // Evict and clean up any dynamically created views that were closed and removed from everMountedViewIds
+    // Evict closed dynamic views removed from everMountedViewIds
     for (const [vid, hostEl] of this.#viewHostElements) {
       if (!this.#store.everMountedViewIds.has(vid)) {
         const mountedEntry = this.#mountedVanillaViews.get(vid);
@@ -545,7 +534,6 @@ export class RedDokia implements RedDokiaInstance {
       }
     }
 
-    // 3. Sync Docked Groups (moves active docked view hostEls into their group bodies)
     this.#gridGroupDom.sync(geometry, {
       hasCustomEmptyContents: Boolean(
         this.#bridge?.hasEmptyContents?.(
@@ -555,13 +543,10 @@ export class RedDokia implements RedDokiaInstance {
       hasCustomGroupActions: this.#bridge?.hasGroupActions,
     });
 
-    // 4. Sync Floating Windows (moves active floating view hostEls into floating bodies)
     this.#floatingLayerDom.sync();
-
-    // 5. Sync Pop-out Windows (moves active pop-out view hostEls into pop-out bodies)
     this.#popoutWindowDom.sync();
 
-    // 6. Park any inactive or hidden view hostEls in parkingFrameElement without unmounting
+    // Park inactive view hosts in parkingFrameElement without unmounting
     const activePlacedIds = this.#activePlacedIds;
     activePlacedIds.clear();
     const groupRects = geometry.groupRects;
@@ -637,7 +622,6 @@ export class RedDokia implements RedDokiaInstance {
       };
       this.#viewRenderContexts.set(vid, renderProps);
 
-      // If view provides a `component(container, ctx)` callback or adapter dynamic mounter, invoke/update it
       let mountedEntry = this.#mountedVanillaViews.get(vid);
       if (mountedEntry) {
         if (mountedEntry.update) {
@@ -672,12 +656,11 @@ export class RedDokia implements RedDokiaInstance {
       }
     }
 
-    // 7. Sync Sashes, Overlays, Context Menu
     this.#sashLayerDom.sync(geometry);
     this.#dockOverlaysDom.sync(geometry, this.#dragManager.dragSession);
     this.#contextMenuDom.sync();
 
-    // 8. Emit batched onViewResize once per frame as a viewId-keyed map for all visible views whose solved dimensions changed
+    // Emit batched onViewResize once per frame for visible views whose solved dimensions changed
     const onResizeCb = this.#store.options.onViewResize;
     if (onResizeCb) {
       const viewRects = geometry.viewRects;
@@ -706,7 +689,6 @@ export class RedDokia implements RedDokiaInstance {
       }
     }
 
-    // 9. Notify host framework adapter
     this.#bridge?.onSync?.();
   }
 

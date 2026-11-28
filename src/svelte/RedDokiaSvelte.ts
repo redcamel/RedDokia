@@ -11,10 +11,10 @@ import type {
 import { RedDokia as RedDokiaCore } from '../core/RedDokiaEngine';
 
 /**
- * Return value of the `use:redDokia` Svelte Action.
- * Directly exposes all {@link RedDokiaController} methods as well as `.controller`.
+ * Lifecycle handle returned by the `use:redDokia` Svelte action.
+ * Directly exposes all {@link RedDokiaController} methods along with `.controller`.
  *
- * @ko Svelte `use:redDokia` 액션이 반환하는 생명주기 및 컨트롤러 핸들 인터페이스입니다. 모든 {@link RedDokiaController} 메서드를 직접 호출할 수 있습니다.
+ * @ko Svelte `use:redDokia` 액션이 반환하는 생명주기 및 컨트롤러 핸들 인터페이스입니다. 모든 {@link RedDokiaController} 메서드를 직접 호출할 수 있으며 `.controller` 참조도 함께 제공합니다.
  */
 export interface RedDokiaSvelteActionReturn extends RedDokiaController {
   readonly controller: RedDokiaController;
@@ -23,8 +23,8 @@ export interface RedDokiaSvelteActionReturn extends RedDokiaController {
 }
 
 /**
- * Instance interface for the Svelte 5 `<RedDokia />` component.
- * Directly exposes all {@link RedDokiaController} methods (`dockRef.openView(...)`) as well as `.controller`.
+ * Instance interface returned by the Svelte 5 `<RedDokia />` component.
+ * Directly exposes all {@link RedDokiaController} methods (`dockRef.openView(...)`) along with `.controller`.
  *
  * @ko Svelte 5 `<RedDokia />` 컴포넌트 인스턴스 인터페이스입니다. 모든 {@link RedDokiaController} 메서드를 직접 호출할 수 있으며 `.controller` 참조도 함께 제공합니다.
  */
@@ -37,7 +37,7 @@ export interface RedDokiaSvelteComponentInstance extends RedDokiaController {
 /**
  * Svelte 5 component signature for `<RedDokia />`.
  *
- * @ko Svelte 5 함수형 `<RedDokia />` 컴포넌트 타입입니다.
+ * @ko Svelte 5 함수형 `<RedDokia />` 컴포넌트 시그니처입니다.
  */
 export interface RedDokiaSvelteComponent {
   (
@@ -89,11 +89,11 @@ function createReactiveSvelteProps(initialProps: RedDokiaViewRenderProps): {
 }
 
 /**
- * Mounts a Svelte 5 `.svelte` component (via `svelte`'s `mount`/`unmount` + reactive props), a `{ mount(container, ctx) }` wrapper object, or a DOM mount handler into a persistent RedDokia `hostEl` container.
+ * Mounts a Svelte 5 component (via native `mount`/`unmount` and `SvelteMap`-backed reactive props), a `{ mount(container, ctx) }` wrapper object, or a Vanilla DOM mount handler into a persistent RedDokia `hostEl`.
  *
- * @ko Svelte 5 `.svelte` 컴포넌트(`svelte`의 `mount`/`unmount` + 반응형 props), `{ mount(container, ctx) }` 래퍼 객체, 또는 Vanilla DOM 마운트 함수를 영구 `hostEl` 컨테이너에 마운트하고 `update`/`unmount` 생명주기를 연결합니다.
+ * @ko Svelte 5 컴포넌트(네이티브 `mount`/`unmount` 및 `SvelteMap` 기반 반응형 props), `{ mount(container, ctx) }` 래퍼 객체, 또는 Vanilla DOM 마운트 핸들러를 영구 `hostEl` 컨테이너에 마운트하고 `update`/`unmount` 생명주기를 연결합니다.
+ * @internal
  */
-/** @internal */
 export function mountSvelteViewComponent(
   comp: any,
   container: HTMLElement,
@@ -101,13 +101,11 @@ export function mountSvelteViewComponent(
 ): RedDokiaViewLifecycle | (() => void) | void {
   if (!comp) return;
 
-  // 1. Object with explicit mount(container, ctx) method (custom bridge / playground SFC adapter)
   if (typeof comp === 'object' && typeof comp.mount === 'function') {
     return comp.mount(container, initialProps);
   }
 
   if (typeof comp === 'function') {
-    // 2. Native Svelte 5 compiled component `($$anchor, $$props)` in browser DOM
     if (
       comp.length >= 2 &&
       typeof document !== 'undefined' &&
@@ -134,12 +132,11 @@ export function mountSvelteViewComponent(
           },
         };
       } catch {
-        // Fallback for 2-argument Vanilla DOM mount callbacks `(container, ctx) => ...`
+        // Fall back to a 2-argument Vanilla DOM mount handler `(container, ctx) => ...`.
         container.innerHTML = '';
       }
     }
 
-    // 3. Standard Vanilla DOM mount handler `(container, ctx) => cleanup | lifecycle`
     return (comp as RedDokiaViewMountHandler)(container, initialProps);
   }
 }
@@ -175,9 +172,9 @@ function createSvelteAction() {
 }
 
 /**
- * Svelte Action (`use:redDokia={options}`) that mounts a RedDokia docking layout into any DOM element.
+ * Svelte action (`use:redDokia={options}`) that mounts a RedDokia docking workbench into any DOM element.
  *
- * @ko `<div use:redDokia={{ layout: LAYOUT, views: VIEWS }} />` 형태로 사용하는 Svelte 공식 액션입니다.
+ * @ko `<div use:redDokia={{ layout: LAYOUT, views: VIEWS }} />` 형태로 사용하는 Svelte 5 공식 액션입니다.
  */
 export const redDokia = createSvelteAction();
 
@@ -225,11 +222,10 @@ function createSvelte5Component(): RedDokiaSvelteComponent {
       }
     };
 
-    // Automatically clean up when mounted inside a Svelte 5 component template (`<RedDokia />`)
+    // Register automatic teardown via `onDestroy` when invoked inside a Svelte 5 component context.
     try {
       onDestroy(destroyAll);
     } catch {
-      // Ignore when invoked imperatively outside a Svelte component initialization context
     }
 
     return {
@@ -249,9 +245,9 @@ function createSvelte5Component(): RedDokiaSvelteComponent {
 }
 
 /**
- * Primary Svelte 5 `<RedDokia />` component.
- * Accepts the exact same `layout` and `views` schemas as React, Vue, and Vanilla.
+ * Primary Svelte 5 `<RedDokia />` docking workbench component using native `mount`/`unmount`/`onDestroy` and `SvelteMap`-backed reactive props.
+ * Accepts the same `layout` and `views` schemas as React, Vue, and Vanilla.
  *
- * @ko Svelte 5용 `<RedDokia />` 메인 컴포넌트입니다. React, Vue, Vanilla와 100% 동일한 스키마를 사용합니다.
+ * @ko 네이티브 `mount`/`unmount`/`onDestroy`와 `SvelteMap` 기반 반응형 props를 사용하는 Svelte 5용 `<RedDokia />` 메인 도킹 워크벤치 컴포넌트입니다. React, Vue, Vanilla와 동일한 `layout` 및 `views` 스키마를 사용합니다.
  */
 export const RedDokia: RedDokiaSvelteComponent = createSvelte5Component();

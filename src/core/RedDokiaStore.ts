@@ -1258,7 +1258,7 @@ export class RedDokiaStore {
         executeClose();
       }
     } catch {
-      // Aborted
+      // Ignore guard errors and abort close
     }
   }
 

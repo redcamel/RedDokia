@@ -143,7 +143,7 @@ export function ensureRedDokiaStyles(
     }
     return styleEl;
   } catch {
-
+    // Ignore style injection errors
     return null;
   }
 }

@@ -14,17 +14,21 @@ import {
   safeMoveElement,
 } from './domUtils';
 
-/** Built-in RedDokia SVG favicon used as fallback when neither `popoutFavicon` nor a host `<link rel*="icon">` is present. */
+/**
+ * Built-in RedDokia SVG favicon used as fallback when neither `popoutFavicon` nor a host `<link rel*="icon">` is present.
+ *
+ * @ko `popoutFavicon` 옵션과 호스트 `<link rel*="icon">`이 모두 없을 때 기본으로 적용되는 내장 RedDokia SVG 파비콘 데이터 URI입니다.
+ */
 export const DEFAULT_REDDOKIA_POPOUT_FAVICON =
   'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(REDDOKIA_FAVICON_SVG);
 
 /**
- * Resolves the pop-out window favicon strategy (Option A):
- * 1. Explicit `popoutFavicon` option (resolved against `baseHref`),
- * 2. Host document `<link rel*="icon">` links when present,
- * 3. Built-in `DEFAULT_REDDOKIA_POPOUT_FAVICON` fallback.
+ * Resolves the pop-out window favicon source in priority order:
+ * explicit `popoutFavicon`, host document icon links, or `DEFAULT_REDDOKIA_POPOUT_FAVICON`.
+ *
+ * @internal
+ * @ko 팝아웃 창의 파비콘 소스를 우선순위(`popoutFavicon` → 호스트 문서 아이콘 → 내장 기본 SVG)에 따라 결정합니다.
  */
-/** @internal */
 export function resolvePopoutFaviconSource(
   customFavicon: string | undefined,
   hasHostIcon: boolean,
@@ -102,6 +106,7 @@ export class PopoutWindowDom {
           }
         }
       };
+      // Listen to both beforeunload and pagehide for reliable Safari/mobile pop-out teardown
       window.addEventListener('beforeunload', this.#boundOnHostUnload);
       window.addEventListener('pagehide', this.#boundOnHostUnload);
     }
@@ -144,7 +149,7 @@ export class PopoutWindowDom {
       },menubar=no,toolbar=no,location=no,status=no,resizable=yes`;
       const childWin = window.open('', `reddokia_popout_${popId}`, features);
       if (!childWin) {
-        // Popup blocked (e.g. macOS Safari default policy): roll back immediately to prevent ghost views
+        // Roll back immediately if the browser blocks window.open (e.g. Safari popup blocker)
         this.#store.redockPopoutGroup(activeViewId);
         return;
       }
@@ -304,6 +309,7 @@ export class PopoutWindowDom {
       };
       this.#entries.set(popId, entry);
 
+      // Bind both beforeunload and pagehide so Safari reliably redocks on window close
       childWin.addEventListener('beforeunload', onClosed);
       childWin.addEventListener('pagehide', onClosed);
       childWin.addEventListener('resize', onResize);
@@ -322,7 +328,6 @@ export class PopoutWindowDom {
     const isEdgeOrigin = Boolean(p.originEdgeSlot);
     rootEl.classList.toggle('rd-popout--edge', isEdgeOrigin);
 
-    // Sync pop-out tab bar
     tabListEl.innerHTML = '';
     for (let idx = 0; idx < viewsList.length; idx++) {
       const vid = viewsList[idx];
@@ -386,7 +391,6 @@ export class PopoutWindowDom {
       tabListEl.appendChild(tabDiv);
     }
 
-    // Sync pop-out actions
     actionsEl.innerHTML = '';
     const dockBackBtn = doc.createElement('button');
     dockBackBtn.type = 'button';
@@ -407,7 +411,6 @@ export class PopoutWindowDom {
     });
     actionsEl.appendChild(dockBackBtn);
 
-    // Mount active view hostEl into pop-out bodyEl
     if (mountedViewId && mountedViewId !== activeViewId) {
       const prevHost = this.#getOrCreateViewHost(mountedViewId);
       prevHost.style.display = 'none';
