@@ -282,7 +282,7 @@ describe('Phase 4 Roadmap Features', () => {
   });
 
   describe('Built-in i18n Locale Dictionary Resolution', () => {
-    it('resolves ko and en locales and applies partial overrides', () => {
+    it('resolves ko, en, and ja locales and applies partial overrides', () => {
       const ko = resolveRedDokiaLocale('ko');
       expect(ko.closeTabsToRight).toContain('우측 탭 모두 닫기');
 
@@ -291,6 +291,13 @@ describe('Phase 4 Roadmap Features', () => {
       });
       expect(en.closeTabsToRight).toBe('Close to the Right');
       expect(en.closeTabTooltip).toBe('Custom Close Tab');
+
+      const ja = resolveRedDokiaLocale('ja', {
+        closeTabTooltip: 'カスタム閉じる'
+      });
+      expect(ja.closeTabsToRight).toContain('右側のタブをすべて閉じる');
+      expect(ja.edgeHide).toBe('非表示');
+      expect(ja.closeTabTooltip).toBe('カスタム閉じる');
     });
   });
 });

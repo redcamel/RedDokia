@@ -117,20 +117,79 @@ const REDDOKIA_LOCALE_EN: RedDokiaLocaleStrings = {
 };
 
 /**
+ * Built-in Japanese (`ja`) UI string dictionary for RedDokia.
+ * @ko RedDokia 내장 일본어(`ja`) UI 문자열 사전입니다.
+ */
+const REDDOKIA_LOCALE_JA: RedDokiaLocaleStrings = {
+  // GridGroupDom & Sash
+  pinnedTooltip: 'ピン留め済み（クリックして解除）',
+  dirtyClosableTooltip: '未保存の変更あり（クリックして閉じる）',
+  dirtyTooltip: '未保存の変更あり',
+  closeTabTooltip: 'タブを閉じる',
+  overflowTabsTooltip: '開いているすべてのタブを表示',
+  restoreGroupTooltip: 'グループサイズを復元 (Restore Group)',
+  collapsePanelTooltip: 'パネルを折りたたむ',
+  lockedGroupTooltip: '外部タブドロップがロックされています (Locked Group)',
+  emptyContentsMessage: '開いているタブはありません',
+  emptyContentsSubMessage:
+    'タブをここにドラッグするか、emptyContents オプションでこの画面をカスタマイズできます。',
+  sashResizeTooltip:
+    'ドラッグしてサイズ調整 · ダブルクリックで均等分割',
+
+  // TabContextMenu
+  pinTab: 'タブをピン留め (Pin Tab)',
+  unpinTab: 'ピン留めを解除 (Unpin Tab)',
+  closeTab: '閉じる (Close)',
+  closeOtherTabs: '他のタブをすべて閉じる (Close Others)',
+  closeTabsToRight: '右側のタブをすべて閉じる (Close to the Right)',
+  closeSavedTabs: '保存済みのタブをすべて閉じる (Close Saved)',
+  closeAllTabs: 'このグループのタブをすべて閉じる (Close All)',
+  splitRightMove: '右へ分割して移動',
+  splitDownMove: '下へ分割して移動',
+  redockToGrid: 'グリッドに再ドッキング (Re-dock)',
+  redockGroupToGrid: 'このフローティングウィンドウをすべて再ドッキング (Re-dock All)',
+  floatWindow: 'フローティングウィンドウに分離 (Float)',
+  floatGroupWindow: 'グループ全体をフローティングに分離 (Float Group)',
+  popoutWindow: '新しいブラウザウィンドウへポップアウト (Pop-out)',
+  popoutGroupWindow: 'グループ全体をポップアウト (Pop-out Group)',
+  maximizeRestoreGroup: 'グループの最大化 / 元に戻す',
+  collapsePanel: 'パネルを折りたたむ',
+  lockGroup: 'グループをロック (Lock Group)',
+  unlockGroup: 'グループのロックを解除 (Unlock Group)',
+
+  // Floating & Pop-out
+  redockToMainWindow: 'メインウィンドウへ戻す (Re-dock)',
+  redockToEdgeBar: 'エッジバーへ再ドッキング',
+  floatingResizeTooltip: 'ドラッグしてフローティングウィンドウをリサイズ（8方向対応）',
+
+  // EdgeBar Icon Context Menu
+  edgeHide: '非表示',
+  edgeMoveTo: '移動先',
+  edgeShowToolWindowNames: 'ツールウィンドウ名を表示',
+  edgeSlotLeftTop: '左上',
+  edgeSlotLeftBottom: '左下',
+  edgeSlotBottomLeft: '下側・左',
+  edgeSlotBottomRight: '下側・右',
+  edgeSlotRightBottom: '右下',
+  edgeSlotRightTop: '右上'
+};
+
+/**
  * Lookup map of all built-in RedDokia locale dictionaries keyed by {@link RedDokiaLocale}.
  * @ko {@link RedDokiaLocale} 코드별 내장 UI 문자열 사전 매핑 객체입니다.
  */
 const REDDOKIA_LOCALES: Record<RedDokiaLocale, RedDokiaLocaleStrings> = {
   ko: REDDOKIA_LOCALE_KO,
-  en: REDDOKIA_LOCALE_EN
+  en: REDDOKIA_LOCALE_EN,
+  ja: REDDOKIA_LOCALE_JA
 };
 
 /**
  * Resolves a complete {@link RedDokiaLocaleStrings} dictionary for the given locale with optional string overrides.
  * @ko 지정된 로케일의 기본 문자열 사전에 선택적 사용자 정의 문자열 오버라이드를 병합하여 반환합니다.
  *
- * @param locale - Target locale code (`'en'` or `'ko'`). Defaults to `'en'`.
- * @ko @param locale - 대상 로케일 코드 (`'en'` 또는 `'ko'`). 기본값은 `'en'`.
+ * @param locale - Target locale code (`'en'`, `'ko'`, or `'ja'`). Defaults to `'en'`.
+ * @ko @param locale - 대상 로케일 코드 (`'en'`, `'ko'`, `'ja'`). 기본값은 `'en'`.
  * @param overrides - Partial dictionary of custom UI strings to override the base locale.
  * @ko @param overrides - 기본 로케일 문자열 위에 덮어쓸 부분 문자열 객체.
  * @returns Merged locale string dictionary.

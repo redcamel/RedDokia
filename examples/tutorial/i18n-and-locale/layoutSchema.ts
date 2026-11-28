@@ -1,11 +1,9 @@
 import type { RedDokiaLayoutSchema } from 'reddokia';
 
 /**
- * [EN] Two side-by-side panels pairing 'locale-studio' (left) with 'context-test' (right) so switching locales can be verified immediately by right-clicking the right tab header.
- * [KO] 좌측 로케일 스튜디오('locale-studio')에서 언어를 전환한 뒤 바로 우측 탭('context-test')을 우클릭해 다국어 반영을 확인할 수 있도록 2패널로 구성합니다.
+ * [EN] Single-panel workspace ('locale-studio') where switching between 'ko', 'en', and 'ja' immediately updates panel copy, tab title, and RedDokia built-in menus/tooltips.
+ * [KO] 단일 패널('locale-studio')에서 'ko'/'en'/'ja' 전환 시 패널 본문, 탭 제목, RedDokia 내장 우클릭 메뉴·툴팁이 함께 바뀌는 구성을 보여줍니다.
  */
 export const layoutSchema: RedDokiaLayoutSchema = {
-  contents: {
-    children: [['locale-studio'], ['context-test']],
-  },
+  contents: ['locale-studio'],
 };

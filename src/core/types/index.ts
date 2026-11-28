@@ -1739,10 +1739,10 @@ export interface EdgeGroupsScanResult {
 }
 
 /**
- * Built-in locale code supported by RedDokia (`'ko'` for Korean, `'en'` for English).
- * @ko RedDokia가 기본 지원하는 UI 언어 로케일 코드입니다 (`'ko'`: 한국어, `'en'`: 영어).
+ * Built-in locale code supported by RedDokia (`'ko'` for Korean, `'en'` for English, `'ja'` for Japanese).
+ * @ko RedDokia가 기본 지원하는 UI 언어 로케일 코드입니다 (`'ko'`: 한국어, `'en'`: 영어, `'ja'`: 일본어).
  */
-export type RedDokiaLocale = 'ko' | 'en';
+export type RedDokiaLocale = 'ko' | 'en' | 'ja';
 
 /**
  * Complete dictionary of localizable UI labels, tooltips, and context menu items used across RedDokia.
