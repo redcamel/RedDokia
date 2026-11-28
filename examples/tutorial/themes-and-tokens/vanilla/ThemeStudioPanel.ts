@@ -45,6 +45,8 @@ const ThemeStudioPanel: RedDokiaViewMountHandler = (
     btn.type = 'button';
     btn.textContent = preset.label;
     btn.addEventListener('click', () => {
+      // [EN] Switch to any built-in or custom theme registered in `themes` at runtime
+      // [KO] 내장 테마 또는 `themes`에 등록된 커스텀 테마로 런타임 즉시 전환
       currentProps.controller.setTheme(preset.id);
     });
     buttonsEl.appendChild(btn);

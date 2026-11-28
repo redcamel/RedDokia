@@ -29,6 +29,8 @@
       onpointerdown={(e) => {
         const widgetIndex = nextWidgetIndex;
         nextWidgetIndex = widgetIndex + 1;
+        // [EN] Start a RedDokia pointer drag with live docking ghost & zone guides
+        // [KO] 도킹 고스트와 드롭 영역 가이드를 띄우는 RedDokia 외부 포인터 드래그 시작
         dock?.startExternalDrag(e, {
           viewId: `widget-drag-${widgetIndex}`,
           templateId: 'dropped-widget',
@@ -65,6 +67,8 @@
       views={viewsSchema}
       layout={layoutSchema}
       onExternalNativeDrop={({ files, dataTransfer }) => {
+        // [EN] Handle native HTML5 drags and OS local file drops into any docking zone
+        // [KO] 네이티브 HTML5 드래그와 OS 로컬 파일 드롭을 새 탭 스펙으로 변환
         const widgetIndex = nextWidgetIndex;
         nextWidgetIndex = widgetIndex + 1;
         if (files.length > 0) {

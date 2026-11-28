@@ -84,6 +84,8 @@ const LocaleContentPanel: RedDokiaViewMountHandler = (
   let lastRenderedLocale: RedDokiaLocale | null = null;
 
   const syncDom = (props: RedDokiaViewRenderProps) => {
+    // [EN] Read `controller.getLocale()` on every store update and skip redundant DOM work
+    // [KO] 스토어 갱신 시 `controller.getLocale()`을 확인해 변경된 경우에만 DOM을 갱신합니다
     const locale = props.controller.getLocale();
     if (locale === lastRenderedLocale) return;
     lastRenderedLocale = locale;

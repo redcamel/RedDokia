@@ -4,8 +4,8 @@ import type {
 } from 'reddokia';
 
 /**
- * [EN] Pure DOM studio panel combining `storageKey` auto-save, JSON snapshot export/import, and `resetLayout()`.
- * [KO] `storageKey` 자동 저장, JSON 스냅샷 내보내기/복원, 초기화를 제어하는 순수 DOM 스튜디오 패널입니다.
+ * [EN] Pure DOM panel controlling manual JSON snapshot export (`exportLayoutJson`), restore (`importLayoutJson`), and initial layout reset (`resetLayout`).
+ * [KO] 수동 JSON 스냅샷 내보내기(`exportLayoutJson`), 복원(`importLayoutJson`), 초기 레이아웃 복구(`resetLayout`)를 제어하는 순수 DOM 패널입니다.
  */
 const PersistenceStudioPanel: RedDokiaViewMountHandler = (
   container,
@@ -46,6 +46,8 @@ const PersistenceStudioPanel: RedDokiaViewMountHandler = (
   syncDom(initialProps);
 
   exportBtn.addEventListener('click', () => {
+    // [EN] Serialize the current workspace layout (splits, tabs, theme, floating) into a JSON snapshot
+    // [KO] 현재 워크스페이스 배치(분할·탭·테마·플로팅)를 JSON 문자열 스냅샷으로 직렬화
     const exported = currentProps.controller.exportLayoutJson();
     textareaEl.value = exported;
     statusEl.textContent = `Exported ${exported.length} chars. Move tabs, then click Import!`;
@@ -57,6 +59,8 @@ const PersistenceStudioPanel: RedDokiaViewMountHandler = (
       statusEl.textContent = 'Click "Export JSON" first to capture a snapshot.';
       return;
     }
+    // [EN] Restore the exact layout captured at export time (works with or without `storageKey`)
+    // [KO] Export 시점의 레이아웃을 그대로 복원 (`storageKey` 유무와 무관하게 동작)
     const isRestored = currentProps.controller.importLayoutJson(snapshotJson);
     statusEl.textContent = isRestored
       ? 'Restored snapshot via importLayoutJson()!'
@@ -64,6 +68,8 @@ const PersistenceStudioPanel: RedDokiaViewMountHandler = (
   });
 
   resetBtn.addEventListener('click', () => {
+    // [EN] Reset the workspace back to the initial `layoutSchema`
+    // [KO] 워크스페이스를 초기 `layoutSchema` 상태로 초기화
     currentProps.controller.resetLayout();
   });
 

@@ -58,6 +58,8 @@
     },
   } as const;
 
+  // [EN] Read `controller.getLocale()` reactively whenever `layoutState` updates
+  // [KO] `layoutState` 갱신 시 `controller.getLocale()`을 읽어 본문을 자동 동기화합니다
   const copy = $derived.by(() => {
     void layoutState;
     return CONTENT_COPY[controller.getLocale()];

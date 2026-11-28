@@ -1,17 +1,13 @@
 import type { RedDokiaLayoutSchema } from 'reddokia';
 
 /**
- * [EN] Persistence Studio: combines `storageKey` auto-save and `exportLayoutJson()` / `importLayoutJson()`.
- * [KO] 자동 저장(`storageKey`)과 JSON 스냅샷 직렬화(`exportLayoutJson` / `importLayoutJson`)를 한곳에서 제어합니다.
+ * [EN] Two-panel Persistence Studio layout pairing `persistence-studio` (left EdgeBar) with a single `sandbox` pane (`contents`).
+ * [KO] 좌측 EdgeBar의 `persistence-studio`와 우측 단일 `sandbox` 패널로 구성된 영속성·스냅샷 테스트 레이아웃입니다.
  */
 export const layoutSchema: RedDokiaLayoutSchema = {
   leftTopEdgeBar: {
     children: ['persistence-studio'],
-    size: 340,
+    size: 360,
   },
-  contents: ['sandbox-a', 'sandbox-b'],
-  rightTopEdgeBar: {
-    children: ['sandbox-c'],
-    size: 240,
-  },
+  contents: ['sandbox'],
 };

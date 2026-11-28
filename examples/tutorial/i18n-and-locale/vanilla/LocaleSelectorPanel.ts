@@ -75,7 +75,11 @@ const LocaleSelectorPanel: RedDokiaViewMountHandler = (
 
   const switchLocale = (nextLocale: RedDokiaLocale) => {
     const nextCopy = SELECTOR_COPY[nextLocale];
+    // [EN] Switch RedDokia built-in context menus, tooltips, and per-locale `localeStrings`
+    // [KO] RedDokia 내장 우클릭 메뉴·툴팁 및 언어별 `localeStrings` 즉시 전환
     currentProps.controller.setLocale(nextLocale);
+    // [EN] Sync tab header titles with the newly selected language
+    // [KO] 새로 선택한 언어에 맞춰 좌·우 탭 헤더 제목도 함께 갱신
     currentProps.controller.updateView('locale-content', {
       title: nextCopy.contentTabTitle,
     });

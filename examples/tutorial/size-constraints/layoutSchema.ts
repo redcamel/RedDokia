@@ -18,6 +18,8 @@ export const layoutSchema: RedDokiaLayoutSchema = {
       },
       {
         children: ['elastic-stage'],
+        // [EN] Absorbs remaining horizontal space while never shrinking below 260px
+        // [KO] 남은 가로 공간을 유연하게 채우되 최소 260px 이하로는 줄어들지 않음
         minSize: 260,
       },
       {

@@ -2,8 +2,8 @@ import { useState } from 'react';
 import type { RedDokiaViewRenderProps } from 'reddokia';
 
 /**
- * [EN] Studio panel combining `storageKey` auto-save, JSON snapshot export/import, and `resetLayout()`.
- * [KO] `storageKey` 자동 저장, JSON 스냅샷 내보내기/복원(`exportLayoutJson`, `importLayoutJson`), 초기화(`resetLayout`)를 한곳에서 제어합니다.
+ * [EN] Controls manual JSON snapshot export (`exportLayoutJson`), restore (`importLayoutJson`), and initial layout reset (`resetLayout`).
+ * [KO] 수동 JSON 스냅샷 내보내기(`exportLayoutJson`), 복원(`importLayoutJson`), 초기 레이아웃 복구(`resetLayout`)를 제어하는 패널입니다.
  */
 export default function PersistenceStudioPanel({
   controller,
@@ -14,6 +14,8 @@ export default function PersistenceStudioPanel({
   );
 
   const handleExport = () => {
+    // [EN] Serialize the current workspace layout (splits, tabs, theme, floating) into a JSON snapshot
+    // [KO] 현재 워크스페이스 배치(분할·탭·테마·플로팅)를 JSON 문자열 스냅샷으로 직렬화
     const exported = controller.exportLayoutJson();
     setJsonText(exported);
     setStatus(`Exported ${exported.length} chars. Move tabs, then click Import!`);
@@ -24,6 +26,8 @@ export default function PersistenceStudioPanel({
       setStatus('Click "Export JSON" first to capture a snapshot.');
       return;
     }
+    // [EN] Restore the exact layout captured at export time (works with or without `storageKey`)
+    // [KO] Export 시점의 레이아웃을 그대로 복원 (`storageKey` 유무와 무관하게 동작)
     const isRestored = controller.importLayoutJson(jsonText);
     setStatus(
       isRestored ? 'Restored snapshot via importLayoutJson()!' : 'Invalid JSON.'

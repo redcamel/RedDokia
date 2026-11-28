@@ -12,10 +12,14 @@ export const layoutSchema: RedDokiaLayoutSchema = {
   contents: {
     children: [
       {
+        // [EN] Nested vertical split (`col`): stacks `top-left` above `bottom-left`
+        // [KO] 수직 중첩 분할(`col`): `top-left`와 `bottom-left`를 위아래로 배치
         type: 'col',
         children: [['top-left'], ['bottom-left']],
       },
       {
+        // [EN] Nested horizontal split (`row`): places `right-a` beside `right-b`
+        // [KO] 수평 중첩 분할(`row`): `right-a`와 `right-b`를 좌우로 배치
         type: 'row',
         children: [['right-a'], ['right-b']],
       },

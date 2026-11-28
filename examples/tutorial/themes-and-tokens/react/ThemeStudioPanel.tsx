@@ -15,6 +15,8 @@ export default function ThemeStudioPanel({
   layoutState,
   controller,
 }: RedDokiaViewRenderProps) {
+  // [EN] Read the active theme ID directly from reactive `layoutState.themeId`
+  // [KO] 반응형 `layoutState.themeId`에서 현재 활성 테마 ID를 읽어옵니다
   const activeTheme = layoutState.themeId;
   const activePreset =
     THEME_PRESETS.find((preset) => preset.id === activeTheme) ??
@@ -34,6 +36,8 @@ export default function ThemeStudioPanel({
             <button
               key={preset.id}
               type="button"
+              // [EN] Switch to any built-in or custom theme registered in `themes` at runtime
+              // [KO] 내장 테마 또는 `themes`에 등록된 커스텀 테마로 런타임 즉시 전환
               onClick={() => controller.setTheme(preset.id)}
               style={{
                 fontWeight: isActive ? 700 : 400,

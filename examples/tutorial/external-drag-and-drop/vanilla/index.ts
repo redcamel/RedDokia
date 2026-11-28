@@ -24,6 +24,8 @@ let nextWidgetIndex = 2;
 export const dock = new RedDokia(dockHost, {
   views: viewsSchema,
   layout: layoutSchema,
+  // [EN] Handle native HTML5 drags and OS local file drops into any docking zone
+  // [KO] 네이티브 HTML5 드래그와 OS 로컬 파일 드롭을 새 탭 스펙으로 변환
   onExternalNativeDrop({ files, dataTransfer }) {
     const widgetIndex = nextWidgetIndex++;
     if (files.length > 0) {

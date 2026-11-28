@@ -8,7 +8,11 @@ export const layoutSchema: RedDokiaLayoutSchema = {
   // [EN] Upper-left outer EdgeBar rail slot
   // [KO] 좌측 상단 외곽 EdgeBar 레일 슬롯
   leftTopEdgeBar: ['explorer', 'search'],
+  // [EN] Lower-left outer EdgeBar rail slot
+  // [KO] 좌측 하단 외곽 EdgeBar 레일 슬롯
   leftBottomEdgeBar: ['git'],
+  // [EN] Upper-right EdgeBar slot starting folded (`collapsed: true`) into the right icon rail
+  // [KO] 초기에는 접힌 상태(`collapsed: true`)로 우측 아이콘 레일에만 표시되는 패널
   rightTopEdgeBar: {
     children: ['inspector'],
     collapsed: true,

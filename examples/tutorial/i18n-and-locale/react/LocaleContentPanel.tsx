@@ -58,6 +58,8 @@ const CONTENT_COPY = {
 export default function LocaleContentPanel({
   controller,
 }: RedDokiaViewRenderProps) {
+  // [EN] Read the active locale from `controller.getLocale()` to keep content synced with the selector panel
+  // [KO] `controller.getLocale()`로 현재 로케일을 읽어 우측 선택 패널과 본문을 자동 동기화합니다
   const activeLocale = controller.getLocale();
   const copy = CONTENT_COPY[activeLocale];
 

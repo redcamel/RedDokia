@@ -15,6 +15,8 @@ const THEME_PRESETS = [
   { id: 'warmPaper', label: 'Warm Paper', meta: 'base: light · accent #b45309 · radius 6px' },
 ] as const;
 
+// [EN] Read the active theme ID directly from reactive `layoutState.themeId`
+// [KO] 반응형 `layoutState.themeId`에서 현재 활성 테마 ID를 읽어옵니다
 const activeTheme = computed(() => props.layoutState.themeId);
 const activePreset = computed(
   () =>

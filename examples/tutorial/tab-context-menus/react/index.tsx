@@ -15,6 +15,8 @@ export default function App() {
     <RedDokia
       views={viewsSchema}
       layout={layoutSchema}
+      // [EN] Global tab right-click menu appended after built-in items (unless overridden per view)
+      // [KO] 기본 메뉴 하단에 항목을 추가하는 전역 탭 우클릭 메뉴 (개별 뷰에 정의가 없을 때 적용)
       tabContextMenu={globalTabContextMenu}
     />
   );

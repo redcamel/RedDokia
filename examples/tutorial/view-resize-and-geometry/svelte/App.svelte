@@ -7,6 +7,8 @@
   import { layoutSchema } from '../layoutSchema';
   import { viewsSchema } from './viewsSchema';
 
+  // [EN] Receive a 1-frame batched viewId-keyed map (size, coords, host DOM `element`) outside RedDokia
+  // [KO] RedDokia 외부 호스트에서 변경된 뷰의 크기·좌표·호스트 DOM(`element`)을 1프레임 배치 객체로 수신
   let resizeEvents = $state<Readonly<Record<string, RedDokiaResizeEvent>>>({});
 </script>
 

@@ -8,6 +8,8 @@ import { RedDokia } from 'reddokia/vue';
 import { layoutSchema } from '../layoutSchema';
 import { viewsSchema } from './viewsSchema';
 
+// [EN] Global tab right-click menu resolver (appends custom items below built-in items)
+// [KO] 기본 메뉴 아래에 커스텀 항목을 추가하는 전역 탭 우클릭 메뉴 리졸버
 function globalTabContextMenu({
   viewId,
   viewSchema,

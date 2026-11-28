@@ -3,8 +3,8 @@ import PersistenceStudioPanel from './PersistenceStudioPanel.vue';
 import SandboxPanel from './SandboxPanel.vue';
 
 /**
- * [EN] View registry mapping the Persistence & History Studio and 3 Sandbox panels in Vue 3.
- * [KO] Vue 3 환경에서 저장·히스토리 스튜디오 패널과 3개의 샌드박스 패널을 매핑하는 뷰 레지스트리입니다.
+ * [EN] View registry mapping Persistence Studio and the Sandbox panel in Vue 3.
+ * [KO] Vue 3 환경에서 Persistence Studio와 Sandbox 패널을 매핑하는 뷰 레지스트리입니다.
  */
 export const viewsSchema: RedDokiaViewSchema[] = [
   {
@@ -15,21 +15,9 @@ export const viewsSchema: RedDokiaViewSchema[] = [
     component: PersistenceStudioPanel,
   },
   {
-    id: 'sandbox-a',
-    title: 'Sandbox A',
+    id: 'sandbox',
+    title: 'Sandbox',
     icon: RedDokiaIcons.Box,
-    component: SandboxPanel,
-  },
-  {
-    id: 'sandbox-b',
-    title: 'Sandbox B',
-    icon: RedDokiaIcons.Layers,
-    component: SandboxPanel,
-  },
-  {
-    id: 'sandbox-c',
-    title: 'Sandbox C',
-    icon: RedDokiaIcons.Sparkles,
     component: SandboxPanel,
   },
 ];

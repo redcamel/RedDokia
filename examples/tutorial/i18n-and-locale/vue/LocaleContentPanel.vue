@@ -59,6 +59,8 @@ const CONTENT_COPY = {
   },
 } as const;
 
+// [EN] Read `controller.getLocale()` reactively whenever `layoutState` updates
+// [KO] `layoutState` 갱신 시 `controller.getLocale()`을 읽어 본문을 자동 동기화합니다
 const copy = computed(() => {
   void props.layoutState;
   return CONTENT_COPY[props.controller.getLocale()];

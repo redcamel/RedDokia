@@ -1,6 +1,8 @@
 /**
- * [EN] Registers named custom themes (`ocean`, `warmPaper`) with `base` inheritance and per-theme overrides for `dark`/`light`, cascading over shared `themeTokens`.
- * [KO] `base` 상속 기반 커스텀 테마(`ocean`, `warmPaper`)와 내장 `dark`/`light` 개별 오버라이드를 `themes`에 등록하고, 공통 `themeTokens`와의 우선순위를 시연합니다.
+ * [EN] Registers custom themes (`ocean`, `warmPaper`) inheriting `dark`/`light` via `base`, plus per-theme overrides for built-in `dark`/`light`.
+ * [EN] Token cascade order: built-in `base` -> shared `themeTokens` -> active `themes[id]` (most specific wins).
+ * [KO] `base`로 `dark`/`light` 팔레트를 상속하는 커스텀 테마(`ocean`, `warmPaper`)와 내장 `dark`/`light` 개별 오버라이드를 `themes`에 등록합니다.
+ * [KO] 토큰 우선순위: 내장 `base` → 공통 `themeTokens` → 활성 `themes[id]` (더 구체적인 테마 전용 설정이 우선).
  */
 import { RedDokia } from 'reddokia/react';
 import { layoutSchema } from '../layoutSchema';
@@ -11,9 +13,13 @@ export default function App() {
     <RedDokia
       views={viewsSchema}
       layout={layoutSchema}
+      // [EN] Shared default tokens applied across every theme
+      // [KO] 모든 테마에 공통 기본값으로 적용되는 디자인 토큰
       themeTokens={{
         islandRadius: '10px',
       }}
+      // [EN] Per-theme overrides for built-in dark/light + custom themes inheriting via `base`
+      // [KO] 내장 dark/light 개별 오버라이드 + `base` 팔레트를 상속하는 커스텀 테마 등록
       themes={{
         dark: { accent: '#818cf8' },
         light: { accent: '#4f46e5' },
