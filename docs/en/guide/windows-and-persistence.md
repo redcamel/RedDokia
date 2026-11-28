@@ -1,6 +1,9 @@
 # Floating Windows, OS Pop-out & Persistence
 
-> Live Examples: <a href="../../../examples/#floating-and-state-keepalive" target="_self">STEP 09 · Floating, OS Pop-out &amp; Keep-Alive</a> · <a href="../../../examples/#persistence" target="_self">STEP 16 · Persistence &amp; JSON Snapshots</a>
+::: tip Live Examples
+- <a href="../../../examples/#floating-and-state-keepalive" target="_self">STEP 09 · Floating, OS Pop-out &amp; Keep-Alive</a>
+- <a href="../../../examples/#persistence" target="_self">STEP 16 · Persistence &amp; JSON Snapshots</a>
+:::
 
 ---
 

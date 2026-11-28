@@ -1,6 +1,9 @@
 # 플로팅 · OS 팝아웃 · 영속성 (Persistence)
 
-> 라이브 예제: <a href="../../../examples/#floating-and-state-keepalive" target="_self">STEP 09 · 플로팅 · OS 팝아웃 &amp; Keep-Alive</a> · <a href="../../../examples/#persistence" target="_self">STEP 16 · 자동 저장 &amp; JSON 스냅샷</a>
+::: tip 라이브 예제
+- <a href="../../../examples/#floating-and-state-keepalive" target="_self">STEP 09 · 플로팅 · OS 팝아웃 &amp; Keep-Alive</a>
+- <a href="../../../examples/#persistence" target="_self">STEP 16 · 자동 저장 &amp; JSON 스냅샷</a>
+:::
 
 ---
 

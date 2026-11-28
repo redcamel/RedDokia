@@ -1,6 +1,9 @@
 # Theming, Design Tokens & i18n
 
-> Live Examples: <a href="../../../examples/#themes-and-tokens" target="_self">STEP 14 · Themes &amp; Tokens</a> · <a href="../../../examples/#i18n-and-locale" target="_self">STEP 15 · i18n &amp; Locale</a>
+::: tip Live Examples
+- <a href="../../../examples/#themes-and-tokens" target="_self">STEP 14 · Themes &amp; Tokens</a>
+- <a href="../../../examples/#i18n-and-locale" target="_self">STEP 15 · i18n &amp; Locale</a>
+:::
 
 ---
 

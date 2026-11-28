@@ -1,6 +1,8 @@
 # 3분 빠른 시작
 
-> <a href="../../../examples/#quickstart" target="_self">라이브 예제에서 실행해 보기 (<code>STEP 01 · Hello World</code>)</a>
+::: tip 라이브 예제
+- <a href="../../../examples/#quickstart" target="_self">STEP 01 · Hello World</a>
+:::
 
 ## 1. 설치
 

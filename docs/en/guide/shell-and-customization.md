@@ -1,6 +1,11 @@
 # Workbench Shell & Context Menus
 
-> Live Examples: <a href="../../../examples/#edgebar-sidebars" target="_self">STEP 07 · EdgeBar</a> · <a href="../../../examples/#shell-bars" target="_self">STEP 08 · TopBar &amp; StatusBar</a> · <a href="../../../examples/#group-header-actions" target="_self">STEP 10 · Group Header Actions</a> · <a href="../../../examples/#tab-context-menus" target="_self">STEP 11 · Tab Context Menus</a>
+::: tip Live Examples
+- <a href="../../../examples/#edgebar-sidebars" target="_self">STEP 07 · EdgeBar</a>
+- <a href="../../../examples/#shell-bars" target="_self">STEP 08 · TopBar &amp; StatusBar</a>
+- <a href="../../../examples/#group-header-actions" target="_self">STEP 10 · Group Header Actions</a>
+- <a href="../../../examples/#tab-context-menus" target="_self">STEP 11 · Tab Context Menus</a>
+:::
 
 ---
 

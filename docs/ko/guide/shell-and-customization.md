@@ -1,6 +1,11 @@
 # 워크벤치 쉘 & 컨텍스트 메뉴
 
-> 라이브 예제: <a href="../../../examples/#edgebar-sidebars" target="_self">STEP 07 · EdgeBar</a> · <a href="../../../examples/#shell-bars" target="_self">STEP 08 · TopBar &amp; StatusBar</a> · <a href="../../../examples/#group-header-actions" target="_self">STEP 10 · 그룹 헤더 액션</a> · <a href="../../../examples/#tab-context-menus" target="_self">STEP 11 · 탭 컨텍스트 메뉴</a>
+::: tip 라이브 예제
+- <a href="../../../examples/#edgebar-sidebars" target="_self">STEP 07 · EdgeBar</a>
+- <a href="../../../examples/#shell-bars" target="_self">STEP 08 · TopBar &amp; StatusBar</a>
+- <a href="../../../examples/#group-header-actions" target="_self">STEP 10 · 그룹 헤더 액션</a>
+- <a href="../../../examples/#tab-context-menus" target="_self">STEP 11 · 탭 컨텍스트 메뉴</a>
+:::
 
 ---
 

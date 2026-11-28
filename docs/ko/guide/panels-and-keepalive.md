@@ -1,6 +1,10 @@
 # 패널 · Zero-Unmount Keep-Alive · 리사이즈 이벤트
 
-> 라이브 예제: <a href="../../../examples/#floating-and-state-keepalive" target="_self">STEP 09 · 플로팅 · OS 팝아웃 &amp; Keep-Alive</a> · <a href="../../../examples/#controller-and-dynamic-views" target="_self">STEP 17 · 외부 컨트롤러 &amp; 동적 파라미터 탭</a> · <a href="../../../examples/#view-resize-and-geometry" target="_self">STEP 19 · 외부 리사이즈 (onViewResize)</a>
+::: tip 라이브 예제
+- <a href="../../../examples/#floating-and-state-keepalive" target="_self">STEP 09 · 플로팅 · OS 팝아웃 &amp; Keep-Alive</a>
+- <a href="../../../examples/#controller-and-dynamic-views" target="_self">STEP 17 · 외부 컨트롤러 &amp; 동적 파라미터 탭</a>
+- <a href="../../../examples/#view-resize-and-geometry" target="_self">STEP 19 · 외부 리사이즈 (onViewResize)</a>
+:::
 
 ---
 
