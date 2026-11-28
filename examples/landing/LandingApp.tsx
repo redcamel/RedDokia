@@ -1365,7 +1365,17 @@ export function LandingApp() {
               <RedDokiaLogo height={20} />
             </a>
             <span className="ld-footer-sep" aria-hidden="true">·</span>
-            <span>© 2026-present RedDokia · MIT License</span>
+            <span>
+              © 2026-present{' '}
+              <a
+                href="https://github.com/redcamel"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: 'inherit', textDecoration: 'underline', textUnderlineOffset: 3 }}
+              >
+                RedCamel
+              </a>
+            </span>
           </div>
           <div className="ld-footer-links">
             <a href={examplesUrl}>Examples</a>

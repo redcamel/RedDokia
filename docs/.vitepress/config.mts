@@ -180,6 +180,10 @@ export default defineConfig({
     socialLinks: [
       { icon: 'github', link: 'https://github.com/redcamel/RedDokia' },
     ],
+    footer: {
+      copyright:
+        '© 2026-present <a href="https://github.com/redcamel" target="_blank" rel="noopener noreferrer">RedCamel</a>',
+    },
   },
   locales: {
     en: {

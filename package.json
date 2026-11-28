@@ -3,12 +3,31 @@
   "private": true,
   "version": "1.0.0-alpha.0",
   "description": "Modern Docking Layout Engine for Web Workspaces",
+  "author": "RedCamel (https://github.com/redcamel)",
   "license": "MIT",
   "homepage": "https://redcamel.github.io/RedDokia/",
   "repository": {
     "type": "git",
     "url": "https://github.com/redcamel/RedDokia.git"
   },
+  "bugs": {
+    "url": "https://github.com/redcamel/RedDokia/issues"
+  },
+  "keywords": [
+    "docking",
+    "layout",
+    "docking-layout",
+    "ide",
+    "workbench",
+    "tabs",
+    "split-pane",
+    "floating-window",
+    "popout",
+    "react",
+    "vue",
+    "svelte",
+    "typescript"
+  ],
   "type": "module",
   "main": "./dist/reddokia.js",
   "module": "./dist/reddokia.js",
