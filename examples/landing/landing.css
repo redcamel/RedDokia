@@ -905,9 +905,14 @@ kbd {
   overflow: hidden;
 }
 
+.ld-stage-reparent {
+  overflow: visible;
+}
+
 .ld-stage-chrome {
   height: 36px;
   padding: 0 14px;
+  border-radius: 15px 15px 0 0;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -966,8 +971,8 @@ kbd {
 }
 
 .ld-mode-popout .ld-reparent-main {
-  flex: 0 0 56%;
-  opacity: 0.72;
+  flex: 1;
+  opacity: 0.52;
 }
 
 .ld-reparent-pane {
@@ -1024,11 +1029,44 @@ kbd {
 }
 
 .ld-mode-popout .ld-reparent-live-node {
-  width: 39%;
-  height: calc(100% - 32px);
-  transform: translate(0, 0);
-  border-color: rgba(45, 212, 191, 0.65);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.58), 0 0 0 1px rgba(45, 212, 191, 0.25);
+  width: 56%;
+  height: 226px;
+  transform: translate(28px, 34px);
+  border-radius: 12px;
+  border-color: rgba(45, 212, 191, 0.72);
+  box-shadow:
+    0 28px 64px rgba(0, 0, 0, 0.78),
+    0 8px 20px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(45, 212, 191, 0.3);
+  z-index: 6;
+}
+
+.ld-reparent-os-chrome {
+  height: 26px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: linear-gradient(180deg, #1E2536 0%, #171D2C 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.ld-os-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.ld-os-dot-red { background-color: #FF5F56; }
+.ld-os-dot-yellow { background-color: #FFBD2E; }
+.ld-os-dot-green { background-color: #27C93F; }
+
+.ld-os-title {
+  margin-left: 6px;
+  font-family: var(--ld-font-mono);
+  font-size: 10px;
+  color: #93A2BA;
 }
 
 .ld-reparent-node-head {
@@ -1090,17 +1128,18 @@ kbd {
 
 .ld-reparent-bridge {
   position: absolute;
-  left: 50%;
+  left: 22px;
   bottom: 22px;
-  transform: translateX(-34%);
-  padding: 4px 10px;
+  z-index: 8;
+  padding: 5px 11px;
   border-radius: 999px;
   font-family: var(--ld-font-mono);
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 600;
   color: #2DD4BF;
-  background-color: rgba(12, 16, 24, 0.94);
-  border: 1px solid rgba(45, 212, 191, 0.4);
+  background-color: rgba(11, 15, 24, 0.96);
+  border: 1px solid rgba(45, 212, 191, 0.45);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
   pointer-events: none;
 }
 

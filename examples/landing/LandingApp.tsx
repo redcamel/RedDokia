@@ -1711,6 +1711,14 @@ export function LandingApp() {
                     </div>
 
                     <div className="ld-reparent-live-node">
+                      {reparentMode === 'popout' ? (
+                        <div className="ld-reparent-os-chrome" aria-hidden="true">
+                          <span className="ld-os-dot ld-os-dot-red" />
+                          <span className="ld-os-dot ld-os-dot-yellow" />
+                          <span className="ld-os-dot ld-os-dot-green" />
+                          <span className="ld-os-title">Pop-out Window</span>
+                        </div>
+                      ) : null}
                       <div className="ld-reparent-node-head">
                         <span className="ld-reparent-node-dot" />
                         <strong>3D Viewport</strong>
