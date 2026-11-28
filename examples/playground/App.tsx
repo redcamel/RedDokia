@@ -68,14 +68,19 @@ function getInitialCodeDrawerWidth(): number {
 }
 
 function getInitialLang(): PlaygroundLang {
-  if (typeof window === 'undefined') return 'ko';
+  if (typeof window === 'undefined') return 'en';
   try {
     const saved = window.localStorage.getItem(PG_LANG_STORAGE_KEY);
     if (saved === 'en' || saved === 'ko') return saved;
   } catch {
     // ignore storage errors
   }
-  return 'ko';
+  const navLang = (
+    window.navigator.languages?.[0] ??
+    window.navigator.language ??
+    ''
+  ).toLowerCase();
+  return navLang.startsWith('ko') ? 'ko' : 'en';
 }
 
 function getInitialCodeDrawerOpen(): boolean {

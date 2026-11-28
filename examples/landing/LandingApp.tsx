@@ -21,6 +21,8 @@ import {
   RedDokia,
   type RedDokiaController,
   type RedDokiaLayoutSchema,
+  type RedDokiaSlotRenderProps,
+  type RedDokiaTopBarMenu,
   type RedDokiaViewRenderProps,
   type RedDokiaViewSchema
 } from 'reddokia/react';
@@ -36,6 +38,32 @@ import {
 type LandingLang = 'ko' | 'en';
 type TargetFramework = 'react' | 'vue' | 'svelte' | 'vanilla';
 type QuickStartTabId = 'index' | 'layoutSchema.ts' | 'viewsSchema.ts' | 'panels';
+type ReparentStageMode = 'docked' | 'floating' | 'popout';
+type EdgeSlotKey =
+  | 'leftTop'
+  | 'leftBottom'
+  | 'rightTop'
+  | 'rightBottom'
+  | 'bottomLeft'
+  | 'bottomRight';
+
+const EDGE_SLOT_KEYS: EdgeSlotKey[] = [
+  'leftTop',
+  'leftBottom',
+  'rightTop',
+  'rightBottom',
+  'bottomLeft',
+  'bottomRight'
+];
+
+const DEFAULT_EDGE_SLOTS: Record<EdgeSlotKey, boolean> = {
+  leftTop: true,
+  leftBottom: false,
+  rightTop: true,
+  rightBottom: false,
+  bottomLeft: true,
+  bottomRight: false
+};
 
 const ReactBrandIcon: React.FC<{ size?: number }> = ({ size = 16 }) => (
   <svg
@@ -114,19 +142,24 @@ const GitHubBrandIcon: React.FC<{ size?: number }> = ({ size = 18 }) => (
   </svg>
 );
 
-const LandingLangContext = createContext<LandingLang>('ko');
+const LandingLangContext = createContext<LandingLang>('en');
 
 const PG_LANG_STORAGE_KEY = 'reddokia-pg-lang';
 
 function getInitialLang(): LandingLang {
-  if (typeof window === 'undefined') return 'ko';
+  if (typeof window === 'undefined') return 'en';
   try {
     const saved = window.localStorage.getItem(PG_LANG_STORAGE_KEY);
     if (saved === 'ko' || saved === 'en') return saved;
   } catch {
     // ignore storage errors
   }
-  return 'ko';
+  const navLang = (
+    window.navigator.languages?.[0] ??
+    window.navigator.language ??
+    ''
+  ).toLowerCase();
+  return navLang.startsWith('ko') ? 'ko' : 'en';
 }
 
 const DEMO_PANEL_ROOT_STYLE: React.CSSProperties = {
@@ -199,10 +232,12 @@ const DemoStudioContext = createContext<{
   state: DemoStudioState;
   patch: (next: Partial<DemoStudioState>) => void;
   reset: () => void;
+  toggleTheme: () => void;
 }>({
   state: DEFAULT_STUDIO_STATE,
   patch: () => {},
   reset: () => {},
+  toggleTheme: () => {},
 });
 
 const STUDIO_NODES: Array<{
@@ -581,7 +616,177 @@ const InspectorPreviewPanel: React.FC<RedDokiaViewRenderProps> = () => {
   );
 };
 
+const DEMO_TOPBAR_BTN_STYLE: React.CSSProperties = {
+  height: 24,
+  padding: '0 8px',
+  borderRadius: 5,
+  border: '1px solid var(--rd-border)',
+  backgroundColor: 'var(--rd-group-header-bg)',
+  color: 'var(--rd-text-main)',
+  fontSize: 11.5,
+  fontWeight: 600,
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 5,
+  cursor: 'pointer',
+  whiteSpace: 'nowrap',
+};
+
+const DemoTopBarRight: React.FC<RedDokiaSlotRenderProps> = ({
+  controller,
+  layoutState,
+}) => {
+  const lang = useContext(LandingLangContext);
+  const { toggleTheme } = useContext(DemoStudioContext);
+  const isDark = layoutState.themeId !== 'light';
+
+  return (
+    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+      <button
+        type="button"
+        style={DEMO_TOPBAR_BTN_STYLE}
+        onClick={() => controller.floatView('viewport-main')}
+      >
+        <Maximize2 size={12} />
+        <span>{lang === 'ko' ? '플로팅 분리' : 'Float'}</span>
+      </button>
+      <button
+        type="button"
+        style={DEMO_TOPBAR_BTN_STYLE}
+        onClick={() => controller.popoutView('viewport-main')}
+      >
+        <ExternalLink size={12} />
+        <span>{lang === 'ko' ? '팝아웃' : 'Pop-out'}</span>
+      </button>
+      <button
+        type="button"
+        style={DEMO_TOPBAR_BTN_STYLE}
+        onClick={() => controller.toggleEdgeSlot('right-top')}
+      >
+        <PanelRight size={12} />
+        <span>{lang === 'ko' ? '인스펙터' : 'Inspector'}</span>
+      </button>
+      <button
+        type="button"
+        style={DEMO_TOPBAR_BTN_STYLE}
+        onClick={toggleTheme}
+      >
+        <SunMoon size={12} />
+        <span>{isDark ? 'Light' : 'Dark'}</span>
+      </button>
+      <button
+        type="button"
+        style={DEMO_TOPBAR_BTN_STYLE}
+        onClick={() => controller.resetLayout()}
+      >
+        <RotateCcw size={12} />
+        <span>Reset</span>
+      </button>
+    </div>
+  );
+};
+
+const DemoStatusBarLeft: React.FC<RedDokiaSlotRenderProps> = () => {
+  const lang = useContext(LandingLangContext);
+  const { state } = useContext(DemoStudioContext);
+  const activeNode =
+    STUDIO_NODES.find(node => node.id === state.selectedId) ?? STUDIO_NODES[0];
+
+  return (
+    <div
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 10,
+        fontSize: 11.5,
+        color: 'var(--rd-text-muted)',
+      }}
+    >
+      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--rd-text-main)', fontWeight: 600 }}>
+        <span
+          style={{
+            width: 7,
+            height: 7,
+            borderRadius: '50%',
+            backgroundColor: '#34D399',
+            boxShadow: '0 0 6px rgba(52, 211, 153, 0.7)',
+          }}
+        />
+        <span>{activeNode.label}</span>
+      </span>
+      <span style={{ opacity: 0.45 }}>|</span>
+      <span style={{ fontFamily: 'var(--rd-font-mono)', fontSize: 11 }}>
+        {Math.round(state.scale * 100)}% · {state.speed.toFixed(1)}x
+      </span>
+      <span style={{ opacity: 0.45 }}>|</span>
+      <span>
+        {lang === 'ko'
+          ? '탭을 드래그해 분할하거나 경계선을 조절해 보세요'
+          : 'Drag any tab to dock or split panels'}
+      </span>
+    </div>
+  );
+};
+
+const DemoStatusBarRight: React.FC<RedDokiaSlotRenderProps> = ({
+  layoutState,
+}) => {
+  const isLight = layoutState.themeId === 'light';
+  return (
+    <div
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 10,
+        fontFamily: 'var(--rd-font-mono)',
+        fontSize: 11,
+        color: 'var(--rd-text-muted)',
+      }}
+    >
+      <span>Theme: {isLight ? 'Light' : 'Dark'}</span>
+      <span style={{ opacity: 0.45 }}>·</span>
+      <span>0 Unmounts</span>
+    </div>
+  );
+};
+
+const LANDING_DEMO_TOP_BAR_MENUS: RedDokiaTopBarMenu[] = [
+  {
+    label: 'View',
+    items: [
+      {
+        label: 'Float Live Stage',
+        action: ctrl => ctrl.floatView('viewport-main'),
+      },
+      {
+        label: 'Pop-out Live Stage',
+        action: ctrl => ctrl.popoutView('viewport-main'),
+      },
+      {
+        label: 'Toggle Scene Tree',
+        dividerBefore: true,
+        action: ctrl => ctrl.toggleEdgeSlot('left-top'),
+      },
+      {
+        label: 'Toggle Inspector',
+        action: ctrl => ctrl.toggleEdgeSlot('right-top'),
+      },
+      {
+        label: 'Reset Layout',
+        dividerBefore: true,
+        action: ctrl => ctrl.resetLayout(),
+      },
+    ],
+  },
+];
+
 const LANDING_DEMO_LAYOUT: RedDokiaLayoutSchema = {
+  topBar: {
+    logoText: 'RD',
+    title: 'RedDokia Studio',
+    menus: LANDING_DEMO_TOP_BAR_MENUS,
+    right: DemoTopBarRight,
+  },
   leftTopEdgeBar: {
     id: 'ld-left',
     size: 230,
@@ -598,7 +803,11 @@ const LANDING_DEMO_LAYOUT: RedDokiaLayoutSchema = {
     size: 250,
     minWidth: 190,
     children: ['inspector-prop']
-  }
+  },
+  statusBar: {
+    left: DemoStatusBarLeft,
+    right: DemoStatusBarRight,
+  },
 };
 
 const LANDING_DEMO_VIEWS: RedDokiaViewSchema[] = [
@@ -817,9 +1026,15 @@ export function LandingApp() {
     useState<QuickStartTabId>('index');
   const [studioState, setStudioState] = useState<DemoStudioState>(DEFAULT_STUDIO_STATE);
   const [previewTall, setPreviewTall] = useState(false);
+  const [reparentMode, setReparentMode] = useState<ReparentStageMode>('docked');
+  const [edgeSlots, setEdgeSlots] =
+    useState<Record<EdgeSlotKey, boolean>>(DEFAULT_EDGE_SLOTS);
   const [copied, setCopied] = useState(false);
   const [copiedInstall, setCopiedInstall] = useState(false);
   const demoCtrlRef = useRef<RedDokiaController | null>(null);
+
+  const toggleEdgeSlot = (slot: EdgeSlotKey) =>
+    setEdgeSlots(prev => ({ ...prev, [slot]: !prev[slot] }));
 
   const installCommand = 'npm install reddokia';
   const patchStudio = (next: Partial<DemoStudioState>) =>
@@ -1012,8 +1227,8 @@ export function LandingApp() {
               <a href={examplesUrl} className="ld-btn-primary">
                 <span>
                   {lang === 'ko'
-                    ? '20단계 플레이그라운드 열기'
-                    : 'Open Playground'}
+                    ? '라이브 튜토리얼 열기'
+                    : 'Open Live Tutorials'}
                 </span>
                 <ArrowRight size={16} />
               </a>
@@ -1067,72 +1282,7 @@ export function LandingApp() {
         <section className="ld-preview-section">
           <div className="ld-container">
             <div className="ld-preview-stage">
-              <div className="ld-preview-shell">
-                <div className="ld-preview-toolbar">
-                  <div className="ld-preview-toolbar-left">
-                    <span className="ld-live-dot" aria-hidden="true" />
-                    <span className="ld-preview-caption">
-                      {lang === 'ko'
-                        ? '인터랙티브 프리뷰'
-                        : 'Interactive Preview'}
-                    </span>
-                    <span className="ld-preview-hint">
-                      {lang === 'ko'
-                        ? '— 탭을 드래그해 분할하거나 경계선을 움직여 크기를 조절해 보세요'
-                        : '— Drag any tab to dock, or resize panels directly below'}
-                    </span>
-                  </div>
-
-                  <div className="ld-preview-toolbar-right">
-                    <button
-                      type="button"
-                      onClick={() => demoCtrlRef.current?.floatView('viewport-main')}
-                      className="ld-mini-btn"
-                    >
-                      <Maximize2 size={13} />
-                      <span>{lang === 'ko' ? '플로팅 분리' : 'Float View'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => demoCtrlRef.current?.popoutView('viewport-main')}
-                      className="ld-mini-btn"
-                    >
-                      <ExternalLink size={13} />
-                      <span>{lang === 'ko' ? '팝아웃' : 'Pop-out'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => demoCtrlRef.current?.toggleEdgeSlot('right-top')}
-                      className="ld-mini-btn"
-                    >
-                      <PanelRight size={13} />
-                      <span>{lang === 'ko' ? '인스펙터 토글' : 'Inspector'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={toggleDemoTheme}
-                      className="ld-mini-btn"
-                    >
-                      <SunMoon size={13} />
-                      <span>{demoTheme === 'dark' ? 'Light' : 'Dark'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => demoCtrlRef.current?.resetLayout()}
-                      className="ld-mini-btn"
-                    >
-                      <RotateCcw size={13} />
-                      <span>Reset</span>
-                    </button>
-                    <a href={examplesUrl} className="ld-mini-btn ld-mini-btn-accent">
-                      <span>
-                        {lang === 'ko' ? '전체 예제 열기' : 'Open Playground'}
-                      </span>
-                      <ArrowRight size={13} />
-                    </a>
-                  </div>
-                </div>
-
+              <div className="ld-preview-shell" data-theme={demoTheme}>
                 <div className={`ld-preview-canvas ${previewTall ? 'ld-preview-canvas-tall' : ''}`}>
                   <LandingLangContext.Provider value={lang}>
                     <DemoStudioContext.Provider
@@ -1140,6 +1290,7 @@ export function LandingApp() {
                         state: studioState,
                         patch: patchStudio,
                         reset: resetStudio,
+                        toggleTheme: toggleDemoTheme,
                       }}
                     >
                       <RedDokia
@@ -1446,8 +1597,8 @@ export function LandingApp() {
           </div>
         </section>
 
-        {/* Section: Asymmetric 12-Column Bento Grid */}
-        <section className="ld-section">
+        {/* Section: Alternating 2-Row Core Architecture Spotlight + Open Spec Strip */}
+        <section className="ld-section ld-section-spotlight">
           <div className="ld-container">
             <div className="ld-arch-header">
               <span className="ld-sub-eyebrow">CORE ARCHITECTURE</span>
@@ -1458,132 +1609,352 @@ export function LandingApp() {
               </h2>
             </div>
 
-            <div className="ld-bento-grid">
-              <div className="ld-bento-card ld-bento-span-7">
-                <div className="ld-arch-top">
-                  <span className="ld-arch-icon">
-                    <Layers size={18} />
+            <div className="ld-spotlight-stack">
+              {/* Spotlight Row 1: State-Preserving DOM Reparenting (Text Left, Visual Right) */}
+              <div className="ld-spotlight-row">
+                <div className="ld-spotlight-copy">
+                  <span className="ld-spotlight-kicker">
+                    <Layers size={14} />
+                    <span>01 · ZERO-UNMOUNT REPARENTING</span>
                   </span>
-                  <span className="ld-arch-tag">STATE-PRESERVING · ZERO-UNMOUNT</span>
-                </div>
-                <h3 className="ld-arch-title">
-                  {lang === 'ko'
-                    ? '분할·플로팅·팝아웃 시에도 패널 상태 100% 보존'
-                    : 'Never Lose Canvas, Video, or Editor State'}
-                </h3>
-                <p className="ld-arch-desc">
-                  {lang === 'ko'
-                    ? '탭을 분할하거나 플로팅 창·외부 모니터로 옮겨도 실제 DOM을 파괴하지 않고 리페어런팅(Element.moveBefore 지원)해 WebGPU·Three.js 컨텍스트와 입력 상태를 그대로 유지합니다.'
-                    : 'Persistent host DOM nodes are reparented with Element.moveBefore instead of unmounted—preserving WebGPU/Three.js canvases, video playback, and editor focus.'}
-                </p>
-                <div className="ld-bento-flow" aria-hidden="true">
-                  <span>Docked Grid</span>
-                  <ArrowRight size={13} />
-                  <span>Floating Window</span>
-                  <ArrowRight size={13} />
-                  <span>OS Pop-out</span>
-                  <span className="ld-bento-flow-ok">0 Unmounts</span>
-                </div>
-              </div>
-
-              <div className="ld-bento-card ld-bento-span-5">
-                <div className="ld-arch-top">
-                  <span className="ld-arch-icon">
-                    <PanelRight size={18} />
-                  </span>
-                  <span className="ld-arch-tag">6-SLOT EDGEBAR SHELL</span>
-                </div>
-                <h3 className="ld-arch-title">
-                  {lang === 'ko'
-                    ? 'JetBrains 스타일 6슬롯 외곽 사이드바'
-                    : 'JetBrains-Style 6-Slot EdgeBars'}
-                </h3>
-                <p className="ld-arch-desc">
-                  {lang === 'ko'
-                    ? '좌·우·하단 6개 외곽 슬롯과 보호된 중앙 Contents 스테이지로 IDE 레이아웃을 단 몇 줄로 구성합니다.'
-                    : 'Six perimeter tool slots around a protected center Contents stage deliver rock-solid studio shells out of the box.'}
-                </p>
-                <div className="ld-bento-slots" aria-hidden="true">
-                  <span className="ld-slot-lt">leftTop</span>
-                  <span className="ld-slot-lb">leftBottom</span>
-                  <span className="ld-slot-center ld-bento-slot-center">Contents</span>
-                  <span className="ld-slot-rt">rightTop</span>
-                  <span className="ld-slot-rb">rightBottom</span>
-                  <span className="ld-slot-bl">bottomLeft</span>
-                  <span className="ld-slot-br">bottomRight</span>
-                </div>
-              </div>
-
-              <div className="ld-bento-card ld-bento-span-4">
-                <div className="ld-arch-top">
-                  <span className="ld-arch-icon">
-                    <ExternalLink size={18} />
-                  </span>
-                  <span className="ld-arch-tag">ZERO-CONFIG POP-OUT</span>
-                </div>
-                <h3 className="ld-arch-title">
-                  {lang === 'ko'
-                    ? '별도 HTML 없는 멀티 모니터 팝아웃'
-                    : 'Zero-Config OS Pop-Outs'}
-                </h3>
-                <p className="ld-arch-desc">
-                  {lang === 'ko'
-                    ? '/popout.html 템플릿 없이 스타일·테마·파비콘을 자동 동기화하며, 창을 닫으면 원위치로 자동 복귀합니다.'
-                    : 'No /popout.html needed. Stylesheets, themes, and favicons mirror automatically with safe redock on close.'}
-                </p>
-              </div>
-
-              <div className="ld-bento-card ld-bento-span-4">
-                <div className="ld-arch-top">
-                  <span className="ld-arch-icon">
-                    <History size={18} />
-                  </span>
-                  <span className="ld-arch-tag">PERSISTENCE & TELEMETRY</span>
-                </div>
-                <h3 className="ld-arch-title">
-                  {lang === 'ko'
-                    ? '자동 저장 · JSON 스냅샷 · 1프레임 리사이즈'
-                    : 'Auto-Save, Snapshots & Batched Resize'}
-                </h3>
-                <p className="ld-arch-desc">
-                  {lang === 'ko'
-                    ? 'storageKey 자동 저장, toJSON/fromJSON 직렬화, 호스트 DOM을 포함한 1프레임 배치 onViewResize 콜백을 기본 제공합니다.'
-                    : 'Built-in storageKey persistence, JSON snapshot roundtrips, and 1-frame batched onViewResize telemetry.'}
-                </p>
-              </div>
-
-              <div className="ld-bento-card ld-bento-span-4">
-                <div className="ld-arch-top">
-                  <span className="ld-arch-icon">
-                    <SunMoon size={18} />
-                  </span>
-                  <span className="ld-arch-tag">OPEN I18N & TOKENS</span>
-                </div>
-                <h3 className="ld-arch-title">
-                  {lang === 'ko'
-                    ? '커스텀 테마 토큰 & 오픈 다국어'
-                    : 'Design Tokens & Open i18n'}
-                </h3>
-                <p className="ld-arch-desc">
-                  {lang === 'ko'
-                    ? 'en·ko·ja 기본 내장과 임의의 커스텀 로케일, CSS 변수 테마 상속, Strict CSP nonce까지 완벽 지원합니다.'
-                    : 'Built-in en/ko/ja plus arbitrary custom locales, CSS token inheritance, and Strict CSP nonce support.'}
-                </p>
-              </div>
-
-              <div className="ld-bento-card ld-bento-span-12 ld-bento-strip">
-                <div className="ld-bento-strip-copy">
-                  <span className="ld-arch-tag">ALL-IN-ONE WORKBENCH SHELL</span>
-                  <h3 className="ld-arch-title" style={{ marginTop: 4 }}>
+                  <h3 className="ld-spotlight-title">
                     {lang === 'ko'
-                      ? 'TopBar 다단계 메뉴 · StatusBar · 탭 컨텍스트 메뉴 · OS 파일 드롭까지 단일 패키지에 기본 내장'
-                      : 'TopBar Cascading Menus · StatusBar · Tab Context Menus · Native OS File Drop — All Built In'}
+                      ? '분할·플로팅·팝아웃 시에도\n패널 상태 100% 보존'
+                      : 'Zero Unmounts Across\nSplits, Floats & Pop-Outs'}
                   </h3>
+                  <p className="ld-spotlight-desc">
+                    {lang === 'ko'
+                      ? '탭을 다른 그룹으로 옮기거나 플로팅 창·외부 모니터로 분리해도 실제 DOM을 파괴하지 않고 리페어런팅(Element.moveBefore 지원)해 WebGPU·Three.js 컨텍스트와 입력 상태를 그대로 유지합니다.'
+                      : 'Persistent host DOM nodes are reparented with Element.moveBefore instead of unmounted, keeping WebGPU/Three.js contexts, scroll positions, and form inputs intact.'}
+                  </p>
+                  <div
+                    className="ld-spotlight-pills"
+                    role="tablist"
+                    aria-label="Reparenting preview mode"
+                  >
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={reparentMode === 'docked'}
+                      onClick={() => setReparentMode('docked')}
+                      className={`ld-spotlight-pill ${
+                        reparentMode === 'docked'
+                          ? 'ld-spotlight-pill-active'
+                          : ''
+                      }`}
+                    >
+                      Docked Grid
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={reparentMode === 'floating'}
+                      onClick={() => setReparentMode('floating')}
+                      className={`ld-spotlight-pill ${
+                        reparentMode === 'floating'
+                          ? 'ld-spotlight-pill-active'
+                          : ''
+                      }`}
+                    >
+                      Floating Window
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={reparentMode === 'popout'}
+                      onClick={() => setReparentMode('popout')}
+                      className={`ld-spotlight-pill ${
+                        reparentMode === 'popout'
+                          ? 'ld-spotlight-pill-active'
+                          : ''
+                      }`}
+                    >
+                      OS Pop-out
+                    </button>
+                  </div>
                 </div>
-                <a href={docsUrl} className="ld-btn-secondary">
-                  <BookOpen size={15} />
-                  <span>{lang === 'ko' ? '전체 아키텍처 문서' : 'Read Architecture Docs'}</span>
-                </a>
+
+                <div
+                  className={`ld-spotlight-stage ld-stage-reparent ld-mode-${reparentMode}`}
+                  aria-label="Interactive state preservation diagram"
+                >
+                  <div className="ld-stage-chrome">
+                    <span className="ld-stage-dots" aria-hidden="true">
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                    <span className="ld-stage-chrome-label">
+                      RedDokia Host Window
+                    </span>
+                    <span className="ld-stage-ok-badge">
+                      <Check size={12} />
+                      <span>0 Unmounts</span>
+                    </span>
+                  </div>
+
+                  <div className="ld-reparent-canvas">
+                    <div className="ld-reparent-main">
+                      <div className="ld-reparent-pane ld-reparent-pane-muted">
+                        <span>Explorer</span>
+                      </div>
+                      <div className="ld-reparent-pane ld-reparent-pane-slot">
+                        {reparentMode !== 'docked' ? (
+                          <span className="ld-reparent-placeholder">
+                            {lang === 'ko'
+                              ? '원위치 슬롯 유지'
+                              : 'Origin slot preserved'}
+                          </span>
+                        ) : null}
+                      </div>
+                    </div>
+
+                    <div className="ld-reparent-live-node">
+                      <div className="ld-reparent-node-head">
+                        <span className="ld-reparent-node-dot" />
+                        <strong>3D Viewport</strong>
+                        <span className="ld-reparent-node-tag">
+                          {reparentMode === 'docked'
+                            ? 'Docked'
+                            : reparentMode === 'floating'
+                              ? 'Floating'
+                              : 'OS Pop-out'}
+                        </span>
+                      </div>
+                      <div className="ld-reparent-node-body">
+                        <div className="ld-reparent-orb" aria-hidden="true" />
+                        <div className="ld-reparent-metrics">
+                          <span>WebGL Context: Alive</span>
+                          <span>DOM Mounts: 1</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {reparentMode === 'popout' ? (
+                      <div className="ld-reparent-bridge" aria-hidden="true">
+                        <span>CSS · Theme · Favicon Synced</span>
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
+              </div>
+
+              {/* Spotlight Row 2: 6-Slot EdgeBar Shell (Visual Left, Text Right) */}
+              <div className="ld-spotlight-row ld-spotlight-row-reverse">
+                <div className="ld-spotlight-copy">
+                  <span className="ld-spotlight-kicker">
+                    <PanelRight size={14} />
+                    <span>02 · 6-SLOT EDGEBAR SHELL</span>
+                  </span>
+                  <h3 className="ld-spotlight-title">
+                    {lang === 'ko'
+                      ? 'JetBrains 스타일\n6슬롯 외곽 사이드바'
+                      : 'JetBrains-Style\n6-Slot EdgeBar Shell'}
+                  </h3>
+                  <p className="ld-spotlight-desc">
+                    {lang === 'ko'
+                      ? '좌·우·하단 6개 외곽 도구 슬롯이 중앙의 보호된 Contents 스테이지를 감싸는 구조입니다. 아래 슬롯을 눌러 각 영역이 독립적으로 여닫히는 동작을 바로 확인해 보세요.'
+                      : 'Six declarative perimeter slots wrap a protected center Contents stage. Toggle any slot below to see how each sidebar expands without disturbing your workspace.'}
+                  </p>
+                  <div className="ld-slot-toggles">
+                    {EDGE_SLOT_KEYS.map(slotKey => {
+                      const isOpen = edgeSlots[slotKey];
+                      return (
+                        <button
+                          key={slotKey}
+                          type="button"
+                          onClick={() => toggleEdgeSlot(slotKey)}
+                          className={`ld-slot-toggle ${
+                            isOpen ? 'ld-slot-toggle-on' : ''
+                          }`}
+                        >
+                          <span className="ld-slot-toggle-dot" />
+                          <span>{slotKey}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div
+                  className="ld-spotlight-stage ld-stage-edgebar"
+                  aria-label="Interactive 6-slot EdgeBar layout diagram"
+                >
+                  <div className="ld-stage-chrome">
+                    <span className="ld-stage-dots" aria-hidden="true">
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                    <span className="ld-stage-chrome-label">
+                      layoutSchema.ts — 6 Perimeter Slots
+                    </span>
+                  </div>
+
+                  <div className="ld-edge-ide">
+                    <div className="ld-edge-rail ld-edge-rail-left">
+                      <button
+                        type="button"
+                        onClick={() => toggleEdgeSlot('leftTop')}
+                        className={`ld-edge-rail-btn ${
+                          edgeSlots.leftTop ? 'is-on' : ''
+                        }`}
+                        title="Toggle leftTop"
+                      >
+                        LT
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleEdgeSlot('leftBottom')}
+                        className={`ld-edge-rail-btn ${
+                          edgeSlots.leftBottom ? 'is-on' : ''
+                        }`}
+                        title="Toggle leftBottom"
+                      >
+                        LB
+                      </button>
+                    </div>
+
+                    <div className="ld-edge-body">
+                      <div className="ld-edge-middle">
+                        {(edgeSlots.leftTop || edgeSlots.leftBottom) && (
+                          <div className="ld-edge-drawer ld-edge-drawer-side">
+                            {edgeSlots.leftTop && (
+                              <div className="ld-edge-slot-box">leftTop</div>
+                            )}
+                            {edgeSlots.leftBottom && (
+                              <div className="ld-edge-slot-box">leftBottom</div>
+                            )}
+                          </div>
+                        )}
+
+                        <div className="ld-edge-center">
+                          <span className="ld-edge-center-badge">
+                            Protected Center
+                          </span>
+                          <strong>Contents Stage</strong>
+                        </div>
+
+                        {(edgeSlots.rightTop || edgeSlots.rightBottom) && (
+                          <div className="ld-edge-drawer ld-edge-drawer-side">
+                            {edgeSlots.rightTop && (
+                              <div className="ld-edge-slot-box">rightTop</div>
+                            )}
+                            {edgeSlots.rightBottom && (
+                              <div className="ld-edge-slot-box">rightBottom</div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      {(edgeSlots.bottomLeft || edgeSlots.bottomRight) && (
+                        <div className="ld-edge-drawer ld-edge-drawer-bottom">
+                          {edgeSlots.bottomLeft && (
+                            <div className="ld-edge-slot-box">bottomLeft</div>
+                          )}
+                          {edgeSlots.bottomRight && (
+                            <div className="ld-edge-slot-box">bottomRight</div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="ld-edge-rail ld-edge-rail-right">
+                      <button
+                        type="button"
+                        onClick={() => toggleEdgeSlot('rightTop')}
+                        className={`ld-edge-rail-btn ${
+                          edgeSlots.rightTop ? 'is-on' : ''
+                        }`}
+                        title="Toggle rightTop"
+                      >
+                        RT
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleEdgeSlot('rightBottom')}
+                        className={`ld-edge-rail-btn ${
+                          edgeSlots.rightBottom ? 'is-on' : ''
+                        }`}
+                        title="Toggle rightBottom"
+                      >
+                        RB
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="ld-edge-bottom-rail">
+                    <button
+                      type="button"
+                      onClick={() => toggleEdgeSlot('bottomLeft')}
+                      className={`ld-edge-rail-btn ${
+                        edgeSlots.bottomLeft ? 'is-on' : ''
+                      }`}
+                    >
+                      BL
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => toggleEdgeSlot('bottomRight')}
+                      className={`ld-edge-rail-btn ${
+                        edgeSlots.bottomRight ? 'is-on' : ''
+                      }`}
+                    >
+                      BR
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom Open 3-Column Spec Strip (Box-Free Hairline) */}
+            <div className="ld-spec-strip">
+              <div className="ld-spec-item">
+                <div className="ld-spec-head">
+                  <ExternalLink size={16} className="ld-spec-icon" />
+                  <h4 className="ld-spec-title">
+                    {lang === 'ko'
+                      ? '별도 설정 없는 OS 팝아웃'
+                      : 'Zero-Config OS Pop-Outs'}
+                  </h4>
+                </div>
+                <p className="ld-spec-desc">
+                  {lang === 'ko'
+                    ? 'HTML 템플릿 없이 스타일·테마·파비콘을 자동 동기화하며, 창을 닫으면 원위치로 복귀합니다.'
+                    : 'Styles, themes, and favicons mirror automatically with safe redock when closed.'}
+                </p>
+              </div>
+
+              <div className="ld-spec-item">
+                <div className="ld-spec-head">
+                  <History size={16} className="ld-spec-icon" />
+                  <h4 className="ld-spec-title">
+                    {lang === 'ko'
+                      ? '자동 저장 · JSON 스냅샷 · 리사이즈'
+                      : 'Persistence & 1-Frame Resize'}
+                  </h4>
+                </div>
+                <p className="ld-spec-desc">
+                  {lang === 'ko'
+                    ? 'storageKey 자동 저장, toJSON/fromJSON 직렬화, 1프레임 배치 onViewResize를 기본 제공합니다.'
+                    : 'Built-in storageKey persistence, JSON snapshots, and 1-frame batched onViewResize.'}
+                </p>
+              </div>
+
+              <div className="ld-spec-item">
+                <div className="ld-spec-head">
+                  <SunMoon size={16} className="ld-spec-icon" />
+                  <h4 className="ld-spec-title">
+                    {lang === 'ko'
+                      ? '테마 토큰 · 오픈 다국어 · Strict CSP'
+                      : 'Theme Tokens, Open i18n & CSP'}
+                  </h4>
+                </div>
+                <p className="ld-spec-desc">
+                  {lang === 'ko'
+                    ? 'CSS 변수 테마 상속, 커스텀 로케일 확장, Strict CSP nonce까지 단일 패키지에 내장합니다.'
+                    : 'CSS token inheritance, arbitrary custom locales, and Strict CSP nonce built in.'}
+                </p>
               </div>
             </div>
           </div>
@@ -1594,7 +1965,7 @@ export function LandingApp() {
           <div className="ld-container">
             <div className="ld-editorial-layout">
               <div className="ld-editorial-aside">
-                <span className="ld-sub-eyebrow">LIVE PLAYGROUND</span>
+                <span className="ld-sub-eyebrow">LIVE TUTORIALS</span>
                 <h2 className="ld-section-title">
                   {lang === 'ko'
                     ? '20단계 실전 가이드 & 쇼케이스'
@@ -1608,8 +1979,8 @@ export function LandingApp() {
                 <a href={examplesUrl} className="ld-editorial-cta">
                   <span>
                     {lang === 'ko'
-                      ? '플레이그라운드 전체 열기'
-                      : 'Open Full Playground'}
+                      ? '전체 튜토리얼 열기'
+                      : 'Open All Tutorials'}
                   </span>
                   <ArrowRight size={15} />
                 </a>
