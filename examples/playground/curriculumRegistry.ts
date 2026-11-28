@@ -718,13 +718,47 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
   },
 
   // ============================================================================
-  // Track 5 · External Controller, External Drag & Resize (Steps 17–19)
+  // Track 5 · External Resize, Controller & Drag-and-Drop (Steps 17–20)
   // ============================================================================
+  {
+    id: 'view-resize-and-geometry',
+    folderPath: 'examples/tutorial/view-resize-and-geometry',
+    trackId: 'track5',
+    stepBadge: 'STEP 17',
+    shortTitle: 'External Resize Events (onViewResize)',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
+    title: {
+      ko: '외부 리사이즈 이벤트 감지 (onViewResize) & 뷰 지오메트리',
+      en: 'External Resize Detection (onViewResize) & View Geometry',
+    },
+    summary: {
+      ko: 'RedDokia 외부 호스트에서 onViewResize 콜백으로 변경된 뷰의 크기·좌표·DOM(element)을 프레임당 1회 viewId 키 객체로 받아 WebGPU·Canvas·차트 등을 동기화합니다.\n직접 해보기: 가운데 경계선을 드래그해 상단 외부 호스트의 onViewResize 객체와 내부 HiDPI 캔버스·Geometry Monitor가 함께 갱신되는 모습을 확인해 보세요.',
+      en: 'Receive batched view size, coordinates, and host DOM (element) outside RedDokia via onViewResize (once per frame, keyed by viewId) to synchronize WebGPU canvases, charts, or external engines.\nTry it: Drag the center divider to watch the external host onViewResize payload update alongside the HiDPI canvas and Geometry Monitor.',
+    },
+    apiTags: [
+      'onViewResize',
+      'evt.element',
+      'width / height',
+      'geometry.viewRects',
+    ],
+    keywords: [
+      'resize',
+      'onviewresize',
+      'canvas',
+      'hidpi',
+      'visibility',
+      'webgl',
+      'chart',
+      '리사이즈',
+      '캔버스',
+      '가시성',
+    ],
+  },
   {
     id: 'controller-and-dynamic-views',
     folderPath: 'examples/tutorial/controller-and-dynamic-views',
     trackId: 'track5',
-    stepBadge: 'STEP 17',
+    stepBadge: 'STEP 18',
     shortTitle: 'External Control Commands',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -757,10 +791,38 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     ],
   },
   {
+    id: 'native-file-drop',
+    folderPath: 'examples/tutorial/native-file-drop',
+    trackId: 'track5',
+    stepBadge: 'STEP 19',
+    shortTitle: 'OS Local File Drop & Preview',
+    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
+    title: {
+      ko: 'OS 로컬 파일 드롭 & 미리보기 (onExternalNativeDrop)',
+      en: 'OS Local File Drop & Live Preview (onExternalNativeDrop)',
+    },
+    summary: {
+      ko: 'onExternalNativeDrop 콜백으로 OS 파일 탐색기에서 끌어온 로컬 파일을 원하는 도킹 존에 새 탭으로 열고, 이미지·텍스트 파일의 실제 내용을 미리보기로 표시합니다.\n직접 해보기: PC의 이미지(.png/.jpg)나 텍스트·JSON·마크다운 파일을 아래 워크스페이스로 끌어다 놓아 보세요.',
+      en: 'Drop real local files from your OS file explorer via onExternalNativeDrop to open docked tabs with automatic image and text previews.\nTry it: Drag any local image (.png/.jpg) or text/JSON/Markdown file from your OS explorer onto the workspace below.',
+    },
+    apiTags: ['onExternalNativeDrop', 'files', 'templateId', 'params'],
+    keywords: [
+      'drop',
+      'file',
+      'os',
+      'native',
+      'preview',
+      'onexternalnativedrop',
+      '파일드롭',
+      '로컬파일',
+      '미리보기',
+    ],
+  },
+  {
     id: 'external-drag-and-drop',
     folderPath: 'examples/tutorial/external-drag-and-drop',
     trackId: 'track5',
-    stepBadge: 'STEP 18',
+    stepBadge: 'STEP 20',
     shortTitle: 'External Palette Drag (startExternalDrag)',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
@@ -783,68 +845,6 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       '외부드래그',
       '팔레트',
       '위젯',
-    ],
-  },
-  {
-    id: 'native-file-drop',
-    folderPath: 'examples/tutorial/native-file-drop',
-    trackId: 'track5',
-    stepBadge: 'STEP 19',
-    shortTitle: 'OS File & HTML5 Native Drop',
-    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
-    title: {
-      ko: 'OS 로컬 파일 & HTML5 네이티브 드롭 (onExternalNativeDrop)',
-      en: 'OS Local File & HTML5 Native Drop (onExternalNativeDrop)',
-    },
-    summary: {
-      ko: 'onExternalNativeDrop 콜백으로 OS 파일 탐색기에서 끌어온 로컬 파일이나 브라우저 HTML5 draggable 에셋을 원하는 도킹 존에 새 탭으로 엽니다.\n직접 해보기: 상단 Asset_Scene.glb 칩을 끌어다 놓거나, PC의 실제 파일을 워크스페이스 위로 드롭해 보세요.',
-      en: 'Handle real OS file drops and browser HTML5 draggable assets via onExternalNativeDrop to open docked tabs directly in the target zone.\nTry it: Drag the Asset_Scene.glb chip above or drop a real file from your OS file explorer onto the workspace.',
-    },
-    apiTags: ['onExternalNativeDrop', 'files', 'dataTransfer', 'templateId'],
-    keywords: [
-      'drop',
-      'file',
-      'os',
-      'native',
-      'html5',
-      'datatransfer',
-      'onexternalnativedrop',
-      '파일드롭',
-      '로컬파일',
-    ],
-  },
-  {
-    id: 'view-resize-and-geometry',
-    folderPath: 'examples/tutorial/view-resize-and-geometry',
-    trackId: 'track5',
-    stepBadge: 'STEP 20',
-    shortTitle: 'External Resize Events (onViewResize)',
-    supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
-    title: {
-      ko: '외부 리사이즈 이벤트 감지 (onViewResize) & 뷰 지오메트리',
-      en: 'External Resize Detection (onViewResize) & View Geometry',
-    },
-    summary: {
-      ko: 'RedDokia 외부 호스트에서 onViewResize 콜백으로 변경된 뷰의 크기·좌표·DOM(element)을 프레임당 1회 viewId 키 객체로 받아 WebGPU·Canvas·차트 등을 동기화합니다.\n직접 해보기: 가운데 경계선을 드래그해 상단 외부 호스트의 onViewResize 객체와 내부 HiDPI 캔버스·Geometry Monitor가 함께 갱신되는 모습을 확인해 보세요.',
-      en: 'Receive batched view size, coordinates, and host DOM (element) outside RedDokia via onViewResize (once per frame, keyed by viewId) to synchronize WebGPU canvases, charts, or external engines.\nTry it: Drag the center divider to watch the external host onViewResize payload update alongside the HiDPI canvas and Geometry Monitor.',
-    },
-    apiTags: [
-      'onViewResize',
-      'evt.element',
-      'width / height',
-      'geometry.viewRects',
-    ],
-    keywords: [
-      'resize',
-      'onviewresize',
-      'canvas',
-      'hidpi',
-      'visibility',
-      'webgl',
-      'chart',
-      '리사이즈',
-      '캔버스',
-      '가시성',
     ],
   },
 ];

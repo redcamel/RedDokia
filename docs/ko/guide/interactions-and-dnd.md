@@ -3,8 +3,8 @@
 ::: tip 라이브 예제
 - <a href="../../../examples/#tab-states-and-bulk-close" target="_self">STEP 12 · 탭 상태 &amp; 일괄 닫기</a>
 - <a href="../../../examples/#close-guard" target="_self">STEP 13 · 비동기 닫기 가드</a>
-- <a href="../../../examples/#external-drag-and-drop" target="_self">STEP 18 · 외부 위젯 팔레트 드래그 (startExternalDrag)</a>
-- <a href="../../../examples/#native-file-drop" target="_self">STEP 19 · OS 파일 &amp; HTML5 네이티브 드롭 (onExternalNativeDrop)</a>
+- <a href="../../../examples/#native-file-drop" target="_self">STEP 19 · OS 로컬 파일 드롭 &amp; 미리보기 (onExternalNativeDrop)</a>
+- <a href="../../../examples/#external-drag-and-drop" target="_self">STEP 20 · 외부 위젯 팔레트 드래그 (startExternalDrag)</a>
 :::
 
 ---

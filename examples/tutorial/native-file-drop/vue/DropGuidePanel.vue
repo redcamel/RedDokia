@@ -1,6 +1,6 @@
 <!--
-  [EN] Sidebar guide summarizing `onExternalNativeDrop` for OS files & HTML5 drag chips.
-  [KO] OS 로컬 파일 및 HTML5 드래그 칩용 `onExternalNativeDrop` 사용법과 생성된 탭 수를 안내합니다.
+  [EN] Sidebar guide summarizing `onExternalNativeDrop` for OS local files and active dropped tab count.
+  [KO] OS 로컬 파일 드롭(`onExternalNativeDrop`) 안내와 열린 파일 탭 수를 표시하는 사이드바 패널입니다.
 -->
 <script setup lang="ts">
 import { computed } from 'vue';
@@ -14,13 +14,13 @@ const runtimeCount = computed(
 
 <template>
   <div style="padding: 20px">
-    <h3>Native Drop Guide</h3>
+    <h3>OS File Drop</h3>
     <p>
-      Drag <strong>Asset_Scene.glb</strong> from the top bar or drop real files
-      from your OS file explorer into any docking zone.
+      Drop any local file from Finder / Explorer into any docking zone. Images
+      and text files render a live preview automatically.
     </p>
     <p>
-      Dropped tabs: <strong>{{ runtimeCount }}</strong>
+      Opened files: <strong>{{ runtimeCount }}</strong>
     </p>
   </div>
 </template>

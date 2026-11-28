@@ -279,39 +279,20 @@ export function createStandardStepStageHost(
       }
       if (stepDirName === 'native-file-drop') {
         return {
-          onExternalNativeDrop: ({
-            files,
-            dataTransfer,
-          }: {
-            files: File[];
-            dataTransfer: DataTransfer | null;
-          }) => {
+          onExternalNativeDrop: ({ files }: { files: File[] }) => {
+            if (files.length === 0) return;
             const n = Date.now() % 10000;
-            if (files.length > 0) {
-              return files.map((file, idx) => ({
-                viewId: `native-file-${n}-${idx}`,
-                templateId: 'dropped-file',
-                title: file.name,
-                params: {
-                  source: 'OS File Drop',
-                  mimeType: file.type || 'application/octet-stream',
-                  fileName: file.name,
-                  sizeKb: Math.max(1, Math.round(file.size / 1024)),
-                },
-              }));
-            }
-            const fileName =
-              dataTransfer?.getData('text/plain') || `NativeAsset_${n}`;
-            return {
-              viewId: `native-asset-${n}`,
+            return files.map((file, idx) => ({
+              viewId: `os-file-${n}-${idx}`,
               templateId: 'dropped-file',
-              title: `${fileName} #${n}`,
+              title: file.name,
               params: {
-                source: 'HTML5 Drag & Drop',
-                mimeType: 'model/gltf-binary',
-                fileName,
+                file,
+                fileName: file.name,
+                mimeType: file.type || 'application/octet-stream',
+                sizeKb: Math.max(1, Math.round(file.size / 1024)),
               },
-            };
+            }));
           },
         };
       }
@@ -537,33 +518,20 @@ export function createStandardStepStageHost(
           ja: { closeTabTooltip: 'タブを閉じる (Custom)' },
         };
       } else if (stepDirName === 'native-file-drop') {
-        extraReactProps.onExternalNativeDrop = ({ files, dataTransfer }) => {
+        extraReactProps.onExternalNativeDrop = ({ files }) => {
+          if (files.length === 0) return;
           const n = Date.now() % 10000;
-          if (files.length > 0) {
-            return files.map((file, idx) => ({
-              viewId: `native-file-${n}-${idx}`,
-              templateId: 'dropped-file',
-              title: file.name,
-              params: {
-                source: 'OS File Drop',
-                mimeType: file.type || 'application/octet-stream',
-                fileName: file.name,
-                sizeKb: Math.max(1, Math.round(file.size / 1024)),
-              },
-            }));
-          }
-          const fileName =
-            dataTransfer?.getData('text/plain') || `NativeAsset_${n}`;
-          return {
-            viewId: `native-asset-${n}`,
+          return files.map((file, idx) => ({
+            viewId: `os-file-${n}-${idx}`,
             templateId: 'dropped-file',
-            title: `${fileName} #${n}`,
+            title: file.name,
             params: {
-              source: 'HTML5 Drag & Drop',
-              mimeType: 'model/gltf-binary',
-              fileName,
+              file,
+              fileName: file.name,
+              mimeType: file.type || 'application/octet-stream',
+              sizeKb: Math.max(1, Math.round(file.size / 1024)),
             },
-          };
+          }));
         };
       }
 
@@ -774,26 +742,12 @@ export function createStandardStepStageHost(
           <header className="pg-stage-host-bar">
             <span className="pg-stage-host-label">
               <span className="pg-stage-host-dot" aria-hidden="true" />
-              Native File Drop
+              OS File Drop
             </span>
             <span className="pg-stage-host-divider" aria-hidden="true" />
-            <div className="pg-drag-api-group">
-              <code className="pg-drag-api-name">onExternalNativeDrop</code>
-              <div
-                draggable
-                className="pg-drag-chip pg-drag-chip--native"
-                data-testid="native-drag-file-chip"
-                title="Browser HTML5 drag or real OS file drop"
-                onDragStart={(e) => {
-                  e.dataTransfer.setData('text/plain', 'Asset_Scene.glb');
-                }}
-              >
-                <span>📄 Asset_Scene.glb</span>
-                <span className="pg-drag-chip-hint">HTML5 ↓</span>
-              </div>
-            </div>
+            <code className="pg-drag-api-name">onExternalNativeDrop</code>
             <span className="pg-stage-host-meta">
-              or drop any <strong>OS file</strong> ↓
+              Drop any <strong>OS local file</strong> (image, text, JSON, Markdown…) onto any docking zone ↓
             </span>
           </header>
           <div className="pg-stage-host-canvas">{coreStage}</div>
