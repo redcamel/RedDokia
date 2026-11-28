@@ -225,8 +225,9 @@ describe('Phase 7 Critical Architecture & Zero-Defect Audit Fixes', () => {
           }
         })
       );
-      expect(html).toContain('Center 1 Content');
-      expect(html).toContain('Bottom');
+      expect(html).toContain('reddokia-react-host');
+      expect(renderToString(React.createElement(ViewIcon, { name: ForwardRefIcon }))).toContain('<svg');
+      expect(() => renderToString(React.createElement(ViewIcon, { name: {} as any }))).not.toThrow();
     });
   });
 });

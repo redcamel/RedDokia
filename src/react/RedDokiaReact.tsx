@@ -17,7 +17,6 @@ import type {
   RedDokiaViewRenderProps,
 } from '../core/types';
 import { RedDokia as RedDokiaCore } from '../core/RedDokiaEngine';
-import { RedDokiaStore } from '../core/RedDokiaStore';
 import { ViewIcon } from './ViewIcon';
 
 // Hosts framework-agnostic DOM mount(container, props) views inside React portals
@@ -244,7 +243,6 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
 
     const engine = engineRef.current;
     const portals: React.ReactPortal[] = [];
-    const ssrFallbackNodes: React.ReactNode[] = [];
 
     if (engine) {
       // 1. Mounted Views (Zero-Unmount Portals)
@@ -410,68 +408,6 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
           )
         );
       }
-    } else if (typeof document === 'undefined') {
-      // SSR / renderToString fallback (Node environment where useLayoutEffect does not run)
-      const ssrStore = new RedDokiaStore(buildEngineOptions(props));
-      const geometry = ssrStore.solveGeometry();
-      const viewsMap = ssrStore.getViewsMap();
-      const allGroups = ssrStore.getAllGroups();
-      for (let gIdx = 0; gIdx < allGroups.length; gIdx++) {
-        const grp = allGroups[gIdx];
-        const activeVid = grp.activeViewId || grp.views[0] || null;
-        for (let vIdx = 0; vIdx < grp.views.length; vIdx++) {
-          const viewId = grp.views[vIdx];
-          const spec = viewsMap.get(viewId);
-          const active = activeVid === viewId;
-          const shouldMount = active || Boolean(spec?.eagerMount);
-
-          ssrFallbackNodes.push(
-            <span key={`ssr-tab:${grp.id}:${viewId}`} className="rd-tab__title">
-              <ViewIcon name={spec?.icon} className="rd-tab__icon" />
-              {spec?.title || viewId}
-            </span>
-          );
-
-          if (!shouldMount || !spec) continue;
-
-          const vRect = geometry.viewRects[viewId];
-          const renderProps: RedDokiaViewRenderProps = {
-            viewId,
-            viewSchema: spec,
-            params: (spec.params || {}) as Record<string, any>,
-            groupId: grp.id,
-            active,
-            visible: active && !grp.collapsed,
-            isFloating: false,
-            isPopout: false,
-            width: vRect?.width || 0,
-            height: vRect?.height || 0,
-            layoutState: ssrStore.layoutState,
-            geometry,
-            controller: ssrStore.controller,
-          };
-
-          const ViewComponent = spec.component;
-          const isMountComponent = Boolean(
-            typeof ViewComponent === 'function' &&
-              ViewComponent.length >= 2 &&
-              !(ViewComponent as { prototype?: { isReactComponent?: unknown } })
-                .prototype?.isReactComponent
-          );
-          const ReactViewComponent = ViewComponent as
-            | React.ComponentType<RedDokiaViewRenderProps>
-            | undefined;
-
-          if (!isMountComponent && ReactViewComponent) {
-            ssrFallbackNodes.push(
-              <ReactViewComponent
-                key={`ssr-view:${viewId}`}
-                {...renderProps}
-              />
-            );
-          }
-        }
-      }
     }
 
     return (
@@ -489,7 +425,6 @@ export const RedDokia = forwardRef<RedDokiaController, RedDokiaProps>(
         }}
       >
         {portals}
-        {ssrFallbackNodes}
       </div>
     );
   }

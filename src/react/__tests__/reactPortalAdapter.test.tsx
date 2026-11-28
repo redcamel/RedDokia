@@ -3,13 +3,15 @@ import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import {
   RedDokia,
+  RedDokiaIcons,
   type RedDokiaLayoutSchema,
   type RedDokiaViewRenderProps,
   type RedDokiaViewSchema,
 } from '../index';
+import { ViewIcon } from '../ViewIcon';
 
 describe('RedDokia React Portal Adapter (Unified Core Engine)', () => {
-  it('renders React component views, render-callback views, and custom icons cleanly in SSR and preserves exports', () => {
+  it('renders a hydration-safe empty host container during SSR and supports custom/built-in icons in ViewIcon', () => {
     const StatefulCanvasPanel: React.FC<RedDokiaViewRenderProps> = ({
       viewId,
       groupId,
@@ -39,7 +41,7 @@ describe('RedDokia React Portal Adapter (Unified Core Engine)', () => {
       {
         id: 'inspector-1',
         title: 'Inspector',
-        icon: 'Sliders',
+        icon: RedDokiaIcons.Layout,
         pinned: true,
         eagerMount: true,
         component: ({ viewId }) => (
@@ -59,15 +61,18 @@ describe('RedDokia React Portal Adapter (Unified Core Engine)', () => {
       ],
     };
 
-    const html = renderToString(
-      <RedDokia views={views} layout={layout} />
-    );
-
+    // SSR emits only the hydration-safe host container (no mismatched flat markup)
+    const html = renderToString(<RedDokia views={views} layout={layout} />);
     expect(html).toContain('reddokia-react-host');
-    expect(html).toContain('Counter:42');
-    expect(html).toContain('Inspector Body');
-    expect(html).toContain('WebGPU Viewport');
-    expect(html).toContain('custom-jsx-icon');
+    expect(html).not.toContain('Counter:42');
+
+    // ViewIcon renders custom React icon components and built-in chrome icons cleanly
+    expect(renderToString(<ViewIcon name={CustomBadgeIcon} />)).toContain(
+      'custom-jsx-icon'
+    );
+    expect(renderToString(<ViewIcon name={RedDokiaIcons.Layout} />)).toContain(
+      '<svg'
+    );
   });
 
   it('bundles dist/react.js via the unified RedDokiaEngine without duplicating legacy React DOM shell subcomponents', async () => {

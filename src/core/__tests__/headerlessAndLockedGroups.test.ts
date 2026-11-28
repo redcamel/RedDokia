@@ -11,7 +11,7 @@ import {
 import type { RedDokiaFloatingGroup, RedDokiaLayoutSchema } from '../types';
 
 describe('Phase 8: Edge-Case Hardening, Fiber Isolation, Headerless & Locked Groups', () => {
-  it('isolates stateful spec.component(props) callbacks inside independent React Fibers', () => {
+  it('renders a hydration-safe empty host container in SSR for stateful component views', () => {
     const html = renderToString(
       React.createElement(RedDokia, {
         views: [
@@ -46,8 +46,7 @@ describe('Phase 8: Edge-Case Hardening, Fiber Isolation, Headerless & Locked Gro
       })
     );
 
-    expect(html).toContain('HookCount1:42');
-    expect(html).toContain('HookLabel2:IsolatedFiber');
+    expect(html).toContain('reddokia-react-host');
   });
 
   it('never blacks out the grid when maximizedGroupId references a floating window ID or non-existent group ID', () => {
