@@ -3,7 +3,7 @@
 **RedDokia**는 웹 IDE, 3D/WebGPU 에디터, 금융 트레이딩 터미널, BI 대시보드 등 **전문가용 풀스펙 워크벤치**를 위해 설계된 **Zero-Dependency 범용 도킹 레이아웃 엔진**입니다.
 
 ::: tip 4대 프레임워크 · 100% 동일 스키마
-`layoutSchema`와 `viewsSchema`를 한 번 선언하면 **Vanilla TypeScript · React 18/19 · Vue 3 · Svelte 4/5**에서 수정 없이 그대로 동작합니다.
+`layoutSchema`와 `viewsSchema`를 한 번 선언하면 **Vanilla TypeScript · React 18/19 · Vue 3 · Svelte 5**에서 수정 없이 그대로 동작합니다.
 :::
 
 ---

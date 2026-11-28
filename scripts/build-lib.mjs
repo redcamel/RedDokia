@@ -79,7 +79,7 @@ async function buildAllEntries() {
     },
   });
 
-  // 4. Svelte 5 entry (`reddokia/svelte` — Zero external runtime dependencies, Pure ESM)
+  // 4. Svelte 5 entry (`reddokia/svelte` — External 'svelte' peer dependency, Pure ESM)
   await build({
     configFile: false,
     root: rootDir,
@@ -93,7 +93,7 @@ async function buildAllEntries() {
         fileName: () => 'svelte.js',
       },
       rolldownOptions: {
-        external: [],
+        external: ['svelte', 'svelte/reactivity'],
         output: sharedOutputMinify,
       },
     },

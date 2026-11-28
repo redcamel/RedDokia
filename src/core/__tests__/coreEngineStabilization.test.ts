@@ -217,7 +217,7 @@ describe('Stage 1: Single Core Engine Stabilization (C-01 ~ C-05)', () => {
   });
 });
 
-describe('Stage 2: Framework Adapter Bridge Verification (Vue 3 & Svelte 4/5)', () => {
+describe('Stage 2: Framework Adapter Bridge Verification (Vue 3 & Svelte 5)', () => {
   it('[A-02] classifies Vue component definitions vs 2-argument Vanilla mount functions in normalizeVueViews', () => {
     const vanillaMount = (_el: HTMLElement, _ctx: any) => () => {};
     const vueObjectComp = { name: 'MyVuePanel', setup() {} };

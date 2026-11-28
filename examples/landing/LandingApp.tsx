@@ -477,7 +477,7 @@ defineProps<RedDokiaViewRenderProps>();
 </template>`
   },
   svelte: {
-    index: `<!-- App.svelte (Svelte 4 / 5) — Component or use:redDokia Action -->
+    index: `<!-- App.svelte (Svelte 5) — Component or use:redDokia Action -->
 <script lang="ts">
   import { RedDokia } from 'reddokia/svelte';
   import { layoutSchema } from './layoutSchema';
@@ -939,7 +939,7 @@ export function LandingApp() {
                   </span>
                   <div className="ld-export-meta">
                     <code className="ld-export-pkg">reddokia/svelte</code>
-                    <h3 className="ld-export-title">Svelte 4 / 5</h3>
+                    <h3 className="ld-export-title">Svelte 5</h3>
                   </div>
                 </div>
                 <p className="ld-export-desc">

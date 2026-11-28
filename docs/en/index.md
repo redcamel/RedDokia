@@ -3,7 +3,7 @@
 **RedDokia** is a **Zero-Dependency, universal docking layout engine** built for professional web workbenches — including Web IDEs, 3D/WebGPU editors, financial trading terminals, and BI dashboards.
 
 ::: tip 4 Frameworks · 1 Identical Schema
-Write your `layoutSchema` and `viewsSchema` once and run them identically across **Vanilla TypeScript, React 18/19, Vue 3, and Svelte 4/5**.
+Write your `layoutSchema` and `viewsSchema` once and run them identically across **Vanilla TypeScript, React 18/19, Vue 3, and Svelte 5**.
 :::
 
 ---

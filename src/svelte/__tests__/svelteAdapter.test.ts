@@ -125,7 +125,7 @@ describe('reddokia/svelte official adapter', () => {
     expect(typeof redDokia).toBe('function');
   });
 
-  it('guarantees zero external runtime dependencies in dist/svelte.js', async () => {
+  it('bundles dist/svelte.js with external svelte peer imports and zero react/lucide-react dependencies', async () => {
     const fsModuleName = 'fs';
     const fs = (await import(/* @vite-ignore */ fsModuleName)) as {
       existsSync: (p: string) => boolean;
@@ -134,8 +134,10 @@ describe('reddokia/svelte official adapter', () => {
     const distSvelte = 'dist/svelte.js';
     if (fs.existsSync(distSvelte)) {
       const code = fs.readFileSync(distSvelte, 'utf8');
-      expect(code).not.toMatch(/from\s+['"]react['"]/);
+      expect(code).not.toMatch(/from\s*['"]react['"]/);
       expect(code).not.toMatch(/lucide-react/);
+      expect(code).toMatch(/from\s*['"]svelte['"]/);
+      expect(code).toMatch(/from\s*['"]svelte\/reactivity['"]/);
     }
   });
 });

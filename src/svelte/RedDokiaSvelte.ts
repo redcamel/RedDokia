@@ -1,3 +1,5 @@
+import { mount, onDestroy, unmount } from 'svelte';
+import { SvelteMap } from 'svelte/reactivity';
 import { ensureRedDokiaStyles } from '../core/styles/ensureRedDokiaStyles';
 import type {
   RedDokiaController,
@@ -44,10 +46,52 @@ export interface RedDokiaSvelteComponent {
   ): RedDokiaSvelteComponentInstance;
 }
 
+function createReactiveSvelteProps(initialProps: RedDokiaViewRenderProps): {
+  props: RedDokiaViewRenderProps;
+  update: (nextProps: RedDokiaViewRenderProps) => void;
+} {
+  const store = new SvelteMap<string, unknown>(Object.entries(initialProps));
+  const propsProxy = new Proxy(
+    {},
+    {
+      get(_target, prop) {
+        return typeof prop === 'string' ? store.get(prop) : undefined;
+      },
+      has(_target, prop) {
+        return typeof prop === 'string' && store.has(prop);
+      },
+      ownKeys() {
+        return Array.from(store.keys());
+      },
+      getOwnPropertyDescriptor(_target, prop) {
+        if (typeof prop === 'string' && store.has(prop)) {
+          return {
+            enumerable: true,
+            configurable: true,
+            value: store.get(prop),
+          };
+        }
+        return undefined;
+      },
+    }
+  ) as RedDokiaViewRenderProps;
+
+  return {
+    props: propsProxy,
+    update(nextProps: RedDokiaViewRenderProps) {
+      for (const [k, v] of Object.entries(nextProps)) {
+        if (store.get(k) !== v) {
+          store.set(k, v);
+        }
+      }
+    },
+  };
+}
+
 /**
- * Mounts a Svelte 5 component object (`{ mount(container, ctx) }`) or DOM mount handler into a persistent RedDokia `hostEl` container with `update(ctx)` and `unmount()` lifecycle hooks.
+ * Mounts a Svelte 5 `.svelte` component (via `svelte`'s `mount`/`unmount` + reactive props), a `{ mount(container, ctx) }` wrapper object, or a DOM mount handler into a persistent RedDokia `hostEl` container.
  *
- * @ko Svelte 5 마운트 객체(`{ mount(container, ctx) }`) 또는 DOM 마운트 함수를 영구 `hostEl` 컨테이너에 마운트하고 `update`/`unmount` 생명주기를 연결합니다.
+ * @ko Svelte 5 `.svelte` 컴포넌트(`svelte`의 `mount`/`unmount` + 반응형 props), `{ mount(container, ctx) }` 래퍼 객체, 또는 Vanilla DOM 마운트 함수를 영구 `hostEl` 컨테이너에 마운트하고 `update`/`unmount` 생명주기를 연결합니다.
  */
 /** @internal */
 export function mountSvelteViewComponent(
@@ -57,13 +101,45 @@ export function mountSvelteViewComponent(
 ): RedDokiaViewLifecycle | (() => void) | void {
   if (!comp) return;
 
-  // 1. Object with explicit mount(container, ctx) method (Svelte 5 mount adapter / SFC bridge)
+  // 1. Object with explicit mount(container, ctx) method (custom bridge / playground SFC adapter)
   if (typeof comp === 'object' && typeof comp.mount === 'function') {
     return comp.mount(container, initialProps);
   }
 
-  // 2. Standard DOM mount handler `(container, ctx) => cleanup | lifecycle`
   if (typeof comp === 'function') {
+    // 2. Native Svelte 5 compiled component `($$anchor, $$props)` in browser DOM
+    if (
+      comp.length >= 2 &&
+      typeof document !== 'undefined' &&
+      typeof HTMLElement !== 'undefined' &&
+      container instanceof HTMLElement
+    ) {
+      const reactive = createReactiveSvelteProps(initialProps);
+      try {
+        const instance = (
+          mount as (
+            component: unknown,
+            options: { target: Element; props?: unknown }
+          ) => Record<string, unknown>
+        )(comp, {
+          target: container,
+          props: reactive.props,
+        });
+        return {
+          update(nextProps: RedDokiaViewRenderProps) {
+            reactive.update(nextProps);
+          },
+          unmount() {
+            void unmount(instance);
+          },
+        };
+      } catch {
+        // Fallback for 2-argument Vanilla DOM mount callbacks `(container, ctx) => ...`
+        container.innerHTML = '';
+      }
+    }
+
+    // 3. Standard Vanilla DOM mount handler `(container, ctx) => cleanup | lifecycle`
     return (comp as RedDokiaViewMountHandler)(container, initialProps);
   }
 }
@@ -138,6 +214,23 @@ function createSvelte5Component(): RedDokiaSvelteComponent {
     }
 
     const actionHandle = redDokia(hostContainer, currentProps);
+    let destroyed = false;
+
+    const destroyAll = () => {
+      if (destroyed) return;
+      destroyed = true;
+      actionHandle.destroy();
+      if (ownsWrapper) {
+        hostContainer.remove();
+      }
+    };
+
+    // Automatically clean up when mounted inside a Svelte 5 component template (`<RedDokia />`)
+    try {
+      onDestroy(destroyAll);
+    } catch {
+      // Ignore when invoked imperatively outside a Svelte component initialization context
+    }
 
     return {
       ...actionHandle.controller,
@@ -148,12 +241,7 @@ function createSvelte5Component(): RedDokiaSvelteComponent {
         currentProps = { ...currentProps, ...nextProps };
         actionHandle.update(currentProps);
       },
-      destroy() {
-        actionHandle.destroy();
-        if (ownsWrapper) {
-          hostContainer.remove();
-        }
-      },
+      destroy: destroyAll,
     };
   }
 
