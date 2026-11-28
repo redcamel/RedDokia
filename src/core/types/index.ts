@@ -1764,18 +1764,18 @@ export interface EdgeGroupsScanResult {
 }
 
 /**
- * Built-in locale code supported by RedDokia (`'ko'` for Korean, `'en'` for English, `'ja'` for Japanese).
- * @ko RedDokia가 기본 지원하는 UI 언어 로케일 코드입니다 (`'ko'`: 한국어, `'en'`: 영어, `'ja'`: 일본어).
+ * Locale code supported by RedDokia. Built-in dictionaries are provided for `'ko'` (Korean), `'en'` (English), and `'ja'` (Japanese), and any custom locale code (e.g. `'fr'`, `'zh-CN'`, `'de'`) is also accepted with `localeStrings` (falling back to `'en'` for unspecified keys).
+ * @ko RedDokia의 UI 언어 로케일 코드입니다. `'ko'`(한국어), `'en'`(영어), `'ja'`(일본어) 3개국어가 기본 내장되어 있으며, `'fr'`, `'zh-CN'`, `'de'` 등 임의의 커스텀 언어 코드도 `localeStrings`와 함께 사용할 수 있습니다 (미지정 키는 `'en'`으로 폴백).
  */
-export type RedDokiaLocale = 'ko' | 'en' | 'ja';
+export type RedDokiaLocale = 'ko' | 'en' | 'ja' | (string & {});
 
 /**
- * Custom UI string overrides passed to `localeStrings`: either a flat partial dictionary applied to every locale, or a per-locale map (`{ ko, en, ja }`) applied only when that locale is active.
- * @ko `localeStrings`에 전달하는 UI 문자열 오버라이드 타입입니다. 모든 언어에 공통 적용되는 단일 부분 객체 또는 언어별 맵(`{ ko, en, ja }`) 모두 지원합니다.
+ * Custom UI string overrides passed to `localeStrings`: either a flat partial dictionary applied to every locale, or a per-locale map (e.g. `{ ko, en, ja, fr, 'zh-CN' }`) applied only when that locale is active.
+ * @ko `localeStrings`에 전달하는 UI 문자열 오버라이드 타입입니다. 모든 언어에 공통 적용되는 단일 부분 객체 또는 임의의 언어 코드별 맵(`{ ko, en, ja, fr, 'zh-CN' }` 등) 모두 지원합니다.
  */
 export type RedDokiaLocaleOverrides =
   | Partial<RedDokiaLocaleStrings>
-  | Partial<Record<RedDokiaLocale, Partial<RedDokiaLocaleStrings>>>;
+  | Record<string, Partial<RedDokiaLocaleStrings> | undefined>;
 
 /**
  * Complete dictionary of localizable UI labels, tooltips, and context menu items used across RedDokia.

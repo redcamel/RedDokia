@@ -179,10 +179,10 @@ const REDDOKIA_LOCALE_JA: RedDokiaLocaleStrings = {
 };
 
 /**
- * Lookup map of all built-in RedDokia locale dictionaries keyed by {@link RedDokiaLocale}.
- * @ko {@link RedDokiaLocale} 코드별 내장 UI 문자열 사전 매핑 객체입니다.
+ * Lookup map of built-in RedDokia locale dictionaries (`ko`, `en`, `ja`).
+ * @ko RedDokia 기본 내장 UI 문자열 사전(`ko`, `en`, `ja`) 매핑 객체입니다.
  */
-const REDDOKIA_LOCALES: Record<RedDokiaLocale, RedDokiaLocaleStrings> = {
+const REDDOKIA_LOCALES: Record<string, RedDokiaLocaleStrings> = {
   ko: REDDOKIA_LOCALE_KO,
   en: REDDOKIA_LOCALE_EN,
   ja: REDDOKIA_LOCALE_JA
@@ -190,13 +190,11 @@ const REDDOKIA_LOCALES: Record<RedDokiaLocale, RedDokiaLocaleStrings> = {
 
 function isPerLocaleOverrideMap(
   overrides: RedDokiaLocaleOverrides
-): overrides is Partial<Record<RedDokiaLocale, Partial<RedDokiaLocaleStrings>>> {
+): overrides is Record<string, Partial<RedDokiaLocaleStrings> | undefined> {
   for (const key in overrides) {
-    if (key in REDDOKIA_LOCALES) {
-      const value = (overrides as Record<string, unknown>)[key];
-      if (value !== null && typeof value === 'object') {
-        return true;
-      }
+    const value = (overrides as Record<string, unknown>)[key];
+    if (value !== null && typeof value === 'object') {
+      return true;
     }
   }
   return false;
@@ -204,12 +202,13 @@ function isPerLocaleOverrideMap(
 
 /**
  * Resolves a complete {@link RedDokiaLocaleStrings} dictionary for the given locale with optional string overrides.
- * @ko 지정된 로케일의 기본 문자열 사전에 선택적 사용자 정의 문자열 오버라이드를 병합하여 반환합니다.
+ * Built-in dictionaries exist for `'en'`, `'ko'`, and `'ja'`; custom locale codes (e.g. `'fr'`, `'zh-CN'`) fall back to `'en'` and merge `overrides[locale]`.
+ * @ko 지정된 로케일의 기본 문자열 사전에 선택적 사용자 정의 문자열 오버라이드를 병합하여 반환합니다. `'en'`·`'ko'`·`'ja'`는 기본 사전을 사용하며, 커스텀 로케일 코드(`'fr'`, `'zh-CN'` 등)는 `'en'`을 베이스로 `overrides[locale]`을 병합합니다.
  *
- * @param locale - Target locale code (`'en'`, `'ko'`, or `'ja'`). Defaults to `'en'`.
- * @ko @param locale - 대상 로케일 코드 (`'en'`, `'ko'`, `'ja'`). 기본값은 `'en'`.
- * @param overrides - Flat partial dictionary or per-locale map (`{ ko, en, ja }`) of custom UI strings.
- * @ko @param overrides - 기본 로케일 문자열 위에 덮어쓸 단일 부분 객체 또는 언어별 맵(`{ ko, en, ja }`).
+ * @param locale - Target locale code (`'en'`, `'ko'`, `'ja'`, or any custom locale string). Defaults to `'en'`.
+ * @ko @param locale - 대상 로케일 코드 (`'en'`, `'ko'`, `'ja'` 또는 임의의 커스텀 로케일 문자열). 기본값은 `'en'`.
+ * @param overrides - Flat partial dictionary or per-locale map (e.g. `{ ko, en, ja, fr }`) of custom UI strings.
+ * @ko @param overrides - 기본 로케일 문자열 위에 덮어쓸 단일 부분 객체 또는 언어별 맵(`{ ko, en, ja, fr }` 등).
  * @returns Merged locale string dictionary.
  * @ko @returns 병합이 완료된 전체 로케일 문자열 사전.
  */

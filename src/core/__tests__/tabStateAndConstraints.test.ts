@@ -384,5 +384,39 @@ describe('Phase 4 Roadmap Features', () => {
         expect(el.style.getPropertyValue('--rd-island-radius')).toBe('20px');
       }
     });
+
+    it('supports arbitrary custom locale codes (e.g. fr, zh-CN) via per-locale localeStrings with English fallback', () => {
+      const store = new RedDokiaStore({
+        views: [{ id: 'doc1', title: 'Doc 1' }],
+        layout: { contents: ['doc1'] },
+        locale: 'fr',
+        localeStrings: {
+          fr: {
+            closeTab: 'Fermer',
+            closeTabTooltip: 'Fermer l’onglet'
+          },
+          'zh-CN': {
+            closeTab: '关闭',
+            closeTabTooltip: '关闭标签页'
+          }
+        }
+      });
+
+      expect(store.controller.getLocale()).toBe('fr');
+      expect(store.getLocaleStrings().closeTab).toBe('Fermer');
+      expect(store.getLocaleStrings().closeTabTooltip).toBe('Fermer l’onglet');
+      // Unspecified keys safely fall back to built-in English dictionary
+      expect(store.getLocaleStrings().pinTab).toBe('Pin Tab');
+
+      store.controller.setLocale('zh-CN');
+      expect(store.controller.getLocale()).toBe('zh-CN');
+      expect(store.getLocaleStrings().closeTab).toBe('关闭');
+      expect(store.getLocaleStrings().closeTabTooltip).toBe('关闭标签页');
+      expect(store.getLocaleStrings().pinTab).toBe('Pin Tab');
+
+      // Built-in locales still work alongside custom locale maps
+      store.controller.setLocale('ko');
+      expect(store.getLocaleStrings().closeTabTooltip).toBe('탭 닫기');
+    });
   });
 });

@@ -116,11 +116,11 @@ dock.setTheme('ocean'); // switches main window + all open OS pop-out windows
 
 ## 2. Localization (`locale` · `localeStrings`)
 
-RedDokia includes built-in UI dictionaries for **English (`'en'`, default)**, **Korean (`'ko'`)**, and **Japanese (`'ja'`)**. Switch languages at runtime with `controller.setLocale('ko' | 'en' | 'ja')`.
+RedDokia ships with built-in UI dictionaries for **English (`'en'`, default)**, **Korean (`'ko'`)**, and **Japanese (`'ja'`)**, and accepts **any custom locale code** (such as `'fr'`, `'zh-CN'`, `'de'`) alongside `localeStrings`. Unspecified keys in custom locales safely fall back to `'en'`.
 
 ### Flat vs. Per-Locale `localeStrings`
 
-`localeStrings` accepts either a flat `Partial<RedDokiaLocaleStrings>` or a **per-locale map** (`{ ko, en, ja }`) that updates automatically whenever the active locale changes:
+`localeStrings` accepts either a flat `Partial<RedDokiaLocaleStrings>` or a **per-locale map** (`{ ko, en, ja, fr, 'zh-CN', ... }`) that updates automatically whenever `controller.setLocale(...)` changes the active locale:
 
 ```tsx
 <RedDokia
@@ -131,6 +131,8 @@ RedDokia includes built-in UI dictionaries for **English (`'en'`, default)**, **
     ko: { closeTabTooltip: '탭 닫기 (Custom)' },
     en: { closeTabTooltip: 'Close Tab (Custom)' },
     ja: { closeTabTooltip: 'タブを閉じる (Custom)' },
+    fr: { closeTab: 'Fermer', closeTabTooltip: 'Fermer l’onglet' },
+    'zh-CN': { closeTab: '关闭', closeTabTooltip: '关闭标签页' },
   }}
 />
 ```
