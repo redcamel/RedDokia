@@ -42,43 +42,43 @@ npm install reddokia
 
 ### Track 1 · 코어 레이아웃 & 크기 제약 (`STEP 01–06`)
 
-- <a href="../../examples/#quickstart" target="_self">STEP 01 · 빠른 시작</a>
-- <a href="../../examples/#multi-tab-groups" target="_self">STEP 02 · 멀티 탭 그룹</a>
-- <a href="../../examples/#row-and-col-splits" target="_self">STEP 03 · 행·열 중첩 분할</a>
-- <a href="../../examples/#size-constraints" target="_self">STEP 04 · 크기 제약</a>
-- <a href="../../examples/#empty-contents" target="_self">STEP 05 · 빈 영역 커스텀</a>
-- <a href="../../examples/#locked-and-headerless" target="_self">STEP 06 · 잠금 &amp; 헤더리스</a>
+- <a href="../../examples/?step=quickstart" target="_self">STEP 01 · 빠른 시작</a>
+- <a href="../../examples/?step=multi-tab-groups" target="_self">STEP 02 · 멀티 탭 그룹</a>
+- <a href="../../examples/?step=row-and-col-splits" target="_self">STEP 03 · 행·열 중첩 분할</a>
+- <a href="../../examples/?step=size-constraints" target="_self">STEP 04 · 크기 제약</a>
+- <a href="../../examples/?step=empty-contents" target="_self">STEP 05 · 빈 영역 커스텀</a>
+- <a href="../../examples/?step=locked-and-headerless" target="_self">STEP 06 · 잠금 &amp; 헤더리스</a>
 
 ### Track 2 · 워크벤치 쉘 & 플로팅·팝아웃 (`STEP 07–09`)
 
-- <a href="../../examples/#edgebar-sidebars" target="_self">STEP 07 · 외곽 EdgeBar</a>
-- <a href="../../examples/#shell-bars" target="_self">STEP 08 · TopBar &amp; StatusBar</a>
-- <a href="../../examples/#floating-and-state-keepalive" target="_self">STEP 09 · 플로팅 · 팝아웃 &amp; Keep-Alive</a>
+- <a href="../../examples/?step=edgebar-sidebars" target="_self">STEP 07 · 외곽 EdgeBar</a>
+- <a href="../../examples/?step=shell-bars" target="_self">STEP 08 · TopBar &amp; StatusBar</a>
+- <a href="../../examples/?step=floating-and-state-keepalive" target="_self">STEP 09 · 플로팅 · 팝아웃 &amp; Keep-Alive</a>
 
 ### Track 3 · 탭 & 그룹 인터랙션 (`STEP 10–13`)
 
-- <a href="../../examples/#group-header-actions" target="_self">STEP 10 · 그룹 헤더 액션</a>
-- <a href="../../examples/#tab-context-menus" target="_self">STEP 11 · 탭 컨텍스트 메뉴</a>
-- <a href="../../examples/#tab-states-and-bulk-close" target="_self">STEP 12 · 탭 상태 &amp; 일괄 닫기</a>
-- <a href="../../examples/#close-guard" target="_self">STEP 13 · 탭 닫기 가드</a>
+- <a href="../../examples/?step=group-header-actions" target="_self">STEP 10 · 그룹 헤더 액션</a>
+- <a href="../../examples/?step=tab-context-menus" target="_self">STEP 11 · 탭 컨텍스트 메뉴</a>
+- <a href="../../examples/?step=tab-states-and-bulk-close" target="_self">STEP 12 · 탭 상태 &amp; 일괄 닫기</a>
+- <a href="../../examples/?step=close-guard" target="_self">STEP 13 · 탭 닫기 가드</a>
 
 ### Track 4 · 테마 · 다국어 & 영속성 (`STEP 14–16`)
 
-- <a href="../../examples/#themes-and-tokens" target="_self">STEP 14 · 테마 &amp; 디자인 토큰</a>
-- <a href="../../examples/#i18n-and-locale" target="_self">STEP 15 · 다국어 &amp; 로케일</a>
-- <a href="../../examples/#persistence" target="_self">STEP 16 · 자동 저장 &amp; JSON 스냅샷</a>
+- <a href="../../examples/?step=themes-and-tokens" target="_self">STEP 14 · 테마 &amp; 디자인 토큰</a>
+- <a href="../../examples/?step=i18n-and-locale" target="_self">STEP 15 · 다국어 &amp; 로케일</a>
+- <a href="../../examples/?step=persistence" target="_self">STEP 16 · 자동 저장 &amp; JSON 스냅샷</a>
 
 ### Track 5 · 외부 리사이즈 · 제어 & DnD (`STEP 17–20`)
 
-- <a href="../../examples/#view-resize-and-geometry" target="_self">STEP 17 · 외부 리사이즈 (onViewResize)</a>
-- <a href="../../examples/#controller-and-dynamic-views" target="_self">STEP 18 · 외부에서 RedDokia 제어</a>
-- <a href="../../examples/#native-file-drop" target="_self">STEP 19 · OS 로컬 파일 드롭 &amp; 미리보기 (onExternalNativeDrop)</a>
-- <a href="../../examples/#external-drag-and-drop" target="_self">STEP 20 · 외부 위젯 팔레트 드래그 (startExternalDrag)</a>
+- <a href="../../examples/?step=view-resize-and-geometry" target="_self">STEP 17 · 외부 리사이즈 (onViewResize)</a>
+- <a href="../../examples/?step=controller-and-dynamic-views" target="_self">STEP 18 · 외부에서 RedDokia 제어</a>
+- <a href="../../examples/?step=native-file-drop" target="_self">STEP 19 · OS 로컬 파일 드롭 &amp; 미리보기 (onExternalNativeDrop)</a>
+- <a href="../../examples/?step=external-drag-and-drop" target="_self">STEP 20 · 외부 위젯 팔레트 드래그 (startExternalDrag)</a>
 
 ### 실전 쇼케이스 (`SHOWCASE 01–02`)
 
-- <a href="../../examples/#mini-canvas-editor" target="_self">SHOWCASE 01 · 미니 캔버스 에디터</a>
-- <a href="../../examples/#markdown-note-ide" target="_self">SHOWCASE 02 · 마크다운 노트 IDE</a>
+- <a href="../../examples/?step=mini-canvas-editor" target="_self">SHOWCASE 01 · 미니 캔버스 에디터</a>
+- <a href="../../examples/?step=markdown-note-ide" target="_self">SHOWCASE 02 · 마크다운 노트 IDE</a>
 
 ---
 

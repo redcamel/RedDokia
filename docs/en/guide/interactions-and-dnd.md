@@ -1,10 +1,10 @@
 # Tabs, Close Guard & External DnD
 
 ::: tip Live Examples
-- <a href="../../../examples/#tab-states-and-bulk-close" target="_self">STEP 12 · Tab States &amp; Bulk Close</a>
-- <a href="../../../examples/#close-guard" target="_self">STEP 13 · Async Close Guard</a>
-- <a href="../../../examples/#native-file-drop" target="_self">STEP 19 · OS Local File Drop &amp; Preview (onExternalNativeDrop)</a>
-- <a href="../../../examples/#external-drag-and-drop" target="_self">STEP 20 · External Palette Drag (startExternalDrag)</a>
+- <a href="../../../examples/?step=tab-states-and-bulk-close" target="_self">STEP 12 · Tab States &amp; Bulk Close</a>
+- <a href="../../../examples/?step=close-guard" target="_self">STEP 13 · Async Close Guard</a>
+- <a href="../../../examples/?step=native-file-drop" target="_self">STEP 19 · OS Local File Drop &amp; Preview (onExternalNativeDrop)</a>
+- <a href="../../../examples/?step=external-drag-and-drop" target="_self">STEP 20 · External Palette Drag (startExternalDrag)</a>
 :::
 
 ## 1. Tab States & Bulk Close

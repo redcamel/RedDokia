@@ -1,7 +1,7 @@
 # 3-Minute Quick Start
 
 ::: tip Live Examples
-- <a href="../../../examples/#quickstart" target="_self">STEP 01 · Hello World</a>
+- <a href="../../../examples/?step=quickstart" target="_self">STEP 01 · Hello World</a>
 :::
 
 ## 1. Install

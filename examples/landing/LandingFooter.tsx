@@ -54,7 +54,7 @@ export const LandingFooter: React.FC<LandingFooterProps> = ({
               <a href={examplesUrl}>
                 {lang === 'ko' ? '20단계 라이브 튜토리얼' : '20-Step Tutorials'}
               </a>
-              <a href={`${examplesUrl}#mini-canvas-editor`}>
+              <a href={`${examplesUrl}?step=mini-canvas-editor`}>
                 {lang === 'ko' ? '실전 쇼케이스' : 'Live Showcases'}
               </a>
             </div>

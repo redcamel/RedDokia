@@ -3,7 +3,7 @@
 RedDokia는 `layoutSchema`와 `viewsSchema`를 **100% 동일하게 공유**하면서 각 프레임워크의 네이티브 생태계에 최적화된 4개 공식 엔트리를 제공합니다.
 
 ::: tip 라이브 예제
-- <a href="../../../examples/#quickstart" target="_self">STEP 01–20 전체 튜토리얼에서 React · Vue 3 · Svelte 5 · Vanilla 소스 실시간 비교</a>
+- <a href="../../../examples/?step=quickstart" target="_self">STEP 01–20 전체 튜토리얼에서 React · Vue 3 · Svelte 5 · Vanilla 소스 실시간 비교</a>
 :::
 
 | 프레임워크 | 엔트리포인트 | 호스팅 방식 | 컨트롤러 접근 |

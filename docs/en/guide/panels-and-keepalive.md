@@ -1,9 +1,9 @@
 # Panels, Keep-Alive & Resize Events
 
 ::: tip Live Examples
-- <a href="../../../examples/#floating-and-state-keepalive" target="_self">STEP 09 · Floating, OS Pop-out &amp; Keep-Alive</a>
-- <a href="../../../examples/#view-resize-and-geometry" target="_self">STEP 17 · External Resize (onViewResize)</a>
-- <a href="../../../examples/#controller-and-dynamic-views" target="_self">STEP 18 · External Control Commands</a>
+- <a href="../../../examples/?step=floating-and-state-keepalive" target="_self">STEP 09 · Floating, OS Pop-out &amp; Keep-Alive</a>
+- <a href="../../../examples/?step=view-resize-and-geometry" target="_self">STEP 17 · External Resize (onViewResize)</a>
+- <a href="../../../examples/?step=controller-and-dynamic-views" target="_self">STEP 18 · External Control Commands</a>
 :::
 
 ## 1. Keep-Alive (DOM Reparenting)

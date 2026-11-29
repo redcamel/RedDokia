@@ -1,7 +1,7 @@
 # 3분 빠른 시작
 
 ::: tip 라이브 예제
-- <a href="../../../examples/#quickstart" target="_self">STEP 01 · Hello World</a>
+- <a href="../../../examples/?step=quickstart" target="_self">STEP 01 · Hello World</a>
 :::
 
 ## 1. 설치

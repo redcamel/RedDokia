@@ -1,8 +1,8 @@
 # Floating Windows, OS Pop-out & Persistence
 
 ::: tip Live Examples
-- <a href="../../../examples/#floating-and-state-keepalive" target="_self">STEP 09 · Floating, OS Pop-out &amp; Keep-Alive</a>
-- <a href="../../../examples/#persistence" target="_self">STEP 16 · Persistence &amp; JSON Snapshots</a>
+- <a href="../../../examples/?step=floating-and-state-keepalive" target="_self">STEP 09 · Floating, OS Pop-out &amp; Keep-Alive</a>
+- <a href="../../../examples/?step=persistence" target="_self">STEP 16 · Persistence &amp; JSON Snapshots</a>
 :::
 
 ## 1. Floating Tear-Off Windows

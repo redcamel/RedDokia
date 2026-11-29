@@ -1,8 +1,8 @@
 # 테마 · 디자인 토큰 & 다국어 (i18n)
 
 ::: tip 라이브 예제
-- <a href="../../../examples/#themes-and-tokens" target="_self">STEP 14 · 테마 &amp; 디자인 토큰</a>
-- <a href="../../../examples/#i18n-and-locale" target="_self">STEP 15 · 다국어 &amp; 로케일</a>
+- <a href="../../../examples/?step=themes-and-tokens" target="_self">STEP 14 · 테마 &amp; 디자인 토큰</a>
+- <a href="../../../examples/?step=i18n-and-locale" target="_self">STEP 15 · 다국어 &amp; 로케일</a>
 :::
 
 ## 1. 내장 · 커스텀 테마 (`themes` + `themeTokens`)

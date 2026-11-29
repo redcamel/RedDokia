@@ -59,4 +59,4 @@ body[data-reddokia-dragging] iframe {
 Yes. Tabs (`.rd-tab`), split sashes (`.rd-sash`), floating headers (`.rd-floating-header`), 8-way resize handles (`.rd-floating-resize-handle`), and EdgeBar buttons (`.rd-edgebar__btn`) all use `PointerEvent` with `touch-action: none` so touch gestures are not hijacked by page scrolling. Note that OS pop-outs (`window.open`) depend on desktop browser windowing support.
 
 ## 10. Can I lock a layout or specific groups against user edits?
-Set `locked: true` or `showHeader: false` on any group in `layoutSchema` to build fixed dashboards where dragging, splitting, and closing are disabled. See <a href="../../../examples/#locked-and-headerless" target="_self">STEP 06 · Locked &amp; Headerless</a> for a live demo.
+Set `locked: true` or `showHeader: false` on any group in `layoutSchema` to build fixed dashboards where dragging, splitting, and closing are disabled. See <a href="../../../examples/?step=locked-and-headerless" target="_self">STEP 06 · Locked &amp; Headerless</a> for a live demo.

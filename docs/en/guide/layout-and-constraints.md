@@ -1,11 +1,11 @@
 # Layout & Constraints
 
 ::: tip Live Examples
-- <a href="../../../examples/#multi-tab-groups" target="_self">STEP 02 · Multi-Tab Groups</a>
-- <a href="../../../examples/#row-and-col-splits" target="_self">STEP 03 · Nested Splits</a>
-- <a href="../../../examples/#size-constraints" target="_self">STEP 04 · Size Constraints</a>
-- <a href="../../../examples/#empty-contents" target="_self">STEP 05 · Empty Contents</a>
-- <a href="../../../examples/#locked-and-headerless" target="_self">STEP 06 · Locked &amp; Headerless</a>
+- <a href="../../../examples/?step=multi-tab-groups" target="_self">STEP 02 · Multi-Tab Groups</a>
+- <a href="../../../examples/?step=row-and-col-splits" target="_self">STEP 03 · Nested Splits</a>
+- <a href="../../../examples/?step=size-constraints" target="_self">STEP 04 · Size Constraints</a>
+- <a href="../../../examples/?step=empty-contents" target="_self">STEP 05 · Empty Contents</a>
+- <a href="../../../examples/?step=locked-and-headerless" target="_self">STEP 06 · Locked &amp; Headerless</a>
 :::
 
 ## 1. Declarative Zone Layout Schema (`RedDokiaZoneLayoutSchema`)

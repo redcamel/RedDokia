@@ -1,10 +1,10 @@
 # 워크벤치 쉘 & 컨텍스트 메뉴
 
 ::: tip 라이브 예제
-- <a href="../../../examples/#edgebar-sidebars" target="_self">STEP 07 · EdgeBar</a>
-- <a href="../../../examples/#shell-bars" target="_self">STEP 08 · TopBar &amp; StatusBar</a>
-- <a href="../../../examples/#group-header-actions" target="_self">STEP 10 · 그룹 헤더 액션</a>
-- <a href="../../../examples/#tab-context-menus" target="_self">STEP 11 · 탭 컨텍스트 메뉴</a>
+- <a href="../../../examples/?step=edgebar-sidebars" target="_self">STEP 07 · EdgeBar</a>
+- <a href="../../../examples/?step=shell-bars" target="_self">STEP 08 · TopBar &amp; StatusBar</a>
+- <a href="../../../examples/?step=group-header-actions" target="_self">STEP 10 · 그룹 헤더 액션</a>
+- <a href="../../../examples/?step=tab-context-menus" target="_self">STEP 11 · 탭 컨텍스트 메뉴</a>
 :::
 
 ## 1. 6-슬롯 `EdgeBar` · `TopBar` · `StatusBar`

@@ -168,7 +168,7 @@ export default defineConfig({
   base: `${rootBase}docs/`,
   outDir: customOutDir,
   title: 'RedDokia',
-  ignoreDeadLinks: [/\/examples(\/|$)/],
+  ignoreDeadLinks: [/\/examples(\/|\?|$)/],
   head: [
     [
       'link',
@@ -213,6 +213,7 @@ export default defineConfig({
   },
   transformHead({ pageData }) {
     const rel = pageData.relativePath.replace(/\\/g, '/');
+    if (rel === 'index.md') return [];
     const cleanHtmlPath = rel
       .replace(/(^|\/)index\.md$/, '$1')
       .replace(/\.md$/, '.html');

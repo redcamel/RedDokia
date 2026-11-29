@@ -1,8 +1,8 @@
 # Theming, Design Tokens & i18n
 
 ::: tip Live Examples
-- <a href="../../../examples/#themes-and-tokens" target="_self">STEP 14 · Themes &amp; Tokens</a>
-- <a href="../../../examples/#i18n-and-locale" target="_self">STEP 15 · i18n &amp; Locale</a>
+- <a href="../../../examples/?step=themes-and-tokens" target="_self">STEP 14 · Themes &amp; Tokens</a>
+- <a href="../../../examples/?step=i18n-and-locale" target="_self">STEP 15 · i18n &amp; Locale</a>
 :::
 
 ## 1. Built-in & Custom Themes (`themes` + `themeTokens`)

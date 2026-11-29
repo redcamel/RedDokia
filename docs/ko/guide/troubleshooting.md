@@ -59,4 +59,4 @@ body[data-reddokia-dragging] iframe {
 네. 탭(`.rd-tab`), 분할 새시(`.rd-sash`), 플로팅 창 헤더(`.rd-floating-header`), 8방향 리사이즈 핸들(`.rd-floating-resize-handle`), EdgeBar 버튼(`.rd-edgebar__btn`)은 모두 `PointerEvent`와 `touch-action: none`을 기본 적용해 브라우저 스크롤 간섭 없이 터치 조작이 가능합니다. 단, OS 팝아웃(`window.open`)은 모바일 브라우저 정책상 새 탭으로 열리거나 차단될 수 있습니다.
 
 ## 10. 사용자가 레이아웃을 수정하지 못하게 잠글 수 있나요?
-특정 그룹에 `locked: true` 또는 `showHeader: false`를 지정하면 탭 드래그·닫기·분할을 차단한 고정 대시보드를 만들 수 있습니다. 자세한 예제는 <a href="../../../examples/#locked-and-headerless" target="_self">STEP 06 · 잠금 &amp; 헤더리스</a>를 참고하세요.
+특정 그룹에 `locked: true` 또는 `showHeader: false`를 지정하면 탭 드래그·닫기·분할을 차단한 고정 대시보드를 만들 수 있습니다. 자세한 예제는 <a href="../../../examples/?step=locked-and-headerless" target="_self">STEP 06 · 잠금 &amp; 헤더리스</a>를 참고하세요.

@@ -1660,7 +1660,7 @@ export function LandingApp() {
                   20-STEP CURRICULUM (5 TRACKS) + 2 SHOWCASES
                 </div>
 
-                <a href={`${examplesUrl}#quickstart`} className="ld-index-row">
+                <a href={`${examplesUrl}?step=quickstart`} className="ld-index-row">
                   <span className="ld-index-num">TRACK 1</span>
                   <div className="ld-index-main">
                     <strong className="ld-index-title">
@@ -1675,7 +1675,7 @@ export function LandingApp() {
                   <ArrowRight size={15} className="ld-index-arrow" />
                 </a>
 
-                <a href={`${examplesUrl}#edgebar-sidebars`} className="ld-index-row">
+                <a href={`${examplesUrl}?step=edgebar-sidebars`} className="ld-index-row">
                   <span className="ld-index-num">TRACK 2</span>
                   <div className="ld-index-main">
                     <strong className="ld-index-title">
@@ -1690,7 +1690,7 @@ export function LandingApp() {
                   <ArrowRight size={15} className="ld-index-arrow" />
                 </a>
 
-                <a href={`${examplesUrl}#group-header-actions`} className="ld-index-row">
+                <a href={`${examplesUrl}?step=group-header-actions`} className="ld-index-row">
                   <span className="ld-index-num">TRACK 3</span>
                   <div className="ld-index-main">
                     <strong className="ld-index-title">
@@ -1705,7 +1705,7 @@ export function LandingApp() {
                   <ArrowRight size={15} className="ld-index-arrow" />
                 </a>
 
-                <a href={`${examplesUrl}#themes-and-tokens`} className="ld-index-row">
+                <a href={`${examplesUrl}?step=themes-and-tokens`} className="ld-index-row">
                   <span className="ld-index-num">TRACK 4</span>
                   <div className="ld-index-main">
                     <strong className="ld-index-title">
@@ -1720,7 +1720,7 @@ export function LandingApp() {
                   <ArrowRight size={15} className="ld-index-arrow" />
                 </a>
 
-                <a href={`${examplesUrl}#view-resize-and-geometry`} className="ld-index-row">
+                <a href={`${examplesUrl}?step=view-resize-and-geometry`} className="ld-index-row">
                   <span className="ld-index-num">TRACK 5</span>
                   <div className="ld-index-main">
                     <strong className="ld-index-title">

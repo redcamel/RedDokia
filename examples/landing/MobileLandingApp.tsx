@@ -708,35 +708,35 @@ export function MobileLandingApp() {
             </p>
 
             <div className="ldm-track-list">
-              <a href={`${examplesUrl}#quickstart`} className="ldm-track-row">
+              <a href={`${examplesUrl}?step=quickstart`} className="ldm-track-row">
                 <span className="ldm-track-tag">TRACK 1</span>
                 <strong className="ldm-track-title">
                   {lang === 'ko' ? '코어 레이아웃 & 크기 제약 (STEP 01–06)' : 'Core Layout & Size Constraints (01–06)'}
                 </strong>
                 <ArrowRight size={14} className="ldm-track-arrow" />
               </a>
-              <a href={`${examplesUrl}#edgebar-sidebars`} className="ldm-track-row">
+              <a href={`${examplesUrl}?step=edgebar-sidebars`} className="ldm-track-row">
                 <span className="ldm-track-tag">TRACK 2</span>
                 <strong className="ldm-track-title">
                   {lang === 'ko' ? '워크벤치 쉘 & 플로팅·팝아웃 (STEP 07–09)' : 'Workbench Shell & Pop-Out (07–09)'}
                 </strong>
                 <ArrowRight size={14} className="ldm-track-arrow" />
               </a>
-              <a href={`${examplesUrl}#group-header-actions`} className="ldm-track-row">
+              <a href={`${examplesUrl}?step=group-header-actions`} className="ldm-track-row">
                 <span className="ldm-track-tag">TRACK 3</span>
                 <strong className="ldm-track-title">
                   {lang === 'ko' ? '탭 & 그룹 인터랙션 (STEP 10–13)' : 'Tab & Group Interactions (10–13)'}
                 </strong>
                 <ArrowRight size={14} className="ldm-track-arrow" />
               </a>
-              <a href={`${examplesUrl}#themes-and-tokens`} className="ldm-track-row">
+              <a href={`${examplesUrl}?step=themes-and-tokens`} className="ldm-track-row">
                 <span className="ldm-track-tag">TRACK 4</span>
                 <strong className="ldm-track-title">
                   {lang === 'ko' ? '테마 · 다국어 & 영속성 (STEP 14–16)' : 'Theming, i18n & Persistence (14–16)'}
                 </strong>
                 <ArrowRight size={14} className="ldm-track-arrow" />
               </a>
-              <a href={`${examplesUrl}#view-resize-and-geometry`} className="ldm-track-row">
+              <a href={`${examplesUrl}?step=view-resize-and-geometry`} className="ldm-track-row">
                 <span className="ldm-track-tag">TRACK 5</span>
                 <strong className="ldm-track-title">
                   {lang === 'ko' ? '외부 리사이즈 · 제어 & DnD (STEP 17–20)' : 'Resize, Control & DnD (17–20)'}

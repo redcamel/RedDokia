@@ -42,43 +42,43 @@ npm install reddokia
 
 ### Track 1 · Core Layout & Constraints (`STEP 01–06`)
 
-- <a href="../../examples/#quickstart" target="_self">STEP 01 · Quickstart</a>
-- <a href="../../examples/#multi-tab-groups" target="_self">STEP 02 · Multi-Tab Groups</a>
-- <a href="../../examples/#row-and-col-splits" target="_self">STEP 03 · Row &amp; Col Splits</a>
-- <a href="../../examples/#size-constraints" target="_self">STEP 04 · Size Constraints</a>
-- <a href="../../examples/#empty-contents" target="_self">STEP 05 · Empty Contents</a>
-- <a href="../../examples/#locked-and-headerless" target="_self">STEP 06 · Locked &amp; Headerless</a>
+- <a href="../../examples/?step=quickstart" target="_self">STEP 01 · Quickstart</a>
+- <a href="../../examples/?step=multi-tab-groups" target="_self">STEP 02 · Multi-Tab Groups</a>
+- <a href="../../examples/?step=row-and-col-splits" target="_self">STEP 03 · Row &amp; Col Splits</a>
+- <a href="../../examples/?step=size-constraints" target="_self">STEP 04 · Size Constraints</a>
+- <a href="../../examples/?step=empty-contents" target="_self">STEP 05 · Empty Contents</a>
+- <a href="../../examples/?step=locked-and-headerless" target="_self">STEP 06 · Locked &amp; Headerless</a>
 
 ### Track 2 · Workbench Shell & Multi-Window (`STEP 07–09`)
 
-- <a href="../../examples/#edgebar-sidebars" target="_self">STEP 07 · EdgeBar Sidebars</a>
-- <a href="../../examples/#shell-bars" target="_self">STEP 08 · TopBar &amp; StatusBar</a>
-- <a href="../../examples/#floating-and-state-keepalive" target="_self">STEP 09 · Floating, Pop-out &amp; Keep-Alive</a>
+- <a href="../../examples/?step=edgebar-sidebars" target="_self">STEP 07 · EdgeBar Sidebars</a>
+- <a href="../../examples/?step=shell-bars" target="_self">STEP 08 · TopBar &amp; StatusBar</a>
+- <a href="../../examples/?step=floating-and-state-keepalive" target="_self">STEP 09 · Floating, Pop-out &amp; Keep-Alive</a>
 
 ### Track 3 · Tab & Group Interactions (`STEP 10–13`)
 
-- <a href="../../examples/#group-header-actions" target="_self">STEP 10 · Group Header Actions</a>
-- <a href="../../examples/#tab-context-menus" target="_self">STEP 11 · Tab Context Menus</a>
-- <a href="../../examples/#tab-states-and-bulk-close" target="_self">STEP 12 · Tab States &amp; Bulk Close</a>
-- <a href="../../examples/#close-guard" target="_self">STEP 13 · Tab Close Guard</a>
+- <a href="../../examples/?step=group-header-actions" target="_self">STEP 10 · Group Header Actions</a>
+- <a href="../../examples/?step=tab-context-menus" target="_self">STEP 11 · Tab Context Menus</a>
+- <a href="../../examples/?step=tab-states-and-bulk-close" target="_self">STEP 12 · Tab States &amp; Bulk Close</a>
+- <a href="../../examples/?step=close-guard" target="_self">STEP 13 · Tab Close Guard</a>
 
 ### Track 4 · Themes, i18n & Persistence (`STEP 14–16`)
 
-- <a href="../../examples/#themes-and-tokens" target="_self">STEP 14 · Themes &amp; Tokens</a>
-- <a href="../../examples/#i18n-and-locale" target="_self">STEP 15 · i18n &amp; Locale</a>
-- <a href="../../examples/#persistence" target="_self">STEP 16 · Persistence &amp; Snapshots</a>
+- <a href="../../examples/?step=themes-and-tokens" target="_self">STEP 14 · Themes &amp; Tokens</a>
+- <a href="../../examples/?step=i18n-and-locale" target="_self">STEP 15 · i18n &amp; Locale</a>
+- <a href="../../examples/?step=persistence" target="_self">STEP 16 · Persistence &amp; Snapshots</a>
 
 ### Track 5 · External Resize, Control & DnD (`STEP 17–20`)
 
-- <a href="../../examples/#view-resize-and-geometry" target="_self">STEP 17 · External Resize (onViewResize)</a>
-- <a href="../../examples/#controller-and-dynamic-views" target="_self">STEP 18 · External Control Commands</a>
-- <a href="../../examples/#native-file-drop" target="_self">STEP 19 · OS Local File Drop &amp; Preview (onExternalNativeDrop)</a>
-- <a href="../../examples/#external-drag-and-drop" target="_self">STEP 20 · External Palette Drag (startExternalDrag)</a>
+- <a href="../../examples/?step=view-resize-and-geometry" target="_self">STEP 17 · External Resize (onViewResize)</a>
+- <a href="../../examples/?step=controller-and-dynamic-views" target="_self">STEP 18 · External Control Commands</a>
+- <a href="../../examples/?step=native-file-drop" target="_self">STEP 19 · OS Local File Drop &amp; Preview (onExternalNativeDrop)</a>
+- <a href="../../examples/?step=external-drag-and-drop" target="_self">STEP 20 · External Palette Drag (startExternalDrag)</a>
 
 ### Interactive Showcases (`SHOWCASE 01–02`)
 
-- <a href="../../examples/#mini-canvas-editor" target="_self">SHOWCASE 01 · Mini Canvas Editor</a>
-- <a href="../../examples/#markdown-note-ide" target="_self">SHOWCASE 02 · Markdown Note IDE</a>
+- <a href="../../examples/?step=mini-canvas-editor" target="_self">SHOWCASE 01 · Mini Canvas Editor</a>
+- <a href="../../examples/?step=markdown-note-ide" target="_self">SHOWCASE 02 · Markdown Note IDE</a>
 
 ---
 
