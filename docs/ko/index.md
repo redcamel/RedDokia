@@ -29,7 +29,7 @@
 | **상태 보존 도킹** | 분할·플로팅·OS 팝아웃 시 DOM을 언마운트하지 않고 이동해 캔버스·비디오·입력 상태를 유지합니다. |
 | **워크벤치 쉘** | 6-슬롯 `EdgeBar`, `TopBar`, `StatusBar`, 그룹 액션, 탭 컨텍스트 메뉴를 기본 제공합니다. |
 | **테마 & 다국어** | `dark`/`light` 상속 기반 커스텀 테마(`themes`), CSS 토큰, `en`·`ko`·`ja` + 커스텀 로케일을 지원합니다. |
-| **리사이즈 & 영속성** | 1프레임 배치 `onViewResize(events)`, `storageKey` 자동 저장, JSON 스냅샷 직렬화를 제공합니다. |
+| **리사이즈 & 영속성** | 실시간 패널 크기 감지(`onViewResize`), `storageKey` 자동 저장, JSON 스냅샷 백업·복원을 제공합니다. |
 | **Strict CSP** | `injectStyles: false` 정적 CSS 번들과 `styleNonce` 전파를 지원합니다. |
 
 ---

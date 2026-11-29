@@ -20,13 +20,13 @@ container.append(header, dockHost);
 
 /**
  * [EN] Receives batched `onViewResize(events)` telemetry (size, coordinates, and host DOM `element`) outside RedDokia in Vanilla TypeScript.
- * [KO] Vanilla TypeScript에서 RedDokia 외부 호스트로 1프레임 배치 `onViewResize(events)`(크기·좌표·호스트 DOM `element`)를 수신합니다.
+ * [KO] Vanilla TypeScript에서 RedDokia 외부 호스트로 실시간 `onViewResize(events)`(크기·좌표·호스트 DOM `element`)를 수신합니다.
  */
 export const dock = new RedDokia(dockHost, {
   views: viewsSchema,
   layout: layoutSchema,
   // [EN] Receive a 1-frame batched viewId-keyed map (size, coords, host DOM `element`) outside RedDokia
-  // [KO] RedDokia 외부 호스트에서 변경된 뷰의 크기·좌표·호스트 DOM(`element`)을 1프레임 배치 객체로 수신
+  // [KO] RedDokia 외부 호스트에서 변경된 뷰의 크기·좌표·호스트 DOM(`element`)을 실시간으로 수신
   onViewResize(events: Readonly<Record<string, RedDokiaResizeEvent>>) {
     const entries = Object.entries(events);
     if (entries.length === 0) return;

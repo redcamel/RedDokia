@@ -344,14 +344,14 @@ export function MobileLandingApp() {
                   <History size={16} className="ldm-feature-icon" />
                   <h3>
                     {lang === 'ko'
-                      ? '자동 저장 · JSON 스냅샷 · 1프레임 리사이즈'
-                      : 'Persistence & 1-Frame Batched Resize'}
+                      ? '자동 저장 · JSON 스냅샷 · 실시간 리사이즈 감지'
+                      : 'Persistence & Live Resize Detection'}
                   </h3>
                 </div>
                 <p>
                   {lang === 'ko'
-                    ? 'storageKey 자동 저장, toJSON/fromJSON 직렬화, 1프레임 배치 onViewResize를 기본 제공합니다.'
-                    : 'Built-in storageKey persistence, JSON snapshots, and 1-frame batched onViewResize callbacks.'}
+                    ? 'storageKey 자동 저장, JSON 스냅샷 백업·복원, 실시간 패널 크기 감지(onViewResize)를 기본 제공합니다.'
+                    : 'Built-in storageKey auto-save, JSON snapshot backup/restore, and live panel resize detection (onViewResize).'}
                 </p>
               </div>
 

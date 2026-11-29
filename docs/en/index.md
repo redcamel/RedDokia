@@ -29,7 +29,7 @@
 | **State-Preserving Docking** | Reparents host DOM nodes across splits, floating windows, and OS pop-outs without unmounting canvases or inputs. |
 | **Workbench Shell** | Built-in 6-slot `EdgeBar`, `TopBar`, `StatusBar`, group actions, and tab context menus. |
 | **Themes & Open i18n** | Custom themes inheriting `dark`/`light`, CSS tokens, and `en` · `ko` · `ja` + custom locales. |
-| **Resize & Persistence** | 1-frame batched `onViewResize(events)`, `storageKey` auto-save, and JSON snapshots. |
+| **Resize & Persistence** | Live panel resize detection (`onViewResize`), `storageKey` auto-save, and JSON snapshot backup/restore. |
 | **Strict CSP** | Static `reddokia/style.css` (`injectStyles: false`) and `styleNonce` propagation. |
 
 ---

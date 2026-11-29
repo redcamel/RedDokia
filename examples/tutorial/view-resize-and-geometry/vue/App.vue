@@ -1,6 +1,6 @@
 <!--
   [EN] Demonstrates receiving batched `onViewResize(events)` telemetry (size, coordinates, and host DOM `element`) outside RedDokia alongside panel-level geometry props.
-  [KO] RedDokia 외부 호스트에서 1프레임 배치 `onViewResize(events)`(크기·좌표·호스트 DOM `element`)를 수신하고 패널 내부 지오메트리와 동기화하는 예제입니다.
+  [KO] RedDokia 외부 호스트에서 실시간 `onViewResize(events)`(크기·좌표·호스트 DOM `element`)를 수신하고 패널 내부 지오메트리와 동기화하는 예제입니다.
 -->
 <script setup lang="ts">
 import { ref } from 'vue';
@@ -9,7 +9,7 @@ import { layoutSchema } from '../layoutSchema';
 import { viewsSchema } from './viewsSchema';
 
 // [EN] Receive a 1-frame batched viewId-keyed map (size, coords, host DOM `element`) outside RedDokia
-// [KO] RedDokia 외부 호스트에서 변경된 뷰의 크기·좌표·호스트 DOM(`element`)을 1프레임 배치 객체로 수신
+// [KO] RedDokia 외부 호스트에서 변경된 뷰의 크기·좌표·호스트 DOM(`element`)을 실시간으로 수신
 const resizeEvents = ref<Readonly<Record<string, RedDokiaResizeEvent>>>({});
 </script>
 

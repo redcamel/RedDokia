@@ -1547,14 +1547,14 @@ export function LandingApp() {
                   <History size={16} className="ld-spec-icon" />
                   <h4 className="ld-spec-title">
                     {lang === 'ko'
-                      ? '자동 저장 · JSON 스냅샷 · 리사이즈'
-                      : 'Persistence & 1-Frame Resize'}
+                      ? '자동 저장 · JSON 스냅샷 · 실시간 리사이즈 감지'
+                      : 'Persistence & Live Resize Detection'}
                   </h4>
                 </div>
                 <p className="ld-spec-desc">
                   {lang === 'ko'
-                    ? 'storageKey 자동 저장, toJSON/fromJSON 직렬화, 1프레임 배치 onViewResize를 기본 제공합니다.'
-                    : 'Built-in storageKey persistence, JSON snapshots, and 1-frame batched onViewResize.'}
+                    ? 'storageKey 자동 저장, JSON 스냅샷 백업·복원, 실시간 패널 크기 감지(onViewResize)를 기본 제공합니다.'
+                    : 'Built-in storageKey auto-save, JSON snapshot backup/restore, and live panel resize detection (onViewResize).'}
                 </p>
               </div>
 
@@ -1676,8 +1676,8 @@ export function LandingApp() {
                     </strong>
                     <span className="ld-index-summary">
                       {lang === 'ko'
-                        ? '1프레임 배치 onViewResize, 외부 컨트롤러 명령, OS 로컬 파일 드롭, 외부 드래그 & 2개 실전 쇼케이스'
-                        : '1-frame batched onViewResize, external controller commands, OS native file drop, external drag & 2 showcases'}
+                        ? '실시간 패널 리사이즈 감지(onViewResize), 외부 컨트롤러 제어, OS 로컬 파일 드롭, 외부 위젯 드래그 & 2개 실전 쇼케이스'
+                        : 'Live panel resize detection (onViewResize), external controller commands, OS native file drop, external drag & 2 showcases'}
                     </span>
                   </div>
                   <ArrowRight size={15} className="ld-index-arrow" />

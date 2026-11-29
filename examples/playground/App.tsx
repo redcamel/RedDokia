@@ -8,6 +8,8 @@ import {
 } from 'react';
 import {
   BookOpen,
+  ChevronLeft,
+  ChevronRight,
   Code2,
   GraduationCap,
   Search,
@@ -505,6 +507,70 @@ export function App() {
           </a>
         </div>
       </header>
+
+      {(() => {
+        const currentStepIndex = CURRICULUM_STEPS.findIndex(
+          s => s.id === activeStepId
+        );
+        const prevStep =
+          currentStepIndex > 0 ? CURRICULUM_STEPS[currentStepIndex - 1] : null;
+        const nextStep =
+          currentStepIndex >= 0 && currentStepIndex < CURRICULUM_STEPS.length - 1
+            ? CURRICULUM_STEPS[currentStepIndex + 1]
+            : null;
+        const allTracks = [...CURRICULUM_TRACKS, ...SHOWCASE_TRACKS];
+        return (
+          <nav
+            className="pg-compact-nav"
+            aria-label={
+              pgLang === 'ko' ? '예제 단계 탐색' : 'Example step navigator'
+            }
+          >
+            <button
+              type="button"
+              className="pg-compact-nav-btn"
+              disabled={!prevStep}
+              onClick={() => prevStep && selectStep(prevStep.id)}
+              aria-label={pgLang === 'ko' ? '이전 예제' : 'Previous example'}
+            >
+              <ChevronLeft size={16} />
+            </button>
+
+            <select
+              className="pg-compact-select"
+              value={activeStepId}
+              onChange={e => selectStep(e.target.value)}
+              aria-label={pgLang === 'ko' ? '예제 선택' : 'Select example'}
+            >
+              {allTracks.map(track => {
+                const trackItems = CURRICULUM_STEPS.filter(
+                  s => s.trackId === track.id
+                );
+                if (trackItems.length === 0) return null;
+                return (
+                  <optgroup key={track.id} label={track.title[pgLang]}>
+                    {trackItems.map(step => (
+                      <option key={step.id} value={step.id}>
+                        {getStepBadgeIndex(step)} · {getStepNavTitle(step, pgLang)}
+                      </option>
+                    ))}
+                  </optgroup>
+                );
+              })}
+            </select>
+
+            <button
+              type="button"
+              className="pg-compact-nav-btn"
+              disabled={!nextStep}
+              onClick={() => nextStep && selectStep(nextStep.id)}
+              aria-label={pgLang === 'ko' ? '다음 예제' : 'Next example'}
+            >
+              <ChevronRight size={16} />
+            </button>
+          </nav>
+        );
+      })()}
 
       <div className="pg-body">
         <aside className="pg-sidebar">
