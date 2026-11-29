@@ -60,6 +60,7 @@ function stageLocale(lang, outDirRel) {
   );
 
   const stageTypedoc = {
+    name: lang === 'ko' ? 'RedDokia API 레퍼런스' : 'RedDokia API Reference',
     entryPoints: [path.join(stageDir, 'src', 'index.ts').replace(/\\/g, '/')],
     tsconfig: path.join(stageDir, 'tsconfig.json').replace(/\\/g, '/'),
     out: path.join(ROOT_DIR, outDirRel).replace(/\\/g, '/'),
@@ -70,7 +71,7 @@ function stageLocale(lang, outDirRel) {
     cleanOutputDir: true,
     excludePrivate: true,
     excludeInternal: true,
-    hidePageHeader: false,
+    hidePageHeader: true,
     useCodeBlocks: true,
     parametersFormat: 'table',
     interfacePropertiesFormat: 'table',
