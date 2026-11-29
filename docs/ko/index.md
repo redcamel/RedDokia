@@ -1,6 +1,6 @@
 # RedDokia 매뉴얼
 
-**RedDokia**는 React · Vue · Svelte · Vanilla에서 동일한 스키마로 사용하는 Zero-Dependency 도킹 레이아웃 엔진입니다.
+**RedDokia**는 React 18/19 · Vue 3 · Svelte 5 · Vanilla TS 어디서든 단일 스키마로 사용하는 Zero-Dependency 도킹 워크벤치 엔진입니다.
 
 <div class="rd-doc-hub-grid">
   <a class="rd-doc-hub-card" href="./guide/quick-start">
@@ -9,9 +9,9 @@
     <span class="rd-doc-hub-desc">설치부터 첫 도킹 워크벤치 구성까지 바로 시작합니다.</span>
   </a>
   <a class="rd-doc-hub-card" href="../../examples/" target="_self">
-    <span class="rd-doc-hub-badge">PLAYGROUND</span>
-    <span class="rd-doc-hub-title">20단계 라이브 예제</span>
-    <span class="rd-doc-hub-desc">브라우저에서 기능을 직접 조작하고 소스를 확인합니다.</span>
+    <span class="rd-doc-hub-badge">TUTORIALS</span>
+    <span class="rd-doc-hub-title">20단계 라이브 튜토리얼</span>
+    <span class="rd-doc-hub-desc">브라우저에서 기능을 직접 조작하고 4종 프레임워크 소스를 비교합니다.</span>
   </a>
   <a class="rd-doc-hub-card" href="./api/">
     <span class="rd-doc-hub-badge">API</span>

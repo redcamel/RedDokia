@@ -2,7 +2,7 @@
   "name": "reddokia",
   "private": true,
   "version": "1.0.0",
-  "description": "Modern Docking Layout Engine for Web Workspaces",
+  "description": "Zero-dependency docking workbench engine for Vanilla, React, Vue 3 & Svelte 5.",
   "author": "RedCamel (https://github.com/redcamel)",
   "license": "MIT",
   "homepage": "https://redcamel.github.io/RedDokia/",

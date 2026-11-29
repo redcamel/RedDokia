@@ -1,6 +1,6 @@
 # RedDokia Documentation
 
-**RedDokia** is a zero-dependency docking layout engine that shares one schema across React, Vue, Svelte, and Vanilla TypeScript.
+**RedDokia** is a zero-dependency docking workbench engine for Vanilla TS/JS, React 18/19, Vue 3, and Svelte 5—powered by a single schema that never unmounts your panels.
 
 <div class="rd-doc-hub-grid">
   <a class="rd-doc-hub-card" href="./guide/quick-start">
@@ -9,9 +9,9 @@
     <span class="rd-doc-hub-desc">Install and mount your first docking workbench.</span>
   </a>
   <a class="rd-doc-hub-card" href="../../examples/" target="_self">
-    <span class="rd-doc-hub-badge">PLAYGROUND</span>
-    <span class="rd-doc-hub-title">20-Step Live Playground</span>
-    <span class="rd-doc-hub-desc">Try features live and inspect framework source code.</span>
+    <span class="rd-doc-hub-badge">TUTORIALS</span>
+    <span class="rd-doc-hub-title">20-Step Live Tutorials</span>
+    <span class="rd-doc-hub-desc">Try features live and compare React, Vue 3, Svelte 5, and Vanilla source.</span>
   </a>
   <a class="rd-doc-hub-card" href="./api/">
     <span class="rd-doc-hub-badge">API</span>

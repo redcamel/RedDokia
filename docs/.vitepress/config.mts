@@ -198,13 +198,14 @@ export default defineConfig({
       label: 'English',
       lang: 'en-US',
       link: '/en/',
-      description: 'Modern Docking Layout Engine for Web Workspaces',
+      description:
+        'Zero-dependency docking workbench engine for Vanilla, React, Vue 3 & Svelte 5.',
       themeConfig: {
         nav: [
           { text: 'Guide', link: '/en/', activeMatch: '^/en/(index|guide/)' },
           { text: 'Quick Start', link: '/en/guide/quick-start' },
           { text: 'API Reference', link: '/en/api/', activeMatch: '^/en/api/' },
-          { text: 'Examples', link: '/../examples/', target: '_self' },
+          { text: 'Tutorials', link: '/../examples/', target: '_self' },
           { text: 'Home', link: '/../', target: '_self' },
         ],
         sidebar: buildSidebar('/en', false),
@@ -222,7 +223,8 @@ export default defineConfig({
       label: '한국어',
       lang: 'ko-KR',
       link: '/ko/',
-      description: '전문가용 웹 워크스페이스를 위한 도킹 레이아웃 엔진',
+      description:
+        'React 18/19 · Vue 3 · Svelte 5 · Vanilla TS용 Zero-Dependency 도킹 워크벤치 엔진',
       themeConfig: {
         nav: [
           { text: '가이드', link: '/ko/', activeMatch: '^/ko/(index|guide/)' },
@@ -233,7 +235,7 @@ export default defineConfig({
             activeMatch: '^/ko/api/',
           },
           {
-            text: '라이브 예제',
+            text: '튜토리얼',
             link: '/../examples/',
             target: '_self',
           },
