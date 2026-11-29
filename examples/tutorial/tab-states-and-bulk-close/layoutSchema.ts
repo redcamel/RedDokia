@@ -1,8 +1,8 @@
 import type { RedDokiaLayoutSchema } from 'reddokia';
 
 /**
- * [EN] 2x2 split layout placing pinned, dirty (`●`), badged, and saved tabs side by side for immediate comparison.
- * [KO] 고정(`pinned`), 미저장(`dirty ●`), 배지(`badge`), 일반 저장 탭을 2×2 4분할로 배치해 한눈에 비교합니다.
+ * [EN] Top 2-column split (`pinned`, `dirty ●`) above a full-width `badge` panel for balanced comparison.
+ * [KO] 상단 가로 2분할(`pinned`, `dirty ●`)과 하단 `badge` 패널로 3가지 탭 상태를 균형 있게 비교합니다.
  */
 export const layoutSchema: RedDokiaLayoutSchema = {
   contents: {
@@ -12,10 +12,7 @@ export const layoutSchema: RedDokiaLayoutSchema = {
         type: 'row',
         children: [['pinned-tab'], ['dirty-tab']],
       },
-      {
-        type: 'row',
-        children: [['badge-tab'], ['saved-tab']],
-      },
+      ['badge-tab'],
     ],
   },
 };

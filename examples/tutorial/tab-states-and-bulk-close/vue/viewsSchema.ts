@@ -1,12 +1,11 @@
 import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
 import fileCodeIcon from '../../../common/icons/file-code.svg?raw';
-import fileTextIcon from '../../../common/icons/file-text.svg?raw';
 import flameIcon from '../../../common/icons/flame.svg?raw';
 import TabStateControlPanel from './TabStateControlPanel.vue';
 
 /**
- * [EN] View registry mapping pinned, dirty, badged, and saved tabs to TabStateControlPanel.vue.
- * [KO] 고정(`pinned`), 미저장(`dirty`), 배지(`badge`), 일반 저장 탭을 `TabStateControlPanel.vue`와 매핑하는 뷰 레지스트리입니다.
+ * [EN] View registry mapping `pinned`, `dirty`, and `badge` tabs to TabStateControlPanel.vue.
+ * [KO] 고정(`pinned`), 미저장(`dirty`), 배지(`badge`) 탭을 `TabStateControlPanel.vue`와 매핑하는 뷰 레지스트리입니다.
  */
 export const viewsSchema: RedDokiaViewSchema[] = [
   {
@@ -35,12 +34,6 @@ export const viewsSchema: RedDokiaViewSchema[] = [
     // [EN] Live counter/status badge displayed directly on the tab header
     // [KO] 탭 헤더에 실시간 카운터·상태 배지를 표시합니다
     badge: 3,
-    component: TabStateControlPanel,
-  },
-  {
-    id: 'saved-tab',
-    title: 'Saved Tab',
-    icon: fileTextIcon,
     component: TabStateControlPanel,
   },
 ];

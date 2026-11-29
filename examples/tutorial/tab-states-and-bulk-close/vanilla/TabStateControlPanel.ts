@@ -4,8 +4,8 @@ import type {
 } from 'reddokia';
 
 /**
- * [EN] Minimal DOM panel showing one tab state (`pinned`, `dirty`, `badge`, or `saved`) with a single focused toggle action.
- * [KO] 각 탭 상태(`pinned`, `dirty`, `badge`, `saved`)를 설명하고 해당 상태의 단일 제어 버튼만 제공하는 순수 DOM 패널입니다.
+ * [EN] Minimal DOM panel showing one tab state (`pinned`, `dirty`, or `badge`) with a single focused toggle action.
+ * [KO] 각 탭 상태(`pinned`, `dirty`, `badge`)를 설명하고 해당 상태의 단일 토글 버튼만 제공하는 순수 DOM 패널입니다.
  */
 const TabStateControlPanel: RedDokiaViewMountHandler = (
   container,
@@ -30,15 +30,13 @@ const TabStateControlPanel: RedDokiaViewMountHandler = (
   const hintEl = container.querySelector('[data-hint]')!;
 
   actionBtn.addEventListener('click', () => {
-    const { viewId, groupId, viewSchema, controller } = currentProps;
+    const { viewId, viewSchema, controller } = currentProps;
     if (viewId === 'pinned-tab') {
       controller.togglePinView(viewId);
     } else if (viewId === 'dirty-tab') {
       controller.updateView(viewId, { dirty: !viewSchema?.dirty });
-    } else if (viewId === 'badge-tab') {
-      controller.updateView(viewId, { badge: Number(viewSchema?.badge ?? 0) + 1 });
     } else {
-      controller.closeSavedViews(groupId ?? 'contents');
+      controller.updateView(viewId, { badge: Number(viewSchema?.badge ?? 0) + 1 });
     }
   });
 
@@ -60,17 +58,11 @@ const TabStateControlPanel: RedDokiaViewMountHandler = (
       actionBtn.textContent = isDirty ? 'Clear Dirty (●)' : 'Mark Dirty (●)';
       hintEl.innerHTML =
         'Drag tabs into one group and right-click a tab header to test <code>Close Saved</code> protection.';
-    } else if (p.viewId === 'badge-tab') {
+    } else {
       descEl.innerHTML = `This tab uses <code>badge: ${badge}</code>. Use <code>badge</code> to render live counters or status markers directly on the tab header.`;
       actionBtn.textContent = `+1 Badge (${badge})`;
       hintEl.innerHTML =
-        'Right-click any tab header to manage Pin and bulk close actions via the built-in context menu.';
-    } else {
-      descEl.innerHTML =
-        'This tab is clean (not pinned, not dirty). Saved tabs are closed when <code>closeSavedViews(groupId)</code> runs.';
-      actionBtn.textContent = 'Close Saved Tabs';
-      hintEl.innerHTML =
-        'Right-click any tab header to run <code>Close Saved</code> or <code>Close Others</code> from the built-in context menu.';
+        'Right-click any tab header to manage Pin and bulk close actions (<code>Close Saved</code> / <code>Close Others</code>) via the built-in context menu.';
     }
   };
 

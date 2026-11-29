@@ -575,8 +575,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Tab States (Pinned, Dirty ●, Badges) & Safe Bulk Close',
     },
     summary: {
-      ko: '탭 고정(pinned), 미저장 점(dirty ●), 숫자 배지(badge), 일반 저장(saved) 4가지 상태를 2×2 분할로 한눈에 비교합니다.\n직접 해보기: 각 패널의 토글 버튼을 눌러 보거나, 탭 헤더를 우클릭해 기본 컨텍스트 메뉴로 Pin·일괄 닫기를 제어해 보세요.',
-      en: 'Compare four tab states — pinned, dirty (●), live badge, and saved — side by side in a 2×2 split layout.\nTry it: Click each panel’s toggle button, or right-click any tab header to use the built-in Pin and bulk close menu.',
+      ko: '탭 고정(pinned), 미저장 점(dirty ●), 숫자 배지(badge) 3가지 상태를 3개 패널로 한눈에 비교합니다.\n직접 해보기: 각 패널의 토글 버튼을 눌러 보거나, 탭을 한 그룹으로 합친 뒤 우클릭 기본 컨텍스트 메뉴로 Pin·일괄 닫기 보호를 확인해 보세요.',
+      en: 'Compare three tab states — pinned, dirty (●), and live badge — across three panels at a glance.\nTry it: Click each panel’s toggle button, or drag tabs into one group and right-click a tab header to test Pin and Close Saved protection.',
     },
     apiTags: ['pinned: true', 'dirty: true', 'badge', 'closeSavedViews()'],
     keywords: [
