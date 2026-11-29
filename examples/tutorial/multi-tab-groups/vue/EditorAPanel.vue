@@ -20,7 +20,7 @@ const iconNames = Object.values(RedDokiaIcons);
       </li>
       <li>Multi-tab array shorthand: <code>['editor-a', 'editor-b']</code></li>
       <li>
-        Uses a custom SVG path (<code>icon: '/favicon.svg'</code>) for the tab
+        Uses a custom SVG path (<code>icon: '../favicon.svg'</code>) for the tab
         icon
       </li>
       <li>

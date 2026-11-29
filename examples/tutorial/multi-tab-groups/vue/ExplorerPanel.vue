@@ -24,7 +24,7 @@ const props = defineProps<RedDokiaViewRenderProps>();
         <code>icon: folderTreeIcon</code> renders a built-in tab icon
       </li>
       <li>
-        <code>icon: '/favicon.svg'</code> (on <code>Editor A</code>) loads an
+        <code>icon: '../favicon.svg'</code> (on <code>Editor A</code>) loads an
         external SVG path directly
       </li>
     </ul>

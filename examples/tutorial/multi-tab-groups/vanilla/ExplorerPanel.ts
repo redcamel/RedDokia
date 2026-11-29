@@ -13,7 +13,7 @@ export default function ExplorerPanel(container: HTMLElement, ctx: RedDokiaViewR
         <li>Single-tab group shorthand: <code>['explorer']</code></li>
         <li><code>closable: false</code> hides the tab close (<code>×</code>) button</li>
         <li><code>icon: folderTreeIcon</code> renders a built-in tab icon</li>
-        <li><code>icon: '/favicon.svg'</code> (on <code>Editor A</code>) loads an external SVG path directly</li>
+        <li><code>icon: '../favicon.svg'</code> (on <code>Editor A</code>) loads an external SVG path directly</li>
       </ul>
     </div>
   `;

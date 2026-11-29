@@ -30,7 +30,7 @@ export default function EditorAPanel(container: HTMLElement, ctx: RedDokiaViewRe
       <ul>
         <li>Props: <code>viewId: ${ctx.viewId}</code> · <code>closable: ${String(ctx.viewSchema?.closable !== false)}</code></li>
         <li>Multi-tab array shorthand: <code>['editor-a', 'editor-b']</code></li>
-        <li>Uses a custom SVG path (<code>icon: '/favicon.svg'</code>) for the tab icon</li>
+        <li>Uses a custom SVG path (<code>icon: '../favicon.svg'</code>) for the tab icon</li>
         <li>Click tab headers to switch tabs, or drag any tab header to reorder or split groups</li>
       </ul>
 

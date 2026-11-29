@@ -9,8 +9,8 @@ import ConsolePanel from './ConsolePanel';
 import ProblemsPanel from './ProblemsPanel';
 
 /**
- * [EN] Register views with built-in `RedDokiaIcons`, custom SVG paths (`'/favicon.svg'`), and `closable: false`.
- * [KO] 내장 아이콘(`RedDokiaIcons`), 외부 SVG 경로(`'/favicon.svg'`), 닫기 방지(`closable: false`) 옵션을 등록합니다.
+ * [EN] Register views with built-in `RedDokiaIcons`, custom SVG paths (`'../favicon.svg'`), and `closable: false`.
+ * [KO] 내장 아이콘(`RedDokiaIcons`), 외부 SVG 경로(`'../favicon.svg'`), 닫기 방지(`closable: false`) 옵션을 등록합니다.
  */
 export const viewsSchema: RedDokiaViewSchema[] = [
   {
@@ -27,7 +27,7 @@ export const viewsSchema: RedDokiaViewSchema[] = [
     title: 'Editor A',
     // [EN] External SVG/image URL can also be passed directly as `icon`
     // [KO] 외부 SVG/이미지 경로 문자열도 `icon`에 바로 지정할 수 있습니다
-    icon: '/favicon.svg',
+    icon: '../favicon.svg',
     component: EditorAPanel,
   },
   {

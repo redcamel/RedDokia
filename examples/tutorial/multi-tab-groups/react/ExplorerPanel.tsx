@@ -23,7 +23,7 @@ export default function ExplorerPanel({ viewId, viewSchema }: RedDokiaViewRender
           <code>icon: folderTreeIcon</code> renders a built-in tab icon
         </li>
         <li>
-          <code>icon: &apos;/favicon.svg&apos;</code> (on <code>Editor A</code>)
+          <code>icon: &apos;../favicon.svg&apos;</code> (on <code>Editor A</code>)
           loads an external SVG path directly
         </li>
       </ul>

@@ -19,7 +19,7 @@ export default function EditorAPanel({ viewId, viewSchema }: RedDokiaViewRenderP
           Multi-tab array shorthand: <code>{`['editor-a', 'editor-b']`}</code>
         </li>
         <li>
-          Uses a custom SVG path (<code>icon: &apos;/favicon.svg&apos;</code>)
+          Uses a custom SVG path (<code>icon: &apos;../favicon.svg&apos;</code>)
           for the tab icon
         </li>
         <li>
