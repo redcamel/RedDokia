@@ -187,7 +187,7 @@
 
 .rd-doc-hub-badge {
   font-family: var(--vp-font-family-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--vp-c-brand-1);
@@ -204,4 +204,107 @@
   font-size: 13.5px;
   line-height: 1.55;
   color: var(--vp-c-text-2);
+}
+
+/* Documentation Custom Footer */
+.rd-docs-footer {
+  margin-top: 44px;
+  padding-top: 22px;
+  border-top: 1px solid var(--vp-c-divider);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 13px;
+  color: var(--vp-c-text-2);
+}
+
+.rd-docs-footer__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+
+.rd-docs-footer__brand {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.rd-docs-footer__name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--vp-c-text-1);
+}
+
+.rd-docs-footer__badge {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-family: var(--vp-font-family-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-soft);
+}
+
+.rd-docs-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.rd-docs-footer__links a {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--vp-c-text-2);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.rd-docs-footer__links a:hover {
+  color: var(--vp-c-brand-1);
+}
+
+.rd-docs-footer__bottom {
+  padding-top: 12px;
+  border-top: 1px solid var(--vp-c-divider);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--vp-c-text-2);
+}
+
+.rd-docs-footer__socials {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.rd-docs-footer__social-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--vp-c-text-2);
+  transition: color 0.15s ease;
+}
+
+.rd-docs-footer__social-btn:hover {
+  color: var(--vp-c-text-1);
+}
+
+.rd-docs-footer__author {
+  color: var(--vp-c-text-1);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.rd-docs-footer__author:hover {
+  color: var(--vp-c-brand-1);
 }

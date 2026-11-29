@@ -28,6 +28,7 @@ import {
 } from 'reddokia/react';
 import { RedDokiaLogo, RedDokiaMark } from '../common/RedDokiaLogo';
 import pkg from '../../package.json';
+import { LandingFooter } from './LandingFooter';
 import {
   GitHubBrandIcon,
   QUICKSTART_FILES,
@@ -1743,43 +1744,7 @@ export function LandingApp() {
         </section>
       </main>
 
-      <footer className="ld-footer">
-        <div className="ld-container ld-footer-inner">
-          <div className="ld-footer-brand">
-            <a href={baseUrl} className="ld-brand" aria-label="RedDokia">
-              <RedDokiaMark size={20} />
-              <RedDokiaLogo height={20} />
-            </a>
-            <span className="ld-footer-sep" aria-hidden="true">·</span>
-            <span>
-              © 2026-present{' '}
-              <a
-                href="https://github.com/redcamel"
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{ color: 'inherit', textDecoration: 'underline', textUnderlineOffset: 3 }}
-              >
-                RedCamel
-              </a>
-            </span>
-          </div>
-          <div className="ld-footer-links">
-            <a href={examplesUrl}>Examples</a>
-            <a href={docsUrl}>Documentation</a>
-            <a href={apiDocsUrl}>API Reference</a>
-            <a
-              href="https://github.com/redcamel/RedDokia"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ld-footer-github"
-              aria-label="GitHub Repository"
-              title="GitHub"
-            >
-              <GitHubBrandIcon size={16} />
-            </a>
-          </div>
-        </div>
-      </footer>
+      <LandingFooter lang={lang} variant="desktop" />
     </div>
   );
 }

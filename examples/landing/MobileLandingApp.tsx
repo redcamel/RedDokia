@@ -11,6 +11,7 @@ import {
   SunMoon
 } from 'lucide-react';
 import { RedDokiaLogo, RedDokiaMark } from '../common/RedDokiaLogo';
+import { LandingFooter } from './LandingFooter';
 import {
   GitHubBrandIcon,
   QUICKSTART_FILES,
@@ -747,37 +748,7 @@ export function MobileLandingApp() {
         </section>
       </main>
 
-      <footer className="ldm-footer">
-        <div className="ldm-container ldm-footer-inner">
-          <div className="ldm-footer-brand">
-            <a href={baseUrl} className="ldm-brand" aria-label="RedDokia">
-              <RedDokiaMark size={18} />
-              <RedDokiaLogo height={18} />
-            </a>
-            <span className="ldm-sep" aria-hidden="true">·</span>
-            <span>
-              © 2026-present{' '}
-              <a
-                href="https://github.com/redcamel"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="ldm-footer-author"
-              >
-                RedCamel
-              </a>
-            </span>
-          </div>
-          <a
-            href="https://github.com/redcamel/RedDokia"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="ldm-footer-github"
-            aria-label="GitHub Repository"
-          >
-            <GitHubBrandIcon size={16} />
-          </a>
-        </div>
-      </footer>
+      <LandingFooter lang={lang} variant="mobile" />
     </div>
   );
 }
