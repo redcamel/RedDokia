@@ -1,7 +1,6 @@
 # <img alt="" src="./public/favicon.svg" height="36" align="top">&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="./public/logo-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./public/logo-light.svg"><img alt="RedDokia" src="./public/logo-dark.svg" height="36" align="top"></picture>
 
 [![npm version](https://img.shields.io/npm/v/reddokia?color=F97316&label=npm)](https://www.npmjs.com/package/reddokia)
-[![npm downloads](https://img.shields.io/npm/dm/reddokia?color=3B82F6&label=downloads)](https://www.npmjs.com/package/reddokia)
 [![license](https://img.shields.io/badge/license-MIT-10B981)](./LICENSE)
 
 **The Docking Engine for Modern Web Apps.**
