@@ -1,1 +1,0 @@
-import{i as e,n as t,r as n,t as r}from"./BottomRightPanel-BiLIZS0V.js";var i=[{id:`top-left`,title:`Top-Left (col)`,component:e},{id:`bottom-left`,title:`Bottom-Left (col)`,component:n},{id:`top-right`,title:`Left-Right A (row)`,component:t},{id:`bottom-right`,title:`Left-Right B (row)`,component:r}];export{i as viewsSchema};

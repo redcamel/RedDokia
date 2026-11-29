@@ -1,1 +1,0 @@
-import{l as e}from"./examples-BDUCQebj.js";import{n as t,t as n}from"./LocaleStudioPanel-B9U1jfkY.js";var r=[{id:`locale-studio`,title:`Locale & i18n`,icon:e.Sliders,closable:!1,component:n},{id:`context-test`,title:`Right-Click Me`,icon:e.FileText,component:t}];export{r as viewsSchema};

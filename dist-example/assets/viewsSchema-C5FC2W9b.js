@@ -1,1 +1,0 @@
-import{l as e}from"./examples-BDUCQebj.js";import{n as t,r as n,t as r}from"./PopControlPanel-DnZ2vwZ-.js";var i=[{id:`control`,title:`Pop Control`,icon:e.ExternalLink,closable:!1,component:r},{id:`monitor-a`,title:`Monitor A`,icon:e.Monitor,badge:`SYNC`,component:n},{id:`monitor-b`,title:`Monitor B`,icon:e.AppWindow,component:t}];export{i as viewsSchema};

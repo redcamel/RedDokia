@@ -1,1 +1,0 @@
-import{l as e}from"./examples-BDUCQebj.js";import{t}from"./WorkspacePanel-CrWq3qxF.js";var n=[{id:`editor-main`,title:`Editor.tsx`,icon:e.FileCode,component:t},{id:`preview-stage`,title:`Preview`,icon:e.Sparkles,component:t},{id:`inspector-panel`,title:`Inspector`,icon:e.Sliders,component:t}];export{n as viewsSchema};

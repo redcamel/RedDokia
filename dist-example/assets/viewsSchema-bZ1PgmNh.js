@@ -1,1 +1,0 @@
-import{l as e}from"./examples-BDUCQebj.js";import{n as t,t as n}from"./LockedPreviewPanel-CaeEifk_.js";var r=[{id:`editable-doc`,title:`Editable Document`,icon:e.FileCode,component:t},{id:`locked-preview`,title:`Locked Preview`,icon:e.Lock,component:n}];export{r as viewsSchema};

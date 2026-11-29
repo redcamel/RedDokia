@@ -1,1 +1,0 @@
-import{n as e,r as t,t as n}from"./SnapInspectorPanel-CUFyJq8F.js";var r=[{id:`fixed-nav`,title:`Fixed Group`,component:t},{id:`elastic-stage`,title:`Elastic Group`,component:e},{id:`snap-inspector`,title:`Snap Group`,component:n}];export{r as viewsSchema};
