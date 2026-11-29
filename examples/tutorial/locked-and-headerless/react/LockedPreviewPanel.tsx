@@ -1,36 +1,50 @@
 import type { RedDokiaViewRenderProps } from 'reddokia/react';
 
 /**
- * [EN] Tracks live `showHeader` and `locked` flags of its host group via `geometry.groupRects[groupId]?.node`.
- * [KO] `geometry.groupRects[groupId]?.node`로 현재 그룹의 `showHeader` 및 `locked` 상태를 실시간 추적합니다.
+ * [EN] Tracks and toggles live `showHeader` and `locked` flags of its host group via `geometry` and `controller`.
+ * [KO] `geometry`와 `controller`를 통해 현재 그룹의 `showHeader`·`locked` 상태를 실시간 표시하고 토글합니다.
  */
 export default function LockedPreviewPanel({
   groupId,
   geometry,
+  controller,
 }: RedDokiaViewRenderProps) {
-  // [EN] Read live group flags directly from the solved geometry node
-  // [KO] 현재 그룹 노드에서 `showHeader`와 `locked` 상태를 실시간으로 읽습니다
-  const groupNode = groupId ? geometry.groupRects[groupId]?.node : undefined;
+  const targetGroupId = groupId ?? 'kiosk-preview';
+  const groupNode = geometry.groupRects[targetGroupId]?.node;
   const showHeader = groupNode?.showHeader !== false;
   const locked = Boolean(groupNode?.locked);
 
   return (
-    <div style={{ padding: 20 }}>
-      <h3>Locked &amp; Headerless Preview</h3>
-      <ul>
-        <li>
-          Live state: <code>showHeader: {String(showHeader)}</code> ·{' '}
-          <code>locked: {String(locked)}</code>
-        </li>
-        <li>
-          <code>showHeader: false</code> — Hides the tab bar for chromeless
-          kiosk or live preview areas.
-        </li>
-        <li>
-          <code>locked: true</code> — Blocks incoming tab drops, tab drags, and
-          accidental closes.
-        </li>
-      </ul>
+    <div style={{ padding: 18, lineHeight: 1.65 }}>
+      <h3 style={{ margin: '0 0 8px' }}>Locked &amp; Headerless Preview</h3>
+      <p style={{ margin: '0 0 12px', opacity: 0.85 }}>
+        This group starts with <code>showHeader: false</code> and{' '}
+        <code>locked: true</code> (live:{' '}
+        <code>showHeader: {String(showHeader)}</code> ·{' '}
+        <code>locked: {String(locked)}</code>). It hides the tab bar and blocks
+        incoming drops or accidental closes.
+      </p>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
+        <button
+          type="button"
+          onClick={() =>
+            controller.setGroupOptions(targetGroupId, {
+              showHeader: !showHeader,
+            })
+          }
+        >
+          {showHeader ? 'Hide Header' : 'Show Header'}
+        </button>
+        <button
+          type="button"
+          onClick={() => controller.toggleLockGroup(targetGroupId)}
+        >
+          {locked ? 'Unlock Group' : 'Lock Group'}
+        </button>
+      </div>
+      <p style={{ margin: 0, fontSize: 14, opacity: 0.65 }}>
+        Unlock the group, then drag the left tab here to see drops re-enabled.
+      </p>
     </div>
   );
 }

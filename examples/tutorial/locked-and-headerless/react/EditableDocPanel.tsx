@@ -1,39 +1,19 @@
 /**
- * [EN] Uses `locked: true` to block drops/closes and `showHeader: false` for chromeless canvas/preview panels.
- * [KO] `locked: true`로 탭 이동·닫기를 잠그고, `showHeader: false`로 탭 바 없는 순수 뷰포트를 구성합니다.
+ * [EN] Normal editable group used to test dragging a tab onto the locked preview group on the right.
+ * [KO] 우측 잠금 프리뷰 그룹으로 탭 드래그·드롭 차단을 테스트하기 위한 일반 편집 그룹입니다.
  */
-import { useState } from 'react';
-import type { RedDokiaViewRenderProps } from 'reddokia';
-
-export default function EditableDocPanel({
-  controller,
-}: RedDokiaViewRenderProps) {
-  const [isHeaderVisible, setIsHeaderVisible] = useState(false);
-
-  const toggleHeader = () => {
-    const shouldShowHeader = !isHeaderVisible;
-    setIsHeaderVisible(shouldShowHeader);
-    controller.setGroupOptions('kiosk-preview', { showHeader: shouldShowHeader });
-  };
-
+export default function EditableDocPanel() {
   return (
-    <div style={{ padding: 20 }}>
-      <h3>Editable Group</h3>
-      <p>
-        Try dragging this tab over the right preview panel — drops are blocked
+    <div style={{ padding: 18, lineHeight: 1.65 }}>
+      <h3 style={{ margin: '0 0 8px' }}>Editable Group</h3>
+      <p style={{ margin: '0 0 10px', opacity: 0.85 }}>
+        This is a standard dockable group with its tab bar visible and drops
+        enabled.
+      </p>
+      <p style={{ margin: 0, fontSize: 14, opacity: 0.65 }}>
+        Try dragging this tab onto the right preview panel — drops are blocked
         while <code>locked: true</code> is active.
       </p>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <button type="button" onClick={toggleHeader}>
-          Toggle Right Header ({isHeaderVisible ? 'SHOWN' : 'HIDDEN'})
-        </button>
-        <button
-          type="button"
-          onClick={() => controller.toggleLockGroup('kiosk-preview')}
-        >
-          Toggle Right Lock
-        </button>
-      </div>
     </div>
   );
 }

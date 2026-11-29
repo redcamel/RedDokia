@@ -1,51 +1,21 @@
 /**
- * [EN] Uses `locked: true` to block drops/closes and `showHeader: false` for chromeless canvas/preview panels.
- * [KO] `locked: true`로 탭 이동·닫기를 잠그고, `showHeader: false`로 탭 바 없는 순수 뷰포트를 구성합니다.
+ * [EN] Normal editable group used to test dragging a tab onto the locked preview group on the right.
+ * [KO] 우측 잠금 프리뷰 그룹으로 탭 드래그·드롭 차단을 테스트하기 위한 일반 편집 그룹입니다.
  */
-import type {
-  RedDokiaViewMountHandler,
-  RedDokiaViewRenderProps,
-} from 'reddokia';
+import type { RedDokiaViewMountHandler } from 'reddokia';
 
-const EditableDocPanel: RedDokiaViewMountHandler = (
-  container,
-  initialProps
-) => {
-  let currentProps = initialProps;
-  let isHeaderVisible = false;
-
+const EditableDocPanel: RedDokiaViewMountHandler = (container) => {
   container.innerHTML = `
-    <div style="padding: 20px">
-      <h3>Editable Group</h3>
-      <p>Try dragging this tab over the right preview panel — drops are blocked while <code>locked: true</code> is active.</p>
-      <div style="display: flex; gap: 8px; flex-wrap: wrap">
-        <button type="button" data-header>Toggle Right Header (HIDDEN)</button>
-        <button type="button" data-lock>Toggle Right Lock</button>
-      </div>
+    <div style="padding: 18px; line-height: 1.65">
+      <h3 style="margin: 0 0 8px">Editable Group</h3>
+      <p style="margin: 0 0 10px; opacity: 0.85">
+        This is a standard dockable group with its tab bar visible and drops enabled.
+      </p>
+      <p style="margin: 0; font-size: 14px; opacity: 0.65">
+        Try dragging this tab onto the right preview panel — drops are blocked while <code>locked: true</code> is active.
+      </p>
     </div>
   `;
-
-  const headerBtn = container.querySelector<HTMLButtonElement>('[data-header]')!;
-  const lockBtn = container.querySelector<HTMLButtonElement>('[data-lock]')!;
-
-  headerBtn.addEventListener('click', () => {
-    const shouldShowHeader = !isHeaderVisible;
-    isHeaderVisible = shouldShowHeader;
-    headerBtn.textContent = `Toggle Right Header (${shouldShowHeader ? 'SHOWN' : 'HIDDEN'})`;
-    currentProps.controller.setGroupOptions('kiosk-preview', {
-      showHeader: shouldShowHeader,
-    });
-  });
-
-  lockBtn.addEventListener('click', () => {
-    currentProps.controller.toggleLockGroup('kiosk-preview');
-  });
-
-  return {
-    update(props: RedDokiaViewRenderProps) {
-      currentProps = props;
-    },
-  };
 };
 
 export default EditableDocPanel;
