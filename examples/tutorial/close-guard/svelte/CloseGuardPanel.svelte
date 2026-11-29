@@ -1,43 +1,28 @@
-<!--
-  [EN] Guards tab closing with `onBeforeCloseView`: return `false` or `Promise<boolean>` to intercept dirty tabs.
-  [KO] `onBeforeCloseView` 가드로 미저장(`dirty`) 탭 닫기를 가로채고 사용자 확인 후 닫기를 허용/취소합니다.
--->
 <script lang="ts">
+  /**
+   * [EN] Minimal panel comparing global `onBeforeCloseView` against per-view `viewSchema.onBeforeClose`.
+   * [KO] 전역 `onBeforeCloseView`와 개별 뷰 `viewSchema.onBeforeClose` 동작을 비교하는 패널입니다.
+   */
   import type { RedDokiaViewRenderProps } from 'reddokia';
 
-  let { viewId, viewSchema, controller }: RedDokiaViewRenderProps = $props();
-  const isDirty = $derived(Boolean(viewSchema?.dirty));
+  let { viewId, viewSchema }: RedDokiaViewRenderProps = $props();
+  const hasViewGuard = $derived(typeof viewSchema?.onBeforeClose === 'function');
 </script>
 
 <div style="padding: 20px">
   <h3>{viewSchema?.title ?? viewId}</h3>
   <ul>
+    {#if hasViewGuard}
+      <li>
+        Protected by <code>viewSchema.onBeforeClose</code> (overrides global guard)
+      </li>
+    {:else}
+      <li>
+        Protected by global <code>onBeforeCloseView</code> (async <code>Promise&lt;boolean&gt;</code> modal)
+      </li>
+    {/if}
     <li>
-      <code>dirty: {String(isDirty)}</code> —
-      {isDirty ? 'Protected by async close modal' : 'Closes immediately'}
-    </li>
-    <li>
-      <code>onBeforeCloseView</code> returns a <code>Promise&lt;boolean&gt;</code> before closing the tab
+      Click the tab close button (<code>×</code>) above to test this guard.
     </li>
   </ul>
-  <div style="display: flex; gap: 8px; flex-wrap: wrap">
-    <button
-      type="button"
-      onclick={() => controller.updateView(viewId, { dirty: !isDirty })}
-    >
-      Toggle Dirty ({isDirty ? 'Mark Saved' : 'Mark Unsaved'})
-    </button>
-    <button
-      type="button"
-      onclick={() => controller.closeView(viewId)}
-    >
-      Attempt Close Tab
-    </button>
-    <button
-      type="button"
-      onclick={() => controller.resetLayout()}
-    >
-      Reopen All
-    </button>
-  </div>
 </div>

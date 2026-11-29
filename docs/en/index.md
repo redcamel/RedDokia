@@ -56,7 +56,7 @@
 - <a href="../../examples/#group-header-actions" target="_self">STEP 10 · Group Header Actions</a>
 - <a href="../../examples/#tab-context-menus" target="_self">STEP 11 · Tab Context Menus</a>
 - <a href="../../examples/#tab-states-and-bulk-close" target="_self">STEP 12 · Tab States &amp; Bulk Close</a>
-- <a href="../../examples/#close-guard" target="_self">STEP 13 · Async Close Guard</a>
+- <a href="../../examples/#close-guard" target="_self">STEP 13 · Tab Close Guard</a>
 
 ### Track 4 · Themes, i18n & Persistence (`STEP 14–16`)
 

@@ -4,39 +4,33 @@ import type {
 } from 'reddokia';
 
 /**
- * [EN] Pure DOM panel showing which context menu pattern this tab uses and the last right-click action executed.
- * [KO] 이 탭에 적용된 컨텍스트 메뉴 패턴(전역/개별, append/replace)과 최근 우클릭 실행 결과를 표시하는 순수 DOM 패널입니다.
+ * [EN] Minimal DOM panel comparing global `tabContextMenu` (append) against per-view `viewSchema.tabContextMenu` (`mode: 'replace'`).
+ * [KO] 전역 `tabContextMenu`(append)와 개별 뷰 `viewSchema.tabContextMenu`(`mode: 'replace'`) 동작을 비교하는 순수 DOM 패널입니다.
  */
 const ContextMenuTabPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   container.innerHTML = `
     <div style="padding: 20px">
       <h3 data-title></h3>
-      <p>
-        Right-click each tab header above to compare
-        <strong>global</strong> vs <strong>per-view</strong> context menus.
-      </p>
       <ul>
-        <li><strong>Tab ID:</strong> <code data-view-id></code></li>
-        <li><strong>Menu Pattern:</strong> <code data-pattern></code></li>
-        <li><strong>Last Context Menu Action:</strong> <code data-last-action></code></li>
+        <li data-desc></li>
+        <li>Right-click the tab header above to test this menu.</li>
+        <li><strong>Last action:</strong> <code data-last-action></code></li>
       </ul>
     </div>
   `;
 
   const titleEl = container.querySelector('[data-title]')!;
-  const viewIdEl = container.querySelector('[data-view-id]')!;
-  const patternEl = container.querySelector('[data-pattern]')!;
+  const descEl = container.querySelector('[data-desc]')!;
   const lastActionEl = container.querySelector('[data-last-action]')!;
 
   const syncDOM = (props: RedDokiaViewRenderProps) => {
+    const hasViewMenu = Boolean(props.viewSchema?.tabContextMenu);
     titleEl.textContent = props.viewSchema?.title ?? props.viewId;
-    viewIdEl.textContent = props.viewId;
-    patternEl.textContent =
-      (props.viewSchema?.params?.menuPattern as string) ||
-      'Global tabContextMenu';
+    descEl.innerHTML = hasViewMenu
+      ? "Uses <code>viewSchema.tabContextMenu</code> (<code>mode: 'replace'</code>) — replaces built-in items with custom items only."
+      : 'Uses global <code>tabContextMenu</code> (<code>append</code>) — adds custom items below the built-in menu.';
     lastActionEl.textContent =
-      (props.viewSchema?.params?.lastAction as string) ||
-      'Right-click a tab header above to run a custom action';
+      (props.viewSchema?.params?.lastAction as string) || 'None yet';
   };
 
   syncDOM(initialProps);

@@ -136,6 +136,32 @@ describe('Zero-Hurdle Framework DX Enhancements (SPEC 135)', () => {
     expect(store.getAllGroups()[0].views).toContain('doc-2');
   });
 
+  it('prefers per-view onBeforeClose over global onBeforeCloseView', async () => {
+    const globalGuard = vi.fn(() => false);
+    const viewGuard = vi.fn(async () => true);
+
+    const store = new RedDokiaStore({
+      views: [
+        { id: 'global-doc', closable: true },
+        { id: 'view-doc', closable: true, onBeforeClose: viewGuard },
+      ],
+      onBeforeCloseView: globalGuard,
+    });
+
+    store.controller.closeView('global-doc');
+    expect(globalGuard).toHaveBeenCalledTimes(1);
+    expect(store.getAllGroups()[0].views).toContain('global-doc');
+
+    store.controller.closeView('view-doc');
+    expect(viewGuard).toHaveBeenCalledWith(
+      'view-doc',
+      expect.objectContaining({ id: 'view-doc' })
+    );
+    expect(globalGuard).toHaveBeenCalledTimes(1);
+    await Promise.resolve();
+    expect(store.getAllGroups()[0].views).not.toContain('view-doc');
+  });
+
   it('emits a helpful console.warn when host container has 0px height with positive width', () => {
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
 

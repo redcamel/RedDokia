@@ -1,13 +1,13 @@
 import type { RedDokiaLayoutSchema } from 'reddokia';
 
 /**
- * [EN] Two side-by-side panels so you can compare the async close guard on 'unsaved-doc' (left, dirty ●) against immediate closing on 'clean-doc' (right).
- * [KO] 좌측 미저장 탭('unsaved-doc' ●, 닫기 확인 모달)과 우측 일반 탭('clean-doc', 즉시 닫힘)을 좌·우 2패널로 나란히 비교합니다.
+ * [EN] Two side-by-side panels comparing the global `onBeforeCloseView` guard (left) against a per-view `onBeforeClose` override (right).
+ * [KO] 좌측 글로벌 `onBeforeCloseView` 가드와 우측 뷰 스키마 개별 `onBeforeClose` 오버라이드를 나란히 비교합니다.
  */
 export const layoutSchema: RedDokiaLayoutSchema = {
-  // [EN] 'unsaved-doc' triggers the async close guard; 'clean-doc' closes immediately
-  // [KO] 'unsaved-doc'은 닫을 때 비동기 확인 모달을 띄우며, 'clean-doc'은 즉시 닫힘
+  // [EN] Left tab uses the global guard; right tab overrides it via `viewsSchema`
+  // [KO] 좌측 탭은 글로벌 가드를 사용하고, 우측 탭은 `viewsSchema` 개별 가드로 오버라이드합니다
   contents: {
-    children: [['unsaved-doc'], ['clean-doc']],
+    children: [['global-guard'], ['view-guard']],
   },
 };

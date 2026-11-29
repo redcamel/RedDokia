@@ -8,31 +8,25 @@
   let { viewId, viewSchema }: RedDokiaViewRenderProps = $props();
 
   const title = $derived(viewSchema?.title ?? viewId);
-  const menuPattern = $derived(
-    (viewSchema?.params?.menuPattern as string) ||
-      'Global tabContextMenu'
-  );
+  const hasViewMenu = $derived(Boolean(viewSchema?.tabContextMenu));
   const lastAction = $derived(
-    (viewSchema?.params?.lastAction as string) ||
-      'Right-click a tab header above to run a custom action'
+    (viewSchema?.params?.lastAction as string) || 'None yet'
   );
 </script>
 
 <div style="padding: 20px">
   <h3>{title}</h3>
-  <p>
-    Right-click each tab header above to compare
-    <strong>global</strong> vs <strong>per-view</strong> context menus.
-  </p>
   <ul>
     <li>
-      <strong>Tab ID:</strong> <code>{viewId}</code>
+      {#if hasViewMenu}
+        Uses <code>viewSchema.tabContextMenu</code> (<code>mode: 'replace'</code>) — replaces built-in items with custom items only.
+      {:else}
+        Uses global <code>tabContextMenu</code> (<code>append</code>) — adds custom items below the built-in menu.
+      {/if}
     </li>
+    <li>Right-click the tab header above to test this menu.</li>
     <li>
-      <strong>Menu Pattern:</strong> <code>{menuPattern}</code>
-    </li>
-    <li>
-      <strong>Last Context Menu Action:</strong> <code>{lastAction}</code>
+      <strong>Last action:</strong> <code>{lastAction}</code>
     </li>
   </ul>
 </div>

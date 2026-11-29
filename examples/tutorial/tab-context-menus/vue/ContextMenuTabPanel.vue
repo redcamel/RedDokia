@@ -9,34 +9,25 @@ import type { RedDokiaViewRenderProps } from 'reddokia';
 const props = defineProps<RedDokiaViewRenderProps>();
 
 const title = computed(() => props.viewSchema?.title ?? props.viewId);
-const menuPattern = computed(
-  () =>
-    (props.viewSchema?.params?.menuPattern as string) ||
-    'Global tabContextMenu'
-);
+const hasViewMenu = computed(() => Boolean(props.viewSchema?.tabContextMenu));
 const lastAction = computed(
-  () =>
-    (props.viewSchema?.params?.lastAction as string) ||
-    'Right-click a tab header above to run a custom action'
+  () => (props.viewSchema?.params?.lastAction as string) || 'None yet'
 );
 </script>
 
 <template>
   <div style="padding: 20px">
     <h3>{{ title }}</h3>
-    <p>
-      Right-click each tab header above to compare
-      <strong>global</strong> vs <strong>per-view</strong> context menus.
-    </p>
     <ul>
-      <li>
-        <strong>Tab ID:</strong> <code>{{ viewId }}</code>
+      <li v-if="hasViewMenu">
+        Uses <code>viewSchema.tabContextMenu</code> (<code>mode: 'replace'</code>) — replaces built-in items with custom items only.
       </li>
-      <li>
-        <strong>Menu Pattern:</strong> <code>{{ menuPattern }}</code>
+      <li v-else>
+        Uses global <code>tabContextMenu</code> (<code>append</code>) — adds custom items below the built-in menu.
       </li>
+      <li>Right-click the tab header above to test this menu.</li>
       <li>
-        <strong>Last Context Menu Action:</strong> <code>{{ lastAction }}</code>
+        <strong>Last action:</strong> <code>{{ lastAction }}</code>
       </li>
     </ul>
   </div>

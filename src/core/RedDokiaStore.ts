@@ -1240,7 +1240,8 @@ export class RedDokiaStore {
       });
     };
 
-    const beforeCloseGuard = this.options.onBeforeCloseView;
+    const beforeCloseGuard =
+      spec?.onBeforeClose ?? this.options.onBeforeCloseView;
     if (!beforeCloseGuard) {
       executeClose();
       return;

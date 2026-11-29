@@ -1400,6 +1400,16 @@ export interface RedDokiaViewSchema<TParams = Record<string, any>> {
   closable?: boolean;
 
   /**
+   * Optional per-view close guard executed before closing this tab.
+   * When defined, takes precedence over the global `onBeforeCloseView` callback; return `false` or a `Promise<false>` to abort closing.
+   * @ko 이 탭을 닫기 직전에 실행되는 뷰 개별 닫기 가드입니다. 정의된 경우 글로벌 `onBeforeCloseView`보다 우선 실행되며, `false` 또는 `Promise<false>`를 반환하면 닫기가 취소됩니다.
+   */
+  onBeforeClose?: (
+    viewId: string,
+    viewSchema?: RedDokiaViewSchema
+  ) => boolean | Promise<boolean>;
+
+  /**
    * Marks the view as having unsaved changes (displays a dirty indicator dot on the tab).
    * @ko 저장되지 않은 변경사항이 있음을 나타내는 더티(dirty) 인디케이터 표시 여부.
    */

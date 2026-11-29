@@ -1,37 +1,34 @@
 import type { RedDokiaViewRenderProps } from 'reddokia';
 
 /**
- * [EN] Minimal tab body showing which context menu pattern this tab uses and the last right-click action executed.
- * [KO] 이 탭에 적용된 컨텍스트 메뉴 패턴(전역/개별, append/replace)과 최근 우클릭 실행 결과를 표시하는 패널입니다.
+ * [EN] Minimal panel comparing global `tabContextMenu` (append) against per-view `viewSchema.tabContextMenu` (`mode: 'replace'`).
+ * [KO] 전역 `tabContextMenu`(append)와 개별 뷰 `viewSchema.tabContextMenu`(`mode: 'replace'`) 동작을 비교하는 패널입니다.
  */
 export default function ContextMenuTabPanel({
   viewId,
   viewSchema,
 }: RedDokiaViewRenderProps) {
-  const title = viewSchema?.title ?? viewId;
-  const menuPattern =
-    (viewSchema?.params?.menuPattern as string) ||
-    'Global tabContextMenu';
-  const lastAction =
-    (viewSchema?.params?.lastAction as string) ||
-    'Right-click a tab header above to run a custom action';
+  const hasViewMenu = Boolean(viewSchema?.tabContextMenu);
+  const lastAction = (viewSchema?.params?.lastAction as string) || 'None yet';
 
   return (
     <div style={{ padding: 20 }}>
-      <h3>{title}</h3>
-      <p>
-        Right-click each tab header above to compare{' '}
-        <strong>global</strong> vs <strong>per-view</strong> context menus.
-      </p>
+      <h3>{viewSchema?.title ?? viewId}</h3>
       <ul>
         <li>
-          <strong>Tab ID:</strong> <code>{viewId}</code>
+          {hasViewMenu ? (
+            <>
+              Uses <code>viewSchema.tabContextMenu</code> (<code>mode: &apos;replace&apos;</code>) — replaces built-in items with custom items only.
+            </>
+          ) : (
+            <>
+              Uses global <code>tabContextMenu</code> (<code>append</code>) — adds custom items below the built-in menu.
+            </>
+          )}
         </li>
+        <li>Right-click the tab header above to test this menu.</li>
         <li>
-          <strong>Menu Pattern:</strong> <code>{menuPattern}</code>
-        </li>
-        <li>
-          <strong>Last Context Menu Action:</strong> <code>{lastAction}</code>
+          <strong>Last action:</strong> <code>{lastAction}</code>
         </li>
       </ul>
     </div>

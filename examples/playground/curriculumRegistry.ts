@@ -547,8 +547,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     shortTitle: 'Tab Right-Click Context Menus',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '탭 우클릭 커스텀 컨텍스트 메뉴 확장',
-      en: 'Custom Tab Right-Click Context Menus',
+      ko: '탭 우클릭 컨텍스트 메뉴 — 전역 & 뷰별 오버라이드',
+      en: 'Tab Right-Click Context Menus — Global & Per-View Override',
     },
     summary: {
       ko: '전역 tabContextMenu(좌측 패널, append)와 개별 뷰 전용 viewSchema.tabContextMenu(우측 패널, replace)를 좌·우 2개 패널로 나란히 비교합니다.\n직접 해보기: 좌측 Global Menu 탭과 우측 Per-View Menu 탭을 각각 우클릭해 메뉴 차이를 바로 확인해 보세요.',
@@ -597,17 +597,17 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
     folderPath: 'examples/tutorial/close-guard',
     trackId: 'track3',
     stepBadge: 'STEP 13',
-    shortTitle: 'Async Close Guard (Promise Modal)',
+    shortTitle: 'Close Guard — Global & Per-View',
     supportedFrameworks: ['react', 'vue', 'svelte', 'vanilla'],
     title: {
-      ko: '비동기 탭 닫기 확인 모달 (Close Guard)',
-      en: 'Async Tab Close Confirmation Guard',
+      ko: '탭 닫기 가드 (Close Guard) — 전역 & 뷰별 오버라이드',
+      en: 'Tab Close Guard — Global & Per-View Override',
     },
     summary: {
-      ko: 'onBeforeCloseView에서 Promise<boolean>을 반환해, 저장되지 않은 탭을 닫기 직전에 커스텀 확인 모달로 가로챌 수 있습니다.\n직접 해보기: 좌측 미저장(●) 탭과 우측 일반 탭의 닫기 버튼(×)을 각각 눌러 모달 차단 여부를 비교해 보세요.',
-      en: 'Return a Promise<boolean> from onBeforeCloseView to intercept unsaved tab closes with a custom confirmation modal.\nTry it: Click close (×) on the left dirty (●) tab vs. the right clean tab to compare.',
+      ko: '전역 onBeforeCloseView(좌측 패널, 비동기 모달)와 개별 뷰 전용 viewSchema.onBeforeClose(우측 패널)를 좌·우 2개 패널로 나란히 비교합니다.\n직접 해보기: 좌측 Global Guard 탭(●)과 우측 View Guard 탭의 닫기 버튼(×)을 각각 눌러 전역 모달 vs 뷰별 가드 동작을 비교해 보세요.',
+      en: 'Compare global onBeforeCloseView (left panel, async modal) against per-view viewSchema.onBeforeClose (right panel) side by side.\nTry it: Click close (×) on the left Global Guard tab (●) and the right View Guard tab to compare both guards.',
     },
-    apiTags: ['onBeforeCloseView', 'Promise<boolean>'],
+    apiTags: ['onBeforeCloseView', 'viewSchema.onBeforeClose', 'Promise<boolean>'],
     keywords: [
       'close',
       'guard',

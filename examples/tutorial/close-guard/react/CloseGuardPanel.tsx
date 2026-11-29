@@ -1,48 +1,34 @@
 import type { RedDokiaViewRenderProps } from 'reddokia';
 
 /**
- * [EN] Panel demonstrating async tab close interception (`onBeforeCloseView`) when `dirty: true`.
- * [KO] `dirty: true` 상태일 때 비동기 탭 닫기 가드(`onBeforeCloseView`) 동작을 시연하는 패널입니다.
+ * [EN] Minimal panel comparing global `onBeforeCloseView` against per-view `viewSchema.onBeforeClose`.
+ * [KO] 전역 `onBeforeCloseView`와 개별 뷰 `viewSchema.onBeforeClose` 동작을 비교하는 패널입니다.
  */
 export default function CloseGuardPanel({
   viewId,
   viewSchema,
-  controller,
 }: RedDokiaViewRenderProps) {
-  const isDirty = Boolean(viewSchema?.dirty);
+  const hasViewGuard = typeof viewSchema?.onBeforeClose === 'function';
 
   return (
     <div style={{ padding: 20 }}>
       <h3>{viewSchema?.title ?? viewId}</h3>
       <ul>
         <li>
-          <code>dirty: {String(isDirty)}</code> —{' '}
-          {isDirty ? 'Protected by async close modal' : 'Closes immediately'}
+          {hasViewGuard ? (
+            <>
+              Protected by <code>viewSchema.onBeforeClose</code> (overrides global guard)
+            </>
+          ) : (
+            <>
+              Protected by global <code>onBeforeCloseView</code> (async <code>Promise&lt;boolean&gt;</code> modal)
+            </>
+          )}
         </li>
         <li>
-          <code>onBeforeCloseView</code> returns a <code>Promise&lt;boolean&gt;</code> before closing the tab
+          Click the tab close button (<code>×</code>) above to test this guard.
         </li>
       </ul>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <button
-          type="button"
-          onClick={() => controller.updateView(viewId, { dirty: !isDirty })}
-        >
-          Toggle Dirty ({isDirty ? 'Mark Saved' : 'Mark Unsaved'})
-        </button>
-        <button
-          type="button"
-          onClick={() => controller.closeView(viewId)}
-        >
-          Attempt Close Tab
-        </button>
-        <button
-          type="button"
-          onClick={() => controller.resetLayout()}
-        >
-          Reopen All
-        </button>
-      </div>
     </div>
   );
 }

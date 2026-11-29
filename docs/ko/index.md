@@ -56,7 +56,7 @@
 - <a href="../../examples/#group-header-actions" target="_self">STEP 10 · 그룹 헤더 액션</a>
 - <a href="../../examples/#tab-context-menus" target="_self">STEP 11 · 탭 컨텍스트 메뉴</a>
 - <a href="../../examples/#tab-states-and-bulk-close" target="_self">STEP 12 · 탭 상태 &amp; 일괄 닫기</a>
-- <a href="../../examples/#close-guard" target="_self">STEP 13 · 비동기 닫기 가드</a>
+- <a href="../../examples/#close-guard" target="_self">STEP 13 · 탭 닫기 가드</a>
 
 ### Track 4 · 테마 · 다국어 & 영속성 (`STEP 14–16`)
 

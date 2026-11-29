@@ -16,15 +16,25 @@ Update live tab metadata anytime with `controller.updateView(viewId, patch)`:
 - **`badge: '3'`**: Displays a live counter/status pill
 - **4 Bulk Close Actions**: `closeOtherViews()`, `closeViewsToRight()`, `closeSavedViews()`, `closeAllViews()`
 
-## 2. Async Close Guard (`onBeforeCloseView`)
+## 2. Async Close Guard (`onBeforeCloseView` & `viewSchema.onBeforeClose`)
 
-Return a Promise boolean to confirm or cancel closing unsaved (`dirty: true`) tabs:
+Intercept tab closure globally with `onBeforeCloseView`, or override it per view with `viewSchema.onBeforeClose` (return `false` or `Promise<false>` to cancel):
 
 ```ts
+// Global default guard
 onBeforeCloseView: async (viewId, viewSchema) => {
   if (!viewSchema?.dirty) return true;
   return await openConfirmModal(`Discard unsaved changes in "${viewSchema.title}"?`);
-}
+};
+
+// Per-view override (takes precedence over global onBeforeCloseView)
+const views = [
+  {
+    id: 'view-guard',
+    onBeforeClose: (_id, view) => window.confirm(`Close "${view?.title}"?`),
+    component: EditorPanel,
+  },
+];
 ```
 
 ## 3. External DOM → Grid 5-Zone Drag (`controller.startExternalDrag`)

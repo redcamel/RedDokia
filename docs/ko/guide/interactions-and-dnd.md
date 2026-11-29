@@ -16,15 +16,25 @@
 - **`badge: '3'`**: 실시간 카운터/상태 배지 표시
 - **일괄 닫기 4종**: `closeOtherViews()`, `closeViewsToRight()`, `closeSavedViews()`, `closeAllViews()`
 
-## 2. 비동기 탭 닫기 보호 (`onBeforeCloseView`)
+## 2. 비동기 탭 닫기 보호 (`onBeforeCloseView` · `viewSchema.onBeforeClose`)
 
-미저장(`dirty: true`) 탭을 닫을 때 Promise로 닫기를 승인하거나 취소합니다.
+글로벌 `onBeforeCloseView`로 전체 탭 닫기를 보호하거나, 특정 뷰 스키마에 `onBeforeClose`를 선언해 개별 가드로 오버라이드할 수 있습니다 (`false` 또는 `Promise<false>` 반환 시 취소).
 
 ```ts
+// 글로벌 기본 가드
 onBeforeCloseView: async (viewId, viewSchema) => {
   if (!viewSchema?.dirty) return true;
   return await openConfirmModal(`"${viewSchema.title}"의 변경 사항을 버릴까요?`);
-}
+};
+
+// 특정 뷰 스키마 개별 오버라이드 (글로벌 가드보다 우선 실행)
+const views = [
+  {
+    id: 'view-guard',
+    onBeforeClose: (_id, view) => window.confirm(`"${view?.title}" 탭을 닫을까요?`),
+    component: EditorPanel,
+  },
+];
 ```
 
 ## 3. 외부 DOM → 그리드 5방향 드래그 (`controller.startExternalDrag`)

@@ -15,10 +15,8 @@ export const viewsSchema: RedDokiaViewSchema[] = [
     title: 'Global Menu',
     icon: activityIcon,
     params: {
-      menuPattern: 'Global tabContextMenu (append)',
       baseTitle: 'Global Menu',
       baseIcon: activityIcon,
-      lastAction: 'Right-click this tab to see Global (append) menu',
     },
     component: ContextMenuTabPanel,
   },
@@ -79,10 +77,8 @@ export const viewsSchema: RedDokiaViewSchema[] = [
       },
     },
     params: {
-      menuPattern: "Per-View tabContextMenu ({ mode: 'replace' })",
       baseTitle: 'Per-View Menu',
       baseIcon: shieldIcon,
-      lastAction: 'Right-click this tab to see Custom-Only (replace) menu',
     },
     component: ContextMenuTabPanel,
   },
