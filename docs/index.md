@@ -1,5 +1,9 @@
 ---
 layout: home
+head:
+  - - meta
+    - name: robots
+      content: noindex, follow
 
 hero:
   name: "RedDokia Documentation"

@@ -211,7 +211,43 @@ export function App() {
     if (typeof document === 'undefined' || !currentStep) return;
     const stepTitle =
       pgLang === 'ko' ? currentStep.title.ko : currentStep.title.en;
-    document.title = `${currentStep.stepBadge} · ${stepTitle} — RedDokia`;
+    const stepDesc =
+      pgLang === 'ko' ? currentStep.summary.ko : currentStep.summary.en;
+    const fullTitle = `${currentStep.stepBadge} · ${stepTitle} — RedDokia`;
+    const hasExplicitStepInUrl =
+      typeof window !== 'undefined' &&
+      (Boolean(window.location.hash.replace(/^#/, '').trim()) ||
+        Boolean(new URLSearchParams(window.location.search).get('step')?.trim()));
+    const canonicalUrl = hasExplicitStepInUrl
+      ? `https://redcamel.github.io/RedDokia/examples/?step=${currentStep.id}`
+      : 'https://redcamel.github.io/RedDokia/examples/';
+
+    document.title = fullTitle;
+
+    const canonicalEl = document.querySelector<HTMLLinkElement>(
+      'link[rel="canonical"]'
+    );
+    if (canonicalEl) {
+      canonicalEl.href = canonicalUrl;
+    }
+
+    const setMeta = (selector: string, content: string) => {
+      const el = document.querySelector<HTMLMetaElement>(selector);
+      if (el) el.content = content;
+    };
+
+    setMeta('meta[name="description"]', stepDesc);
+    setMeta('meta[property="og:title"]', fullTitle);
+    setMeta('meta[property="og:description"]', stepDesc);
+    setMeta('meta[property="og:url"]', canonicalUrl);
+    setMeta('meta[name="twitter:title"]', fullTitle);
+    setMeta('meta[name="twitter:description"]', stepDesc);
+    if (currentStep.keywords?.length || currentStep.apiTags?.length) {
+      setMeta(
+        'meta[name="keywords"]',
+        [...currentStep.keywords, ...currentStep.apiTags, 'reddokia'].join(', ')
+      );
+    }
   }, [currentStep, pgLang]);
 
   const effectiveFramework: PlaygroundFramework =

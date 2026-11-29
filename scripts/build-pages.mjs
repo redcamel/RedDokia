@@ -64,6 +64,7 @@ function collectHtmlFiles(dir, relPrefix = '') {
       collectHtmlFiles(fullPath, relPath);
     } else if (entry.isFile() && entry.name.endsWith('.html')) {
       if (entry.name === '404.html') continue;
+      if (relPath === 'docs/index.html') continue;
       const cleanRel =
         relPath === 'index.html'
           ? ''

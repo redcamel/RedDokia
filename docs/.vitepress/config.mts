@@ -196,6 +196,57 @@ export default defineConfig({
       },
     ],
   ],
+  transformPageData(pageData) {
+    if (pageData.frontmatter?.description) return;
+    const rel = pageData.relativePath.replace(/\\/g, '/');
+    const isKo = rel.startsWith('ko/');
+    const title = pageData.title || 'RedDokia';
+    if (rel.includes('/api/')) {
+      pageData.description = isKo
+        ? `${title} — RedDokia 공식 TypeScript API 레퍼런스 (React, Vue 3, Svelte 5, Vanilla TS 도킹 워크벤치 엔진).`
+        : `${title} — RedDokia official TypeScript API reference for the zero-dependency docking workbench engine (React, Vue 3, Svelte 5 & Vanilla TS).`;
+    } else if (rel.includes('/guide/')) {
+      pageData.description = isKo
+        ? `RedDokia 가이드: ${title} — Zero-Unmount 도킹 레이아웃, 6-슬롯 EdgeBar, 플로팅 및 OS 팝아웃 구성 방법.`
+        : `RedDokia Guide: ${title} — Zero-Unmount docking layout, 6-slot EdgeBar, floating windows, and OS pop-out configuration.`;
+    }
+  },
+  transformHead({ pageData }) {
+    const rel = pageData.relativePath.replace(/\\/g, '/');
+    const cleanHtmlPath = rel
+      .replace(/(^|\/)index\.md$/, '$1')
+      .replace(/\.md$/, '.html');
+    const docsOrigin = 'https://redcamel.github.io/RedDokia/docs/';
+    const canonicalUrl = `${docsOrigin}${cleanHtmlPath}`;
+    const pageTitle = pageData.title
+      ? `${pageData.title} | RedDokia`
+      : 'RedDokia Documentation';
+    const pageDesc =
+      pageData.description ||
+      'Zero-dependency docking workbench engine for Vanilla, React, Vue 3 & Svelte 5.';
+
+    const dynamicHead: Array<[string, Record<string, string>]> = [
+      ['link', { rel: 'canonical', href: canonicalUrl }],
+      ['meta', { property: 'og:url', content: canonicalUrl }],
+      ['meta', { property: 'og:title', content: pageTitle }],
+      ['meta', { property: 'og:description', content: pageDesc }],
+      ['meta', { name: 'twitter:title', content: pageTitle }],
+      ['meta', { name: 'twitter:description', content: pageDesc }],
+    ];
+
+    if (cleanHtmlPath.startsWith('en/') || cleanHtmlPath.startsWith('ko/')) {
+      const subPath = cleanHtmlPath.replace(/^(en|ko)\//, '');
+      const enUrl = `${docsOrigin}en/${subPath}`;
+      const koUrl = `${docsOrigin}ko/${subPath}`;
+      dynamicHead.push(
+        ['link', { rel: 'alternate', hreflang: 'en', href: enUrl }],
+        ['link', { rel: 'alternate', hreflang: 'ko', href: koUrl }],
+        ['link', { rel: 'alternate', hreflang: 'x-default', href: enUrl }]
+      );
+    }
+
+    return dynamicHead;
+  },
   themeConfig: {
     siteTitle: false,
     logo: {
