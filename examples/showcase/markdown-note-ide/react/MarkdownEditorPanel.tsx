@@ -111,6 +111,7 @@ export default function MarkdownEditorPanel({
 
   return (
     <div
+      onPointerDownCapture={() => setActiveNote(noteId)}
       style={{
         width: '100%',
         height: '100%',
@@ -124,6 +125,7 @@ export default function MarkdownEditorPanel({
       <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6 }}>
         <button
           type="button"
+          aria-pressed={showPreview}
           onClick={() => setShowPreview((prev) => !prev)}
           title={showPreview ? 'Switch to Source Only' : 'Show Split Live Preview'}
         >
@@ -182,6 +184,7 @@ export default function MarkdownEditorPanel({
             width: '100%',
             height: '100%',
             minHeight: 0,
+            padding: '10px 12px',
             boxSizing: 'border-box',
             resize: 'none',
             fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',

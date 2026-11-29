@@ -10,14 +10,17 @@ export default function SpawnerPanel({
   const runtimeCount = Object.keys(layoutState.runtimeViews ?? {}).length;
 
   return (
-    <div style={{ padding: 20 }}>
-      <h3>Sidebar</h3>
-      <p>
-        Use the external toolbar above to spawn parameterized tabs, toggle this
-        sidebar, or reset the layout.
+    <div style={{ padding: 18, lineHeight: 1.65 }}>
+      <h3 style={{ margin: '0 0 8px' }}>Sidebar</h3>
+      <p style={{ margin: '0 0 10px', opacity: 0.85 }}>
+        The external toolbar drives this workspace via <code>openView()</code>,{' '}
+        <code>toggleEdgeBar(&apos;left&apos;)</code>, and{' '}
+        <code>resetLayout()</code>. Active{' '}
+        <code>layoutState.runtimeViews</code>: <strong>{runtimeCount}</strong>.
       </p>
-      <p>
-        Runtime views: <strong>{runtimeCount}</strong>
+      <p style={{ margin: 0, fontSize: 14, opacity: 0.65 }}>
+        Try spawning new entity tabs from the toolbar above and watch the
+        runtime view count update live.
       </p>
     </div>
   );

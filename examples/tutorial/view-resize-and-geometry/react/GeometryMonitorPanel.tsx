@@ -12,17 +12,15 @@ export default function GeometryMonitorPanel({
   const entries = Object.entries(geometry.viewRects);
 
   return (
-    <div style={{ padding: 20 }}>
-      <h3>Geometry Monitor</h3>
-      <p style={{ opacity: 0.85 }}>
-        Drag the divider between groups to inspect real-time{' '}
-        <code>width</code> / <code>height</code> updates and{' '}
-        <code>onViewResize</code> callbacks.
+    <div style={{ padding: 18, lineHeight: 1.65 }}>
+      <h3 style={{ margin: '0 0 8px' }}>Geometry Monitor</h3>
+      <p style={{ margin: '0 0 10px', opacity: 0.85 }}>
+        Inspect solved rects from <code>geometry.viewRects</code> alongside{' '}
+        <code>RedDokiaViewRenderProps</code> (<code>width</code>,{' '}
+        <code>height</code>, <code>active</code>, <code>visible</code>) — this
+        panel is <strong>{Math.round(width)} × {Math.round(height)}px</strong>.
       </p>
-      <ul>
-        <li>
-          This panel: <strong>{Math.round(width)} × {Math.round(height)}px</strong>
-        </li>
+      <ul style={{ margin: '0 0 10px', paddingLeft: 18 }}>
         {entries.map(([viewId, viewRect]) => (
           <li key={viewId}>
             <code>{viewId}</code>: {Math.round(viewRect.width)} ×{' '}
@@ -30,6 +28,11 @@ export default function GeometryMonitorPanel({
           </li>
         ))}
       </ul>
+      <p style={{ margin: 0, fontSize: 14, opacity: 0.65 }}>
+        Try dragging the center sash or switching tabs to watch{' '}
+        <code>geometry.viewRects</code> and the external{' '}
+        <code>onViewResize</code> bar update in sync.
+      </p>
     </div>
   );
 }

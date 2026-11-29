@@ -36,25 +36,25 @@
     height: 100%;
     display: flex;
     flex-direction: column;
-    padding: 20px;
+    padding: 18px;
+    line-height: 1.65;
     box-sizing: border-box;
   "
 >
-  <h3 style="margin-top: 0">Persistence Studio</h3>
-  <ul>
-    <li>
-      <code>storageKey="reddokia-tutorial-persistence-v1"</code> auto-saves to
-      <code>localStorage</code>
-    </li>
-    <li>{status}</li>
-  </ul>
-  <div style="display: flex; gap: 8px; flex-wrap: wrap">
+  <h3 style="margin: 0 0 8px">Persistence Studio</h3>
+  <p style="margin: 0 0 12px; opacity: 0.85">
+    <code>storageKey="reddokia-tutorial-persistence-v1"</code> auto-saves every
+    change to <code>localStorage</code>, while <code>exportLayoutJson()</code>
+    and <code>importLayoutJson()</code> handle manual snapshots.
+  </p>
+  <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px">
     <button type="button" onclick={handleExport}>Export JSON</button>
     <button type="button" onclick={handleImport}>Import JSON</button>
     <button type="button" onclick={() => controller.resetLayout()}>
       Reset Layout
     </button>
   </div>
+  <p style="margin: 0 0 12px; font-size: 14px; opacity: 0.65">{status}</p>
   <textarea
     bind:value={jsonText}
     placeholder='Click "Export JSON" to inspect serialized layout state...'
@@ -63,7 +63,6 @@
       min-height: 160px;
       width: 100%;
       box-sizing: border-box;
-      margin-top: 12px;
       resize: none;
       font-family: var(--rd-font-mono, monospace);
       font-size: 13px;

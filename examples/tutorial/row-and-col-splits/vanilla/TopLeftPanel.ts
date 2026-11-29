@@ -1,26 +1,17 @@
-import type { RedDokiaViewRenderProps } from 'reddokia';
-
 /**
- * [EN] Upper pane in the left vertical split. Reads `groupId` to show which split group currently hosts this tab.
- * [KO] 좌측 수직 분할(col)의 상단 패널입니다. `groupId`를 읽어 현재 이 탭이 속한 분할 그룹 ID를 실시간 표시합니다.
+ * [EN] Upper pane in the left vertical (`col`) split.
+ * [KO] 좌측 수직 분할(`col`)의 상단 패널입니다.
  */
-export default function TopLeftPanel(
-  container: HTMLElement,
-  initialCtx: RedDokiaViewRenderProps
-) {
+export default function TopLeftPanel(container: HTMLElement) {
   container.innerHTML = `
-    <div style="padding: 20px">
-      <h3>Top-Left (col)</h3>
-      <ul>
-        <li>Host group: <code data-group-id></code></li>
-        <li>Stacked vertically in the left col branch</li>
-      </ul>
+    <div style="padding: 18px; line-height: 1.65">
+      <h3 style="margin: 0 0 8px">Top-Left (col)</h3>
+      <p style="margin: 0 0 10px; opacity: 0.85">
+        Stacked vertically inside the left <code>type: 'col'</code> branch alongside <code>Bottom-Left</code>.
+      </p>
+      <p style="margin: 0; font-size: 14px; opacity: 0.65">
+        Drag the horizontal divider between Top-Left and Bottom-Left to resize, or double-click any divider to equalize split ratios to 50:50.
+      </p>
     </div>
   `;
-  const groupEl = container.querySelector('[data-group-id]')!;
-  const render = (ctx: RedDokiaViewRenderProps) => {
-    groupEl.textContent = `groupId: ${ctx.groupId}`;
-  };
-  render(initialCtx);
-  return { update: render };
 }

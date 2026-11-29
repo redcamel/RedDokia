@@ -46,17 +46,27 @@ export default function DroppedFilePanel({
   }, [file]);
 
   return (
-    <div style={{ padding: 20 }}>
-      <h3>{viewSchema?.title ?? viewId}</h3>
+    <div style={{ padding: 18, lineHeight: 1.65 }}>
+      <h3 style={{ margin: '0 0 8px' }}>{viewSchema?.title ?? viewId}</h3>
       {!file ? (
-        <p>
-          Drag and drop any local file (image, text, JSON, Markdown, etc.) from
-          your OS file explorer onto any docking zone.
-        </p>
+        <>
+          <p style={{ margin: '0 0 10px', opacity: 0.85 }}>
+            <code>onExternalNativeDrop</code> intercepts OS file drops and
+            spawns a tab from <code>templateId: &apos;dropped-file&apos;</code>{' '}
+            with the dropped <code>File</code> passed in{' '}
+            <code>params.file</code>.
+          </p>
+          <p style={{ margin: 0, fontSize: 14, opacity: 0.65 }}>
+            Try dragging any local image, text, JSON, or Markdown file from
+            Finder / Explorer onto any docking zone.
+          </p>
+        </>
       ) : (
         <>
-          <p style={{ fontSize: 13, opacity: 0.8 }}>
-            {String(params?.mimeType)} · {String(params?.sizeKb)} KB
+          <p style={{ margin: '0 0 12px', opacity: 0.85 }}>
+            Received via <code>onExternalNativeDrop</code> in{' '}
+            <code>params.file</code> (<code>{String(params?.mimeType)}</code> ·{' '}
+            {String(params?.sizeKb)} KB).
           </p>
           {imageUrl && (
             <img
@@ -74,18 +84,32 @@ export default function DroppedFilePanel({
           {textPreview !== null && (
             <pre
               style={{
+                margin: 0,
+                padding: '10px 12px',
+                borderRadius: 6,
+                border: '1px solid var(--rd-border)',
+                background: 'var(--rd-group-header-bg)',
+                color: 'var(--rd-text-main)',
                 maxHeight: 360,
                 overflow: 'auto',
                 whiteSpace: 'pre-wrap',
                 wordBreak: 'break-word',
+                fontSize: 13,
+                lineHeight: 1.5,
               }}
             >
               {textPreview}
             </pre>
           )}
           {!imageUrl && textPreview === null && (
-            <p>Binary file ready ({file.size.toLocaleString()} bytes).</p>
+            <p style={{ margin: 0, opacity: 0.85 }}>
+              Binary file ready ({file.size.toLocaleString()} bytes).
+            </p>
           )}
+          <p style={{ margin: '10px 0 0', fontSize: 14, opacity: 0.65 }}>
+            Try dropping another file onto a split edge or tab bar to open
+            additional tabs from <code>templateId: &apos;dropped-file&apos;</code>.
+          </p>
         </>
       )}
     </div>

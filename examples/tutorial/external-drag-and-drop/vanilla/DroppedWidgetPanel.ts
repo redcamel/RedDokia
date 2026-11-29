@@ -12,25 +12,24 @@ const DroppedWidgetPanel: RedDokiaViewMountHandler = (
   initialProps
 ) => {
   container.innerHTML = `
-    <div style="padding: 20px">
-      <h3><span data-title></span> (<code data-id></code>)</h3>
-      <p data-hint style="display: none">
-        Press and drag <strong>Chart Widget</strong> from the top bar onto any edge or center docking zone.
+    <div style="padding: 18px; line-height: 1.65">
+      <h3 data-title style="margin: 0 0 8px"></h3>
+      <p style="margin: 0 0 12px; opacity: 0.85">
+        Docked from an external pointer drag via <code>controller.startExternalDrag()</code> using <code>templateId: 'dropped-widget'</code>. The injected <code>params</code> payload is shown below.
       </p>
-      <pre data-json></pre>
+      <pre data-json style="margin: 0 0 12px; padding: 10px 12px; border-radius: 6px; border: 1px solid var(--rd-border); background: var(--rd-group-header-bg); color: var(--rd-text-main); font-size: 13px; line-height: 1.5; overflow: auto"></pre>
+      <p style="margin: 0; font-size: 14px; opacity: 0.65">
+        Try pressing and dragging <strong>Chart Widget</strong> from the top bar onto any edge or center docking zone to spawn more tabs.
+      </p>
     </div>
   `;
 
   const titleEl = container.querySelector<HTMLElement>('[data-title]')!;
-  const idEl = container.querySelector<HTMLElement>('[data-id]')!;
-  const hintEl = container.querySelector<HTMLElement>('[data-hint]')!;
   const jsonEl = container.querySelector<HTMLElement>('[data-json]')!;
 
   const syncDom = (props: RedDokiaViewRenderProps) => {
     const params = props.params ?? {};
     titleEl.textContent = props.viewSchema?.title ?? props.viewId;
-    idEl.textContent = props.viewId;
-    hintEl.style.display = params.source === 'Initial Workspace' ? '' : 'none';
     jsonEl.textContent = JSON.stringify(params, null, 2);
   };
 

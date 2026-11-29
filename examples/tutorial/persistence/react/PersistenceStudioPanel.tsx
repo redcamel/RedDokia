@@ -40,19 +40,19 @@ export default function PersistenceStudioPanel({
         height: '100%',
         display: 'flex',
         flexDirection: 'column',
-        padding: 20,
+        padding: 18,
+        lineHeight: 1.65,
         boxSizing: 'border-box',
       }}
     >
-      <h3 style={{ marginTop: 0 }}>Persistence Studio</h3>
-      <ul>
-        <li>
-          <code>storageKey=&quot;reddokia-tutorial-persistence-v1&quot;</code> auto-saves
-          to <code>localStorage</code>
-        </li>
-        <li>{status}</li>
-      </ul>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+      <h3 style={{ margin: '0 0 8px' }}>Persistence Studio</h3>
+      <p style={{ margin: '0 0 12px', opacity: 0.85 }}>
+        <code>storageKey=&quot;reddokia-tutorial-persistence-v1&quot;</code>{' '}
+        auto-saves every change to <code>localStorage</code>, while{' '}
+        <code>exportLayoutJson()</code> and <code>importLayoutJson()</code>{' '}
+        handle manual snapshots.
+      </p>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
         <button type="button" onClick={handleExport}>
           Export JSON
         </button>
@@ -63,6 +63,7 @@ export default function PersistenceStudioPanel({
           Reset Layout
         </button>
       </div>
+      <p style={{ margin: '0 0 12px', fontSize: 14, opacity: 0.65 }}>{status}</p>
       <textarea
         value={jsonText}
         onChange={e => setJsonText(e.target.value)}
@@ -72,7 +73,6 @@ export default function PersistenceStudioPanel({
           minHeight: 160,
           width: '100%',
           boxSizing: 'border-box',
-          marginTop: 12,
           resize: 'none',
           fontFamily: 'var(--rd-font-mono, monospace)',
           fontSize: 13,

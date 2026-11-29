@@ -9,15 +9,15 @@ import ConsolePanel from './ConsolePanel.vue';
 import ProblemsPanel from './ProblemsPanel.vue';
 
 /**
- * [EN] Register views with built-in `RedDokiaIcons`, custom SVG paths (`'../favicon.svg'`), and `closable: false`.
- * [KO] 내장 아이콘(`RedDokiaIcons`), 외부 SVG 경로(`'../favicon.svg'`), 닫기 방지(`closable: false`) 옵션을 등록합니다.
+ * [EN] Register views with 3 icon forms — inline SVG strings (`folderTreeIcon`, `sparklesIcon`), built-in `RedDokiaIcons.Terminal`, and URL path (`'../favicon.svg'`) — plus `closable: false`.
+ * [KO] 3가지 아이콘 형식 — 인라인 SVG 문자열(`folderTreeIcon`, `sparklesIcon`), 내장 `RedDokiaIcons.Terminal`, 외부 URL 경로(`'../favicon.svg'`) — 및 닫기 방지(`closable: false`) 옵션을 등록합니다.
  */
 export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'explorer',
     title: 'Explorer',
-    // [EN] Built-in SVG icon via `RedDokiaIcons` constant
-    // [KO] `RedDokiaIcons` 상수로 내장 SVG 아이콘 지정
+    // [EN] Inline SVG string imported via `?raw`
+    // [KO] `?raw`로 가져온 인라인 SVG 문자열 지정
     icon: folderTreeIcon,
     closable: false,
     component: ExplorerPanel,
@@ -25,8 +25,8 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'editor-a',
     title: 'Editor A',
-    // [EN] External SVG/image URL can also be passed directly as `icon`
-    // [KO] 외부 SVG/이미지 경로 문자열도 `icon`에 바로 지정할 수 있습니다
+    // [EN] External SVG/image URL path can be passed directly as `icon`
+    // [KO] 외부 SVG/이미지 URL 경로 문자열도 `icon`에 바로 지정할 수 있습니다
     icon: '../favicon.svg',
     component: EditorAPanel,
   },
@@ -39,6 +39,8 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   {
     id: 'console',
     title: 'Console',
+    // [EN] Built-in icon constant from `RedDokiaIcons`
+    // [KO] 내장 `RedDokiaIcons` 상수 지정
     icon: RedDokiaIcons.Terminal,
     component: ConsolePanel,
   },

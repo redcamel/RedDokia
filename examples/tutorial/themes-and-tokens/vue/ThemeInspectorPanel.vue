@@ -55,7 +55,7 @@ const overriddenKeys = computed(
 </script>
 
 <template>
-  <div style="padding: 20px; display: grid; gap: 16px">
+  <div style="padding: 18px; line-height: 1.65; display: grid; gap: 16px">
     <div
       style="
         display: grid;
@@ -102,7 +102,7 @@ const overriddenKeys = computed(
               </code>
               <span
                 v-if="overriddenKeys.has(item.key)"
-                style="font-size: 14px; color: var(--rd-accent)"
+                style="font-size: 12px; color: var(--rd-accent)"
               >
                 overridden
               </span>

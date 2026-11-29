@@ -29,7 +29,7 @@ export default function DataMonitorPanel() {
   const [statusMessage, setStatusMessage] = useState<string>(() =>
     scenePersistenceMeta.hasSavedData
       ? withSavedTime('Loaded saved data')
-      : 'Edit sliders, click Save, then Reset & Restore to verify.'
+      : 'Not saved to browser storage yet.'
   );
 
   useEffect(() => {
@@ -79,12 +79,12 @@ export default function DataMonitorPanel() {
   return (
     <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-        <h3 style={{ margin: 0 }}>Save Data (JSON)</h3>
+        <h3 style={{ margin: 0 }}>Data Monitor</h3>
         <code>{meta.isDirty ? 'Modified ●' : 'Saved'}</code>
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-        <div style={{ fontSize: 11, fontWeight: 600, opacity: 0.7 }}>
+        <div style={{ fontSize: 12, fontWeight: 600, opacity: 0.7 }}>
           Browser Storage (localStorage)
         </div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
@@ -98,7 +98,7 @@ export default function DataMonitorPanel() {
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-        <div style={{ fontSize: 11, fontWeight: 600, opacity: 0.7 }}>
+        <div style={{ fontSize: 12, fontWeight: 600, opacity: 0.7 }}>
           JSON File
         </div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
@@ -120,7 +120,7 @@ export default function DataMonitorPanel() {
       />
 
       <div style={{ fontSize: 12, opacity: 0.78 }}>{statusMessage}</div>
-      <pre style={{ margin: 0 }}>{jsonText}</pre>
+      <pre style={{ margin: 0, overflow: 'auto' }}>{jsonText}</pre>
     </div>
   );
 }

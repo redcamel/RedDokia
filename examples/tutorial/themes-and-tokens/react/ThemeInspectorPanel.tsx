@@ -53,7 +53,7 @@ export default function ThemeInspectorPanel({
   const overriddenKeys = new Set(activeEntries.map((entry) => entry.key));
 
   return (
-    <div style={{ padding: 20, display: 'grid', gap: 16 }}>
+    <div style={{ padding: 18, lineHeight: 1.65, display: 'grid', gap: 16 }}>
       <div
         style={{
           display: 'grid',
@@ -99,7 +99,7 @@ export default function ThemeInspectorPanel({
                       {item.value}
                     </code>
                     {isOverridden && (
-                      <span style={{ fontSize: 14, color: 'var(--rd-accent)' }}>
+                      <span style={{ fontSize: 12, color: 'var(--rd-accent)' }}>
                         overridden
                       </span>
                     )}

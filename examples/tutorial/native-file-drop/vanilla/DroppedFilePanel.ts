@@ -14,12 +14,19 @@ const DroppedFilePanel: RedDokiaViewMountHandler = (
   initialProps
 ) => {
   container.innerHTML = `
-    <div style="padding: 20px">
-      <h3 data-title></h3>
-      <p data-empty style="display: none">
-        Drag and drop any local file (image, text, JSON, Markdown, etc.) from your OS file explorer onto any docking zone.
+    <div style="padding: 18px; line-height: 1.65">
+      <h3 data-title style="margin: 0 0 8px"></h3>
+      <div data-empty style="display: none">
+        <p style="margin: 0 0 10px; opacity: 0.85">
+          <code>onExternalNativeDrop</code> intercepts OS file drops and spawns a tab from <code>templateId: 'dropped-file'</code> with the dropped <code>File</code> passed in <code>params.file</code>.
+        </p>
+        <p style="margin: 0; font-size: 14px; opacity: 0.65">
+          Try dragging any local image, text, JSON, or Markdown file from Finder / Explorer onto any docking zone.
+        </p>
+      </div>
+      <p data-meta style="display: none; margin: 0 0 12px; opacity: 0.85">
+        Received via <code>onExternalNativeDrop</code> in <code>params.file</code> (<code data-mime></code> · <span data-size></span> KB).
       </p>
-      <p data-meta style="display: none; font-size: 13px; opacity: 0.8"></p>
       <img
         data-img
         alt=""
@@ -27,18 +34,24 @@ const DroppedFilePanel: RedDokiaViewMountHandler = (
       />
       <pre
         data-text
-        style="display: none; max-height: 360px; overflow: auto; white-space: pre-wrap; word-break: break-word"
+        style="display: none; margin: 0; padding: 10px 12px; border-radius: 6px; border: 1px solid var(--rd-border); background: var(--rd-group-header-bg); color: var(--rd-text-main); max-height: 360px; overflow: auto; white-space: pre-wrap; word-break: break-word; font-size: 13px; line-height: 1.5"
       ></pre>
-      <p data-binary style="display: none"></p>
+      <p data-binary style="display: none; margin: 0; opacity: 0.85"></p>
+      <p data-file-hint style="display: none; margin: 10px 0 0; font-size: 14px; opacity: 0.65">
+        Try dropping another file onto a split edge or tab bar to open additional tabs from <code>templateId: 'dropped-file'</code>.
+      </p>
     </div>
   `;
 
   const titleEl = container.querySelector<HTMLElement>('[data-title]')!;
   const emptyEl = container.querySelector<HTMLElement>('[data-empty]')!;
   const metaEl = container.querySelector<HTMLElement>('[data-meta]')!;
+  const mimeEl = container.querySelector<HTMLElement>('[data-mime]')!;
+  const sizeEl = container.querySelector<HTMLElement>('[data-size]')!;
   const imgEl = container.querySelector<HTMLImageElement>('[data-img]')!;
   const textEl = container.querySelector<HTMLElement>('[data-text]')!;
   const binaryEl = container.querySelector<HTMLElement>('[data-binary]')!;
+  const fileHintEl = container.querySelector<HTMLElement>('[data-file-hint]')!;
 
   let activeFile: File | null = null;
   let activeObjectUrl: string | null = null;
@@ -66,12 +79,15 @@ const DroppedFilePanel: RedDokiaViewMountHandler = (
     if (!nextFile) {
       emptyEl.style.display = '';
       metaEl.style.display = 'none';
+      fileHintEl.style.display = 'none';
       return;
     }
 
     emptyEl.style.display = 'none';
     metaEl.style.display = '';
-    metaEl.textContent = `${String(props.params?.mimeType ?? '')} · ${String(props.params?.sizeKb ?? 1)} KB`;
+    fileHintEl.style.display = '';
+    mimeEl.textContent = String(props.params?.mimeType ?? '');
+    sizeEl.textContent = String(props.params?.sizeKb ?? 1);
 
     if (nextFile.type.startsWith('image/')) {
       activeObjectUrl = URL.createObjectURL(nextFile);

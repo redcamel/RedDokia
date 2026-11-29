@@ -40,12 +40,12 @@ export default function TransformInspectorPanel() {
   }, []);
 
   return (
-    <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
+    <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 14 }}>
       <div>
-        <h3 style={{ marginBottom: 4 }}>Transform Inspector</h3>
-        <p style={{ margin: 0 }}>
-          Adjust properties live — try tearing this panel off into a floating
-          window with <code>Alt + Drag</code>!
+        <h3 style={{ margin: '0 0 4px' }}>Transform Inspector</h3>
+        <p style={{ margin: 0, fontSize: 13, opacity: 0.65 }}>
+          Adjust properties live, or press <code>Alt + Drag</code> to float this
+          inspector.
         </p>
       </div>
 

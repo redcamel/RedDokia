@@ -9,10 +9,13 @@ import type {
  */
 const SandboxPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   container.innerHTML = `
-    <div style="padding: 20px">
-      <h3 style="margin-top: 0"><span data-title></span> (<code data-group></code>)</h3>
-      <p style="margin: 0; opacity: 0.85; line-height: 1.6">
-        Drag this tab to split or reorder, resize dividers, then test
+    <div style="padding: 18px; line-height: 1.65">
+      <h3 data-title style="margin: 0 0 8px"></h3>
+      <p style="margin: 0 0 10px; opacity: 0.85">
+        Rearrange tabs or resize splitters here — every layout change is automatically persisted to <code>localStorage</code> under <code>storageKey</code>.
+      </p>
+      <p style="margin: 0; font-size: 14px; opacity: 0.65">
+        Try dragging this tab to split or reorder, then test
         <strong>Export JSON</strong>, <strong>Reset Layout</strong>, and
         <strong>Import JSON</strong> in Persistence Studio.
       </p>
@@ -20,11 +23,9 @@ const SandboxPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   `;
 
   const titleEl = container.querySelector<HTMLElement>('[data-title]')!;
-  const groupEl = container.querySelector<HTMLElement>('[data-group]')!;
 
   const syncDom = (props: RedDokiaViewRenderProps) => {
     titleEl.textContent = props.viewSchema?.title ?? props.viewId;
-    groupEl.textContent = props.groupId ?? '';
   };
 
   syncDom(initialProps);

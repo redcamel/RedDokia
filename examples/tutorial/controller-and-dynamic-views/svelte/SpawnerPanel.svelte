@@ -9,11 +9,15 @@
   let runtimeCount = $derived(Object.keys(layoutState.runtimeViews ?? {}).length);
 </script>
 
-<div style="padding: 20px">
-  <h3>Sidebar</h3>
-  <p>
-    Use the external toolbar above to spawn parameterized tabs, toggle this
-    sidebar, or reset the layout.
+<div style="padding: 18px; line-height: 1.65">
+  <h3 style="margin: 0 0 8px">Sidebar</h3>
+  <p style="margin: 0 0 10px; opacity: 0.85">
+    The external toolbar drives this workspace via <code>openView()</code>,
+    <code>toggleEdgeBar('left')</code>, and <code>resetLayout()</code>. Active
+    <code>layoutState.runtimeViews</code>: <strong>{runtimeCount}</strong>.
   </p>
-  <p>Runtime views: <strong>{runtimeCount}</strong></p>
+  <p style="margin: 0; font-size: 14px; opacity: 0.65">
+    Try spawning new entity tabs from the toolbar above and watch the runtime
+    view count update live.
+  </p>
 </div>

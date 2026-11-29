@@ -72,7 +72,7 @@ export default function HistoryPanel() {
                 {isCurrent ? '● ' : ''}
                 {entry.label}
               </span>
-              <span style={{ fontSize: 11, opacity: 0.65, flexShrink: 0 }}>
+              <span style={{ fontSize: 12, opacity: 0.65, flexShrink: 0 }}>
                 {entry.time}
               </span>
             </button>

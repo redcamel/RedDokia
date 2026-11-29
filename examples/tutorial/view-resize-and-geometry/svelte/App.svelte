@@ -32,7 +32,8 @@
         margin: 0;
         padding: 8px 12px;
         border-radius: 6px;
-        background: rgba(9, 12, 18, 0.78);
+        background: var(--rd-panel-bg);
+        color: var(--rd-text-main);
         border: 1px solid var(--rd-border);
         font-size: 13px;
         line-height: 1.5;

@@ -9,12 +9,17 @@ defineProps<RedDokiaViewRenderProps>();
 </script>
 
 <template>
-  <div style="padding: 20px">
-    <h3 style="margin-top: 0">
-      {{ viewSchema?.title ?? viewId }} (<code>{{ groupId }}</code>)
+  <div style="padding: 18px; line-height: 1.65">
+    <h3 style="margin: 0 0 8px">
+      {{ viewSchema?.title ?? viewId }}
     </h3>
-    <p style="margin: 0; opacity: 0.85; line-height: 1.6">
-      Drag this tab to split or reorder, resize dividers, then test
+    <p style="margin: 0 0 10px; opacity: 0.85">
+      Rearrange tabs or resize splitters here — every layout change is
+      automatically persisted to <code>localStorage</code> under
+      <code>storageKey</code>.
+    </p>
+    <p style="margin: 0; font-size: 14px; opacity: 0.65">
+      Try dragging this tab to split or reorder, then test
       <strong>Export JSON</strong>, <strong>Reset Layout</strong>, and
       <strong>Import JSON</strong> in Persistence Studio.
     </p>

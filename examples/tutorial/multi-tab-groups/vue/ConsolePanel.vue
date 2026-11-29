@@ -9,16 +9,17 @@ const props = defineProps<RedDokiaViewRenderProps>();
 </script>
 
 <template>
-  <div style="padding: 20px">
-    <h3>{{ props.viewSchema?.title || props.viewId }}</h3>
-    <ul>
-      <li>
-        Props: <code>viewId: {{ props.viewId }}</code> · <code>closable: {{ String(props.viewSchema?.closable !== false) }}</code>
-      </li>
-      <li>
-        Grouped with <code>Problems</code> inside
-        <code>{ children: ['console', 'problems'], activeViewId: 'problems' }</code>
-      </li>
-    </ul>
+  <div style="padding: 18px; line-height: 1.65">
+    <h3 style="margin: 0 0 8px">{{ props.viewSchema?.title || props.viewId }}</h3>
+    <p style="margin: 0 0 10px; opacity: 0.85">
+      Grouped with <code>Problems</code> inside
+      <code>{ children: ['console', 'problems'], activeViewId: 'problems' }</code>.
+      Its tab icon uses the built-in <code>RedDokiaIcons.Terminal</code>
+      constant.
+    </p>
+    <p style="margin: 0; font-size: 14px; opacity: 0.65">
+      Switch between Console and Problems, or drag either tab out to form its
+      own split.
+    </p>
   </div>
 </template>

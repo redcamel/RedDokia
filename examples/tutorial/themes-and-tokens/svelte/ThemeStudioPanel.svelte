@@ -22,13 +22,15 @@
   );
 </script>
 
-<div style="padding: 20px">
-  <h3 style="margin-top: 0; margin-bottom: 8px">Themes &amp; Token Cascade</h3>
-  <p style="margin-top: 0; margin-bottom: 14px; font-size: 13px; opacity: 0.85">
-    Active theme: <code>{activeTheme}</code>
+<div style="padding: 18px; line-height: 1.65">
+  <h3 style="margin: 0 0 8px">Themes &amp; Token Cascade</h3>
+  <p style="margin: 0 0 12px; opacity: 0.85">
+    Active theme: <code>{activeTheme}</code>. Switch built-in or custom
+    <code>themes</code> via <code>controller.setTheme()</code>; shared
+    <code>themeTokens</code> cascade underneath.
   </p>
 
-  <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px">
+  <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px">
     {#each THEME_PRESETS as preset (preset.id)}
       <button
         type="button"
@@ -44,6 +46,7 @@
   <div
     style="
       padding: 10px 12px;
+      margin-bottom: 12px;
       border-radius: var(--rd-island-radius);
       border: 1px solid var(--rd-border);
       background: var(--rd-group-header-bg);
@@ -57,4 +60,9 @@
     </div>
     <div style="opacity: 0.85">{activePreset.meta}</div>
   </div>
+
+  <p style="margin: 0; font-size: 14px; opacity: 0.65">
+    Try switching between Ocean and Warm Paper to watch shared
+    <code>themeTokens</code> get overridden in the inspector on the right.
+  </p>
 </div>

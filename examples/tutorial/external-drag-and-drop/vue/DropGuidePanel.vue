@@ -13,14 +13,16 @@ const runtimeCount = computed(
 </script>
 
 <template>
-  <div style="padding: 20px">
-    <h3>Pointer Drag Guide</h3>
-    <p>
-      Grab <strong>Chart Widget</strong> in the top bar and drop onto any
-      docking zone preview (center, left, right, top, or bottom).
+  <div style="padding: 18px; line-height: 1.65">
+    <h3 style="margin: 0 0 8px">Pointer Drag Guide</h3>
+    <p style="margin: 0 0 10px; opacity: 0.85">
+      The top bar triggers <code>controller.startExternalDrag()</code> on
+      pointer down to dock new tabs into <code>layoutState.runtimeViews</code>.
+      Dropped tabs: <strong>{{ runtimeCount }}</strong>.
     </p>
-    <p>
-      Dropped tabs: <strong>{{ runtimeCount }}</strong>
+    <p style="margin: 0; font-size: 14px; opacity: 0.65">
+      Try grabbing <strong>Chart Widget</strong> in the top bar and dropping
+      onto any docking zone preview (center, left, right, top, or bottom).
     </p>
   </div>
 </template>

@@ -1,19 +1,20 @@
-import type { RedDokiaViewRenderProps } from 'reddokia/react';
-
 /**
- * [EN] Lower pane in the left vertical split. Reads `groupId` to show which split group currently hosts this tab.
- * [KO] 좌측 수직 분할(col)의 하단 패널입니다. `groupId`를 읽어 현재 이 탭이 속한 분할 그룹 ID를 실시간 표시합니다.
+ * [EN] Lower pane in the left vertical (`col`) split.
+ * [KO] 좌측 수직 분할(`col`)의 하단 패널입니다.
  */
-export default function BottomLeftPanel({ groupId }: RedDokiaViewRenderProps) {
+export default function BottomLeftPanel() {
   return (
-    <div style={{ padding: 20 }}>
-      <h3>Bottom-Left (col)</h3>
-      <ul>
-        <li>
-          Host group: <code>groupId: {groupId}</code>
-        </li>
-        <li>Drag this tab onto another pane to see groupId update live</li>
-      </ul>
+    <div style={{ padding: 18, lineHeight: 1.65 }}>
+      <h3 style={{ margin: '0 0 8px' }}>Bottom-Left (col)</h3>
+      <p style={{ margin: '0 0 10px', opacity: 0.85 }}>
+        Lower pane of the left <code>type: &apos;col&apos;</code> branch.
+        Nesting <code>&apos;col&apos;</code> inside a{' '}
+        <code>&apos;row&apos;</code> root builds multi-axis split layouts.
+      </p>
+      <p style={{ margin: 0, fontSize: 14, opacity: 0.65 }}>
+        Drag this tab onto another pane to rearrange, or double-click any
+        divider to equalize split ratios to 50:50.
+      </p>
     </div>
   );
 }

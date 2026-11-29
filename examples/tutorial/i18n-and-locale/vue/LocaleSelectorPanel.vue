@@ -14,18 +14,24 @@ const SELECTOR_COPY = {
     selectorTabTitle: '언어 선택',
     heading: '언어 선택',
     activeLabel: '현재 로케일',
+    descSuffix: '로 내장 메뉴·툴팁과 탭 제목을 실시간 전환합니다.',
+    hint: '언어를 전환한 뒤 탭 헤더를 우클릭해 번역된 메뉴 항목을 확인해 보세요.',
   },
   en: {
     contentTabTitle: 'Locale & i18n',
     selectorTabTitle: 'Language',
     heading: 'Language',
     activeLabel: 'Active locale',
+    descSuffix: ' switches built-in menus, tooltips, and tab titles at runtime.',
+    hint: 'Try switching languages and right-clicking a tab header to see localized menu items.',
   },
   ja: {
     contentTabTitle: 'ロケール & 多言語',
     selectorTabTitle: '言語選択',
     heading: '言語選択',
     activeLabel: '現在のロケール',
+    descSuffix: ' で組み込みメニュー・ツールチップ・タブタイトルを即座に切り替えます。',
+    hint: '言語を切り替えてタブヘッダーを右クリックし、翻訳されたメニュー項目を確認してみてください。',
   },
 } as const;
 
@@ -58,13 +64,14 @@ function switchLocale(nextLocale: RedDokiaLocale) {
 </script>
 
 <template>
-  <div style="padding: 16px">
-    <h4 style="margin-top: 0; margin-bottom: 6px">{{ copy.heading }}</h4>
-    <p style="margin-top: 0; margin-bottom: 14px; font-size: 14px; opacity: 0.8">
-      {{ copy.activeLabel }}: <code>{{ activeLocale }}</code>
+  <div style="padding: 18px; line-height: 1.65">
+    <h3 style="margin: 0 0 8px">{{ copy.heading }}</h3>
+    <p style="margin: 0 0 12px; opacity: 0.85">
+      {{ copy.activeLabel }}: <code>{{ activeLocale }}</code>.
+      <code>controller.setLocale()</code>{{ copy.descSuffix }}
     </p>
 
-    <div style="display: flex; flex-wrap: wrap; gap: 8px">
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px">
       <button
         v-for="opt in LOCALE_OPTIONS"
         :key="opt.code"
@@ -78,5 +85,7 @@ function switchLocale(nextLocale: RedDokiaLocale) {
         {{ opt.label }}
       </button>
     </div>
+
+    <p style="margin: 0; font-size: 14px; opacity: 0.65">{{ copy.hint }}</p>
   </div>
 </template>

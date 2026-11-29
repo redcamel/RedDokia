@@ -23,13 +23,15 @@ export default function ThemeStudioPanel({
     THEME_PRESETS[0];
 
   return (
-    <div style={{ padding: 20 }}>
-      <h3 style={{ marginTop: 0, marginBottom: 8 }}>Themes &amp; Token Cascade</h3>
-      <p style={{ marginTop: 0, marginBottom: 14, fontSize: 13, opacity: 0.85 }}>
-        Active theme: <code>{activeTheme}</code>
+    <div style={{ padding: 18, lineHeight: 1.65 }}>
+      <h3 style={{ margin: '0 0 8px' }}>Themes &amp; Token Cascade</h3>
+      <p style={{ margin: '0 0 12px', opacity: 0.85 }}>
+        Active theme: <code>{activeTheme}</code>. Switch built-in or custom{' '}
+        <code>themes</code> via <code>controller.setTheme()</code>; shared{' '}
+        <code>themeTokens</code> cascade underneath.
       </p>
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
         {THEME_PRESETS.map((preset) => {
           const isActive = activeTheme === preset.id;
           return (
@@ -53,6 +55,7 @@ export default function ThemeStudioPanel({
       <div
         style={{
           padding: '10px 12px',
+          marginBottom: 12,
           borderRadius: 'var(--rd-island-radius)',
           border: '1px solid var(--rd-border)',
           background: 'var(--rd-group-header-bg)',
@@ -66,6 +69,11 @@ export default function ThemeStudioPanel({
         </div>
         <div style={{ opacity: 0.85 }}>{activePreset.meta}</div>
       </div>
+
+      <p style={{ margin: 0, fontSize: 14, opacity: 0.65 }}>
+        Try switching between Ocean and Warm Paper to watch shared{' '}
+        <code>themeTokens</code> get overridden in the inspector on the right.
+      </p>
     </div>
   );
 }

@@ -4,29 +4,20 @@ import type { RedDokiaViewMountHandler } from 'reddokia';
  * [EN] Center editor panel ('editor') inside an EdgeBar workspace (`leftTopEdgeBar`, `leftBottomEdgeBar`, `rightTopEdgeBar`, `bottomLeftEdgeBar`).
  * [KO] `leftTopEdgeBar`, `leftBottomEdgeBar`, `rightTopEdgeBar`, `bottomLeftEdgeBar`와 함께 동작하는 중앙 에디터 핸들러입니다.
  */
-const EditorPanel: RedDokiaViewMountHandler = (
-  container,
-  { width, height }
-) => {
+const EditorPanel: RedDokiaViewMountHandler = (container) => {
   container.innerHTML = `
-    <div style="padding: 20px">
-      <h3 data-title>Editor (${Math.round(width)} × ${Math.round(height)}px)</h3>
-      <ul>
-        <li><strong><code>leftTopEdgeBar: ['explorer', 'search']</code></strong>: pins Explorer &amp; Search to the top-left icon rail</li>
-        <li><strong><code>leftBottomEdgeBar: ['git']</code></strong>: pins Source Control to the bottom-left icon rail</li>
-        <li><strong><code>rightTopEdgeBar: { children: ['inspector'], collapsed: true }</code></strong>: pins Inspector to the right icon rail in a collapsed state (click the right rail icon to expand)</li>
-        <li><strong><code>bottomLeftEdgeBar: { children: ['terminal'], size: 160 }</code></strong>: docks Terminal along the bottom edge with initial height <code>160px</code></li>
-      </ul>
+    <div style="padding: 18px; line-height: 1.65">
+      <h3 style="margin: 0 0 8px">Editor</h3>
+      <p style="margin: 0 0 10px; opacity: 0.85">
+        Center workspace surrounded by outer EdgeBar rails: <code>leftTopEdgeBar</code> (Explorer, Search),
+        <code>leftBottomEdgeBar</code> (Source Control), <code>rightTopEdgeBar</code> (<code>collapsed: true</code>),
+        and <code>bottomLeftEdgeBar</code> (<code>size: 160</code>).
+      </p>
+      <p style="margin: 0; font-size: 14px; opacity: 0.65">
+        Click the collapsed Inspector icon on the right rail to expand it, or right-click any rail icon to try Hide, Move to, and Show Tool Window Names.
+      </p>
     </div>
   `;
-
-  const titleEl = container.querySelector('[data-title]')!;
-
-  return {
-    update: ({ width: w, height: h }) => {
-      titleEl.textContent = `Editor (${Math.round(w)} × ${Math.round(h)}px)`;
-    },
-  };
 };
 
 export default EditorPanel;

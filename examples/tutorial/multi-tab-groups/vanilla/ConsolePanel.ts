@@ -6,12 +6,14 @@ import type { RedDokiaViewRenderProps } from 'reddokia';
  */
 export default function ConsolePanel(container: HTMLElement, ctx: RedDokiaViewRenderProps) {
   container.innerHTML = `
-    <div style="padding: 20px">
-      <h3>${ctx.viewSchema?.title || ctx.viewId}</h3>
-      <ul>
-        <li>Props: <code>viewId: ${ctx.viewId}</code> · <code>closable: ${String(ctx.viewSchema?.closable !== false)}</code></li>
-        <li>Grouped with <code>Problems</code> inside <code>{ children: ['console', 'problems'], activeViewId: 'problems' }</code></li>
-      </ul>
+    <div style="padding: 18px; line-height: 1.65">
+      <h3 style="margin: 0 0 8px">${ctx.viewSchema?.title || ctx.viewId}</h3>
+      <p style="margin: 0 0 10px; opacity: 0.85">
+        Grouped with <code>Problems</code> inside <code>{ children: ['console', 'problems'], activeViewId: 'problems' }</code>. Its tab icon uses the built-in <code>RedDokiaIcons.Terminal</code> constant.
+      </p>
+      <p style="margin: 0; font-size: 14px; opacity: 0.65">
+        Switch between Console and Problems, or drag either tab out to form its own split.
+      </p>
     </div>
   `;
 }

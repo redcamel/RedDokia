@@ -4,34 +4,45 @@ import type {
 } from 'reddokia';
 
 /**
- * [EN] Right EdgeBar panel: tests single tool-window EdgeBar floating (flat header, no close ×, Dock Back to EdgeBar).
- * [KO] 우측 에지바 패널: 단일 도구 창 에지바 플로팅(플랫 헤더 · 닫기 불가 · 에지바로 다시 도킹)을 테스트합니다.
+ * [EN] Right EdgeBar panel: tests single tool-window EdgeBar floating and Zero-Unmount counter state preservation.
+ * [KO] 우측 에지바 패널: 단일 도구 창 에지바 플로팅·팝아웃 동작과 카운터 상태 보존을 테스트합니다.
  */
-const EdgeBarFloatPanel: RedDokiaViewMountHandler = (container, initialProps) => {
+const EdgeBarFloatPanel: RedDokiaViewMountHandler = (
+  container,
+  initialProps
+) => {
   let currentProps = initialProps;
+  let count = 0;
 
   container.innerHTML = `
-    <div style="padding: 20px">
-      <h3>3. <span data-title></span></h3>
-      <ul>
-        <li>Floats with a flat tool-window header and no close (×) button</li>
-        <li><code>isFloating</code>: <strong data-floating>false</strong> · <code>isPopout</code>: <strong data-popout>false</strong></li>
-        <li>Cannot be dropped into main content panels — returns to its EdgeBar</li>
-      </ul>
-      <button type="button" data-float-target></button>
+    <div style="padding: 18px; line-height: 1.65">
+      <h3 style="margin: 0 0 8px" data-title></h3>
+      <p style="margin: 0 0 12px; opacity: 0.85">
+        EdgeBar tool window (currently <code data-mode>docked</code>) that floats with a flat header, no close (×) button, and docks back into its EdgeBar.
+      </p>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px">
+        <button type="button" data-counter>Counter: 0 (+1)</button>
+        <button type="button" data-float-target></button>
+      </div>
+      <p style="margin: 0; font-size: 14px; opacity: 0.65">
+        Increment the counter, then float with <code>Alt + Drag</code> or right-click the tab → <code>Pop-out</code> (<code>popoutFavicon</code>); EdgeBar panels return to their EdgeBar instead of main content groups.
+      </p>
     </div>
   `;
 
   const titleEl = container.querySelector<HTMLElement>('[data-title]')!;
-  const floatingEl = container.querySelector<HTMLElement>('[data-floating]')!;
-  const popoutEl = container.querySelector<HTMLElement>('[data-popout]')!;
+  const modeEl = container.querySelector<HTMLElement>('[data-mode]')!;
+  const counterBtn = container.querySelector<HTMLButtonElement>('[data-counter]')!;
   const btn = container.querySelector<HTMLButtonElement>('[data-float-target]')!;
 
   const syncDom = (props: RedDokiaViewRenderProps) => {
     currentProps = props;
     titleEl.textContent = props.viewSchema?.title ?? props.viewId;
-    floatingEl.textContent = String(Boolean(props.isFloating));
-    popoutEl.textContent = String(Boolean(props.isPopout));
+    modeEl.textContent = props.isPopout
+      ? 'pop-out'
+      : props.isFloating
+        ? 'floating'
+        : 'docked';
     btn.style.display = props.isPopout ? 'none' : '';
     btn.textContent = props.isFloating
       ? 'Dock Back to EdgeBar'
@@ -39,6 +50,11 @@ const EdgeBarFloatPanel: RedDokiaViewMountHandler = (container, initialProps) =>
   };
 
   syncDom(initialProps);
+
+  counterBtn.addEventListener('click', () => {
+    count += 1;
+    counterBtn.textContent = `Counter: ${count} (+1)`;
+  });
 
   btn.addEventListener('click', () => {
     if (currentProps.isFloating && currentProps.groupId) {

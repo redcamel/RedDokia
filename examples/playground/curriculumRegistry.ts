@@ -288,7 +288,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Multi-Tab Groups — Active Tab, Icons & Non-Closable Tabs',
     },
     summary: {
-      ko: '한 그룹 안에 여러 탭을 묶어 배치하고, 초기 선택 탭(activeViewId), 내장 아이콘(RedDokiaIcons), 닫기 방지(closable: false)를 설정합니다.\n직접 해보기: 탭을 클릭해 전환하고, 닫기 버튼(×)이 없는 고정 탭과 일반 탭의 차이를 확인해 보세요.',
+      ko: '한 그룹 안에 여러 탭을 묶어 배치하고, 초기 선택 탭(activeViewId), 내장 아이콘(RedDokiaIcons), 닫기 방지(closable: false)를 설정합니다.\n직접 해보기: 탭을 클릭해 전환하고, 닫기 버튼(×)이 없는 닫기 방지 탭(closable: false)과 일반 탭의 차이를 확인해 보세요.',
       en: 'Stack multiple tabs inside a group with an initial active tab (activeViewId), built-in icons (RedDokiaIcons), and close protection (closable: false).\nTry it: Switch between tabs and compare regular closable tabs with non-closable ones.',
     },
     apiTags: [
@@ -322,7 +322,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Nested Splits — Combining Left-Right (row) & Top-Bottom (col)',
     },
     summary: {
-      ko: '좌우 배치(row, 기본값)와 위아래 배치(col)를 중첩해 2×2 같은 복합 분할 레이아웃을 선언합니다.\n직접 해보기: 아무 경계선이나 드래그해 비율을 바꾼 뒤, 경계선을 더블클릭해 50:50으로 균등 정렬해 보세요.',
+      ko: '좌우 배치(row, 기본값)와 위아래 배치(col)를 중첩해 복합 중첩 분할 레이아웃을 선언합니다.\n직접 해보기: 아무 경계선이나 드래그해 비율을 바꾼 뒤, 경계선을 더블클릭해 50:50으로 균등 정렬해 보세요.',
       en: 'Nest left-right splits (row, default) and top-bottom splits (col) to build multi-pane grids.\nTry it: Drag any divider to resize, then double-click the divider to equalize 50:50.',
     },
     apiTags: ["type: 'col'", "type: 'row'", 'children', 'contents'],
@@ -395,8 +395,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Locked & Headerless Groups — Protecting Fixed Preview Zones',
     },
     summary: {
-      ko: 'showHeader: false로 탭 바를 숨기고, locked: true로 외부 탭 드롭·분할·닫기를 차단해 고정 프리뷰 영역을 보호합니다.\n직접 해보기: 좌측 탭을 우측 프리뷰 위로 끌어 드롭이 차단되는지 확인하고, 토글 버튼으로 showHeader·locked 상태 변화를 실시간으로 확인해 보세요.',
-      en: 'Hide tab bars with showHeader: false and block incoming drops or accidental closes with locked: true.\nTry it: Drag the left tab over the right preview to see drops blocked, then toggle showHeader and locked to watch the live status update.',
+      ko: 'showHeader: false로 탭 바를 숨기고, locked: true로 외부 탭 드롭·분할·닫기를 차단해 고정 프리뷰 영역을 보호합니다.\n직접 해보기: 좌측 탭을 우측 프리뷰 위로 끌어 드롭이 차단되는지 확인하고, 우측 패널의 Show/Hide Header · Unlock/Lock Group 버튼으로 상태 변화를 실시간 확인해 보세요.',
+      en: 'Hide tab bars with showHeader: false and block incoming drops or accidental closes with locked: true.\nTry it: Drag the left tab over the right preview to see drops blocked, then use the right panel buttons to toggle showHeader and locked live.',
     },
     apiTags: [
       'showHeader: false',
@@ -578,7 +578,7 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       ko: '탭 고정(pinned), 미저장 점(dirty ●), 숫자 배지(badge) 3가지 상태를 3개 패널로 한눈에 비교합니다.\n직접 해보기: 각 패널의 토글 버튼을 눌러 보거나, 탭을 한 그룹으로 합친 뒤 우클릭 기본 컨텍스트 메뉴로 Pin·일괄 닫기 보호를 확인해 보세요.',
       en: 'Compare three tab states — pinned, dirty (●), and live badge — across three panels at a glance.\nTry it: Click each panel’s toggle button, or drag tabs into one group and right-click a tab header to test Pin and Close Saved protection.',
     },
-    apiTags: ['pinned: true', 'dirty: true', 'badge', 'closeSavedViews()'],
+    apiTags: ['pinned: true', 'dirty: true', 'badge', 'togglePinView()'],
     keywords: [
       'pin',
       'pinned',

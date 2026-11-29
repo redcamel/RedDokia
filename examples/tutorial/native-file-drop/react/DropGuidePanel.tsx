@@ -8,14 +8,16 @@ export default function DropGuidePanel({ layoutState }: RedDokiaViewRenderProps)
   const runtimeCount = Object.keys(layoutState.runtimeViews ?? {}).length;
 
   return (
-    <div style={{ padding: 20 }}>
-      <h3>OS File Drop</h3>
-      <p>
-        Drop any local file from Finder / Explorer into any docking zone. Images
-        and text files render a live preview automatically.
+    <div style={{ padding: 18, lineHeight: 1.65 }}>
+      <h3 style={{ margin: '0 0 8px' }}>OS File Drop</h3>
+      <p style={{ margin: '0 0 10px', opacity: 0.85 }}>
+        <code>onExternalNativeDrop</code> converts dropped OS files into
+        dynamic tabs using <code>templateId: &apos;dropped-file&apos;</code> and{' '}
+        <code>params.file</code>. Opened files: <strong>{runtimeCount}</strong>.
       </p>
-      <p>
-        Opened files: <strong>{runtimeCount}</strong>
+      <p style={{ margin: 0, fontSize: 14, opacity: 0.65 }}>
+        Try dropping local images or text files from Finder / Explorer onto any
+        group or edge to preview them live.
       </p>
     </div>
   );

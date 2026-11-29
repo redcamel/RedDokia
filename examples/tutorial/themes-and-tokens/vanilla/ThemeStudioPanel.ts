@@ -21,18 +21,24 @@ const ThemeStudioPanel: RedDokiaViewMountHandler = (
   let currentProps = initialProps;
 
   container.innerHTML = `
-    <div style="padding: 20px">
-      <h3 style="margin-top: 0; margin-bottom: 8px">Themes &amp; Token Cascade</h3>
-      <p style="margin-top: 0; margin-bottom: 14px; font-size: 13px; opacity: 0.85">
-        Active theme: <code data-theme></code>
+    <div style="padding: 18px; line-height: 1.65">
+      <h3 style="margin: 0 0 8px">Themes &amp; Token Cascade</h3>
+      <p style="margin: 0 0 12px; opacity: 0.85">
+        Active theme: <code data-theme></code>. Switch built-in or custom
+        <code>themes</code> via <code>controller.setTheme()</code>; shared
+        <code>themeTokens</code> cascade underneath.
       </p>
-      <div data-buttons style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px"></div>
-      <div style="padding: 10px 12px; border-radius: var(--rd-island-radius); border: 1px solid var(--rd-border); background: var(--rd-group-header-bg); font-size: 14px; line-height: 1.6">
+      <div data-buttons style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px"></div>
+      <div style="padding: 10px 12px; margin-bottom: 12px; border-radius: var(--rd-island-radius); border: 1px solid var(--rd-border); background: var(--rd-group-header-bg); font-size: 14px; line-height: 1.6">
         <div style="font-weight: 600; margin-bottom: 4px">
           Cascade: <code>base</code> → <code>themeTokens</code> → <code>themes[id]</code>
         </div>
         <div data-meta style="opacity: 0.85"></div>
       </div>
+      <p style="margin: 0; font-size: 14px; opacity: 0.65">
+        Try switching between Ocean and Warm Paper to watch shared
+        <code>themeTokens</code> get overridden in the inspector on the right.
+      </p>
     </div>
   `;
 

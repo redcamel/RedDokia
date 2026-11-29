@@ -15,28 +15,32 @@
   style="
     width: 100%;
     height: 100%;
-    padding: 20px;
+    padding: 18px;
+    line-height: 1.65;
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    gap: 12px;
   "
 >
-  <h3 style="margin: 0">
+  <h3 style="margin: 0 0 8px">
     Responsive Viewport — <span style="color: {modeColor}">{mode}</span>
   </h3>
-  <p style="margin: 0; opacity: 0.85">
-    Size: <strong>{w} × {h}px</strong> · Active:
-    <strong>{String(active)}</strong> · Visible:
-    <strong>{String(visible !== false)}</strong>
+  <p style="margin: 0 0 12px; opacity: 0.85">
+    <code>RedDokiaViewRenderProps</code> automatically injects
+    <code>width</code>, <code>height</code>, <code>active</code>, and
+    <code>visible</code> — currently <strong>{w} × {h}px</strong> (active:
+    <strong>{String(active)}</strong>, visible:
+    <strong>{String(visible !== false)}</strong>).
   </p>
   <div
     style="
       flex: 1;
       min-height: 0;
+      margin-bottom: 10px;
       border-radius: 8px;
       border: 1px dashed {modeColor};
-      background: rgba(15, 18, 24, 0.55);
+      background: var(--rd-group-header-bg);
+      color: var(--rd-text-main);
       display: grid;
       place-items: center;
       text-align: center;
@@ -52,4 +56,8 @@
       </div>
     </div>
   </div>
+  <p style="margin: 0; font-size: 14px; opacity: 0.65">
+    Try dragging the center divider left and right to cross the 360px and 600px
+    breakpoints.
+  </p>
 </div>

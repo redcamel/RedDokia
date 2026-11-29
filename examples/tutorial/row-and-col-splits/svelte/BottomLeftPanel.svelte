@@ -1,17 +1,16 @@
 <!--
-  [EN] Lower pane in the left vertical split. Reads `groupId` to show which split group currently hosts this tab.
-  [KO] 좌측 수직 분할(col)의 하단 패널입니다. `groupId`를 읽어 현재 이 탭이 속한 분할 그룹 ID를 실시간 표시합니다.
+  [EN] Lower pane in the left vertical (`col`) split.
+  [KO] 좌측 수직 분할(`col`)의 하단 패널입니다.
 -->
-<script lang="ts">
-  import type { RedDokiaViewRenderProps } from 'reddokia/svelte';
-
-  let { groupId }: RedDokiaViewRenderProps = $props();
-</script>
-
-<div style="padding: 20px">
-  <h3>Bottom-Left (col)</h3>
-  <ul>
-    <li>Host group: <code>groupId: {groupId}</code></li>
-    <li>Drag this tab onto another pane to see groupId update live</li>
-  </ul>
+<div style="padding: 18px; line-height: 1.65">
+  <h3 style="margin: 0 0 8px">Bottom-Left (col)</h3>
+  <p style="margin: 0 0 10px; opacity: 0.85">
+    Lower pane of the left <code>type: 'col'</code> branch. Nesting
+    <code>'col'</code> inside a <code>'row'</code> root builds multi-axis split
+    layouts.
+  </p>
+  <p style="margin: 0; font-size: 14px; opacity: 0.65">
+    Drag this tab onto another pane to rearrange, or double-click any divider to
+    equalize split ratios to 50:50.
+  </p>
 </div>

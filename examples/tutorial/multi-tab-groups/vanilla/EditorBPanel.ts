@@ -6,14 +6,14 @@ import type { RedDokiaViewRenderProps } from 'reddokia';
  */
 export default function EditorBPanel(container: HTMLElement, ctx: RedDokiaViewRenderProps) {
   container.innerHTML = `
-    <div style="padding: 20px">
-      <h3>${ctx.viewSchema?.title || ctx.viewId}</h3>
-      <ul>
-        <li>Props: <code>viewId: ${ctx.viewId}</code> · <code>closable: ${String(ctx.viewSchema?.closable !== false)}</code></li>
-        <li>Stacked with <code>Editor A</code> in <code>['editor-a', 'editor-b']</code></li>
-        <li>Uses a built-in icon constant (<code>icon: sparklesIcon</code>)</li>
-        <li>Drag this tab header onto another panel or edge to split into a new group</li>
-      </ul>
+    <div style="padding: 18px; line-height: 1.65">
+      <h3 style="margin: 0 0 8px">${ctx.viewSchema?.title || ctx.viewId}</h3>
+      <p style="margin: 0 0 10px; opacity: 0.85">
+        Stacked alongside <code>Editor A</code> in <code>['editor-a', 'editor-b']</code>. Its tab icon uses an inline SVG string (<code>icon: sparklesIcon</code>) imported via <code>?raw</code>.
+      </p>
+      <p style="margin: 0; font-size: 14px; opacity: 0.65">
+        Drag this tab header onto another panel or edge to split it into a new group.
+      </p>
     </div>
   `;
 }

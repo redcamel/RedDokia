@@ -9,10 +9,16 @@ import type {
  */
 const SpawnerPanel: RedDokiaViewMountHandler = (container, initialProps) => {
   container.innerHTML = `
-    <div style="padding: 20px">
-      <h3>Sidebar</h3>
-      <p>Use the external toolbar above to spawn parameterized tabs, toggle this sidebar, or reset the layout.</p>
-      <p>Runtime views: <strong data-count>0</strong></p>
+    <div style="padding: 18px; line-height: 1.65">
+      <h3 style="margin: 0 0 8px">Sidebar</h3>
+      <p style="margin: 0 0 10px; opacity: 0.85">
+        The external toolbar drives this workspace via <code>openView()</code>,
+        <code>toggleEdgeBar('left')</code>, and <code>resetLayout()</code>. Active
+        <code>layoutState.runtimeViews</code>: <strong data-count>0</strong>.
+      </p>
+      <p style="margin: 0; font-size: 14px; opacity: 0.65">
+        Try spawning new entity tabs from the toolbar above and watch the runtime view count update live.
+      </p>
     </div>
   `;
 

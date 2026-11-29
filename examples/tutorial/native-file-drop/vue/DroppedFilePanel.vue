@@ -52,15 +52,24 @@ watch(
 </script>
 
 <template>
-  <div style="padding: 20px">
-    <h3>{{ viewSchema?.title ?? viewId }}</h3>
-    <p v-if="!file">
-      Drag and drop any local file (image, text, JSON, Markdown, etc.) from your
-      OS file explorer onto any docking zone.
-    </p>
+  <div style="padding: 18px; line-height: 1.65">
+    <h3 style="margin: 0 0 8px">{{ viewSchema?.title ?? viewId }}</h3>
+    <template v-if="!file">
+      <p style="margin: 0 0 10px; opacity: 0.85">
+        <code>onExternalNativeDrop</code> intercepts OS file drops and spawns a
+        tab from <code>templateId: 'dropped-file'</code> with the dropped
+        <code>File</code> passed in <code>params.file</code>.
+      </p>
+      <p style="margin: 0; font-size: 14px; opacity: 0.65">
+        Try dragging any local image, text, JSON, or Markdown file from Finder /
+        Explorer onto any docking zone.
+      </p>
+    </template>
     <template v-else>
-      <p style="font-size: 13px; opacity: 0.8">
-        {{ params?.mimeType }} · {{ params?.sizeKb }} KB
+      <p style="margin: 0 0 12px; opacity: 0.85">
+        Received via <code>onExternalNativeDrop</code> in
+        <code>params.file</code> (<code>{{ params?.mimeType }}</code> ·
+        {{ params?.sizeKb }} KB).
       </p>
       <img
         v-if="imageUrl"
@@ -77,13 +86,27 @@ watch(
       <pre
         v-else-if="textPreview !== null"
         style="
+          margin: 0;
+          padding: 10px 12px;
+          border-radius: 6px;
+          border: 1px solid var(--rd-border);
+          background: var(--rd-group-header-bg);
+          color: var(--rd-text-main);
           max-height: 360px;
           overflow: auto;
           white-space: pre-wrap;
           word-break: break-word;
+          font-size: 13px;
+          line-height: 1.5;
         "
       >{{ textPreview }}</pre>
-      <p v-else>Binary file ready ({{ file.size.toLocaleString() }} bytes).</p>
+      <p v-else style="margin: 0; opacity: 0.85">
+        Binary file ready ({{ file.size.toLocaleString() }} bytes).
+      </p>
+      <p style="margin: 10px 0 0; font-size: 14px; opacity: 0.65">
+        Try dropping another file onto a split edge or tab bar to open
+        additional tabs from <code>templateId: 'dropped-file'</code>.
+      </p>
     </template>
   </div>
 </template>

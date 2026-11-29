@@ -14,21 +14,21 @@ const PersistenceStudioPanel: RedDokiaViewMountHandler = (
   let currentProps = initialProps;
 
   container.innerHTML = `
-    <div style="height: 100%; display: flex; flex-direction: column; padding: 20px; box-sizing: border-box">
-      <h3 style="margin-top: 0">Persistence Studio</h3>
-      <ul>
-        <li><code>storageKey="reddokia-tutorial-persistence-v1"</code> auto-saves to <code>localStorage</code></li>
-        <li data-status>Auto-saved via storageKey="reddokia-tutorial-persistence-v1".</li>
-      </ul>
-      <div style="display: flex; gap: 8px; flex-wrap: wrap">
+    <div style="height: 100%; display: flex; flex-direction: column; padding: 18px; line-height: 1.65; box-sizing: border-box">
+      <h3 style="margin: 0 0 8px">Persistence Studio</h3>
+      <p style="margin: 0 0 12px; opacity: 0.85">
+        <code>storageKey="reddokia-tutorial-persistence-v1"</code> auto-saves every change to <code>localStorage</code>, while <code>exportLayoutJson()</code> and <code>importLayoutJson()</code> handle manual snapshots.
+      </p>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px">
         <button type="button" data-export>Export JSON</button>
         <button type="button" data-import>Import JSON</button>
         <button type="button" data-reset>Reset Layout</button>
       </div>
+      <p data-status style="margin: 0 0 12px; font-size: 14px; opacity: 0.65">Auto-saved via storageKey="reddokia-tutorial-persistence-v1".</p>
       <textarea
         data-textarea
         placeholder='Click "Export JSON" to inspect serialized layout state...'
-        style="flex: 1; min-height: 160px; width: 100%; box-sizing: border-box; margin-top: 12px; resize: none; font-family: var(--rd-font-mono, monospace); font-size: 13px; line-height: 1.5"
+        style="flex: 1; min-height: 160px; width: 100%; box-sizing: border-box; resize: none; font-family: var(--rd-font-mono, monospace); font-size: 13px; line-height: 1.5"
       ></textarea>
     </div>
   `;

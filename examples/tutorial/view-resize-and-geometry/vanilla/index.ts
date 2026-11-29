@@ -10,7 +10,7 @@ header.style.cssText =
   'display:flex;flex-direction:column;gap:8px;padding:10px 14px;border-bottom:1px solid var(--rd-border);background:var(--rd-group-header-bg);font-size:14px;';
 header.innerHTML = `
   <span><strong>External Host</strong> · <code>onViewResize(events)</code> — 1-frame batched payload delivered outside RedDokia</span>
-  <pre data-payload style="margin:0;padding:8px 12px;border-radius:6px;background:rgba(9,12,18,0.78);border:1px solid var(--rd-border);font-size:13px;line-height:1.5;white-space:pre;overflow-x:auto">Drag the center sash to inspect the batched onViewResize payload</pre>
+  <pre data-payload style="margin:0;padding:8px 12px;border-radius:6px;background:var(--rd-panel-bg);color:var(--rd-text-main);border:1px solid var(--rd-border);font-size:13px;line-height:1.5;white-space:pre;overflow-x:auto">Drag the center sash to inspect the batched onViewResize payload</pre>
 `;
 
 const payloadEl = header.querySelector<HTMLElement>('[data-payload]')!;

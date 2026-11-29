@@ -8,15 +8,15 @@
   let { viewId, viewSchema }: RedDokiaViewRenderProps = $props();
 </script>
 
-<div style="padding: 20px">
-  <h3>{viewSchema?.title || viewId}</h3>
-  <ul>
-    <li>
-      Props: <code>viewId: {viewId}</code> · <code>closable: {String(viewSchema?.closable !== false)}</code>
-    </li>
-    <li>
-      Grouped with <code>Problems</code> inside
-      <code>{`{ children: ['console', 'problems'], activeViewId: 'problems' }`}</code>
-    </li>
-  </ul>
+<div style="padding: 18px; line-height: 1.65">
+  <h3 style="margin: 0 0 8px">{viewSchema?.title || viewId}</h3>
+  <p style="margin: 0 0 10px; opacity: 0.85">
+    Grouped with <code>Problems</code> inside
+    <code>{`{ children: ['console', 'problems'], activeViewId: 'problems' }`}</code>.
+    Its tab icon uses the built-in <code>RedDokiaIcons.Terminal</code> constant.
+  </p>
+  <p style="margin: 0; font-size: 14px; opacity: 0.65">
+    Switch between Console and Problems, or drag either tab out to form its own
+    split.
+  </p>
 </div>

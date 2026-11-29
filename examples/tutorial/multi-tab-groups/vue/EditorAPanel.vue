@@ -12,31 +12,25 @@ const iconNames = Object.values(RedDokiaIcons);
 </script>
 
 <template>
-  <div style="padding: 20px">
-    <h3>{{ props.viewSchema?.title || props.viewId }}</h3>
-    <ul>
-      <li>
-        Props: <code>viewId: {{ props.viewId }}</code> · <code>closable: {{ String(props.viewSchema?.closable !== false) }}</code>
-      </li>
-      <li>Multi-tab array shorthand: <code>['editor-a', 'editor-b']</code></li>
-      <li>
-        Uses a custom SVG path (<code>icon: '../favicon.svg'</code>) for the tab
-        icon
-      </li>
-      <li>
-        Click tab headers to switch tabs, or drag any tab header to reorder or
-        split groups
-      </li>
-    </ul>
+  <div style="padding: 18px; line-height: 1.65">
+    <h3 style="margin: 0 0 8px">{{ props.viewSchema?.title || props.viewId }}</h3>
+    <p style="margin: 0 0 10px; opacity: 0.85">
+      Stacked via multi-tab array shorthand <code>['editor-a', 'editor-b']</code>.
+      Its tab icon loads an external URL path directly (<code>icon: '../favicon.svg'</code>).
+    </p>
+    <p style="margin: 0 0 14px; font-size: 14px; opacity: 0.65">
+      Click tab headers to switch tabs, or drag any tab header to reorder or
+      split groups.
+    </p>
 
-    <h4 style="margin-top: 20px; margin-bottom: 8px">
+    <h4 style="margin: 0 0 8px; font-size: 13px; opacity: 0.8">
       Built-in <code>RedDokiaIcons</code> ({{ iconNames.length }})
     </h4>
     <div
       style="
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-        gap: 8px;
+        gap: 6px;
       "
     >
       <div
@@ -47,10 +41,10 @@ const iconNames = Object.values(RedDokiaIcons);
           display: flex;
           align-items: center;
           gap: 8px;
-          padding: 6px 10px;
+          padding: 5px 8px;
           border: 1px solid var(--rd-border);
           border-radius: 6px;
-          font-size: 14px;
+          font-size: 13px;
         "
       >
         <span

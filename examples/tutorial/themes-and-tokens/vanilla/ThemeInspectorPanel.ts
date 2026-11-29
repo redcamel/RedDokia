@@ -51,7 +51,7 @@ const ThemeInspectorPanel: RedDokiaViewMountHandler = (
   initialProps
 ) => {
   container.innerHTML = `
-    <div style="padding: 20px; display: grid; gap: 16px">
+    <div style="padding: 18px; line-height: 1.65; display: grid; gap: 16px">
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px">
         <section style="padding: 12px 14px; border-radius: var(--rd-island-radius); border: 1px solid var(--rd-border); background: var(--rd-panel-bg)">
           <div style="font-size: 14px; font-weight: 700; margin-bottom: 4px">1. Shared <code>themeTokens</code></div>

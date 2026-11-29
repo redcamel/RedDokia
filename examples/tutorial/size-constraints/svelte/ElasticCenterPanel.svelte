@@ -8,13 +8,16 @@
   let { width, height }: RedDokiaViewRenderProps = $props();
 </script>
 
-<div style="padding: 20px">
-  <h3>Elastic Center Stage</h3>
-  <ul>
-    <li>
-      Current size:
-      <strong>{Math.round(width)} × {Math.round(height)}px</strong>
-    </li>
-    <li>Flexible center pane (minSize: 260px) — absorbs remaining width as viewport resizes</li>
-  </ul>
+<div style="padding: 18px; line-height: 1.65">
+  <h3 style="margin: 0 0 8px">Elastic Center Stage</h3>
+  <p style="margin: 0 0 10px; opacity: 0.85">
+    Flexible center pane with <code>minSize: 260</code> (live:
+    <strong>{Math.round(width)} × {Math.round(height)}px</strong>).
+    Automatically absorbs or yields remaining viewport width while the side
+    groups keep their constraints.
+  </p>
+  <p style="margin: 0; font-size: 14px; opacity: 0.65">
+    Resize the viewport or drag the side dividers — this pane shrinks down to
+    its 260px minimum floor.
+  </p>
 </div>

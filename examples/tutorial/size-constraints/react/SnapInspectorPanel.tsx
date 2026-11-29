@@ -6,17 +6,20 @@ import type { RedDokiaViewRenderProps } from 'reddokia/react';
  */
 export default function SnapInspectorPanel({ width, height }: RedDokiaViewRenderProps) {
   return (
-    <div style={{ padding: 20 }}>
-      <h3>Snap Collapse Group</h3>
-      <ul>
-        <li>
-          Current size:{' '}
-          <strong>
-            {Math.round(width)} × {Math.round(height)}px
-          </strong>
-        </li>
-        <li>snap: true (bounds: 180px ~ 360px) — drag past 180px toward the edge (under 90px) to snap shut</li>
-      </ul>
+    <div style={{ padding: 18, lineHeight: 1.65 }}>
+      <h3 style={{ margin: '0 0 8px' }}>Snap Collapse Group</h3>
+      <p style={{ margin: '0 0 10px', opacity: 0.85 }}>
+        Configured with <code>snap: true</code>, <code>size: 240</code>,{' '}
+        <code>minSize: 180</code>, and <code>maxSize: 360</code> (live:{' '}
+        <strong>
+          {Math.round(width)} × {Math.round(height)}px
+        </strong>
+        ). Snaps completely shut when dragged past half of its minimum width.
+      </p>
+      <p style={{ margin: 0, fontSize: 14, opacity: 0.65 }}>
+        Drag the left divider past 180px toward the right edge (under 90px) to
+        snap this group closed.
+      </p>
     </div>
   );
 }

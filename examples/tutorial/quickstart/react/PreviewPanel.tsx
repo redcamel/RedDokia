@@ -4,18 +4,16 @@
  */
 export default function PreviewPanel() {
   return (
-    <div style={{ padding: 20 }}>
-      <h3>Preview ✨</h3>
-      <ul>
-        <li>
-          Each <code>{`['view-id']`}</code> entry in <code>children</code>{' '}
-          creates a tab group inside <code>contents</code>
-        </li>
-        <li>
-          Drop any tab onto the 5-zone guide (top, bottom, left, right, center)
-          to split or merge tabs
-        </li>
-      </ul>
+    <div style={{ padding: 18, lineHeight: 1.65 }}>
+      <h3 style={{ margin: '0 0 8px' }}>Preview</h3>
+      <p style={{ margin: '0 0 10px', opacity: 0.85 }}>
+        Each <code>{`['view-id']`}</code> entry in <code>children</code> creates
+        a tab group inside <code>contents</code>.
+      </p>
+      <p style={{ margin: 0, fontSize: 14, opacity: 0.65 }}>
+        Drag a tab onto the 5-zone drop guide (top, bottom, left, right, center)
+        to split or merge groups.
+      </p>
     </div>
   );
 }

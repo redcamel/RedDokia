@@ -16,10 +16,9 @@ const CONTENT_COPY = {
       { label: '닫기 툴팁 재정의', value: '탭 닫기 (Custom)' },
       { label: '탭 우클릭 메뉴', value: '한국어 내장 메뉴 적용 중' },
     ],
-    tips: [
-      '상단 탭 헤더를 우클릭해 한국어·영어·일본어 컨텍스트 메뉴를 바로 비교해 보세요.',
-      '이 탭의 닫기 버튼(×)에 마우스를 올려 언어별 localeStrings.closeTabTooltip 커스텀 툴팁을 확인해 보세요.',
-    ],
+    hintBefore:
+      '상단 탭 헤더를 우클릭해 컨텍스트 메뉴를 비교하고, 닫기 버튼(×)에 마우스를 올려 ',
+    hintAfter: ' 커스텀 툴팁을 확인해 보세요.',
   },
   en: {
     heading: 'Runtime Locale Switching & Localized Content',
@@ -32,10 +31,9 @@ const CONTENT_COPY = {
       { label: 'Custom close tooltip', value: 'Close Tab (Custom)' },
       { label: 'Tab context menu', value: 'Using built-in English labels' },
     ],
-    tips: [
-      'Right-click the tab header above to compare Korean, English, and Japanese context menu labels immediately.',
-      'Hover this tab close button (×) to inspect the per-locale localeStrings.closeTabTooltip override.',
-    ],
+    hintBefore:
+      'Right-click the tab header above to compare context menus, and hover the close button (×) to inspect the ',
+    hintAfter: ' override.',
   },
   ja: {
     heading: 'リアルタイム言語切替 & 多言語コンテンツ',
@@ -48,10 +46,9 @@ const CONTENT_COPY = {
       { label: '閉じるツールチップ上書き', value: 'タブを閉じる (Custom)' },
       { label: 'タブ右クリックメニュー', value: '日本語の組み込みメニューを適用中' },
     ],
-    tips: [
-      '上部のタブヘッダーを右クリックして、韓国語・英語・日本語のコンテキストメニューを比較してみてください。',
-      'このタブの閉じるボタン(×)にカーソルを合わせて、言語別 localeStrings.closeTabTooltip の上書きを確認できます。',
-    ],
+    hintBefore:
+      '上部のタブヘッダーを右クリックしてコンテキストメニューを比較し、閉じるボタン(×)にカーソルを合わせて ',
+    hintAfter: ' の上書きを確認できます。',
   },
 } as const;
 
@@ -64,11 +61,9 @@ export default function LocaleContentPanel({
   const copy = CONTENT_COPY[activeLocale];
 
   return (
-    <div style={{ padding: 20 }}>
-      <h3 style={{ marginTop: 0, marginBottom: 8 }}>{copy.heading}</h3>
-      <p style={{ marginTop: 0, marginBottom: 16, opacity: 0.85, lineHeight: 1.55 }}>
-        {copy.description}
-      </p>
+    <div style={{ padding: 18, lineHeight: 1.65 }}>
+      <h3 style={{ margin: '0 0 8px' }}>{copy.heading}</h3>
+      <p style={{ margin: '0 0 12px', opacity: 0.85 }}>{copy.description}</p>
 
       <div
         style={{
@@ -76,7 +71,7 @@ export default function LocaleContentPanel({
           borderRadius: 8,
           border: '1px solid var(--rd-border)',
           background: 'var(--rd-group-header-bg)',
-          marginBottom: 14,
+          marginBottom: 12,
         }}
       >
         <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 8 }}>
@@ -95,11 +90,11 @@ export default function LocaleContentPanel({
         </div>
       </div>
 
-      <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.65, fontSize: 13 }}>
-        {copy.tips.map((tip) => (
-          <li key={tip}>{tip}</li>
-        ))}
-      </ul>
+      <p style={{ margin: 0, fontSize: 14, opacity: 0.65 }}>
+        {copy.hintBefore}
+        <code>localeStrings.closeTabTooltip</code>
+        {copy.hintAfter}
+      </p>
     </div>
   );
 }

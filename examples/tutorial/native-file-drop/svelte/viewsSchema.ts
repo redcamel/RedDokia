@@ -14,12 +14,6 @@ export const viewsSchema: RedDokiaViewSchema[] = [
     templateId: 'dropped-file',
     title: 'Welcome Drop Zone',
     icon: fileTextIcon,
-    params: {
-      source: 'Initial Workspace',
-      fileName: 'README.md',
-      mimeType: 'text/markdown',
-      sizeKb: 4,
-    },
     component: DroppedFilePanel,
   },
   {
