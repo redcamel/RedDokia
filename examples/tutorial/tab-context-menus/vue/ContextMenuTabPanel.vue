@@ -10,9 +10,6 @@ const props = defineProps<RedDokiaViewRenderProps>();
 
 const title = computed(() => props.viewSchema?.title ?? props.viewId);
 const hasViewMenu = computed(() => Boolean(props.viewSchema?.tabContextMenu));
-const lastAction = computed(
-  () => (props.viewSchema?.params?.lastAction as string) || 'None yet'
-);
 </script>
 
 <template>
@@ -30,11 +27,8 @@ const lastAction = computed(
         Right-clicking the tab appends custom items below the built-in menu.
       </template>
     </p>
-    <p style="margin: 0 0 8px; font-size: 14px; opacity: 0.65">
+    <p style="margin: 0; font-size: 14px; opacity: 0.65">
       Right-click the left and right tab headers above to compare the menus.
-    </p>
-    <p style="margin: 0; font-size: 13px; opacity: 0.75">
-      <strong>Last action:</strong> <code>{{ lastAction }}</code>
     </p>
   </div>
 </template>

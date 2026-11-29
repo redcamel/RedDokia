@@ -9,7 +9,6 @@ export default function ContextMenuTabPanel({
   viewSchema,
 }: RedDokiaViewRenderProps) {
   const hasViewMenu = Boolean(viewSchema?.tabContextMenu);
-  const lastAction = (viewSchema?.params?.lastAction as string) || 'None yet';
 
   return (
     <div style={{ padding: 18, lineHeight: 1.65 }}>
@@ -30,11 +29,8 @@ export default function ContextMenuTabPanel({
           </>
         )}
       </p>
-      <p style={{ margin: '0 0 8px', fontSize: 14, opacity: 0.65 }}>
+      <p style={{ margin: 0, fontSize: 14, opacity: 0.65 }}>
         Right-click the left and right tab headers above to compare the menus.
-      </p>
-      <p style={{ margin: 0, fontSize: 13, opacity: 0.75 }}>
-        <strong>Last action:</strong> <code>{lastAction}</code>
       </p>
     </div>
   );
