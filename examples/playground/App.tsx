@@ -217,7 +217,6 @@ export function App() {
       pgLang === 'ko' ? currentStep.title.ko : currentStep.title.en;
     const stepDesc =
       pgLang === 'ko' ? currentStep.summary.ko : currentStep.summary.en;
-    const fullTitle = `${currentStep.stepBadge} · ${stepTitle} — RedDokia`;
     const hasExplicitStepInUrl =
       typeof window !== 'undefined' &&
       (Boolean(window.location.hash.replace(/^#/, '').trim()) ||
@@ -229,6 +228,12 @@ export function App() {
         `${window.location.pathname}?step=${currentStep.id}`
       );
     }
+    const fullTitle = hasExplicitStepInUrl
+      ? `${currentStep.stepBadge} · ${stepTitle} — RedDokia`
+      : 'RedDokia — 20-Step Live Tutorials & Showcases';
+    const effectiveDesc = hasExplicitStepInUrl
+      ? stepDesc
+      : 'Explore 20 step-by-step interactive docking tutorials and 2 full workspace showcases across React 18/19, Vue 3, Svelte 5, and Vanilla TypeScript.';
     const canonicalUrl = hasExplicitStepInUrl
       ? `https://redcamel.github.io/RedDokia/examples/?step=${currentStep.id}`
       : 'https://redcamel.github.io/RedDokia/examples/';
@@ -247,12 +252,12 @@ export function App() {
       if (el) el.content = content;
     };
 
-    setMeta('meta[name="description"]', stepDesc);
+    setMeta('meta[name="description"]', effectiveDesc);
     setMeta('meta[property="og:title"]', fullTitle);
-    setMeta('meta[property="og:description"]', stepDesc);
+    setMeta('meta[property="og:description"]', effectiveDesc);
     setMeta('meta[property="og:url"]', canonicalUrl);
     setMeta('meta[name="twitter:title"]', fullTitle);
-    setMeta('meta[name="twitter:description"]', stepDesc);
+    setMeta('meta[name="twitter:description"]', effectiveDesc);
     if (currentStep.keywords?.length || currentStep.apiTags?.length) {
       setMeta(
         'meta[name="keywords"]',

@@ -197,9 +197,14 @@ export default defineConfig({
     ],
   ],
   transformPageData(pageData) {
-    if (pageData.frontmatter?.description) return;
     const rel = pageData.relativePath.replace(/\\/g, '/');
     const isKo = rel.startsWith('ko/');
+    if (rel === 'en/api/index.md' || rel === 'ko/api/index.md') {
+      pageData.title = isKo
+        ? 'TypeScript API 레퍼런스'
+        : 'TypeScript API Reference';
+    }
+    if (pageData.frontmatter?.description) return;
     const title = pageData.title || 'RedDokia';
     if (rel.includes('/api/')) {
       pageData.description = isKo
