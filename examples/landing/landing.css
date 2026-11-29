@@ -1532,7 +1532,15 @@ kbd {
   line-height: 1.7;
   color: #E5E9F2;
   user-select: text;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
 }
+
+.ld-tok-kw { color: #FF7B72; }
+.ld-tok-str { color: #A5D6FF; }
+.ld-tok-cm { color: #6E7B91; font-style: italic; }
+.ld-tok-tag { color: #FDB48D; }
+.ld-tok-num { color: #79C0FF; }
 
 /* Footer */
 .ld-footer {

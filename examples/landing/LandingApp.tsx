@@ -29,12 +29,6 @@ import {
 import { RedDokiaLogo, RedDokiaMark } from '../common/RedDokiaLogo';
 import pkg from '../../package.json';
 import {
-  getCachedHighlightedLines,
-  highlightCodeLines,
-  inferCodeLangFromFilename,
-  type HighlightedCodeSpan
-} from '../common/syntaxHighlighter';
-import {
   GitHubBrandIcon,
   QUICKSTART_FILES,
   QUICKSTART_TAB_IDS,
@@ -44,6 +38,7 @@ import {
   VueBrandIcon,
   getInitialLang,
   getTabLabel,
+  highlightLandingCode,
   saveLandingLang,
   type LandingLang,
   type QuickStartTabId,
@@ -780,61 +775,7 @@ export function LandingApp() {
   const resetStudio = () => setStudioState(DEFAULT_STUDIO_STATE);
 
   const sharedSchemaCode = QUICKSTART_FILES[activeFw]['layoutSchema.ts'];
-  const [asyncSharedTokens, setAsyncSharedTokens] = useState<
-    HighlightedCodeSpan[][] | null
-  >(null);
-
-  useEffect(() => {
-    const cached = getCachedHighlightedLines(sharedSchemaCode, 'typescript');
-    if (cached) {
-      setAsyncSharedTokens(cached);
-      return;
-    }
-    let cancelled = false;
-    void highlightCodeLines(sharedSchemaCode, 'typescript').then(tokens => {
-      if (!cancelled) setAsyncSharedTokens(tokens);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [sharedSchemaCode]);
-
-  const highlightedSharedLines =
-    getCachedHighlightedLines(sharedSchemaCode, 'typescript') ??
-    asyncSharedTokens;
-
   const activeSnippetCode = QUICKSTART_FILES[activeFw][activeCodeTab];
-  const activeSnippetFilename = getTabLabel(activeCodeTab, activeFw);
-  const activeSnippetLang = inferCodeLangFromFilename(activeSnippetFilename);
-  const [asyncSnippetTokens, setAsyncSnippetTokens] = useState<
-    HighlightedCodeSpan[][] | null
-  >(null);
-
-  useEffect(() => {
-    const cached = getCachedHighlightedLines(
-      activeSnippetCode,
-      activeSnippetLang
-    );
-    if (cached) {
-      setAsyncSnippetTokens(cached);
-      return;
-    }
-    let cancelled = false;
-    void highlightCodeLines(activeSnippetCode, activeSnippetLang).then(
-      tokens => {
-        if (!cancelled) {
-          setAsyncSnippetTokens(tokens);
-        }
-      }
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [activeSnippetCode, activeSnippetLang]);
-
-  const highlightedSnippetLines =
-    getCachedHighlightedLines(activeSnippetCode, activeSnippetLang) ??
-    asyncSnippetTokens;
 
   const baseUrl = import.meta.env.BASE_URL;
   const examplesUrl = `${baseUrl}examples/`;
@@ -1201,35 +1142,7 @@ export function LandingApp() {
                   </div>
                 </div>
                 <pre className="ld-code-pre">
-                  <code>
-                    {highlightedSharedLines
-                      ? highlightedSharedLines.map((lineTokens, lineIdx) => (
-                          <React.Fragment key={lineIdx}>
-                            {lineTokens.map((tok, tokIdx) => (
-                              <span
-                                key={tokIdx}
-                                style={{
-                                  color: tok.color || '#E5E9F2',
-                                  fontStyle:
-                                    tok.fontStyle && tok.fontStyle & 1
-                                      ? 'italic'
-                                      : undefined,
-                                  fontWeight:
-                                    tok.fontStyle && tok.fontStyle & 2
-                                      ? 600
-                                      : undefined
-                                }}
-                              >
-                                {tok.content}
-                              </span>
-                            ))}
-                            {lineIdx < highlightedSharedLines.length - 1
-                              ? '\n'
-                              : null}
-                          </React.Fragment>
-                        ))
-                      : sharedSchemaCode}
-                  </code>
+                  <code>{highlightLandingCode(sharedSchemaCode)}</code>
                 </pre>
               </div>
 
@@ -1283,35 +1196,7 @@ export function LandingApp() {
                 </div>
 
                 <pre className="ld-code-pre">
-                  <code>
-                    {highlightedSnippetLines
-                      ? highlightedSnippetLines.map((lineTokens, lineIdx) => (
-                          <React.Fragment key={lineIdx}>
-                            {lineTokens.map((tok, tokIdx) => (
-                              <span
-                                key={tokIdx}
-                                style={{
-                                  color: tok.color || '#E5E9F2',
-                                  fontStyle:
-                                    tok.fontStyle && tok.fontStyle & 1
-                                      ? 'italic'
-                                      : undefined,
-                                  fontWeight:
-                                    tok.fontStyle && tok.fontStyle & 2
-                                      ? 600
-                                      : undefined
-                                }}
-                              >
-                                {tok.content}
-                              </span>
-                            ))}
-                            {lineIdx < highlightedSnippetLines.length - 1
-                              ? '\n'
-                              : null}
-                          </React.Fragment>
-                        ))
-                      : activeSnippetCode}
-                  </code>
+                  <code>{highlightLandingCode(activeSnippetCode)}</code>
                 </pre>
               </div>
             </div>
