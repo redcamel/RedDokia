@@ -193,11 +193,15 @@ export function App() {
   };
 
   useEffect(() => {
-    const onHashChange = () => {
+    const syncStepFromLocation = () => {
       setActiveStepId(getStepIdFromHash());
     };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    window.addEventListener('hashchange', syncStepFromLocation);
+    window.addEventListener('popstate', syncStepFromLocation);
+    return () => {
+      window.removeEventListener('hashchange', syncStepFromLocation);
+      window.removeEventListener('popstate', syncStepFromLocation);
+    };
   }, []);
 
   const currentIdx = Math.max(
@@ -218,6 +222,13 @@ export function App() {
       typeof window !== 'undefined' &&
       (Boolean(window.location.hash.replace(/^#/, '').trim()) ||
         Boolean(new URLSearchParams(window.location.search).get('step')?.trim()));
+    if (typeof window !== 'undefined' && window.location.hash) {
+      window.history.replaceState(
+        null,
+        '',
+        `${window.location.pathname}?step=${currentStep.id}`
+      );
+    }
     const canonicalUrl = hasExplicitStepInUrl
       ? `https://redcamel.github.io/RedDokia/examples/?step=${currentStep.id}`
       : 'https://redcamel.github.io/RedDokia/examples/';
@@ -258,7 +269,11 @@ export function App() {
   const selectStep = useCallback((id: string) => {
     setActiveStepId(id);
     if (typeof window !== 'undefined') {
-      window.history.replaceState(null, '', `#${id}`);
+      window.history.replaceState(
+        null,
+        '',
+        `${window.location.pathname}?step=${id}`
+      );
     }
   }, []);
 
