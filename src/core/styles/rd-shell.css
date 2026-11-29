@@ -270,6 +270,7 @@
   align-items: center;
   justify-content: center;
   color: var(--rd-text-muted);
+  touch-action: none;
   transition: background-color 150ms ease, color 150ms ease;
 }
 

@@ -884,8 +884,8 @@ export function LandingApp() {
 
             <p className="ld-hero-lead">
               {lang === 'ko'
-                ? 'React 18/19 · Vue 3 · Svelte 5 · Vanilla TS 어디서든 단일 스키마로 도킹·플로팅·팝아웃·6슬롯 IDE 쉘을 구축하세요. 패널을 분할하고 옮겨도 캔버스와 에디터 상태가 그대로 유지됩니다.'
-                : 'Build docking, floating windows, OS pop-outs, and 6-slot EdgeBars across React, Vue 3, Svelte 5, and Vanilla TS—from a single schema that never unmounts your panels.'}
+                ? 'React · Vue · Svelte · Vanilla TS 어디서나 하나의 스키마로 도킹 워크스페이스를 구축하세요. 패널을 분할하고 새 창으로 분리해도 캔버스와 에디터 상태가 초기화되지 않습니다.'
+                : 'Build dockable workspaces across React, Vue 3, Svelte 5, and Vanilla TS from one schema. Split, float, or pop out any panel without losing canvas or editor state.'}
             </p>
 
             <div className="ld-cta-row">
@@ -996,13 +996,13 @@ export function LandingApp() {
                 <span className="ld-sub-eyebrow">MULTI-FRAMEWORK</span>
                 <h2 className="ld-section-title">
                   {lang === 'ko'
-                    ? '환경별 초기화 코드 & 단일 스키마'
-                    : 'Environment Setup & Unified Schemas'}
+                    ? '하나의 레이아웃 스키마, 4대 프레임워크 지원'
+                    : 'One Layout Schema, Four Frameworks'}
                 </h2>
                 <p className="ld-section-desc">
                   {lang === 'ko'
-                    ? '프레임워크 카드를 선택하면 동일한 layoutSchema.ts에 연결되는 환경별 초기화 코드를 바로 확인할 수 있습니다.'
-                    : 'Select a framework below to inspect how the exact same layoutSchema.ts mounts in each ecosystem.'}
+                    ? '동일한 layoutSchema.ts를 각 프레임워크에서 어떻게 마운트하는지 바로 비교해 보세요.'
+                    : 'Compare how the exact same layoutSchema.ts mounts across React, Vue 3, Svelte 5, and Vanilla TS.'}
                 </p>
               </div>
             </div>
@@ -1230,8 +1230,8 @@ export function LandingApp() {
                   </h3>
                   <p className="ld-spotlight-desc">
                     {lang === 'ko'
-                      ? '탭을 다른 그룹으로 옮기거나 플로팅 창·외부 모니터로 분리해도 실제 DOM을 파괴하지 않고 리페어런팅(Element.moveBefore 지원)해 WebGPU·Three.js 컨텍스트와 입력 상태를 그대로 유지합니다.'
-                      : 'Persistent host DOM nodes are reparented with Element.moveBefore instead of unmounted, keeping WebGPU/Three.js contexts, scroll positions, and form inputs intact.'}
+                      ? '탭을 분할하거나 플로팅 창·외부 모니터로 분리해도 컴포넌트가 언마운트되지 않습니다. WebGPU·Three.js 캔버스와 폼 입력 상태가 끊김 없이 그대로 유지됩니다.'
+                      : 'Panels never unmount when split, floated, or popped out to another monitor—keeping WebGPU/Three.js canvases, scroll positions, and form inputs alive.'}
                   </p>
                   <div
                     className="ld-spotlight-pills"
@@ -1367,8 +1367,8 @@ export function LandingApp() {
                   </h3>
                   <p className="ld-spotlight-desc">
                     {lang === 'ko'
-                      ? '좌·우·하단 6개 외곽 도구 슬롯이 중앙의 보호된 Contents 스테이지를 감싸는 구조입니다. 아래 슬롯을 눌러 각 영역이 독립적으로 여닫히는 동작을 바로 확인해 보세요.'
-                      : 'Six declarative perimeter slots wrap a protected center Contents stage. Toggle any slot below to see how each sidebar expands without disturbing your workspace.'}
+                      ? '좌·우·하단 6개 사이드바 슬롯과 메인 작업 영역(Contents)을 스키마 하나로 구성합니다. 아래 버튼을 눌러 각 사이드바가 여닫히는 동작을 확인해 보세요.'
+                      : 'Configure 6 left, right, and bottom sidebar slots around your main Contents area in one schema. Click any slot below to preview how it expands and collapses.'}
                   </p>
                   <div className="ld-slot-toggles">
                     {EDGE_SLOT_KEYS.map(slotKey => {
@@ -1537,8 +1537,8 @@ export function LandingApp() {
                 </div>
                 <p className="ld-spec-desc">
                   {lang === 'ko'
-                    ? 'HTML 템플릿 없이 스타일·테마·파비콘을 자동 동기화하며, 창을 닫으면 원위치로 복귀합니다.'
-                    : 'Styles, themes, and favicons mirror automatically with safe redock when closed.'}
+                    ? '별도 HTML 설정 없이 스타일·테마가 자동 동기화되며, 창을 닫으면 원래 자리로 돌아옵니다.'
+                    : 'Styles, themes, and favicons sync automatically, and closing the window safely re-docks the panel.'}
                 </p>
               </div>
 
@@ -1553,8 +1553,8 @@ export function LandingApp() {
                 </div>
                 <p className="ld-spec-desc">
                   {lang === 'ko'
-                    ? 'storageKey 자동 저장, JSON 스냅샷 백업·복원, 실시간 패널 크기 감지(onViewResize)를 기본 제공합니다.'
-                    : 'Built-in storageKey auto-save, JSON snapshot backup/restore, and live panel resize detection (onViewResize).'}
+                    ? '로컬 자동 저장(storageKey), JSON 레이아웃 저장·복원, 실시간 리사이즈 콜백(onViewResize)을 지원합니다.'
+                    : 'Built-in localStorage auto-save (storageKey), JSON layout backup/restore, and live resize callbacks (onViewResize).'}
                 </p>
               </div>
 
@@ -1563,14 +1563,14 @@ export function LandingApp() {
                   <SunMoon size={16} className="ld-spec-icon" />
                   <h4 className="ld-spec-title">
                     {lang === 'ko'
-                      ? '테마 토큰 · 오픈 다국어 · Strict CSP'
-                      : 'Theme Tokens, Open i18n & CSP'}
+                      ? '테마 토큰 · 다국어 · Strict CSP'
+                      : 'Theme Tokens, i18n & Strict CSP'}
                   </h4>
                 </div>
                 <p className="ld-spec-desc">
                   {lang === 'ko'
-                    ? 'CSS 변수 테마 상속, 커스텀 로케일 확장, Strict CSP nonce까지 단일 패키지에 내장합니다.'
-                    : 'CSS token inheritance, arbitrary custom locales, and Strict CSP nonce built in.'}
+                    ? '다크·라이트 커스텀 테마, 다국어(ko/en/ja) 전환, Strict CSP 보안 설정을 기본 내장합니다.'
+                    : 'Custom dark/light themes, built-in localization (en/ko/ja), and Strict CSP support out of the box.'}
                 </p>
               </div>
             </div>
@@ -1590,8 +1590,8 @@ export function LandingApp() {
                 </h2>
                 <p className="ld-section-desc">
                   {lang === 'ko'
-                    ? '기초부터 외부 리사이즈·OS 파일 드롭·풀스펙 쇼케이스까지 5개 트랙(20단계) + 쇼케이스 2종을 브라우저에서 직접 조작하고 React · Vue · Svelte 5 · Vanilla 소스를 비교하세요.'
-                    : 'Run 20 progressive feature steps across 5 focused tracks plus 2 full showcases with live React, Vue 3, Svelte 5, and Vanilla TS source code.'}
+                    ? '기초 레이아웃부터 외부 드래그·실전 쇼케이스까지, 22개 라이브 예제를 브라우저에서 직접 조작하고 프레임워크별 소스를 비교해 보세요.'
+                    : 'Explore 22 interactive examples—from basic splits to external drag-and-drop and full showcases—with live React, Vue 3, Svelte 5, and Vanilla TS code.'}
                 </p>
                 <a href={examplesUrl} className="ld-editorial-cta">
                   <span>
