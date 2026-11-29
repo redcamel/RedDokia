@@ -139,8 +139,8 @@ export function MobileLandingApp() {
 
             <p className="ldm-hero-lead">
               {lang === 'ko'
-                ? 'React · Vue · Svelte · Vanilla TS 어디서나 하나의 스키마로 도킹 워크스페이스를 구축하세요. 패널을 분할하고 새 창으로 분리해도 캔버스와 에디터 상태가 초기화되지 않습니다.'
-                : 'Build dockable workspaces across React, Vue 3, Svelte 5, and Vanilla TS from one schema. Split, float, or pop out any panel without losing canvas or editor state.'}
+                ? '복잡한 초기 설정 없이 직관적인 레이아웃 선언 몇 줄로 데스크톱급 도킹 워크스페이스를 구축하세요. 패널을 분할하고 외부 모니터로 분리해도 캔버스와 에디터 상태가 그대로 유지됩니다.'
+                : 'Build desktop-class dockable workspaces with a few lines of declarative layout code. Split, float, or pop out any panel without losing canvas or editor state.'}
             </p>
 
             <div className="ldm-cta-row">
@@ -210,16 +210,16 @@ export function MobileLandingApp() {
         {/* Multi-Framework Quick Switcher & Compact Code */}
         <section className="ldm-section">
           <div className="ldm-container">
-            <span className="ldm-eyebrow">MULTI-FRAMEWORK</span>
+            <span className="ldm-eyebrow">DECLARATIVE DX</span>
             <h2 className="ldm-section-title">
               {lang === 'ko'
-                ? '하나의 레이아웃 스키마, 4대 프레임워크 지원'
-                : 'One Layout Schema, Four Frameworks'}
+                ? '직관적인 레이아웃 선언, 평소 쓰던 컴포넌트 그대로'
+                : 'Declarative Layouts, Native Components as They Are'}
             </h2>
             <p className="ldm-section-desc">
               {lang === 'ko'
-                ? '동일한 layoutSchema.ts를 각 프레임워크에서 어떻게 마운트하는지 바로 비교해 보세요.'
-                : 'Compare how the exact same layoutSchema.ts mounts across React, Vue 3, Svelte 5, and Vanilla TS.'}
+                ? '복잡한 보일러플레이트 없이 레이아웃 구조와 컴포넌트를 선언하기만 하면 도킹·분할·리사이즈가 즉시 동작합니다.'
+                : 'Declare your layout structure and plug in your existing React, Vue, Svelte, or Vanilla components—docking, splitting, and resizing work out of the box.'}
             </p>
 
             <div className="ldm-fw-grid" role="tablist" aria-label="Target Framework">
