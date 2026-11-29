@@ -1,0 +1,63 @@
+# RedDokia (reddokia)
+
+> Zero-dependency, 100% Zero-Unmount docking workbench layout engine for React 18/19, Vue 3, Svelte 5, and Vanilla TypeScript/JavaScript.
+
+- Official Home & Live Demo: https://redcamel.github.io/RedDokia/
+- Interactive Playground (20 Tutorials + 2 Showcases): https://redcamel.github.io/RedDokia/examples/
+- Documentation (English): https://redcamel.github.io/RedDokia/docs/en/
+- Documentation (Korean): https://redcamel.github.io/RedDokia/docs/ko/
+- API Reference (English): https://redcamel.github.io/RedDokia/docs/en/api/
+- API Reference (Korean): https://redcamel.github.io/RedDokia/docs/ko/api/
+- npm Package: https://www.npmjs.com/package/reddokia
+- GitHub Repository: https://github.com/redcamel/RedDokia
+
+## Key Capabilities
+
+1. **100% Zero-Unmount DOM Reparenting**: Single flattened view host layer preserves WebGPU, WebGL, Three.js canvases, Monaco editors, video players, and component state across grid splits, slide-over EdgeBar drawers, in-app floating windows, and native OS multi-monitor pop-out windows (`window.open` + `document.adoptNode`).
+2. **All-in-One IDE Workbench Shell**: Built-in 6-Slot EdgeBar (`leftTopEdgeBar`, `leftBottomEdgeBar`, `rightTopEdgeBar`, `rightBottomEdgeBar`, `bottomLeftEdgeBar`, `bottomRightEdgeBar`), `TopBar`, `StatusBar`, and protected root `contents` stage.
+3. **2-Tier Declarative Schema**: Separate `layoutSchema` (`RedDokiaLayoutSchema`) and `viewsSchema` (`RedDokiaViewSchema[]`) with concise array shorthand (`contents: ['viewport', 'shader']`).
+4. **First-Class Multi-Framework Adapters**:
+   - `reddokia` (Vanilla TS/JS core, 0 dependencies, ~48.5 kB gzip, auto-injected scoped `.rd-*` CSS)
+   - `reddokia/react` (React 18/19 Portal adapter)
+   - `reddokia/vue` (Vue 3 Teleport & Scoped Slot adapter)
+   - `reddokia/svelte` (Svelte 5 Runes & `use:redDokia` action adapter)
+   - `reddokia/style.css` (Optional static stylesheet for Strict CSP)
+
+## Installation
+
+```bash
+npm install reddokia
+```
+
+Browser Direct ESM (No build step):
+```html
+<script type="module">
+  import { RedDokia, RedDokiaIcons } from 'https://cdn.jsdelivr.net/npm/reddokia/dist/reddokia.js';
+</script>
+```
+
+## Minimal Example (Shared Schema)
+
+```ts
+// layoutSchema.ts
+import type { RedDokiaLayoutSchema } from 'reddokia';
+
+export const layoutSchema: RedDokiaLayoutSchema = {
+  leftTopEdgeBar: { size: 240, children: ['explorer'] },
+  contents: ['viewport', 'shader'],
+  rightTopEdgeBar: { size: 280, children: ['inspector'] },
+  statusBar: true,
+};
+```
+
+## Documentation Links
+
+- [3-Minute Quick Start](https://redcamel.github.io/RedDokia/docs/en/guide/quick-start.html)
+- [Framework Guides (React, Vue 3, Svelte 5, Vanilla TS)](https://redcamel.github.io/RedDokia/docs/en/guide/frameworks.html)
+- [Layout & Size Constraints](https://redcamel.github.io/RedDokia/docs/en/guide/layout-and-constraints.html)
+- [Panels, Keep-Alive & Resize](https://redcamel.github.io/RedDokia/docs/en/guide/panels-and-keepalive.html)
+- [Workbench Shell & Context Menus](https://redcamel.github.io/RedDokia/docs/en/guide/shell-and-customization.html)
+- [Theming, Design Tokens & i18n](https://redcamel.github.io/RedDokia/docs/en/guide/theming-and-i18n.html)
+- [Tabs, Close Guard & External DnD](https://redcamel.github.io/RedDokia/docs/en/guide/interactions-and-dnd.html)
+- [Floating Windows, OS Pop-outs & Persistence](https://redcamel.github.io/RedDokia/docs/en/guide/windows-and-persistence.html)
+- [Strict CSP & Production Guide](https://redcamel.github.io/RedDokia/docs/en/guide/security-and-csp.html)

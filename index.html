@@ -82,9 +82,47 @@
         color-scheme: dark;
       }
     </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareSourceCode",
+        "name": "RedDokia",
+        "alternateName": "reddokia",
+        "description": "Zero-dependency, zero-unmount docking workbench layout engine for React 18/19, Vue 3, Svelte 5, and Vanilla TypeScript.",
+        "url": "https://redcamel.github.io/RedDokia/",
+        "codeRepository": "https://github.com/redcamel/RedDokia",
+        "programmingLanguage": ["TypeScript", "JavaScript"],
+        "runtimePlatform": ["Browser", "React", "Vue 3", "Svelte 5", "Vanilla JS"],
+        "license": "https://opensource.org/licenses/MIT",
+        "author": {
+          "@type": "Person",
+          "name": "RedCamel",
+          "url": "https://github.com/redcamel",
+          "sameAs": ["https://x.com/redcamel15"]
+        }
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <main style="padding: 32px; max-width: 800px; margin: 0 auto">
+        <h1>RedDokia — The Docking Engine for Modern Web Apps</h1>
+        <p>
+          Zero-dependency, zero-unmount docking workbench layout engine for
+          React 18/19, Vue 3, Svelte 5, and Vanilla TypeScript.
+        </p>
+        <nav aria-label="RedDokia Navigation">
+          <ul>
+            <li><a href="./examples/">20-Step Interactive Tutorials &amp; Showcases</a></li>
+            <li><a href="./docs/en/">Documentation &amp; API Reference (English)</a></li>
+            <li><a href="./docs/ko/">매뉴얼 &amp; API 레퍼런스 (한국어)</a></li>
+            <li><a href="https://www.npmjs.com/package/reddokia">npm Package (reddokia)</a></li>
+            <li><a href="https://github.com/redcamel/RedDokia">GitHub Repository</a></li>
+          </ul>
+        </nav>
+      </main>
+    </noscript>
     <script type="module" src="./examples/landing/main.tsx"></script>
   </body>
 </html>

@@ -128,6 +128,7 @@ const requiredFiles = [
   'favicon.svg',
   'og-image.png',
   'robots.txt',
+  'llms.txt',
   'sitemap.xml',
   '.nojekyll'
 ];
