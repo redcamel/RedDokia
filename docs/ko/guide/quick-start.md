@@ -6,8 +6,22 @@
 
 ## 1. 설치
 
+[공식 npm 레지스트리](https://www.npmjs.com/package/reddokia)에서 `reddokia`를 설치합니다.
+
 ```bash
 npm install reddokia
+```
+
+번들러(`npm install`) 없이 순수 HTML `<script type="module">`에서 CDN 또는 GitHub Pages 주소로 즉시 불러와 사용할 수도 있습니다:
+
+```html
+<script type="module">
+  // jsDelivr CDN (npm)
+  import { RedDokia, RedDokiaIcons } from 'https://cdn.jsdelivr.net/npm/reddokia/dist/reddokia.js';
+
+  // 또는 GitHub Pages 직접 로드
+  // import { RedDokia, RedDokiaIcons } from 'https://redcamel.github.io/RedDokia/dist/reddokia.js';
+</script>
 ```
 
 ::: tip 스타일 자동 주입

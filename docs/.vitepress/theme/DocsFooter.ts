@@ -62,6 +62,15 @@ export const DocsFooter = defineComponent({
               h(
                 'a',
                 {
+                  href: 'https://www.npmjs.com/package/reddokia',
+                  target: '_blank',
+                  rel: 'noopener noreferrer',
+                },
+                'npm'
+              ),
+              h(
+                'a',
+                {
                   href: 'https://github.com/redcamel/RedDokia',
                   target: '_blank',
                   rel: 'noopener noreferrer',

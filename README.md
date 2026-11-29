@@ -35,6 +35,18 @@ Install `reddokia` from [npm](https://www.npmjs.com/package/reddokia):
 npm install reddokia
 ```
 
+Or import the pure ESM bundle directly in the browser without any build step (via CDN or GitHub Pages):
+
+```html
+<script type="module">
+  // via jsDelivr CDN (npm)
+  import { RedDokia, RedDokiaIcons } from 'https://cdn.jsdelivr.net/npm/reddokia/dist/reddokia.js';
+
+  // or directly from GitHub Pages
+  // import { RedDokia, RedDokiaIcons } from 'https://redcamel.github.io/RedDokia/dist/reddokia.js';
+</script>
+```
+
 > **Note**: Scoped `.rd-*` styles are automatically injected when you import `reddokia`. No extra CSS import is required unless your environment enforces a strict CSP (`import 'reddokia/style.css'`).
 
 ### Package Exports

@@ -43,7 +43,12 @@ runStep(
   }
 );
 
-console.log('\n[build:pages] 4/4 Writing dist-pages/.nojekyll & verifying bundle...');
+console.log('\n[build:pages] 4/4 Copying dist/ bundle, writing dist-pages/.nojekyll & verifying bundle...');
+const LIB_DIST_DIR = path.join(ROOT_DIR, 'dist');
+const PAGES_DIST_DIR = path.join(OUT_DIR, 'dist');
+if (fs.existsSync(LIB_DIST_DIR)) {
+  fs.cpSync(LIB_DIST_DIR, PAGES_DIST_DIR, { recursive: true });
+}
 fs.writeFileSync(path.join(OUT_DIR, '.nojekyll'), '', 'utf8');
 
 const requiredFiles = [
@@ -54,6 +59,8 @@ const requiredFiles = [
   'docs/en/api/index.html',
   'docs/ko/index.html',
   'docs/ko/api/index.html',
+  'dist/reddokia.js',
+  'dist/style.css',
   'favicon.svg',
   '.nojekyll'
 ];
@@ -70,3 +77,4 @@ console.log(`  - Landing:         ${PAGES_BASE}`);
 console.log(`  - Playground:      ${PAGES_BASE}examples/`);
 console.log(`  - Docs & API (EN): ${PAGES_BASE}docs/en/`);
 console.log(`  - Docs & API (KO): ${PAGES_BASE}docs/ko/`);
+console.log(`  - ESM Bundle CDN:  ${PAGES_BASE}dist/reddokia.js`);

@@ -2,6 +2,10 @@
 
 **RedDokia** is a zero-dependency docking workbench engine for Vanilla TS/JS, React 18/19, Vue 3, and Svelte 5—powered by a single schema that never unmounts your panels.
 
+```bash
+npm install reddokia
+```
+
 <div class="rd-doc-hub-grid">
   <a class="rd-doc-hub-card" href="./guide/quick-start">
     <span class="rd-doc-hub-badge">START</span>

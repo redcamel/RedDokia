@@ -2,6 +2,10 @@
 
 **RedDokia**는 React 18/19 · Vue 3 · Svelte 5 · Vanilla TS 어디서든 단일 스키마로 사용하는 Zero-Dependency 도킹 워크벤치 엔진입니다.
 
+```bash
+npm install reddokia
+```
+
 <div class="rd-doc-hub-grid">
   <a class="rd-doc-hub-card" href="./guide/quick-start">
     <span class="rd-doc-hub-badge">START</span>

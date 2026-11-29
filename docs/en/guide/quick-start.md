@@ -6,8 +6,22 @@
 
 ## 1. Install
 
+Install `reddokia` from [npm](https://www.npmjs.com/package/reddokia):
+
 ```bash
 npm install reddokia
+```
+
+Or load the pure ESM bundle directly in the browser without a bundler via CDN or GitHub Pages:
+
+```html
+<script type="module">
+  // via jsDelivr CDN (npm)
+  import { RedDokia, RedDokiaIcons } from 'https://cdn.jsdelivr.net/npm/reddokia/dist/reddokia.js';
+
+  // or directly from GitHub Pages
+  // import { RedDokia, RedDokiaIcons } from 'https://redcamel.github.io/RedDokia/dist/reddokia.js';
+</script>
 ```
 
 ::: tip Automatic Style Injection

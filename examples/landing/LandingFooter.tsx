@@ -79,6 +79,13 @@ export const LandingFooter: React.FC<LandingFooterProps> = ({
                 {lang === 'ko' ? '오픈소스' : 'Community'}
               </span>
               <a
+                href="https://www.npmjs.com/package/reddokia"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                npm Registry
+              </a>
+              <a
                 href="https://github.com/redcamel/RedDokia"
                 target="_blank"
                 rel="noopener noreferrer"
