@@ -12,9 +12,7 @@ import {
   ChevronRight,
   Code2,
   GraduationCap,
-  Search,
-  Sparkles,
-  X
+  Sparkles
 } from 'lucide-react';
 import type {
   RedDokiaController,
@@ -123,7 +121,6 @@ export function App() {
   const [pgLang, setPgLang] = useState<PlaygroundLang>(getInitialLang);
   const [activeFramework, setActiveFramework] =
     useState<PlaygroundFramework>('react');
-  const [searchQuery, setSearchQuery] = useState('');
   const [resetNonce, setResetNonce] = useState(0);
   const [activeFiles, setActiveFiles] = useState<StepSourceFiles | null>(null);
 
@@ -321,22 +318,6 @@ export function App() {
     []
   );
 
-  const filteredSteps = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return CURRICULUM_STEPS.filter(s => {
-      if (!q) return true;
-      return (
-        s.shortTitle.toLowerCase().includes(q) ||
-        s.title.ko.toLowerCase().includes(q) ||
-        s.title.en.toLowerCase().includes(q) ||
-        s.stepBadge.toLowerCase().includes(q) ||
-        s.folderPath.toLowerCase().includes(q) ||
-        s.apiTags.some(t => t.toLowerCase().includes(q)) ||
-        s.keywords.some(k => k.toLowerCase().includes(q))
-      );
-    });
-  }, [searchQuery]);
-
   const currentTrack = useMemo(
     () =>
       [...CURRICULUM_TRACKS, ...SHOWCASE_TRACKS].find(
@@ -369,13 +350,10 @@ export function App() {
 
   const visibleTracks =
     activeCategory === 'showcase' ? SHOWCASE_TRACKS : CURRICULUM_TRACKS;
-  const visibleCategorySteps = useMemo(
-    () => filteredSteps.filter(s => s.category === activeCategory),
-    [filteredSteps, activeCategory]
-  );
+  const visibleCategorySteps =
+    activeCategory === 'showcase' ? SHOWCASE_STEPS : TUTORIAL_STEPS;
 
   const ActiveComponent = currentStep.Component;
-  const activeStepDisplayTitle = getStepNavTitle(currentStep, pgLang);
 
   return (
     <div
@@ -574,33 +552,6 @@ export function App() {
 
       <div className="pg-body">
         <aside className="pg-sidebar">
-            <div className="pg-search-box">
-              <div className="pg-search-input-wrap">
-                <Search size={16} className="pg-search-icon" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={e => setSearchQuery(e.target.value)}
-                  placeholder={
-                    pgLang === 'ko'
-                      ? '검색 (edgebar, fixed, floating, popout...)'
-                      : 'Search (edgebar, fixed, floating, popout...)'
-                  }
-                  className="pg-search-input"
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery('')}
-                    title={pgLang === 'ko' ? '검색어 지우기' : 'Clear search'}
-                    className="pg-search-clear"
-                  >
-                    <X size={14} />
-                  </button>
-                )}
-              </div>
-            </div>
-
             <div className="pg-category-tabs" role="tablist" aria-label="Example categories">
               <button
                 type="button"
@@ -747,8 +698,6 @@ export function App() {
 
         <CodeInspectorDrawer
           open={codeDrawerOpen}
-          onClose={() => setCodeDrawerOpen(false)}
-          stepTitle={activeStepDisplayTitle}
           lang={pgLang}
           files={activeFiles}
           framework={effectiveFramework}

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Code2, Copy, FileCode2, X } from 'lucide-react';
+import { Check, Copy, FileCode2 } from 'lucide-react';
 import {
   getCachedHighlightedLines,
   highlightCodeLines,
@@ -25,8 +25,6 @@ export interface StepSourceFiles {
 
 export interface CodeInspectorDrawerProps {
   open: boolean;
-  onClose: () => void;
-  stepTitle: string;
   lang: PlaygroundLang;
   files: StepSourceFiles | null;
   framework?: PlaygroundFramework;
@@ -119,8 +117,6 @@ function renderShikiTokenSpan(
 
 export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
   open,
-  onClose,
-  stepTitle,
   lang,
   files,
   framework = 'react',
@@ -284,47 +280,6 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
         onDoubleClick={onResizeDoubleClick}
       />
 
-      <div className="pg-code-header">
-        <div className="pg-code-header-left">
-          <Code2 size={16} className="pg-key-icon pg-shrink-0" />
-          <span className="pg-code-title">{stepTitle}</span>
-        </div>
-
-        <div className="pg-code-header-actions">
-          <span className="pg-code-lines-badge">{lines.length}L</span>
-          <button
-            type="button"
-            disabled={!currentCode}
-            onClick={handleCopyCurrent}
-            title={
-              copied
-                ? lang === 'ko'
-                  ? '복사됨'
-                  : 'Copied'
-                : lang === 'ko'
-                  ? `현재 파일(${activeFileLabel}) 코드 복사`
-                  : `Copy active file (${activeFileLabel})`
-            }
-            aria-label={
-              lang === 'ko'
-                ? `현재 파일(${activeFileLabel}) 코드 복사`
-                : `Copy active file (${activeFileLabel})`
-            }
-            className={`pg-icon-btn ${copied ? 'pg-icon-btn-copied' : ''}`}
-          >
-            {copied ? <Check size={15} /> : <Copy size={15} />}
-          </button>
-          <button
-            type="button"
-            onClick={onClose}
-            title={lang === 'ko' ? '코드 인스펙터 닫기' : 'Close code inspector'}
-            className="pg-icon-btn"
-          >
-            <X size={16} />
-          </button>
-        </div>
-      </div>
-
       <div className="pg-code-toolbar">
         <div className="pg-code-tabs">
           {coreTabs.map(tab => {
@@ -391,29 +346,58 @@ export const CodeInspectorDrawer: React.FC<CodeInspectorDrawerProps> = ({
         )}
       </div>
 
-      <div className="pg-code-body">
-        {!files ? (
-          <div className="pg-code-loading">
-            {lang === 'ko' ? '소스 코드 불러오는 중...' : 'Loading source files...'}
-          </div>
-        ) : (
-          <table className="pg-code-table">
-            <tbody>
-              {lines.map((line, idx) => {
-                const tokenLine = highlightedLines?.[idx];
-                return (
-                  <tr key={idx}>
-                    <td className="pg-code-ln">{idx + 1}</td>
-                    <td className="pg-code-line">
-                      {tokenLine && tokenLine.length > 0
-                        ? tokenLine.map(renderShikiTokenSpan)
-                        : line || ' '}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+      <div className="pg-code-body-wrap">
+        <div className="pg-code-body">
+          {!files ? (
+            <div className="pg-code-loading">
+              {lang === 'ko' ? '소스 코드 불러오는 중...' : 'Loading source files...'}
+            </div>
+          ) : (
+            <table className="pg-code-table">
+              <tbody>
+                {lines.map((line, idx) => {
+                  const tokenLine = highlightedLines?.[idx];
+                  return (
+                    <tr key={idx}>
+                      <td className="pg-code-ln">{idx + 1}</td>
+                      <td className="pg-code-line">
+                        {tokenLine && tokenLine.length > 0
+                          ? tokenLine.map(renderShikiTokenSpan)
+                          : line || ' '}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
+        </div>
+
+        {currentCode && (
+          <button
+            type="button"
+            onClick={handleCopyCurrent}
+            title={
+              copied
+                ? lang === 'ko'
+                  ? '복사됨'
+                  : 'Copied'
+                : lang === 'ko'
+                  ? `현재 파일(${activeFileLabel}) 코드 복사`
+                  : `Copy active file (${activeFileLabel})`
+            }
+            aria-label={
+              lang === 'ko'
+                ? `현재 파일(${activeFileLabel}) 코드 복사`
+                : `Copy active file (${activeFileLabel})`
+            }
+            className={`pg-code-floating-copy ${
+              copied ? 'pg-icon-btn-copied' : ''
+            }`}
+          >
+            {copied ? <Check size={14} /> : <Copy size={14} />}
+            <span>{copied ? (lang === 'ko' ? '복사됨' : 'Copied') : 'Copy'}</span>
+          </button>
         )}
       </div>
     </div>
