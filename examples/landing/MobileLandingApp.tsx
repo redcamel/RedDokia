@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -29,6 +29,60 @@ import {
 import './landing-mobile.css';
 
 type MobileCodeView = 'mount' | 'schema';
+type ReparentStageMode = 'docked' | 'floating' | 'popout';
+type EdgeSlotKey =
+  | 'leftTop'
+  | 'leftBottom'
+  | 'rightTop'
+  | 'rightBottom'
+  | 'bottomLeft'
+  | 'bottomRight';
+
+const REPARENT_MODES: ReparentStageMode[] = ['docked', 'floating', 'popout'];
+
+const EDGE_SLOT_KEYS: EdgeSlotKey[] = [
+  'leftTop',
+  'leftBottom',
+  'rightTop',
+  'rightBottom',
+  'bottomLeft',
+  'bottomRight'
+];
+
+const EDGE_SLOT_PRESETS: Array<Record<EdgeSlotKey, boolean>> = [
+  {
+    leftTop: true,
+    leftBottom: false,
+    rightTop: true,
+    rightBottom: false,
+    bottomLeft: true,
+    bottomRight: false
+  },
+  {
+    leftTop: true,
+    leftBottom: true,
+    rightTop: true,
+    rightBottom: false,
+    bottomLeft: false,
+    bottomRight: false
+  },
+  {
+    leftTop: true,
+    leftBottom: false,
+    rightTop: true,
+    rightBottom: true,
+    bottomLeft: true,
+    bottomRight: true
+  },
+  {
+    leftTop: false,
+    leftBottom: true,
+    rightTop: false,
+    rightBottom: true,
+    bottomLeft: true,
+    bottomRight: false
+  }
+];
 
 function stripLeadingBannerComment(code: string): string {
   return code.replace(/^(?:\/\/[^\n]*|<!--[^\n]*-->)\r?\n/, '');
@@ -57,6 +111,45 @@ export function MobileLandingApp() {
   const [activeFw, setActiveFw] = useState<TargetFramework>('react');
   const [codeView, setCodeView] = useState<MobileCodeView>('mount');
   const [copied, setCopied] = useState(false);
+
+  const [reparentMode, setReparentMode] = useState<ReparentStageMode>('docked');
+  const [reparentAuto, setReparentAuto] = useState(true);
+
+  const [edgeSlots, setEdgeSlots] = useState<Record<EdgeSlotKey, boolean>>(
+    EDGE_SLOT_PRESETS[0]
+  );
+  const [edgeAuto, setEdgeAuto] = useState(true);
+
+  useEffect(() => {
+    if (!reparentAuto) return;
+    const timer = window.setInterval(() => {
+      setReparentMode(prev => {
+        const nextIdx = (REPARENT_MODES.indexOf(prev) + 1) % REPARENT_MODES.length;
+        return REPARENT_MODES[nextIdx];
+      });
+    }, 2200);
+    return () => window.clearInterval(timer);
+  }, [reparentAuto]);
+
+  useEffect(() => {
+    if (!edgeAuto) return;
+    let presetIdx = 0;
+    const timer = window.setInterval(() => {
+      presetIdx = (presetIdx + 1) % EDGE_SLOT_PRESETS.length;
+      setEdgeSlots(EDGE_SLOT_PRESETS[presetIdx]);
+    }, 1900);
+    return () => window.clearInterval(timer);
+  }, [edgeAuto]);
+
+  const selectReparentMode = (mode: ReparentStageMode) => {
+    setReparentAuto(false);
+    setReparentMode(mode);
+  };
+
+  const toggleEdgeSlot = (slot: EdgeSlotKey) => {
+    setEdgeAuto(false);
+    setEdgeSlots(prev => ({ ...prev, [slot]: !prev[slot] }));
+  };
 
   const baseUrl = import.meta.env.BASE_URL;
   const examplesUrl = `${baseUrl}examples/`;
@@ -166,47 +259,6 @@ export function MobileLandingApp() {
           </div>
         </section>
 
-        {/* Lightweight Workbench Preview Card */}
-        <section className="ldm-preview-section">
-          <div className="ldm-container">
-            <div className="ldm-preview-card">
-              <div className="ldm-ide-mock" aria-hidden="true">
-                <div className="ldm-ide-top">
-                  <span className="ldm-ide-logo">RD</span>
-                  <span>RedDokia Studio</span>
-                  <span className="ldm-ide-pill">0 Unmounts</span>
-                </div>
-                <div className="ldm-ide-body">
-                  <div className="ldm-ide-side">Scene</div>
-                  <div className="ldm-ide-stage">
-                    <span className="ldm-ide-orb" />
-                    <span>Live Stage</span>
-                  </div>
-                  <div className="ldm-ide-side">Props</div>
-                </div>
-                <div className="ldm-ide-status">
-                  <span>Orb Core · 100%</span>
-                  <span>Dark / Light</span>
-                </div>
-              </div>
-
-              <div className="ldm-preview-copy">
-                <span className="ldm-eyebrow">DESKTOP INTERACTIVE DEMO</span>
-                <h2 className="ldm-preview-title">
-                  {lang === 'ko'
-                    ? '데스크톱에서 직접 조작해 보세요'
-                    : 'Try the Live Workbench on Desktop'}
-                </h2>
-                <p className="ldm-preview-desc">
-                  {lang === 'ko'
-                    ? '드래그 탭 분할, 플로팅 창 분리, 멀티 모니터 OS 팝아웃과 6슬롯 EdgeBar는 데스크톱 브라우저에서 바로 체험할 수 있습니다.'
-                    : 'Drag-to-split tabs, floating windows, multi-monitor OS pop-outs, and 6-slot EdgeBars are best experienced on a desktop browser.'}
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
         {/* Multi-Framework Quick Switcher & Compact Code */}
         <section className="ldm-section">
           <div className="ldm-container">
@@ -280,7 +332,7 @@ export function MobileLandingApp() {
           </div>
         </section>
 
-        {/* Core Architecture Highlights (Clean Open List) */}
+        {/* Core Architecture Highlights with Auto-Animated Visual Stages */}
         <section className="ldm-section">
           <div className="ldm-container">
             <span className="ldm-eyebrow">CORE ARCHITECTURE</span>
@@ -290,8 +342,9 @@ export function MobileLandingApp() {
                 : 'Engineered Beyond Simple Split Views'}
             </h2>
 
-            <div className="ldm-feature-list">
-              <div className="ldm-feature-item">
+            <div className="ldm-arch-stack">
+              {/* Animated Stage 1: Zero-Unmount Reparenting */}
+              <div className="ldm-arch-block">
                 <div className="ldm-feature-head">
                   <Layers size={16} className="ldm-feature-icon" />
                   <h3>
@@ -300,14 +353,127 @@ export function MobileLandingApp() {
                       : 'Zero Unmounts Across Splits, Floats & Pop-Outs'}
                   </h3>
                 </div>
-                <p>
+                <p className="ldm-arch-desc">
                   {lang === 'ko'
                     ? '탭을 분할하거나 플로팅 창·외부 모니터로 분리해도 컴포넌트가 언마운트되지 않아 WebGPU·Three.js 캔버스와 입력 상태가 그대로 유지됩니다.'
                     : 'Panels never unmount when split, floated, or popped out—keeping WebGPU/Three.js canvases and form inputs alive.'}
                 </p>
+
+                <div
+                  className="ldm-stage-pills"
+                  role="tablist"
+                  aria-label="Reparenting preview mode"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={reparentMode === 'docked'}
+                    onClick={() => selectReparentMode('docked')}
+                    className={`ldm-stage-pill ${
+                      reparentMode === 'docked' ? 'is-active' : ''
+                    }`}
+                  >
+                    Docked Grid
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={reparentMode === 'floating'}
+                    onClick={() => selectReparentMode('floating')}
+                    className={`ldm-stage-pill ${
+                      reparentMode === 'floating' ? 'is-active' : ''
+                    }`}
+                  >
+                    Floating Window
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={reparentMode === 'popout'}
+                    onClick={() => selectReparentMode('popout')}
+                    className={`ldm-stage-pill ${
+                      reparentMode === 'popout' ? 'is-active' : ''
+                    }`}
+                  >
+                    OS Pop-out
+                  </button>
+                </div>
+
+                <div
+                  className={`ldm-spotlight-stage ldm-stage-reparent ldm-mode-${reparentMode}`}
+                  aria-label="Animated state preservation diagram"
+                >
+                  <div className="ldm-stage-chrome">
+                    <span className="ldm-stage-dots" aria-hidden="true">
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                    <span className="ldm-stage-chrome-label">
+                      RedDokia Host Window
+                    </span>
+                    <span className="ldm-stage-ok-badge">
+                      <Check size={12} />
+                      <span>0 Unmounts</span>
+                    </span>
+                  </div>
+
+                  <div className="ldm-reparent-canvas">
+                    <div className="ldm-reparent-main">
+                      <div className="ldm-reparent-pane">
+                        <span>Explorer</span>
+                      </div>
+                      <div className="ldm-reparent-pane ldm-reparent-pane-slot">
+                        {reparentMode !== 'docked' ? (
+                          <span className="ldm-reparent-placeholder">
+                            {lang === 'ko'
+                              ? '원위치 슬롯 유지'
+                              : 'Origin slot preserved'}
+                          </span>
+                        ) : null}
+                      </div>
+                    </div>
+
+                    <div className="ldm-reparent-live-node">
+                      {reparentMode === 'popout' ? (
+                        <div className="ldm-reparent-os-chrome" aria-hidden="true">
+                          <span className="ldm-os-dot ldm-os-dot-red" />
+                          <span className="ldm-os-dot ldm-os-dot-yellow" />
+                          <span className="ldm-os-dot ldm-os-dot-green" />
+                          <span className="ldm-os-title">Pop-out Window</span>
+                        </div>
+                      ) : null}
+                      <div className="ldm-reparent-node-head">
+                        <span className="ldm-reparent-node-dot" />
+                        <strong>3D Viewport</strong>
+                        <span className="ldm-reparent-node-tag">
+                          {reparentMode === 'docked'
+                            ? 'Docked'
+                            : reparentMode === 'floating'
+                              ? 'Floating'
+                              : 'OS Pop-out'}
+                        </span>
+                      </div>
+                      <div className="ldm-reparent-node-body">
+                        <div className="ldm-reparent-orb" aria-hidden="true" />
+                        <div className="ldm-reparent-metrics">
+                          <span>WebGL Context: Alive</span>
+                          <span>DOM Mounts: 1</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {reparentMode === 'popout' ? (
+                      <div className="ldm-reparent-bridge" aria-hidden="true">
+                        <span>CSS · Theme · Favicon Synced</span>
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
               </div>
 
-              <div className="ldm-feature-item">
+              {/* Animated Stage 2: 6-Slot EdgeBar Shell */}
+              <div className="ldm-arch-block">
                 <div className="ldm-feature-head">
                   <PanelRight size={16} className="ldm-feature-icon" />
                   <h3>
@@ -316,13 +482,164 @@ export function MobileLandingApp() {
                       : 'JetBrains-Style 6-Slot EdgeBar Shell'}
                   </h3>
                 </div>
-                <p>
+                <p className="ldm-arch-desc">
                   {lang === 'ko'
                     ? '좌·우·하단 6개 사이드바 슬롯(leftTop~bottomRight)과 메인 작업 영역(Contents)을 스키마 하나로 구성합니다.'
                     : 'Configure 6 left, right, and bottom sidebar slots around your main Contents area in one schema.'}
                 </p>
-              </div>
 
+                <div className="ldm-slot-toggles">
+                  {EDGE_SLOT_KEYS.map(slotKey => {
+                    const isOpen = edgeSlots[slotKey];
+                    return (
+                      <button
+                        key={slotKey}
+                        type="button"
+                        onClick={() => toggleEdgeSlot(slotKey)}
+                        className={`ldm-slot-toggle ${isOpen ? 'is-on' : ''}`}
+                      >
+                        <span className="ldm-slot-toggle-dot" />
+                        <span>{slotKey}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div
+                  className="ldm-spotlight-stage ldm-stage-edgebar"
+                  aria-label="Animated 6-slot EdgeBar layout diagram"
+                >
+                  <div className="ldm-stage-chrome">
+                    <span className="ldm-stage-dots" aria-hidden="true">
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                    <span className="ldm-stage-chrome-label">
+                      layoutSchema.ts — 6 Perimeter Slots
+                    </span>
+                  </div>
+
+                  <div className="ldm-edge-ide">
+                    <div className="ldm-edge-rail ldm-edge-rail-left">
+                      <div className="ldm-edge-rail-group">
+                        <button
+                          type="button"
+                          onClick={() => toggleEdgeSlot('leftTop')}
+                          className={`ldm-edge-rail-btn ${
+                            edgeSlots.leftTop ? 'is-on' : ''
+                          }`}
+                          title="Toggle leftTop"
+                        >
+                          LT
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => toggleEdgeSlot('leftBottom')}
+                          className={`ldm-edge-rail-btn ${
+                            edgeSlots.leftBottom ? 'is-on' : ''
+                          }`}
+                          title="Toggle leftBottom"
+                        >
+                          LB
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => toggleEdgeSlot('bottomLeft')}
+                        className={`ldm-edge-rail-btn ${
+                          edgeSlots.bottomLeft ? 'is-on' : ''
+                        }`}
+                        title="Toggle bottomLeft"
+                      >
+                        BL
+                      </button>
+                    </div>
+
+                    <div className="ldm-edge-body">
+                      <div className="ldm-edge-middle">
+                        {(edgeSlots.leftTop || edgeSlots.leftBottom) && (
+                          <div className="ldm-edge-drawer ldm-edge-drawer-side">
+                            {edgeSlots.leftTop && (
+                              <div className="ldm-edge-slot-box">leftTop</div>
+                            )}
+                            {edgeSlots.leftBottom && (
+                              <div className="ldm-edge-slot-box">leftBottom</div>
+                            )}
+                          </div>
+                        )}
+
+                        <div className="ldm-edge-center">
+                          <span className="ldm-edge-center-badge">
+                            Protected Center
+                          </span>
+                          <strong>Contents Stage</strong>
+                        </div>
+
+                        {(edgeSlots.rightTop || edgeSlots.rightBottom) && (
+                          <div className="ldm-edge-drawer ldm-edge-drawer-side">
+                            {edgeSlots.rightTop && (
+                              <div className="ldm-edge-slot-box">rightTop</div>
+                            )}
+                            {edgeSlots.rightBottom && (
+                              <div className="ldm-edge-slot-box">rightBottom</div>
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      {(edgeSlots.bottomLeft || edgeSlots.bottomRight) && (
+                        <div className="ldm-edge-drawer ldm-edge-drawer-bottom">
+                          {edgeSlots.bottomLeft && (
+                            <div className="ldm-edge-slot-box">bottomLeft</div>
+                          )}
+                          {edgeSlots.bottomRight && (
+                            <div className="ldm-edge-slot-box">bottomRight</div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="ldm-edge-rail ldm-edge-rail-right">
+                      <div className="ldm-edge-rail-group">
+                        <button
+                          type="button"
+                          onClick={() => toggleEdgeSlot('rightTop')}
+                          className={`ldm-edge-rail-btn ${
+                            edgeSlots.rightTop ? 'is-on' : ''
+                          }`}
+                          title="Toggle rightTop"
+                        >
+                          RT
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => toggleEdgeSlot('rightBottom')}
+                          className={`ldm-edge-rail-btn ${
+                            edgeSlots.rightBottom ? 'is-on' : ''
+                          }`}
+                          title="Toggle rightBottom"
+                        >
+                          RB
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => toggleEdgeSlot('bottomRight')}
+                        className={`ldm-edge-rail-btn ${
+                          edgeSlots.bottomRight ? 'is-on' : ''
+                        }`}
+                        title="Toggle bottomRight"
+                      >
+                        BR
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="ldm-feature-list">
               <div className="ldm-feature-item">
                 <div className="ldm-feature-head">
                   <ExternalLink size={16} className="ldm-feature-icon" />

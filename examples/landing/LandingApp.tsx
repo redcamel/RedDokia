@@ -760,14 +760,69 @@ export function LandingApp() {
   const [studioState, setStudioState] = useState<DemoStudioState>(DEFAULT_STUDIO_STATE);
   const [previewTall, setPreviewTall] = useState(false);
   const [reparentMode, setReparentMode] = useState<ReparentStageMode>('docked');
+  const [reparentAuto, setReparentAuto] = useState(true);
   const [edgeSlots, setEdgeSlots] =
     useState<Record<EdgeSlotKey, boolean>>(DEFAULT_EDGE_SLOTS);
+  const [edgeAuto, setEdgeAuto] = useState(true);
   const [copied, setCopied] = useState(false);
   const [copiedInstall, setCopiedInstall] = useState(false);
   const demoCtrlRef = useRef<RedDokiaController | null>(null);
 
-  const toggleEdgeSlot = (slot: EdgeSlotKey) =>
+  useEffect(() => {
+    if (!reparentAuto) return;
+    const modes: ReparentStageMode[] = ['docked', 'floating', 'popout'];
+    const timer = window.setInterval(() => {
+      setReparentMode(prev => modes[(modes.indexOf(prev) + 1) % modes.length]);
+    }, 2400);
+    return () => window.clearInterval(timer);
+  }, [reparentAuto]);
+
+  useEffect(() => {
+    if (!edgeAuto) return;
+    const presets: Array<Record<EdgeSlotKey, boolean>> = [
+      DEFAULT_EDGE_SLOTS,
+      {
+        leftTop: true,
+        leftBottom: true,
+        rightTop: true,
+        rightBottom: false,
+        bottomLeft: false,
+        bottomRight: false
+      },
+      {
+        leftTop: true,
+        leftBottom: false,
+        rightTop: true,
+        rightBottom: true,
+        bottomLeft: true,
+        bottomRight: true
+      },
+      {
+        leftTop: false,
+        leftBottom: true,
+        rightTop: false,
+        rightBottom: true,
+        bottomLeft: true,
+        bottomRight: false
+      }
+    ];
+    let idx = 0;
+    const timer = window.setInterval(() => {
+      idx = (idx + 1) % presets.length;
+      setEdgeSlots(presets[idx]);
+    }, 2100);
+    return () => window.clearInterval(timer);
+  }, [edgeAuto]);
+
+  const selectReparentMode = (mode: ReparentStageMode) => {
+    setReparentAuto(false);
+    setReparentMode(mode);
+  };
+
+  const toggleEdgeSlot = (slot: EdgeSlotKey) => {
+    setEdgeAuto(false);
     setEdgeSlots(prev => ({ ...prev, [slot]: !prev[slot] }));
+  };
 
   const installCommand = 'npm install reddokia';
   const patchStudio = (next: Partial<DemoStudioState>) =>
@@ -1238,7 +1293,7 @@ export function LandingApp() {
                       type="button"
                       role="tab"
                       aria-selected={reparentMode === 'docked'}
-                      onClick={() => setReparentMode('docked')}
+                      onClick={() => selectReparentMode('docked')}
                       className={`ld-spotlight-pill ${
                         reparentMode === 'docked'
                           ? 'ld-spotlight-pill-active'
@@ -1251,7 +1306,7 @@ export function LandingApp() {
                       type="button"
                       role="tab"
                       aria-selected={reparentMode === 'floating'}
-                      onClick={() => setReparentMode('floating')}
+                      onClick={() => selectReparentMode('floating')}
                       className={`ld-spotlight-pill ${
                         reparentMode === 'floating'
                           ? 'ld-spotlight-pill-active'
@@ -1264,7 +1319,7 @@ export function LandingApp() {
                       type="button"
                       role="tab"
                       aria-selected={reparentMode === 'popout'}
-                      onClick={() => setReparentMode('popout')}
+                      onClick={() => selectReparentMode('popout')}
                       className={`ld-spotlight-pill ${
                         reparentMode === 'popout'
                           ? 'ld-spotlight-pill-active'
