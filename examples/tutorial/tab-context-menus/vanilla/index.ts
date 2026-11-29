@@ -1,6 +1,8 @@
-import { RedDokiaIcons,
+import {
+  RedDokiaIcons,
   RedDokia,
-  type RedDokiaTabContextMenuProps, } from 'reddokia';
+  type RedDokiaTabContextMenuProps,
+} from 'reddokia';
 import activityIcon from '../../../common/icons/activity.svg?raw';
 import rotateCcwIcon from '../../../common/icons/rotate-ccw.svg?raw';
 import sparklesIcon from '../../../common/icons/sparkles.svg?raw';
@@ -28,8 +30,7 @@ function globalTabContextMenu({
 }: RedDokiaTabContextMenuProps) {
   const currentTitle = viewSchema?.title || viewId;
   const baseTitle = (viewSchema?.params?.baseTitle as string) || currentTitle;
-  const baseIcon =
-    (viewSchema?.params?.baseIcon as string) || activityIcon;
+  const baseIcon = (viewSchema?.params?.baseIcon as string) || activityIcon;
   const isVerified = currentTitle.startsWith('[VERIFIED] ');
   const isHighlighted = viewSchema?.icon === sparklesIcon;
   const isModified = isVerified || isHighlighted;
@@ -44,15 +45,7 @@ function globalTabContextMenu({
         const nextTitle = isVerified
           ? currentTitle.replace('[VERIFIED] ', '')
           : `[VERIFIED] ${currentTitle}`;
-        controller.updateView(viewId, {
-          title: nextTitle,
-          params: {
-            ...viewSchema?.params,
-            lastAction: isVerified
-              ? 'Removed [VERIFIED] tag'
-              : 'Added [VERIFIED] tag',
-          },
-        });
+        controller.updateView(viewId, { title: nextTitle });
       },
     },
     {
@@ -62,12 +55,6 @@ function globalTabContextMenu({
       action: () => {
         controller.updateView(viewId, {
           icon: isHighlighted ? baseIcon : sparklesIcon,
-          params: {
-            ...viewSchema?.params,
-            lastAction: isHighlighted
-              ? 'Restored default tab icon'
-              : 'Highlighted tab icon (Sparkles)',
-          },
         });
       },
     },
@@ -80,10 +67,6 @@ function globalTabContextMenu({
         controller.updateView(viewId, {
           title: baseTitle,
           icon: baseIcon,
-          params: {
-            ...viewSchema?.params,
-            lastAction: 'Reset tab title & icon to defaults',
-          },
         });
       },
     },

@@ -3,8 +3,7 @@
    * [EN] Mounts the Tab Right-Click Context Menu (`tabContextMenu`) workspace in Svelte 5.
    * [KO] Svelte 5 환경에서 탭 우클릭 커스텀 컨텍스트 메뉴(`tabContextMenu`) 워크스페이스를 렌더링합니다.
    */
-  import { RedDokiaIcons,
-    type RedDokiaTabContextMenuProps, } from 'reddokia';
+  import { RedDokiaIcons, type RedDokiaTabContextMenuProps } from 'reddokia';
   import activityIcon from '../../../common/icons/activity.svg?raw';
   import rotateCcwIcon from '../../../common/icons/rotate-ccw.svg?raw';
   import sparklesIcon from '../../../common/icons/sparkles.svg?raw';
@@ -21,8 +20,7 @@
   }: RedDokiaTabContextMenuProps) {
     const currentTitle = viewSchema?.title || viewId;
     const baseTitle = (viewSchema?.params?.baseTitle as string) || currentTitle;
-    const baseIcon =
-      (viewSchema?.params?.baseIcon as string) || activityIcon;
+    const baseIcon = (viewSchema?.params?.baseIcon as string) || activityIcon;
     const isVerified = currentTitle.startsWith('[VERIFIED] ');
     const isHighlighted = viewSchema?.icon === sparklesIcon;
     const isModified = isVerified || isHighlighted;
@@ -37,15 +35,7 @@
           const nextTitle = isVerified
             ? currentTitle.replace('[VERIFIED] ', '')
             : `[VERIFIED] ${currentTitle}`;
-          controller.updateView(viewId, {
-            title: nextTitle,
-            params: {
-              ...viewSchema?.params,
-              lastAction: isVerified
-                ? 'Removed [VERIFIED] tag'
-                : 'Added [VERIFIED] tag',
-            },
-          });
+          controller.updateView(viewId, { title: nextTitle });
         },
       },
       {
@@ -55,12 +45,6 @@
         action: () => {
           controller.updateView(viewId, {
             icon: isHighlighted ? baseIcon : sparklesIcon,
-            params: {
-              ...viewSchema?.params,
-              lastAction: isHighlighted
-                ? 'Restored default tab icon'
-                : 'Highlighted tab icon (Sparkles)',
-            },
           });
         },
       },
@@ -73,10 +57,6 @@
           controller.updateView(viewId, {
             title: baseTitle,
             icon: baseIcon,
-            params: {
-              ...viewSchema?.params,
-              lastAction: 'Reset tab title & icon to defaults',
-            },
           });
         },
       },

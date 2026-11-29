@@ -31,19 +31,14 @@ export const viewsSchema: RedDokiaViewSchema[] = [
     tabContextMenu: {
       mode: 'replace',
       items: ({ viewId, viewSchema, controller }) => {
+        const isDirty = Boolean(viewSchema?.dirty);
         const isHighlighted = viewSchema?.icon === sparklesIcon;
         return [
           {
-            id: 'run-per-view-action',
-            label: 'Run Per-View Action',
+            id: 'toggle-dirty',
+            label: isDirty ? 'Clear Dirty Dot (●)' : 'Mark Dirty (●)',
             icon: shieldIcon,
-            action: () =>
-              controller.updateView(viewId, {
-                params: {
-                  ...viewSchema?.params,
-                  lastAction: 'Ran Per-View Action (replace mode)',
-                },
-              }),
+            action: () => controller.updateView(viewId, { dirty: !isDirty }),
           },
           {
             id: 'toggle-tab-icon',
@@ -52,27 +47,18 @@ export const viewsSchema: RedDokiaViewSchema[] = [
             action: () =>
               controller.updateView(viewId, {
                 icon: isHighlighted ? shieldIcon : sparklesIcon,
-                params: {
-                  ...viewSchema?.params,
-                  lastAction: isHighlighted
-                    ? 'Restored default tab icon'
-                    : 'Highlighted tab icon (Sparkles)',
-                },
               }),
           },
           {
-            id: 'reset-tab-icon',
-            label: 'Reset Icon',
+            id: 'reset-tab',
+            label: 'Reset Tab',
             icon: rotateCcwIcon,
             dividerBefore: true,
-            disabled: !isHighlighted,
+            disabled: !isDirty && !isHighlighted,
             action: () =>
               controller.updateView(viewId, {
+                dirty: false,
                 icon: shieldIcon,
-                params: {
-                  ...viewSchema?.params,
-                  lastAction: 'Reset Per-View Menu icon',
-                },
               }),
           },
         ];
