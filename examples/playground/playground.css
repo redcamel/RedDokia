@@ -1051,11 +1051,17 @@ button:disabled,
 }
 
 .pg-guide-top-bar {
-  min-height: 28px;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.pg-guide-top-bar .pg-guide-compact-right {
+  width: 100%;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .pg-guide-heading-row {
@@ -2032,14 +2038,13 @@ button:disabled,
     gap: 10px;
   }
 
-  .pg-guide-top-bar,
   .pg-guide-compact-bar {
     flex-direction: column;
     align-items: stretch;
     gap: 10px;
   }
 
-  .pg-guide-compact-right {
+  .pg-guide-compact-bar .pg-guide-compact-right {
     width: 100%;
     justify-content: space-between;
     flex-wrap: wrap;
