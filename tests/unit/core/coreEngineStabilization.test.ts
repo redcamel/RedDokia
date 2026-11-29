@@ -1,0 +1,294 @@
+import { describe, expect, it } from 'vitest';
+import { buildTabContextMenuItems } from '../../../src/core/dom/TabContextMenuDom';
+import { RedDokiaStore } from '../../../src/core/RedDokiaStore';
+import {
+  isVueComponentDefinition,
+  normalizeVueViews,
+} from '../../../src/vue/RedDokiaVue';
+import {
+  mountSvelteViewComponent,
+} from '../../../src/svelte/RedDokiaSvelte';
+
+describe('Stage 1: Single Core Engine Stabilization (C-01 ~ C-05)', () => {
+  it('[C-01] evicts and cleans up dynamically registered views across closeView, closeOtherViews, closeViewsToRight, closeSavedViews, closeAllViews, and resetLayout', () => {
+    const store = new RedDokiaStore({
+      views: [
+        { id: 'base_1', title: 'Base 1', icon: 'Box' },
+        { id: 'base_2', title: 'Base 2', icon: 'Layers' },
+      ],
+      layout: {
+        type: 'row',
+        children: [
+          {
+            id: 'grp_main',
+            children: ['base_1', 'base_2'],
+            activeViewId: 'base_1',
+          },
+        ],
+      },
+    });
+
+    const ctrl = store.controller;
+
+    // 1. Single dynamic view close
+    ctrl.registerView(
+      { id: 'dyn_single', title: 'Dynamic Single', icon: 'Code2' },
+      { open: true, targetGroupId: 'grp_main' }
+    );
+    expect(store.everMountedViewIds.has('dyn_single')).toBe(true);
+    expect(store.dynamicRegisteredSchemas.has('dyn_single')).toBe(true);
+
+    ctrl.closeView('dyn_single');
+    expect(store.everMountedViewIds.has('dyn_single')).toBe(false);
+    expect(store.dynamicRegisteredSchemas.has('dyn_single')).toBe(false);
+
+    // 2. closeOtherViews dynamic eviction
+    ctrl.registerView(
+      { id: 'dyn_other_1', title: 'Dynamic Other 1' },
+      { open: true, targetGroupId: 'grp_main' }
+    );
+    ctrl.registerView(
+      { id: 'dyn_other_2', title: 'Dynamic Other 2' },
+      { open: true, targetGroupId: 'grp_main' }
+    );
+    expect(store.everMountedViewIds.has('dyn_other_1')).toBe(true);
+    expect(store.everMountedViewIds.has('dyn_other_2')).toBe(true);
+
+    ctrl.closeOtherViews('grp_main', 'base_1');
+    expect(store.everMountedViewIds.has('dyn_other_1')).toBe(false);
+    expect(store.everMountedViewIds.has('dyn_other_2')).toBe(false);
+    expect(store.dynamicRegisteredSchemas.has('dyn_other_1')).toBe(false);
+    expect(store.dynamicRegisteredSchemas.has('dyn_other_2')).toBe(false);
+
+    // 3. closeViewsToRight dynamic eviction
+    ctrl.registerView(
+      { id: 'dyn_right_1', title: 'Dynamic Right 1' },
+      { open: true, targetGroupId: 'grp_main' }
+    );
+    expect(store.everMountedViewIds.has('dyn_right_1')).toBe(true);
+
+    ctrl.closeViewsToRight('grp_main', 'base_1');
+    expect(store.everMountedViewIds.has('dyn_right_1')).toBe(false);
+    expect(store.dynamicRegisteredSchemas.has('dyn_right_1')).toBe(false);
+
+    // 4. closeSavedViews dynamic eviction
+    ctrl.registerView(
+      { id: 'dyn_saved', title: 'Dynamic Saved', dirty: false },
+      { open: true, targetGroupId: 'grp_main' }
+    );
+    ctrl.registerView(
+      { id: 'dyn_dirty', title: 'Dynamic Dirty', dirty: true },
+      { open: true, targetGroupId: 'grp_main' }
+    );
+    ctrl.closeSavedViews('grp_main');
+    expect(store.everMountedViewIds.has('dyn_saved')).toBe(false);
+    expect(store.everMountedViewIds.has('dyn_dirty')).toBe(true);
+
+    // 5. closeAllViews dynamic eviction
+    ctrl.updateView('dyn_dirty', { dirty: false });
+    ctrl.closeAllViews('grp_main');
+    expect(store.everMountedViewIds.has('dyn_dirty')).toBe(false);
+    expect(store.dynamicRegisteredSchemas.has('dyn_dirty')).toBe(false);
+
+    // 6. resetLayout dynamic eviction
+    ctrl.registerView(
+      { id: 'dyn_reset', title: 'Dynamic Reset' },
+      { open: true, targetGroupId: 'grp_main' }
+    );
+    expect(store.dynamicRegisteredSchemas.size).toBe(1);
+
+    ctrl.resetLayout();
+    expect(store.dynamicRegisteredSchemas.size).toBe(0);
+  });
+
+  it('[C-04] localizes all built-in locale strings and toasts cleanly in both ko and en locales with zero hardcoded Korean in English mode', () => {
+    const store = new RedDokiaStore({
+      locale: 'en',
+      views: [{ id: 'v1', title: 'Main View', icon: 'Box' }],
+    });
+
+    const hasHangul = (str: string) => /[가-힣]/.test(str);
+    const enStrings = store.getLocaleStrings();
+    for (const [key, val] of Object.entries(enStrings)) {
+      if (typeof val === 'string') {
+        expect(
+          hasHangul(val),
+          `Expected English locale string without Korean characters, got: "${val}" (key: ${key})`
+        ).toBe(false);
+      }
+    }
+
+    expect(hasHangul(enStrings.closeTabTooltip)).toBe(false);
+
+    // Switch to 'ko' at runtime and verify Korean labels
+    store.controller.setLocale('ko');
+    expect(store.controller.getLocale()).toBe('ko');
+    const koStrings = store.getLocaleStrings();
+    expect(koStrings.closeTabTooltip).toContain('닫기');
+  });
+
+  it('[C-06] marks pruned groupRects as collapsed=true in reused geometryBuffer when merging step01-quickstart right panel into left panel', () => {
+    const store = new RedDokiaStore({
+      views: [
+        { id: 'qs-welcome', title: 'Welcome.ts', icon: 'Sparkles' },
+        { id: 'qs-inspector', title: 'LiveBounds.ts', icon: 'Activity' },
+      ],
+      layout: {
+        type: 'row',
+        children: [
+          {
+            id: 'qs-left',
+            size: 620,
+            children: ['qs-welcome'],
+            activeViewId: 'qs-welcome',
+          },
+          {
+            id: 'qs-right',
+            size: 380,
+            children: ['qs-inspector'],
+            activeViewId: 'qs-inspector',
+          },
+        ],
+      },
+    });
+
+    // 1. Initial solve populates both qs-left and qs-right in the reusable geometryBuffer
+    const initialGeom = store.solveGeometry();
+    expect(initialGeom.groupRects['qs-left'].collapsed).toBe(false);
+    expect(initialGeom.groupRects['qs-right'].collapsed).toBe(false);
+    expect(initialGeom.viewRects['qs-inspector'].visible).toBe(true);
+    expect(initialGeom.viewRects['qs-inspector'].groupId).toBe('qs-right');
+
+    // 2. Merge right panel ('qs-inspector') into left panel ('qs-left') via dockViewToGroup('qs-inspector', 'qs-left', 'center')
+    store.controller.dockViewToGroup('qs-inspector', 'qs-left', 'center');
+
+    // 3. Re-solve geometry using the same in-place geometryBuffer
+    const mergedGeom = store.solveGeometry();
+
+    // Pruned group 'qs-right' MUST be marked collapsed=true so GridGroupDom.sync removes its DOM and does NOT steal qs-inspector's hostEl!
+    expect(mergedGeom.groupRects['qs-right'].collapsed).toBe(true);
+    expect(mergedGeom.groupRects['qs-right'].width).toBe(0);
+    expect(mergedGeom.groupRects['qs-left'].collapsed).toBe(false);
+    expect(mergedGeom.groupRects['qs-left'].node.views).toEqual([
+      'qs-welcome',
+      'qs-inspector',
+    ]);
+    expect(mergedGeom.groupRects['qs-left'].node.activeViewId).toBe(
+      'qs-inspector'
+    );
+    expect(mergedGeom.viewRects['qs-inspector'].visible).toBe(true);
+    expect(mergedGeom.viewRects['qs-inspector'].groupId).toBe('qs-left');
+    expect(mergedGeom.viewRects['qs-inspector'].width).toBeGreaterThan(500);
+    expect(mergedGeom.viewRects['qs-inspector'].height).toBeGreaterThan(200);
+  });
+
+  it('[C-07] immediately closes the context menu and notifies listeners when a context menu item is clicked', () => {
+    const store = new RedDokiaStore({
+      views: [
+        { id: 'v1', title: 'Alpha' },
+        { id: 'v2', title: 'Beta' },
+      ],
+      layout: {
+        type: 'row',
+        children: [
+          {
+            id: 'g1',
+            children: ['v1', 'v2'],
+            activeViewId: 'v1',
+          },
+        ],
+      },
+    });
+
+    store.contextMenu = { x: 100, y: 120, viewId: 'v1', groupId: 'g1' };
+    let contextMenuDuringNotify: unknown = 'unset';
+    store.subscribe(() => {
+      contextMenuDuringNotify = store.contextMenu;
+    });
+
+    const items = buildTabContextMenuItems(store, 'v1', 'g1');
+    const pinItem = items.find((i) => i.id === 'toggle-pin');
+    expect(pinItem).toBeDefined();
+
+    pinItem!.onClick();
+
+    expect(store.contextMenu).toBeNull();
+    expect(contextMenuDuringNotify).toBeNull();
+  });
+});
+
+describe('Stage 2: Framework Adapter Bridge Verification (Vue 3 & Svelte 5)', () => {
+  it('[A-02] classifies Vue component definitions vs 2-argument Vanilla mount functions in normalizeVueViews', () => {
+    const vanillaMount = (_el: HTMLElement, _ctx: any) => () => {};
+    const vueObjectComp = { name: 'MyVuePanel', setup() {} };
+    const vueFuncComp = (props: any) => props.viewId;
+
+    expect(isVueComponentDefinition(vueObjectComp)).toBe(true);
+    expect(isVueComponentDefinition(vueFuncComp)).toBe(true);
+    expect(isVueComponentDefinition(vanillaMount)).toBe(false);
+
+    const normalized = normalizeVueViews([
+      { id: 'v_vanilla', title: 'Vanilla', component: vanillaMount },
+      { id: 'v_vue_obj', title: 'Vue Obj', component: vueObjectComp as any },
+      { id: 'v_vue_fn', title: 'Vue Fn', component: vueFuncComp as any },
+    ]) as any[];
+
+    expect(normalized[0].component).toBe(vanillaMount);
+    expect(normalized[1].component).toBe(vueObjectComp);
+    expect(normalized[2].component).toBe(vueFuncComp);
+  });
+
+  it('[A-03] bridges Svelte 5 mountable components and 2-arg Vanilla mount functions with full update/unmount lifecycle', () => {
+    const events: string[] = [];
+
+    const mockSvelte5Comp = {
+      mount(_container: HTMLElement, props: any) {
+        events.push(`s5:mount:${props.viewId}`);
+        return {
+          update(nextProps: any) {
+            events.push(`s5:update:${nextProps.width}x${nextProps.height}`);
+          },
+          unmount() {
+            events.push('s5:unmount');
+          },
+        };
+      },
+    };
+
+    const fakeContainer = {} as HTMLElement;
+    const lc5 = mountSvelteViewComponent(mockSvelte5Comp, fakeContainer, {
+      viewId: 'svelte5_view',
+      width: 500,
+      height: 350,
+    } as any) as any;
+    lc5.update({ viewId: 'svelte5_view', width: 800, height: 600 });
+    lc5.unmount();
+
+    const lcVanilla = mountSvelteViewComponent(
+      (_container: HTMLElement, ctx: any) => {
+        events.push(`vanilla:mount:${ctx.viewId}`);
+        return {
+          update(next: any) {
+            events.push(`vanilla:update:${next.width}x${next.height}`);
+          },
+          unmount() {
+            events.push('vanilla:unmount');
+          },
+        };
+      },
+      fakeContainer,
+      { viewId: 'vanilla_view', width: 400, height: 300 } as any
+    ) as any;
+    lcVanilla.update({ viewId: 'vanilla_view', width: 640, height: 480 });
+    lcVanilla.unmount();
+
+    expect(events).toEqual([
+      's5:mount:svelte5_view',
+      's5:update:800x600',
+      's5:unmount',
+      'vanilla:mount:vanilla_view',
+      'vanilla:update:640x480',
+      'vanilla:unmount',
+    ]);
+  });
+});

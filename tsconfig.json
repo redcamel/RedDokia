@@ -28,6 +28,7 @@
   },
   "include": [
     "src",
-    "examples"
+    "examples",
+    "tests"
   ]
 }

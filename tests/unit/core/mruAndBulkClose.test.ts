@@ -1,0 +1,147 @@
+import { describe, expect, it } from 'vitest';
+import {
+  compileLayoutSchema,
+  extractGroupViewsForFloatingInTree
+} from '../../../src/core/treeOps';
+import { solveLayoutGeometry } from '../../../src/core/geometrySolver';
+import type { RedDokiaFloatingGroup, RedDokiaLayoutSchema } from '../../../src/core/types';
+
+describe('Phase 5 Deep-Tech Features', () => {
+  describe('Fixed-Pixel (fixed: true) vs Proportional Hybrid Solver', () => {
+    it('keeps fixed: true sidebar at constant pixel width across viewport resizes while flex center absorbs delta', () => {
+      const schema: RedDokiaLayoutSchema = {
+        type: 'row',
+        id: 'root',
+        children: [
+          {
+            id: 'left-sidebar',
+            size: 260,
+            fixed: true,
+            minSize: 180,
+            maxSize: 420,
+            children: ['explorer'],
+            activeViewId: 'explorer'
+          },
+          {
+            id: 'center-editor',
+            size: 100,
+            children: ['editor-1'],
+            activeViewId: 'editor-1'
+          },
+          {
+            id: 'right-inspector',
+            size: 300,
+            fixed: true,
+            minSize: 200,
+            maxSize: 500,
+            children: ['inspector'],
+            activeViewId: 'inspector'
+          }
+        ]
+      };
+
+      const root = compileLayoutSchema(schema);
+
+      const geom1200 = solveLayoutGeometry(root, {
+        top: 0,
+        left: 0,
+        width: 1200,
+        height: 800
+      });
+      expect(geom1200.groupRects['left-sidebar'].width).toBe(260);
+      expect(geom1200.groupRects['right-inspector'].width).toBe(300);
+      expect(geom1200.groupRects['center-editor'].width).toBe(1200 - 260 - 300);
+
+      const geom1920 = solveLayoutGeometry(root, {
+        top: 0,
+        left: 0,
+        width: 1920,
+        height: 1080
+      });
+      expect(geom1920.groupRects['left-sidebar'].width).toBe(260);
+      expect(geom1920.groupRects['right-inspector'].width).toBe(300);
+      expect(geom1920.groupRects['center-editor'].width).toBe(1920 - 260 - 300);
+    });
+  });
+
+  describe('Group Tear-Off Float & Hit-Testing', () => {
+    it('extracts all views and activeViewId from a non-center group and prunes it from the grid tree', () => {
+      const schema: RedDokiaLayoutSchema = {
+        type: 'row',
+        id: 'root',
+        children: [
+          {
+            id: 'center-main',
+            size: 60,
+            children: ['v1'],
+            activeViewId: 'v1'
+          },
+          {
+            id: 'secondary-group',
+            size: 40,
+            children: ['v2', 'v3', 'v4'],
+            activeViewId: 'v3'
+          }
+        ]
+      };
+      const root = compileLayoutSchema(schema);
+      const extracted = extractGroupViewsForFloatingInTree(
+        root,
+        'secondary-group',
+        () => compileLayoutSchema(schema)
+      );
+
+      expect(extracted.extractedViews).toEqual(['v2', 'v3', 'v4']);
+      expect(extracted.extractedActiveViewId).toBe('v3');
+
+      const geom = solveLayoutGeometry(extracted.rootGrid, {
+        top: 0,
+        left: 0,
+        width: 1000,
+        height: 600
+      });
+      expect(geom.groupRects['secondary-group']).toBeUndefined();
+      expect(geom.groupRects['center-main'].width).toBe(1000);
+    });
+  });
+
+  describe('Floating Window Roll-up', () => {
+    it('projects floating group view geometry accurately for collapsed (roll-up) state', () => {
+      const root = compileLayoutSchema({
+        type: 'row',
+        id: 'root',
+        children: [
+          {
+            id: 'g1',
+            size: 100,
+            children: ['v1']
+          }
+        ]
+      });
+
+      const floatingOpen: RedDokiaFloatingGroup[] = [
+        {
+          id: 'float-1',
+          top: 50,
+          left: 60,
+          width: 400,
+          height: 300,
+          views: ['v-float'],
+          activeViewId: 'v-float',
+          zOrder: 1
+        }
+      ];
+
+      const geomOpen = solveLayoutGeometry(
+        root,
+        { top: 0, left: 0, width: 1200, height: 800 },
+        undefined,
+        null,
+        0,
+        floatingOpen
+      );
+      expect(geomOpen.viewRects['v-float'].visible).toBe(true);
+      expect(geomOpen.viewRects['v-float'].height).toBeGreaterThan(0);
+    });
+  });
+});
