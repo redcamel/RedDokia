@@ -76,6 +76,22 @@ function collectHtmlFiles(dir, relPrefix = '') {
 }
 
 collectHtmlFiles(OUT_DIR);
+
+// Add all 20 tutorial steps and 2 flagship showcases under /examples/?step=<slug>
+const EXAMPLES_DIRS = [
+  path.join(ROOT_DIR, 'examples', 'tutorial'),
+  path.join(ROOT_DIR, 'examples', 'showcase'),
+];
+for (const dir of EXAMPLES_DIRS) {
+  if (!fs.existsSync(dir)) continue;
+  const entries = fs.readdirSync(dir, { withFileTypes: true });
+  for (const entry of entries) {
+    if (entry.isDirectory()) {
+      htmlUrls.push(`${SITE_ORIGIN}${PAGES_BASE}examples/?step=${entry.name}`);
+    }
+  }
+}
+
 htmlUrls.sort();
 
 const todayIso = new Date().toISOString().split('T')[0];
@@ -88,7 +104,7 @@ const sitemapXml = [
         ? '1.0'
         : loc.endsWith('/examples/') || loc.endsWith('/docs/en/') || loc.endsWith('/docs/ko/')
           ? '0.9'
-          : loc.includes('/guide/')
+          : loc.includes('/examples/?step=') || loc.includes('/guide/')
             ? '0.8'
             : '0.6';
     return `  <url><loc>${loc}</loc><lastmod>${todayIso}</lastmod><priority>${priority}</priority></url>`;

@@ -90,7 +90,9 @@ function getInitialCodeDrawerOpen(): boolean {
 
 function getStepIdFromHash(): string {
   if (typeof window === 'undefined') return 'quickstart';
-  const raw = window.location.hash.replace(/^#/, '').trim();
+  const hashRaw = window.location.hash.replace(/^#/, '').trim();
+  const queryStep = new URLSearchParams(window.location.search).get('step')?.trim() || '';
+  const raw = hashRaw || queryStep;
   const normalized = raw.replace(/^step[0-9a-z]+-/, '');
   const found = CURRICULUM_STEPS.find(
     s => s.id === raw || s.id === normalized
@@ -204,6 +206,13 @@ export function App() {
   );
   const currentStep: CurriculumStepItem =
     CURRICULUM_STEPS[currentIdx] || CURRICULUM_STEPS[0];
+
+  useEffect(() => {
+    if (typeof document === 'undefined' || !currentStep) return;
+    const stepTitle =
+      pgLang === 'ko' ? currentStep.title.ko : currentStep.title.en;
+    document.title = `${currentStep.stepBadge} · ${stepTitle} — RedDokia`;
+  }, [currentStep, pgLang]);
 
   const effectiveFramework: PlaygroundFramework =
     currentStep.supportedFrameworks?.includes(activeFramework)
