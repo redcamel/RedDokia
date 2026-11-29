@@ -166,17 +166,17 @@ export const layoutSchema: RedDokiaLayoutSchema = {
 };`;
 
 export const SHARED_VIEWS_SCHEMA_CODE = `// viewsSchema.ts — 100% identical structure across React, Vue, Svelte & Vanilla
-import type { RedDokiaViewSchema } from 'reddokia';
+import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
 import HierarchyPanel from './HierarchyPanel';
 import InspectorPanel from './InspectorPanel';
 import ShaderPanel from './ShaderPanel';
 import ViewportPanel from './ViewportPanel';
 
 export const viewsSchema: RedDokiaViewSchema[] = [
-  { id: 'hierarchy', title: 'Hierarchy', icon: 'ListTree', component: HierarchyPanel },
-  { id: 'viewport', title: '3D Viewport', icon: 'Frame', component: ViewportPanel },
-  { id: 'shader', title: 'Surface.wgsl', icon: 'Code2', component: ShaderPanel },
-  { id: 'inspector', title: 'Inspector', icon: 'Sliders', component: InspectorPanel }
+  { id: 'hierarchy', title: 'Hierarchy', icon: RedDokiaIcons.Layers, component: HierarchyPanel },
+  { id: 'viewport', title: '3D Viewport', icon: RedDokiaIcons.Layout, component: ViewportPanel },
+  { id: 'shader', title: 'Surface.wgsl', icon: RedDokiaIcons.Terminal, component: ShaderPanel },
+  { id: 'inspector', title: 'Inspector', icon: RedDokiaIcons.Columns, component: InspectorPanel }
 ];`;
 
 export const QUICKSTART_FILES: Record<TargetFramework, Record<QuickStartTabId, string>> = {
@@ -189,7 +189,6 @@ import { viewsSchema } from './viewsSchema';
 export function StudioApp() {
   return (
     <RedDokia
-      title="RedDokia Studio"
       storageKey="studio-layout-v1"
       views={viewsSchema}
       layout={layoutSchema}
@@ -215,7 +214,6 @@ import { viewsSchema } from './viewsSchema';
 
 <template>
   <RedDokia
-    title="RedDokia Studio"
     storageKey="studio-layout-v1"
     :views="viewsSchema"
     :layout="layoutSchema"
@@ -223,17 +221,17 @@ import { viewsSchema } from './viewsSchema';
 </template>`,
     'layoutSchema.ts': SHARED_LAYOUT_SCHEMA_CODE,
     'viewsSchema.ts': `// viewsSchema.ts — 100% identical structure across React, Vue, Svelte & Vanilla
-import type { RedDokiaViewSchema } from 'reddokia';
+import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
 import HierarchyPanel from './HierarchyPanel.vue';
 import InspectorPanel from './InspectorPanel.vue';
 import ShaderPanel from './ShaderPanel.vue';
 import ViewportPanel from './ViewportPanel.vue';
 
 export const viewsSchema: RedDokiaViewSchema[] = [
-  { id: 'hierarchy', title: 'Hierarchy', icon: 'ListTree', component: HierarchyPanel },
-  { id: 'viewport', title: '3D Viewport', icon: 'Frame', component: ViewportPanel },
-  { id: 'shader', title: 'Surface.wgsl', icon: 'Code2', component: ShaderPanel },
-  { id: 'inspector', title: 'Inspector', icon: 'Sliders', component: InspectorPanel }
+  { id: 'hierarchy', title: 'Hierarchy', icon: RedDokiaIcons.Layers, component: HierarchyPanel },
+  { id: 'viewport', title: '3D Viewport', icon: RedDokiaIcons.Layout, component: ViewportPanel },
+  { id: 'shader', title: 'Surface.wgsl', icon: RedDokiaIcons.Terminal, component: ShaderPanel },
+  { id: 'inspector', title: 'Inspector', icon: RedDokiaIcons.Columns, component: InspectorPanel }
 ];`,
     panels: `<!-- ViewportPanel.vue (Vue 3 SFC) -->
 <script setup lang="ts">
@@ -255,24 +253,23 @@ defineProps<RedDokiaViewRenderProps>();
 </script>
 
 <RedDokia
-  title="RedDokia Studio"
   storageKey="studio-layout-v1"
   views={viewsSchema}
   layout={layoutSchema}
 />`,
     'layoutSchema.ts': SHARED_LAYOUT_SCHEMA_CODE,
     'viewsSchema.ts': `// viewsSchema.ts — 100% identical structure across React, Vue, Svelte & Vanilla
-import type { RedDokiaViewSchema } from 'reddokia';
+import { RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
 import HierarchyPanel from './HierarchyPanel.svelte';
 import InspectorPanel from './InspectorPanel.svelte';
 import ShaderPanel from './ShaderPanel.svelte';
 import ViewportPanel from './ViewportPanel.svelte';
 
 export const viewsSchema: RedDokiaViewSchema[] = [
-  { id: 'hierarchy', title: 'Hierarchy', icon: 'ListTree', component: HierarchyPanel },
-  { id: 'viewport', title: '3D Viewport', icon: 'Frame', component: ViewportPanel },
-  { id: 'shader', title: 'Surface.wgsl', icon: 'Code2', component: ShaderPanel },
-  { id: 'inspector', title: 'Inspector', icon: 'Sliders', component: InspectorPanel }
+  { id: 'hierarchy', title: 'Hierarchy', icon: RedDokiaIcons.Layers, component: HierarchyPanel },
+  { id: 'viewport', title: '3D Viewport', icon: RedDokiaIcons.Layout, component: ViewportPanel },
+  { id: 'shader', title: 'Surface.wgsl', icon: RedDokiaIcons.Terminal, component: ShaderPanel },
+  { id: 'inspector', title: 'Inspector', icon: RedDokiaIcons.Columns, component: InspectorPanel }
 ];`,
     panels: `<!-- ViewportPanel.svelte (Svelte 5 Runes SFC) -->
 <script lang="ts">
@@ -292,7 +289,6 @@ import { viewsSchema } from './viewsSchema';
 const container = document.getElementById('app')!;
 
 const instance = new RedDokia(container, {
-  title: 'RedDokia Studio',
   storageKey: 'studio-layout-v1',
   views: viewsSchema,
   layout: layoutSchema

@@ -1,10 +1,15 @@
 # <img alt="" src="./public/favicon.svg" height="36" align="top">&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="./public/logo-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./public/logo-light.svg"><img alt="RedDokia" src="./public/logo-dark.svg" height="36" align="top"></picture>
 
+[![npm version](https://img.shields.io/npm/v/reddokia?color=F97316&label=npm)](https://www.npmjs.com/package/reddokia)
+[![npm downloads](https://img.shields.io/npm/dm/reddokia?color=3B82F6&label=downloads)](https://www.npmjs.com/package/reddokia)
+[![license](https://img.shields.io/badge/license-MIT-10B981)](./LICENSE)
+
 **The Docking Engine for Modern Web Apps.**
 
 Build desktop-class dockable workspaces with a few lines of declarative layout code for **React 18/19**, **Vue 3**, **Svelte 5**, and **Vanilla TS/JS**.  
 Split, float, or pop out any panel to an external monitor without ever losing canvas or editor state.
 
+- **npm Package**: https://www.npmjs.com/package/reddokia
 - **Official Home & Live Demo**: https://redcamel.github.io/RedDokia/
 - **Interactive Tutorials (20 Steps + 2 Showcases)**: https://redcamel.github.io/RedDokia/examples/
 - **Documentation & API (EN)**: https://redcamel.github.io/RedDokia/docs/en/
@@ -24,9 +29,13 @@ Split, float, or pop out any panel to an external monitor without ever losing ca
 
 ## Installation
 
+Install `reddokia` from [npm](https://www.npmjs.com/package/reddokia):
+
 ```bash
 npm install reddokia
 ```
+
+> **Note**: Scoped `.rd-*` styles are automatically injected when you import `reddokia`. No extra CSS import is required unless your environment enforces a strict CSP (`import 'reddokia/style.css'`).
 
 ### Package Exports
 
