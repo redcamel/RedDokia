@@ -14,8 +14,8 @@ import {
   PanelRight,
   Play,
   RotateCcw,
-  SunMoon
-  // Terminal
+  SunMoon,
+  Terminal
 } from 'lucide-react';
 import {
   RedDokia,
@@ -766,7 +766,7 @@ export function LandingApp() {
     useState<Record<EdgeSlotKey, boolean>>(DEFAULT_EDGE_SLOTS);
   const [edgeAuto, setEdgeAuto] = useState(true);
   const [copied, setCopied] = useState(false);
-  // const [copiedInstall, setCopiedInstall] = useState(false);
+  const [copiedInstall, setCopiedInstall] = useState(false);
   const demoCtrlRef = useRef<RedDokiaController | null>(null);
 
   useEffect(() => {
@@ -825,7 +825,7 @@ export function LandingApp() {
     setEdgeSlots(prev => ({ ...prev, [slot]: !prev[slot] }));
   };
 
-  // const installCommand = 'npm install reddokia';
+  const installCommand = 'npm install reddokia';
   const patchStudio = (next: Partial<DemoStudioState>) =>
     setStudioState(prev => ({ ...prev, ...next }));
   const resetStudio = () => setStudioState(DEFAULT_STUDIO_STATE);
@@ -858,14 +858,12 @@ export function LandingApp() {
     });
   };
 
-  /*
   const handleCopyInstall = () => {
     navigator.clipboard?.writeText(installCommand).then(() => {
       setCopiedInstall(true);
       window.setTimeout(() => setCopiedInstall(false), 1600);
     });
   };
-  */
 
   return (
     <div className="ld-page">
@@ -965,7 +963,6 @@ export function LandingApp() {
               </a>
             </div>
 
-            {/*
             <div className="ld-install-bar">
               <button
                 type="button"
@@ -982,7 +979,6 @@ export function LandingApp() {
                 )}
               </button>
             </div>
-            */}
 
             <div className="ld-trust-strip" aria-label="Key technical specifications">
               <span className="ld-trust-item">
