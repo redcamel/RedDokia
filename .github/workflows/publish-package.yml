@@ -1,14 +1,6 @@
-name: Publish Package (npm & GitHub Packages)
+name: Publish Package (Manual Only)
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - 'package.json'
-      - '.github/workflows/publish-package.yml'
-  release:
-    types: [published]
   workflow_dispatch:
 
 permissions:
