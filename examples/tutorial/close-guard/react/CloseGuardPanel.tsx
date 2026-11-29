@@ -11,24 +11,28 @@ export default function CloseGuardPanel({
   const hasViewGuard = typeof viewSchema?.onBeforeClose === 'function';
 
   return (
-    <div style={{ padding: 20 }}>
-      <h3>{viewSchema?.title ?? viewId}</h3>
-      <ul>
-        <li>
-          {hasViewGuard ? (
-            <>
-              Protected by <code>viewSchema.onBeforeClose</code> (overrides global guard)
-            </>
-          ) : (
-            <>
-              Protected by global <code>onBeforeCloseView</code> (async <code>Promise&lt;boolean&gt;</code> modal)
-            </>
-          )}
-        </li>
-        <li>
-          Click the tab close button (<code>×</code>) above to test this guard.
-        </li>
-      </ul>
+    <div style={{ padding: 18, lineHeight: 1.65 }}>
+      <h3 style={{ margin: '0 0 8px' }}>{viewSchema?.title ?? viewId}</h3>
+      <p style={{ margin: '0 0 10px', opacity: 0.85 }}>
+        {hasViewGuard ? (
+          <>
+            This tab declares its own <code>viewSchema.onBeforeClose</code>{' '}
+            guard. Clicking close (<code>×</code>) overrides the global modal
+            with a per-view confirm prompt.
+          </>
+        ) : (
+          <>
+            This tab uses the global <code>onBeforeCloseView</code> prop on{' '}
+            <code>&lt;RedDokia /&gt;</code>. Clicking close (<code>×</code>)
+            opens an async <code>Promise&lt;boolean&gt;</code> confirmation
+            modal.
+          </>
+        )}
+      </p>
+      <p style={{ margin: 0, fontSize: 14, opacity: 0.65 }}>
+        Both tabs start dirty (●). Click the close button (<code>×</code>) on
+        the left and right tabs to compare both guards.
+      </p>
     </div>
   );
 }

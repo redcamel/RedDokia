@@ -19,13 +19,14 @@ export const viewsSchema: RedDokiaViewSchema[] = [
   },
   {
     id: 'view-guard',
-    title: 'View Guard',
+    title: 'Per-View Guard',
     icon: fileTextIcon,
+    dirty: true,
     // [EN] Per-view `onBeforeClose` takes precedence over the global `onBeforeCloseView`
-    // [KO] 뷰 스키마에 선언한 `onBeforeClose`가 글로벌 `onBeforeCloseView`보다 우선 실행됩니다
+    // [KO] 개별 뷰에 선언한 `onBeforeClose`가 전역 `onBeforeCloseView`보다 우선 실행됩니다
     onBeforeClose: (_viewId, view) =>
       window.confirm(
-        `[View Guard] Close "${view?.title ?? 'View Guard'}" via viewsSchema.onBeforeClose?`
+        `[Per-View Guard] Close "${view?.title ?? 'Per-View Guard'}" via viewSchema.onBeforeClose?`
       ),
     component: mountCloseGuardPanel,
   },

@@ -604,8 +604,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Tab Close Guard — Global & Per-View Override',
     },
     summary: {
-      ko: '전역 onBeforeCloseView(좌측 패널, 비동기 모달)와 개별 뷰 전용 viewSchema.onBeforeClose(우측 패널)를 좌·우 2개 패널로 나란히 비교합니다.\n직접 해보기: 좌측 Global Guard 탭(●)과 우측 View Guard 탭의 닫기 버튼(×)을 각각 눌러 전역 모달 vs 뷰별 가드 동작을 비교해 보세요.',
-      en: 'Compare global onBeforeCloseView (left panel, async modal) against per-view viewSchema.onBeforeClose (right panel) side by side.\nTry it: Click close (×) on the left Global Guard tab (●) and the right View Guard tab to compare both guards.',
+      ko: '동일한 미저장(●) 상태의 좌·우 탭에서 전역 onBeforeCloseView(좌측, 비동기 모달)와 개별 뷰 전용 viewSchema.onBeforeClose(우측)를 나란히 비교합니다.\n직접 해보기: 좌측 Global Guard 탭(●)과 우측 Per-View Guard 탭(●)의 닫기 버튼(×)을 각각 눌러 전역 모달 vs 뷰별 가드 동작을 비교해 보세요.',
+      en: 'Compare global onBeforeCloseView (left, async modal) against per-view viewSchema.onBeforeClose (right) on two dirty (●) tabs side by side.\nTry it: Click close (×) on the left Global Guard tab (●) and the right Per-View Guard tab (●) to compare both guards.',
     },
     apiTags: ['onBeforeCloseView', 'viewSchema.onBeforeClose', 'Promise<boolean>'],
     keywords: [

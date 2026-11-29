@@ -13,18 +13,23 @@ const hasViewGuard = computed(
 </script>
 
 <template>
-  <div style="padding: 20px">
-    <h3>{{ viewSchema?.title ?? viewId }}</h3>
-    <ul>
-      <li v-if="hasViewGuard">
-        Protected by <code>viewSchema.onBeforeClose</code> (overrides global guard)
-      </li>
-      <li v-else>
-        Protected by global <code>onBeforeCloseView</code> (async <code>Promise&lt;boolean&gt;</code> modal)
-      </li>
-      <li>
-        Click the tab close button (<code>×</code>) above to test this guard.
-      </li>
-    </ul>
+  <div style="padding: 18px; line-height: 1.65">
+    <h3 style="margin: 0 0 8px">{{ viewSchema?.title ?? viewId }}</h3>
+    <p style="margin: 0 0 10px; opacity: 0.85">
+      <template v-if="hasViewGuard">
+        This tab declares its own <code>viewSchema.onBeforeClose</code> guard.
+        Clicking close (<code>×</code>) overrides the global modal with a
+        per-view confirm prompt.
+      </template>
+      <template v-else>
+        This tab uses the global <code>onBeforeCloseView</code> prop on
+        <code>&lt;RedDokia /&gt;</code>. Clicking close (<code>×</code>) opens
+        an async <code>Promise&lt;boolean&gt;</code> confirmation modal.
+      </template>
+    </p>
+    <p style="margin: 0; font-size: 14px; opacity: 0.65">
+      Both tabs start dirty (●). Click the close button (<code>×</code>) on the
+      left and right tabs to compare both guards.
+    </p>
   </div>
 </template>

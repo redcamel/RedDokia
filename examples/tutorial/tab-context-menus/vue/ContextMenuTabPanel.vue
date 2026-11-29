@@ -16,19 +16,25 @@ const lastAction = computed(
 </script>
 
 <template>
-  <div style="padding: 20px">
-    <h3>{{ title }}</h3>
-    <ul>
-      <li v-if="hasViewMenu">
-        Uses <code>viewSchema.tabContextMenu</code> (<code>mode: 'replace'</code>) — replaces built-in items with custom items only.
-      </li>
-      <li v-else>
-        Uses global <code>tabContextMenu</code> (<code>append</code>) — adds custom items below the built-in menu.
-      </li>
-      <li>Right-click the tab header above to test this menu.</li>
-      <li>
-        <strong>Last action:</strong> <code>{{ lastAction }}</code>
-      </li>
-    </ul>
+  <div style="padding: 18px; line-height: 1.65">
+    <h3 style="margin: 0 0 8px">{{ title }}</h3>
+    <p style="margin: 0 0 10px; opacity: 0.85">
+      <template v-if="hasViewMenu">
+        This tab declares its own <code>viewSchema.tabContextMenu</code>
+        (<code>{ mode: 'replace' }</code>). Right-clicking the tab replaces the
+        built-in menu with custom items only.
+      </template>
+      <template v-else>
+        This tab uses the global <code>tabContextMenu</code> prop on
+        <code>&lt;RedDokia /&gt;</code> (<code>append</code> mode).
+        Right-clicking the tab appends custom items below the built-in menu.
+      </template>
+    </p>
+    <p style="margin: 0 0 8px; font-size: 14px; opacity: 0.65">
+      Right-click the left and right tab headers above to compare the menus.
+    </p>
+    <p style="margin: 0; font-size: 13px; opacity: 0.75">
+      <strong>Last action:</strong> <code>{{ lastAction }}</code>
+    </p>
   </div>
 </template>
