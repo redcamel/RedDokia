@@ -10,6 +10,14 @@
 
 각 뷰는 영구 호스트 DOM(`div.rd-view-host`)을 유지하며, 분할·플로팅·팝아웃 이동 시 언마운트 없이 DOM만 이동(`Element.moveBefore()` 우선)합니다.
 
+```text
+[div.rd-view-host (마운트 1회 · React Portal / Vue Teleport / Svelte mount)]
+        │
+        ├──▶ Docked Split Group    (DOM 이동 · 언마운트 0)
+        ├──▶ Floating Window       (DOM 이동 · 언마운트 0)
+        └──▶ OS Browser Pop-out    (adoptNode 이동 · 언마운트 0)
+```
+
 ::: tip 상태 손실 0
 React/Vue/Svelte 내부 상태, WebGPU/WebGL 캔버스, 비디오 재생, 폼 입력값이 분할·플로팅·멀티 모니터 팝아웃 왕복 중에도 그대로 유지됩니다.
 :::

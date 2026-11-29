@@ -126,3 +126,73 @@ const dock = new RedDokia(document.getElementById('app')!, {
 ::: warning Explicit Host Height Required
 `RedDokia` fills `100% × 100%` of its host container. Ensure the parent element has an explicit height (e.g., `height: 100vh` or `flex: 1; min-height: 0`).
 :::
+
+## 4. Write a Panel Component (`EditorPanel`)
+
+Every panel receives `RedDokiaViewRenderProps`, including live dimensions (`width`, `height`), active state (`active`), and the `controller` API.
+
+::: code-group
+
+```tsx [React]
+import type { RedDokiaViewRenderProps } from 'reddokia/react';
+
+export default function EditorPanel({ width, height, controller }: RedDokiaViewRenderProps) {
+  return (
+    <div style={{ padding: 16 }}>
+      <h3>Editor ({Math.round(width)} × {Math.round(height)} px)</h3>
+      <button onClick={() => controller.floatView('editor')}>Float View</button>
+    </div>
+  );
+}
+```
+
+```vue [Vue 3]
+<script setup lang="ts">
+import type { RedDokiaViewRenderProps } from 'reddokia/vue';
+
+const props = defineProps<RedDokiaViewRenderProps>();
+</script>
+
+<template>
+  <div style="padding: 16px">
+    <h3>Editor ({{ Math.round(props.width) }} × {{ Math.round(props.height) }} px)</h3>
+    <button @click="props.controller.floatView('editor')">Float View</button>
+  </div>
+</template>
+```
+
+```svelte [Svelte 5]
+<script lang="ts">
+  import type { RedDokiaViewRenderProps } from 'reddokia/svelte';
+
+  let { width, height, controller }: RedDokiaViewRenderProps = $props();
+</script>
+
+<div style="padding: 16px">
+  <h3>Editor ({Math.round(width)} × {Math.round(height)} px)</h3>
+  <button onclick={() => controller.floatView('editor')}>Float View</button>
+</div>
+```
+
+```ts [Vanilla TS]
+import type { RedDokiaViewMountHandler } from 'reddokia';
+
+const EditorPanel: RedDokiaViewMountHandler = (el, { width, height }) => {
+  el.textContent = `Editor (${Math.round(width)} × ${Math.round(height)} px)`;
+  return {
+    update: ({ width: w, height: h }) => {
+      el.textContent = `Editor (${Math.round(w)} × ${Math.round(h)} px)`;
+    },
+  };
+};
+
+export default EditorPanel;
+```
+
+:::
+
+## Next Steps
+
+- [Framework Guides](./frameworks) — SSR, StrictMode, Volar, and Svelte Action checkpoints
+- [Workbench Shell & Menus](./shell-and-customization) — 6-slot EdgeBars, TopBar, and StatusBar
+- [Recipes & Troubleshooting](./troubleshooting) — Zero-height host, `storageKey`, and pop-out blockers

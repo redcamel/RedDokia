@@ -9,6 +9,19 @@
 
 ## 1. 6-Slot `EdgeBar`, `TopBar`, and `StatusBar`
 
+```text
+┌───────────────────────────────────────────────────────────────────┐
+│ TopBar (logo · title · menus · left / right custom slots)         │
+├──┬───────────────┬─────────────────────────────┬───────────────┬──┤
+│LT│  leftTop      │                             │  rightTop     │RT│
+│LB│  leftBottom   │   Protected Contents Stage  │  rightBottom  │RB│
+│  ├───────────────┴─────────────────────────────┴───────────────┤  │
+│BL│        bottomLeft         │         bottomRight             │BR│
+├──┴───────────────────────────┴─────────────────────────────────┴──┤
+│ StatusBar (left / right custom slots)                             │
+└───────────────────────────────────────────────────────────────────┘
+```
+
 - **6-Slot `EdgeBar`**: Pin collapsible tool panels to 6 outer rails (`leftTopEdgeBar`, `leftBottomEdgeBar`, `rightTopEdgeBar`, `rightBottomEdgeBar`, `bottomLeftEdgeBar`, `bottomRightEdgeBar`) with click-to-toggle and drag-to-move.
 - **EdgeBar Icon Context Menu**: Built-in right-click actions for Hide, Move across all 6 slots (`controller.moveViewToEdgeSlot()`), Float/Pop-out, and tool window label visibility (`controller.setEdgeBarLabelsVisible()`).
 - **`TopBar` & `StatusBar`**: Declare a plain array in `topBar.menus` to get a full desktop menu bar with cascading submenus (`items`), mnemonic underlines (`'File(F)'`), keyboard shortcut hints (`shortcut`), and callbacks (`action(controller)`), plus `left` and `right` custom component slots on both bars.

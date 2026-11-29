@@ -45,3 +45,18 @@ When `storageKey` is provided, the saved layout in `localStorage` takes preceden
 
 ## 7. How do I spawn multiple dynamic tabs that share the same component?
 Register a base template view in `views`, then call `controller.openView(newViewId, { templateId, title, params })`. Each spawned tab receives its own `viewId` and `params` in `RedDokiaViewRenderProps` while inheriting `icon`, `groupActions`, and `tabContextMenu` from the template view.
+
+## 8. How do I prevent `<iframe>` elements from swallowing pointer events during drag/resize?
+While a drag or sash resize is active, RedDokia sets `data-reddokia-dragging` on `document.body`. If your panels embed third-party `<iframe>` widgets, add one CSS rule so pointer moves stay uninterrupted:
+
+```css
+body[data-reddokia-dragging] iframe {
+  pointer-events: none;
+}
+```
+
+## 9. Does RedDokia work on tablets and touchscreens?
+Yes. Tabs (`.rd-tab`), split sashes (`.rd-sash`), floating headers (`.rd-floating-header`), 8-way resize handles (`.rd-floating-resize-handle`), and EdgeBar buttons (`.rd-edgebar__btn`) all use `PointerEvent` with `touch-action: none` so touch gestures are not hijacked by page scrolling. Note that OS pop-outs (`window.open`) depend on desktop browser windowing support.
+
+## 10. Can I lock a layout or specific groups against user edits?
+Set `locked: true` or `showHeader: false` on any group in `layoutSchema` to build fixed dashboards where dragging, splitting, and closing are disabled. See <a href="../../../examples/#locked-and-headerless" target="_self">STEP 06 · Locked &amp; Headerless</a> for a live demo.

@@ -126,3 +126,73 @@ const dock = new RedDokia(document.getElementById('app')!, {
 ::: warning 호스트 컨테이너 높이 필수
 `RedDokia`는 부모 컨테이너의 `100% × 100%`를 채웁니다. 부모 요소에 `height: 100vh` 또는 `flex: 1; min-height: 0` 등 명시적 높이가 지정되어 있어야 합니다.
 :::
+
+## 4. 패널 컴포넌트 작성 (`EditorPanel`)
+
+모든 패널은 현재 크기(`width`, `height`), 활성 여부(`active`), `controller`가 담긴 `RedDokiaViewRenderProps`를 자동으로 전달받습니다.
+
+::: code-group
+
+```tsx [React]
+import type { RedDokiaViewRenderProps } from 'reddokia/react';
+
+export default function EditorPanel({ width, height, controller }: RedDokiaViewRenderProps) {
+  return (
+    <div style={{ padding: 16 }}>
+      <h3>Editor ({Math.round(width)} × {Math.round(height)} px)</h3>
+      <button onClick={() => controller.floatView('editor')}>플로팅 분리</button>
+    </div>
+  );
+}
+```
+
+```vue [Vue 3]
+<script setup lang="ts">
+import type { RedDokiaViewRenderProps } from 'reddokia/vue';
+
+const props = defineProps<RedDokiaViewRenderProps>();
+</script>
+
+<template>
+  <div style="padding: 16px">
+    <h3>Editor ({{ Math.round(props.width) }} × {{ Math.round(props.height) }} px)</h3>
+    <button @click="props.controller.floatView('editor')">플로팅 분리</button>
+  </div>
+</template>
+```
+
+```svelte [Svelte 5]
+<script lang="ts">
+  import type { RedDokiaViewRenderProps } from 'reddokia/svelte';
+
+  let { width, height, controller }: RedDokiaViewRenderProps = $props();
+</script>
+
+<div style="padding: 16px">
+  <h3>Editor ({Math.round(width)} × {Math.round(height)} px)</h3>
+  <button onclick={() => controller.floatView('editor')}>플로팅 분리</button>
+</div>
+```
+
+```ts [Vanilla TS]
+import type { RedDokiaViewMountHandler } from 'reddokia';
+
+const EditorPanel: RedDokiaViewMountHandler = (el, { width, height }) => {
+  el.textContent = `Editor (${Math.round(width)} × ${Math.round(height)} px)`;
+  return {
+    update: ({ width: w, height: h }) => {
+      el.textContent = `Editor (${Math.round(w)} × ${Math.round(h)} px)`;
+    },
+  };
+};
+
+export default EditorPanel;
+```
+
+:::
+
+## 다음 단계
+
+- [프레임워크별 실전 연동 가이드](./frameworks) — SSR, StrictMode, Volar, Svelte Action 체크포인트
+- [워크벤치 쉘 & 컨텍스트 메뉴](./shell-and-customization) — 6슬롯 EdgeBar · TopBar · StatusBar 구성
+- [실전 레시피 & 트러블슈팅](./troubleshooting) — 높이 `0px`, `storageKey`, 팝아웃 차단 해결법

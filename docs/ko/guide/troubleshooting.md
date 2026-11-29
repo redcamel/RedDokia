@@ -45,3 +45,18 @@ onViewResize={(events) => {
 
 ## 7. 동일한 컴포넌트로 여러 탭을 동적으로 열려면 어떻게 하나요?
 `views`에 베이스가 될 템플릿 뷰 하나를 등록한 뒤, `controller.openView(newViewId, { templateId, title, params })`로 복제 인스턴스를 생성하세요. 각 탭은 고유한 `viewId`와 `params`를 `RedDokiaViewRenderProps`로 전달받으며, 원본 템플릿의 `icon`, `groupActions`, `tabContextMenu` 설정을 자동으로 상속합니다.
+
+## 8. 패널 안에 `<iframe>`이 있을 때 드래그·리사이즈가 끊기지 않나요?
+드래그·새시 리사이즈가 시작되면 RedDokia가 `document.body`에 `data-reddokia-dragging` 속성을 부여해 전역 포인터 캡처가 안정적으로 유지되도록 처리합니다. 내부 `<iframe>`이 포인터를 가로채는 커스텀 위젯이 있다면 아래 한 줄만 추가하세요.
+
+```css
+body[data-reddokia-dragging] iframe {
+  pointer-events: none;
+}
+```
+
+## 9. 아이패드·태블릿 등 터치 기기에서도 드래그·리사이즈가 되나요?
+네. 탭(`.rd-tab`), 분할 새시(`.rd-sash`), 플로팅 창 헤더(`.rd-floating-header`), 8방향 리사이즈 핸들(`.rd-floating-resize-handle`), EdgeBar 버튼(`.rd-edgebar__btn`)은 모두 `PointerEvent`와 `touch-action: none`을 기본 적용해 브라우저 스크롤 간섭 없이 터치 조작이 가능합니다. 단, OS 팝아웃(`window.open`)은 모바일 브라우저 정책상 새 탭으로 열리거나 차단될 수 있습니다.
+
+## 10. 사용자가 레이아웃을 수정하지 못하게 잠글 수 있나요?
+특정 그룹에 `locked: true` 또는 `showHeader: false`를 지정하면 탭 드래그·닫기·분할을 차단한 고정 대시보드를 만들 수 있습니다. 자세한 예제는 <a href="../../../examples/#locked-and-headerless" target="_self">STEP 06 · 잠금 &amp; 헤더리스</a>를 참고하세요.

@@ -10,6 +10,14 @@
 
 Each view keeps a persistent host DOM (`div.rd-view-host`) that is reparented without unmounting across splits, floating windows, and pop-outs (using `Element.moveBefore()` when supported).
 
+```text
+[div.rd-view-host (mounted once · React Portal / Vue Teleport / Svelte mount)]
+        │
+        ├──▶ Docked Split Group    (DOM reparented · 0 unmounts)
+        ├──▶ Floating Window       (DOM reparented · 0 unmounts)
+        └──▶ OS Browser Pop-out    (adopted node   · 0 unmounts)
+```
+
 ::: tip Zero State Loss
 React/Vue/Svelte component state, WebGPU/WebGL canvases, video playback, and form inputs survive splits, floating tear-offs, and multi-monitor pop-out roundtrips without unmounting.
 :::

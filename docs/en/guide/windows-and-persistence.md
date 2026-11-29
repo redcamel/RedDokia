@@ -23,6 +23,12 @@
 
 Detach a view (`controller.popoutView(viewId)`) or group (`controller.popoutGroup(groupId)`) into an OS browser window (`window.open`) while keeping state alive (`isPopout: true`). Call `controller.recallPopoutView(viewId)` to dock it back programmatically at any time.
 
+```text
+[Main Window] ── popoutView() ──▶ [about:blank OS Window] (CSS · Theme · Favicon auto-synced)
+      ▲                                     │
+      └──── window close / recall ──────────┘ (auto re-docks to original group or originEdgeSlot)
+```
+
 ### Custom Pop-out Favicon (`popoutFavicon`)
 
 Favicon resolution order:

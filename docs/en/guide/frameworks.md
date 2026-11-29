@@ -2,6 +2,17 @@
 
 RedDokia shares the **exact same `layoutSchema` and `viewsSchema`** across four first-class official entrypoints tailored to each framework's native lifecycle.
 
+::: tip Live Examples
+- <a href="../../../examples/#quickstart" target="_self">Compare live React, Vue 3, Svelte 5, and Vanilla source across all 20 tutorials</a>
+:::
+
+| Framework | Entrypoint | View Hosting | Controller Access |
+| :--- | :--- | :--- | :--- |
+| **React 18 / 19** | `reddokia/react` | `createPortal` (Zero-Unmount) | `useRef<RedDokiaController>` or `onReady` |
+| **Vue 3** | `reddokia/vue` | `<Teleport>` + Volar `DefineComponent` | `ref<RedDokiaVueExpose>` or `@ready` |
+| **Svelte 5** | `reddokia/svelte` | Native `mount`/`unmount` + `SvelteMap` | `onReady` callback or `use:redDokia` |
+| **Vanilla TS / JS** | `reddokia` | Pure DOM mount function | `new RedDokia(...)` instance directly |
+
 ---
 
 ## React 18 / 19

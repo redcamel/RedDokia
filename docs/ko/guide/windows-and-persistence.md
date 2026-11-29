@@ -23,6 +23,12 @@
 
 단일 탭(`controller.popoutView(viewId)`) 또는 그룹(`controller.popoutGroup(groupId)`)을 OS 브라우저 창(`window.open`)으로 분리하며 상태를 유지합니다(`isPopout: true`). 코드로 즉시 회수할 때는 `controller.recallPopoutView(viewId)`를 호출합니다.
 
+```text
+[Main Window] ── popoutView() ──▶ [about:blank OS Window] (CSS · Theme · Favicon 자동 동기화)
+      ▲                                     │
+      └──── 창 닫힘(beforeunload) / recall ──┘ (원위치 그룹 또는 originEdgeSlot 자동 복귀)
+```
+
 ### 팝아웃 창 파비콘 커스터마이징 (`popoutFavicon`)
 
 파비콘은 아래 우선순위로 결정됩니다.
