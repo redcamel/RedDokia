@@ -2,9 +2,11 @@
 
 ## 1. Strict Content Security Policy (CSP)
 
-When `style-src 'self'` blocks inline `<style>` injection, use either strategy:
+When `style-src 'self'` blocks runtime inline `<style>` injection, use either strategy below:
 
 ### Option A · Static CSS Import (`injectStyles: false`) — Recommended
+
+Import `reddokia/style.css` through your bundler (Vite, Webpack, Next.js, etc.) and disable runtime `<style>` tag injection:
 
 ```tsx
 import 'reddokia/style.css';
@@ -19,6 +21,8 @@ import { RedDokia } from 'reddokia/react';
 
 ### Option B · CSP Nonce Propagation (`styleNonce`)
 
+If your server issues a per-request CSP nonce, pass it via `styleNonce`:
+
 ```tsx
 <RedDokia
   views={views}
@@ -27,18 +31,11 @@ import { RedDokia } from 'reddokia/react';
 />
 ```
 
-`styleNonce` applies both to the host document `<head>` and to **OS pop-out child windows (`window.open`)**.
+`styleNonce` propagates automatically to both the host document `<head>` and **OS pop-out child windows (`window.open`)**.
 
-## 2. Production Checklist
+## 2. Production Deployment Checklist
 
-- **Keep-Alive Resource Lifecycle**: Views are reparented without unmounting during drag/float/pop-out, so create WebGPU/WebSocket resources once on mount and dispose on tab close.
-- **Resize Precision**: `onViewResize` fires only when a visible view's pixel dimensions change.
-- **Shared Schema**: Reuse the same `layoutSchema.ts` across Vanilla, React, Vue, and Svelte.
-
-## 3. Troubleshooting FAQ
-
-### Q. The workbench renders blank (`0px` height).
-Give the host element an explicit height such as `height: 100vh` or `flex: 1; min-height: 0`.
-
-### Q. Pop-out windows do not open.
-Call `popoutView()` inside a direct user click handler. If blocked by the browser, the view rolls back into the main grid automatically.
+- **Keep-Alive Resource Lifecycle**: Views are reparented without unmounting during split, float, and pop-out transitions. Allocate heavy resources (WebGPU devices, WebGL contexts, WebSocket streams) once on mount and dispose them on unmount.
+- **Batched Resize Synchronization**: `onViewResize(events)` fires at most once per frame and only when a visible view's pixel dimensions change.
+- **Schema Versioning (`storageKey`)**: When shipping breaking changes to your default workspace layout, bump the key suffix (e.g. `storageKey="my-workspace-v2"`) so users cleanly pick up the new layout.
+- **Common Issues**: For `0px` host height, SSR hydration, or popup blocker recovery, see [Troubleshooting & FAQ](./troubleshooting).

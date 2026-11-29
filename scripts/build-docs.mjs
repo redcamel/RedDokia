@@ -33,17 +33,6 @@ function stageLocale(lang, outDirRel) {
   fs.rmSync(stageDir, { recursive: true, force: true });
   copyAndTransformSrc(SRC_DIR, path.join(stageDir, 'src'), lang);
 
-  // Append `./react` export in off-tree staging index.ts so TypeDoc generates unified API reference pages while keeping real `src/index.ts` framework-neutral.
-  const stagedIndexPath = path.join(stageDir, 'src', 'index.ts');
-  const stagedIndexRaw = fs.readFileSync(stagedIndexPath, 'utf8');
-  if (!stagedIndexRaw.includes("export * from './react'")) {
-    fs.writeFileSync(
-      stagedIndexPath,
-      `${stagedIndexRaw.trimEnd()}\nexport * from './react';\n`,
-      'utf8'
-    );
-  }
-
   const stageTsconfig = {
     compilerOptions: {
       target: 'ES2020',

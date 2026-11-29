@@ -7,13 +7,21 @@
 
 ## 1. 플로팅 분리 창 (Floating Windows)
 
-- 탭을 컨테이너 밖으로 드래그하거나 `Alt`+드래그로 플로팅 창으로 분리합니다(`controller.floatView()` / `controller.floatGroup()`).
-- 8방향 리사이즈, 클릭 z-order 정렬, 뷰포트 클램핑, 원클릭 재도킹을 지원합니다.
+- 탭을 컨테이너 밖으로 드래그하거나 `Alt`+드래그로 플로팅 창으로 분리합니다 (`controller.floatView()` / `controller.floatGroup()`).
+- 8방향 리사이즈, 클릭 z-order 정렬, 뷰포트 경계 클램핑, 원클릭 재도킹(`controller.redockFloatingGroup(floatingId)`)을 지원합니다.
 - 분리된 뷰는 `RedDokiaViewRenderProps`로 `isFloating: true`를 받습니다.
+
+### 플로팅 · 팝아웃 닫기(`×`) 및 자동 복귀 정책
+
+| 뷰 유형 | 플로팅 창 닫기(`×`) 또는 OS 팝아웃 창 닫기 시 동작 |
+| :--- | :--- |
+| **일반 닫기 가능 탭 (`closable !== false`)** | 플로팅 창에서 `×`를 누르면 `onBeforeCloseView` 가드를 거쳐 탭을 닫습니다. (OS 팝아웃 창을 닫을 때는 데이터 보호를 위해 메인 그리드로 자동 재도킹됩니다.) |
+| **닫기 방지 탭 (`closable: false`)** | 탭이 삭제되지 않고 원래 소속된 메인 그리드 도킹 그룹으로 안전하게 복귀(Re-dock)합니다. |
+| **외곽 `EdgeBar` 출신 도구 패널** | `originEdgeSlot`을 기억하고 있다가 원래 소속된 `EdgeBar` 슬롯으로 정확히 복귀합니다. |
 
 ## 2. 멀티 모니터 OS 팝아웃 (`popoutView` · `popoutFavicon`)
 
-단일 탭(`controller.popoutView(viewId)`) 또는 그룹(`controller.popoutGroup(groupId)`)을 OS 브라우저 창(`window.open`)으로 분리하며 상태를 유지합니다(`isPopout: true`).
+단일 탭(`controller.popoutView(viewId)`) 또는 그룹(`controller.popoutGroup(groupId)`)을 OS 브라우저 창(`window.open`)으로 분리하며 상태를 유지합니다(`isPopout: true`). 코드로 즉시 회수할 때는 `controller.recallPopoutView(viewId)`를 호출합니다.
 
 ### 팝아웃 창 파비콘 커스터마이징 (`popoutFavicon`)
 

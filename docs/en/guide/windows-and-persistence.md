@@ -8,12 +8,20 @@
 ## 1. Floating Tear-Off Windows
 
 - Drag a tab outside the container (or `Alt`+drag) to detach it into a floating window (`controller.floatView()` / `controller.floatGroup()`).
-- Supports 8-way resizing, focus z-order stacking, viewport clamping, and one-click re-docking.
+- Supports 8-way resizing, focus z-order stacking, viewport clamping, and one-click re-docking (`controller.redockFloatingGroup(floatingId)`).
 - Detached views receive `isFloating: true` in `RedDokiaViewRenderProps`.
+
+### Close (`×`) & Auto-Return Policy Across Floating / Pop-out Windows
+
+| View Category | Behavior on Floating Window Close (`×`) or OS Pop-out Close |
+| :--- | :--- |
+| **Closable Tab (`closable !== false`)** | Clicking `×` on a floating window closes the tab (respecting `onBeforeCloseView`). Closing an OS pop-out window automatically re-docks the tab into the main grid to prevent accidental data loss. |
+| **Non-Closable Tab (`closable: false`)** | Never destroyed; safely re-docks back into the main grid. |
+| **`EdgeBar` Tool Panel** | Remembers its `originEdgeSlot` and automatically docks back into its originating `EdgeBar` rail slot. |
 
 ## 2. Multi-Monitor OS Browser Pop-out (`popoutView` · `popoutFavicon`)
 
-Detach a view (`controller.popoutView(viewId)`) or group (`controller.popoutGroup(groupId)`) into an OS browser window (`window.open`) while keeping state alive (`isPopout: true`).
+Detach a view (`controller.popoutView(viewId)`) or group (`controller.popoutGroup(groupId)`) into an OS browser window (`window.open`) while keeping state alive (`isPopout: true`). Call `controller.recallPopoutView(viewId)` to dock it back programmatically at any time.
 
 ### Custom Pop-out Favicon (`popoutFavicon`)
 

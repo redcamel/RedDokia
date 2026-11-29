@@ -16,17 +16,17 @@ npm install reddokia
 
 ## 2. 공용 레이아웃 스키마 정의 (`layoutSchema.ts`)
 
-`layoutSchema`는 React · Vue · Svelte · Vanilla에서 동일하게 사용합니다.
+`layoutSchema`는 React · Vue · Svelte · Vanilla에서 100% 동일하게 사용합니다.
+`type`을 생략하면 기본값 `'row'`(좌우 분할)가 적용되며, `string[]` 배열만으로 탭 그룹을 간결하게 선언할 수 있습니다.
 
 ```ts
 import type { RedDokiaLayoutSchema } from 'reddokia';
 
 export const layoutSchema: RedDokiaLayoutSchema = {
   contents: {
-    type: 'row',
     children: [
-      { id: 'left-group', size: 35, children: ['explorer'] },
-      { id: 'main-group', size: 65, children: ['editor', 'preview'] },
+      ['explorer'],
+      ['editor', 'preview'],
     ],
   },
 };
@@ -34,16 +34,21 @@ export const layoutSchema: RedDokiaLayoutSchema = {
 
 ## 3. 프레임워크별 마운트
 
+각 프레임워크의 표준 컴포넌트(`.tsx`, `.vue`, `.svelte`) 또는 마운트 함수를 `views`에 그대로 등록합니다. `title`을 생략하면 `id`(`'explorer'`)를 기반으로 탭 제목(`'Explorer'`)이 자동 포맷됩니다.
+
 ::: code-group
 
 ```tsx [React]
 import { RedDokia, RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia/react';
 import { layoutSchema } from './layoutSchema';
+import ExplorerPanel from './ExplorerPanel';
+import EditorPanel from './EditorPanel';
+import PreviewPanel from './PreviewPanel';
 
 const views: RedDokiaViewSchema[] = [
-  { id: 'explorer', title: 'Explorer', icon: RedDokiaIcons.Layout, component: () => <div>Explorer</div> },
-  { id: 'editor', title: 'App.tsx', icon: RedDokiaIcons.Layers, component: () => <div>Editor</div> },
-  { id: 'preview', title: 'Preview', icon: RedDokiaIcons.Terminal, component: () => <div>Preview</div> },
+  { id: 'explorer', icon: RedDokiaIcons.Layout, component: ExplorerPanel },
+  { id: 'editor', title: 'App.tsx', icon: RedDokiaIcons.Layers, component: EditorPanel },
+  { id: 'preview', title: 'Preview', icon: RedDokiaIcons.Terminal, component: PreviewPanel },
 ];
 
 export default function App() {
@@ -59,11 +64,14 @@ export default function App() {
 <script setup lang="ts">
 import { RedDokia, RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia/vue';
 import { layoutSchema } from './layoutSchema';
+import ExplorerPanel from './ExplorerPanel.vue';
+import EditorPanel from './EditorPanel.vue';
+import PreviewPanel from './PreviewPanel.vue';
 
 const views: RedDokiaViewSchema[] = [
-  { id: 'explorer', title: 'Explorer', icon: RedDokiaIcons.Layout, component: (el) => { el.textContent = 'Explorer'; } },
-  { id: 'editor', title: 'App.tsx', icon: RedDokiaIcons.Layers, component: (el) => { el.textContent = 'Editor'; } },
-  { id: 'preview', title: 'Preview', icon: RedDokiaIcons.Terminal, component: (el) => { el.textContent = 'Preview'; } },
+  { id: 'explorer', icon: RedDokiaIcons.Layout, component: ExplorerPanel },
+  { id: 'editor', title: 'App.tsx', icon: RedDokiaIcons.Layers, component: EditorPanel },
+  { id: 'preview', title: 'Preview', icon: RedDokiaIcons.Terminal, component: PreviewPanel },
 ];
 </script>
 
@@ -78,11 +86,14 @@ const views: RedDokiaViewSchema[] = [
 <script lang="ts">
   import { RedDokia, RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia/svelte';
   import { layoutSchema } from './layoutSchema';
+  import ExplorerPanel from './ExplorerPanel.svelte';
+  import EditorPanel from './EditorPanel.svelte';
+  import PreviewPanel from './PreviewPanel.svelte';
 
   const views: RedDokiaViewSchema[] = [
-    { id: 'explorer', title: 'Explorer', icon: RedDokiaIcons.Layout, component: (el) => { el.textContent = 'Explorer'; } },
-    { id: 'editor', title: 'App.tsx', icon: RedDokiaIcons.Layers, component: (el) => { el.textContent = 'Editor'; } },
-    { id: 'preview', title: 'Preview', icon: RedDokiaIcons.Terminal, component: (el) => { el.textContent = 'Preview'; } },
+    { id: 'explorer', icon: RedDokiaIcons.Layout, component: ExplorerPanel },
+    { id: 'editor', title: 'App.tsx', icon: RedDokiaIcons.Layers, component: EditorPanel },
+    { id: 'preview', title: 'Preview', icon: RedDokiaIcons.Terminal, component: PreviewPanel },
   ];
 </script>
 
@@ -94,11 +105,14 @@ const views: RedDokiaViewSchema[] = [
 ```ts [Vanilla TS]
 import { RedDokia, RedDokiaIcons, type RedDokiaViewSchema } from 'reddokia';
 import { layoutSchema } from './layoutSchema';
+import ExplorerPanel from './ExplorerPanel';
+import EditorPanel from './EditorPanel';
+import PreviewPanel from './PreviewPanel';
 
 const views: RedDokiaViewSchema[] = [
-  { id: 'explorer', title: 'Explorer', icon: RedDokiaIcons.Layout, component: (el) => { el.textContent = 'Explorer'; } },
-  { id: 'editor', title: 'App.tsx', icon: RedDokiaIcons.Layers, component: (el) => { el.textContent = 'Editor'; } },
-  { id: 'preview', title: 'Preview', icon: RedDokiaIcons.Terminal, component: (el) => { el.textContent = 'Preview'; } },
+  { id: 'explorer', icon: RedDokiaIcons.Layout, component: ExplorerPanel },
+  { id: 'editor', title: 'App.tsx', icon: RedDokiaIcons.Layers, component: EditorPanel },
+  { id: 'preview', title: 'Preview', icon: RedDokiaIcons.Terminal, component: PreviewPanel },
 ];
 
 const dock = new RedDokia(document.getElementById('app')!, {

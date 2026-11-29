@@ -1,62 +1,71 @@
 # <picture><source media="(prefers-color-scheme: dark)" srcset="./public/logo-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./public/logo-light.svg"><img alt="RedDokia" src="./public/logo-dark.svg" height="36"></picture>
 
-전문가용 웹 워크스페이스를 위한 유니버설 도킹 레이아웃 엔진입니다 (**Zero-Dependency Vanilla 코어 + React · Vue 3 · Svelte 4/5 어댑터**).
-패널을 분할하거나 플로팅·외부 창으로 분리해도 화면 상태를 그대로 유지하며, 별도 스타일 설정 없이 바로 사용할 수 있습니다.
+**The Docking Engine for Modern Web Apps.**
 
-- **Official Home**: https://redcamel.github.io/RedDokia/
-- **Live Examples (19-Step Curriculum + 2 Showcases)**: https://redcamel.github.io/RedDokia/examples/
+Zero-dependency, state-preserving docking workbench engine for **Vanilla TS/JS**, **React 18/19**, **Vue 3**, and **Svelte 5**.  
+Build nested split grids, JetBrains-style 6-slot EdgeBars, floating windows, multi-monitor OS pop-outs, TopBar menus, and StatusBars from a single declarative schema—without ever unmounting your panels.
+
+- **Official Home & Live Studio**: https://redcamel.github.io/RedDokia/
+- **Interactive Tutorials (20 Steps + 2 Showcases)**: https://redcamel.github.io/RedDokia/examples/
 - **Documentation & API (EN)**: https://redcamel.github.io/RedDokia/docs/en/
 - **Documentation & API (KO)**: https://redcamel.github.io/RedDokia/docs/ko/
 
-## 실행 및 빌드
+---
+
+## Why RedDokia?
+
+- **Zero-Unmount State Preservation**: Persistent host DOM nodes are reparented (`Element.moveBefore` when available) across splits, drags, floating windows, and OS pop-outs—keeping WebGPU/Three.js canvases, scroll positions, and editor state intact.
+- **All-in-One IDE Workbench Shell**: Declarative **6-slot EdgeBars** (`leftTop`, `leftBottom`, `rightTop`, `rightBottom`, `bottomLeft`, `bottomRight`) around a protected center `contents` stage, plus built-in **TopBar** multi-level menus, **StatusBar**, and **tab context menus**.
+- **Zero-Config OS Pop-Outs**: Detach any view into a native OS browser window with zero `/popout.html` template required—styles, themes, and favicons mirror automatically, and closing the window safely redocks the panel.
+- **One Schema, Four Frameworks**: Share the exact same `layoutSchema.ts` across **React 18/19**, **Vue 3** (Volar-typed), **Svelte 5** (Runes native), and **Vanilla TS/JS**.
+- **Zero Runtime Dependencies**: Scoped `.rd-*` styles auto-inject on import (with Strict CSP `nonce` support), plus built-in `storageKey` persistence, JSON snapshots, 1-frame batched `onViewResize`, CSS token themes, and open i18n (`en` / `ko` / `ja` + custom locales).
+
+---
+
+## Installation
 
 ```bash
-npm install
-npm run dev            # 통합 개발 서버 실행 (/: 메인 홈, /examples/: 플레이그라운드, /docs/: 문서)
-npm run build:lib      # 라이브러리 빌드 (dist/)
-npm test               # 단위 테스트 실행
-npm run build          # 로컬 전체 빌드 (dist/ + docs + dist-example/)
-npm run build:pages    # GitHub Pages 단일 배포 번들 생성 (dist-pages/)
-npm run preview:pages  # 로컬 GitHub Pages 서브패스(/RedDokia/) 프리뷰 서버 실행
+npm install reddokia
 ```
 
-## 기본 사용법 (4-File 선언형 표준)
+### Package Exports
+
+| Entry Point | Target | Notes |
+| :--- | :--- | :--- |
+| `reddokia` | Vanilla TS / JS | Zero-dependency core engine (`~50 kB` gzip) |
+| `reddokia/react` | React 18 / 19 | Zero-Unmount `createPortal` adapter |
+| `reddokia/vue` | Vue 3 | Full `DefineComponent` Volar IDE types + `<Teleport>` |
+| `reddokia/svelte` | Svelte 5 | Native `mount` / `unmount` + `SvelteMap` Runes reactivity |
+| `reddokia/style.css` | Stylesheet | Optional manual import (auto-injected by default) |
+
+---
+
+## Quick Start
+
+### 1. Define a Shared Layout Schema (`layoutSchema.ts`)
+
+The layout schema is 100% identical across React, Vue, Svelte, and Vanilla.
 
 ```ts
-// 1. layoutSchema.ts
 import type { RedDokiaLayoutSchema } from 'reddokia';
 
 export const layoutSchema: RedDokiaLayoutSchema = {
-  leftTopEdgeBar: { size: 260, children: ['hierarchy'] },
-  contents: ['viewport'],
-  rightTopEdgeBar: { size: 300, children: ['inspector'] },
+  topBar: {
+    logoText: 'RD',
+    title: 'RedDokia Studio',
+  },
+  leftTopEdgeBar: { size: 240, children: ['hierarchy'] },
+  contents: ['viewport', 'shader'],
+  rightTopEdgeBar: { size: 280, children: ['inspector'] },
+  statusBar: true,
 };
 ```
 
-```ts
-// 2. viewsSchema.ts
-import type { RedDokiaViewSchema } from 'reddokia';
-import { HierarchyPanel, ViewportPanel, InspectorPanel } from './panels';
+### 2. Mount in Your Framework
 
-export const viewsSchema: RedDokiaViewSchema[] = [
-  { id: 'hierarchy', title: 'Hierarchy', icon: 'ListTree', component: HierarchyPanel },
-  { id: 'viewport', title: 'Viewport', icon: 'Frame', component: ViewportPanel },
-  { id: 'inspector', title: 'Inspector', icon: 'Sliders', component: InspectorPanel }
-];
-```
+#### React 18 / 19 (`reddokia/react`)
 
 ```tsx
-// 3. panels.tsx
-import type React from 'react';
-import type { RedDokiaViewRenderProps } from 'reddokia';
-
-export const HierarchyPanel: React.FC<RedDokiaViewRenderProps> = () => <div>Hierarchy</div>;
-export const ViewportPanel: React.FC<RedDokiaViewRenderProps> = () => <div>Viewport</div>;
-export const InspectorPanel: React.FC<RedDokiaViewRenderProps> = () => <div>Inspector</div>;
-```
-
-```tsx
-// 4. index.tsx (React 어댑터 — 바닐라는 new RedDokia(container, { views, layout }) 사용)
 import { RedDokia } from 'reddokia/react';
 import { layoutSchema } from './layoutSchema';
 import { viewsSchema } from './viewsSchema';
@@ -64,6 +73,7 @@ import { viewsSchema } from './viewsSchema';
 export function App() {
   return (
     <RedDokia
+      storageKey="studio-layout-v1"
       views={viewsSchema}
       layout={layoutSchema}
     />
@@ -71,6 +81,70 @@ export function App() {
 }
 ```
 
+#### Vue 3 (`reddokia/vue`)
+
+```vue
+<script setup lang="ts">
+import { RedDokia } from 'reddokia/vue';
+import { layoutSchema } from './layoutSchema';
+import { viewsSchema } from './viewsSchema';
+</script>
+
+<template>
+  <RedDokia
+    storageKey="studio-layout-v1"
+    :views="viewsSchema"
+    :layout="layoutSchema"
+  />
+</template>
+```
+
+#### Svelte 5 (`reddokia/svelte`)
+
+```svelte
+<script lang="ts">
+  import { RedDokia } from 'reddokia/svelte';
+  import { layoutSchema } from './layoutSchema';
+  import { viewsSchema } from './viewsSchema';
+</script>
+
+<RedDokia
+  storageKey="studio-layout-v1"
+  views={viewsSchema}
+  layout={layoutSchema}
+/>
+```
+
+#### Vanilla TS / JS (`reddokia`)
+
+```ts
+import { RedDokia } from 'reddokia';
+import { layoutSchema } from './layoutSchema';
+import { viewsSchema } from './viewsSchema';
+
+const dock = new RedDokia(document.getElementById('app')!, {
+  storageKey: 'studio-layout-v1',
+  views: viewsSchema,
+  layout: layoutSchema,
+});
+```
+
+---
+
+## Local Development
+
+```bash
+npm install
+npm run dev            # Unified dev server (/: landing, /examples/: 20-step tutorials, /docs/: VitePress docs)
+npm test               # Run Vitest unit test suite
+npm run build:lib      # Build library bundles & type declarations (dist/)
+npm run build:docs     # Generate EN/KO TypeDoc API & build VitePress site
+npm run build          # Full 4-stage production & GitHub Pages build (dist-pages/)
+npm run preview:pages  # Preview GitHub Pages build locally under /RedDokia/
+```
+
+---
+
 ## License
 
-MIT
+[MIT](./LICENSE) © 2026-present [RedCamel](https://github.com/redcamel)

@@ -9,9 +9,61 @@
 
 ## 1. 6-Slot `EdgeBar`, `TopBar`, and `StatusBar`
 
-- **6-Slot `EdgeBar`**: Pin collapsible panels to 6 outer rails (`leftTopEdgeBar`, `leftBottomEdgeBar`, `rightTopEdgeBar`, `rightBottomEdgeBar`, `bottomLeftEdgeBar`, `bottomRightEdgeBar`) with click-to-toggle and drag-to-move.
-- **EdgeBar Icon Context Menu**: Supports Hide, Move to slot (`controller.moveViewToEdgeSlot()`), Float/Pop-out, and label toggle (`controller.setEdgeBarLabelsVisible()`).
-- **`TopBar` & `StatusBar`**: Built-in `menus`, `logoText`, `title`, and `left` / `right` custom slots.
+- **6-Slot `EdgeBar`**: Pin collapsible tool panels to 6 outer rails (`leftTopEdgeBar`, `leftBottomEdgeBar`, `rightTopEdgeBar`, `rightBottomEdgeBar`, `bottomLeftEdgeBar`, `bottomRightEdgeBar`) with click-to-toggle and drag-to-move.
+- **EdgeBar Icon Context Menu**: Built-in right-click actions for Hide, Move across all 6 slots (`controller.moveViewToEdgeSlot()`), Float/Pop-out, and tool window label visibility (`controller.setEdgeBarLabelsVisible()`).
+- **`TopBar` & `StatusBar`**: Declare a plain array in `topBar.menus` to get a full desktop menu bar with cascading submenus (`items`), mnemonic underlines (`'File(F)'`), keyboard shortcut hints (`shortcut`), and callbacks (`action(controller)`), plus `left` and `right` custom component slots on both bars.
+
+```ts
+import { RedDokiaIcons, type RedDokiaLayoutSchema } from 'reddokia';
+import TopBarRight from './TopBarRight';
+import StatusBarRight from './StatusBarRight';
+
+export const layoutSchema: RedDokiaLayoutSchema = {
+  topBar: {
+    logoText: 'RD',
+    title: 'RedDokia Studio',
+    menus: [
+      {
+        label: 'File(F)',
+        items: [
+          {
+            label: 'New Tab(N)',
+            icon: RedDokiaIcons.Plus,
+            shortcut: 'Ctrl+N',
+            action: (ctrl) =>
+              ctrl.openView(`doc-${Date.now()}`, {
+                templateId: 'editor',
+                title: 'Untitled.ts',
+              }),
+          },
+          {
+            label: 'Reset Layout',
+            dividerBefore: true,
+            action: (ctrl) => ctrl.resetLayout(),
+          },
+        ],
+      },
+      {
+        label: 'View(V)',
+        items: [
+          {
+            label: 'Theme',
+            items: [
+              { label: 'Dark', action: (ctrl) => ctrl.setTheme('dark') },
+              { label: 'Light', action: (ctrl) => ctrl.setTheme('light') },
+            ],
+          },
+        ],
+      },
+    ],
+    right: TopBarRight,
+  },
+  contents: ['editor', 'preview'],
+  statusBar: {
+    right: StatusBarRight,
+  },
+};
+```
 
 ## 2. Custom Group Header Actions (`groupActions`)
 
