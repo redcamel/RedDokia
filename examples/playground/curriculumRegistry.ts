@@ -575,8 +575,8 @@ const RAW_CURRICULUM_STEPS: CurriculumStepDefinition[] = [
       en: 'Tab States (Pinned, Dirty ●, Badges) & Safe Bulk Close',
     },
     summary: {
-      ko: '탭 고정(pinned), 미저장 점(dirty ●), 숫자 배지(badge)를 런타임에 제어하고, 저장된 탭만 안전하게 일괄 닫기할 수 있습니다.\n직접 해보기: Pin·Dirty·Badge를 토글한 뒤 Close Saved Tabs를 눌러 고정·미저장 탭이 보호되는지 확인해 보세요.',
-      en: 'Toggle pinned tabs, unsaved dirty dots (●), and live count badges at runtime, then bulk-close only clean tabs safely.\nTry it: Toggle Pin/Dirty/Badge, then click Close Saved Tabs to see pinned and dirty tabs stay protected.',
+      ko: '탭 고정(pinned), 미저장 점(dirty ●), 숫자 배지(badge), 일반 저장(saved) 4가지 상태를 2×2 분할로 한눈에 비교합니다.\n직접 해보기: 각 패널의 토글 버튼을 눌러 보거나, 탭 헤더를 우클릭해 기본 컨텍스트 메뉴로 Pin·일괄 닫기를 제어해 보세요.',
+      en: 'Compare four tab states — pinned, dirty (●), live badge, and saved — side by side in a 2×2 split layout.\nTry it: Click each panel’s toggle button, or right-click any tab header to use the built-in Pin and bulk close menu.',
     },
     apiTags: ['pinned: true', 'dirty: true', 'badge', 'closeSavedViews()'],
     keywords: [

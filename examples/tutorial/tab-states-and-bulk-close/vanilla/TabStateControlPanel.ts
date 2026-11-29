@@ -4,8 +4,8 @@ import type {
 } from 'reddokia';
 
 /**
- * [EN] Pure DOM panel mount handler controlling `pinned`, `dirty`, `badge`, and bulk tab close (`closeSavedViews`, `closeOtherViews`).
- * [KO] `pinned`, `dirty`, `badge` 상태 변경 및 일괄 닫기(`closeSavedViews`, `closeOtherViews`)를 제어하는 순수 DOM 마운트 핸들러입니다.
+ * [EN] Minimal DOM panel showing one tab state (`pinned`, `dirty`, `badge`, or `saved`) with a single focused toggle action.
+ * [KO] 각 탭 상태(`pinned`, `dirty`, `badge`, `saved`)를 설명하고 해당 상태의 단일 제어 버튼만 제공하는 순수 DOM 패널입니다.
  */
 const TabStateControlPanel: RedDokiaViewMountHandler = (
   container,
@@ -14,89 +14,64 @@ const TabStateControlPanel: RedDokiaViewMountHandler = (
   let currentProps: RedDokiaViewRenderProps = initialProps;
 
   container.innerHTML = `
-    <div style="padding: 20px">
-      <h3 data-title></h3>
-      <ul>
-        <li data-pin-item></li>
-        <li data-dirty-item></li>
-        <li><code>closeSavedViews(groupId)</code> — Closes clean tabs while protecting <code>pinned</code> and <code>dirty</code> tabs</li>
-      </ul>
-
-      <div style="font-size: 14px; font-weight: 600; opacity: 0.75; margin-bottom: 6px">1. Tab Metadata State</div>
-      <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px">
-        <button type="button" data-toggle-pin></button>
-        <button type="button" data-toggle-dirty></button>
-        <button type="button" data-inc-badge></button>
+    <div style="padding: 18px; line-height: 1.65">
+      <h3 data-title style="margin: 0 0 8px"></h3>
+      <p data-desc style="margin: 0 0 12px; opacity: 0.85"></p>
+      <div style="margin-bottom: 10px">
+        <button type="button" data-action></button>
       </div>
-
-      <div style="font-size: 14px; font-weight: 600; opacity: 0.75; margin-bottom: 6px">2. Bulk Close Actions</div>
-      <div style="display: flex; gap: 8px; flex-wrap: wrap">
-        <button type="button" data-close-saved>
-          Close Saved Tabs (closeSavedViews)
-        </button>
-        <button type="button" data-close-others>
-          Close Others (closeOtherViews)
-        </button>
-        <button type="button" data-reopen-all>
-          Reopen All Tabs
-        </button>
-      </div>
+      <p data-hint style="margin: 0; font-size: 14px; opacity: 0.65"></p>
     </div>
   `;
 
   const titleEl = container.querySelector('[data-title]')!;
-  const pinItemEl = container.querySelector('[data-pin-item]')!;
-  const dirtyItemEl = container.querySelector('[data-dirty-item]')!;
-  const togglePinBtn = container.querySelector<HTMLButtonElement>('[data-toggle-pin]')!;
-  const toggleDirtyBtn = container.querySelector<HTMLButtonElement>('[data-toggle-dirty]')!;
-  const incBadgeBtn = container.querySelector<HTMLButtonElement>('[data-inc-badge]')!;
-  const closeSavedBtn = container.querySelector<HTMLButtonElement>('[data-close-saved]')!;
-  const closeOthersBtn = container.querySelector<HTMLButtonElement>('[data-close-others]')!;
-  const reopenAllBtn = container.querySelector<HTMLButtonElement>('[data-reopen-all]')!;
+  const descEl = container.querySelector('[data-desc]')!;
+  const actionBtn = container.querySelector<HTMLButtonElement>('[data-action]')!;
+  const hintEl = container.querySelector('[data-hint]')!;
 
-  togglePinBtn.addEventListener('click', () => {
-    currentProps.controller.togglePinView(currentProps.viewId);
-  });
-
-  toggleDirtyBtn.addEventListener('click', () => {
-    const isDirty = Boolean(currentProps.viewSchema?.dirty);
-    currentProps.controller.updateView(currentProps.viewId, { dirty: !isDirty });
-  });
-
-  incBadgeBtn.addEventListener('click', () => {
-    const nextCount = Number(currentProps.viewSchema?.badge ?? 0) + 1;
-    currentProps.controller.updateView(currentProps.viewId, { badge: nextCount });
-  });
-
-  closeSavedBtn.addEventListener('click', () => {
-    currentProps.controller.closeSavedViews(currentProps.groupId ?? 'contents');
-  });
-
-  closeOthersBtn.addEventListener('click', () => {
-    currentProps.controller.closeOtherViews(
-      currentProps.groupId ?? 'contents',
-      currentProps.viewId
-    );
-  });
-
-  reopenAllBtn.addEventListener('click', () => {
-    currentProps.controller.resetLayout();
+  actionBtn.addEventListener('click', () => {
+    const { viewId, groupId, viewSchema, controller } = currentProps;
+    if (viewId === 'pinned-tab') {
+      controller.togglePinView(viewId);
+    } else if (viewId === 'dirty-tab') {
+      controller.updateView(viewId, { dirty: !viewSchema?.dirty });
+    } else if (viewId === 'badge-tab') {
+      controller.updateView(viewId, { badge: Number(viewSchema?.badge ?? 0) + 1 });
+    } else {
+      controller.closeSavedViews(groupId ?? 'contents');
+    }
   });
 
   const syncDOM = (p: RedDokiaViewRenderProps) => {
     currentProps = p;
     const isPinned = Boolean(p.viewSchema?.pinned);
     const isDirty = Boolean(p.viewSchema?.dirty);
-    const badge = p.viewSchema?.badge;
+    const badge = Number(p.viewSchema?.badge ?? 0);
 
     titleEl.textContent = p.viewSchema?.title ?? p.viewId;
-    pinItemEl.innerHTML = `<code>pinned: ${String(isPinned)}</code> — Anchors the tab on the left of the tab bar`;
-    dirtyItemEl.innerHTML = `<code>dirty: ${String(isDirty)}</code> — Displays an unsaved indicator dot (<code>●</code>)${
-      badge !== undefined ? ` · <code>badge: ${String(badge)}</code>` : ''
-    }`;
-    togglePinBtn.textContent = `Toggle Pin (${p.viewId})`;
-    toggleDirtyBtn.textContent = `Toggle Dirty (${p.viewId})`;
-    incBadgeBtn.textContent = `+1 Badge (${p.viewId})`;
+
+    if (p.viewId === 'pinned-tab') {
+      descEl.innerHTML = `This tab uses <code>pinned: ${String(isPinned)}</code>. Pinned tabs stay anchored on the left and are protected from bulk close.`;
+      actionBtn.textContent = isPinned ? 'Unpin Tab' : 'Pin Tab';
+      hintEl.innerHTML =
+        'You can also right-click any tab header to toggle Pin or run bulk close actions from the built-in context menu.';
+    } else if (p.viewId === 'dirty-tab') {
+      descEl.innerHTML = `This tab uses <code>dirty: ${String(isDirty)}</code>. Dirty tabs display an unsaved dot (<code>●</code>) and are skipped by <code>closeSavedViews()</code>.`;
+      actionBtn.textContent = isDirty ? 'Clear Dirty (●)' : 'Mark Dirty (●)';
+      hintEl.innerHTML =
+        'Drag tabs into one group and right-click a tab header to test <code>Close Saved</code> protection.';
+    } else if (p.viewId === 'badge-tab') {
+      descEl.innerHTML = `This tab uses <code>badge: ${badge}</code>. Use <code>badge</code> to render live counters or status markers directly on the tab header.`;
+      actionBtn.textContent = `+1 Badge (${badge})`;
+      hintEl.innerHTML =
+        'Right-click any tab header to manage Pin and bulk close actions via the built-in context menu.';
+    } else {
+      descEl.innerHTML =
+        'This tab is clean (not pinned, not dirty). Saved tabs are closed when <code>closeSavedViews(groupId)</code> runs.';
+      actionBtn.textContent = 'Close Saved Tabs';
+      hintEl.innerHTML =
+        'Right-click any tab header to run <code>Close Saved</code> or <code>Close Others</code> from the built-in context menu.';
+    }
   };
 
   syncDOM(initialProps);

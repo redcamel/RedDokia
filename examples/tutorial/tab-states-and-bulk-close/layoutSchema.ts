@@ -1,9 +1,21 @@
 import type { RedDokiaLayoutSchema } from 'reddokia';
 
 /**
- * [EN] Single editor group with pinned, dirty (`●`), badged, and saved tabs to test tab state updates and bulk close protection.
- * [KO] 고정 탭(`pinned`), 미저장 탭(`dirty ●`), 배지(`badge`), 일반 저장 탭을 한 그룹에 배치해 상태 변경과 일괄 닫기 보호를 체험합니다.
+ * [EN] 2x2 split layout placing pinned, dirty (`●`), badged, and saved tabs side by side for immediate comparison.
+ * [KO] 고정(`pinned`), 미저장(`dirty ●`), 배지(`badge`), 일반 저장 탭을 2×2 4분할로 배치해 한눈에 비교합니다.
  */
 export const layoutSchema: RedDokiaLayoutSchema = {
-  contents: ['pinned-tab', 'dirty-tab', 'saved-tab-a', 'saved-tab-b'],
+  contents: {
+    type: 'col',
+    children: [
+      {
+        type: 'row',
+        children: [['pinned-tab'], ['dirty-tab']],
+      },
+      {
+        type: 'row',
+        children: [['badge-tab'], ['saved-tab']],
+      },
+    ],
+  },
 };
