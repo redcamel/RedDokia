@@ -141,42 +141,38 @@ export function mountSvelteViewComponent(
   }
 }
 
-function createSvelteAction() {
-  return function redDokiaAction(
-    node: HTMLElement,
-    props: RedDokiaProps
-  ): RedDokiaSvelteActionReturn {
-    ensureRedDokiaStyles(undefined, {
-      disabled: props.injectStyles === false,
-      nonce: props.styleNonce,
-    });
-
-    const engine = new RedDokiaCore(node, props, {
-      mountDynamicComponent: (comp, container, ctx) =>
-        mountSvelteViewComponent(comp, container, ctx),
-    });
-
-    return {
-      ...engine.controller,
-      get controller() {
-        return engine.controller;
-      },
-      update(nextProps: RedDokiaProps) {
-        engine.setOptions(nextProps);
-      },
-      destroy() {
-        engine.destroy();
-      },
-    };
-  };
-}
-
 /**
  * Svelte action (`use:redDokia={options}`) that mounts a RedDokia docking workbench into any DOM element.
  *
  * @ko `<div use:redDokia={{ layout: LAYOUT, views: VIEWS }} />` 형태로 사용하는 Svelte 5 공식 액션입니다.
  */
-export const redDokia = createSvelteAction();
+export function redDokia(
+  node: HTMLElement,
+  props: RedDokiaProps
+): RedDokiaSvelteActionReturn {
+  ensureRedDokiaStyles(undefined, {
+    disabled: props.injectStyles === false,
+    nonce: props.styleNonce,
+  });
+
+  const engine = new RedDokiaCore(node, props, {
+    mountDynamicComponent: (comp, container, ctx) =>
+      mountSvelteViewComponent(comp, container, ctx),
+  });
+
+  return {
+    ...engine.controller,
+    get controller() {
+      return engine.controller;
+    },
+    update(nextProps: RedDokiaProps) {
+      engine.setOptions(nextProps);
+    },
+    destroy() {
+      engine.destroy();
+    },
+  };
+}
 
 function createSvelte5Component(): RedDokiaSvelteComponent {
   function SvelteRedDokiaComponent(

@@ -1,6 +1,6 @@
 {
   "name": "reddokia",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Zero-dependency docking workbench engine for Vanilla, React, Vue 3 & Svelte 5.",
   "author": "RedCamel (https://github.com/redcamel)",
   "license": "MIT",

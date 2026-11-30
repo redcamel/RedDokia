@@ -37,7 +37,7 @@ import { SashResizeManager } from './interactions/SashResizeManager';
  *
  * @ko React, Vue, Svelte 등 호스트 UI 프레임워크 어댑터가 엔진 동기화 패스를 관찰하고 커스텀 슬롯 및 아이콘을 연결하기 위해 사용하는 브릿지 인터페이스입니다.
  */
-export interface RedDokiaAdapterBridge {
+interface RedDokiaAdapterBridge {
   hasTopBarLeft?: (renderer?: unknown) => boolean;
   hasTopBarRight?: (renderer?: unknown) => boolean;
   hasStatusBarLeft?: (renderer?: unknown) => boolean;

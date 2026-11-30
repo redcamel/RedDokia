@@ -143,11 +143,14 @@ const VUE_PROP_KEYS = [
   'onExternalNativeDrop',
 ];
 
-function createRedDokiaVueComponent(
-  componentName: string
-): RedDokiaVueComponent {
-  return defineComponent({
-    name: componentName,
+/**
+ * Primary Vue 3 `<RedDokia />` docking workbench component with Zero-Unmount `<Teleport>` view hosting and Volar `DefineComponent` typing.
+ * Accepts the same `layout` and `views` schemas as React, Svelte, and Vanilla.
+ *
+ * @ko Zero-Unmount `<Teleport>` 뷰 호스팅과 Volar `DefineComponent` 타입 추론을 제공하는 Vue 3용 `<RedDokia />` 메인 도킹 워크벤치 컴포넌트입니다. React, Svelte, Vanilla와 동일한 `layout` 및 `views` 스키마를 사용합니다.
+ */
+export const RedDokia: RedDokiaVueComponent = defineComponent({
+    name: 'RedDokia',
     props: VUE_PROP_KEYS,
     emits: ['ready', 'layoutChange', 'viewResize'],
     setup(
@@ -567,13 +570,4 @@ function createRedDokiaVueComponent(
       };
     },
   }) as unknown as RedDokiaVueComponent;
-}
 
-/**
- * Primary Vue 3 `<RedDokia />` docking workbench component with Zero-Unmount `<Teleport>` view hosting and Volar `DefineComponent` typing.
- * Accepts the same `layout` and `views` schemas as React, Svelte, and Vanilla.
- *
- * @ko Zero-Unmount `<Teleport>` 뷰 호스팅과 Volar `DefineComponent` 타입 추론을 제공하는 Vue 3용 `<RedDokia />` 메인 도킹 워크벤치 컴포넌트입니다. React, Svelte, Vanilla와 동일한 `layout` 및 `views` 스키마를 사용합니다.
- */
-export const RedDokia: RedDokiaVueComponent =
-  createRedDokiaVueComponent('RedDokia');
