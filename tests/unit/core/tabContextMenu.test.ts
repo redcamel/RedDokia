@@ -246,4 +246,80 @@ describe('EdgeBar Icon Right-Click Context Menu (SPEC 203)', () => {
     expect(store.controller.importLayoutJson(json)).toBe(true);
     expect(store.layoutState.edgeBars.showLabels).toBe(true);
   });
+
+  it('orders Close section at the top, omits bulk-close on single-tab groups, omits Pin/Close on closable:false single tabs, and removes pseudo-shortcuts', () => {
+    const store = new RedDokiaStore({
+      views: [
+        { id: 'explorer', title: 'Explorer', closable: false },
+        { id: 'console', title: 'Console' },
+        { id: 'editor-a', title: 'Editor A', dirty: true },
+        { id: 'editor-b', title: 'Editor B' },
+      ],
+      layout: {
+        contents: {
+          children: [['explorer'], ['console'], ['editor-a', 'editor-b']],
+        },
+      },
+    });
+
+    const groups = store.getAllGroups();
+    const explorerGroup = groups.find((g) => g.views.includes('explorer'))!;
+    const consoleGroup = groups.find((g) => g.views.includes('console'))!;
+    const editorGroup = groups.find((g) => g.views.includes('editor-a'))!;
+
+    // 1. Single non-closable tab ('explorer') -> no toggle-pin, no close-tab, no bulk-close section
+    const explorerMenu = buildTabContextMenuItems(
+      store,
+      'explorer',
+      explorerGroup.id
+    );
+    expect(explorerMenu.map((i) => i.id)).toEqual([
+      'float-view',
+      'popout-view',
+      'maximize-group',
+      'lock-group',
+    ]);
+    expect(explorerMenu.every((i) => !i.shortcut && !i.danger)).toBe(true);
+
+    // 2. Single closable tab ('console') -> close-tab at top, then toggle-pin, no bulk-close clutter
+    const consoleMenu = buildTabContextMenuItems(
+      store,
+      'console',
+      consoleGroup.id
+    );
+    expect(consoleMenu.map((i) => i.id)).toEqual([
+      'close-tab',
+      'toggle-pin',
+      'float-view',
+      'popout-view',
+      'maximize-group',
+      'lock-group',
+    ]);
+
+    // 3. Multi-tab group ('editor-b', rightmost tab) -> Close section first, close-right disabled
+    const editorBMenu = buildTabContextMenuItems(
+      store,
+      'editor-b',
+      editorGroup.id
+    );
+    expect(editorBMenu.slice(0, 6).map((i) => i.id)).toEqual([
+      'close-tab',
+      'close-others',
+      'close-right',
+      'close-saved',
+      'close-all',
+      'toggle-pin',
+    ]);
+    expect(editorBMenu.find((i) => i.id === 'close-others')?.disabled).toBe(
+      false
+    );
+    expect(editorBMenu.find((i) => i.id === 'close-right')?.disabled).toBe(
+      true
+    );
+    expect(editorBMenu.find((i) => i.id === 'close-saved')?.disabled).toBe(
+      false
+    );
+    expect(editorBMenu.find((i) => i.id === 'close-all')?.disabled).toBe(false);
+    expect(editorBMenu.every((i) => !i.shortcut && !i.danger)).toBe(true);
+  });
 });

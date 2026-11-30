@@ -15,7 +15,6 @@ export const viewsSchema: RedDokiaViewSchema[] = [
     // [EN] Pinned tab stays anchored on the left and is protected from bulk close
     // [KO] 고정 탭(`pinned`)은 좌측에 고정되며 일괄 닫기 대상에서 보호됩니다
     pinned: true,
-    closable: false,
     component: TabStateControlPanel,
   },
   {

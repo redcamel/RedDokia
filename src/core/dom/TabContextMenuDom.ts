@@ -220,17 +220,36 @@ export function buildTabContextMenuItems(
   const gridGroup = allGroups.find((g) => g.id === groupId) || null;
   const isEdgeBarManaged = Boolean(gridGroup?.edgeBar);
   const isGroupLocked = Boolean(gridGroup?.locked || isEdgeBarManaged);
-  const groupViewsCount = floatingHost
-    ? floatingHost.views.length
+  const groupViews = floatingHost
+    ? floatingHost.views
     : gridGroup
-      ? gridGroup.views.length
-      : 1;
+      ? gridGroup.views
+      : [viewId];
+  const groupViewsCount = groupViews.length;
   const isEdgeOriginFloating = Boolean(floatingHost?.originEdgeSlot);
-  const isClosable =
-    !targetViewSchema?.pinned &&
-    (isEdgeBarManaged || isEdgeOriginFloating
-      ? targetViewSchema?.closable === true
-      : targetViewSchema?.closable !== false);
+  const isViewClosable = (vid: string): boolean => {
+    const schema = viewsMap.get(vid);
+    if (schema?.pinned) return false;
+    if (isEdgeBarManaged || isEdgeOriginFloating) {
+      return schema?.closable === true;
+    }
+    return schema?.closable !== false;
+  };
+  const isClosable = isViewClosable(viewId);
+  const canTogglePin = Boolean(
+    targetViewSchema?.pinned || targetViewSchema?.closable !== false
+  );
+  const pivotIndex = groupViews.indexOf(viewId);
+  const hasClosableOthers = groupViews.some(
+    (vid) => vid !== viewId && isViewClosable(vid)
+  );
+  const hasClosableRight =
+    pivotIndex >= 0 &&
+    groupViews.slice(pivotIndex + 1).some((vid) => isViewClosable(vid));
+  const hasClosableSaved = groupViews.some(
+    (vid) => isViewClosable(vid) && !viewsMap.get(vid)?.dirty
+  );
+  const hasAnyClosableInGroup = groupViews.some((vid) => isViewClosable(vid));
 
   const closeMenu = () => {
     store.contextMenu = null;
@@ -244,9 +263,7 @@ export function buildTabContextMenuItems(
       items.push({
         id: 'close-tab',
         label: localeStrings.closeTab,
-        shortcut: 'Del',
         icon: 'X',
-        danger: true,
         onClick: () => {
           store.contextMenu = null;
           store.requestCloseView(viewId);
@@ -279,26 +296,12 @@ export function buildTabContextMenuItems(
       }
     );
   } else {
-    items.push({
-      id: 'toggle-pin',
-      label: targetViewSchema?.pinned
-        ? localeStrings.unpinTab
-        : localeStrings.pinTab,
-      icon: targetViewSchema?.pinned ? 'PinOff' : 'Pin',
-      onClick: () => {
-        store.contextMenu = null;
-        store.controller.togglePinView(viewId);
-        closeMenu();
-      },
-    });
-
+    // 1. Close Section (Top of menu: Close -> Close Others -> Close to the Right -> Close Saved -> Close All)
     if (isClosable) {
       items.push({
         id: 'close-tab',
         label: localeStrings.closeTab,
-        shortcut: 'Del',
         icon: 'X',
-        danger: true,
         onClick: () => {
           store.contextMenu = null;
           store.requestCloseView(viewId);
@@ -307,14 +310,15 @@ export function buildTabContextMenuItems(
       });
     }
 
-    if (!isFloatingContext) {
+    if (!isFloatingContext && groupViewsCount > 1 && hasAnyClosableInGroup) {
       items.push(
         {
           id: 'close-others',
           label: localeStrings.closeOtherTabs,
           icon: 'XCircle',
-          dividerBefore: true,
+          disabled: !hasClosableOthers,
           onClick: () => {
+            if (!hasClosableOthers) return;
             store.contextMenu = null;
             store.controller.closeOtherViews(groupId, viewId);
             closeMenu();
@@ -324,7 +328,9 @@ export function buildTabContextMenuItems(
           id: 'close-right',
           label: localeStrings.closeTabsToRight,
           icon: 'ArrowRightToLine',
+          disabled: !hasClosableRight,
           onClick: () => {
+            if (!hasClosableRight) return;
             store.contextMenu = null;
             store.controller.closeViewsToRight(groupId, viewId);
             closeMenu();
@@ -334,7 +340,9 @@ export function buildTabContextMenuItems(
           id: 'close-saved',
           label: localeStrings.closeSavedTabs,
           icon: 'CheckCircle2',
+          disabled: !hasClosableSaved,
           onClick: () => {
+            if (!hasClosableSaved) return;
             store.contextMenu = null;
             store.controller.closeSavedViews(groupId);
             closeMenu();
@@ -344,8 +352,9 @@ export function buildTabContextMenuItems(
           id: 'close-all',
           label: localeStrings.closeAllTabs,
           icon: 'Trash2',
-          danger: true,
+          disabled: !hasAnyClosableInGroup,
           onClick: () => {
+            if (!hasAnyClosableInGroup) return;
             store.contextMenu = null;
             store.controller.closeAllViews(groupId);
             closeMenu();
@@ -354,13 +363,34 @@ export function buildTabContextMenuItems(
       );
     }
 
+    // 2. Pin & Split Section
+    const hasCloseSection = items.length > 0;
+    let addedPinOrSplit = false;
+
+    if (canTogglePin) {
+      items.push({
+        id: 'toggle-pin',
+        label: targetViewSchema?.pinned
+          ? localeStrings.unpinTab
+          : localeStrings.pinTab,
+        icon: targetViewSchema?.pinned ? 'PinOff' : 'Pin',
+        dividerBefore: hasCloseSection,
+        onClick: () => {
+          store.contextMenu = null;
+          store.controller.togglePinView(viewId);
+          closeMenu();
+        },
+      });
+      addedPinOrSplit = true;
+    }
+
     if (!isFloatingContext && !isGroupLocked && groupViewsCount > 1) {
       items.push(
         {
           id: 'split-right',
           label: localeStrings.splitRightMove,
           icon: 'Columns',
-          dividerBefore: true,
+          dividerBefore: hasCloseSection && !addedPinOrSplit,
           onClick: () => {
             store.contextMenu = null;
             store.splitGroupWithView(groupId, viewId, 'right');
@@ -380,15 +410,15 @@ export function buildTabContextMenuItems(
       );
     }
 
+    // 3. Detach / Windowing Section (Float / Re-dock / Pop-out)
     if (isFloatingContext) {
       items.push({
         id: 'redock-view',
         label: isEdgeOriginFloating
           ? localeStrings.redockToEdgeBar
           : localeStrings.redockToGrid,
-        shortcut: 'Dock',
         icon: isEdgeOriginFloating ? 'ArrowRightToLine' : 'Layout',
-        dividerBefore: true,
+        dividerBefore: items.length > 0,
         onClick: () => {
           store.contextMenu = null;
           if (isEdgeOriginFloating && floatingHost) {
@@ -402,9 +432,7 @@ export function buildTabContextMenuItems(
       if (groupViewsCount > 1 && floatingHost) {
         items.push({
           id: 'redock-group',
-          label:
-            localeStrings.redockGroupToGrid,
-          shortcut: 'Dock All',
+          label: localeStrings.redockGroupToGrid,
           icon: 'Layers',
           onClick: () => {
             store.contextMenu = null;
@@ -417,9 +445,8 @@ export function buildTabContextMenuItems(
       items.push({
         id: 'float-view',
         label: localeStrings.floatWindow,
-        shortcut: 'Alt+Drag',
         icon: 'AppWindow',
-        dividerBefore: true,
+        dividerBefore: items.length > 0,
         onClick: () => {
           store.contextMenu = null;
           store.floatView(viewId);
@@ -429,9 +456,7 @@ export function buildTabContextMenuItems(
       if (!isGroupLocked && groupViewsCount > 1) {
         items.push({
           id: 'float-group',
-          label:
-            localeStrings.floatGroupWindow,
-          shortcut: 'Group',
+          label: localeStrings.floatGroupWindow,
           icon: 'Layers',
           onClick: () => {
             store.contextMenu = null;
@@ -445,7 +470,6 @@ export function buildTabContextMenuItems(
     items.push({
       id: 'popout-view',
       label: localeStrings.popoutWindow,
-      shortcut: 'Pop-out',
       icon: 'ExternalLink',
       onClick: () => {
         store.contextMenu = null;
@@ -457,9 +481,7 @@ export function buildTabContextMenuItems(
     if ((!isGroupLocked || isFloatingContext) && groupViewsCount > 1) {
       items.push({
         id: 'popout-group',
-        label:
-          localeStrings.popoutGroupWindow,
-        shortcut: 'Pop-out All',
+        label: localeStrings.popoutGroupWindow,
         icon: 'ExternalLink',
         onClick: () => {
           store.contextMenu = null;
@@ -469,13 +491,14 @@ export function buildTabContextMenuItems(
       });
     }
 
+    // 4. Group Management Section (Maximize / Restore & Lock)
     if (!isFloatingContext) {
       items.push(
         {
           id: 'maximize-group',
           label: localeStrings.maximizeRestoreGroup,
           icon: 'Maximize2',
-          dividerBefore: true,
+          dividerBefore: items.length > 0,
           onClick: () => {
             store.contextMenu = null;
             store.toggleMaximizeGroup(groupId);
