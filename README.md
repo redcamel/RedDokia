@@ -10,7 +10,7 @@ Split, float, or pop out any panel to an external monitor without ever losing ca
 
 - **npm Package**: https://www.npmjs.com/package/reddokia
 - **Official Home & Live Demo**: https://redcamel.github.io/RedDokia/
-- **Interactive Tutorials (20 Steps + 2 Showcases)**: https://redcamel.github.io/RedDokia/examples/
+- **Interactive Tutorials (20 Steps + 4 Showcases)**: https://redcamel.github.io/RedDokia/examples/
 - **Documentation & API (EN)**: https://redcamel.github.io/RedDokia/docs/en/
 - **Documentation & API (KO)**: https://redcamel.github.io/RedDokia/docs/ko/
 
@@ -199,7 +199,7 @@ const dock = new RedDokia(document.getElementById('app')!, {
 
 ```bash
 npm install
-npm run dev            # Unified dev server (/: landing, /examples/: 22 live examples, /docs/: VitePress docs)
+npm run dev            # Unified dev server (/: landing, /examples/: 24 live examples, /docs/: VitePress docs)
 npm test               # Run Vitest unit test suite
 npm run build:lib      # Build library bundles & type declarations (dist/)
 npm run build:docs     # Generate EN/KO TypeDoc API & build VitePress site

@@ -2004,7 +2004,7 @@ export function LandingApp() {
           </div>
         </section>
 
-        {/* Section: Editorial Index for 20-Step Curriculum (5 Tracks + 2 Showcases) */}
+        {/* Section: Editorial Index for 20-Step Curriculum (5 Tracks + 4 Showcases) */}
         <section className="ld-section">
           <div className="ld-container">
             <div className="ld-editorial-layout">
@@ -2017,8 +2017,8 @@ export function LandingApp() {
                 </h2>
                 <p className="ld-section-desc">
                   {lang === 'ko'
-                    ? '기초 레이아웃부터 외부 드래그·실전 쇼케이스까지, 22개 라이브 예제를 브라우저에서 직접 조작하고 프레임워크별 소스를 비교해 보세요.'
-                    : 'Explore 22 interactive examples—from basic splits to external drag-and-drop and full showcases—with live React, Vue 3, Svelte 5, and Vanilla TS code.'}
+                    ? '기초 레이아웃부터 외부 드래그·실전 쇼케이스까지, 24개 라이브 예제를 브라우저에서 직접 조작하고 프레임워크별 소스를 비교해 보세요.'
+                    : 'Explore 24 interactive examples—from basic splits to external drag-and-drop and full showcases—with live React, Vue 3, Svelte 5, and Vanilla TS code.'}
                 </p>
                 <a href={examplesUrl} className="ld-editorial-cta">
                   <span>
@@ -2032,7 +2032,7 @@ export function LandingApp() {
 
               <div className="ld-editorial-list">
                 <div className="ld-index-group-label">
-                  20-STEP CURRICULUM (5 TRACKS) + 2 SHOWCASES
+                  20-STEP CURRICULUM (5 TRACKS) + 4 SHOWCASES
                 </div>
 
                 <a href={`${examplesUrl}?step=quickstart`} className="ld-index-row">
@@ -2103,8 +2103,8 @@ export function LandingApp() {
                     </strong>
                     <span className="ld-index-summary">
                       {lang === 'ko'
-                        ? '실시간 패널 리사이즈 감지(onViewResize), 외부 컨트롤러 제어, OS 로컬 파일 드롭, 외부 위젯 드래그 & 2개 실전 쇼케이스'
-                        : 'Live panel resize detection (onViewResize), external controller commands, OS native file drop, external drag & 2 showcases'}
+                        ? '실시간 패널 리사이즈 감지(onViewResize), 외부 컨트롤러 제어, OS 로컬 파일 드롭, 외부 위젯 드래그 & 4개 실전 쇼케이스'
+                        : 'Live panel resize detection (onViewResize), external controller commands, OS native file drop, external drag & 4 showcases'}
                     </span>
                   </div>
                   <ArrowRight size={15} className="ld-index-arrow" />

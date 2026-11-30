@@ -98,6 +98,8 @@ const views = [
 
 ## 3. 탭 우클릭 컨텍스트 메뉴 (`tabContextMenu`)
 
+RedDokia의 내장 탭 컨텍스트 메뉴는 현대적인 IDE 표준 순서(**닫기 섹션 → 고정 및 분할 섹션 → 플로팅/팝아웃 분리 섹션 → 그룹 최대화/잠금 섹션**)로 자동 구성되며, 단일 탭 그룹에서는 불필요한 일괄 닫기 항목을 생략하고 `closable: false` 영구 탭에서는 닫기·고정 항목을 자동 숨김 처리합니다.
+
 전역 `tabContextMenu`와 뷰별 `viewSchema.tabContextMenu`는 동일한 `RedDokiaTabContextMenuOption` 타입을 사용합니다.
 
 - **단축형 (`append`)**: 배열 또는 콜백을 전달하면 기본 메뉴 뒤에 추가됩니다.

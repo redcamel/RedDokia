@@ -703,8 +703,8 @@ export function MobileLandingApp() {
             </h2>
             <p className="ldm-section-desc">
               {lang === 'ko'
-                ? '기초 레이아웃부터 외부 드래그·실전 쇼케이스까지, 22개 라이브 예제와 프레임워크별 소스를 바로 확인해 보세요.'
-                : 'Explore 22 interactive examples—from basic splits to external drag-and-drop and full showcases—with live React, Vue 3, Svelte 5, and Vanilla TS code.'}
+                ? '기초 레이아웃부터 외부 드래그·실전 쇼케이스까지, 24개 라이브 예제와 프레임워크별 소스를 바로 확인해 보세요.'
+                : 'Explore 24 interactive examples—from basic splits to external drag-and-drop and full showcases—with live React, Vue 3, Svelte 5, and Vanilla TS code.'}
             </p>
 
             <div className="ldm-track-list">

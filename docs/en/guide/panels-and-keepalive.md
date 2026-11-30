@@ -4,6 +4,8 @@
 - <a href="../../../examples/?step=floating-and-state-keepalive" target="_self">STEP 09 · Floating, OS Pop-out &amp; Keep-Alive</a>
 - <a href="../../../examples/?step=view-resize-and-geometry" target="_self">STEP 17 · External Resize (onViewResize)</a>
 - <a href="../../../examples/?step=controller-and-dynamic-views" target="_self">STEP 18 · External Control Commands</a>
+- <a href="../../../examples/?step=redgpu-webgpu-studio" target="_self">SHOWCASE 03 · Simple 3D Studio - RedGPU</a>
+- <a href="../../../examples/?step=threejs-3d-studio" target="_self">SHOWCASE 04 · Simple 3D Studio - Three.js</a>
 :::
 
 ## 1. Keep-Alive (DOM Reparenting)

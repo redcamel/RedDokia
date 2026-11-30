@@ -98,6 +98,8 @@ const views = [
 
 ## 3. Tab Context Menus (`tabContextMenu`)
 
+RedDokia's built-in tab context menu follows modern IDE conventions (**Close section → Pin & Split section → Float/Pop-out section → Group Maximize/Lock section**), automatically omitting bulk-close items on single-tab groups and hiding close/pin items on permanent `closable: false` tabs.
+
 Global `tabContextMenu` and per-view `viewSchema.tabContextMenu` share the same `RedDokiaTabContextMenuOption` type.
 
 - **Shorthand (`append`)**: Pass an item array or resolver callback to append below the built-in menu.

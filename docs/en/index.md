@@ -38,7 +38,7 @@ npm install reddokia
 
 ---
 
-## Live Curriculum (20 Steps + 2 Showcases)
+## Live Curriculum (20 Steps + 4 Showcases)
 
 ### Track 1 · Core Layout & Constraints (`STEP 01–06`)
 
@@ -75,10 +75,12 @@ npm install reddokia
 - <a href="../../examples/?step=native-file-drop" target="_self">STEP 19 · OS Local File Drop &amp; Preview (onExternalNativeDrop)</a>
 - <a href="../../examples/?step=external-drag-and-drop" target="_self">STEP 20 · External Palette Drag (startExternalDrag)</a>
 
-### Interactive Showcases (`SHOWCASE 01–02`)
+### Interactive Showcases (`SHOWCASE 01–04`)
 
 - <a href="../../examples/?step=mini-canvas-editor" target="_self">SHOWCASE 01 · Mini Canvas Editor</a>
 - <a href="../../examples/?step=markdown-note-ide" target="_self">SHOWCASE 02 · Markdown Note IDE</a>
+- <a href="../../examples/?step=redgpu-webgpu-studio" target="_self">SHOWCASE 03 · Simple 3D Studio - RedGPU (WebGPU Zero-Unmount)</a>
+- <a href="../../examples/?step=threejs-3d-studio" target="_self">SHOWCASE 04 · Simple 3D Studio - Three.js (WebGL2 Zero-Unmount)</a>
 
 ---
 

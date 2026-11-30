@@ -38,7 +38,7 @@ npm install reddokia
 
 ---
 
-## 라이브 커리큘럼 (20단계 + 쇼케이스 2종)
+## 라이브 커리큘럼 (20단계 + 쇼케이스 4종)
 
 ### Track 1 · 코어 레이아웃 & 크기 제약 (`STEP 01–06`)
 
@@ -75,10 +75,12 @@ npm install reddokia
 - <a href="../../examples/?step=native-file-drop" target="_self">STEP 19 · OS 로컬 파일 드롭 &amp; 미리보기 (onExternalNativeDrop)</a>
 - <a href="../../examples/?step=external-drag-and-drop" target="_self">STEP 20 · 외부 위젯 팔레트 드래그 (startExternalDrag)</a>
 
-### 실전 쇼케이스 (`SHOWCASE 01–02`)
+### 실전 쇼케이스 (`SHOWCASE 01–04`)
 
 - <a href="../../examples/?step=mini-canvas-editor" target="_self">SHOWCASE 01 · 미니 캔버스 에디터</a>
 - <a href="../../examples/?step=markdown-note-ide" target="_self">SHOWCASE 02 · 마크다운 노트 IDE</a>
+- <a href="../../examples/?step=redgpu-webgpu-studio" target="_self">SHOWCASE 03 · Simple 3D Studio - RedGPU (WebGPU Zero-Unmount)</a>
+- <a href="../../examples/?step=threejs-3d-studio" target="_self">SHOWCASE 04 · Simple 3D Studio - Three.js (WebGL2 Zero-Unmount)</a>
 
 ---
 

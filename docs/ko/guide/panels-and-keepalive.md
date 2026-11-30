@@ -4,6 +4,8 @@
 - <a href="../../../examples/?step=floating-and-state-keepalive" target="_self">STEP 09 · 플로팅 · OS 팝아웃 &amp; Keep-Alive</a>
 - <a href="../../../examples/?step=view-resize-and-geometry" target="_self">STEP 17 · 외부 리사이즈 (onViewResize)</a>
 - <a href="../../../examples/?step=controller-and-dynamic-views" target="_self">STEP 18 · 외부에서 RedDokia 제어</a>
+- <a href="../../../examples/?step=redgpu-webgpu-studio" target="_self">SHOWCASE 03 · Simple 3D Studio - RedGPU</a>
+- <a href="../../../examples/?step=threejs-3d-studio" target="_self">SHOWCASE 04 · Simple 3D Studio - Three.js</a>
 :::
 
 ## 1. Keep-Alive (DOM 리페어런팅)
