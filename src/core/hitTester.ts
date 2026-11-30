@@ -105,6 +105,8 @@ function writeTearOffFloatPreview(
  * @ko @param sourceGroupId - 드래그가 시작된 원본 그룹 ID.
  * @param forceTearOffFloat - Whether modifier keys force immediate tear-off floating preview.
  * @ko @param forceTearOffFloat - 보조 키 입력 등으로 즉시 플로팅 분리 프리뷰를 강제할지 여부.
+ * @param isEdgeBarDrag - Whether the dragged item originated from a peripheral EdgeBar slot.
+ * @ko @param isEdgeBarDrag - 드래그된 항목이 외곽 EdgeBar 슬롯에서 시작되었는지 여부.
  * @returns Mutated `targetBuffer` describing the resolved hit target and preview bounds.
  * @ko @returns 판정된 도킹 타겟 및 프리뷰 영역 정보가 기록된 `targetBuffer`.
  */

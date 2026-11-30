@@ -2280,8 +2280,8 @@ export interface RedDokiaController {
   getTheme: () => RedDokiaThemeId;
 
   /**
-   * Changes the active UI locale (`'en'`, `'ko'`, or `'ja'`) at runtime.
-   * @ko 워크벤치 UI 표시 언어(`'en'`, `'ko'`, `'ja'`)를 런타임에 변경합니다.
+   * Changes the active UI locale (`'en'`, `'ko'`, `'ja'`, or any custom locale code registered in `localeStrings`) at runtime.
+   * @ko 워크벤치 UI 표시 언어(`'en'`, `'ko'`, `'ja'` 또는 `localeStrings`에 등록된 커스텀 로케일 코드)를 런타임에 변경합니다.
    */
   setLocale: (locale: RedDokiaLocale) => void;
 
@@ -2935,12 +2935,20 @@ export interface RedDokiaInstance extends RedDokiaController {
   /**
    * Updates workbench props dynamically without destroying or remounting views.
    * @ko 뷰 언마운트 없이 워크벤치 설정 옵션을 동적으로 갱신합니다.
+   *
+   * @param nextProps - Partial `RedDokiaProps` patch to apply
+   * @ko @param nextProps - 동적으로 갱신할 부분 `RedDokiaProps` 옵션 객체
    */
   setOptions: (nextProps: Partial<RedDokiaProps>) => void;
 
   /**
    * Returns the persistent `HTMLElement` host container for a mounted view ID, or `null` if not yet mounted.
    * @ko 마운트된 특정 뷰 ID의 영구 `HTMLElement` 호스트 컨테이너를 반환합니다 (미마운트 시 `null`).
+   *
+   * @param viewId - Target view identifier
+   * @ko @param viewId - 조회할 대상 뷰 ID
+   * @returns Persistent `div.rd-view-host` element, or `null`
+   * @ko @returns 영구 `div.rd-view-host` 엘리먼트 (미마운트 시 `null`)
    */
   getViewHostElement: (viewId: string) => HTMLElement | null;
 

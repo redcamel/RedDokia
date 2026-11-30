@@ -131,6 +131,15 @@ export class RedDokia implements RedDokiaInstance {
   #unsubscribeStore: () => void;
   #destroyed = false;
 
+  /**
+   * Creates and mounts a new RedDokia docking workbench instance inside `container`.
+   * @ko 지정한 호스트 `container` 엘리먼트 내부에 새로운 RedDokia 도킹 워크벤치 인스턴스를 생성하고 마운트합니다.
+   *
+   * @param container - Host DOM container element (`HTMLElement`) with an explicit width and height
+   * @ko @param container - 명시적인 너비와 높이를 가진 호스트 DOM 컨테이너 엘리먼트 (`HTMLElement`)
+   * @param options - Workbench configuration props (`views`, `layout`, `theme`, `locale`, etc.)
+   * @ko @param options - 워크벤치 설정 옵션 (`views`, `layout`, `theme`, `locale` 등)
+   */
   constructor(container: HTMLElement, options: RedDokiaProps);
   /** @internal */
   constructor(
@@ -339,10 +348,18 @@ export class RedDokia implements RedDokiaInstance {
     }
   }
 
+  /**
+   * Imperative controller API for inspecting and mutating the workbench state.
+   * @ko 워크벤치 상태를 조회하고 제어하는 명령형 컨트롤러 API.
+   */
   public get controller(): RedDokiaController {
     return this.#controller;
   }
 
+  /**
+   * Root `.reddokia-root` DOM element created inside the host container.
+   * @ko 호스트 컨테이너 내부에 생성된 루트 `.reddokia-root` DOM 엘리먼트.
+   */
   public get rootElement(): HTMLDivElement {
     return this.#rootElement;
   }
@@ -386,6 +403,15 @@ export class RedDokia implements RedDokiaInstance {
     return hostEl;
   }
 
+  /**
+   * Returns the persistent `HTMLElement` host container for a mounted view ID, or `null` if not yet mounted.
+   * @ko 마운트된 특정 뷰 ID의 영구 `HTMLElement` 호스트 컨테이너를 반환합니다 (미마운트 시 `null`).
+   *
+   * @param viewId - Target view identifier
+   * @ko @param viewId - 조회할 대상 뷰 ID
+   * @returns Persistent `div.rd-view-host` element, or `null`
+   * @ko @returns 영구 `div.rd-view-host` 엘리먼트 (미마운트 시 `null`)
+   */
   public getViewHostElement(viewId: string): HTMLElement | null {
     return this.#viewHostElements.get(viewId) ?? null;
   }
@@ -456,6 +482,13 @@ export class RedDokia implements RedDokiaInstance {
     return this.#statusBarDom.getCustomRightSlotElement();
   }
 
+  /**
+   * Updates workbench props dynamically without destroying or remounting views.
+   * @ko 뷰 언마운트 없이 워크벤치 설정 옵션을 동적으로 갱신합니다.
+   *
+   * @param nextOptions - Partial `RedDokiaProps` patch to apply
+   * @ko @param nextOptions - 동적으로 갱신할 부분 `RedDokiaProps` 옵션 객체
+   */
   public setOptions(nextOptions: Partial<RedDokiaProps>): void {
     if (this.#destroyed) return;
     if (nextOptions.className !== undefined) {
@@ -692,6 +725,10 @@ export class RedDokia implements RedDokiaInstance {
     this.#bridge?.onSync?.();
   }
 
+  /**
+   * Tears down all event listeners, ResizeObservers, pop-out windows, and DOM nodes created by this instance.
+   * @ko 인스턴스가 생성한 모든 이벤트 리스너, ResizeObserver, 팝아웃 창 및 DOM 노드를 정리하고 파괴합니다.
+   */
   public destroy(): void {
     if (this.#destroyed) return;
     this.#destroyed = true;

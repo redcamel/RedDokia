@@ -806,6 +806,8 @@ export function getEffectiveMinSize(
  * @ko @param parentOrientation - 최대 크기를 측정할 기준 축 방향.
  * @param viewsMap - Optional view registry used to inspect the active view's `maxWidth`/`maxHeight`.
  * @ko @param viewsMap - 활성 뷰의 `maxWidth`/`maxHeight` 제약을 조회할 선택적 뷰 명세 맵.
+ * @param precomputedMinFloor - Optional precomputed effective minimum size floor in pixels.
+ * @ko @param precomputedMinFloor - 사전 계산된 유효 최소 크기 하한값 (px).
  * @returns Effective maximum size in pixels.
  * @ko @returns 계산된 유효 최대 크기 (px).
  */
@@ -1003,6 +1005,10 @@ function deduplicateContentsRootGroups(node: RedDokiaLayoutNode): void {
  * @ko @param isRoot - `node`가 최상위 루트 분할 노드인지 여부.
  * @param fallbackFactory - Factory invoked when all root children are pruned.
  * @ko @param fallbackFactory - 루트의 모든 자식이 제거되었을 때 호출할 폴백 트리 생성 함수.
+ * @param rootContext - Optional root-level helper context shared across recursive normalization calls.
+ * @ko @param rootContext - 재귀 정규화 호출 간에 공유되는 선택적 루트 컨텍스트.
+ * @param nonClosableViewIds - Optional set of non-closable view IDs excluded when checking remaining closable document views.
+ * @ko @param nonClosableViewIds - 남은 닫기 가능 문서 뷰 존재 여부를 판정할 때 제외할 닫기 불가 뷰 ID 집합.
  * @returns Normalized layout node, or `null` when a non-root branch is pruned.
  * @ko @returns 정규화된 레이아웃 노드, 또는 비루트 브랜치가 제거된 경우 `null`.
  */
@@ -1427,6 +1433,8 @@ export function resolveNextActiveViewByMru(
  * @ko @param fallbackFactory - 선택적 폴백 루트 트리 팩토리.
  * @param mruViewIds - Optional MRU-ordered view ID list for next-tab selection.
  * @ko @param mruViewIds - 다음 활성 탭 결정에 사용할 선택적 MRU 뷰 ID 목록.
+ * @param nonClosableViewIds - Optional set of non-closable view IDs passed to tree normalization.
+ * @ko @param nonClosableViewIds - 트리 정규화 시 전달할 선택적 닫기 불가 뷰 ID 집합.
  * @returns Normalized root split node after removing `viewId`.
  * @ko @returns `viewId` 제거 및 정규화가 완료된 루트 분할 노드.
  */
@@ -1620,6 +1628,8 @@ export function closeViewsToRightInGroupInTree(
  * @ko @param keepViewIds - 열린 상태로 유지할 수정됨/고정/닫기 불가 뷰 ID 집합.
  * @param mruViewIds - Optional MRU-ordered view ID list for next active view selection.
  * @ko @param mruViewIds - 다음 활성 뷰 선정에 사용할 선택적 MRU 뷰 ID 목록.
+ * @param nonClosableViewIds - Optional set of non-closable view IDs passed to tree normalization.
+ * @ko @param nonClosableViewIds - 트리 정규화 시 전달할 선택적 닫기 불가 뷰 ID 집합.
  * @returns Normalized root split node.
  * @ko @returns 정규화된 루트 분할 노드.
  */
@@ -1978,6 +1988,8 @@ export function dockViewToTargetInTree(
  * @ko @param slot - 대상 가장자리 슬롯 식별자.
  * @param fallbackFactory - Optional fallback root tree factory.
  * @ko @param fallbackFactory - 선택적 폴백 루트 트리 팩토리.
+ * @param insertIndex - Optional 0-based tab insertion index within the target edge slot group.
+ * @ko @param insertIndex - 대상 가장자리 슬롯 그룹 내 선택적 탭 삽입 인덱스 (0부터 시작).
  * @returns Normalized root grid and the edge group ID hosting `viewId`.
  * @ko @returns 정규화된 루트 그리드와 `viewId`가 배치된 가장자리 그룹 ID.
  */

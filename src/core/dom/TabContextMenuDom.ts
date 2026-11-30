@@ -20,6 +20,12 @@ import { type CustomIconBridge, renderIconIntoDom } from './domUtils';
  * @ko @param menuWidth - 예상 메뉴 가로 너비 (px)
  * @param menuHeight - Estimated menu height in pixels
  * @ko @param menuHeight - 예상 메뉴 세로 높이 (px)
+ * @param viewportWidth - Optional viewport width override in pixels
+ * @ko @param viewportWidth - 선택적 뷰포트 가로 너비 오버라이드 (px)
+ * @param viewportHeight - Optional viewport height override in pixels
+ * @ko @param viewportHeight - 선택적 뷰포트 세로 높이 오버라이드 (px)
+ * @param margin - Minimum edge safety margin in pixels (default: `8`)
+ * @ko @param margin - 뷰포트 가장자리 최소 안전 여백 (px, 기본값: `8`)
  * @returns Viewport-clamped `{ x, y }` coordinates
  * @ko @returns 뷰포트 경계 내부로 보정된 `{ x, y }` 좌표
  */
