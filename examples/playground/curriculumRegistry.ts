@@ -959,6 +959,44 @@ const RAW_SHOWCASE_STEPS: CurriculumStepDefinition[] = [
       '플로팅',
     ],
   },
+  {
+    id: 'threejs-3d-studio',
+    category: 'showcase',
+    folderPath: 'examples/showcase/threejs-3d-studio',
+    trackId: 'showcase',
+    stepBadge: 'SHOWCASE 04',
+    shortTitle: 'Simple 3D Studio - Three.js',
+    supportedFrameworks: ['react'],
+    title: {
+      ko: 'Simple 3D Studio - Three.js (플로팅 · OS 팝아웃 Zero-Unmount)',
+      en: 'Simple 3D Studio - Three.js (Floating · OS Pop-out Zero-Unmount)',
+    },
+    summary: {
+      ko: 'Three.js WebGL2 3D 렌더링 엔진(WebGLRenderer · OrbitControls · UnrealBloomPass · MeshStandardMaterial)을 RedGPU 스튜디오와 동일한 1:1 레이아웃에 탑재하여, 인앱 플로팅(floatView)과 네이티브 OS 팝아웃(popoutView) 전환 시 0 Unmounts 상태 보존을 비교·검증합니다.',
+      en: 'Integrates Three.js WebGL2 (WebGLRenderer · OrbitControls · UnrealBloomPass · MeshStandardMaterial) into the exact 1:1 studio layout as the RedGPU showcase, proving 100% Zero-Unmount across In-App Floating (floatView) and Native OS Pop-out (popoutView) windows.',
+    },
+    apiTags: [
+      'Three.js WebGL2 3D',
+      'UnrealBloomPass',
+      'floatView() 0 Unmounts',
+      'popoutView() OS Window',
+    ],
+    keywords: [
+      'showcase',
+      'threejs',
+      'three.js',
+      'webgl',
+      '3d',
+      'viewport',
+      'popout',
+      'floating',
+      'zero-unmount',
+      '쇼케이스',
+      '쓰리제이에스',
+      '팝아웃',
+      '플로팅',
+    ],
+  },
 ];
 
 export const TUTORIAL_STEPS: CurriculumStepItem[] = RAW_CURRICULUM_STEPS.map(
