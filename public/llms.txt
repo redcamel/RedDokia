@@ -3,7 +3,7 @@
 > Zero-dependency, 100% Zero-Unmount docking workbench layout engine for React 18/19, Vue 3, Svelte 5, and Vanilla TypeScript/JavaScript.
 
 - Official Home & Live Demo: https://redcamel.github.io/RedDokia/
-- Interactive Playground (20 Tutorials + 2 Showcases): https://redcamel.github.io/RedDokia/examples/
+- Interactive Playground (20 Tutorials + 4 Showcases): https://redcamel.github.io/RedDokia/examples/
 - Documentation (English): https://redcamel.github.io/RedDokia/docs/en/
 - Documentation (Korean): https://redcamel.github.io/RedDokia/docs/ko/
 - API Reference (English): https://redcamel.github.io/RedDokia/docs/en/api/
@@ -17,7 +17,7 @@
 2. **All-in-One IDE Workbench Shell**: Built-in 6-Slot EdgeBar (`leftTopEdgeBar`, `leftBottomEdgeBar`, `rightTopEdgeBar`, `rightBottomEdgeBar`, `bottomLeftEdgeBar`, `bottomRightEdgeBar`), `TopBar`, `StatusBar`, and protected root `contents` stage.
 3. **2-Tier Declarative Schema**: Separate `layoutSchema` (`RedDokiaLayoutSchema`) and `viewsSchema` (`RedDokiaViewSchema[]`) with concise array shorthand (`contents: ['viewport', 'shader']`).
 4. **First-Class Multi-Framework Adapters**:
-   - `reddokia` (Vanilla TS/JS core, 0 dependencies, ~48.5 kB gzip, auto-injected scoped `.rd-*` CSS)
+   - `reddokia` (Vanilla TS/JS core, 0 dependencies, ~50 kB gzip, auto-injected scoped `.rd-*` CSS)
    - `reddokia/react` (React 18/19 Portal adapter)
    - `reddokia/vue` (Vue 3 Teleport & Scoped Slot adapter)
    - `reddokia/svelte` (Svelte 5 Runes & `use:redDokia` action adapter)
@@ -61,3 +61,4 @@ export const layoutSchema: RedDokiaLayoutSchema = {
 - [Tabs, Close Guard & External DnD](https://redcamel.github.io/RedDokia/docs/en/guide/interactions-and-dnd.html)
 - [Floating Windows, OS Pop-outs & Persistence](https://redcamel.github.io/RedDokia/docs/en/guide/windows-and-persistence.html)
 - [Strict CSP & Production Guide](https://redcamel.github.io/RedDokia/docs/en/guide/security-and-csp.html)
+- [Troubleshooting & FAQ](https://redcamel.github.io/RedDokia/docs/en/guide/troubleshooting.html)
