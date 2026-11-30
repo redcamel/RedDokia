@@ -13,9 +13,11 @@ import {
   Maximize2,
   PanelRight,
   Play,
+  Plus,
   RotateCcw,
   SunMoon,
-  Terminal
+  Terminal,
+  Trash2
 } from 'lucide-react';
 import {
   RedDokia,
@@ -29,6 +31,12 @@ import {
 import { RedDokiaLogo, RedDokiaMark } from '../common/RedDokiaLogo';
 import pkg from '../../package.json';
 import { LandingFooter } from './LandingFooter';
+import {
+  RedGpuViewport,
+  type OrbGeometryType,
+  type RedGpuViewportState,
+  type RingGeometryType
+} from './RedGpuViewport';
 import {
   GitHubBrandIcon,
   QUICKSTART_FILES,
@@ -124,118 +132,330 @@ const DEMO_ACTION_BTN_STYLE: React.CSSProperties = {
   cursor: 'pointer'
 };
 
-interface DemoStudioState {
-  selectedId: 'orb' | 'rings' | 'grid' | 'light';
-  accent: string;
-  scale: number;
-  speed: number;
-  showGrid: boolean;
+interface DemoStudioState extends RedGpuViewportState {
   note: string;
 }
 
+interface DemoPreset {
+  id: string;
+  name: string;
+  custom?: boolean;
+  config: RedGpuViewportState;
+}
+
+const DEFAULT_STUDIO_PRESETS: DemoPreset[] = [
+  {
+    id: 'orbital-core',
+    name: 'Orbital Core',
+    config: {
+      orbGeometry: 'sphere',
+      orbColor: '#3574f0',
+      orbScale: 1,
+      ringGeometry: 'torus',
+      ringColor: '#fdb48d',
+      ringScale: 1,
+      speed: 1,
+      showGrid: true,
+      showAxis: false,
+      lightColor: '#ffffff',
+      lightIntensity: 1.6,
+    },
+  },
+  {
+    id: 'quantum-knot',
+    name: 'Quantum Knot',
+    config: {
+      orbGeometry: 'torusKnot',
+      orbColor: '#a855f7',
+      orbScale: 1.05,
+      ringGeometry: 'torusKnot',
+      ringColor: '#38bdf8',
+      ringScale: 1,
+      speed: 1.4,
+      showGrid: true,
+      showAxis: false,
+      lightColor: '#c4b5fd',
+      lightIntensity: 1.9,
+    },
+  },
+  {
+    id: 'cyber-cube',
+    name: 'Cyber Cube',
+    config: {
+      orbGeometry: 'box',
+      orbColor: '#10b981',
+      orbScale: 0.95,
+      ringGeometry: 'cylinder',
+      ringColor: '#3574f0',
+      ringScale: 1.05,
+      speed: 0.8,
+      showGrid: true,
+      showAxis: true,
+      lightColor: '#93c5fd',
+      lightIntensity: 1.7,
+    },
+  },
+  {
+    id: 'solar-beacon',
+    name: 'Solar Beacon',
+    config: {
+      orbGeometry: 'cone',
+      orbColor: '#ff5a4e',
+      orbScale: 1.05,
+      ringGeometry: 'torus',
+      ringColor: '#fdb48d',
+      ringScale: 1.1,
+      speed: 1.8,
+      showGrid: false,
+      showAxis: false,
+      lightColor: '#fdb48d',
+      lightIntensity: 2.2,
+    },
+  },
+];
+
 const DEFAULT_STUDIO_STATE: DemoStudioState = {
-  selectedId: 'orb',
-  accent: '#3574f0',
-  scale: 1,
-  speed: 1,
-  showGrid: true,
+  ...DEFAULT_STUDIO_PRESETS[0].config,
   note: `// Try editing this text, then drag this tab to split or float!\nexport const layout = {\n  contents: ['viewport-main', 'shader-preview'],\n};`,
 };
 
+const ORB_GEOMETRY_OPTIONS: Array<{ id: OrbGeometryType; label: string }> = [
+  { id: 'sphere', label: 'Sphere' },
+  { id: 'box', label: 'Box' },
+  { id: 'torusKnot', label: 'TorusKnot' },
+  { id: 'cone', label: 'Cone' },
+];
+
+const RING_GEOMETRY_OPTIONS: Array<{ id: RingGeometryType; label: string }> = [
+  { id: 'torus', label: 'Torus' },
+  { id: 'torusKnot', label: 'TorusKnot' },
+  { id: 'cylinder', label: 'Disc' },
+];
+
+const CORE_SWATCHES = ['#3574f0', '#10b981', '#ff5a4e', '#a855f7'];
+const RING_SWATCHES = ['#fdb48d', '#38bdf8', '#3574f0', '#10b981', '#a855f7'];
+const LIGHT_SWATCHES = ['#ffffff', '#fdb48d', '#93c5fd', '#c4b5fd'];
+
+function isPresetModified(
+  state: RedGpuViewportState,
+  preset: RedGpuViewportState
+): boolean {
+  return (
+    state.orbGeometry !== preset.orbGeometry ||
+    state.orbColor !== preset.orbColor ||
+    state.orbScale !== preset.orbScale ||
+    state.ringGeometry !== preset.ringGeometry ||
+    state.ringColor !== preset.ringColor ||
+    state.ringScale !== preset.ringScale ||
+    state.speed !== preset.speed ||
+    state.showGrid !== preset.showGrid ||
+    state.showAxis !== preset.showAxis ||
+    state.lightColor !== preset.lightColor ||
+    state.lightIntensity !== preset.lightIntensity
+  );
+}
+
 const DemoStudioContext = createContext<{
   state: DemoStudioState;
+  presets: DemoPreset[];
+  activePresetId: string;
+  activePreset: DemoPreset;
+  isModified: boolean;
+  selectPreset: (id: string) => void;
+  saveCustomPreset: () => void;
+  deleteCustomPreset: (id: string) => void;
   patch: (next: Partial<DemoStudioState>) => void;
-  reset: () => void;
+  resetPreset: () => void;
   toggleTheme: () => void;
 }>({
   state: DEFAULT_STUDIO_STATE,
+  presets: DEFAULT_STUDIO_PRESETS,
+  activePresetId: DEFAULT_STUDIO_PRESETS[0].id,
+  activePreset: DEFAULT_STUDIO_PRESETS[0],
+  isModified: false,
+  selectPreset: () => {},
+  saveCustomPreset: () => {},
+  deleteCustomPreset: () => {},
   patch: () => {},
-  reset: () => {},
+  resetPreset: () => {},
   toggleTheme: () => {},
 });
 
-const STUDIO_NODES: Array<{
-  id: DemoStudioState['selectedId'];
-  label: string;
-  tag: string;
-}> = [
-  { id: 'orb', label: 'Orb Core', tag: 'MESH' },
-  { id: 'rings', label: 'Orbit Rings', tag: 'GEO' },
-  { id: 'grid', label: 'Grid Floor', tag: 'STAGE' },
-  { id: 'light', label: 'Key Light', tag: 'LIGHT' },
-];
-
-const STUDIO_SWATCHES = ['#3574f0', '#10b981', '#ff5a4e', '#a855f7'];
-
-const SceneTreePreviewPanel: React.FC<RedDokiaViewRenderProps> = ({
+const PresetsManagerPanel: React.FC<RedDokiaViewRenderProps> = ({
   controller
 }) => {
   const lang = useContext(LandingLangContext);
-  const { state, patch } = useContext(DemoStudioContext);
+  const {
+    presets,
+    activePresetId,
+    isModified,
+    selectPreset,
+    saveCustomPreset,
+    deleteCustomPreset,
+  } = useContext(DemoStudioContext);
 
   return (
     <div style={DEMO_TOOL_ROOT_STYLE}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <span style={DEMO_PILL_STYLE}>SCENE TREE</span>
+        <span style={DEMO_PILL_STYLE}>PRESETS</span>
         <span style={{ fontSize: 11, color: 'var(--rd-text-muted)', fontFamily: 'var(--rd-font-mono)' }}>
-          4 nodes
+          {presets.length} {presets.length === 1 ? 'preset' : 'presets'}
         </span>
       </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-        {STUDIO_NODES.map(node => {
-          const active = state.selectedId === node.id;
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        {presets.map(preset => {
+          const active = preset.id === activePresetId;
+          const ringLabel = preset.config.ringGeometry === 'cylinder' ? 'disc' : preset.config.ringGeometry;
           return (
-            <button
-              key={node.id}
-              type="button"
-              onClick={() => patch({ selectedId: node.id })}
+            <div
+              key={preset.id}
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'space-between',
-                padding: '7px 10px',
-                borderRadius: 7,
-                border: active
-                  ? `1px solid ${state.accent}`
-                  : '1px solid var(--rd-border)',
-                backgroundColor: active
-                  ? 'color-mix(in srgb, var(--rd-accent) 14%, transparent)'
-                  : 'var(--rd-group-header-bg)',
-                color: 'var(--rd-text-main)',
-                fontSize: 12.5,
-                fontWeight: active ? 700 : 500,
-                cursor: 'pointer',
-                textAlign: 'left',
+                gap: 4,
               }}
             >
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
-                <span
-                  style={{
-                    width: 7,
-                    height: 7,
-                    borderRadius: '50%',
-                    backgroundColor: active ? state.accent : 'var(--rd-text-muted)',
-                  }}
-                />
-                {node.label}
-              </span>
-              <span
+              <button
+                type="button"
+                onClick={() => selectPreset(preset.id)}
                 style={{
-                  fontFamily: 'var(--rd-font-mono)',
-                  fontSize: 10,
-                  opacity: 0.65,
+                  flex: 1,
+                  minWidth: 0,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 4,
+                  padding: '8px 10px',
+                  borderRadius: 7,
+                  border: active
+                    ? `1px solid ${preset.config.orbColor}`
+                    : '1px solid var(--rd-border)',
+                  backgroundColor: active
+                    ? 'color-mix(in srgb, var(--rd-accent) 14%, transparent)'
+                    : 'var(--rd-group-header-bg)',
+                  color: 'var(--rd-text-main)',
+                  cursor: 'pointer',
+                  textAlign: 'left',
                 }}
               >
-                {node.tag}
-              </span>
-            </button>
+                <span
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 6,
+                    width: '100%',
+                  }}
+                >
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 6,
+                      fontSize: 12.5,
+                      fontWeight: active ? 700 : 500,
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    <span style={{ display: 'inline-flex', alignItems: 'center', flexShrink: 0 }}>
+                      <span
+                        style={{
+                          width: 8,
+                          height: 8,
+                          borderRadius: '50%',
+                          backgroundColor: preset.config.orbColor,
+                        }}
+                      />
+                      <span
+                        style={{
+                          width: 8,
+                          height: 8,
+                          borderRadius: '50%',
+                          backgroundColor: preset.config.ringColor,
+                          marginLeft: -3,
+                          border: '1px solid var(--rd-panel-bg)',
+                        }}
+                      />
+                    </span>
+                    {preset.name}
+                  </span>
+                  {active && isModified && (
+                    <span
+                      style={{
+                        fontFamily: 'var(--rd-font-mono)',
+                        fontSize: 9.5,
+                        fontWeight: 700,
+                        padding: '1px 5px',
+                        borderRadius: 4,
+                        color: 'var(--rd-accent-secondary)',
+                        backgroundColor: 'color-mix(in srgb, var(--rd-accent) 18%, transparent)',
+                        flexShrink: 0,
+                      }}
+                    >
+                      MOD
+                    </span>
+                  )}
+                </span>
+                <span
+                  style={{
+                    fontFamily: 'var(--rd-font-mono)',
+                    fontSize: 10.5,
+                    color: 'var(--rd-text-muted)',
+                    opacity: 0.85,
+                  }}
+                >
+                  {preset.config.orbGeometry} / {ringLabel} · {preset.config.speed.toFixed(1)}x
+                </span>
+              </button>
+              {preset.custom && (
+                <button
+                  type="button"
+                  aria-label={`Delete ${preset.name}`}
+                  title={lang === 'ko' ? '프리셋 삭제' : 'Delete preset'}
+                  onClick={() => deleteCustomPreset(preset.id)}
+                  style={{
+                    width: 26,
+                    height: 26,
+                    flexShrink: 0,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    borderRadius: 6,
+                    border: '1px solid var(--rd-border)',
+                    backgroundColor: 'var(--rd-group-header-bg)',
+                    color: 'var(--rd-text-muted)',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <Trash2 size={12} />
+                </button>
+              )}
+            </div>
           );
         })}
       </div>
-      <div style={{ ...DEMO_BTN_ROW_STYLE, marginTop: 'auto' }}>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 'auto' }}>
         <button
           type="button"
-          style={{ ...DEMO_ACTION_BTN_STYLE, width: '100%' }}
+          style={{
+            ...DEMO_ACTION_BTN_STYLE,
+            width: '100%',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 6,
+          }}
+          onClick={saveCustomPreset}
+        >
+          <Plus size={13} />
+          <span>{lang === 'ko' ? '현재 설정 저장' : 'Save Current'}</span>
+        </button>
+        <button
+          type="button"
+          style={{ ...DEMO_ACTION_BTN_STYLE, width: '100%', opacity: 0.85 }}
           onClick={() => controller.openView('shader-preview')}
         >
           {lang === 'ko' ? '코드 메모 탭 열기' : 'Focus Scratchpad'}
@@ -247,10 +467,11 @@ const SceneTreePreviewPanel: React.FC<RedDokiaViewRenderProps> = ({
 
 const ViewportKeepAlivePanel: React.FC<RedDokiaViewRenderProps> = ({
   width,
-  height
+  height,
+  layoutState
 }) => {
   const lang = useContext(LandingLangContext);
-  const { state } = useContext(DemoStudioContext);
+  const { state, activePreset, isModified } = useContext(DemoStudioContext);
   const [ticks, setTicks] = useState(1);
 
   useEffect(() => {
@@ -260,8 +481,7 @@ const ViewportKeepAlivePanel: React.FC<RedDokiaViewRenderProps> = ({
     return () => window.clearInterval(timer);
   }, []);
 
-  const orbitDuration = state.speed > 0 ? `${(10 / state.speed).toFixed(2)}s` : '0s';
-  const activeNode = STUDIO_NODES.find(n => n.id === state.selectedId);
+  const isDark = layoutState.themeId !== 'light';
 
   return (
     <div
@@ -283,7 +503,7 @@ const ViewportKeepAlivePanel: React.FC<RedDokiaViewRenderProps> = ({
         }}
       >
         <span style={DEMO_PILL_STYLE}>
-          {Math.round(width)} × {Math.round(height)} px · {ticks}s
+          RedGPU · {Math.round(width)} × {Math.round(height)} px · {ticks}s
         </span>
         <span
           style={{
@@ -292,93 +512,26 @@ const ViewportKeepAlivePanel: React.FC<RedDokiaViewRenderProps> = ({
             color: 'var(--rd-text-muted)',
           }}
         >
-          {lang === 'ko' ? '선택:' : 'Selected:'}{' '}
-          <strong style={{ color: state.accent }}>{activeNode?.label}</strong>
+          {lang === 'ko' ? '프리셋:' : 'Preset:'}{' '}
+          <strong style={{ color: state.orbColor }}>
+            {activePreset.name}
+            {isModified ? ' *' : ''}
+          </strong>
         </span>
       </div>
 
-      <div
-        className="ld-studio-stage"
-        style={{
-          flex: 1,
-          minHeight: 0,
-          borderRadius: 10,
-          border: '1px solid var(--rd-border)',
-          backgroundImage: state.showGrid
-            ? 'radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--rd-accent) 10%, transparent), transparent 68%), linear-gradient(var(--rd-border) 1px, transparent 1px), linear-gradient(90deg, var(--rd-border) 1px, transparent 1px)'
-            : 'radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--rd-accent) 10%, transparent), transparent 68%)',
-          backgroundSize: state.showGrid ? '100% 100%, 26px 26px, 26px 26px' : '100% 100%',
-          display: 'grid',
-          placeItems: 'center',
-          position: 'relative',
-          overflow: 'hidden',
-        }}
-      >
-        <svg
-          width="170"
-          height="170"
-          viewBox="0 0 170 170"
-          style={{
-            transform: `scale(${state.scale})`,
-            transition: 'transform 0.16s ease',
-            overflow: 'visible',
-          }}
-          aria-hidden="true"
-        >
-          <g
-            className="ld-studio-orbit"
-            style={{
-              animationDuration: orbitDuration,
-              animationPlayState: state.speed === 0 ? 'paused' : 'running',
-            }}
-          >
-            <ellipse
-              cx="85"
-              cy="85"
-              rx="66"
-              ry="26"
-              fill="none"
-              stroke={state.accent}
-              strokeOpacity={state.selectedId === 'rings' ? 0.95 : 0.45}
-              strokeWidth={state.selectedId === 'rings' ? 2.4 : 1.5}
-              transform="rotate(-24 85 85)"
-            />
-            <ellipse
-              cx="85"
-              cy="85"
-              rx="66"
-              ry="26"
-              fill="none"
-              stroke={state.accent}
-              strokeOpacity={state.selectedId === 'rings' ? 0.85 : 0.35}
-              strokeWidth={state.selectedId === 'rings' ? 2.2 : 1.2}
-              transform="rotate(32 85 85)"
-            />
-            <circle cx="145" cy="60" r="5" fill={state.accent} />
-          </g>
-          <circle
-            cx="85"
-            cy="85"
-            r={state.selectedId === 'orb' ? 30 : 26}
-            fill={state.accent}
-            fillOpacity="0.22"
-            stroke={state.accent}
-            strokeWidth={state.selectedId === 'orb' ? 2.5 : 1.8}
-          />
-          <circle
-            cx="77"
-            cy="77"
-            r="7"
-            fill="#FFFFFF"
-            fillOpacity={state.selectedId === 'light' ? 0.85 : 0.38}
-          />
-        </svg>
-      </div>
+      <RedGpuViewport
+        state={state}
+        isDark={isDark}
+        lang={lang}
+        width={width}
+        height={height}
+      />
 
       <div style={{ fontSize: 12, color: 'var(--rd-text-muted)', textAlign: 'center' }}>
         {lang === 'ko'
-          ? '우측 인스펙터에서 색상·크기·속도를 바꾸거나, 이 탭을 플로팅·팝아웃해도 상태가 유지됩니다.'
-          : 'Adjust color, scale, or speed in Inspector—or float/pop-out this tab without losing state.'}
+          ? '마우스로 3D 카메라를 회전하고, 인스펙터 조작·플로팅·팝아웃 시에도 WebGPU 컨텍스트가 유지됩니다.'
+          : 'Drag to orbit the live RedGPU 3D scene—WebGPU context and state stay alive across split, float, and pop-out.'}
       </div>
     </div>
   );
@@ -420,68 +573,179 @@ const ShaderPreviewPanel: React.FC<RedDokiaViewRenderProps> = () => {
   );
 };
 
+const INSPECTOR_SECTION_STYLE: React.CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 8,
+  paddingTop: 10,
+  borderTop: '1px solid var(--rd-border)',
+};
+
+const INSPECTOR_SECTION_TITLE_STYLE: React.CSSProperties = {
+  fontSize: 10.5,
+  fontWeight: 700,
+  letterSpacing: '0.06em',
+  textTransform: 'uppercase',
+  fontFamily: 'var(--rd-font-mono)',
+  color: 'var(--rd-text-muted)',
+};
+
 const InspectorPreviewPanel: React.FC<RedDokiaViewRenderProps> = () => {
   const lang = useContext(LandingLangContext);
-  const { state, patch, reset } = useContext(DemoStudioContext);
-  const activeNode = STUDIO_NODES.find(n => n.id === state.selectedId);
+  const { state, activePreset, isModified, patch, resetPreset } =
+    useContext(DemoStudioContext);
+
+  const renderGeoChip = (
+    label: string,
+    selected: boolean,
+    accent: string,
+    onClick: () => void
+  ) => (
+    <button
+      key={label}
+      type="button"
+      onClick={onClick}
+      style={{
+        padding: '3px 8px',
+        borderRadius: 6,
+        fontSize: 11,
+        fontWeight: selected ? 700 : 500,
+        fontFamily: 'var(--rd-font-mono)',
+        border: selected
+          ? `1px solid ${accent}`
+          : '1px solid var(--rd-border)',
+        backgroundColor: selected
+          ? 'color-mix(in srgb, var(--rd-accent) 18%, transparent)'
+          : 'var(--rd-group-header-bg)',
+        color: 'var(--rd-text-main)',
+        cursor: 'pointer',
+      }}
+    >
+      {label}
+    </button>
+  );
+
+  const renderSwatches = (
+    swatches: string[],
+    current: string,
+    onPick: (color: string) => void
+  ) => (
+    <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap' }}>
+      {swatches.map(color => (
+        <button
+          key={color}
+          type="button"
+          aria-label={`Color ${color}`}
+          onClick={() => onPick(color)}
+          style={{
+            width: 20,
+            height: 20,
+            borderRadius: '50%',
+            backgroundColor: color,
+            border:
+              current === color
+                ? '2px solid #FFFFFF'
+                : '1px solid var(--rd-border)',
+            boxShadow: current === color ? `0 0 0 2px ${color}` : 'none',
+            cursor: 'pointer',
+          }}
+        />
+      ))}
+    </div>
+  );
 
   return (
-    <div style={DEMO_TOOL_ROOT_STYLE}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+    <div style={{ ...DEMO_TOOL_ROOT_STYLE, gap: 10 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
         <span style={DEMO_PILL_STYLE}>INSPECTOR</span>
-        <span style={{ fontSize: 11.5, fontFamily: 'var(--rd-font-mono)', color: state.accent, fontWeight: 700 }}>
-          {activeNode?.label}
+        <span
+          style={{
+            fontSize: 11.5,
+            fontFamily: 'var(--rd-font-mono)',
+            color: state.orbColor,
+            fontWeight: 700,
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {activePreset.name}
+          {isModified ? ' *' : ''}
         </span>
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <span style={{ fontSize: 11.5, color: 'var(--rd-text-muted)', fontWeight: 600 }}>
-            {lang === 'ko' ? '강조 색상' : 'Accent Color'}
-          </span>
-          <div style={{ display: 'flex', gap: 8 }}>
-            {STUDIO_SWATCHES.map(color => (
-              <button
-                key={color}
-                type="button"
-                aria-label={`Color ${color}`}
-                onClick={() => patch({ accent: color })}
-                style={{
-                  width: 24,
-                  height: 24,
-                  borderRadius: '50%',
-                  backgroundColor: color,
-                  border:
-                    state.accent === color
-                      ? '2px solid #FFFFFF'
-                      : '2px solid transparent',
-                  boxShadow:
-                    state.accent === color ? `0 0 0 2px ${color}` : 'none',
-                  cursor: 'pointer',
-                }}
-              />
-            ))}
-          </div>
+      {/* Core Section */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <span style={INSPECTOR_SECTION_TITLE_STYLE}>
+          {lang === 'ko' ? '코어 메시' : 'Core Mesh'}
+        </span>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
+          {ORB_GEOMETRY_OPTIONS.map(opt =>
+            renderGeoChip(opt.label, state.orbGeometry === opt.id, state.orbColor, () =>
+              patch({ orbGeometry: opt.id })
+            )
+          )}
         </div>
-
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, color: 'var(--rd-text-muted)' }}>
+        {renderSwatches(CORE_SWATCHES, state.orbColor, color =>
+          patch({ orbColor: color })
+        )}
+        <label style={{ display: 'flex', flexDirection: 'column', gap: 3, fontSize: 11.5, color: 'var(--rd-text-muted)' }}>
           <span style={{ display: 'flex', justifyContent: 'space-between' }}>
             <span>{lang === 'ko' ? '스케일' : 'Scale'}</span>
             <strong style={{ color: 'var(--rd-text-main)', fontFamily: 'var(--rd-font-mono)' }}>
-              {Math.round(state.scale * 100)}%
+              {Math.round(state.orbScale * 100)}%
             </strong>
           </span>
           <input
             type="range"
             min={0.6}
-            max={1.35}
+            max={1.4}
             step={0.05}
-            value={state.scale}
-            onChange={e => patch({ scale: Number(e.target.value) })}
+            value={state.orbScale}
+            onChange={e => patch({ orbScale: Number(e.target.value) })}
           />
         </label>
+      </div>
 
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, color: 'var(--rd-text-muted)' }}>
+      {/* Ring Section */}
+      <div style={INSPECTOR_SECTION_STYLE}>
+        <span style={INSPECTOR_SECTION_TITLE_STYLE}>
+          {lang === 'ko' ? '오빗 링' : 'Orbit Ring'}
+        </span>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
+          {RING_GEOMETRY_OPTIONS.map(opt =>
+            renderGeoChip(opt.label, state.ringGeometry === opt.id, state.ringColor, () =>
+              patch({ ringGeometry: opt.id })
+            )
+          )}
+        </div>
+        {renderSwatches(RING_SWATCHES, state.ringColor, color =>
+          patch({ ringColor: color })
+        )}
+        <label style={{ display: 'flex', flexDirection: 'column', gap: 3, fontSize: 11.5, color: 'var(--rd-text-muted)' }}>
+          <span style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <span>{lang === 'ko' ? '링 스케일' : 'Ring Scale'}</span>
+            <strong style={{ color: 'var(--rd-text-main)', fontFamily: 'var(--rd-font-mono)' }}>
+              {Math.round(state.ringScale * 100)}%
+            </strong>
+          </span>
+          <input
+            type="range"
+            min={0.65}
+            max={1.35}
+            step={0.05}
+            value={state.ringScale}
+            onChange={e => patch({ ringScale: Number(e.target.value) })}
+          />
+        </label>
+      </div>
+
+      {/* Motion & Stage Section */}
+      <div style={INSPECTOR_SECTION_STYLE}>
+        <span style={INSPECTOR_SECTION_TITLE_STYLE}>
+          {lang === 'ko' ? '스테이지 & 라이트' : 'Stage & Light'}
+        </span>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: 3, fontSize: 11.5, color: 'var(--rd-text-muted)' }}>
           <span style={{ display: 'flex', justifyContent: 'space-between' }}>
             <span>{lang === 'ko' ? '회전 속도' : 'Orbit Speed'}</span>
             <strong style={{ color: 'var(--rd-text-main)', fontFamily: 'var(--rd-font-mono)' }}>
@@ -497,33 +761,70 @@ const InspectorPreviewPanel: React.FC<RedDokiaViewRenderProps> = () => {
             onChange={e => patch({ speed: Number(e.target.value) })}
           />
         </label>
-
-        <label
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-            fontSize: 12.5,
-            color: 'var(--rd-text-main)',
-            cursor: 'pointer',
-          }}
-        >
+        <label style={{ display: 'flex', flexDirection: 'column', gap: 3, fontSize: 11.5, color: 'var(--rd-text-muted)' }}>
+          <span style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <span>{lang === 'ko' ? '조명 강도' : 'Light Intensity'}</span>
+            <strong style={{ color: 'var(--rd-text-main)', fontFamily: 'var(--rd-font-mono)' }}>
+              {state.lightIntensity.toFixed(1)}
+            </strong>
+          </span>
           <input
-            type="checkbox"
-            checked={state.showGrid}
-            onChange={e => patch({ showGrid: e.target.checked })}
+            type="range"
+            min={0.4}
+            max={3.2}
+            step={0.1}
+            value={state.lightIntensity}
+            onChange={e => patch({ lightIntensity: Number(e.target.value) })}
           />
-          <span>{lang === 'ko' ? '배경 그리드 표시' : 'Show Stage Grid'}</span>
         </label>
+        {renderSwatches(LIGHT_SWATCHES, state.lightColor, color =>
+          patch({ lightColor: color })
+        )}
+        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', paddingTop: 2 }}>
+          <label
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              fontSize: 12,
+              color: 'var(--rd-text-main)',
+              cursor: 'pointer',
+            }}
+          >
+            <input
+              type="checkbox"
+              checked={state.showGrid}
+              onChange={e => patch({ showGrid: e.target.checked })}
+            />
+            <span>{lang === 'ko' ? '그리드' : 'Grid'}</span>
+          </label>
+          <label
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              fontSize: 12,
+              color: 'var(--rd-text-main)',
+              cursor: 'pointer',
+            }}
+          >
+            <input
+              type="checkbox"
+              checked={state.showAxis}
+              onChange={e => patch({ showAxis: e.target.checked })}
+            />
+            <span>{lang === 'ko' ? '월드 축' : 'Axis'}</span>
+          </label>
+        </div>
       </div>
 
-      <div style={{ ...DEMO_BTN_ROW_STYLE, marginTop: 'auto' }}>
+      <div style={{ ...DEMO_BTN_ROW_STYLE, marginTop: 'auto', paddingTop: 4 }}>
         <button
           type="button"
           style={{ ...DEMO_ACTION_BTN_STYLE, width: '100%' }}
-          onClick={reset}
+          onClick={resetPreset}
         >
-          {lang === 'ko' ? '속성 초기화' : 'Reset Properties'}
+          {lang === 'ko' ? '프리셋 초기화' : 'Reset Preset'}
         </button>
       </div>
     </div>
@@ -602,9 +903,8 @@ const DemoTopBarRight: React.FC<RedDokiaSlotRenderProps> = ({
 
 const DemoStatusBarLeft: React.FC<RedDokiaSlotRenderProps> = () => {
   const lang = useContext(LandingLangContext);
-  const { state } = useContext(DemoStudioContext);
-  const activeNode =
-    STUDIO_NODES.find(node => node.id === state.selectedId) ?? STUDIO_NODES[0];
+  const { state, activePreset, isModified } = useContext(DemoStudioContext);
+  const ringLabel = state.ringGeometry === 'cylinder' ? 'disc' : state.ringGeometry;
 
   return (
     <div
@@ -626,11 +926,14 @@ const DemoStatusBarLeft: React.FC<RedDokiaSlotRenderProps> = () => {
             boxShadow: '0 0 6px rgba(52, 211, 153, 0.7)',
           }}
         />
-        <span>{activeNode.label}</span>
+        <span>
+          {activePreset.name}
+          {isModified ? ' *' : ''}
+        </span>
       </span>
       <span style={{ opacity: 0.45 }}>|</span>
       <span style={{ fontFamily: 'var(--rd-font-mono)', fontSize: 11 }}>
-        {Math.round(state.scale * 100)}% · {state.speed.toFixed(1)}x
+        {state.orbGeometry} / {ringLabel} · {state.speed.toFixed(1)}x
       </span>
       <span style={{ opacity: 0.45 }}>|</span>
       <span>
@@ -677,7 +980,7 @@ const LANDING_DEMO_TOP_BAR_MENUS: RedDokiaTopBarMenu[] = [
         action: ctrl => ctrl.popoutView('viewport-main'),
       },
       {
-        label: 'Toggle Scene Tree',
+        label: 'Toggle Presets',
         dividerBefore: true,
         action: ctrl => ctrl.toggleEdgeSlot('left-top'),
       },
@@ -705,7 +1008,7 @@ const LANDING_DEMO_LAYOUT: RedDokiaLayoutSchema = {
     id: 'ld-left',
     size: 230,
     minWidth: 180,
-    children: ['scene-tree']
+    children: ['scene-presets']
   },
   contents: {
     id: 'ld-center',
@@ -714,8 +1017,8 @@ const LANDING_DEMO_LAYOUT: RedDokiaLayoutSchema = {
   },
   rightTopEdgeBar: {
     id: 'ld-right',
-    size: 250,
-    minWidth: 190,
+    size: 255,
+    minWidth: 195,
     children: ['inspector-prop']
   },
   statusBar: {
@@ -726,10 +1029,10 @@ const LANDING_DEMO_LAYOUT: RedDokiaLayoutSchema = {
 
 const LANDING_DEMO_VIEWS: RedDokiaViewSchema[] = [
   {
-    id: 'scene-tree',
-    title: 'Scene Tree',
+    id: 'scene-presets',
+    title: 'Presets',
     icon: 'Layers',
-    component: SceneTreePreviewPanel
+    component: PresetsManagerPanel
   },
   {
     id: 'viewport-main',
@@ -758,7 +1061,10 @@ export function LandingApp() {
   const [activeFw, setActiveFw] = useState<TargetFramework>('react');
   const [activeCodeTab, setActiveCodeTab] =
     useState<QuickStartTabId>('index');
+  const [studioPresets, setStudioPresets] = useState<DemoPreset[]>(DEFAULT_STUDIO_PRESETS);
+  const [activePresetId, setActivePresetId] = useState<string>(DEFAULT_STUDIO_PRESETS[0].id);
   const [studioState, setStudioState] = useState<DemoStudioState>(DEFAULT_STUDIO_STATE);
+  const customPresetCounterRef = useRef(1);
   const [previewTall, setPreviewTall] = useState(false);
   const [reparentMode, setReparentMode] = useState<ReparentStageMode>('docked');
   const [reparentAuto, setReparentAuto] = useState(true);
@@ -826,9 +1132,71 @@ export function LandingApp() {
   };
 
   const installCommand = 'npm install reddokia';
+  const activePreset =
+    studioPresets.find(p => p.id === activePresetId) ?? studioPresets[0];
+  const isModified = isPresetModified(studioState, activePreset.config);
+
   const patchStudio = (next: Partial<DemoStudioState>) =>
     setStudioState(prev => ({ ...prev, ...next }));
-  const resetStudio = () => setStudioState(DEFAULT_STUDIO_STATE);
+
+  const selectPreset = (id: string) => {
+    const target = studioPresets.find(p => p.id === id);
+    if (!target) return;
+    setActivePresetId(target.id);
+    setStudioState(prev => ({
+      ...target.config,
+      note: prev.note,
+    }));
+  };
+
+  const saveCustomPreset = () => {
+    const num = customPresetCounterRef.current++;
+    const id = `custom-${num}`;
+    const config: RedGpuViewportState = {
+      orbGeometry: studioState.orbGeometry,
+      orbColor: studioState.orbColor,
+      orbScale: studioState.orbScale,
+      ringGeometry: studioState.ringGeometry,
+      ringColor: studioState.ringColor,
+      ringScale: studioState.ringScale,
+      speed: studioState.speed,
+      showGrid: studioState.showGrid,
+      showAxis: studioState.showAxis,
+      lightColor: studioState.lightColor,
+      lightIntensity: studioState.lightIntensity,
+    };
+    const nextPreset: DemoPreset = {
+      id,
+      name: `Custom #${num}`,
+      custom: true,
+      config,
+    };
+    setStudioPresets(prev => [...prev, nextPreset]);
+    setActivePresetId(id);
+  };
+
+  const deleteCustomPreset = (id: string) => {
+    setStudioPresets(prev => {
+      const next = prev.filter(p => p.id !== id);
+      if (next.length === 0) return prev;
+      if (activePresetId === id) {
+        const fallback = next[0];
+        setActivePresetId(fallback.id);
+        setStudioState(curr => ({
+          ...fallback.config,
+          note: curr.note,
+        }));
+      }
+      return next;
+    });
+  };
+
+  const resetPreset = () => {
+    setStudioState(prev => ({
+      ...activePreset.config,
+      note: prev.note,
+    }));
+  };
 
   const sharedSchemaCode = QUICKSTART_FILES[activeFw]['layoutSchema.ts'];
   const activeSnippetCode = QUICKSTART_FILES[activeFw][activeCodeTab];
@@ -1005,8 +1373,15 @@ export function LandingApp() {
                     <DemoStudioContext.Provider
                       value={{
                         state: studioState,
+                        presets: studioPresets,
+                        activePresetId,
+                        activePreset,
+                        isModified,
+                        selectPreset,
+                        saveCustomPreset,
+                        deleteCustomPreset,
                         patch: patchStudio,
-                        reset: resetStudio,
+                        resetPreset,
                         toggleTheme: toggleDemoTheme,
                       }}
                     >

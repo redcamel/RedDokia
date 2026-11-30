@@ -721,18 +721,6 @@ kbd {
   background-color: rgba(255, 255, 255, 0.05);
 }
 
-@keyframes ld-orbit-spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-.ld-studio-orbit {
-  transform-origin: 85px 85px;
-  animation-name: ld-orbit-spin;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-}
-
 .ld-trust-strip {
   margin-top: 26px;
   display: flex;
