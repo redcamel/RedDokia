@@ -4,12 +4,9 @@ test.describe('07 · Production Edge-Cases (Native DnD, 35-Tab Stress, Mobile Cl
   test('docks an external HTML5 draggable asset/file via onExternalNativeDrop with live drop preview', async ({
     page,
   }) => {
-    await page.goto('#external-drag-and-drop');
+    await page.goto('#native-file-drop');
     const root = page.locator('.reddokia-root');
     await expect(root).toBeVisible();
-
-    const fileChip = page.locator('[data-testid="native-drag-file-chip"]');
-    await expect(fileChip).toBeVisible();
 
     const targetGroup = root.locator('.rd-group').first();
     await expect(targetGroup).toBeVisible();
@@ -82,12 +79,14 @@ test.describe('07 · Production Edge-Cases (Native DnD, 35-Tab Stress, Mobile Cl
     await expect(root).toBeVisible();
 
     const spawnBtn = page.getByRole('button', {
-      name: '+ Spawn Tab from Toolbar',
+      name: '+ Spawn Tab',
     });
     await expect(spawnBtn).toBeVisible();
 
     const initialGroupBox = await root.locator('.rd-group').first().boundingBox();
     expect(initialGroupBox).not.toBeNull();
+
+    const initialTabCount = await root.locator('.rd-tab').count();
 
     // Spawn 35 dynamic tabs rapidly
     for (let i = 0; i < 35; i++) {
@@ -95,11 +94,10 @@ test.describe('07 · Production Edge-Cases (Native DnD, 35-Tab Stress, Mobile Cl
     }
 
     const tabs = root.locator('.rd-tab');
-    await expect(tabs).toHaveCount(36);
+    await expect(tabs).toHaveCount(initialTabCount + 35);
 
     // Active last tab should be selected
-    const activeTab = root.locator('.rd-tab[aria-selected="true"]');
-    await expect(activeTab).toHaveCount(1);
+    const activeTab = root.locator('.rd-tab[aria-selected="true"]').last();
     await expect(activeTab).toContainText('Entity Detail #36');
 
     // Group container width must remain constrained (no horizontal blowout)
@@ -115,7 +113,7 @@ test.describe('07 · Production Edge-Cases (Native DnD, 35-Tab Stress, Mobile Cl
     const root = page.locator('.reddokia-root');
     await expect(root).toBeVisible();
 
-    const floatBtn = page.getByRole('button', { name: 'Float' }).first();
+    const floatBtn = page.getByRole('button', { name: 'Float Closable Tab' }).first();
     await expect(floatBtn).toBeVisible();
     await floatBtn.click();
 

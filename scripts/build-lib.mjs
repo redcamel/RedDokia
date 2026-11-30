@@ -36,6 +36,7 @@ async function buildAllEntries() {
   // 2. React 18/19 entry (`reddokia/react` — External 'react' & 'react-dom', Pure ESM)
   await build({
     configFile: false,
+    publicDir: false,
     root: rootDir,
     plugins: [react()],
     build: {
@@ -62,6 +63,7 @@ async function buildAllEntries() {
   // 3. Vue 3 entry (`reddokia/vue` — External 'vue' peer dependency, Pure ESM)
   await build({
     configFile: false,
+    publicDir: false,
     root: rootDir,
     build: {
       outDir: 'dist',
@@ -82,6 +84,7 @@ async function buildAllEntries() {
   // 4. Svelte 5 entry (`reddokia/svelte` — External 'svelte' peer dependency, Pure ESM)
   await build({
     configFile: false,
+    publicDir: false,
     root: rootDir,
     build: {
       outDir: 'dist',

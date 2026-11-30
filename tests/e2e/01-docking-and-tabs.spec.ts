@@ -82,7 +82,7 @@ test.describe('01 · Core Docking, Tab Activation & Drag-to-Dock', () => {
     await page.mouse.up();
 
     await expect(
-      root.locator('.rd-tab', { hasText: /Dragged Widget #/i })
+      root.locator('.rd-tab', { hasText: /Chart Widget #/i })
     ).toBeVisible();
   });
 });

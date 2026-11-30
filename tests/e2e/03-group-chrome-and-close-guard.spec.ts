@@ -28,7 +28,7 @@ test.describe('03 · Group Header Custom Actions, Tab Context Menu & Async Close
     await expect(root).toBeVisible();
     await root.locator('.rd-tab').first().click({ button: 'right' });
     const customItem = page.locator('.rd-context-menu', {
-      hasText: 'Toggle [VERIFIED] Tag',
+      hasText: 'Add [VERIFIED] Tag',
     });
     await expect(customItem).toBeVisible();
   });
