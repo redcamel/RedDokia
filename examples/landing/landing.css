@@ -1412,10 +1412,6 @@ kbd {
   background-color: rgba(255, 255, 255, 0.025);
 }
 
-.ld-index-row-featured {
-  padding: 20px 6px;
-}
-
 .ld-index-num {
   font-family: var(--ld-font-mono);
   font-size: 12px;
