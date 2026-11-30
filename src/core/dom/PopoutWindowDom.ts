@@ -70,6 +70,12 @@ interface PopoutWindowDomEntry {
   resizeRafId: number;
   onResize: () => void;
   onClosed: () => void;
+  onForwardMouseUp: (e: MouseEvent) => void;
+  onForwardPointerUp: (e: PointerEvent) => void;
+  onForwardTouchEnd: () => void;
+  onForwardKeyDown: (e: KeyboardEvent) => void;
+  onForwardKeyUp: (e: KeyboardEvent) => void;
+  onForwardBlur: () => void;
 }
 
 /**
@@ -279,6 +285,10 @@ export class PopoutWindowDom {
           const vid = currentEntry.mountedViewId;
           if (!vid) return;
           const { clientWidth, clientHeight } = currentEntry.bodyEl;
+          if (clientWidth > 0 && clientHeight > 0) {
+            p.width = clientWidth;
+            p.height = clientHeight;
+          }
           this.#store.options.onViewResize?.({
             [vid]: {
               viewId: vid,
@@ -291,6 +301,67 @@ export class PopoutWindowDom {
             },
           });
         });
+      };
+
+      // Forward pointer/mouse release and keyboard events from child OS window to host window
+      // so 3D camera controllers (e.g. RedGPU OrbitController / FreeController, Three.js OrbitControls)
+      // bound to host window listeners continue working seamlessly after adoptNode pop-out.
+      const onForwardMouseUp = (e: MouseEvent) => {
+        if (typeof window === 'undefined') return;
+        window.dispatchEvent(
+          new MouseEvent('mouseup', {
+            clientX: e.clientX,
+            clientY: e.clientY,
+            button: e.button,
+            buttons: e.buttons,
+          })
+        );
+      };
+      const onForwardPointerUp = (e: PointerEvent) => {
+        if (typeof window === 'undefined' || typeof PointerEvent === 'undefined') return;
+        window.dispatchEvent(
+          new PointerEvent('pointerup', {
+            clientX: e.clientX,
+            clientY: e.clientY,
+            button: e.button,
+            buttons: e.buttons,
+            pointerId: e.pointerId,
+          })
+        );
+      };
+      const onForwardTouchEnd = () => {
+        if (typeof window === 'undefined') return;
+        window.dispatchEvent(new Event('touchend'));
+      };
+      const onForwardKeyDown = (e: KeyboardEvent) => {
+        if (typeof window === 'undefined') return;
+        window.dispatchEvent(
+          new KeyboardEvent('keydown', {
+            key: e.key,
+            code: e.code,
+            ctrlKey: e.ctrlKey,
+            shiftKey: e.shiftKey,
+            altKey: e.altKey,
+            metaKey: e.metaKey,
+          })
+        );
+      };
+      const onForwardKeyUp = (e: KeyboardEvent) => {
+        if (typeof window === 'undefined') return;
+        window.dispatchEvent(
+          new KeyboardEvent('keyup', {
+            key: e.key,
+            code: e.code,
+            ctrlKey: e.ctrlKey,
+            shiftKey: e.shiftKey,
+            altKey: e.altKey,
+            metaKey: e.metaKey,
+          })
+        );
+      };
+      const onForwardBlur = () => {
+        if (typeof window === 'undefined') return;
+        window.dispatchEvent(new Event('blur'));
       };
 
       entry = {
@@ -306,6 +377,12 @@ export class PopoutWindowDom {
         resizeRafId: 0,
         onResize,
         onClosed,
+        onForwardMouseUp,
+        onForwardPointerUp,
+        onForwardTouchEnd,
+        onForwardKeyDown,
+        onForwardKeyUp,
+        onForwardBlur,
       };
       this.#entries.set(popId, entry);
 
@@ -313,6 +390,12 @@ export class PopoutWindowDom {
       childWin.addEventListener('beforeunload', onClosed);
       childWin.addEventListener('pagehide', onClosed);
       childWin.addEventListener('resize', onResize);
+      childWin.addEventListener('mouseup', onForwardMouseUp);
+      childWin.addEventListener('pointerup', onForwardPointerUp);
+      childWin.addEventListener('touchend', onForwardTouchEnd);
+      childWin.addEventListener('keydown', onForwardKeyDown);
+      childWin.addEventListener('keyup', onForwardKeyUp);
+      childWin.addEventListener('blur', onForwardBlur);
     }
 
     const { childWin, rootEl, tabListEl, actionsEl, bodyEl, mountedViewId } =
@@ -418,8 +501,12 @@ export class PopoutWindowDom {
     }
     const activeHostEl = this.#getOrCreateViewHost(activeViewId);
     activeHostEl.style.display = 'flex';
+    const isNewMount = mountedViewId !== activeViewId;
     safeMoveElement(bodyEl, activeHostEl);
     entry.mountedViewId = activeViewId;
+    if (isNewMount) {
+      entry.onResize();
+    }
   }
 
   #syncPopoutFavicon(entry: PopoutWindowDomEntry): void {
@@ -473,7 +560,20 @@ export class PopoutWindowDom {
   }
 
   #closePopoutEntry(entry: PopoutWindowDomEntry): void {
-    const { observer, mountedViewId, childWin, resizeRafId, onResize, onClosed } = entry;
+    const {
+      observer,
+      mountedViewId,
+      childWin,
+      resizeRafId,
+      onResize,
+      onClosed,
+      onForwardMouseUp,
+      onForwardPointerUp,
+      onForwardTouchEnd,
+      onForwardKeyDown,
+      onForwardKeyUp,
+      onForwardBlur,
+    } = entry;
     observer?.disconnect();
     if (resizeRafId) {
       cancelAnimationFrame(resizeRafId);
@@ -483,6 +583,12 @@ export class PopoutWindowDom {
       childWin.removeEventListener('beforeunload', onClosed);
       childWin.removeEventListener('pagehide', onClosed);
       childWin.removeEventListener('resize', onResize);
+      childWin.removeEventListener('mouseup', onForwardMouseUp);
+      childWin.removeEventListener('pointerup', onForwardPointerUp);
+      childWin.removeEventListener('touchend', onForwardTouchEnd);
+      childWin.removeEventListener('keydown', onForwardKeyDown);
+      childWin.removeEventListener('keyup', onForwardKeyUp);
+      childWin.removeEventListener('blur', onForwardBlur);
     } catch {
       // Ignore cross-window listener removal errors
     }

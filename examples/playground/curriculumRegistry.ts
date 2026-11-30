@@ -11,7 +11,7 @@ const rawModules = import.meta.glob<string>(
   [
     '../tutorial/**/layoutSchema.ts',
     '../tutorial/**/{react,vue,svelte,vanilla}/*',
-    '../showcase/*/*.ts',
+    '../showcase/*/*.{ts,css}',
     '../showcase/**/{react,vue,svelte,vanilla}/*',
   ],
   { query: '?raw', import: 'default' }
@@ -920,6 +920,43 @@ const RAW_SHOWCASE_STEPS: CurriculumStepDefinition[] = [
       '마크다운',
       '노트',
       '프리뷰',
+    ],
+  },
+  {
+    id: 'redgpu-webgpu-studio',
+    category: 'showcase',
+    folderPath: 'examples/showcase/redgpu-webgpu-studio',
+    trackId: 'showcase',
+    stepBadge: 'SHOWCASE 03',
+    shortTitle: 'Simple 3D Studio - RedGPU',
+    supportedFrameworks: ['react'],
+    title: {
+      ko: 'Simple 3D Studio - RedGPU (플로팅 · OS 팝아웃 Zero-Unmount)',
+      en: 'Simple 3D Studio - RedGPU (Floating · OS Pop-out Zero-Unmount)',
+    },
+    summary: {
+      ko: '실제 RedGPU WebGPU 3D 렌더링 엔진(View3D · OrbitController · PhongMaterial · DirectionalLight)을 도킹 워크벤치에 탑재하고, 인앱 플로팅(floatView)과 네이티브 OS 팝아웃(popoutView) 전환 시에도 WebGPU 컨텍스트가 단 1회의 언마운트 없이(0 Unmounts) 유지됨을 검증합니다.',
+      en: 'Integrates the real RedGPU WebGPU 3D rendering engine (View3D · OrbitController · PhongMaterial · DirectionalLight) and proves 100% Zero-Unmount WebGPU context survival across In-App Floating (floatView) and Native OS Pop-out (popoutView) windows.',
+    },
+    apiTags: [
+      'RedGPU WebGPU 3D',
+      'floatView() 0 Unmounts',
+      'popoutView() OS Window',
+      'OrbitController Bridge',
+    ],
+    keywords: [
+      'showcase',
+      'redgpu',
+      'webgpu',
+      '3d',
+      'viewport',
+      'popout',
+      'floating',
+      'zero-unmount',
+      '쇼케이스',
+      '웹지피유',
+      '팝아웃',
+      '플로팅',
     ],
   },
 ];
