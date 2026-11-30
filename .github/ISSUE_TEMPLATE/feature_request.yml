@@ -1,0 +1,34 @@
+name: Feature Request
+description: Suggest a new feature, API improvement, or adapter enhancement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Core Layout / Docking Engine
+        - 6-Slot EdgeBar / TopBar / StatusBar
+        - Floating / OS Pop-out Windows
+        - Framework Adapter (React / Vue / Svelte)
+        - Theming / CSS / i18n
+        - Documentation / Tutorials
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Use Case
+      description: Describe the use case or problem you are trying to solve.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution / API
+      description: Share your suggested behavior or API design if you have one in mind.
+    validations:
+      required: false
