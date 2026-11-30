@@ -1,6 +1,8 @@
 # <img alt="" src="./public/favicon.svg" height="36" align="top">&nbsp;<picture><source media="(prefers-color-scheme: dark)" srcset="./public/logo-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./public/logo-light.svg"><img alt="RedDokia" src="./public/logo-dark.svg" height="36" align="top"></picture>
 
 [![npm version](https://img.shields.io/npm/v/reddokia?color=F97316&label=npm)](https://www.npmjs.com/package/reddokia)
+[![CI](https://github.com/redcamel/RedDokia/actions/workflows/ci.yml/badge.svg)](https://github.com/redcamel/RedDokia/actions/workflows/ci.yml)
+[![zero dependencies](https://img.shields.io/badge/dependencies-0-3574F0)](./package.json)
 [![license](https://img.shields.io/badge/license-MIT-10B981)](./LICENSE)
 
 **The Docking Engine for Modern Web Apps.**
@@ -14,6 +16,8 @@ Split, float, or pop out any panel to an external monitor without ever losing ca
 - **Documentation & API (EN)**: https://redcamel.github.io/RedDokia/docs/en/
 - **Documentation & API (KO)**: https://redcamel.github.io/RedDokia/docs/ko/
 
+[![RedDokia Studio Live Workbench — Click to try the live RedGPU 3D demo](https://github.com/user-attachments/assets/62026321-2b9e-4632-9427-5e1089788e0a)](https://redcamel.github.io/RedDokia/)
+
 ---
 
 ## Why RedDokia?
@@ -23,6 +27,8 @@ Split, float, or pop out any panel to an external monitor without ever losing ca
 - **6-Slot EdgeBar & IDE Workbench Shell**: Configure 6 collapsible sidebar slots (`leftTopEdgeBar` to `bottomRightEdgeBar`) around your main `contents` area, complete with built-in **TopBar** menus, **StatusBar**, group header actions, and tab context menus.
 - **Zero-Config OS Pop-Outs**: Detach any panel into a native OS browser window with no extra HTML file needed—styles, themes, and favicons sync automatically, and closing the window safely re-docks the panel.
 - **Persistence, Live Resize & Themes Built In**: Zero runtime dependencies (`~50 kB` gzip) with automatic scoped `.rd-*` style injection (plus Strict CSP support), `localStorage` auto-save (`storageKey`), JSON layout backup/restore, live panel resize detection (`onViewResize`), custom dark/light themes, and localization (`en` / `ko` / `ja`).
+
+![Zero-Unmount Reparenting & 6-Slot EdgeBar Architecture](https://github.com/user-attachments/assets/2c4746c7-500e-4636-956a-38fbb9f2434e)
 
 ---
 
