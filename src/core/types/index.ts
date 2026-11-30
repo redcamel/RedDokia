@@ -698,6 +698,9 @@ export interface RedDokiaTopBarMenuItem {
   /**
    * Callback executed with the workbench `controller` when the user clicks this menu item.
    * @ko 메뉴 항목 클릭 시 `controller` 인스턴스를 인자로 받아 실행되는 콜백 함수.
+   *
+   * @param controller - Active workbench controller instance
+   * @ko @param controller - 활성 워크벤치 컨트롤러 인스턴스
    */
   action?: (controller: RedDokiaController) => void;
 }
@@ -1403,6 +1406,13 @@ export interface RedDokiaViewSchema<TParams = Record<string, any>> {
    * Optional per-view close guard executed before closing this tab.
    * When defined, takes precedence over the global `onBeforeCloseView` callback; return `false` or a `Promise<false>` to abort closing.
    * @ko 이 탭을 닫기 직전에 실행되는 뷰 개별 닫기 가드입니다. 정의된 경우 글로벌 `onBeforeCloseView`보다 우선 실행되며, `false` 또는 `Promise<false>`를 반환하면 닫기가 취소됩니다.
+   *
+   * @param viewId - View ID being closed
+   * @ko @param viewId - 닫기를 요청받은 대상 뷰 ID
+   * @param viewSchema - Current resolved view schema
+   * @ko @param viewSchema - 대상 뷰의 현재 `RedDokiaViewSchema` 명세
+   * @returns `true` to allow closing, or `false` (or `Promise<false>`) to cancel
+   * @ko @returns 닫기를 허용하면 `true`, 취소하려면 `false` (또는 `Promise<false>`)
    */
   onBeforeClose?: (
     viewId: string,
@@ -2094,6 +2104,11 @@ export interface RedDokiaController {
   /**
    * Opens an existing registered view or spawns a dynamic view in the target group (activates it if already open).
    * @ko 등록된 뷰를 열거나 대상 그룹에 동적 뷰를 생성하여 활성화합니다 (이미 열려 있는 경우 해당 탭으로 포커스 이동).
+   *
+   * @param viewId - View ID to open or spawn
+   * @ko @param viewId - 열거나 동적 생성할 뷰 ID
+   * @param targetGroupOrOptions - Optional target group ID / zone alias or `RedDokiaOpenViewOptions` object
+   * @ko @param targetGroupOrOptions - 선택적 대상 그룹 ID(또는 Zone 별칭) 또는 `RedDokiaOpenViewOptions` 설정 객체
    */
   openView: (
     viewId: string,
@@ -2103,12 +2118,22 @@ export interface RedDokiaController {
   /**
    * Patches mutable runtime metadata (`title`, `badge`, `dirty`, `params`, constraints, etc.) of a view.
    * @ko 특정 뷰의 런타임 메타데이터(`title`, `badge`, `dirty`, `params`, 크기 제약 등)를 부분 갱신합니다.
+   *
+   * @param viewId - Target view ID to update
+   * @ko @param viewId - 메타데이터를 갱신할 대상 뷰 ID
+   * @param patch - Partial metadata fields to merge
+   * @ko @param patch - 병합할 부분 메타데이터 패치 객체
    */
   updateView: (viewId: string, patch: RedDokiaViewMetadataPatch) => void;
 
   /**
    * Dynamically registers a new `RedDokiaViewSchema` at runtime and optionally opens it immediately.
    * @ko 런타임에 새로운 `RedDokiaViewSchema`를 동적 등록하고 선택적으로 즉시 탭으로 엽니다.
+   *
+   * @param schema - View schema definition to register
+   * @ko @param schema - 등록할 `RedDokiaViewSchema` 뷰 명세 객체
+   * @param options - Optional `{ open, targetGroupId }` flags to open the view immediately upon registration
+   * @ko @param options - 등록 즉시 탭으로 열지 여부(`open`) 및 대상 그룹 ID(`targetGroupId`) 옵션
    */
   registerView: <TParams = Record<string, any>>(
     schema: RedDokiaViewSchema<TParams>,
@@ -2118,42 +2143,71 @@ export interface RedDokiaController {
   /**
    * Toggles the pinned state of a tab within its host group.
    * @ko 호스트 그룹 내에서 지정한 탭의 고정(Pin) 상태를 토글합니다.
+   *
+   * @param viewId - Target view ID to pin or unpin
+   * @ko @param viewId - 고정 상태를 토글할 대상 뷰 ID
    */
   togglePinView: (viewId: string) => void;
 
   /**
    * Closes a view tab (respecting `onBeforeCloseView` guards if configured).
    * @ko 지정한 뷰 탭을 닫습니다 (`onBeforeCloseView` 가드가 설정된 경우 승인 여부를 따름).
+   *
+   * @param viewId - Target view ID to close
+   * @ko @param viewId - 닫을 대상 뷰 ID
    */
   closeView: (viewId: string) => void;
 
   /**
    * Closes all closable unpinned tabs in `groupId` except `keepViewId`.
    * @ko 지정한 그룹에서 `keepViewId`와 고정된 탭을 제외한 나머지 닫기 가능한 모든 탭을 닫습니다.
+   *
+   * @param groupId - Target group ID (or zone alias)
+   * @ko @param groupId - 대상 그룹 ID (또는 Zone 별칭)
+   * @param keepViewId - View ID to keep open
+   * @ko @param keepViewId - 닫지 않고 유지할 기준 뷰 ID
    */
   closeOtherViews: (groupId: string, keepViewId: string) => void;
 
   /**
    * Closes all closable unpinned tabs positioned to the right of `pivotViewId` in `groupId`.
    * @ko 지정한 그룹에서 `pivotViewId` 우측에 위치한 닫기 가능한 탭들을 모두 닫습니다.
+   *
+   * @param groupId - Target group ID (or zone alias)
+   * @ko @param groupId - 대상 그룹 ID (또는 Zone 별칭)
+   * @param pivotViewId - Reference tab view ID whose right-hand neighbors will be closed
+   * @ko @param pivotViewId - 우측 탭들을 닫을 기준 탭의 뷰 ID
    */
   closeViewsToRight: (groupId: string, pivotViewId: string) => void;
 
   /**
    * Closes all closable tabs in `groupId` (defaults to the active group) that are not marked `dirty`.
    * @ko 지정한 그룹(생략 시 활성 그룹)에서 미저장(`dirty`) 상태가 아닌 저장 완료된 탭들을 모두 닫습니다.
+   *
+   * @param groupId - Optional target group ID (defaults to active group)
+   * @ko @param groupId - 선택적 대상 그룹 ID (생략 시 현재 활성 그룹)
    */
   closeSavedViews: (groupId?: string) => void;
 
   /**
    * Closes all closable unpinned tabs in `groupId` (defaults to the active group).
    * @ko 지정한 그룹(생략 시 활성 그룹) 내의 닫기 가능한 모든 탭을 닫습니다.
+   *
+   * @param groupId - Optional target group ID (defaults to active group)
+   * @ko @param groupId - 선택적 대상 그룹 ID (생략 시 현재 활성 그룹)
    */
   closeAllViews: (groupId?: string) => void;
 
   /**
    * Splits `groupId` (defaults to the active group when omitted) along `direction` (`'horizontal'` = right, `'vertical'` = down), moving its active tab (or `newViewId`) when splittable.
    * @ko 지정한 그룹(생략 시 활성 그룹)을 가로(`'horizontal'`) 또는 세로(`'vertical'`) 방향으로 분할합니다.
+   *
+   * @param groupId - Target group ID to split (or `undefined` for active group)
+   * @ko @param groupId - 분할할 대상 그룹 ID (`undefined`인 경우 현재 활성 그룹)
+   * @param direction - Split orientation (`'horizontal'` for side-by-side, `'vertical'` for top-bottom)
+   * @ko @param direction - 분할 방향 (`'horizontal'`: 좌우 분할, `'vertical'`: 상하 분할)
+   * @param newViewId - Optional view ID to place in the newly created split group
+   * @ko @param newViewId - 새로 분할된 그룹으로 이동할 선택적 뷰 ID
    */
   splitGroup: (
     groupId: string | undefined,
@@ -2164,48 +2218,88 @@ export interface RedDokiaController {
   /**
    * Moves and docks `viewId` into `targetGroupId` at the specified directional `zone`.
    * @ko 특정 뷰를 대상 그룹(`targetGroupId`)의 지정된 도킹 영역(`zone`)으로 이동·분할 도킹합니다.
+   *
+   * @param viewId - View ID to move and dock
+   * @ko @param viewId - 이동하여 도킹할 뷰 ID
+   * @param targetGroupId - Destination group ID (or zone alias)
+   * @ko @param targetGroupId - 도킹할 대상 그룹 ID (또는 Zone 별칭)
+   * @param zone - 5-way docking zone (`'center' | 'left' | 'right' | 'top' | 'bottom'`)
+   * @ko @param zone - 5방향 도킹 영역 (`'center' | 'left' | 'right' | 'top' | 'bottom'`)
    */
   dockViewToGroup: (viewId: string, targetGroupId: string, zone: RedDokiaDockZone) => void;
 
   /**
    * Detaches a single view tab into a Zero-Unmount floating window at optional `rect` coordinates.
    * @ko 단일 뷰 탭을 그리드에서 분리하여 지정 좌표(`rect`)의 Zero-Unmount 플로팅 창으로 띄웁니다.
+   *
+   * @param viewId - View ID to detach into a floating window
+   * @ko @param viewId - 플로팅 창으로 분리할 대상 뷰 ID
+   * @param rect - Optional initial position and size (`{ top, left, width, height }`)
+   * @ko @param rect - 선택적 초기 플로팅 창 위치 및 크기 (`{ top, left, width, height }`)
    */
   floatView: (viewId: string, rect?: Partial<RedDokiaRect>) => void;
 
   /**
    * Detaches all tabs of a docked `groupId` (defaults to the active group) together into a multi-tab Zero-Unmount floating window.
    * @ko 지정한 도킹 그룹(생략 시 활성 그룹)의 모든 탭을 하나의 다중 탭 Zero-Unmount 플로팅 창으로 분리합니다.
+   *
+   * @param groupId - Optional group ID to float (defaults to active group)
+   * @ko @param groupId - 플로팅할 대상 그룹 ID (생략 시 현재 활성 그룹)
+   * @param rect - Optional initial position and size (`{ top, left, width, height }`)
+   * @ko @param rect - 선택적 초기 플로팅 창 위치 및 크기 (`{ top, left, width, height }`)
    */
   floatGroup: (groupId?: string, rect?: Partial<RedDokiaRect>) => void;
 
   /**
    * Re-docks all views of a floating window back into `targetGroupId` or an appropriate grid group.
    * @ko 플로팅 창의 모든 탭을 지정한 대상 그룹(`targetGroupId`) 또는 적절한 그리드 그룹으로 재도킹합니다.
+   *
+   * @param floatingGroupId - Floating group ID (or a view ID inside the floating group)
+   * @ko @param floatingGroupId - 재도킹할 플로팅 그룹 ID (또는 해당 플로팅 창 내부의 뷰 ID)
+   * @param targetGroupId - Optional destination grid group ID
+   * @ko @param targetGroupId - 복귀할 선택적 대상 그리드 그룹 ID
    */
   redockFloatingGroup: (floatingGroupId: string, targetGroupId?: string) => void;
 
   /**
    * Detaches a view into a native OS browser pop-out window via `window.open`.
    * @ko 특정 뷰를 별도 OS 네이티브 브라우저 팝아웃 창(`window.open`)으로 분리합니다.
+   *
+   * @param viewId - View ID to open in a native OS pop-out window
+   * @ko @param viewId - OS 팝아웃 창으로 분리할 대상 뷰 ID
+   * @param rect - Optional initial window dimensions (`{ width, height }`)
+   * @ko @param rect - 선택적 팝아웃 창 초기 크기 (`{ width, height }`)
    */
   popoutView: (viewId: string, rect?: Partial<RedDokiaRect>) => void;
 
   /**
    * Detaches an entire group's tabs (defaults to the active group) into a multi-tab native OS browser pop-out window.
    * @ko 그룹(생략 시 활성 그룹) 전체의 모든 탭을 다중 탭 OS 네이티브 브라우저 팝아웃 창으로 분리합니다.
+   *
+   * @param groupId - Optional group ID to pop out (defaults to active group)
+   * @ko @param groupId - 팝아웃할 대상 그룹 ID (생략 시 현재 활성 그룹)
+   * @param rect - Optional initial window dimensions (`{ width, height }`)
+   * @ko @param rect - 선택적 팝아웃 창 초기 크기 (`{ width, height }`)
    */
   popoutGroup: (groupId?: string, rect?: Partial<RedDokiaRect>) => void;
 
   /**
    * Returns all view IDs currently hosted inside open native pop-out windows.
    * @ko 현재 별도 OS 브라우저 팝아웃 창에 분리되어 열려 있는 모든 뷰 ID 목록을 반환합니다.
+   *
+   * @returns Array of view IDs currently in pop-out windows
+   * @ko @returns 현재 팝아웃 창에 열려 있는 뷰 ID 배열
    */
   getPopoutViewIds: () => string[];
 
   /**
    * Re-docks a single view from a native pop-out window back into the main workbench grid.
    * @ko 팝아웃 창 내의 특정 뷰 하나를 메인 워크벤치 그리드로 다시 도킹합니다.
+   *
+   * @param viewId - Popped-out view ID to recall into the main window
+   * @ko @param viewId - 메인 창으로 복귀시킬 팝아웃 뷰 ID
+   * @param targetGroupId - Optional destination grid group ID
+   * @ko @param targetGroupId - 복귀할 선택적 대상 그리드 그룹 ID
    */
   redockPopoutView: (viewId: string, targetGroupId?: string) => void;
 
@@ -2213,12 +2307,22 @@ export interface RedDokiaController {
    * Re-docks all views of a native pop-out window back into the main workbench grid.
    * Accepts either a pop-out window ID or any view ID hosted inside that pop-out window.
    * @ko 팝아웃 창 전체의 모든 탭을 메인 워크벤치 그리드로 다시 도킹합니다. 팝아웃 창 ID 또는 해당 창에 포함된 뷰 ID를 전달할 수 있습니다.
+   *
+   * @param popoutIdOrViewId - Pop-out window ID or any view ID hosted in that pop-out window
+   * @ko @param popoutIdOrViewId - 복귀시킬 팝아웃 창 ID 또는 해당 창에 속한 뷰 ID
+   * @param targetGroupId - Optional destination grid group ID
+   * @ko @param targetGroupId - 복귀할 선택적 대상 그리드 그룹 ID
    */
   redockPopoutGroup: (popoutIdOrViewId: string, targetGroupId?: string) => void;
 
   /**
    * Updates per-group chromeless header visibility (`showHeader`) or drop/close lock (`locked`) flags.
    * @ko 특정 그룹의 헤더 표시 여부(`showHeader`) 또는 잠금 상태(`locked`) 옵션을 변경합니다.
+   *
+   * @param groupId - Target group ID (or zone alias)
+   * @ko @param groupId - 옵션을 변경할 대상 그룹 ID (또는 Zone 별칭)
+   * @param options - Partial `{ showHeader, locked }` flags to update
+   * @ko @param options - 변경할 `{ showHeader, locked }` 옵션 객체
    */
   setGroupOptions: (
     groupId: string,
@@ -2228,36 +2332,56 @@ export interface RedDokiaController {
   /**
    * Toggles the collapsed/expanded state of a docked group.
    * @ko 지정한 도킹 그룹의 접힘/펼침 상태를 토글합니다.
+   *
+   * @param groupId - Target group ID (or zone alias)
+   * @ko @param groupId - 접힘/펼침을 토글할 대상 그룹 ID (또는 Zone 별칭)
    */
   toggleCollapseGroup: (groupId: string) => void;
 
   /**
    * Toggles visibility of the tool panel bound to the specified peripheral `RedDokiaEdgeSlot`.
    * @ko 지정한 외곽 `RedDokiaEdgeSlot` 패널의 열림/닫힘 상태를 토글합니다.
+   *
+   * @param slot - Target 6-slot EdgeBar identifier (`'left-top'`, `'left-bottom'`, `'right-top'`, `'right-bottom'`, `'bottom-left'`, `'bottom-right'`)
+   * @ko @param slot - 토글할 외곽 6-슬롯 식별자 (`'left-top'`, `'left-bottom'`, `'right-top'`, `'right-bottom'`, `'bottom-left'`, `'bottom-right'`)
    */
   toggleEdgeSlot: (slot: RedDokiaEdgeSlot) => void;
 
   /**
    * Toggles collapse/expand of the specified peripheral edge bar (`'left'`, `'right'`, or `'bottom'`).
    * @ko 지정한 외곽 엣지 바(`'left'`, `'right'`, `'bottom'`)의 접힘/펼침 상태를 토글합니다.
+   *
+   * @param edge - Peripheral edge side (`'left' | 'right' | 'bottom'`)
+   * @ko @param edge - 토글할 외곽 방향 (`'left' | 'right' | 'bottom'`)
    */
   toggleEdgeBar: (edge: 'left' | 'right' | 'bottom') => void;
 
   /**
    * Moves a tool window view to one of the 6 peripheral EdgeBar slots (`'left-top'`, `'left-bottom'`, `'bottom-left'`, `'bottom-right'`, `'right-bottom'`, `'right-top'`).
    * @ko 도구 창 뷰를 6개 외곽 EdgeBar 슬롯 중 지정한 슬롯으로 이동합니다.
+   *
+   * @param viewId - View ID to relocate
+   * @ko @param viewId - 이동할 대상 뷰 ID
+   * @param slot - Destination `RedDokiaEdgeSlot`
+   * @ko @param slot - 이동할 목표 `RedDokiaEdgeSlot` 슬롯
    */
   moveViewToEdgeSlot: (viewId: string, slot: RedDokiaEdgeSlot) => void;
 
   /**
    * Shows or hides tool window name labels on the peripheral EdgeBar icon rails.
    * @ko 외곽 EdgeBar 아이콘 레일에 도구 창 이름 라벨을 표시하거나 숨깁니다.
+   *
+   * @param visible - `true` to show text labels alongside rail icons, `false` for icon-only rails
+   * @ko @param visible - 레일 아이콘 옆에 이름 라벨을 표시하려면 `true`, 아이콘만 표시하려면 `false`
    */
   setEdgeBarLabelsVisible: (visible: boolean) => void;
 
   /**
    * Toggles Zen Mode maximization on `groupId` (defaults to the currently active group).
    * @ko 지정한 그룹(생략 시 현재 활성 그룹)의 전체 최대화(Zen Mode) 및 복원을 토글합니다.
+   *
+   * @param groupId - Optional group ID to maximize or restore (defaults to active group)
+   * @ko @param groupId - 최대화/복원할 선택적 그룹 ID (생략 시 현재 활성 그룹)
    */
   toggleMaximizeGroup: (groupId?: string) => void;
 
@@ -2270,66 +2394,105 @@ export interface RedDokiaController {
   /**
    * Switches the active workbench theme (`'dark'`, `'light'`, or any custom theme ID registered in `themes`).
    * @ko 지정한 테마 ID(`'dark'`, `'light'`, 또는 `themes`에 등록된 커스텀 테마 ID)로 워크벤치 활성 테마를 변경합니다.
+   *
+   * @param themeId - Target theme ID (`'dark'`, `'light'`, or custom theme key)
+   * @ko @param themeId - 적용할 테마 ID (`'dark'`, `'light'`, 또는 커스텀 테마 키)
    */
   setTheme: (themeId: RedDokiaThemeId) => void;
 
   /**
    * Returns the currently active workbench theme ID (`'dark'`, `'light'`, or a custom theme ID).
    * @ko 현재 적용된 워크벤치 활성 테마 ID(`'dark'`, `'light'`, 또는 커스텀 테마 ID)를 반환합니다.
+   *
+   * @returns Active theme identifier
+   * @ko @returns 현재 활성 테마 ID
    */
   getTheme: () => RedDokiaThemeId;
 
   /**
    * Changes the active UI locale (`'en'`, `'ko'`, `'ja'`, or any custom locale code registered in `localeStrings`) at runtime.
    * @ko 워크벤치 UI 표시 언어(`'en'`, `'ko'`, `'ja'` 또는 `localeStrings`에 등록된 커스텀 로케일 코드)를 런타임에 변경합니다.
+   *
+   * @param locale - Target locale code (e.g. `'en'`, `'ko'`, `'ja'`, `'fr'`)
+   * @ko @param locale - 적용할 로케일 코드 (예: `'en'`, `'ko'`, `'ja'`, `'fr'`)
    */
   setLocale: (locale: RedDokiaLocale) => void;
 
   /**
    * Returns the currently active UI locale code.
    * @ko 현재 적용된 워크벤치 UI 언어 로케일 코드를 반환합니다.
+   *
+   * @returns Active locale code
+   * @ko @returns 현재 활성 로케일 코드
    */
   getLocale: () => RedDokiaLocale;
 
   /**
    * Serializes the current layout state into a versioned JSON snapshot string.
    * @ko 현재 워크벤치 레이아웃 상태를 버전 정보가 포함된 JSON 스냅샷 문자열로 직렬화하여 반환합니다.
+   *
+   * @returns Serialized JSON layout snapshot string
+   * @ko @returns 직렬화된 JSON 레이아웃 스냅샷 문자열
    */
   exportLayoutJson: () => string;
 
   /**
    * Restores the workbench layout from a serialized JSON snapshot string; returns `true` if valid and applied.
    * @ko 직렬화된 JSON 스냅샷 문자열로부터 레이아웃을 복원하며, 성공 여부를 `boolean`으로 반환합니다.
+   *
+   * @param json - Serialized JSON snapshot string produced by `exportLayoutJson()`
+   * @ko @param json - `exportLayoutJson()`으로 생성된 JSON 스냅샷 문자열
+   * @returns `true` if the snapshot was valid and applied, `false` otherwise
+   * @ko @returns 스냅샷이 유효하여 정상 복원되었으면 `true`, 아니면 `false`
    */
   importLayoutJson: (json: string) => boolean;
 
   /**
    * Returns a read-only snapshot of the current `RedDokiaLayoutState`.
    * @ko 현재 워크벤치의 `RedDokiaLayoutState` 상태 객체를 반환합니다.
+   *
+   * @returns Current `RedDokiaLayoutState`
+   * @ko @returns 현재 `RedDokiaLayoutState` 상태 객체
    */
   getLayoutState: () => RedDokiaLayoutState;
 
   /**
    * Toggles the drop/close lock flag on `groupId` (defaults to the active group).
    * @ko 지정한 그룹(생략 시 활성 그룹)의 잠금(`locked`) 상태를 토글합니다.
+   *
+   * @param groupId - Optional group ID to lock or unlock (defaults to active group)
+   * @ko @param groupId - 잠금 상태를 토글할 선택적 그룹 ID (생략 시 현재 활성 그룹)
    */
   toggleLockGroup: (groupId?: string) => void;
 
   /**
    * Re-docks a single view from a floating window back into the main grid.
    * @ko 플로팅 창 내의 특정 뷰 하나를 메인 그리드로 다시 도킹합니다.
+   *
+   * @param viewId - Floating view ID to re-dock
+   * @ko @param viewId - 그리드로 다시 도킹할 플로팅 뷰 ID
+   * @param targetGroupId - Optional destination grid group ID
+   * @ko @param targetGroupId - 복귀할 선택적 대상 그리드 그룹 ID
    */
   redockFloatingView: (viewId: string, targetGroupId?: string) => void;
 
   /**
    * Switches the active workbench layout to the given declarative `layout` schema.
    * @ko 현재 워크벤치 레이아웃을 지정한 `layout` 스키마로 즉시 전환합니다.
+   *
+   * @param layout - New declarative `RedDokiaLayoutSchema` to apply
+   * @ko @param layout - 새로 적용할 선언형 `RedDokiaLayoutSchema` 레이아웃 스키마
    */
   setLayout: (layout: RedDokiaLayoutSchema) => void;
 
   /**
    * Starts a PointerEvent drag-and-dock session from an external host DOM element (such as a widget palette or file list) using the native 5-zone dock overlay and hit-tester.
    * @ko 외부 호스트 DOM 요소(위젯 팔레트·파일 목록 등)에서 `PointerEvent`로 RedDokia 5방향 도킹 드래그 세션을 직접 시작합니다.
+   *
+   * @param event - Pointer or mouse event coordinates (`{ clientX, clientY, button?, altKey? }`)
+   * @ko @param event - 포인터 또는 마우스 이벤트 좌표 객체 (`{ clientX, clientY, button?, altKey? }`)
+   * @param options - External drag view descriptor (`viewId`, `templateId`, `title`, `params`, etc.)
+   * @ko @param options - 드래그하여 도킹할 외부 뷰 옵션 (`viewId`, `templateId`, `title`, `params` 등)
    *
    * @example
    * ```ts
@@ -2678,6 +2841,9 @@ export interface RedDokiaProps {
   /**
    * Invoked once the workbench mounts with the imperative {@link RedDokiaController} handle.
    * @ko 워크벤치 마운트 완료 시 명령형 {@link RedDokiaController} 인스턴스를 전달하는 콜백.
+   *
+   * @param controller - Mounted workbench controller instance
+   * @ko @param controller - 마운트된 워크벤치 컨트롤러 인스턴스
    */
   onReady?: (controller: RedDokiaController) => void;
 
@@ -2697,6 +2863,13 @@ export interface RedDokiaProps {
   /**
    * Synchronous or asynchronous guard invoked before a view closes; return `false` (or `Promise<false>`) to cancel closing.
    * @ko 탭이 닫히기 직전 호출되는 동기/비동기 가드 콜백 (`false` 또는 `Promise<false>` 반환 시 닫기 취소).
+   *
+   * @param viewId - View ID being closed
+   * @ko @param viewId - 닫기를 요청받은 대상 뷰 ID
+   * @param viewSchema - Current resolved view schema
+   * @ko @param viewSchema - 대상 뷰의 현재 `RedDokiaViewSchema` 명세
+   * @returns `true` to allow closing, or `false` (or `Promise<false>`) to cancel
+   * @ko @returns 닫기를 허용하면 `true`, 취소하려면 `false` (또는 `Promise<false>`)
    */
   onBeforeCloseView?: (
     viewId: string,
@@ -2731,12 +2904,18 @@ export interface RedDokiaProps {
   /**
    * Fired whenever the workbench layout state changes.
    * @ko 워크벤치 레이아웃 상태가 변경될 때마다 호출되는 콜백.
+   *
+   * @param state - Updated `RedDokiaLayoutState` snapshot
+   * @ko @param state - 갱신된 `RedDokiaLayoutState` 레이아웃 상태
    */
   onLayoutChange?: (state: RedDokiaLayoutState) => void;
 
   /**
    * Fired once per layout frame with a `viewId`-keyed map of all visible views whose solved pixel dimensions changed.
    * @ko 표시 중인 뷰들의 픽셀 크기가 변경될 때 1프레임 단위로 변경된 모든 뷰 이벤트를 `viewId` 키 객체(`Record<string, RedDokiaResizeEvent>`)로 모아 호출하는 리사이즈 콜백.
+   *
+   * @param events - Batched resize events dictionary keyed by `viewId`
+   * @ko @param events - `viewId`를 키로 하는 배치 리사이즈 이벤트 맵
    */
   onViewResize?: (events: Readonly<Record<string, RedDokiaResizeEvent>>) => void;
 
@@ -2776,6 +2955,11 @@ export interface RedDokiaProps {
    * Optional HTML5 native drag-and-drop handler invoked when OS files or `draggable="true"` elements are dropped onto the docking grid.
    * Returning one or more {@link RedDokiaExternalDragOptions} automatically registers and docks them into the dropped group/zone.
    * @ko OS 파일 탐색기나 `draggable="true"` 요소가 도킹 그리드 위로 드롭될 때 호출되는 선택적 HTML5 네이티브 드롭 핸들러입니다. {@link RedDokiaExternalDragOptions} (또는 배열)를 반환하면 드롭된 그룹/방향에 자동으로 뷰를 생성·도킹합니다.
+   *
+   * @param event - Native drop event payload (`files`, `targetGroupId`, `zone`, `controller`, etc.)
+   * @ko @param event - 네이티브 드롭 이벤트 페이로드 (`files`, `targetGroupId`, `zone`, `controller` 등)
+   * @returns Single or array of `RedDokiaExternalDragOptions` to auto-dock, or `void`
+   * @ko @returns 자동 도킹할 `RedDokiaExternalDragOptions` 객체(또는 배열) 또는 `void`
    *
    * @example
    * ```ts
@@ -2868,6 +3052,9 @@ export interface RedDokiaViewLifecycle<TParams = Record<string, any>> {
   /**
    * Invoked whenever the view's render props (`width`, `height`, `visible`, `groupId`, `params`, etc.) change.
    * @ko 뷰의 렌더 컨텍스트(`width`, `height`, `visible`, `groupId`, `params` 등)가 변경될 때 호출됩니다.
+   *
+   * @param ctx - Updated view render props
+   * @ko @param ctx - 갱신된 뷰 렌더 컨텍스트 Props
    */
   update?: (ctx: RedDokiaViewRenderProps<TParams>) => void;
 
@@ -2881,6 +3068,13 @@ export interface RedDokiaViewLifecycle<TParams = Record<string, any>> {
 /**
  * Function signature for mounting a framework-agnostic view into its persistent `HTMLElement` host container.
  * @ko 영구 `HTMLElement` 호스트 컨테이너에 프레임워크 중립 뷰를 마운트하는 함수 시그니처입니다.
+ *
+ * @param container - Persistent `div.rd-view-host` DOM element for this view
+ * @ko @param container - 해당 뷰가 마운트될 영구 `div.rd-view-host` DOM 엘리먼트
+ * @param context - Initial `RedDokiaViewRenderProps` (`width`, `height`, `active`, `params`, `controller`, etc.)
+ * @ko @param context - 초기 `RedDokiaViewRenderProps` 렌더 컨텍스트 (`width`, `height`, `active`, `params`, `controller` 등)
+ * @returns Optional cleanup function or `{ update, unmount }` lifecycle handle
+ * @ko @returns 선택적 정리(cleanup) 함수 또는 `{ update, unmount }` 생명주기 핸들 객체
  */
 export type RedDokiaViewMountHandler<TParams = Record<string, any>> = (
   container: HTMLElement,
@@ -2895,6 +3089,9 @@ export interface RedDokiaSlotLifecycle<TContext = RedDokiaController> {
   /**
    * Called when slot context updates.
    * @ko 슬롯 컨텍스트가 갱신될 때 호출됩니다.
+   *
+   * @param ctx - Updated slot context
+   * @ko @param ctx - 갱신된 슬롯 컨텍스트
    */
   update?: (ctx: TContext) => void;
 
@@ -2908,6 +3105,13 @@ export interface RedDokiaSlotLifecycle<TContext = RedDokiaController> {
 /**
  * Function signature for rendering/mounting custom DOM elements into a shell slot (`topBar.left`/`right`, `statusBar.left`/`right`, or `emptyContents`).
  * @ko 상단 툴바(`topBar.left`/`right`), 하단 상태바(`statusBar.left`/`right`), 또는 빈 본문 영역(`emptyContents`)에 커스텀 DOM 요소를 마운트하는 함수 시그니처입니다.
+ *
+ * @param container - Slot host DOM element
+ * @ko @param container - 커스텀 슬롯이 마운트될 호스트 DOM 엘리먼트
+ * @param controller - Active `RedDokiaController` instance
+ * @ko @param controller - 활성 `RedDokiaController` 컨트롤러 인스턴스
+ * @returns Optional cleanup function or `{ update, unmount }` slot lifecycle handle
+ * @ko @returns 선택적 정리(cleanup) 함수 또는 `{ update, unmount }` 슬롯 생명주기 핸들
  */
 export type RedDokiaSlotMountHandler = (
   container: HTMLElement,

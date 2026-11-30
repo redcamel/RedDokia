@@ -28,6 +28,10 @@ import { RedDokia as RedDokiaCore } from '../core/RedDokiaEngine';
  * @ko Vue 3에서 `<RedDokia ref="dockRef" />`를 통해 노출되는 공개 인스턴스 인터페이스입니다. 모든 {@link RedDokiaController} 메서드를 직접 호출할 수 있으며 `.controller` 참조도 함께 제공합니다.
  */
 export interface RedDokiaVueExpose extends RedDokiaController {
+  /**
+   * Imperative controller handle (or `null` before mount completes).
+   * @ko 마운트된 명령형 컨트롤러 핸들 (마운트 완료 전에는 `null`).
+   */
   readonly controller: RedDokiaController | null;
 }
 
@@ -37,8 +41,29 @@ export interface RedDokiaVueExpose extends RedDokiaController {
  * @ko Vue 3 `<RedDokia />` 컴포넌트의 이벤트(`emit`) 시그니처 정의입니다.
  */
 export interface RedDokiaVueEmits {
+  /**
+   * Fired once when the workbench mounts with its `RedDokiaController`.
+   * @ko 워크벤치 마운트 완료 시 `RedDokiaController`와 함께 발생하는 이벤트.
+   *
+   * @param controller - Active workbench controller instance
+   * @ko @param controller - 활성 워크벤치 컨트롤러 인스턴스
+   */
   ready: (controller: RedDokiaController) => void;
+  /**
+   * Fired whenever the workbench layout state changes.
+   * @ko 레이아웃 상태가 변경될 때마다 발생하는 이벤트.
+   *
+   * @param state - Updated `RedDokiaLayoutState`
+   * @ko @param state - 갱신된 `RedDokiaLayoutState` 상태 객체
+   */
   layoutChange: (state: RedDokiaLayoutState) => void;
+  /**
+   * Fired once per frame with batched resize events for resized visible views.
+   * @ko 표시 중인 뷰 크기가 변경될 때 프레임당 1회 발생하는 배치 리사이즈 이벤트.
+   *
+   * @param events - Resize events keyed by `viewId`
+   * @ko @param events - `viewId`를 키로 하는 리사이즈 이벤트 맵
+   */
   viewResize: (events: Readonly<Record<string, RedDokiaResizeEvent>>) => void;
 }
 

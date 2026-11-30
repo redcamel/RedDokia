@@ -17,8 +17,23 @@ import { RedDokia as RedDokiaCore } from '../core/RedDokiaEngine';
  * @ko Svelte `use:redDokia` 액션이 반환하는 생명주기 및 컨트롤러 핸들 인터페이스입니다. 모든 {@link RedDokiaController} 메서드를 직접 호출할 수 있으며 `.controller` 참조도 함께 제공합니다.
  */
 export interface RedDokiaSvelteActionReturn extends RedDokiaController {
+  /**
+   * Imperative controller API for inspecting and mutating the workbench state.
+   * @ko 워크벤치 상태를 조회하고 제어하는 명령형 컨트롤러 API.
+   */
   readonly controller: RedDokiaController;
+  /**
+   * Updates workbench props dynamically when the Svelte action parameter changes.
+   * @ko Svelte 액션 파라미터가 변경될 때 워크벤치 설정을 동적으로 갱신합니다.
+   *
+   * @param nextProps - Updated `RedDokiaProps`
+   * @ko @param nextProps - 갱신할 `RedDokiaProps` 설정 객체
+   */
   update(nextProps: RedDokiaProps): void;
+  /**
+   * Tears down the workbench instance when the host DOM element is unmounted.
+   * @ko 호스트 DOM 요소가 언마운트될 때 워크벤치 인스턴스를 정리하고 파괴합니다.
+   */
   destroy(): void;
 }
 
@@ -29,8 +44,23 @@ export interface RedDokiaSvelteActionReturn extends RedDokiaController {
  * @ko Svelte 5 `<RedDokia />` 컴포넌트 인스턴스 인터페이스입니다. 모든 {@link RedDokiaController} 메서드를 직접 호출할 수 있으며 `.controller` 참조도 함께 제공합니다.
  */
 export interface RedDokiaSvelteComponentInstance extends RedDokiaController {
+  /**
+   * Imperative controller API for inspecting and mutating the workbench state.
+   * @ko 워크벤치 상태를 조회하고 제어하는 명령형 컨트롤러 API.
+   */
   readonly controller: RedDokiaController;
+  /**
+   * Updates workbench props dynamically without unmounting active views.
+   * @ko 활성 뷰 언마운트 없이 워크벤치 설정 옵션을 동적으로 갱신합니다.
+   *
+   * @param nextProps - Partial `RedDokiaProps` patch
+   * @ko @param nextProps - 갱신할 부분 `RedDokiaProps` 옵션 객체
+   */
   update(nextProps: Partial<RedDokiaProps>): void;
+  /**
+   * Tears down the workbench instance and releases all listeners and DOM nodes.
+   * @ko 워크벤치 인스턴스와 모든 이벤트 리스너 및 DOM 노드를 정리하고 파괴합니다.
+   */
   destroy(): void;
 }
 
@@ -40,6 +70,17 @@ export interface RedDokiaSvelteComponentInstance extends RedDokiaController {
  * @ko Svelte 5 함수형 `<RedDokia />` 컴포넌트 시그니처입니다.
  */
 export interface RedDokiaSvelteComponent {
+  /**
+   * Mounts the `<RedDokia />` component into the Svelte target or anchor node.
+   * @ko Svelte 타겟 또는 앵커 노드에 `<RedDokia />` 컴포넌트를 마운트합니다.
+   *
+   * @param targetOrAnchor - Target DOM element or Svelte anchor node
+   * @ko @param targetOrAnchor - 마운트할 대상 DOM 엘리먼트 또는 Svelte 앵커 노드
+   * @param props - Optional `RedDokiaProps` configuration
+   * @ko @param props - 선택적 `RedDokiaProps` 워크벤치 설정 객체
+   * @returns Mounted `RedDokiaSvelteComponentInstance`
+   * @ko @returns 마운트된 `RedDokiaSvelteComponentInstance` 인스턴스
+   */
   (
     targetOrAnchor: HTMLElement | Comment | Node,
     props?: RedDokiaProps
