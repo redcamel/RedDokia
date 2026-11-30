@@ -8,11 +8,14 @@ import type {
 
 /**
  * Compacts floating window `zOrder` values into contiguous `1..N` integers, optionally promoting `bringToFrontId` to the top.
+ * @ko 플로팅 창들의 `zOrder` 값을 `1..N` 연속 정수로 정규화하며, 지정된 창을 최상위로 승격합니다.
  *
  * @param groups - Floating window groups to normalize
+ * @ko @param groups - 정규화할 플로팅 창 그룹 배열
  * @param bringToFrontId - Optional floating group ID to promote to highest zOrder
+ * @ko @param bringToFrontId - 최상위 `zOrder`로 승격할 선택적 플로팅 그룹 ID
  * @returns Normalized floating window array
- * @ko 플로팅 창들의 `zOrder` 값을 `1..N` 연속 정수로 정규화하며, 지정된 창을 최상위로 승격합니다.
+ * @ko @returns `zOrder`가 정규화된 플로팅 창 배열
  */
 export function normalizeFloatingZOrders(
   groups: RedDokiaFloatingGroup[],
@@ -44,12 +47,16 @@ export function normalizeFloatingZOrders(
 
 /**
  * Removes a single view from pop-out window records when it is recalled, docked, or closed.
+ * @ko 특정 뷰가 메인 워크벤치로 복귀하거나 닫힐 때 팝아웃 윈도우 목록에서 해당 뷰를 제거합니다.
  *
  * @param prev - Current pop-out window descriptors
+ * @ko @param prev - 현재 팝아웃 윈도우 디스크립터 배열
  * @param targetViewId - View ID to remove
+ * @ko @param targetViewId - 제거할 대상 뷰 ID
  * @param mruViewIds - Optional MRU view ID list for selecting next active tab
+ * @ko @param mruViewIds - 다음 활성 탭을 결정할 때 참조할 선택적 MRU 뷰 ID 목록
  * @returns Updated pop-out window descriptors
- * @ko 특정 뷰가 메인 워크벤치로 복귀하거나 닫힐 때 팝아웃 윈도우 목록에서 해당 뷰를 제거합니다.
+ * @ko @returns 대상 뷰가 제거된 팝아웃 윈도우 디스크립터 배열
  */
 export function removeViewFromPopoutWindows(
   prev: RedDokiaPopoutWindow[],

@@ -10,13 +10,18 @@ import { type CustomIconBridge, renderIconIntoDom } from './domUtils';
 
 /**
  * Clamps context menu `(x, y)` coordinates so the popup remains within the browser viewport.
+ * @ko 컨텍스트 메뉴가 브라우저 뷰포트 바깥으로 잘리지 않도록 `(x, y)` 좌표를 보정합니다.
  *
  * @param x - Requested client X coordinate
+ * @ko @param x - 요청된 클라이언트 X 좌표
  * @param y - Requested client Y coordinate
+ * @ko @param y - 요청된 클라이언트 Y 좌표
  * @param menuWidth - Estimated menu width in pixels
+ * @ko @param menuWidth - 예상 메뉴 가로 너비 (px)
  * @param menuHeight - Estimated menu height in pixels
+ * @ko @param menuHeight - 예상 메뉴 세로 높이 (px)
  * @returns Viewport-clamped `{ x, y }` coordinates
- * @ko 컨텍스트 메뉴가 브라우저 뷰포트 바깥으로 잘리지 않도록 `(x, y)` 좌표를 보정합니다.
+ * @ko @returns 뷰포트 경계 내부로 보정된 `{ x, y }` 좌표
  */
 export function clampContextMenuPosition(
   x: number,
@@ -196,9 +201,11 @@ export function buildEdgeBarContextMenuItems(
 }
 
 /**
- * Builds the ordered list of context menu actions for a given `(viewId, groupId)` in `RedDokiaStore`.
+ * Builds the ordered list of context menu actions for a given `(viewId, groupId)` in `RedDokiaStore`
+ * following modern IDE section ordering (`Close` -> `Pin & Split` -> `Float / Pop-out` -> `Maximize & Lock`),
+ * automatically omitting bulk-close items on single-tab groups and hiding close/pin actions on `closable: false` tabs.
  *
- * @ko 지정된 `(viewId, groupId)`에 대해 표시할 탭 컨텍스트 메뉴 항목 배열을 생성합니다.
+ * @ko 지정된 `(viewId, groupId)`에 대해 현대적 IDE 표준 순서(`닫기` -> `고정 및 분할` -> `플로팅 / 팝아웃 분리` -> `그룹 최대화 및 잠금`)로 탭 컨텍스트 메뉴 항목 배열을 생성하며, 단일 탭 그룹의 일괄 닫기와 `closable: false` 탭의 닫기·고정 항목을 자동 필터링합니다.
  */
 export function buildTabContextMenuItems(
   store: RedDokiaStore,

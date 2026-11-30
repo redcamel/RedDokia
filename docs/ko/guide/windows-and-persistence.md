@@ -3,6 +3,8 @@
 ::: tip 라이브 예제
 - <a href="../../../examples/?step=floating-and-state-keepalive" target="_self">STEP 09 · 플로팅 · OS 팝아웃 &amp; Keep-Alive</a>
 - <a href="../../../examples/?step=persistence" target="_self">STEP 16 · 자동 저장 &amp; JSON 스냅샷</a>
+- <a href="../../../examples/?step=redgpu-webgpu-studio" target="_self">SHOWCASE 03 · Simple 3D Studio - RedGPU</a>
+- <a href="../../../examples/?step=threejs-3d-studio" target="_self">SHOWCASE 04 · Simple 3D Studio - Three.js</a>
 :::
 
 ## 1. 플로팅 분리 창 (Floating Windows)
@@ -45,8 +47,8 @@
 />
 ```
 
-::: info 팝업 차단 보호 & 자동 복귀
-브라우저가 `window.open`을 차단하면 안전하게 롤백되어 메인 창에 뷰가 유지되며, 팝아웃 OS 창을 닫으면 언마운트 없이 메인 워크벤치로 자동 복귀합니다.
+::: info 팝업 차단 보호 · 자동 복귀 & 3D 카메라 입력 브릿지
+브라우저가 `window.open`을 차단하면 안전하게 롤백되어 메인 창에 뷰가 유지되며, 팝아웃 OS 창을 닫으면 언마운트 없이 메인 워크벤치로 자동 복귀합니다. 또한 팝아웃 창에서 발생하는 포인터 해제(`mouseup`, `pointerup`, `touchend`) 및 키보드 이벤트를 호스트 `window`로 자동 포워딩하여 RedGPU `OrbitController`나 Three.js `OrbitControls` 같은 3D 카메라 컨트롤러가 별도 코드 없이 그대로 동작합니다.
 :::
 
 ## 3. 영속성 (`storageKey` · JSON 스냅샷)

@@ -22,10 +22,12 @@ export type CustomIconBridge = (
 
 /**
  * Moves a persistent DOM element (`nodeToMove`) into `targetParent` without resetting `<iframe>`, focus, or animation state when supported by the browser (`Element.prototype.moveBefore`).
+ * @ko 브라우저가 `Element.prototype.moveBefore`를 지원할 경우 `<iframe>`, 포커스, 애니메이션 상태를 잃지 않고 영구 DOM 노드를 대상 부모로 이동하며, 미지원 환경이나 교차 문서(Pop-out) 이동 시 `appendChild`로 안전하게 폴백합니다.
  *
  * @param targetParent - Destination parent element
+ * @ko @param targetParent - 이동할 대상 부모 엘리먼트
  * @param nodeToMove - Persistent element to reparent
- * @ko 브라우저가 `Element.prototype.moveBefore`를 지원할 경우 `<iframe>`, 포커스, 애니메이션 상태를 잃지 않고 영구 DOM 노드를 대상 부모로 이동하며, 미지원 환경이나 교차 문서(Pop-out) 이동 시 `appendChild`로 안전하게 폴백합니다.
+ * @ko @param nodeToMove - 부모를 옮길 영구 DOM 엘리먼트
  */
 export function safeMoveElement(
   targetParent: HTMLElement,
@@ -52,9 +54,10 @@ export function safeMoveElement(
 
 /**
  * Scrolls a newly selected tab button into view within its horizontal tab strip without scrolling the outer page.
+ * @ko 선택된 활성 탭을 외부 페이지 스크롤 점프 없이 탭 스트립 컨테이너 내부에서만 보이도록 스크롤합니다.
  *
  * @param tabEl - Active tab button element
- * @ko 선택된 활성 탭을 외부 페이지 스크롤 점프 없이 탭 스트립 컨테이너 내부에서만 보이도록 스크롤합니다.
+ * @ko @param tabEl - 활성 탭 버튼 엘리먼트
  */
 export function scrollActiveTabIntoView(tabEl: HTMLElement | null): void {
   if (!tabEl || typeof tabEl.scrollIntoView !== 'function') return;
@@ -71,9 +74,10 @@ export function scrollActiveTabIntoView(tabEl: HTMLElement | null): void {
 
 /**
  * Renders a built-in SVG icon, DOM node, or framework-bridged custom icon inside `container`.
+ * @ko 내장 SVG 아이콘 이름, DOM 노드, 또는 프레임워크 커스텀 아이콘 브릿지를 통해 `container` 내부에 아이콘을 마운트합니다.
  *
  * @returns Optional cleanup function if a custom framework icon portal was mounted
- * @ko 내장 SVG 아이콘 이름, DOM 노드, 또는 프레임워크 커스텀 아이콘 브릿지를 통해 `container` 내부에 아이콘을 마운트합니다.
+ * @ko @returns 프레임워크 커스텀 아이콘 포털이 마운트된 경우 정리(cleanup) 함수
  */
 export function renderIconIntoDom(
   container: HTMLElement,
@@ -344,9 +348,10 @@ export interface PopulateTabContentOptions {
 /**
  * Populates a tab header element with standard icon, title, optional badge, and pin / dirty / close controls.
  * Shared across `GridGroupDom`, `FloatingLayerDom`, and `PopoutWindowDom`.
+ * @ko 탭 헤더 요소에 표준 아이콘·제목·배지 및 핀/더티닷/닫기 버튼을 렌더링합니다. `GridGroupDom`, `FloatingLayerDom`, `PopoutWindowDom` 3곳에서 공통 사용합니다.
  *
  * @returns Optional cleanup function if a custom framework icon portal was mounted.
- * @ko 탭 헤더 요소에 표준 아이콘·제목·배지 및 핀/더티닷/닫기 버튼을 렌더링합니다. `GridGroupDom`, `FloatingLayerDom`, `PopoutWindowDom` 3곳에서 공통 사용합니다.
+ * @ko @returns 프레임워크 커스텀 아이콘 포털이 마운트된 경우 정리(cleanup) 함수.
  */
 export function populateTabContent(
   tabDiv: HTMLElement,

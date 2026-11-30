@@ -666,10 +666,12 @@ export function isInlineSvgIconString(value: string): boolean {
 
 /**
  * Checks whether a given value is a valid built-in icon name, SVG/image path, inline `<svg>` string, or renderable icon input.
+ * @ko 주어진 값이 유효한 내장 아이콘 상수, SVG/이미지 경로, 인라인 `<svg>` 문자열 또는 렌더링 가능한 아이콘 값인지 판별합니다.
  *
  * @param value - Icon value candidate to inspect
+ * @ko @param value - 검사할 아이콘 후보 값
  * @returns True if the value can be rendered as a RedDokia icon
- * @ko 주어진 값이 유효한 내장 아이콘 상수, SVG/이미지 경로, 인라인 `<svg>` 문자열 또는 렌더링 가능한 아이콘 값인지 판별합니다.
+ * @ko @returns RedDokia 아이콘으로 렌더링 가능한 값이면 `true`
  */
 export function isValidViewIconValue(value: unknown): boolean {
   if (value === null || value === undefined || value === false || value === true) {
@@ -814,11 +816,14 @@ export function createSvgIconElement(
 
 /**
  * Returns raw `<svg>...</svg>` markup string for a built-in `RedDokiaIcons` name or inline SVG string.
+ * @ko 내장 `RedDokiaIcons` 이름(또는 인라인 `<svg>` 문자열)에 해당하는 `<svg>...</svg>` 마크업 문자열을 반환합니다.
  *
  * @param name - Built-in icon key in `RedDokiaIcons` or inline `<svg>` string
+ * @ko @param name - `RedDokiaIcons` 내장 아이콘 키 또는 인라인 `<svg>` 문자열
  * @param size - Width and height in pixels (default: `16`)
+ * @ko @param size - 가로·세로 픽셀 크기 (기본값: `16`)
  * @returns SVG markup string, or `''` if the icon name is not found
- * @ko 내장 `RedDokiaIcons` 이름(또는 인라인 `<svg>` 문자열)에 해당하는 `<svg>...</svg>` 마크업 문자열을 반환합니다.
+ * @ko @returns SVG 마크업 문자열 (일치하는 아이콘이 없으면 `''`)
  */
 export function getRedDokiaIconSvg(
   name: RedDokiaIconName | string,

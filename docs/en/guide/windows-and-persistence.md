@@ -3,6 +3,8 @@
 ::: tip Live Examples
 - <a href="../../../examples/?step=floating-and-state-keepalive" target="_self">STEP 09 · Floating, OS Pop-out &amp; Keep-Alive</a>
 - <a href="../../../examples/?step=persistence" target="_self">STEP 16 · Persistence &amp; JSON Snapshots</a>
+- <a href="../../../examples/?step=redgpu-webgpu-studio" target="_self">SHOWCASE 03 · Simple 3D Studio - RedGPU</a>
+- <a href="../../../examples/?step=threejs-3d-studio" target="_self">SHOWCASE 04 · Simple 3D Studio - Three.js</a>
 :::
 
 ## 1. Floating Tear-Off Windows
@@ -45,8 +47,8 @@ Favicon resolution order:
 />
 ```
 
-::: info Popup Blocker & Auto-Recovery
-If `window.open` is blocked by the browser, RedDokia safely rolls back and keeps the view in the main window. Closing the OS pop-out window automatically re-docks the view without unmounting it.
+::: info Popup Blocker, Auto-Recovery & 3D Camera Input Bridge
+If `window.open` is blocked by the browser, RedDokia safely rolls back and keeps the view in the main window. Closing the OS pop-out window automatically re-docks the view without unmounting it. RedDokia also forwards pointer release (`mouseup`, `pointerup`, `touchend`) and keyboard events from the pop-out window back to the host `window`, so 3D camera controllers (such as RedGPU `OrbitController` and Three.js `OrbitControls`) continue working seamlessly without extra code.
 :::
 
 ## 3. Persistence (`storageKey` · JSON Snapshots)

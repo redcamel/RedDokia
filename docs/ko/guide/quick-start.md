@@ -16,8 +16,11 @@ npm install reddokia
 
 ```html
 <script type="module">
-  // jsDelivr CDN (npm)
+  // 최신 버전 자동 로드 — jsDelivr CDN (npm)
   import { RedDokia, RedDokiaIcons } from 'https://cdn.jsdelivr.net/npm/reddokia/dist/reddokia.js';
+
+  // 또는 특정 버전 고정 (@1.0.1)
+  // import { RedDokia, RedDokiaIcons } from 'https://cdn.jsdelivr.net/npm/reddokia@1.0.1/dist/reddokia.js';
 
   // 또는 GitHub Pages 직접 로드
   // import { RedDokia, RedDokiaIcons } from 'https://redcamel.github.io/RedDokia/dist/reddokia.js';

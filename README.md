@@ -38,10 +38,13 @@ Or import the pure ESM bundle directly in the browser without any build step (vi
 
 ```html
 <script type="module">
-  // via jsDelivr CDN (npm)
+  // Latest version via jsDelivr CDN (npm)
   import { RedDokia, RedDokiaIcons } from 'https://cdn.jsdelivr.net/npm/reddokia/dist/reddokia.js';
 
-  // or directly from GitHub Pages
+  // Or pin a specific version (@1.0.1)
+  // import { RedDokia, RedDokiaIcons } from 'https://cdn.jsdelivr.net/npm/reddokia@1.0.1/dist/reddokia.js';
+
+  // Or directly from GitHub Pages
   // import { RedDokia, RedDokiaIcons } from 'https://redcamel.github.io/RedDokia/dist/reddokia.js';
 </script>
 ```

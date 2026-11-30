@@ -80,9 +80,9 @@ interface PopoutWindowDomEntry {
 
 /**
  * Vanilla DOM manager for OS-level native browser pop-out windows (`window.open`).
- * Synchronizes `<style>` and `<link>` stylesheets into the child document and moves the persistent view `hostEl` across documents cleanly.
+ * Synchronizes `<style>` and `<link>` stylesheets into the child document, adopts the persistent view `hostEl` across documents without unmounting, and forwards pointer/mouse release and keyboard events back to the host `window` so 3D camera controllers (`OrbitController`, `OrbitControls`) work seamlessly.
  *
- * @ko 별도 OS 브라우저 창(`window.open`)으로 분리된 팝아웃 윈도우를 관리하고 스타일시트 동기화 및 뷰 `hostEl` 이동/복귀를 처리하는 Vanilla DOM 매니저입니다.
+ * @ko 별도 OS 브라우저 창(`window.open`)으로 분리된 팝아웃 윈도우를 관리하며, 스타일시트 동기화, 언마운트 없는 뷰 `hostEl` 교차 문서 이동(`adoptNode`), 그리고 3D 카메라 컨트롤러(`OrbitController`, `OrbitControls`) 호환을 위한 포인터·키보드 이벤트 호스트 `window` 포워딩을 처리하는 Vanilla DOM 매니저입니다.
  */
 export class PopoutWindowDom {
   #store: RedDokiaStore;
