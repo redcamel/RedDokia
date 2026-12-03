@@ -16,6 +16,7 @@ body:
     attributes:
       label: Framework Adapter
       options:
+        - All (Core Engine)
         - Vanilla TypeScript / JavaScript (`reddokia`)
         - React 18 / 19 (`reddokia/react`)
         - Vue 3 (`reddokia/vue`)

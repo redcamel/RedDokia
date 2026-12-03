@@ -3,7 +3,7 @@ node_modules/
 
 # Internal Agent Rules & Engineering Specs (Local Only)
 .agents/
-V0.0.1/
+Vx.x.x/
 
 # Build outputs & caches
 .cache/
