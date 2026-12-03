@@ -91,7 +91,7 @@ export default function ThemeInspectorPanel({
         <section
           style={{
             padding: '12px 14px',
-            borderRadius: cardRadius,
+            borderRadius: 'var(--rd-island-radius)',
             border: '1px solid var(--rd-border)',
             background: 'var(--rd-panel-bg)',
           }}

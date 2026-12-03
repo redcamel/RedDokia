@@ -5,7 +5,7 @@
 <script lang="ts">
   import type { RedDokiaViewRenderProps } from 'reddokia';
 
-  let { layoutState }: RedDokiaViewRenderProps = $props();
+  let { layoutState, controller }: RedDokiaViewRenderProps = $props();
 
   const SHARED_THEME_TOKENS = [{ key: 'islandRadius', value: '10px' }] as const;
 
@@ -47,6 +47,10 @@
   ] as const;
 
   const activeTheme = $derived(layoutState.themeId);
+  const activeShape = $derived.by(() => {
+    void layoutState;
+    return controller.getPanelShape();
+  });
   const activeEntries = $derived(THEME_DEFINITIONS[activeTheme] ?? []);
   const overriddenKeys = $derived(
     new Set(activeEntries.map((entry) => entry.key))
@@ -54,6 +58,30 @@
 </script>
 
 <div style="padding: 18px; line-height: 1.65; display: grid; gap: 16px">
+  <div
+    style="
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 12px;
+      border: 1px solid var(--rd-border);
+      background: var(--rd-panel-bg);
+      font-size: 13.5px;
+    "
+    style:border-radius={activeShape === 'sharp' ? '0px' : 'var(--rd-island-radius)'}
+  >
+    <span>
+      Active <code>panelShape</code>: <strong>{activeShape}</strong>
+    </span>
+    <code style="opacity: 0.8">
+      {activeShape === 'sharp'
+        ? 'border-radius: 0px · shadow: none'
+        : 'border-radius: var(--rd-island-radius)'}
+    </code>
+  </div>
+
   <div
     style="
       display: grid;

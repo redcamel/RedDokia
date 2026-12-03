@@ -748,7 +748,3 @@ body[data-reddokia-dragging='true'] canvas {
 .reddokia-root[data-reddokia-panel-shape="sharp"] .rd-tab {
   border-radius: 0;
 }
-
-.reddokia-root[data-reddokia-panel-shape="sharp"] .rd-group {
-  box-shadow: none;
-}

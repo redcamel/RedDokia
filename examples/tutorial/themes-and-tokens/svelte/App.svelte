@@ -46,6 +46,7 @@
 <RedDokia
   views={viewsSchema}
   layout={layoutSchema}
+  panelShape="rounded"
   {themeTokens}
   {themes}
 />

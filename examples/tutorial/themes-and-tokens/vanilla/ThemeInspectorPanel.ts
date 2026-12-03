@@ -52,6 +52,10 @@ const ThemeInspectorPanel: RedDokiaViewMountHandler = (
 ) => {
   container.innerHTML = `
     <div style="padding: 18px; line-height: 1.65; display: grid; gap: 16px">
+      <div data-shape-banner style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 8px 12px; border-radius: var(--rd-island-radius); border: 1px solid var(--rd-border); background: var(--rd-panel-bg); font-size: 13.5px">
+        <span>Active <code>panelShape</code>: <strong data-shape-name></strong></span>
+        <code data-shape-css style="opacity: 0.8"></code>
+      </div>
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px">
         <section style="padding: 12px 14px; border-radius: var(--rd-island-radius); border: 1px solid var(--rd-border); background: var(--rd-panel-bg)">
           <div style="font-size: 14px; font-weight: 700; margin-bottom: 4px">1. Shared <code>themeTokens</code></div>
@@ -81,13 +85,29 @@ const ThemeInspectorPanel: RedDokiaViewMountHandler = (
     </div>
   `;
 
+  const shapeBannerEl = container.querySelector<HTMLElement>('[data-shape-banner]')!;
+  const shapeNameEl = container.querySelector<HTMLElement>('[data-shape-name]')!;
+  const shapeCssEl = container.querySelector<HTMLElement>('[data-shape-css]')!;
   const sharedEl = container.querySelector<HTMLElement>('[data-shared]')!;
   const themeKeyEl = container.querySelector<HTMLElement>('[data-theme-key]')!;
   const activeEl = container.querySelector<HTMLElement>('[data-active]')!;
 
   let lastThemeId: string | null = null;
+  let lastPanelShape: string | null = null;
 
   const syncDom = (props: RedDokiaViewRenderProps) => {
+    const activeShape = props.controller.getPanelShape();
+    if (activeShape !== lastPanelShape) {
+      lastPanelShape = activeShape;
+      shapeNameEl.textContent = activeShape;
+      shapeCssEl.textContent =
+        activeShape === 'sharp'
+          ? 'border-radius: 0px · shadow: none'
+          : 'border-radius: var(--rd-island-radius)';
+      shapeBannerEl.style.borderRadius =
+        activeShape === 'sharp' ? '0px' : 'var(--rd-island-radius)';
+    }
+
     const activeTheme = props.layoutState.themeId;
     if (activeTheme === lastThemeId) return;
     lastThemeId = activeTheme;
