@@ -1,6 +1,7 @@
 import type {
   RedDokiaController,
   RedDokiaInstance,
+  RedDokiaPanelShape,
   RedDokiaPopoutWindow,
   RedDokiaProps,
   RedDokiaResizeEvent,
@@ -126,6 +127,7 @@ export class RedDokia implements RedDokiaInstance {
   #popoutViewLookup: Map<string, RedDokiaPopoutWindow> = new Map();
   #lastAppliedTheme: RedDokiaTheme | null = null;
   #lastAppliedStyle: unknown = undefined;
+  #lastAppliedPanelShape: RedDokiaPanelShape | null = null;
 
   #resizeObserver: ResizeObserver | null = null;
   #unsubscribeStore: () => void;
@@ -316,6 +318,9 @@ export class RedDokia implements RedDokiaInstance {
     applyThemeCssVars(this.#rootElement, initTheme, initStyle);
     this.#lastAppliedTheme = initTheme;
     this.#lastAppliedStyle = initStyle;
+    const initPanelShape = this.#store.getActivePanelShape();
+    this.#rootElement.setAttribute('data-reddokia-panel-shape', initPanelShape);
+    this.#lastAppliedPanelShape = initPanelShape;
     const initTopBar = this.#store.getActiveTopBarSchema();
     this.#topBarDom.sync(
       Boolean(this.#bridge?.hasTopBarRight?.(initTopBar?.right)),
@@ -513,6 +518,12 @@ export class RedDokia implements RedDokiaInstance {
       applyThemeCssVars(this.#rootElement, theme, inlineStyle);
       this.#lastAppliedTheme = theme;
       this.#lastAppliedStyle = inlineStyle;
+    }
+
+    const panelShape = this.#store.getActivePanelShape();
+    if (panelShape !== this.#lastAppliedPanelShape) {
+      this.#rootElement.setAttribute('data-reddokia-panel-shape', panelShape);
+      this.#lastAppliedPanelShape = panelShape;
     }
 
     const activeTopBar = this.#store.getActiveTopBarSchema();

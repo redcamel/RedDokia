@@ -13,6 +13,9 @@ export default function App() {
     <RedDokia
       views={viewsSchema}
       layout={layoutSchema}
+      // [EN] Panel corner shape preset ('rounded' default | 'sharp' 0px square corners)
+      // [KO] 패널 모서리 형태 프리셋 ('rounded' 기본 둥근 카드 | 'sharp' 0px 직각 모서리)
+      panelShape="rounded"
       // [EN] Shared default tokens applied across every theme
       // [KO] 모든 테마에 공통 기본값으로 적용되는 디자인 토큰
       themeTokens={{

@@ -95,7 +95,7 @@ export class TopBarDom {
       this.#rootEl.insertBefore(this.#headerEl, this.#rootEl.firstChild);
     }
 
-    const { logoText, title, menus, left, right } = topBarSchema;
+    const { logoText, title, badge, menus, left, right } = topBarSchema;
     const { controller, layoutState } = this.#store;
 
     if (this.#leftClusterEl) {
@@ -113,6 +113,13 @@ export class TopBarDom {
         titleSpan.className = 'rd-topbar__title';
         titleSpan.textContent = title;
         this.#leftClusterEl.appendChild(titleSpan);
+      }
+
+      if (badge) {
+        const badgeSpan = document.createElement('span');
+        badgeSpan.className = 'rd-topbar__badge';
+        badgeSpan.textContent = badge;
+        this.#leftClusterEl.appendChild(badgeSpan);
       }
 
       if (menus && menus.length > 0) {

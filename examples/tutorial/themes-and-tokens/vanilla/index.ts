@@ -11,6 +11,9 @@ import { viewsSchema } from './viewsSchema';
 export const dock = new RedDokia(document.getElementById('app')!, {
   views: viewsSchema,
   layout: layoutSchema,
+  // [EN] Panel corner shape preset ('rounded' default | 'sharp' 0px square corners)
+  // [KO] 패널 모서리 형태 프리셋 ('rounded' 기본 둥근 카드 | 'sharp' 0px 직각 모서리)
+  panelShape: 'rounded',
   // [EN] Shared default tokens across all themes (overridden by theme-specific entries in `themes`)
   // [KO] 모든 테마에 공통 적용되는 기본 토큰 (`themes`의 개별 테마 설정이 더 우선함)
   themeTokens: {

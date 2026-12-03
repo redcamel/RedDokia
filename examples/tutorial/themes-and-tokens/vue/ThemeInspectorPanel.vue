@@ -48,6 +48,10 @@ const CSS_SWATCHES = [
 ] as const;
 
 const activeTheme = computed(() => props.layoutState.themeId);
+const activeShape = computed(() => {
+  void props.layoutState;
+  return props.controller.getPanelShape();
+});
 const activeEntries = computed(() => THEME_DEFINITIONS[activeTheme.value] ?? []);
 const overriddenKeys = computed(
   () => new Set(activeEntries.value.map((entry) => entry.key))
@@ -56,6 +60,32 @@ const overriddenKeys = computed(
 
 <template>
   <div style="padding: 18px; line-height: 1.65; display: grid; gap: 16px">
+    <div
+      :style="{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        flexWrap: 'wrap',
+        gap: '8px',
+        padding: '8px 12px',
+        borderRadius: activeShape === 'sharp' ? '0px' : 'var(--rd-island-radius)',
+        border: '1px solid var(--rd-border)',
+        background: 'var(--rd-panel-bg)',
+        fontSize: '13.5px',
+      }"
+    >
+      <span>
+        Active <code>panelShape</code>: <strong>{{ activeShape }}</strong>
+      </span>
+      <code style="opacity: 0.8">
+        {{
+          activeShape === 'sharp'
+            ? 'border-radius: 0px · shadow: none'
+            : 'border-radius: var(--rd-island-radius)'
+        }}
+      </code>
+    </div>
+
     <div
       style="
         display: grid;

@@ -40,6 +40,7 @@ export type {
   RedDokiaLocaleOverrides,
   RedDokiaLocaleStrings,
   RedDokiaOpenViewOptions,
+  RedDokiaPanelShape,
   RedDokiaProps,
   RedDokiaResizeEvent,
   RedDokiaSlotMountHandler,

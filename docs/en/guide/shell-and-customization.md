@@ -24,7 +24,7 @@
 
 - **6-Slot `EdgeBar`**: Pin collapsible tool panels to 6 outer rails (`leftTopEdgeBar`, `leftBottomEdgeBar`, `rightTopEdgeBar`, `rightBottomEdgeBar`, `bottomLeftEdgeBar`, `bottomRightEdgeBar`) with click-to-toggle and drag-to-move.
 - **EdgeBar Icon Context Menu**: Built-in right-click actions for Hide, Move across all 6 slots (`controller.moveViewToEdgeSlot()`), Float/Pop-out, and tool window label visibility (`controller.setEdgeBarLabelsVisible()`).
-- **`TopBar` & `StatusBar`**: Declare a plain array in `topBar.menus` to get a full desktop menu bar with cascading submenus (`items`), mnemonic underlines (`'File(F)'`), keyboard shortcut hints (`shortcut`), and callbacks (`action(controller)`), plus `left` and `right` custom component slots on both bars.
+- **`TopBar` & `StatusBar`**: Declare `logoText` (24×24 square for 1–2 chars, auto-expanding pill for longer labels), `title`, and optional `badge` (e.g. `'v1.0.2'`), plus a plain array in `topBar.menus` for a full desktop menu bar with cascading submenus (`items`), mnemonic underlines (`'File(F)'`), keyboard shortcut hints (`shortcut`), and callbacks (`action(controller)`), along with `left` and `right` custom component slots on both bars.
 
 ```ts
 import { RedDokiaIcons, type RedDokiaLayoutSchema } from 'reddokia';
@@ -35,6 +35,7 @@ export const layoutSchema: RedDokiaLayoutSchema = {
   topBar: {
     logoText: 'RD',
     title: 'RedDokia Studio',
+    badge: 'v1.0.2',
     menus: [
       {
         label: 'File(F)',

@@ -10,8 +10,9 @@ export const layoutSchema: RedDokiaLayoutSchema = {
   // [EN] TopBar displaying studio brand, title, and right-side Grid / Axis toggle buttons.
   // [KO] 스튜디오 로고·타이틀과 우측 Grid / Axis 토글 버튼(`right`)을 표시하는 상단바입니다.
   topBar: {
-    logoText: 'RG',
-    title: 'Simple 3D Studio - RedGPU',
+    logoText: 'REDGPU',
+    title: '3D Studio',
+    badge: 'WebGPU',
     right: TopBarActions,
   },
   // [EN] Center protected stage hosting the live RedGPU WebGPU canvas.

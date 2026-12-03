@@ -407,6 +407,10 @@ export class PopoutWindowDom {
     } — RedDokia Pop-out`;
 
     applyThemeCssVars(rootEl, theme);
+    const panelShape = this.#store.getActivePanelShape();
+    if (rootEl.getAttribute('data-reddokia-panel-shape') !== panelShape) {
+      rootEl.setAttribute('data-reddokia-panel-shape', panelShape);
+    }
 
     const isEdgeOrigin = Boolean(p.originEdgeSlot);
     rootEl.classList.toggle('rd-popout--edge', isEdgeOrigin);

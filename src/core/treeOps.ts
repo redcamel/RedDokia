@@ -10,6 +10,7 @@ import type {
   RedDokiaGroupSchema,
   RedDokiaLayoutNodeSchema,
   RedDokiaLayoutSchema,
+  RedDokiaNodeConstraints,
   RedDokiaSplitSchema,
   RedDokiaViewSchema,
   RedDokiaZoneLayoutSchema,
@@ -1993,12 +1994,53 @@ export function dockViewToTargetInTree(
  * @returns Normalized root grid and the edge group ID hosting `viewId`.
  * @ko @returns 정규화된 루트 그리드와 `viewId`가 배치된 가장자리 그룹 ID.
  */
+export interface EdgeSlotRestoreConfig {
+  size?: number;
+  constraints?: RedDokiaNodeConstraints;
+}
+
+/**
+ * Extracts initial per-slot size and constraint metadata from a compiled layout tree.
+ * @ko 컴파일된 레이아웃 트리에서 각 EdgeBar 슬롯의 원본 크기 및 제약 조건을 추출합니다.
+ */
+export function extractEdgeSlotConfigsFromTree(
+  root: RedDokiaSplitNode
+): Map<RedDokiaEdgeSlot, EdgeSlotRestoreConfig> {
+  const result = new Map<RedDokiaEdgeSlot, EdgeSlotRestoreConfig>();
+  const walk = (node: RedDokiaLayoutNode): void => {
+    if (node.type === 'group') {
+      if (node.edgeSlot) {
+        result.set(node.edgeSlot, {
+          size: node.cachedSize ?? node.size,
+          constraints: node.constraints ? { ...node.constraints } : undefined,
+        });
+      }
+      return;
+    }
+    for (let i = 0; i < node.children.length; i++) {
+      walk(node.children[i]);
+    }
+  };
+  walk(root);
+  return result;
+}
+
+function resolveWrappedEdgeSplitConstraints(
+  existing?: RedDokiaNodeConstraints,
+  incoming?: RedDokiaNodeConstraints
+): RedDokiaNodeConstraints {
+  if (existing) return { ...existing };
+  if (incoming) return { ...incoming };
+  return { minSize: 120, snap: false };
+}
+
 export function dockViewToEdgeSlotInTree(
   root: RedDokiaSplitNode,
   viewId: string,
   slot: RedDokiaEdgeSlot,
   fallbackFactory?: () => RedDokiaSplitNode,
-  insertIndex?: number | null
+  insertIndex?: number | null,
+  edgeRestoreOptions?: EdgeSlotRestoreConfig
 ): { rootGrid: RedDokiaSplitNode; activeGroupId: string } {
   const clone = cloneLayoutTree(root);
 
@@ -2058,20 +2100,29 @@ export function dockViewToEdgeSlotInTree(
   }
 
   if (!attachToEdge(clone, null)) {
+    const restoredSize =
+      edgeRestoreOptions?.size !== undefined && edgeRestoreOptions.size > 0
+        ? edgeRestoreOptions.size
+        : isBottomSlot
+          ? 210
+          : 250;
+    const restoredConstraints: RedDokiaNodeConstraints =
+      edgeRestoreOptions?.constraints
+        ? { ...edgeRestoreOptions.constraints }
+        : {
+            minSize: 120,
+            snap: false,
+          };
     const createdGroup: RedDokiaGroupNode = {
       id: `group-${slot}`,
       type: 'group',
-      size: isBottomSlot ? 210 : 250,
-      cachedSize: isBottomSlot ? 210 : 250,
+      size: restoredSize,
+      cachedSize: restoredSize,
       collapsed: false,
       emptyBehavior: 'keep',
       edgeSlot: slot,
       edgeBar: true,
-      constraints: {
-        minSize: 120,
-        maxSize: isBottomSlot ? 520 : 560,
-        snap: false,
-      },
+      constraints: restoredConstraints,
       views: [viewId],
       activeViewId: viewId,
     };
@@ -2118,7 +2169,10 @@ export function dockViewToEdgeSlotInTree(
             size: colWidth,
             cachedSize: colWidth,
             collapsed: false,
-            constraints: { minSize: 120, maxSize: 520, snap: false },
+            constraints: resolveWrappedEdgeSplitConstraints(
+              existing.constraints,
+              createdGroup.constraints
+            ),
             children:
               slot === 'left-top'
                 ? [createdGroup, existing]
@@ -2162,7 +2216,10 @@ export function dockViewToEdgeSlotInTree(
             size: colWidth,
             cachedSize: colWidth,
             collapsed: false,
-            constraints: { minSize: 120, maxSize: 560, snap: false },
+            constraints: resolveWrappedEdgeSplitConstraints(
+              existing.constraints,
+              createdGroup.constraints
+            ),
             children:
               slot === 'right-top'
                 ? [createdGroup, existing]
@@ -2220,7 +2277,10 @@ export function dockViewToEdgeSlotInTree(
               size: rowHeight,
               cachedSize: rowHeight,
               collapsed: false,
-              constraints: { minSize: 120, maxSize: 520, snap: false },
+              constraints: resolveWrappedEdgeSplitConstraints(
+                existing.constraints,
+                createdGroup.constraints
+              ),
               children:
                 slot === 'bottom-left'
                   ? [createdGroup, existing]

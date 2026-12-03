@@ -19,7 +19,9 @@ import {
   createFallbackContentsTree,
   dockViewToEdgeSlotInTree,
   dockViewToTargetInTree,
+  extractEdgeSlotConfigsFromTree,
   extractGroupViewsForFloatingInTree,
+  type EdgeSlotRestoreConfig,
   openViewInContentsGroupInTree,
   reorderGroupViewInTree,
   resolveGroupIdInTree,
@@ -45,7 +47,9 @@ import type {
   RedDokiaLocale,
   RedDokiaLocaleOverrides,
   RedDokiaLocaleStrings,
+  RedDokiaNodeConstraints,
   RedDokiaOpenViewOptions,
+  RedDokiaPanelShape,
   RedDokiaPopoutWindow,
   RedDokiaProps,
   RedDokiaStatusBarSchema,
@@ -277,7 +281,10 @@ export class RedDokiaStore {
   #cachedLocaleKeyOverrides: RedDokiaLocaleOverrides | undefined = undefined;
   #cachedLocaleStrings: RedDokiaLocaleStrings | null = null;
   #localeOverride: RedDokiaLocale | null = null;
+  #panelShapeOverride: RedDokiaPanelShape | null = null;
   #activeLayoutSchema: RedDokiaLayoutSchema | null = null;
+  #initialEdgeSlotConfigs: Map<RedDokiaEdgeSlot, EdgeSlotRestoreConfig> =
+    new Map();
   #containerSize: { width: number; height: number } = {
     width: 1280,
     height: 800,
@@ -566,6 +573,7 @@ export class RedDokiaStore {
 
     const fallbackFactory = () => resolveInitialLayoutTree(layout, views);
     const rootGrid = fallbackFactory();
+    this.#initialEdgeSlotConfigs = extractEdgeSlotConfigsFromTree(rootGrid);
     const showLeftEdgeBar = this.#isLeftEdgeBarEnabled(rootGrid);
     const showRightEdgeBar = this.#isRightEdgeBarEnabled(rootGrid);
     const allGroups = listAllGroupsInTree(rootGrid);
@@ -666,11 +674,20 @@ export class RedDokiaStore {
     }
 
     if (
+      nextOptions.panelShape !== undefined &&
+      nextOptions.panelShape !== prev.panelShape
+    ) {
+      this.#panelShapeOverride = null;
+      shouldNotify = true;
+    }
+
+    if (
       nextOptions.views !== prev.views ||
       nextOptions.layout !== prev.layout ||
       nextOptions.themeTokens !== prev.themeTokens ||
       nextOptions.themes !== prev.themes ||
       nextOptions.locale !== prev.locale ||
+      nextOptions.panelShape !== prev.panelShape ||
       nextOptions.groupActions !== prev.groupActions ||
       nextOptions.tabContextMenu !== prev.tabContextMenu ||
       nextOptions.localeStrings !== prev.localeStrings ||
@@ -689,6 +706,19 @@ export class RedDokiaStore {
 
   public getActiveLocale(): RedDokiaLocale {
     return this.#localeOverride ?? this.#options.locale ?? 'en';
+  }
+
+  public getActivePanelShape(): RedDokiaPanelShape {
+    return this.#panelShapeOverride ?? this.#options.panelShape ?? 'rounded';
+  }
+
+  public setPanelShape(shape: RedDokiaPanelShape): void {
+    const normalized: RedDokiaPanelShape =
+      shape === 'sharp' ? 'sharp' : 'rounded';
+    if (this.getActivePanelShape() === normalized) return;
+    this.#panelShapeOverride = normalized;
+    this.#layoutState = { ...this.#layoutState };
+    this.notify();
   }
 
   public resolveGroupActions(activeViewId: string | null): unknown {
@@ -1363,6 +1393,7 @@ export class RedDokiaStore {
         this.#options.layout,
         this.#options.views
       );
+      this.#initialEdgeSlotConfigs = extractEdgeSlotConfigsFromTree(rootGrid);
       const showLeftEdgeBar = this.#isLeftEdgeBarEnabled(rootGrid);
       const showRightEdgeBar = this.#isRightEdgeBarEnabled(rootGrid);
       const all = listAllGroupsInTree(rootGrid);
@@ -1391,6 +1422,7 @@ export class RedDokiaStore {
     this.#activeLayoutSchema = schema;
     this.setLayoutState((prev) => {
       const rootGrid = compileLayoutSchema(schema);
+      this.#initialEdgeSlotConfigs = extractEdgeSlotConfigsFromTree(rootGrid);
       const showLeftEdgeBar = this.#isLeftEdgeBarEnabled(rootGrid);
       const showRightEdgeBar = this.#isRightEdgeBarEnabled(rootGrid);
       const all = listAllGroupsInTree(rootGrid);
@@ -1558,6 +1590,13 @@ export class RedDokiaStore {
 
       const sourceGroup = findGroupContainingViewInTree(prev.rootGrid, viewId);
       const originEdgeSlot = sourceGroup?.edgeSlot;
+      const originEdgeSize = originEdgeSlot
+        ? sourceGroup?.cachedSize || sourceGroup?.size
+        : undefined;
+      const originEdgeConstraints =
+        originEdgeSlot && sourceGroup?.constraints
+          ? { ...sourceGroup.constraints }
+          : undefined;
       const shouldCollapseEdgeSource = Boolean(
         sourceGroup &&
           (sourceGroup.edgeBar || sourceGroup.edgeSlot) &&
@@ -1597,6 +1636,8 @@ export class RedDokiaStore {
         activeViewId: viewId,
         zOrder: maxZ + 1,
         ...(originEdgeSlot ? { originEdgeSlot } : {}),
+        ...(originEdgeSize !== undefined ? { originEdgeSize } : {}),
+        ...(originEdgeConstraints ? { originEdgeConstraints } : {}),
       };
 
       return {
@@ -1709,6 +1750,33 @@ export class RedDokiaStore {
     return contentsGroup?.id;
   }
 
+  public getEdgeSlotRestoreConfig(
+    slot: RedDokiaEdgeSlot,
+    snapshotSize?: number,
+    snapshotConstraints?: RedDokiaNodeConstraints
+  ): EdgeSlotRestoreConfig | undefined {
+    return this.#resolveEdgeSlotRestoreConfig(
+      slot,
+      snapshotSize,
+      snapshotConstraints
+    );
+  }
+
+  #resolveEdgeSlotRestoreConfig(
+    slot: RedDokiaEdgeSlot,
+    snapshotSize?: number,
+    snapshotConstraints?: RedDokiaNodeConstraints
+  ): EdgeSlotRestoreConfig | undefined {
+    const initial = this.#initialEdgeSlotConfigs.get(slot);
+    const size = snapshotSize ?? initial?.size;
+    const constraints = snapshotConstraints ?? initial?.constraints;
+    if (size === undefined && !constraints) return undefined;
+    return {
+      ...(size !== undefined ? { size } : {}),
+      ...(constraints ? { constraints: { ...constraints } } : {}),
+    };
+  }
+
   public redockFloatingView(viewId: string, targetGroupId?: string): void {
     this.setLayoutState((prev) => {
       const floats = prev.floatingGroups || [];
@@ -1727,6 +1795,28 @@ export class RedDokiaStore {
                   fg.activeViewId === viewId ? rem[0] || null : fg.activeViewId,
               };
             });
+
+      if (!targetGroupId && host?.originEdgeSlot) {
+        const edgeSlot = host.originEdgeSlot;
+        const docked = dockViewToEdgeSlotInTree(
+          prev.rootGrid,
+          viewId,
+          edgeSlot,
+          this.getFallbackTreeFactory(),
+          undefined,
+          this.#resolveEdgeSlotRestoreConfig(
+            edgeSlot,
+            host.originEdgeSize,
+            host.originEdgeConstraints
+          )
+        );
+        return {
+          ...prev,
+          activeGroupId: docked.activeGroupId || prev.activeGroupId,
+          rootGrid: docked.rootGrid,
+          floatingGroups: nextFloats,
+        };
+      }
 
       const resolvedTargetId = this.#resolveRedockTargetGroupId(
         prev.rootGrid,
@@ -1767,12 +1857,19 @@ export class RedDokiaStore {
       let destGroupId: string | null = null;
       if (!targetGroupId && floatGrp.originEdgeSlot) {
         const edgeSlot = floatGrp.originEdgeSlot;
+        const restoreOpts = this.#resolveEdgeSlotRestoreConfig(
+          edgeSlot,
+          floatGrp.originEdgeSize,
+          floatGrp.originEdgeConstraints
+        );
         for (let i = 0; i < floatGrp.views.length; i++) {
           const docked = dockViewToEdgeSlotInTree(
             nextTree,
             floatGrp.views[i],
             edgeSlot,
-            this.getFallbackTreeFactory()
+            this.getFallbackTreeFactory(),
+            undefined,
+            restoreOpts
           );
           nextTree = docked.rootGrid;
           if (docked.activeGroupId) destGroupId = docked.activeGroupId;
@@ -1826,6 +1923,17 @@ export class RedDokiaStore {
       : findGroupContainingViewInTree(this.layoutState.rootGrid, viewId);
     const originEdgeSlot =
       hostFloatBeforePopout?.originEdgeSlot ?? sourceGridBeforePopout?.edgeSlot;
+    const originEdgeSize = originEdgeSlot
+      ? hostFloatBeforePopout?.originEdgeSize ??
+        (sourceGridBeforePopout?.cachedSize || sourceGridBeforePopout?.size)
+      : undefined;
+    const originEdgeConstraints = originEdgeSlot
+      ? hostFloatBeforePopout?.originEdgeConstraints
+        ? { ...hostFloatBeforePopout.originEdgeConstraints }
+        : sourceGridBeforePopout?.constraints
+          ? { ...sourceGridBeforePopout.constraints }
+          : undefined
+      : undefined;
 
     this.setPopoutWindows((prev) => {
       const cleaned = removeViewFromPopoutWindows(
@@ -1842,6 +1950,8 @@ export class RedDokiaStore {
           width: size?.width ?? 760,
           height: size?.height ?? 540,
           ...(originEdgeSlot ? { originEdgeSlot } : {}),
+          ...(originEdgeSize !== undefined ? { originEdgeSize } : {}),
+          ...(originEdgeConstraints ? { originEdgeConstraints } : {}),
         },
       ];
     });
@@ -1912,6 +2022,10 @@ export class RedDokiaStore {
       (floatGrp ? floatGrp.activeViewId : gridGrp?.activeViewId) ||
       viewsList[0];
     const originEdgeSlot = floatGrp?.originEdgeSlot;
+    const originEdgeSize = floatGrp?.originEdgeSize;
+    const originEdgeConstraints = floatGrp?.originEdgeConstraints
+      ? { ...floatGrp.originEdgeConstraints }
+      : undefined;
 
     this.setPopoutWindows((prev) => {
       let cleaned = prev;
@@ -1931,6 +2045,8 @@ export class RedDokiaStore {
           width: size?.width ?? 820,
           height: size?.height ?? 580,
           ...(originEdgeSlot ? { originEdgeSlot } : {}),
+          ...(originEdgeSize !== undefined ? { originEdgeSize } : {}),
+          ...(originEdgeConstraints ? { originEdgeConstraints } : {}),
         },
       ];
     });
@@ -1994,12 +2110,19 @@ export class RedDokiaStore {
       let nextTree = prev.rootGrid;
       let destGroupId: string | null = null;
       if (!targetGroupId && originEdgeSlot) {
+        const restoreOpts = this.#resolveEdgeSlotRestoreConfig(
+          originEdgeSlot,
+          popEntry?.originEdgeSize,
+          popEntry?.originEdgeConstraints
+        );
         for (let i = 0; i < viewsToRedock.length; i++) {
           const docked = dockViewToEdgeSlotInTree(
             nextTree,
             viewsToRedock[i],
             originEdgeSlot,
-            this.getFallbackTreeFactory()
+            this.getFallbackTreeFactory(),
+            undefined,
+            restoreOpts
           );
           nextTree = docked.rootGrid;
           if (docked.activeGroupId) destGroupId = docked.activeGroupId;
@@ -2052,7 +2175,13 @@ export class RedDokiaStore {
           prev.rootGrid,
           viewId,
           originEdgeSlot,
-          this.getFallbackTreeFactory()
+          this.getFallbackTreeFactory(),
+          undefined,
+          this.#resolveEdgeSlotRestoreConfig(
+            originEdgeSlot,
+            popEntry?.originEdgeSize,
+            popEntry?.originEdgeConstraints
+          )
         );
         return {
           ...prev,
@@ -2108,7 +2237,9 @@ export class RedDokiaStore {
         prev.rootGrid,
         viewId,
         targetSlot,
-        createFallbackContentsTree
+        createFallbackContentsTree,
+        undefined,
+        this.#resolveEdgeSlotRestoreConfig(targetSlot)
       );
       let nextTree = docked.rootGrid;
       if (
@@ -2635,6 +2766,12 @@ export class RedDokiaStore {
       },
 
       getLocale: () => this.getActiveLocale(),
+
+      setPanelShape: (shape: RedDokiaPanelShape) => {
+        this.setPanelShape(shape);
+      },
+
+      getPanelShape: () => this.getActivePanelShape(),
 
       exportLayoutJson: () =>
         createSerializedSnapshotJson(

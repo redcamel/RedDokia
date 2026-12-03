@@ -741,8 +741,15 @@ export interface RedDokiaTopBarSchema {
   title?: string;
 
   /**
-   * Short brand/logo badge text shown at the leading edge of the top bar.
-   * @ko 상단 바 좌측 로고 배지에 표시할 짧은 텍스트.
+   * Optional subtle monospace badge rendered next to `title` (e.g. `'v1.0.2'`, `'BETA'`).
+   * @ko 상단 타이틀 옆에 표시할 선택적 모노스페이스 배지 텍스트 (예: `'v1.0.2'`, `'BETA'`).
+   */
+  badge?: string;
+
+  /**
+   * Brand/logo badge text shown at the leading edge of the top bar.
+   * Renders as a 24×24 square for short monograms (1–2 chars) and automatically expands into a pill badge for longer labels.
+   * @ko 상단 바 좌측 로고 배지에 표시할 텍스트. 1~2글자는 24×24 정사각형으로, 긴 텍스트는 필(pill) 배지로 자동 확장됩니다.
    */
   logoText?: string;
 
@@ -1025,6 +1032,18 @@ export interface RedDokiaFloatingGroup {
    * @ko 이 플로팅 창이 외곽 EdgeBar 패널에서 분리된 경우 원래 소속되어 있던 EdgeBar 슬롯(`edgeSlot`). 도구 패널 플로팅 구분 및 원래 에지바 복귀에 사용됩니다.
    */
   originEdgeSlot?: RedDokiaEdgeSlot;
+
+  /**
+   * Preserved pixel size of the originating EdgeBar group before detaching, restored on redock.
+   * @ko 분리 직전 원래 EdgeBar 그룹의 크기 값. 재도킹 시 복원에 사용됩니다.
+   */
+  originEdgeSize?: number;
+
+  /**
+   * Preserved size constraints of the originating EdgeBar group before detaching, restored on redock.
+   * @ko 분리 직전 원래 EdgeBar 그룹의 제약 조건(`minSize`/`maxSize`/`minWidth`/`maxWidth` 등). 재도킹 시 복원에 사용됩니다.
+   */
+  originEdgeConstraints?: RedDokiaNodeConstraints;
 }
 
 /**
@@ -1067,6 +1086,18 @@ export interface RedDokiaPopoutWindow {
    * @ko 이 팝아웃 창이 에지바 패널(또는 에지바 출신 플로팅 창)에서 분리된 경우 원래 소속되어 있던 EdgeBar 슬롯(`edgeSlot`).
    */
   originEdgeSlot?: RedDokiaEdgeSlot;
+
+  /**
+   * Preserved pixel size of the originating EdgeBar group before pop-out, restored on redock.
+   * @ko 팝아웃 직전 원래 EdgeBar 그룹의 크기 값. 재도킹 시 복원에 사용됩니다.
+   */
+  originEdgeSize?: number;
+
+  /**
+   * Preserved size constraints of the originating EdgeBar group before pop-out, restored on redock.
+   * @ko 팝아웃 직전 원래 EdgeBar 그룹의 제약 조건. 재도킹 시 복원에 사용됩니다.
+   */
+  originEdgeConstraints?: RedDokiaNodeConstraints;
 }
 
 /**
@@ -2428,6 +2459,24 @@ export interface RedDokiaController {
   getLocale: () => RedDokiaLocale;
 
   /**
+   * Switches the active panel corner shape preset (`'rounded'` or `'sharp'`).
+   * @ko 패널 모서리 형태 프리셋(`'rounded'` 또는 `'sharp'`)을 즉시 전환합니다.
+   *
+   * @param shape - Target panel shape preset (`'rounded'` or `'sharp'`)
+   * @ko @param shape - 적용할 패널 형태 프리셋 (`'rounded'` 또는 `'sharp'`)
+   */
+  setPanelShape: (shape: RedDokiaPanelShape) => void;
+
+  /**
+   * Returns the currently active panel corner shape preset (`'rounded'` or `'sharp'`).
+   * @ko 현재 적용된 패널 모서리 형태 프리셋(`'rounded'` 또는 `'sharp'`)을 반환합니다.
+   *
+   * @returns Active panel shape preset
+   * @ko @returns 현재 활성 패널 형태 프리셋
+   */
+  getPanelShape: () => RedDokiaPanelShape;
+
+  /**
    * Serializes the current layout state into a versioned JSON snapshot string.
    * @ko 현재 워크벤치 레이아웃 상태를 버전 정보가 포함된 JSON 스냅샷 문자열로 직렬화하여 반환합니다.
    *
@@ -2810,6 +2859,14 @@ export interface RedDokiaTabContextMenuProps {
 export type RedDokiaThemeId = 'dark' | 'light' | (string & {});
 
 /**
+ * Panel corner shape preset for docked groups, tabs, and floating windows.
+ * - `'rounded'` (default): Soft rounded island cards (`--rd-island-radius: 10px`, subtle group shadow).
+ * - `'sharp'`: Crisp square IDE-style corners (`border-radius: 0px`, flat group borders).
+ * @ko 도킹 그룹·탭·플로팅 창의 모서리 형태 프리셋입니다. `'rounded'`(기본값, 둥근 아일랜드 카드) 또는 `'sharp'`(직각 IDE 스타일)을 지원합니다.
+ */
+export type RedDokiaPanelShape = 'rounded' | 'sharp';
+
+/**
  * Props accepted by the top-level `<RedDokia />` component.
  * @ko 최상위 `<RedDokia />` 올인원 워크벤치 컴포넌트에 전달하는 Props 인터페이스입니다.
  */
@@ -2894,6 +2951,12 @@ export interface RedDokiaProps {
    * @ko 초기 적용할 테마 ID (`'dark'`, `'light'` 또는 `themes`에 등록된 커스텀 키, 기본값 `'dark'`).
    */
   theme?: RedDokiaThemeId;
+
+  /**
+   * Panel corner shape preset (`'rounded'` by default, or `'sharp'` for crisp 0px square corners).
+   * @ko 패널 모서리 형태 프리셋 (`'rounded'` 기본값 또는 직각 모서리 `'sharp'`).
+   */
+  panelShape?: RedDokiaPanelShape;
 
   /**
    * `localStorage` key used to automatically persist and restore layout snapshots across reloads.
