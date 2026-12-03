@@ -1025,6 +1025,18 @@ export interface RedDokiaFloatingGroup {
    * @ko 이 플로팅 창이 외곽 EdgeBar 패널에서 분리된 경우 원래 소속되어 있던 EdgeBar 슬롯(`edgeSlot`). 도구 패널 플로팅 구분 및 원래 에지바 복귀에 사용됩니다.
    */
   originEdgeSlot?: RedDokiaEdgeSlot;
+
+  /**
+   * Preserved pixel size of the originating EdgeBar group before detaching, restored on redock.
+   * @ko 분리 직전 원래 EdgeBar 그룹의 크기 값. 재도킹 시 복원에 사용됩니다.
+   */
+  originEdgeSize?: number;
+
+  /**
+   * Preserved size constraints of the originating EdgeBar group before detaching, restored on redock.
+   * @ko 분리 직전 원래 EdgeBar 그룹의 제약 조건(`minSize`/`maxSize`/`minWidth`/`maxWidth` 등). 재도킹 시 복원에 사용됩니다.
+   */
+  originEdgeConstraints?: RedDokiaNodeConstraints;
 }
 
 /**
@@ -1067,6 +1079,18 @@ export interface RedDokiaPopoutWindow {
    * @ko 이 팝아웃 창이 에지바 패널(또는 에지바 출신 플로팅 창)에서 분리된 경우 원래 소속되어 있던 EdgeBar 슬롯(`edgeSlot`).
    */
   originEdgeSlot?: RedDokiaEdgeSlot;
+
+  /**
+   * Preserved pixel size of the originating EdgeBar group before pop-out, restored on redock.
+   * @ko 팝아웃 직전 원래 EdgeBar 그룹의 크기 값. 재도킹 시 복원에 사용됩니다.
+   */
+  originEdgeSize?: number;
+
+  /**
+   * Preserved size constraints of the originating EdgeBar group before pop-out, restored on redock.
+   * @ko 팝아웃 직전 원래 EdgeBar 그룹의 제약 조건. 재도킹 시 복원에 사용됩니다.
+   */
+  originEdgeConstraints?: RedDokiaNodeConstraints;
 }
 
 /**

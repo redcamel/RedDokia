@@ -635,16 +635,29 @@ export class DockDragManager {
 
     if (kind === 'edge-slot' && edgeSlot) {
       this.#store.setLayoutState((prev) => {
+        const hostFloat = (prev.floatingGroups || []).find((fg) =>
+          fg.views.includes(viewId)
+        );
         const nextFloats = removeViewFromFloatingGroups(
           prev.floatingGroups,
           viewId
+        );
+        const restoreOpts = this.#store.getEdgeSlotRestoreConfig(
+          edgeSlot,
+          hostFloat?.originEdgeSlot === edgeSlot
+            ? hostFloat.originEdgeSize
+            : undefined,
+          hostFloat?.originEdgeSlot === edgeSlot
+            ? hostFloat.originEdgeConstraints
+            : undefined
         );
         const docked = dockViewToEdgeSlotInTree(
           prev.rootGrid,
           viewId,
           edgeSlot,
           this.#store.getFallbackTreeFactory(),
-          tabInsertIndex
+          tabInsertIndex,
+          restoreOpts
         );
         return {
           ...prev,
