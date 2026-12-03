@@ -24,7 +24,7 @@
 
 - **6-슬롯 `EdgeBar`**: 외곽 6개 슬롯(`leftTopEdgeBar`, `leftBottomEdgeBar`, `rightTopEdgeBar`, `rightBottomEdgeBar`, `bottomLeftEdgeBar`, `bottomRightEdgeBar`)에 접이식 도구 패널을 배치하고 클릭·드래그로 전환합니다.
 - **EdgeBar 아이콘 우클릭 메뉴**: 숨기기, 6-슬롯 간 이동(`controller.moveViewToEdgeSlot()`), 플로팅/팝아웃 분리, 도구 창 라벨 표시 토글(`controller.setEdgeBarLabelsVisible()`)을 기본 제공합니다.
-- **`TopBar` & `StatusBar`**: `topBar.menus`에 메뉴 배열만 선언하면 다단계 서브메뉴(`items`), 니모닉 밑줄 표기(`'File(F)'`), 단축키 힌트(`shortcut`), 클릭 액션(`action(controller)`)을 갖춘 데스크톱 메뉴바가 자동 생성되며, 좌/우 커스텀 슬롯(`left`, `right`)에 프레임워크 컴포넌트를 주입할 수 있습니다.
+- **`TopBar` & `StatusBar`**: `logoText`(1~2글자는 정사각형, 긴 브랜드명은 필 배지로 자동 확장) · `title` · 선택적 `badge`(예: `'v1.0.2'`)를 선언하고, `topBar.menus`에 메뉴 배열만 넣으면 다단계 서브메뉴(`items`), 니모닉 밑줄 표기(`'File(F)'`), 단축키 힌트(`shortcut`), 클릭 액션(`action(controller)`)을 갖춘 데스크톱 메뉴바가 자동 생성되며, 좌/우 커스텀 슬롯(`left`, `right`)에 프레임워크 컴포넌트를 주입할 수 있습니다.
 
 ```ts
 import { RedDokiaIcons, type RedDokiaLayoutSchema } from 'reddokia';
@@ -35,6 +35,7 @@ export const layoutSchema: RedDokiaLayoutSchema = {
   topBar: {
     logoText: 'RD',
     title: 'RedDokia Studio',
+    badge: 'v1.0.2',
     menus: [
       {
         label: 'File(F)',

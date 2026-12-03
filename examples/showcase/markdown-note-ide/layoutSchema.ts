@@ -106,6 +106,7 @@ export const layoutSchema: RedDokiaLayoutSchema = {
   topBar: {
     logoText: 'MD',
     title: 'Markdown Note IDE',
+    badge: 'v1.0.2',
     menus: topBarMenus,
   },
   contents: ['note-welcome', 'note-architecture'],

@@ -741,8 +741,15 @@ export interface RedDokiaTopBarSchema {
   title?: string;
 
   /**
-   * Short brand/logo badge text shown at the leading edge of the top bar.
-   * @ko 상단 바 좌측 로고 배지에 표시할 짧은 텍스트.
+   * Optional subtle monospace badge rendered next to `title` (e.g. `'v1.0.2'`, `'BETA'`).
+   * @ko 상단 타이틀 옆에 표시할 선택적 모노스페이스 배지 텍스트 (예: `'v1.0.2'`, `'BETA'`).
+   */
+  badge?: string;
+
+  /**
+   * Brand/logo badge text shown at the leading edge of the top bar.
+   * Renders as a 24×24 square for short monograms (1–2 chars) and automatically expands into a pill badge for longer labels.
+   * @ko 상단 바 좌측 로고 배지에 표시할 텍스트. 1~2글자는 24×24 정사각형으로, 긴 텍스트는 필(pill) 배지로 자동 확장됩니다.
    */
   logoText?: string;
 
