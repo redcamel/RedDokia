@@ -110,7 +110,31 @@ dock.setTheme('ocean'); // switches main window + all open OS pop-out windows
 | `islandRadius` | `--rd-island-radius` | Corner radius for island panel groups |
 | `fontSans` / `fontMono` | `--rd-font-sans`, `--rd-font-mono` | UI and monospace font stacks |
 
-## 2. Localization (`locale` · `localeStrings`)
+## 2. Panel Corner Shape (`panelShape`)
+
+Switch between rounded island cards (`'rounded'`, default) and crisp 0px IDE-style corners (`'sharp'`) via the `panelShape` prop or `controller.setPanelShape()`. Changes synchronize immediately across the main workbench and all open OS pop-out windows.
+
+| Value | Corner Radius | Group Shadow | Style |
+| :--- | :--- | :--- | :--- |
+| `'rounded'` *(default)* | `10px` (`--rd-island-radius`) | Soft card shadow | Modern JetBrains-inspired island panels |
+| `'sharp'` | `0px` (groups, headers, floating windows, tabs) | `none` | Crisp flat IDE / CAD / DAW workstation panels |
+
+```tsx
+<RedDokia
+  views={views}
+  layout={layout}
+  panelShape="sharp"
+/>
+```
+
+```ts
+// Runtime toggle via controller
+controller.setPanelShape('sharp');
+controller.getPanelShape(); // 'sharp'
+controller.setPanelShape('rounded');
+```
+
+## 3. Localization (`locale` · `localeStrings`)
 
 Built-in dictionaries cover `'en'` (default), `'ko'`, and `'ja'`; register any custom locale code (e.g., `'fr'`, `'zh-CN'`) via `localeStrings` with automatic `'en'` fallback.
 

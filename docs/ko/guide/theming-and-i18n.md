@@ -110,7 +110,31 @@ dock.setTheme('ocean'); // 메인 창 + 열려 있는 모든 OS 팝아웃 창 �
 | `islandRadius` | `--rd-island-radius` | 아일랜드 패널 모서리 곡률 |
 | `fontSans` / `fontMono` | `--rd-font-sans`, `--rd-font-mono` | UI 기본 / 고정폭 폰트 스택 |
 
-## 2. 다국어 (`locale` · `localeStrings`)
+## 2. 패널 모서리 형태 (`panelShape`)
+
+`panelShape` prop 또는 `controller.setPanelShape()`를 통해 둥근 아일랜드 카드(`'rounded'`, 기본값)와 직각 IDE 스타일(`'sharp'`) 사이를 즉시 전환할 수 있습니다. 변경 사항은 메인 워크벤치와 열려 있는 모든 OS 팝아웃 창에 동시 동기화됩니다.
+
+| 값 | 모서리 곡률 | 그룹 그림자 | 스타일 |
+| :--- | :--- | :--- | :--- |
+| `'rounded'` *(기본값)* | `10px` (`--rd-island-radius`) | 은은한 카드 그림자 | 모던 JetBrains 스타일 아일랜드 패널 |
+| `'sharp'` | `0px` (그룹·헤더·플로팅 창·탭) | `none` | 각진 플랫 IDE / CAD / DAW 워크스테이션 패널 |
+
+```tsx
+<RedDokia
+  views={views}
+  layout={layout}
+  panelShape="sharp"
+/>
+```
+
+```ts
+// 컨트롤러를 통한 런타임 전환
+controller.setPanelShape('sharp');
+controller.getPanelShape(); // 'sharp'
+controller.setPanelShape('rounded');
+```
+
+## 3. 다국어 (`locale` · `localeStrings`)
 
 기본 내장 로케일(`'en'`, `'ko'`, `'ja'`) 외에 임의의 언어 코드(`'fr'`, `'zh-CN'` 등)를 `localeStrings`로 등록할 수 있으며 미지정 키는 `'en'`으로 폴백됩니다.
 

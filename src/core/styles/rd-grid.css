@@ -740,3 +740,15 @@ body[data-reddokia-dragging='true'] canvas {
   gap: 2px;
   flex-shrink: 0;
 }
+
+/* Sharp Panel Shape Overrides */
+.reddokia-root[data-reddokia-panel-shape="sharp"] .rd-group,
+.reddokia-root[data-reddokia-panel-shape="sharp"] .rd-group-header,
+.reddokia-root[data-reddokia-panel-shape="sharp"] .rd-floating-window,
+.reddokia-root[data-reddokia-panel-shape="sharp"] .rd-tab {
+  border-radius: 0;
+}
+
+.reddokia-root[data-reddokia-panel-shape="sharp"] .rd-group {
+  box-shadow: none;
+}

@@ -49,6 +49,7 @@ import type {
   RedDokiaLocaleStrings,
   RedDokiaNodeConstraints,
   RedDokiaOpenViewOptions,
+  RedDokiaPanelShape,
   RedDokiaPopoutWindow,
   RedDokiaProps,
   RedDokiaStatusBarSchema,
@@ -280,6 +281,7 @@ export class RedDokiaStore {
   #cachedLocaleKeyOverrides: RedDokiaLocaleOverrides | undefined = undefined;
   #cachedLocaleStrings: RedDokiaLocaleStrings | null = null;
   #localeOverride: RedDokiaLocale | null = null;
+  #panelShapeOverride: RedDokiaPanelShape | null = null;
   #activeLayoutSchema: RedDokiaLayoutSchema | null = null;
   #initialEdgeSlotConfigs: Map<RedDokiaEdgeSlot, EdgeSlotRestoreConfig> =
     new Map();
@@ -672,11 +674,20 @@ export class RedDokiaStore {
     }
 
     if (
+      nextOptions.panelShape !== undefined &&
+      nextOptions.panelShape !== prev.panelShape
+    ) {
+      this.#panelShapeOverride = null;
+      shouldNotify = true;
+    }
+
+    if (
       nextOptions.views !== prev.views ||
       nextOptions.layout !== prev.layout ||
       nextOptions.themeTokens !== prev.themeTokens ||
       nextOptions.themes !== prev.themes ||
       nextOptions.locale !== prev.locale ||
+      nextOptions.panelShape !== prev.panelShape ||
       nextOptions.groupActions !== prev.groupActions ||
       nextOptions.tabContextMenu !== prev.tabContextMenu ||
       nextOptions.localeStrings !== prev.localeStrings ||
@@ -695,6 +706,19 @@ export class RedDokiaStore {
 
   public getActiveLocale(): RedDokiaLocale {
     return this.#localeOverride ?? this.#options.locale ?? 'en';
+  }
+
+  public getActivePanelShape(): RedDokiaPanelShape {
+    return this.#panelShapeOverride ?? this.#options.panelShape ?? 'rounded';
+  }
+
+  public setPanelShape(shape: RedDokiaPanelShape): void {
+    const normalized: RedDokiaPanelShape =
+      shape === 'sharp' ? 'sharp' : 'rounded';
+    if (this.getActivePanelShape() === normalized) return;
+    this.#panelShapeOverride = normalized;
+    this.#layoutState = { ...this.#layoutState };
+    this.notify();
   }
 
   public resolveGroupActions(activeViewId: string | null): unknown {
@@ -2742,6 +2766,12 @@ export class RedDokiaStore {
       },
 
       getLocale: () => this.getActiveLocale(),
+
+      setPanelShape: (shape: RedDokiaPanelShape) => {
+        this.setPanelShape(shape);
+      },
+
+      getPanelShape: () => this.getActivePanelShape(),
 
       exportLayoutJson: () =>
         createSerializedSnapshotJson(

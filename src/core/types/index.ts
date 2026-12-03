@@ -2459,6 +2459,24 @@ export interface RedDokiaController {
   getLocale: () => RedDokiaLocale;
 
   /**
+   * Switches the active panel corner shape preset (`'rounded'` or `'sharp'`).
+   * @ko 패널 모서리 형태 프리셋(`'rounded'` 또는 `'sharp'`)을 즉시 전환합니다.
+   *
+   * @param shape - Target panel shape preset (`'rounded'` or `'sharp'`)
+   * @ko @param shape - 적용할 패널 형태 프리셋 (`'rounded'` 또는 `'sharp'`)
+   */
+  setPanelShape: (shape: RedDokiaPanelShape) => void;
+
+  /**
+   * Returns the currently active panel corner shape preset (`'rounded'` or `'sharp'`).
+   * @ko 현재 적용된 패널 모서리 형태 프리셋(`'rounded'` 또는 `'sharp'`)을 반환합니다.
+   *
+   * @returns Active panel shape preset
+   * @ko @returns 현재 활성 패널 형태 프리셋
+   */
+  getPanelShape: () => RedDokiaPanelShape;
+
+  /**
    * Serializes the current layout state into a versioned JSON snapshot string.
    * @ko 현재 워크벤치 레이아웃 상태를 버전 정보가 포함된 JSON 스냅샷 문자열로 직렬화하여 반환합니다.
    *
@@ -2841,6 +2859,14 @@ export interface RedDokiaTabContextMenuProps {
 export type RedDokiaThemeId = 'dark' | 'light' | (string & {});
 
 /**
+ * Panel corner shape preset for docked groups, tabs, and floating windows.
+ * - `'rounded'` (default): Soft rounded island cards (`--rd-island-radius: 10px`, subtle group shadow).
+ * - `'sharp'`: Crisp square IDE-style corners (`border-radius: 0px`, flat group borders).
+ * @ko 도킹 그룹·탭·플로팅 창의 모서리 형태 프리셋입니다. `'rounded'`(기본값, 둥근 아일랜드 카드) 또는 `'sharp'`(직각 IDE 스타일)을 지원합니다.
+ */
+export type RedDokiaPanelShape = 'rounded' | 'sharp';
+
+/**
  * Props accepted by the top-level `<RedDokia />` component.
  * @ko 최상위 `<RedDokia />` 올인원 워크벤치 컴포넌트에 전달하는 Props 인터페이스입니다.
  */
@@ -2925,6 +2951,12 @@ export interface RedDokiaProps {
    * @ko 초기 적용할 테마 ID (`'dark'`, `'light'` 또는 `themes`에 등록된 커스텀 키, 기본값 `'dark'`).
    */
   theme?: RedDokiaThemeId;
+
+  /**
+   * Panel corner shape preset (`'rounded'` by default, or `'sharp'` for crisp 0px square corners).
+   * @ko 패널 모서리 형태 프리셋 (`'rounded'` 기본값 또는 직각 모서리 `'sharp'`).
+   */
+  panelShape?: RedDokiaPanelShape;
 
   /**
    * `localStorage` key used to automatically persist and restore layout snapshots across reloads.

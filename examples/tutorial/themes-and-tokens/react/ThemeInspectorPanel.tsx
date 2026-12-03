@@ -47,13 +47,40 @@ const CSS_SWATCHES = [
 
 export default function ThemeInspectorPanel({
   layoutState,
+  controller,
 }: RedDokiaViewRenderProps) {
   const activeTheme = layoutState.themeId;
+  const activeShape = controller.getPanelShape();
   const activeEntries = THEME_DEFINITIONS[activeTheme] ?? [];
   const overriddenKeys = new Set(activeEntries.map((entry) => entry.key));
+  const cardRadius = activeShape === 'sharp' ? 0 : 'var(--rd-island-radius)';
 
   return (
     <div style={{ padding: 18, lineHeight: 1.65, display: 'grid', gap: 16 }}>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: 8,
+          padding: '8px 12px',
+          borderRadius: cardRadius,
+          border: '1px solid var(--rd-border)',
+          background: 'var(--rd-panel-bg)',
+          fontSize: 13.5,
+        }}
+      >
+        <span>
+          Active <code>panelShape</code>: <strong>{activeShape}</strong>
+        </span>
+        <code style={{ opacity: 0.8 }}>
+          {activeShape === 'sharp'
+            ? 'border-radius: 0px · shadow: none'
+            : 'border-radius: var(--rd-island-radius)'}
+        </code>
+      </div>
+
       <div
         style={{
           display: 'grid',
@@ -64,7 +91,7 @@ export default function ThemeInspectorPanel({
         <section
           style={{
             padding: '12px 14px',
-            borderRadius: 'var(--rd-island-radius)',
+            borderRadius: cardRadius,
             border: '1px solid var(--rd-border)',
             background: 'var(--rd-panel-bg)',
           }}

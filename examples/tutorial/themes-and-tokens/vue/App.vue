@@ -47,6 +47,7 @@ const themes = {
   <RedDokia
     :views="viewsSchema"
     :layout="layoutSchema"
+    panel-shape="rounded"
     :theme-tokens="themeTokens"
     :themes="themes"
   />

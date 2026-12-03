@@ -86,6 +86,12 @@
     0 2px 8px rgba(15, 23, 42, 0.08);
 }
 
+/* Sharp Panel Shape Preset */
+.reddokia-root[data-reddokia-panel-shape="sharp"] {
+  --rd-island-radius: 0px;
+  --rd-shadow-group: none;
+}
+
 /* Scoped Root Typography & Box-Sizing Reset */
 .reddokia-root {
   display: flex;
